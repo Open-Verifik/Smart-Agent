@@ -46,6 +46,7 @@ import {
 
 import { SetupBasicSetupComponent } from '../../../smart-enroll/projects/setup/steps/basic-setup/basic-setup.component';
 import { SetupUserInterfaceComponent } from '../../../smart-enroll/projects/setup/steps/user-interface/user-interface.component';
+import { normalizeProjectFlows } from '../login-flow.util';
 import { SmartAccessProjectsService } from '../smart-access-projects.service';
 import type { SmartAccessSecurity } from '../smart-access-projects.types';
 import type { AccessProjectLike } from '../smart-access-setup.service';
@@ -136,7 +137,7 @@ const optionalStrictUrlValidator: ValidatorFn = (control) => {
     return STRICT_URL_PATTERN.test(raw) ? null : { strictUrl: true };
 };
 
-const DEFAULT_SMART_ACCESS_REDIRECT = 'https://ai.verifik.co/smart-access-preview';
+const DEFAULT_SMART_ACCESS_REDIRECT = '';
 
 @Component({
     selector: 'smart-access-setup-host',
@@ -182,8 +183,11 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
     get loginFlowShellId(): string {
         const fromForm = `${this.form?.get('projectFlow')?.get('_id')?.value ?? ''}`.trim();
         if (fromForm) return fromForm;
+        const rawFlows = this.project?.projectFlows as unknown;
+        if (typeof rawFlows === 'string') return rawFlows.trim();
+        const flows = normalizeProjectFlows(rawFlows);
         const fromProject =
-            `${this.project?.projectFlows?.find((f: { type?: string }) => f.type === 'login')?._id ?? ''}`.trim();
+            `${flows.find((f) => f.type === 'login')?._id ?? ''}`.trim();
         return fromProject;
     }
 
@@ -273,12 +277,25 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
 
     /** Keeps in-memory progress aligned with the payload just stored. */
     rememberWizardProgress(progress: WizardProgress, status?: string): void {
+        const normalizedFlows = normalizeProjectFlows(this.project?.projectFlows);
+        const updatedFlows =
+            status === 'active' && normalizedFlows.length
+                ? normalizedFlows.map((f) =>
+                      f.type === 'login' && (!f.status || f.status === 'draft') ? { ...f, status: 'active' } : f
+                  )
+                : normalizedFlows;
+
         this.project = {
             ...this.project,
             currentStep: progress.currentStep,
             lastStep: progress.lastStep,
+            ...(normalizedFlows.length ? { projectFlows: updatedFlows } : {}),
             ...(status ? { status } : {}),
         };
+
+        if (status === 'active' && this.form?.get('projectFlow.status')?.value === 'draft') {
+            this.form.get('projectFlow')?.patchValue({ status: 'active' }, { emitEvent: false });
+        }
     }
 
     saveProject(progress?: WizardProgress): Observable<{ data: AccessProjectLike }> {
@@ -356,9 +373,15 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         this.projectId = id;
         if (this.project) this.project._id = id;
         if (hydrated) {
-            this.project = hydrated;
-            const login = hydrated.projectFlows?.find((f: { type?: string }) => f.type === 'login');
-            const fid = `${(login as { _id?: string })?._id ?? ''}`.trim();
+            const rawFlows = (hydrated as unknown as { projectFlows?: unknown }).projectFlows;
+            const normalizedFlows = normalizeProjectFlows(rawFlows);
+            this.project = {
+                ...hydrated,
+                ...(normalizedFlows.length ? { projectFlows: normalizedFlows } : {}),
+            };
+            const login = normalizedFlows.find((f) => f.type === 'login');
+            const fid =
+                `${login?._id ?? (typeof rawFlows === 'string' ? rawFlows : '')}`.trim();
             if (fid && this.form)
                 this.form.get('projectFlow')?.patchValue({ _id: fid }, { emitEvent: false });
         }
@@ -494,7 +517,7 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
     }
 
     private _loginFlow(raw: AccessProjectLike) {
-        return raw?.projectFlows?.find((f) => f.type === 'login');
+        return normalizeProjectFlows(raw?.projectFlows).find((f) => f.type === 'login');
     }
 
     private _initForm(): void {
@@ -772,9 +795,15 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         const onboardingSettings = pf['onboardingSettings'];
         const security = pf['security'];
 
+        const isFinishing = this.stepIndex === 3 && !!progress && progress.currentStep >= this.stepsLength;
+        const resolvedFlowStatus =
+            isFinishing && (!pf['status'] || pf['status'] === 'draft')
+                ? 'active'
+                : (pf['status'] as string) || 'draft';
+
         let projectFlow: Record<string, unknown> = {
             ...(pf['_id'] ? { _id: pf['_id'] } : {}),
-            status: pf['status'] || 'draft',
+            status: resolvedFlowStatus,
             type: 'login',
             version: 3,
         };
@@ -785,7 +814,14 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
             projectFlow = { ...projectFlow, integrations, security };
         } else if (this.stepIndex === 3) {
             projectFlow = { ...projectFlow, onboardingSettings };
-            return { branding, projectFlow, projectFlowType: 'login', ...progressFields };
+            return {
+                branding,
+                projectFlow,
+                projectFlowType: 'login',
+                target: 'personal',
+                ...(resolvedFlowStatus === 'active' ? { status: 'active' } : {}),
+                ...progressFields,
+            };
         }
 
         return { ...baseSlice, branding, projectFlow, projectFlowType: 'login' };

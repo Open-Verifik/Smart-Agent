@@ -2101,6 +2101,12 @@
                 "postman": "Ouvrir Postman",
                 "docs": "Voir la documentation",
                 "webhooks": "Créer des webhooks pour recevoir les résultats de vérification"
+            },
+            "smartAccess": {
+                "badgeNoCode": "Sans code",
+                "title": "Configurer SmartAccess",
+                "body": "Activez la connexion sans mot de passe par E-mail, SMS/WhatsApp OTP, détection de vivacité faciale et HumanID.",
+                "cta": "Voir les projets"
             }
         },
         "tutorial": {
@@ -5292,7 +5298,8 @@
                     "tooLarge": "Le fichier dépasse {{maxSize}}.",
                     "notAccepted": "Type de fichier non pris en charge.",
                     "uploadedSuccessfully": "Enregistré {{name}}.",
-                    "uploadFailed": "Impossible de téléverser le fichier."
+                    "uploadFailed": "Impossible de téléverser le fichier.",
+                    "logoRequiredHint": "Un logo est requis pour terminer la configuration."
                 }
             },
             "signUp": {
@@ -5496,7 +5503,8 @@
                 "buttonTextColor": "Button text color",
                 "backgroundColor": "Background color",
                 "imageBackgroundColor": "Image background color"
-            }
+            },
+            "statusUpdated": "Statut du projet mis à jour."
         },
         "loginDetail": {
             "title": "Login record"
@@ -5600,7 +5608,8 @@
                 "actual_score": "Actual score",
                 "additional_options": "Additional options",
                 "additional_subtitle": "Fine-tune secondary behaviours for the login experience.",
-                "at_least_one_method": "Enable at least one authentication method (email, phone, or biometrics) to continue."
+                "at_least_one_method": "Enable at least one authentication method (email, phone, or biometrics) to continue.",
+                "enable_biometrics_hint": "Activez la biométrie ci-dessus pour configurer le seuil de score de vivacité."
             },
             "whitelist": {
                 "title": "Connect database",

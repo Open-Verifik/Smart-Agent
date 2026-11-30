@@ -42,6 +42,23 @@
         <article class="get-started-card">
             <div class="get-started-card__badges">
                 <span class="get-started-card__badge">{{
+                    'home.getStarted.smartAccess.badgeNoCode' | transloco
+                }}</span>
+            </div>
+            <h3 class="get-started-card__title">
+                {{ 'home.getStarted.smartAccess.title' | transloco }}
+            </h3>
+            <p class="get-started-card__body">
+                {{ 'home.getStarted.smartAccess.body' | transloco }}
+            </p>
+            <a mat-flat-button routerLink="/smart-access/projects" class="get-started-card__cta">
+                {{ 'home.getStarted.smartAccess.cta' | transloco }}
+            </a>
+        </article>
+
+        <article class="get-started-card">
+            <div class="get-started-card__badges">
+                <span class="get-started-card__badge">{{
                     'home.getStarted.humanAuthn.badgeNoCode' | transloco
                 }}</span>
             </div>
