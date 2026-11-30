@@ -23,6 +23,8 @@ export interface SheetFlowInput {
     left: number;
     width: number;
     chrome: number;
+    /** Overhead on continuation pages (e.g. repeated table header without KV/title). */
+    continuationChrome?: number;
     rowHeights: number[];
 }
 
@@ -169,16 +171,18 @@ function packFlowRows(
     pageHeight: number,
     contentEnd: number,
     inset: number,
-    firstBox?: number
+    firstBox?: number,
+    continuationChrome?: number
 ): PackedRows[] {
     const stride = Math.max(1, pageHeight);
     const slices: PackedRows[] = [];
     let slice: PackedRows | null = null;
+    const contChrome = continuationChrome != null ? Math.max(1, continuationChrome) : chrome;
 
     const open = (at: number) => {
         slice = {
             y: at,
-            h: chrome,
+            h: slices.length === 0 ? chrome : contChrome,
             start: slices.reduce((count, item) => count + item.count, 0),
             count: 0,
         };
@@ -233,7 +237,8 @@ export function placeSheetFlow(
                   pageHeight,
                   end,
                   inset,
-                  item.capped ? item.height : undefined
+                  item.capped ? item.height : undefined,
+                  item.continuationChrome
               )
             : [{ y: item.y, h: item.h, start: 0, count: item.rowHeights.length }];
         const parts = packed.filter((part) => part.count > 0 || !canSplit);
