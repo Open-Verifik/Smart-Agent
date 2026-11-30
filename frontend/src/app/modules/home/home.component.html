@@ -113,7 +113,11 @@
                                 class="mr-2 inline-block align-middle"
                             ></mat-spinner>
                         }
-                        {{ 'home.companyVerification.cta' | transloco }}
+                        {{
+                            (accountEnv.kybOnboardingEnabled() || kycLabelPending()
+                                ? 'home.companyVerification.cta'
+                                : 'home.companyVerification.kycCta') | transloco
+                        }}
                     </button>
                 </div>
 
