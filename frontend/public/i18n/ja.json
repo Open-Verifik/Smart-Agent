@@ -5560,6 +5560,21 @@
                 "badge_required": "MFA: 必須",
                 "save": "MFA ポリシーを保存",
                 "savedToast": "MFA ポリシーを更新しました"
+            },
+            "webhookSigning": {
+                "title": "署名付き auth.* Webhook (HMAC-SHA256)",
+                "subtitle": "X-Verifik-Signature を使用して auth.login.succeeded、auth.session.revoked、auth.user.*、auth.passkey.*、auth.mfa.* Webhook を検証します。",
+                "generateSecret": "署名シークレットを生成",
+                "rotateSecret": "シークレットをローテーション",
+                "sendTest": "テストイベントを送信",
+                "secretOneTime": "この署名シークレットを今すぐコピーしてください。再表示されません。",
+                "secretLabel": "署名シークレット",
+                "notConfigured": "未設定",
+                "verifySnippet": "検証コード例",
+                "rotatedToast": "Webhook 署名シークレットを更新しました",
+                "testDeliveredToast": "テスト Webhook を配信しました",
+                "testFailedToast": "テスト Webhook の配信に失敗しました",
+                "testDeliveredDetail": "署名付きテストイベントを配信しました (HTTP {{status}})。"
             }
         },
         "loginDetail": {

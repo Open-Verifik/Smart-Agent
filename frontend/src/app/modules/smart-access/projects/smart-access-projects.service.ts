@@ -21,6 +21,8 @@ import type {
     AuthUserRow,
     PasskeyCredentialRow,
     SmartAccessOidcClientConfig,
+    SmartAccessWebhookSigningConfig,
+    SmartAccessWebhookTestResult,
 } from './smart-access-projects.types';
 
 const LOGIN_TYPE = 'login';
@@ -382,6 +384,29 @@ export class SmartAccessProjectsService {
     ): Observable<{ data: { clientId: string; clientSecret: string; clientSecretPreview: string } }> {
         return this._http.post<{ data: { clientId: string; clientSecret: string; clientSecretPreview: string } }>(
             `${this.apiUrl}/v3/oidc/clients/${projectFlowId}/rotate-secret`,
+            {},
+            { headers: this.authHeaders }
+        );
+    }
+
+    getWebhookSigningConfig(projectFlowId: string): Observable<{ data: SmartAccessWebhookSigningConfig }> {
+        return this._http.get<{ data: SmartAccessWebhookSigningConfig }>(
+            `${this.apiUrl}/v3/auth/webhooks/${projectFlowId}/signing`,
+            { headers: this.authHeaders }
+        );
+    }
+
+    rotateWebhookSigningSecret(
+        projectFlowId: string
+    ): Observable<{ data: { projectFlowId: string; hasSigningSecret: boolean; signingSecret: string; signingSecretPreview: string } }> {
+        return this._http.post<{
+            data: { projectFlowId: string; hasSigningSecret: boolean; signingSecret: string; signingSecretPreview: string };
+        }>(`${this.apiUrl}/v3/auth/webhooks/${projectFlowId}/signing/rotate`, {}, { headers: this.authHeaders });
+    }
+
+    sendTestAuthWebhook(projectFlowId: string): Observable<{ data: SmartAccessWebhookTestResult }> {
+        return this._http.post<{ data: SmartAccessWebhookTestResult }>(
+            `${this.apiUrl}/v3/auth/webhooks/${projectFlowId}/test`,
             {},
             { headers: this.authHeaders }
         );

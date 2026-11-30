@@ -5560,6 +5560,21 @@
                 "badge_required": "MFA：强制",
                 "save": "保存 MFA 策略",
                 "savedToast": "MFA 策略已更新"
+            },
+            "webhookSigning": {
+                "title": "已签名的 auth.* Webhooks (HMAC-SHA256)",
+                "subtitle": "使用 X-Verifik-Signature 验证传入的 auth.login.succeeded、auth.session.revoked、auth.user.*、auth.passkey.* 和 auth.mfa.* Webhook。",
+                "generateSecret": "生成签名密钥",
+                "rotateSecret": "轮换密钥",
+                "sendTest": "发送测试事件",
+                "secretOneTime": "请立即复制此签名密钥 — 之后将不再显示。",
+                "secretLabel": "签名密钥",
+                "notConfigured": "未配置",
+                "verifySnippet": "验证代码片段",
+                "rotatedToast": "Webhook 签名密钥已轮换",
+                "testDeliveredToast": "测试 Webhook 已送达",
+                "testFailedToast": "测试 Webhook 发送失败",
+                "testDeliveredDetail": "已签名的测试事件已送达 (HTTP {{status}})。"
             }
         },
         "loginDetail": {

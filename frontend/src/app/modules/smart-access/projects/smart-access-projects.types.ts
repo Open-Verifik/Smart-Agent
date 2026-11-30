@@ -127,6 +127,30 @@ export interface SmartAccessOidcClientConfig {
     tokenUrl: string;
 }
 
+export interface SmartAccessWebhookSigningConfig {
+    projectFlowId: string;
+    projectId: string | null;
+    webhookId: string | null;
+    webhookName: string;
+    webhookUrl: string;
+    webhookActive: boolean;
+    hasSigningSecret: boolean;
+    signingSecretPreview: string;
+    subscribedEvents: string[];
+    availableEvents: string[];
+}
+
+export interface SmartAccessWebhookTestResult {
+    delivered: boolean;
+    skipped: boolean;
+    eventId?: string;
+    eventType?: string;
+    signed?: boolean;
+    statusCode?: number | null;
+    webhookUrl?: string;
+    error?: string;
+}
+
 export interface AccessProjectFlow {
     _id: string;
     name?: string;

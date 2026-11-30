@@ -5560,6 +5560,21 @@
                 "badge_required": "MFA : Requis",
                 "save": "Enregistrer la politique MFA",
                 "savedToast": "Politique MFA mise à jour"
+            },
+            "webhookSigning": {
+                "title": "Webhooks auth.* signés (HMAC-SHA256)",
+                "subtitle": "Vérifiez les webhooks entrants auth.login.succeeded, auth.session.revoked, auth.user.*, auth.passkey.* et auth.mfa.* avec X-Verifik-Signature.",
+                "generateSecret": "Générer un secret de signature",
+                "rotateSecret": "Renouveler le secret",
+                "sendTest": "Envoyer un événement test",
+                "secretOneTime": "Copiez ce secret de signature maintenant — il ne sera plus affiché.",
+                "secretLabel": "Secret de signature",
+                "notConfigured": "Non configuré",
+                "verifySnippet": "Exemple de vérification",
+                "rotatedToast": "Secret de signature du webhook renouvelé",
+                "testDeliveredToast": "Webhook de test envoyé",
+                "testFailedToast": "Échec de l’envoi du webhook de test",
+                "testDeliveredDetail": "Événement test signé livré (HTTP {{status}})."
             }
         },
         "loginDetail": {

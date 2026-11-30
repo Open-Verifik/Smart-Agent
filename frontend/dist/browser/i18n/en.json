@@ -5843,6 +5843,21 @@
                 "badge_required": "MFA: Required",
                 "save": "Save MFA Policy",
                 "savedToast": "MFA policy updated"
+            },
+            "webhookSigning": {
+                "title": "Signed auth.* Webhooks (HMAC-SHA256)",
+                "subtitle": "Verify incoming auth.login.succeeded, auth.session.revoked, auth.user.*, auth.passkey.*, and auth.mfa.* webhooks using X-Verifik-Signature.",
+                "generateSecret": "Generate signing secret",
+                "rotateSecret": "Rotate secret",
+                "sendTest": "Send test event",
+                "secretOneTime": "Copy this signing secret now — it will not be shown again.",
+                "secretLabel": "Signing secret",
+                "notConfigured": "Not configured",
+                "verifySnippet": "Verification snippet",
+                "rotatedToast": "Webhook signing secret rotated",
+                "testDeliveredToast": "Test webhook delivered",
+                "testFailedToast": "Test webhook delivery failed",
+                "testDeliveredDetail": "Signed test event delivered (HTTP {{status}})."
             }
         },
         "loginDetail": {

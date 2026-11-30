@@ -5560,6 +5560,21 @@
                 "badge_required": "MFA: 필수",
                 "save": "MFA 정책 저장",
                 "savedToast": "MFA 정책이 업데이트되었습니다"
+            },
+            "webhookSigning": {
+                "title": "서명된 auth.* 웹훅 (HMAC-SHA256)",
+                "subtitle": "X-Verifik-Signature 헤더로 auth.login.succeeded, auth.session.revoked, auth.user.*, auth.passkey.*, auth.mfa.* 웹훅을 검증합니다.",
+                "generateSecret": "서명 시크릿 생성",
+                "rotateSecret": "시크릿 교체",
+                "sendTest": "테스트 이벤트 전송",
+                "secretOneTime": "이 서명 시크릿을 지금 복사하세요 — 다시 표시되지 않습니다.",
+                "secretLabel": "서명 시크릿",
+                "notConfigured": "설정되지 않음",
+                "verifySnippet": "검증 코드 스니펫",
+                "rotatedToast": "웹훅 서명 시크릿이 교체되었습니다",
+                "testDeliveredToast": "테스트 웹훅이 전송되었습니다",
+                "testFailedToast": "테스트 웹훅 전송에 실패했습니다",
+                "testDeliveredDetail": "서명된 테스트 이벤트가 전달되었습니다 (HTTP {{status}})."
             }
         },
         "loginDetail": {

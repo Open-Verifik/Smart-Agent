@@ -27,6 +27,8 @@ import type {
     SmartAccessOidcClientConfig,
     SmartAccessSecurity,
     SmartAccessSessionSettings,
+    SmartAccessWebhookSigningConfig,
+    SmartAccessWebhookTestResult,
 } from '../smart-access-projects.types';
 import { SmartAccessProjectsService } from '../smart-access-projects.service';
 import { AccessSignInPreviewComponent } from '../setup/preview/access-sign-in-preview.component';
@@ -118,6 +120,28 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
     oidcConfig = signal<SmartAccessOidcClientConfig | null>(null);
     oidcForm = signal<FormGroup | null>(null);
     rotatedClientSecret = signal<string | null>(null);
+    webhookSigningConfig = signal<SmartAccessWebhookSigningConfig | null>(null);
+    rotatedWebhookSecret = signal<string | null>(null);
+    webhookSigningBusy = signal(false);
+    webhookTestBusy = signal(false);
+    showWebhookVerifySnippet = signal(false);
+    webhookTestResult = signal<SmartAccessWebhookTestResult | null>(null);
+
+    readonly webhookVerifySnippet = `import crypto from 'crypto';
+
+function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
+  const parts = Object.fromEntries(
+    signatureHeader.split(',').map((p) => p.split('='))
+  );
+  const expected = crypto
+    .createHmac('sha256', secret)
+    .update(\`\${parts.t}.\${rawBody}\`)
+    .digest('hex');
+  return crypto.timingSafeEqual(
+    Buffer.from(parts.v1 || '', 'hex'),
+    Buffer.from(expected, 'hex')
+  );
+}`;
 
     flow = computed(() => smartAccessLoginFlow(this.project()));
 
@@ -220,7 +244,10 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
                         this.magicLinkForm.set(this._buildMagicLinkForm(proj));
                         this.mfaForm.set(this._buildMfaForm(proj));
                         const flowId = smartAccessLoginFlow(proj)?._id;
-                        if (flowId) this._loadOidcConfig(flowId);
+                        if (flowId) {
+                            this._loadOidcConfig(flowId);
+                            this._loadWebhookSigningConfig(flowId);
+                        }
                     }
                     this.loading.set(false);
                 },
@@ -552,6 +579,95 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
                 }
             },
         });
+    }
+
+    private _loadWebhookSigningConfig(flowId: string): void {
+        this._projectsService.getWebhookSigningConfig(flowId).subscribe({
+            next: (res) => {
+                if (res?.data) {
+                    this.webhookSigningConfig.set(res.data);
+                }
+            },
+        });
+    }
+
+    rotateWebhookSecret(): void {
+        const flow = this.flow();
+        if (!flow?._id || this.webhookSigningBusy()) return;
+        this.webhookSigningBusy.set(true);
+        this._projectsService.rotateWebhookSigningSecret(flow._id).subscribe({
+            next: (res) => {
+                this.rotatedWebhookSecret.set(res.data.signingSecret);
+                this.webhookSigningConfig.update((c) =>
+                    c
+                        ? {
+                              ...c,
+                              hasSigningSecret: true,
+                              signingSecretPreview: res.data.signingSecretPreview,
+                          }
+                        : {
+                              projectFlowId: flow._id,
+                              projectId: this.project()?._id || null,
+                              webhookId: null,
+                              webhookName: '',
+                              webhookUrl: '',
+                              webhookActive: false,
+                              hasSigningSecret: true,
+                              signingSecretPreview: res.data.signingSecretPreview,
+                              subscribedEvents: [],
+                              availableEvents: [],
+                          }
+                );
+                this.webhookSigningBusy.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.detail.webhookSigning.rotatedToast'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+            error: () => {
+                this.webhookSigningBusy.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+        });
+    }
+
+    sendTestWebhook(): void {
+        const flow = this.flow();
+        if (!flow?._id || this.webhookTestBusy()) return;
+        this.webhookTestBusy.set(true);
+        this.webhookTestResult.set(null);
+        this._projectsService.sendTestAuthWebhook(flow._id).subscribe({
+            next: (res) => {
+                this.webhookTestResult.set(res.data);
+                this.webhookTestBusy.set(false);
+                this._snack.open(
+                    this._transloco.translate(
+                        res.data.delivered
+                            ? 'smartAccessProjects.detail.webhookSigning.testDeliveredToast'
+                            : 'smartAccessProjects.detail.webhookSigning.testFailedToast'
+                    ),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+            error: () => {
+                this.webhookTestBusy.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+        });
+    }
+
+    toggleWebhookVerifySnippet(): void {
+        this.showWebhookVerifySnippet.update((v) => !v);
     }
 
     private _buildOidcForm(cfg: SmartAccessOidcClientConfig): FormGroup {
