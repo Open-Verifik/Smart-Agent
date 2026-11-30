@@ -122,6 +122,14 @@
                                                     {{ flow()?.status }}
                                                 }
                                             </span>
+                                            @if (flow()?._id) {
+                                                <mat-slide-toggle
+                                                    [checked]="loginActive()"
+                                                    [disabled]="statusSaving()"
+                                                    (change)="onFlowStatusToggle($event)"
+                                                    [attr.aria-label]="t('smartAccessProjects.list.active')"
+                                                ></mat-slide-toggle>
+                                            }
                                             <!-- Edit branding pill -->
                                             <button
                                                 type="button"
@@ -274,7 +282,7 @@
 
                             <!-- Biometrics scores -->
                             @if (login.faceLiveness) {
-                                <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div class="mt-5 grid grid-cols-1 gap-3">
                                     <!-- Liveness score -->
                                     <div class="rounded-xl bg-stone-50 px-3 py-3 dark:bg-gray-900/40">
                                         <div class="flex items-center justify-between">
@@ -290,24 +298,6 @@
                                                 class="h-full rounded-full transition-all"
                                                 [ngClass]="scoreBarClass(login.livenessMinScorePct)"
                                                 [style.width.%]="login.livenessMinScorePct"
-                                            ></div>
-                                        </div>
-                                    </div>
-                                    <!-- Search score -->
-                                    <div class="rounded-xl bg-stone-50 px-3 py-3 dark:bg-gray-900/40">
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
-                                                {{ t('smartAccessProjects.detail.searchScore') }}
-                                            </span>
-                                            <span class="text-sm font-bold text-stone-800 dark:text-stone-100">
-                                                {{ login.searchMinScorePct }}%
-                                            </span>
-                                        </div>
-                                        <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-gray-700">
-                                            <div
-                                                class="h-full rounded-full transition-all"
-                                                [ngClass]="scoreBarClass(login.searchMinScorePct)"
-                                                [style.width.%]="login.searchMinScorePct"
                                             ></div>
                                         </div>
                                     </div>

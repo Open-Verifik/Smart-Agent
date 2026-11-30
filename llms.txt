@@ -38,7 +38,10 @@ Automated multi-source background reports with Verification Scores, custom PDF t
 KYC (Know Your Customer) and KYB (Know Your Business) onboarding. Combines document verification, biometric validation (face recognition + liveness detection), and data validation against government registries.
 
 ### smartACCESS
-Passwordless authentication and login. OTP-based verification via SMS, WhatsApp, or email for frictionless user access.
+Passwordless and biometric authentication for web and mobile apps. Supports Email OTP (Mailgun custom templates), Phone OTP (SMS & WhatsApp with fallback), Face Liveness + 1:N recognition, Zero-Knowledge HumanAuthn / HumanID login, Biometric Step-Up, linked SmartEnroll KYC/KYB project whitelisting, and webhooks.
+- No-Code Setup Docs: https://docs.verifik.co/smartaccess
+- API Reference: https://docs.verifik.co/access
+- App Logins & Sessions: https://docs.verifik.co/resources/app-logins
 
 ## x402 Payment Protocol
 
