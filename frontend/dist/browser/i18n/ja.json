@@ -2129,6 +2129,12 @@
                 "postman": "Postmanを開く",
                 "docs": "ドキュメントを見る",
                 "webhooks": "検証結果を受け取るWebhookを作成"
+            },
+            "smartAccess": {
+                "badgeNoCode": "ノーコード",
+                "title": "SmartAccess を設定",
+                "body": "メール、SMS/WhatsApp OTP、顔ライブネス、HumanID によるパスワードレスログインを導入できます。",
+                "cta": "プロジェクトを見る"
             }
         },
         "tutorial": {
@@ -5259,7 +5265,8 @@
                     "tooLarge": "ファイルが {{maxSize}} を超えています。",
                     "notAccepted": "対応していないファイル形式です。",
                     "uploadedSuccessfully": "{{name}} を保存しました。",
-                    "uploadFailed": "ファイルをアップロードできませんでした。"
+                    "uploadFailed": "ファイルをアップロードできませんでした。",
+                    "logoRequiredHint": "セットアップを完了するにはロゴが必要です。"
                 },
                 "flowOrder": {
                     "title": "Enrollment order",
@@ -5496,7 +5503,8 @@
                 "buttonTextColor": "ボタンの文字色",
                 "backgroundColor": "背景色",
                 "imageBackgroundColor": "画像背景の色"
-            }
+            },
+            "statusUpdated": "プロジェクトのステータスが更新されました。"
         },
         "loginDetail": {
             "title": "ログイン記録"
@@ -5600,7 +5608,8 @@
                 "actual_score": "現在のスコア",
                 "additional_options": "追加オプション",
                 "additional_subtitle": "ログイン体験の細かな挙動を調整します。",
-                "at_least_one_method": "続行するには、メール・電話・生体認証のいずれかを少なくとも1つ有効にしてください。"
+                "at_least_one_method": "続行するには、メール・電話・生体認証のいずれかを少なくとも1つ有効にしてください。",
+                "enable_biometrics_hint": "上で生体認証を有効にして、ライブネススコアのしきい値を設定してください。"
             },
             "whitelist": {
                 "title": "データベースを接続",
@@ -5738,10 +5747,6 @@
         "VOTING": "投票",
         "ANTISPOOFING": "アンチスプーフィング",
         "OCR": "OCR",
-        "PEP": "PEP",
-        "PROFESSIONAL_LICENSE": "専門資格",
-        "COMPANY": "企業",
-        "EDUCATION_VERIFICATION": "学歴確認",
         "Biometrics": "生体認証",
         "BIOMETRICS": "生体認証",
         "all": "すべてのカテゴリー",

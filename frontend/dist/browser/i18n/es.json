@@ -2432,6 +2432,12 @@
                 "postman": "Abrir Postman",
                 "docs": "Ver documentación",
                 "webhooks": "Crea webhooks para recibir resultados de verificación"
+            },
+            "smartAccess": {
+                "badgeNoCode": "Sin código",
+                "title": "Configura SmartAccess",
+                "body": "Activa inicio de sesión sin contraseñas con Email, SMS/WhatsApp OTP, prueba de vida facial y HumanID.",
+                "cta": "Ver proyectos"
             }
         },
         "tutorial": {
@@ -5579,7 +5585,8 @@
                     "tooLarge": "El archivo supera {{maxSize}}.",
                     "notAccepted": "Tipo de archivo no admitido.",
                     "uploadedSuccessfully": "Guardado {{name}}.",
-                    "uploadFailed": "No se pudo subir el archivo."
+                    "uploadFailed": "No se pudo subir el archivo.",
+                    "logoRequiredHint": "Se requiere un logotipo para finalizar la configuración."
                 }
             },
             "signUp": {
@@ -5779,7 +5786,8 @@
                 "buttonTextColor": "Color del texto del botón",
                 "backgroundColor": "Color de fondo",
                 "imageBackgroundColor": "Color de fondo de la imagen"
-            }
+            },
+            "statusUpdated": "Estado del proyecto actualizado."
         },
         "loginDetail": {
             "title": "Registro de acceso"
@@ -5883,7 +5891,8 @@
                 "actual_score": "Puntuación actual",
                 "additional_options": "Opciones adicionales",
                 "additional_subtitle": "Ajusta comportamientos secundarios de la experiencia de acceso.",
-                "at_least_one_method": "Activa al menos un método de autenticación (correo, teléfono o biometría) para continuar."
+                "at_least_one_method": "Activa al menos un método de autenticación (correo, teléfono o biometría) para continuar.",
+                "enable_biometrics_hint": "Activa la biometría arriba para configurar el umbral de puntuación de vida."
             },
             "whitelist": {
                 "title": "Conectar base de datos",
@@ -6021,10 +6030,6 @@
         "VOTING": "Votación",
         "ANTISPOOFING": "Anti-Spoofing",
         "OCR": "OCR",
-        "PEP": "PEP",
-        "PROFESSIONAL_LICENSE": "Matrícula profesional",
-        "COMPANY": "Empresa",
-        "EDUCATION_VERIFICATION": "Verificación educativa",
         "Biometrics": "Biometría",
         "BIOMETRICS": "Biometría",
         "all": "Todas las Categorías",
