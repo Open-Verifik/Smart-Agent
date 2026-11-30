@@ -5787,7 +5787,19 @@
                 "backgroundColor": "Background color",
                 "imageBackgroundColor": "Image background color"
             },
-            "statusUpdated": "Project status updated."
+            "statusUpdated": "Project status updated.",
+            "sessionPolicy": {
+                "title": "Session Policy",
+                "subtitle": "Configure access token expiry, session duration, idle timeout, and concurrent session limits.",
+                "save": "Save Policy",
+                "accessTokenTtl": "Access Token TTL (sec)",
+                "sessionTtl": "Session TTL (sec)",
+                "idleTimeout": "Idle Timeout (0 = off)",
+                "maxActiveSessions": "Max Active Sessions",
+                "singleSessionOnly": "Single Session Only",
+                "singleSessionHint": "Automatically revoke previous sessions when a user signs in on a new device.",
+                "savedToast": "Session policy updated"
+            }
         },
         "loginDetail": {
             "title": "Login record"
@@ -5977,6 +5989,56 @@
             "email": "Email",
             "countryCode": "Country code",
             "phone": "Phone"
+        },
+        "users": {
+            "title": "Users & Sessions",
+            "subtitle": "Manage authenticated end users, active sessions, access blocks, and GDPR erasure.",
+            "searchPlaceholder": "Search by name, email, phone, or external ID",
+            "tabs": {
+                "users": "Users",
+                "sessions": "Sessions"
+            },
+            "status": {
+                "all": "All",
+                "active": "Active",
+                "blocked": "Blocked"
+            },
+            "sessionStatus": {
+                "active": "Active",
+                "revoked": "Revoked",
+                "expired": "Expired",
+                "all": "All"
+            },
+            "cols": {
+                "user": "User",
+                "methods": "Auth Methods",
+                "activeSessions": "Active Sessions",
+                "lastLogin": "Last Login",
+                "status": "Status",
+                "actions": "Actions",
+                "factors": "Auth Factors",
+                "deviceIp": "Device & IP",
+                "expiresAt": "Issued / Expires"
+            },
+            "actions": {
+                "sessions": "Sessions",
+                "block": "Block",
+                "unblock": "Unblock",
+                "erase": "Delete (GDPR)",
+                "confirmErase": "Confirm Delete",
+                "revoke": "Revoke",
+                "revokeAll": "Revoke All Active",
+                "confirmRevokeAll": "Confirm Revoke All"
+            },
+            "emptyUsersTitle": "No end users yet",
+            "emptyUsersBody": "Users will appear here once people authenticate through this SmartAccess flow.",
+            "emptySessionsTitle": "No sessions found",
+            "emptySessionsBody": "No active or historical sessions match the selected filters.",
+            "blockedToast": "User blocked and active sessions revoked",
+            "unblockedToast": "User unblocked",
+            "erasedToast": "User and all session records permanently erased",
+            "sessionRevokedToast": "Session revoked",
+            "allRevokedToast": "Active sessions revoked"
         }
     },
     "smartEnrollPlans": {

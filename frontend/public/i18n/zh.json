@@ -5504,7 +5504,19 @@
                 "backgroundColor": "背景颜色",
                 "imageBackgroundColor": "图片背景颜色"
             },
-            "statusUpdated": "项目状态已更新。"
+            "statusUpdated": "项目状态已更新。",
+            "sessionPolicy": {
+                "title": "会话策略",
+                "subtitle": "配置访问令牌过期时间、会话时长、空闲超时与最大并发会话数。",
+                "save": "保存策略",
+                "accessTokenTtl": "令牌有效期 (秒)",
+                "sessionTtl": "会话有效期 (秒)",
+                "idleTimeout": "空闲超时 (0 = 关闭)",
+                "maxActiveSessions": "最大活跃会话数",
+                "singleSessionOnly": "仅允许单设备会话",
+                "singleSessionHint": "用户在新设备登录时自动吊销先前的活跃会话。",
+                "savedToast": "会话策略已更新"
+            }
         },
         "loginDetail": {
             "title": "登录记录"
@@ -5694,6 +5706,56 @@
             "email": "邮箱",
             "countryCode": "国家代码",
             "phone": "手机"
+        },
+        "users": {
+            "title": "用户与会话",
+            "subtitle": "管理已认证的终端用户、活跃会话、封禁及 GDPR 永久删除。",
+            "searchPlaceholder": "按姓名、邮箱、手机号或外部 ID 搜索",
+            "tabs": {
+                "users": "用户",
+                "sessions": "会话"
+            },
+            "status": {
+                "all": "全部",
+                "active": "正常",
+                "blocked": "已封禁"
+            },
+            "sessionStatus": {
+                "active": "活跃",
+                "revoked": "已吊销",
+                "expired": "已过期",
+                "all": "全部"
+            },
+            "cols": {
+                "user": "用户",
+                "methods": "认证方式",
+                "activeSessions": "活跃会话",
+                "lastLogin": "最后登录",
+                "status": "状态",
+                "actions": "操作",
+                "factors": "认证因子",
+                "deviceIp": "设备与 IP",
+                "expiresAt": "签发 / 过期时间"
+            },
+            "actions": {
+                "sessions": "会话",
+                "block": "封禁",
+                "unblock": "解封",
+                "erase": "删除 (GDPR)",
+                "confirmErase": "确认删除",
+                "revoke": "吊销",
+                "revokeAll": "吊销全部活跃会话",
+                "confirmRevokeAll": "确认全部吊销"
+            },
+            "emptyUsersTitle": "暂无用户",
+            "emptyUsersBody": "用户通过此 SmartAccess 流程登录后将显示在此处。",
+            "emptySessionsTitle": "未找到会话",
+            "emptySessionsBody": "没有符合所选筛选条件的会话。",
+            "blockedToast": "已封禁用户并吊销所有活跃会话",
+            "unblockedToast": "已解除用户封禁",
+            "erasedToast": "已永久删除用户及所有会话记录",
+            "sessionRevokedToast": "会话已吊销",
+            "allRevokedToast": "已吊销所有活跃会话"
         }
     },
     "smartEnrollPlans": {

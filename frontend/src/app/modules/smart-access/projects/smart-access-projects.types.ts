@@ -26,6 +26,67 @@ export type SmartAccessFlowIntegrations = {
     webhook?: string | null;
 };
 
+export type SmartAccessSessionSettings = {
+    accessTokenTtlSeconds?: number;
+    sessionTtlSeconds?: number;
+    idleTimeoutSeconds?: number;
+    maxActiveSessions?: number;
+    singleSessionOnly?: boolean;
+};
+
+export interface AuthUserIdentity {
+    provider: string;
+    providerId: string;
+    verified?: boolean;
+    linkedAt?: string;
+}
+
+export interface AuthUserRow {
+    _id: string;
+    client?: string;
+    project?: string;
+    email?: string;
+    emailVerified?: boolean;
+    phone?: string;
+    countryCode?: string;
+    phoneVerified?: boolean;
+    fullName?: string;
+    externalUserId?: string;
+    status: 'active' | 'blocked';
+    blockedAt?: string | null;
+    blockedReason?: string;
+    mfaEnabled?: boolean;
+    identities?: AuthUserIdentity[];
+    lastLoginAt?: string | null;
+    lastLoginMethod?: string | null;
+    loginCount?: number;
+    activeSessionCount?: number;
+    createdAt?: string;
+}
+
+export interface AuthSessionRow {
+    _id: string;
+    client?: string;
+    project?: string;
+    authUser?: AuthUserRow | string;
+    jti: string;
+    amr?: string[];
+    acr?: string;
+    ipAddress?: string;
+    userAgent?: string;
+    deviceInfo?: {
+        browser?: string;
+        os?: string;
+        device?: string;
+    };
+    status: 'active' | 'revoked' | 'expired';
+    lastActivityAt?: string;
+    expiresAt: string;
+    revokedAt?: string | null;
+    revokedReason?: string;
+    createdAt?: string;
+}
+
 export interface AccessProjectFlow {
     _id: string;
     name?: string;
@@ -33,6 +94,7 @@ export interface AccessProjectFlow {
     type?: string;
     version?: number;
     loginSettings?: SmartAccessLoginSettings;
+    sessionSettings?: SmartAccessSessionSettings;
     integrations?: SmartAccessFlowIntegrations;
     security?: SmartAccessSecurity;
     emailTemplates?: Record<string, Record<string, unknown>>;

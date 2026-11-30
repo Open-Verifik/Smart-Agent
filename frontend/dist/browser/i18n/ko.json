@@ -5504,7 +5504,19 @@
                 "backgroundColor": "배경색",
                 "imageBackgroundColor": "이미지 배경색"
             },
-            "statusUpdated": "프로젝트 상태가 업데이트되었습니다."
+            "statusUpdated": "프로젝트 상태가 업데이트되었습니다.",
+            "sessionPolicy": {
+                "title": "세션 정책",
+                "subtitle": "액세스 토큰 만료 시간, 세션 유지 시간, 유휴 시간 초과 및 동시 세션 제한을 설정합니다.",
+                "save": "정책 저장",
+                "accessTokenTtl": "토큰 TTL (초)",
+                "sessionTtl": "세션 TTL (초)",
+                "idleTimeout": "유휴 시간 초과 (0 = 끔)",
+                "maxActiveSessions": "최대 활성 세션",
+                "singleSessionOnly": "단일 세션만 허용",
+                "singleSessionHint": "새 기기에서 로그인하면 이전 세션을 자동으로 해지합니다.",
+                "savedToast": "세션 정책이 업데이트되었습니다"
+            }
         },
         "loginDetail": {
             "title": "로그인 기록"
@@ -5694,6 +5706,56 @@
             "email": "이메일",
             "countryCode": "국가 번호",
             "phone": "전화"
+        },
+        "users": {
+            "title": "사용자 및 세션",
+            "subtitle": "인증된 최종 사용자, 활성 세션, 차단 및 GDPR 삭제를 관리합니다.",
+            "searchPlaceholder": "이름, 이메일, 전화번호 또는 외부 ID로 검색",
+            "tabs": {
+                "users": "사용자",
+                "sessions": "세션"
+            },
+            "status": {
+                "all": "전체",
+                "active": "활성",
+                "blocked": "차단됨"
+            },
+            "sessionStatus": {
+                "active": "활성",
+                "revoked": "해지됨",
+                "expired": "만료됨",
+                "all": "전체"
+            },
+            "cols": {
+                "user": "사용자",
+                "methods": "인증 방식",
+                "activeSessions": "활성 세션",
+                "lastLogin": "마지막 로그인",
+                "status": "상태",
+                "actions": "작업",
+                "factors": "인증 요소",
+                "deviceIp": "기기 및 IP",
+                "expiresAt": "발급 / 만료"
+            },
+            "actions": {
+                "sessions": "세션",
+                "block": "차단",
+                "unblock": "차단 해제",
+                "erase": "삭제 (GDPR)",
+                "confirmErase": "삭제 확인",
+                "revoke": "해지",
+                "revokeAll": "모두 해지",
+                "confirmRevokeAll": "전체 해지 확인"
+            },
+            "emptyUsersTitle": "아직 사용자가 없습니다",
+            "emptyUsersBody": "사용자가 이 SmartAccess 흐름을 통해 로그인하면 여기에 표시됩니다.",
+            "emptySessionsTitle": "세션이 없습니다",
+            "emptySessionsBody": "선택한 필터와 일치하는 세션이 없습니다.",
+            "blockedToast": "사용자가 차단되고 활성 세션이 해지되었습니다",
+            "unblockedToast": "사용자 차단이 해제되었습니다",
+            "erasedToast": "사용자 및 모든 세션 기록이 영구 삭제되었습니다",
+            "sessionRevokedToast": "세션이 해지되었습니다",
+            "allRevokedToast": "활성 세션이 모두 해지되었습니다"
         }
     },
     "smartEnrollPlans": {

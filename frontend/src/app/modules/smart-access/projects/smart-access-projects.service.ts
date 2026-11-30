@@ -12,7 +12,14 @@ import type {
     ProjectMemberLookupRow,
 } from '../../smart-enroll/projects/smart-enroll-projects.types';
 import { projectHasLoginFlow } from './login-flow.util';
-import type { AccessProject, AccessProjectFlow, AppLoginListFilters, AppLoginRow } from './smart-access-projects.types';
+import type {
+    AccessProject,
+    AccessProjectFlow,
+    AppLoginListFilters,
+    AppLoginRow,
+    AuthSessionRow,
+    AuthUserRow,
+} from './smart-access-projects.types';
 
 const LOGIN_TYPE = 'login';
 
@@ -237,6 +244,85 @@ export class SmartAccessProjectsService {
         return this._http.delete(`${this.apiUrl}/v2/project-members/${memberId}`, {
             headers: this.authHeaders,
         });
+    }
+
+    listAuthUsers(
+        projectId: string,
+        page = 1,
+        perPage = 20,
+        filters: { search?: string; status?: string; sort?: string } = {}
+    ): Observable<PaginatedResponse<AuthUserRow>> {
+        const params: Record<string, string> = {
+            project: projectId,
+            page: String(page),
+            perPage: String(perPage),
+            sort: filters.sort?.trim() || '-lastLoginAt',
+        };
+        if (filters.search?.trim()) params['search'] = filters.search.trim();
+        if (filters.status && filters.status !== 'all') params['status'] = filters.status;
+        return this._http.get<PaginatedResponse<AuthUserRow>>(`${this.apiUrl}/v3/auth/users`, {
+            params,
+            headers: this.authHeaders,
+        });
+    }
+
+    blockAuthUser(userId: string, reason = ''): Observable<{ data: { user: AuthUserRow; revokedSessions: number } }> {
+        return this._http.post<{ data: { user: AuthUserRow; revokedSessions: number } }>(
+            `${this.apiUrl}/v3/auth/users/${userId}/block`,
+            { reason },
+            { headers: this.authHeaders }
+        );
+    }
+
+    unblockAuthUser(userId: string): Observable<{ data: AuthUserRow }> {
+        return this._http.post<{ data: AuthUserRow }>(
+            `${this.apiUrl}/v3/auth/users/${userId}/unblock`,
+            {},
+            { headers: this.authHeaders }
+        );
+    }
+
+    eraseAuthUser(userId: string): Observable<{ data: { erased: boolean; userId: string; deletedSessions: number } }> {
+        return this._http.delete<{ data: { erased: boolean; userId: string; deletedSessions: number } }>(
+            `${this.apiUrl}/v3/auth/users/${userId}`,
+            { headers: this.authHeaders }
+        );
+    }
+
+    listAuthSessions(
+        projectId: string,
+        page = 1,
+        perPage = 20,
+        filters: { authUser?: string; status?: string; sort?: string } = {}
+    ): Observable<PaginatedResponse<AuthSessionRow>> {
+        const params: Record<string, string> = {
+            project: projectId,
+            page: String(page),
+            perPage: String(perPage),
+            sort: filters.sort?.trim() || '-createdAt',
+        };
+        if (filters.authUser) params['authUser'] = filters.authUser;
+        if (filters.status && filters.status !== 'all') params['status'] = filters.status;
+        return this._http.get<PaginatedResponse<AuthSessionRow>>(`${this.apiUrl}/v3/auth/sessions`, {
+            params,
+            headers: this.authHeaders,
+        });
+    }
+
+    revokeAuthSession(sessionId: string, reason = 'admin_revoked'): Observable<{ data: AuthSessionRow }> {
+        return this._http.post<{ data: AuthSessionRow }>(
+            `${this.apiUrl}/v3/auth/sessions/${sessionId}/revoke`,
+            { reason },
+            { headers: this.authHeaders }
+        );
+    }
+
+    revokeAllAuthSessions(payload: { authUser?: string; project?: string; reason?: string }): Observable<{ data: { revokedCount: number } }> {
+        return this._http.post<{ data: { revokedCount: number } }>(
+            `${this.apiUrl}/v3/auth/sessions/revoke-all`,
+            payload,
+            { headers: this.authHeaders }
+        );
     }
 
     private _fetchStaffProjectIds(staffId: string): Observable<string[]> {

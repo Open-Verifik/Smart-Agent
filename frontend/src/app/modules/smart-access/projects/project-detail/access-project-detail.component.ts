@@ -4,7 +4,9 @@ import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
@@ -17,7 +19,13 @@ import {
     isIncompleteSmartAccessWizard,
     resumeStepIndex,
 } from '../setup/smart-access-setup-draft.util';
-import type { AccessProject, SmartAccessLoginSettings, SmartAccessSecurity, SmartAccessFlowIntegrations } from '../smart-access-projects.types';
+import type {
+    AccessProject,
+    SmartAccessFlowIntegrations,
+    SmartAccessLoginSettings,
+    SmartAccessSecurity,
+    SmartAccessSessionSettings,
+} from '../smart-access-projects.types';
 import { SmartAccessProjectsService } from '../smart-access-projects.service';
 import { AccessSignInPreviewComponent } from '../setup/preview/access-sign-in-preview.component';
 import { ProjectFlowOtpEmailEditorComponent } from 'app/core/project-flow-otp-email/project-flow-otp-email-editor.component';
@@ -61,7 +69,9 @@ interface LoginPreview {
         RouterModule,
         ClipboardModule,
         MatButtonModule,
+        MatFormFieldModule,
         MatIconModule,
+        MatInputModule,
         MatProgressSpinnerModule,
         MatSlideToggleModule,
         MatSnackBarModule,
@@ -86,11 +96,13 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
     project = signal<AccessProject | null>(null);
     loading = signal(true);
     statusSaving = signal(false);
+    sessionSaving = signal(false);
     errorKey = signal<string | null>(null);
     showOtpEmailEditor = signal(false);
 
     /** Reactive form used only to drive the sign-in preview widget. */
     previewForm = signal<FormGroup | null>(null);
+    sessionPolicyForm = signal<FormGroup | null>(null);
 
     flow = computed(() => smartAccessLoginFlow(this.project()));
 
@@ -185,6 +197,7 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
                     } else {
                         this.project.set(proj);
                         this.previewForm.set(this._buildPreviewForm(proj));
+                        this.sessionPolicyForm.set(this._buildSessionPolicyForm(proj));
                     }
                     this.loading.set(false);
                 },
@@ -262,6 +275,62 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
         void this._router.navigate(['/smart-access/projects', id, 'records']);
     }
 
+    openUsers(): void {
+        const id = this.project()?._id;
+        if (!id) return;
+        void this._router.navigate(['/smart-access/projects', id, 'users']);
+    }
+
+    saveSessionPolicy(): void {
+        const flow = this.flow();
+        const form = this.sessionPolicyForm();
+        if (!flow?._id || !form || this.sessionSaving()) return;
+
+        const raw = form.getRawValue() as SmartAccessSessionSettings;
+        const clamp = (val: unknown, min: number, max: number, fallback: number): number => {
+            const num = Number(val);
+            if (!Number.isFinite(num)) return fallback;
+            return Math.min(max, Math.max(min, Math.trunc(num)));
+        };
+
+        const sessionSettings: SmartAccessSessionSettings = {
+            accessTokenTtlSeconds: clamp(raw.accessTokenTtlSeconds, 60, 86400, 900),
+            sessionTtlSeconds: clamp(raw.sessionTtlSeconds, 300, 2592000, 86400),
+            idleTimeoutSeconds: clamp(raw.idleTimeoutSeconds, 0, 86400, 0),
+            maxActiveSessions: clamp(raw.maxActiveSessions, 1, 100, 10),
+            singleSessionOnly: !!raw.singleSessionOnly,
+        };
+        form.patchValue(sessionSettings);
+
+        this.sessionSaving.set(true);
+        this._projectsService.updateProjectFlow(flow._id, { sessionSettings }).subscribe({
+            next: (res) => {
+                const updated = res?.data?.sessionSettings ?? sessionSettings;
+                this.project.update((current) => {
+                    if (!current) return current;
+                    const flows = normalizeProjectFlows(current.projectFlows).map((f) =>
+                        f._id === flow._id ? { ...f, sessionSettings: updated } : f
+                    );
+                    return { ...current, projectFlows: flows };
+                });
+                this.sessionSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.detail.sessionPolicy.savedToast'),
+                    this._transloco.translate('close'),
+                    { duration: 2500 }
+                );
+            },
+            error: () => {
+                this.sessionSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+        });
+    }
+
     openLive(): void {
         const url = this.liveUrl();
         if (!url || typeof window === 'undefined') return;
@@ -320,6 +389,18 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
                     showFaceLivenessRecommendation: [!!ls.showFaceLivenessRecommendation],
                 }),
             }),
+        });
+    }
+
+    private _buildSessionPolicyForm(proj: AccessProject): FormGroup {
+        const flow = smartAccessLoginFlow(proj);
+        const s = flow?.sessionSettings ?? {};
+        return this._fb.group({
+            accessTokenTtlSeconds: [s.accessTokenTtlSeconds ?? 900],
+            sessionTtlSeconds: [s.sessionTtlSeconds ?? 86400],
+            idleTimeoutSeconds: [s.idleTimeoutSeconds ?? 0],
+            maxActiveSessions: [s.maxActiveSessions ?? 10],
+            singleSessionOnly: [!!s.singleSessionOnly],
         });
     }
 }

@@ -5504,7 +5504,19 @@
                 "backgroundColor": "Cor de fundo",
                 "imageBackgroundColor": "Cor de fundo da imagem"
             },
-            "statusUpdated": "Status do projeto atualizado."
+            "statusUpdated": "Status do projeto atualizado.",
+            "sessionPolicy": {
+                "title": "Política de Sessões",
+                "subtitle": "Configure expiração de token, duração da sessão, inatividade e limite de sessões simultâneas.",
+                "save": "Salvar política",
+                "accessTokenTtl": "TTL do token (seg)",
+                "sessionTtl": "TTL da sessão (seg)",
+                "idleTimeout": "Inatividade (0 = desligado)",
+                "maxActiveSessions": "Máx. sessões ativas",
+                "singleSessionOnly": "Apenas uma sessão",
+                "singleSessionHint": "Revogar sessões anteriores automaticamente ao entrar em um novo dispositivo.",
+                "savedToast": "Política de sessões atualizada"
+            }
         },
         "loginDetail": {
             "title": "Registo de início de sessão"
@@ -5694,6 +5706,56 @@
             "email": "E-mail",
             "countryCode": "Indicativo do país",
             "phone": "Telefone"
+        },
+        "users": {
+            "title": "Usuários e Sessões",
+            "subtitle": "Gerencie usuários autenticados, sessões ativas, bloqueios e exclusão GDPR.",
+            "searchPlaceholder": "Buscar por nome, e-mail, telefone ou ID externo",
+            "tabs": {
+                "users": "Usuários",
+                "sessions": "Sessões"
+            },
+            "status": {
+                "all": "Todos",
+                "active": "Ativo",
+                "blocked": "Bloqueado"
+            },
+            "sessionStatus": {
+                "active": "Ativa",
+                "revoked": "Revogada",
+                "expired": "Expirada",
+                "all": "Todas"
+            },
+            "cols": {
+                "user": "Usuário",
+                "methods": "Métodos",
+                "activeSessions": "Sessões ativas",
+                "lastLogin": "Último acesso",
+                "status": "Status",
+                "actions": "Ações",
+                "factors": "Fatores",
+                "deviceIp": "Dispositivo e IP",
+                "expiresAt": "Emissão / Expiração"
+            },
+            "actions": {
+                "sessions": "Sessões",
+                "block": "Bloquear",
+                "unblock": "Desbloquear",
+                "erase": "Excluir (GDPR)",
+                "confirmErase": "Confirmar exclusão",
+                "revoke": "Revogar",
+                "revokeAll": "Revogar todas ativas",
+                "confirmRevokeAll": "Confirmar revogar todas"
+            },
+            "emptyUsersTitle": "Nenhum usuário ainda",
+            "emptyUsersBody": "Os usuários aparecerão aqui após autenticarem neste fluxo SmartAccess.",
+            "emptySessionsTitle": "Nenhuma sessão encontrada",
+            "emptySessionsBody": "Nenhuma sessão corresponde aos filtros selecionados.",
+            "blockedToast": "Usuário bloqueado e sessões ativas revogadas",
+            "unblockedToast": "Usuário desbloqueado",
+            "erasedToast": "Usuário e sessões excluídos permanentemente",
+            "sessionRevokedToast": "Sessão revogada",
+            "allRevokedToast": "Sessões ativas revogadas"
         }
     },
     "smartEnrollPlans": {

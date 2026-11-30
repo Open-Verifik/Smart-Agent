@@ -44,6 +44,13 @@ export default [
             import('./project-records/access-project-records.component').then((m) => m.AccessProjectRecordsComponent),
     },
     {
+        path: ':projectId/users',
+        canActivate: [staffPermissionGuard],
+        data: { permission: { resource: 'smartAccess', action: 'read' } },
+        loadComponent: () =>
+            import('./project-users/access-project-users.component').then((m) => m.AccessProjectUsersComponent),
+    },
+    {
         path: ':projectId/staff',
         canActivate: [staffPermissionGuard],
         data: { permission: { any: [['team', 'read'], ['smartAccess', 'update']] } },

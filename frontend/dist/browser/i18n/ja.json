@@ -5504,7 +5504,19 @@
                 "backgroundColor": "背景色",
                 "imageBackgroundColor": "画像背景の色"
             },
-            "statusUpdated": "プロジェクトのステータスが更新されました。"
+            "statusUpdated": "プロジェクトのステータスが更新されました。",
+            "sessionPolicy": {
+                "title": "セッションポリシー",
+                "subtitle": "アクセストークンの有効期限、セッション期間、アイドルタイムアウト、最大同時セッション数を設定します。",
+                "save": "ポリシーを保存",
+                "accessTokenTtl": "トークン TTL (秒)",
+                "sessionTtl": "セッション TTL (秒)",
+                "idleTimeout": "アイドルタイムアウト (0 = 無効)",
+                "maxActiveSessions": "最大アクティブセッション数",
+                "singleSessionOnly": "単一セッションのみ",
+                "singleSessionHint": "新しいデバイスでサインインすると、以前のセッションを自動的に取り消します。",
+                "savedToast": "セッションポリシーを更新しました"
+            }
         },
         "loginDetail": {
             "title": "ログイン記録"
@@ -5694,6 +5706,56 @@
             "email": "メール",
             "countryCode": "国番号",
             "phone": "電話"
+        },
+        "users": {
+            "title": "ユーザーとセッション",
+            "subtitle": "認証済みエンドユーザー、アクティブなセッション、ブロック、GDPR削除を管理します。",
+            "searchPlaceholder": "名前・メール・電話番号・外部IDで検索",
+            "tabs": {
+                "users": "ユーザー",
+                "sessions": "セッション"
+            },
+            "status": {
+                "all": "すべて",
+                "active": "有効",
+                "blocked": "ブロック済み"
+            },
+            "sessionStatus": {
+                "active": "有効",
+                "revoked": "取り消し済み",
+                "expired": "期限切れ",
+                "all": "すべて"
+            },
+            "cols": {
+                "user": "ユーザー",
+                "methods": "認証方法",
+                "activeSessions": "アクティブセッション",
+                "lastLogin": "最終ログイン",
+                "status": "ステータス",
+                "actions": "操作",
+                "factors": "認証要素",
+                "deviceIp": "デバイス・IP",
+                "expiresAt": "発行 / 有効期限"
+            },
+            "actions": {
+                "sessions": "セッション",
+                "block": "ブロック",
+                "unblock": "ブロック解除",
+                "erase": "削除 (GDPR)",
+                "confirmErase": "削除を確認",
+                "revoke": "取り消す",
+                "revokeAll": "すべて取り消す",
+                "confirmRevokeAll": "全取り消しを確認"
+            },
+            "emptyUsersTitle": "まだユーザーがいません",
+            "emptyUsersBody": "ユーザーがこのフローで認証すると表示されます。",
+            "emptySessionsTitle": "セッションが見つかりません",
+            "emptySessionsBody": "選択したフィルターに一致するセッションはありません。",
+            "blockedToast": "ユーザーをブロックし、セッションを取り消しました",
+            "unblockedToast": "ユーザーのブロックを解除しました",
+            "erasedToast": "ユーザーとセッションを完全に削除しました",
+            "sessionRevokedToast": "セッションを取り消しました",
+            "allRevokedToast": "アクティブなセッションをすべて取り消しました"
         }
     },
     "smartEnrollPlans": {

@@ -1,0 +1,345 @@
+<ng-container *transloco="let t">
+    <div class="flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
+        <!-- Header -->
+        <header class="border-b border-stone-200/90 bg-white/90 px-5 py-6 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90 md:px-8 md:py-8">
+            <div class="mx-auto max-w-6xl">
+                <div class="flex flex-wrap items-center text-xs font-medium leading-none text-stone-500 dark:text-stone-400">
+                    <a routerLink="/chat" class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300">Verifik</a>
+                    <mat-icon class="icon-size-4 mx-2 text-stone-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
+                    <a routerLink="/smart-access/projects" class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300">
+                        {{ t('smartAccessProjects.title') }}
+                    </a>
+                    <mat-icon class="icon-size-4 mx-2 text-stone-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
+                    <a [routerLink]="['/smart-access/projects', projectId]" class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300">
+                        {{ projectName() || projectId }}
+                    </a>
+                    <mat-icon class="icon-size-4 mx-2 text-stone-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
+                    <span class="cursor-default text-stone-600 dark:text-stone-300">{{ t('smartAccessProjects.users.title') }}</span>
+                </div>
+
+                <div class="mt-5 flex flex-wrap items-start justify-between gap-4">
+                    <div class="flex min-w-0 items-start gap-3">
+                        <button
+                            mat-icon-button
+                            type="button"
+                            (click)="goToProject()"
+                            class="shrink-0 !text-stone-600 dark:!text-stone-300"
+                            [attr.aria-label]="t('smartAccessProjects.backToProject')"
+                        >
+                            <mat-icon>arrow_back</mat-icon>
+                        </button>
+                        <div class="min-w-0">
+                            <h1 class="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white md:text-3xl">
+                                {{ t('smartAccessProjects.users.title') }}
+                            </h1>
+                            <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">
+                                {{ t('smartAccessProjects.users.subtitle') }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <mat-button-toggle-group
+                        [value]="activeTab()"
+                        (change)="switchTab($event.value)"
+                        class="!rounded-xl !border !border-stone-200/90 dark:!border-gray-700"
+                    >
+                        <mat-button-toggle value="users">{{ t('smartAccessProjects.users.tabs.users') }}</mat-button-toggle>
+                        <mat-button-toggle value="sessions">{{ t('smartAccessProjects.users.tabs.sessions') }}</mat-button-toggle>
+                    </mat-button-toggle-group>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex flex-auto flex-col px-5 py-8 md:px-8 md:py-10">
+            <div class="mx-auto w-full max-w-6xl">
+                @if (errorKey()) {
+                    <div class="mb-4 rounded-2xl border border-red-200/90 bg-red-50/90 p-4 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
+                        {{ t(errorKey()!) }}
+                    </div>
+                }
+
+                <!-- USERS TAB -->
+                @if (activeTab() === 'users') {
+                    <div class="mb-4 flex flex-wrap items-end gap-3">
+                        <mat-form-field appearance="outline" class="w-full max-w-md flex-1" subscriptSizing="dynamic">
+                            <mat-icon matPrefix class="mr-2">search</mat-icon>
+                            <input
+                                matInput
+                                [(ngModel)]="userSearchInput"
+                                (ngModelChange)="onUserSearchInput()"
+                                [placeholder]="t('smartAccessProjects.users.searchPlaceholder')"
+                            />
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" class="w-full sm:w-52" subscriptSizing="dynamic">
+                            <mat-label>{{ t('smartAccessProjects.filterStatus') }}</mat-label>
+                            <mat-select [value]="userStatusFilter()" (selectionChange)="onUserStatusChange($event.value)">
+                                @for (opt of userStatusOptions; track opt) {
+                                    <mat-option [value]="opt">{{ t('smartAccessProjects.users.status.' + opt) }}</mat-option>
+                                }
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+
+                    @if (usersLoading()) {
+                        <div class="flex justify-center py-16">
+                            <mat-spinner diameter="40"></mat-spinner>
+                        </div>
+                    } @else if (users().length === 0) {
+                        <div class="rounded-2xl border border-stone-200/90 bg-white p-10 text-center dark:border-gray-700 dark:bg-gray-900/40">
+                            <p class="text-base font-medium text-stone-800 dark:text-stone-100">{{ t('smartAccessProjects.users.emptyUsersTitle') }}</p>
+                            <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">{{ t('smartAccessProjects.users.emptyUsersBody') }}</p>
+                        </div>
+                    } @else {
+                        <div class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white dark:border-gray-700 dark:bg-gray-900/40">
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-stone-200 text-left text-sm dark:divide-gray-800">
+                                    <thead class="bg-stone-50/90 text-xs font-semibold uppercase tracking-wide text-stone-500 dark:bg-gray-900 dark:text-stone-400">
+                                        <tr>
+                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.user') }}</th>
+                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.methods') }}</th>
+                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.activeSessions') }}</th>
+                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.lastLogin') }}</th>
+                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.status') }}</th>
+                                            <th class="px-4 py-3 text-right">{{ t('smartAccessProjects.users.cols.actions') }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-stone-100 dark:divide-gray-800">
+                                        @for (user of users(); track user._id) {
+                                            <tr class="hover:bg-stone-50/70 dark:hover:bg-gray-900/60">
+                                                <td class="px-4 py-3">
+                                                    <div class="font-medium text-stone-900 dark:text-white">{{ userDisplayLabel(user) }}</div>
+                                                    @if (user.email) {
+                                                        <div class="text-xs text-stone-500 dark:text-stone-400">{{ user.email }}</div>
+                                                    }
+                                                    @if (user.phone) {
+                                                        <div class="text-xs text-stone-500 dark:text-stone-400">{{ user.phone }}</div>
+                                                    }
+                                                </td>
+                                                <td class="px-4 py-3">
+                                                    <div class="flex flex-wrap gap-1">
+                                                        @for (ident of user.identities || []; track ident.provider + ':' + ident.providerId) {
+                                                            <span class="rounded-full border border-stone-200 bg-stone-50 px-2 py-0.5 text-xs font-medium text-stone-700 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200">
+                                                                {{ ident.provider }}
+                                                            </span>
+                                                        }
+                                                    </div>
+                                                </td>
+                                                <td class="px-4 py-3 font-medium text-stone-800 dark:text-stone-100">
+                                                    {{ user.activeSessionCount ?? 0 }}
+                                                </td>
+                                                <td class="px-4 py-3 text-xs text-stone-600 dark:text-stone-300">
+                                                    {{ user.lastLoginAt ? (user.lastLoginAt | date:'short') : '—' }}
+                                                </td>
+                                                <td class="px-4 py-3">
+                                                    <span
+                                                        class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                                                        [ngClass]="user.status === 'active'
+                                                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
+                                                            : 'bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-200'"
+                                                    >
+                                                        {{ t('smartAccessProjects.users.status.' + user.status) }}
+                                                    </span>
+                                                </td>
+                                                <td class="px-4 py-3 text-right">
+                                                    <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
+                                                        <button mat-stroked-button type="button" class="rounded-lg text-xs" (click)="viewUserSessions(user)">
+                                                            {{ t('smartAccessProjects.users.actions.sessions') }}
+                                                        </button>
+                                                        <button
+                                                            mat-stroked-button
+                                                            type="button"
+                                                            class="rounded-lg text-xs"
+                                                            [disabled]="busyUserId() === user._id"
+                                                            (click)="toggleBlockUser(user)"
+                                                        >
+                                                            {{ t(user.status === 'blocked' ? 'smartAccessProjects.users.actions.unblock' : 'smartAccessProjects.users.actions.block') }}
+                                                        </button>
+                                                        @if (confirmEraseUserId() === user._id) {
+                                                            <button
+                                                                mat-flat-button
+                                                                color="warn"
+                                                                type="button"
+                                                                class="rounded-lg text-xs"
+                                                                [disabled]="busyUserId() === user._id"
+                                                                (click)="requestEraseUser(user)"
+                                                            >
+                                                                {{ t('smartAccessProjects.users.actions.confirmErase') }}
+                                                            </button>
+                                                            <button mat-button type="button" class="text-xs" (click)="cancelErase()">
+                                                                {{ t('cancel') }}
+                                                            </button>
+                                                        } @else {
+                                                            <button
+                                                                mat-stroked-button
+                                                                color="warn"
+                                                                type="button"
+                                                                class="rounded-lg text-xs"
+                                                                [disabled]="busyUserId() === user._id"
+                                                                (click)="requestEraseUser(user)"
+                                                            >
+                                                                {{ t('smartAccessProjects.users.actions.erase') }}
+                                                            </button>
+                                                        }
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <mat-paginator
+                                [length]="usersTotal()"
+                                [pageSize]="usersPageSize"
+                                [pageIndex]="usersPageIndex"
+                                [pageSizeOptions]="pageSizeOptions"
+                                (page)="onUsersPageChange($event)"
+                            ></mat-paginator>
+                        </div>
+                    }
+                }
+
+                <!-- SESSIONS TAB -->
+                @if (activeTab() === 'sessions') {
+                    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <mat-form-field appearance="outline" class="w-full sm:w-52" subscriptSizing="dynamic">
+                                <mat-label>{{ t('smartAccessProjects.filterStatus') }}</mat-label>
+                                <mat-select [value]="sessionStatusFilter()" (selectionChange)="onSessionStatusChange($event.value)">
+                                    @for (opt of sessionStatusOptions; track opt) {
+                                        <mat-option [value]="opt">{{ t('smartAccessProjects.users.sessionStatus.' + opt) }}</mat-option>
+                                    }
+                                </mat-select>
+                            </mat-form-field>
+
+                            @if (selectedUserFilter(); as u) {
+                                <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-200">
+                                    {{ userDisplayLabel(u) }}
+                                    <button type="button" (click)="clearUserFilter()" class="inline-flex items-center hover:opacity-75" [attr.aria-label]="t('smartAccessProjects.clearFilters')">
+                                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">close</mat-icon>
+                                    </button>
+                                </span>
+                            }
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            @if (confirmRevokeAll()) {
+                                <button mat-flat-button color="warn" type="button" class="rounded-xl" (click)="triggerRevokeAll()">
+                                    {{ t('smartAccessProjects.users.actions.confirmRevokeAll') }}
+                                </button>
+                                <button mat-button type="button" (click)="cancelRevokeAll()">{{ t('cancel') }}</button>
+                            } @else {
+                                <button
+                                    mat-stroked-button
+                                    color="warn"
+                                    type="button"
+                                    class="rounded-xl"
+                                    [disabled]="!hasActiveSessions() || sessionsTotal() === 0"
+                                    (click)="triggerRevokeAll()"
+                                >
+                                    {{ t('smartAccessProjects.users.actions.revokeAll') }}
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    @if (sessionsLoading()) {
+                        <div class="flex justify-center py-16">
+                            <mat-spinner diameter="40"></mat-spinner>
+                        </div>
+                    } @else if (sessions().length === 0) {
+                        <div class="rounded-2xl border border-stone-200/90 bg-white p-10 text-center dark:border-gray-700 dark:bg-gray-900/40">
+                            <p class="text-base font-medium text-stone-800 dark:text-stone-100">{{ t('smartAccessProjects.users.emptySessionsTitle') }}</p>
+                            <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">{{ t('smartAccessProjects.users.emptySessionsBody') }}</p>
+                        </div>
+                    } @else {
+                        <div class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white dark:border-gray-700 dark:bg-gray-900/40">
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-stone-200 text-left text-sm dark:divide-gray-800">
+                                    <thead class="bg-stone-50/90 text-xs font-semibold uppercase tracking-wide text-stone-500 dark:bg-gray-900 dark:text-stone-400">
+                                        <tr>
+                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.user') }}</th>
+                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.factors') }}</th>
+                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.deviceIp') }}</th>
+                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.expiresAt') }}</th>
+                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.status') }}</th>
+                                            <th class="px-4 py-3 text-right">{{ t('smartAccessProjects.users.cols.actions') }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-stone-100 dark:divide-gray-800">
+                                        @for (s of sessions(); track s._id) {
+                                            <tr class="hover:bg-stone-50/70 dark:hover:bg-gray-900/60">
+                                                <td class="px-4 py-3 font-medium text-stone-900 dark:text-white">
+                                                    {{ userDisplayLabel(s.authUser) }}
+                                                </td>
+                                                <td class="px-4 py-3">
+                                                    <div class="flex flex-wrap items-center gap-1">
+                                                        @for (factor of s.amr || []; track factor) {
+                                                            <span class="rounded-full border border-stone-200 bg-stone-50 px-2 py-0.5 text-xs font-medium text-stone-700 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200">
+                                                                {{ factor }}
+                                                            </span>
+                                                        }
+                                                        @if (s.acr) {
+                                                            <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold uppercase text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-200">
+                                                                {{ s.acr }}
+                                                            </span>
+                                                        }
+                                                    </div>
+                                                </td>
+                                                <td class="px-4 py-3 text-xs text-stone-600 dark:text-stone-300">
+                                                    <div>{{ deviceLabel(s) }}</div>
+                                                    @if (s.ipAddress) {
+                                                        <div class="font-mono text-[11px] text-stone-400">{{ s.ipAddress }}</div>
+                                                    }
+                                                </td>
+                                                <td class="px-4 py-3 text-xs text-stone-600 dark:text-stone-300">
+                                                    <div>{{ s.createdAt | date:'short' }}</div>
+                                                    <div class="text-stone-400">→ {{ s.expiresAt | date:'short' }}</div>
+                                                </td>
+                                                <td class="px-4 py-3">
+                                                    <span
+                                                        class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                                                        [ngClass]="s.status === 'active'
+                                                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
+                                                            : s.status === 'revoked'
+                                                                ? 'bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-200'
+                                                                : 'bg-stone-200 text-stone-700 dark:bg-gray-800 dark:text-stone-300'"
+                                                    >
+                                                        {{ t('smartAccessProjects.users.sessionStatus.' + s.status) }}
+                                                    </span>
+                                                </td>
+                                                <td class="px-4 py-3 text-right">
+                                                    @if (s.status === 'active') {
+                                                        <button
+                                                            mat-stroked-button
+                                                            color="warn"
+                                                            type="button"
+                                                            class="rounded-lg text-xs"
+                                                            [disabled]="busySessionId() === s._id"
+                                                            (click)="revokeSession(s)"
+                                                        >
+                                                            {{ t('smartAccessProjects.users.actions.revoke') }}
+                                                        </button>
+                                                    } @else {
+                                                        <span class="text-xs text-stone-400">{{ s.revokedReason || '—' }}</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <mat-paginator
+                                [length]="sessionsTotal()"
+                                [pageSize]="sessionsPageSize"
+                                [pageIndex]="sessionsPageIndex"
+                                [pageSizeOptions]="pageSizeOptions"
+                                (page)="onSessionsPageChange($event)"
+                            ></mat-paginator>
+                        </div>
+                    }
+                }
+            </div>
+        </main>
+    </div>
+</ng-container>
