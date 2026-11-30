@@ -5829,6 +5829,20 @@
                 "sameBrowser": "Pedir confirmación si se abre en otro navegador o dispositivo",
                 "save": "Guardar enlace mágico",
                 "savedToast": "Configuración de enlace mágico guardada"
+            },
+            "mfa": {
+                "title": "MFA con autenticador (TOTP)",
+                "subtitle": "Exige u ofrece apps autenticadoras RFC 6238 (Google Authenticator, Authy, 1Password) con 10 códigos de recuperación.",
+                "policyLabel": "Política de MFA",
+                "policy_off": "Desactivado",
+                "policy_optional": "Opcional (el usuario puede activar u omitir)",
+                "policy_required": "Obligatorio en cada inicio de sesión",
+                "issuerLabel": "Etiqueta de emisor (opcional)",
+                "issuerHint": "Se muestra en la app autenticadora; usa el nombre del proyecto por defecto",
+                "badge_optional": "MFA: Opcional",
+                "badge_required": "MFA: Obligatorio",
+                "save": "Guardar política MFA",
+                "savedToast": "Política de MFA actualizada"
             }
         },
         "loginDetail": {
@@ -6062,7 +6076,8 @@
                 "confirmErase": "Confirmar eliminación",
                 "revoke": "Revocar",
                 "revokeAll": "Revocar todas activas",
-                "confirmRevokeAll": "Confirmar revocar todas"
+                "confirmRevokeAll": "Confirmar revocar todas",
+                "resetMfa": "Restablecer MFA"
             },
             "emptyUsersTitle": "Aún no hay usuarios",
             "emptyUsersBody": "Los usuarios aparecerán aquí cuando completen un inicio de sesión en este flujo.",
@@ -6083,7 +6098,8 @@
             "backedUp": "Respaldada",
             "emptyPasskeysTitle": "No hay passkeys registradas",
             "emptyPasskeysBody": "Las passkeys FIDO2 WebAuthn registradas en este proyecto aparecerán aquí.",
-            "passkeyRevokedToast": "Passkey revocada"
+            "passkeyRevokedToast": "Passkey revocada",
+            "mfaResetToast": "MFA del usuario restablecido"
         }
     },
     "smartEnrollPlans": {

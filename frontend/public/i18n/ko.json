@@ -5546,6 +5546,20 @@
                 "sameBrowser": "다른 브라우저나 기기에서 열 때 확인 요구",
                 "save": "매직 링크 저장",
                 "savedToast": "매직 링크 설정이 업데이트되었습니다"
+            },
+            "mfa": {
+                "title": "인증 앱 MFA (TOTP)",
+                "subtitle": "10개의 일회용 복구 코드와 함께 RFC 6238 인증 앱을 선택 또는 필수로 제공합니다.",
+                "policyLabel": "MFA 정책",
+                "policy_off": "사용 안 함",
+                "policy_optional": "선택 사항 (등록 또는 건너뛰기 가능)",
+                "policy_required": "모든 로그인에 필수",
+                "issuerLabel": "발급자 레이블 (선택 사항)",
+                "issuerHint": "인증 앱에 표시됩니다(기본값: 프로젝트 이름)",
+                "badge_optional": "MFA: 선택",
+                "badge_required": "MFA: 필수",
+                "save": "MFA 정책 저장",
+                "savedToast": "MFA 정책이 업데이트되었습니다"
             }
         },
         "loginDetail": {
@@ -5779,7 +5793,8 @@
                 "confirmErase": "삭제 확인",
                 "revoke": "해지",
                 "revokeAll": "모두 해지",
-                "confirmRevokeAll": "전체 해지 확인"
+                "confirmRevokeAll": "전체 해지 확인",
+                "resetMfa": "MFA 재설정"
             },
             "emptyUsersTitle": "아직 사용자가 없습니다",
             "emptyUsersBody": "사용자가 이 SmartAccess 흐름을 통해 로그인하면 여기에 표시됩니다.",
@@ -5800,7 +5815,8 @@
             "backedUp": "백업됨",
             "emptyPasskeysTitle": "등록된 패스키가 없습니다",
             "emptyPasskeysBody": "이 프로젝트에 등록된 FIDO2 WebAuthn 패스키가 여기에 표시됩니다.",
-            "passkeyRevokedToast": "패스키가 해지되었습니다"
+            "passkeyRevokedToast": "패스키가 해지되었습니다",
+            "mfaResetToast": "사용자 MFA가 재설정되었습니다"
         }
     },
     "smartEnrollPlans": {

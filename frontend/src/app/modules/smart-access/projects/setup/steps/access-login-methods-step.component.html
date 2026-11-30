@@ -257,6 +257,36 @@
                                 <mat-slide-toggle formControlName="allowPasskeys" [disabled]="loading || saving"></mat-slide-toggle>
                             </div>
                         </div>
+
+                        <div class="channel-card">
+                            <div class="flex flex-col gap-3">
+                                <div class="flex flex-col gap-1">
+                                    <h4 class="text-sm font-semibold text-stone-900 dark:text-white">
+                                        {{ t('smartAccessProjects.detail.mfa.title') }}
+                                    </h4>
+                                    <p class="text-xs text-stone-500 dark:text-stone-400">
+                                        {{ t('smartAccessProjects.detail.mfa.subtitle') }}
+                                    </p>
+                                </div>
+                                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                    <mat-form-field appearance="outline" class="w-full">
+                                        <mat-label>{{ t('smartAccessProjects.detail.mfa.policyLabel') }}</mat-label>
+                                        <mat-select formControlName="mfaPolicy">
+                                            <mat-option value="off">{{ t('smartAccessProjects.detail.mfa.policy_off') }}</mat-option>
+                                            <mat-option value="optional">{{ t('smartAccessProjects.detail.mfa.policy_optional') }}</mat-option>
+                                            <mat-option value="required">{{ t('smartAccessProjects.detail.mfa.policy_required') }}</mat-option>
+                                        </mat-select>
+                                    </mat-form-field>
+                                    @if (loginSettings.get('mfaPolicy')?.value !== 'off') {
+                                        <mat-form-field appearance="outline" class="w-full">
+                                            <mat-label>{{ t('smartAccessProjects.detail.mfa.issuerLabel') }}</mat-label>
+                                            <input matInput maxlength="64" formControlName="mfaIssuer" />
+                                            <mat-hint>{{ t('smartAccessProjects.detail.mfa.issuerHint') }}</mat-hint>
+                                        </mat-form-field>
+                                    }
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </section>
             </li>

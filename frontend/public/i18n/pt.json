@@ -5546,6 +5546,20 @@
                 "sameBrowser": "Exigir confirmação ao abrir em outro navegador ou dispositivo",
                 "save": "Salvar link mágico",
                 "savedToast": "Configurações de link mágico atualizadas"
+            },
+            "mfa": {
+                "title": "MFA com autenticador (TOTP)",
+                "subtitle": "Exija ou ofereça apps autenticadores RFC 6238 com 10 códigos de recuperação de uso único.",
+                "policyLabel": "Política de MFA",
+                "policy_off": "Desativado",
+                "policy_optional": "Opcional (usuário pode ativar ou pular)",
+                "policy_required": "Obrigatório para todos os logins",
+                "issuerLabel": "Nome do emissor (opcional)",
+                "issuerHint": "Exibido no app autenticador; usa o nome do projeto por padrão",
+                "badge_optional": "MFA: Opcional",
+                "badge_required": "MFA: Obrigatório",
+                "save": "Salvar política MFA",
+                "savedToast": "Política de MFA atualizada"
             }
         },
         "loginDetail": {
@@ -5779,7 +5793,8 @@
                 "confirmErase": "Confirmar exclusão",
                 "revoke": "Revogar",
                 "revokeAll": "Revogar todas ativas",
-                "confirmRevokeAll": "Confirmar revogar todas"
+                "confirmRevokeAll": "Confirmar revogar todas",
+                "resetMfa": "Redefinir MFA"
             },
             "emptyUsersTitle": "Nenhum usuário ainda",
             "emptyUsersBody": "Os usuários aparecerão aqui após autenticarem neste fluxo SmartAccess.",
@@ -5800,7 +5815,8 @@
             "backedUp": "Com backup",
             "emptyPasskeysTitle": "Nenhuma passkey registrada",
             "emptyPasskeysBody": "As passkeys FIDO2 WebAuthn registradas neste projeto aparecerão aqui.",
-            "passkeyRevokedToast": "Passkey revogada"
+            "passkeyRevokedToast": "Passkey revogada",
+            "mfaResetToast": "MFA do usuário redefinido"
         }
     },
     "smartEnrollPlans": {

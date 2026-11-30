@@ -53,6 +53,8 @@ describe('AccessLoginMethodsStepComponent - Legacy OpenCV Deprecation', () => {
             magicLink: new FormControl(false),
             magicLinkTtlSeconds: new FormControl(600),
             magicLinkSameBrowser: new FormControl(true),
+            mfaPolicy: new FormControl('off'),
+            mfaIssuer: new FormControl(''),
             faceLiveness: new FormControl(faceLiveness),
             livenessMinScore: new FormControl(livenessMinScore),
             showFaceLivenessRecommendation: new FormControl(true),

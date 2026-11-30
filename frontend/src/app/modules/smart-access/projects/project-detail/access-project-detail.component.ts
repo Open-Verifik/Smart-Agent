@@ -8,6 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -61,6 +62,7 @@ interface LoginPreview {
     magicLink: boolean;
     magicLinkTtlSeconds: number;
     magicLinkSameBrowser: boolean;
+    mfaPolicy: 'off' | 'optional' | 'required';
     showFaceLivenessRecommendation: boolean;
 }
 
@@ -77,6 +79,7 @@ interface LoginPreview {
         MatIconModule,
         MatInputModule,
         MatProgressSpinnerModule,
+        MatSelectModule,
         MatSlideToggleModule,
         MatSnackBarModule,
         TranslocoModule,
@@ -103,6 +106,7 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
     sessionSaving = signal(false);
     oidcSaving = signal(false);
     magicLinkSaving = signal(false);
+    mfaSaving = signal(false);
     errorKey = signal<string | null>(null);
     showOtpEmailEditor = signal(false);
 
@@ -110,6 +114,7 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
     previewForm = signal<FormGroup | null>(null);
     sessionPolicyForm = signal<FormGroup | null>(null);
     magicLinkForm = signal<FormGroup | null>(null);
+    mfaForm = signal<FormGroup | null>(null);
     oidcConfig = signal<SmartAccessOidcClientConfig | null>(null);
     oidcForm = signal<FormGroup | null>(null);
     rotatedClientSecret = signal<string | null>(null);
@@ -172,6 +177,7 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
             magicLink: !!ls.magicLink,
             magicLinkTtlSeconds: typeof ls.magicLinkTtlSeconds === 'number' ? ls.magicLinkTtlSeconds : 600,
             magicLinkSameBrowser: ls.magicLinkSameBrowser !== false,
+            mfaPolicy: ls.mfaPolicy === 'required' || ls.mfaPolicy === 'optional' ? ls.mfaPolicy : 'off',
             showFaceLivenessRecommendation: !!ls.showFaceLivenessRecommendation,
         };
     });
@@ -212,6 +218,7 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
                         this.previewForm.set(this._buildPreviewForm(proj));
                         this.sessionPolicyForm.set(this._buildSessionPolicyForm(proj));
                         this.magicLinkForm.set(this._buildMagicLinkForm(proj));
+                        this.mfaForm.set(this._buildMfaForm(proj));
                         const flowId = smartAccessLoginFlow(proj)?._id;
                         if (flowId) this._loadOidcConfig(flowId);
                     }
@@ -347,6 +354,54 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
             },
             error: () => {
                 this.magicLinkSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+        });
+    }
+
+    saveMfaPolicy(): void {
+        const flow = this.flow();
+        const form = this.mfaForm();
+        if (!flow?._id || !form || this.mfaSaving()) return;
+
+        const raw = form.getRawValue() as {
+            mfaPolicy: 'off' | 'optional' | 'required';
+            mfaIssuer: string;
+        };
+
+        const mfaPolicy = raw.mfaPolicy === 'required' || raw.mfaPolicy === 'optional' ? raw.mfaPolicy : 'off';
+        const mfaIssuer = `${raw.mfaIssuer ?? ''}`.trim().slice(0, 64);
+
+        const nextLoginSettings: SmartAccessLoginSettings = {
+            ...(flow.loginSettings ?? {}),
+            mfaPolicy,
+            mfaIssuer,
+        };
+
+        this.mfaSaving.set(true);
+        this._projectsService.updateProjectFlow(flow._id, { loginSettings: nextLoginSettings }).subscribe({
+            next: (res) => {
+                const updated = res?.data?.loginSettings ?? nextLoginSettings;
+                this.project.update((current) => {
+                    if (!current) return current;
+                    const flows = normalizeProjectFlows(current.projectFlows).map((f) =>
+                        f._id === flow._id ? { ...f, loginSettings: updated } : f
+                    );
+                    return { ...current, projectFlows: flows };
+                });
+                this.mfaSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.detail.mfa.savedToast'),
+                    this._transloco.translate('close'),
+                    { duration: 2500 }
+                );
+            },
+            error: () => {
+                this.mfaSaving.set(false);
                 this._snack.open(
                     this._transloco.translate('smartAccessProjects.setup.api_error'),
                     this._transloco.translate('close'),
@@ -591,6 +646,15 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
             magicLink: [!!ls.magicLink],
             magicLinkTtlSeconds: [ls.magicLinkTtlSeconds ?? 600],
             magicLinkSameBrowser: [ls.magicLinkSameBrowser !== false],
+        });
+    }
+
+    private _buildMfaForm(proj: AccessProject): FormGroup {
+        const flow = smartAccessLoginFlow(proj);
+        const ls = flow?.loginSettings ?? {};
+        return this._fb.group({
+            mfaPolicy: [ls.mfaPolicy === 'required' || ls.mfaPolicy === 'optional' ? ls.mfaPolicy : 'off'],
+            mfaIssuer: [ls.mfaIssuer ?? ''],
         });
     }
 }

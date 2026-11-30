@@ -268,6 +268,12 @@
                                         {{ t('smartAccessProjects.detail.magicLink.badge') }}
                                     </span>
                                 }
+                                @if (login.mfaPolicy !== 'off') {
+                                    <span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
+                                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">shield</mat-icon>
+                                        {{ t('smartAccessProjects.detail.mfa.badge_' + login.mfaPolicy) }}
+                                    </span>
+                                }
                                 @if (!login.email && !login.phone && !login.faceLiveness && !login.allowPasskeys && !login.magicLink) {
                                     <span class="text-sm text-stone-400 dark:text-stone-500">
                                         {{ t('smartAccessProjects.detail.noMethods') }}
@@ -320,6 +326,55 @@
                                                 {{ t('smartAccessProjects.detail.sessionPolicy.saving') }}
                                             } @else {
                                                 {{ t('smartAccessProjects.detail.magicLink.save') }}
+                                            }
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+
+                            <!-- Authenticator MFA (TOTP) policy config -->
+                            @if (mfaForm(); as mfForm) {
+                                <div class="mt-4 rounded-xl border border-stone-200/80 bg-stone-50/70 p-4 dark:border-gray-700/80 dark:bg-gray-900/50" [formGroup]="mfForm">
+                                    <div class="mb-3">
+                                        <div class="text-sm font-semibold text-stone-900 dark:text-white">
+                                            {{ t('smartAccessProjects.detail.mfa.title') }}
+                                        </div>
+                                        <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                            {{ t('smartAccessProjects.detail.mfa.subtitle') }}
+                                        </p>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                        <mat-form-field appearance="outline" class="w-full">
+                                            <mat-label>{{ t('smartAccessProjects.detail.mfa.policyLabel') }}</mat-label>
+                                            <mat-select formControlName="mfaPolicy">
+                                                <mat-option value="off">{{ t('smartAccessProjects.detail.mfa.policy_off') }}</mat-option>
+                                                <mat-option value="optional">{{ t('smartAccessProjects.detail.mfa.policy_optional') }}</mat-option>
+                                                <mat-option value="required">{{ t('smartAccessProjects.detail.mfa.policy_required') }}</mat-option>
+                                            </mat-select>
+                                        </mat-form-field>
+
+                                        @if (mfForm.get('mfaPolicy')?.value !== 'off') {
+                                            <mat-form-field appearance="outline" class="w-full">
+                                                <mat-label>{{ t('smartAccessProjects.detail.mfa.issuerLabel') }}</mat-label>
+                                                <input matInput maxlength="64" formControlName="mfaIssuer" [placeholder]="project()?.name || 'Verifik'" />
+                                                <mat-hint>{{ t('smartAccessProjects.detail.mfa.issuerHint') }}</mat-hint>
+                                            </mat-form-field>
+                                        }
+                                    </div>
+
+                                    <div class="mt-2 flex justify-end">
+                                        <button
+                                            mat-stroked-button
+                                            type="button"
+                                            class="rounded-xl"
+                                            [disabled]="mfaSaving()"
+                                            (click)="saveMfaPolicy()"
+                                        >
+                                            @if (mfaSaving()) {
+                                                {{ t('smartAccessProjects.detail.sessionPolicy.saving') }}
+                                            } @else {
+                                                {{ t('smartAccessProjects.detail.mfa.save') }}
                                             }
                                         </button>
                                     </div>

@@ -5546,6 +5546,20 @@
                 "sameBrowser": "在其他浏览器或设备打开时需要确认",
                 "save": "保存免密链接",
                 "savedToast": "免密链接设置已更新"
+            },
+            "mfa": {
+                "title": "身份验证器 MFA (TOTP)",
+                "subtitle": "提供或强制启用 RFC 6238 身份验证器应用及 10 个一次性恢复码。",
+                "policyLabel": "MFA 策略",
+                "policy_off": "关闭",
+                "policy_optional": "可选（用户可启用或跳过）",
+                "policy_required": "所有登录均需验证",
+                "issuerLabel": "签发者标签（可选）",
+                "issuerHint": "显示在身份验证器应用中，默认为项目名称",
+                "badge_optional": "MFA：可选",
+                "badge_required": "MFA：强制",
+                "save": "保存 MFA 策略",
+                "savedToast": "MFA 策略已更新"
             }
         },
         "loginDetail": {
@@ -5779,7 +5793,8 @@
                 "confirmErase": "确认删除",
                 "revoke": "吊销",
                 "revokeAll": "吊销全部活跃会话",
-                "confirmRevokeAll": "确认全部吊销"
+                "confirmRevokeAll": "确认全部吊销",
+                "resetMfa": "重置 MFA"
             },
             "emptyUsersTitle": "暂无用户",
             "emptyUsersBody": "用户通过此 SmartAccess 流程登录后将显示在此处。",
@@ -5800,7 +5815,8 @@
             "backedUp": "已备份",
             "emptyPasskeysTitle": "暂无通行密钥",
             "emptyPasskeysBody": "此项目注册的 FIDO2 WebAuthn 通行密钥将显示在此处。",
-            "passkeyRevokedToast": "通行密钥已吊销"
+            "passkeyRevokedToast": "通行密钥已吊销",
+            "mfaResetToast": "已重置用户 MFA"
         }
     },
     "smartEnrollPlans": {

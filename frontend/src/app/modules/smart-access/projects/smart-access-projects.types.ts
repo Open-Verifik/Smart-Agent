@@ -14,6 +14,8 @@ export type SmartAccessLoginSettings = {
     magicLink?: boolean;
     magicLinkTtlSeconds?: number;
     magicLinkSameBrowser?: boolean;
+    mfaPolicy?: 'off' | 'optional' | 'required';
+    mfaIssuer?: string;
 };
 
 export type SmartAccessSecurity = {

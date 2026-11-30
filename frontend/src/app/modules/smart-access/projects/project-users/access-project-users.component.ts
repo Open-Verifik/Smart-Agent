@@ -287,6 +287,24 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
         }
     }
 
+    resetUserMfa(user: AuthUserRow): void {
+        if (this.busyUserId() || !user.mfaEnabled) return;
+        this.busyUserId.set(user._id);
+        this.confirmEraseUserId.set(null);
+
+        this._projectsService.resetAuthUserMfa(user._id).subscribe({
+            next: () => {
+                this.busyUserId.set(null);
+                this._toast('smartAccessProjects.users.mfaResetToast');
+                this.fetchUsers();
+            },
+            error: () => {
+                this.busyUserId.set(null);
+                this._toast('smartAccessProjects.setup.api_error');
+            },
+        });
+    }
+
     toggleBlockUser(user: AuthUserRow): void {
         if (this.busyUserId()) return;
         this.busyUserId.set(user._id);

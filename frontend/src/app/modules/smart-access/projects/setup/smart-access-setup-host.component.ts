@@ -88,6 +88,8 @@ const LOGIN_SETTINGS_KEYS = [
     `${LOGIN_SETTINGS_PREFIX}.magicLink`,
     `${LOGIN_SETTINGS_PREFIX}.magicLinkTtlSeconds`,
     `${LOGIN_SETTINGS_PREFIX}.magicLinkSameBrowser`,
+    `${LOGIN_SETTINGS_PREFIX}.mfaPolicy`,
+    `${LOGIN_SETTINGS_PREFIX}.mfaIssuer`,
     `${LOGIN_SETTINGS_PREFIX}.phone`,
     `${LOGIN_SETTINGS_PREFIX}.phoneGateway`,
     `${LOGIN_SETTINGS_PREFIX}.faceLiveness`,
@@ -626,6 +628,13 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
                             [Validators.min(120), Validators.max(3600)],
                         ],
                         magicLinkSameBrowser: [flow.loginSettings?.magicLinkSameBrowser !== false],
+                        mfaPolicy: [
+                            flow.loginSettings?.mfaPolicy === 'required' ||
+                            flow.loginSettings?.mfaPolicy === 'optional'
+                                ? flow.loginSettings.mfaPolicy
+                                : 'off',
+                        ],
+                        mfaIssuer: [flow.loginSettings?.mfaIssuer ?? ''],
                         faceLiveness: [!!flow.loginSettings?.faceLiveness],
                         phone: [!!flow.loginSettings?.phone],
                         phoneGateway: [flow.loginSettings?.phoneGateway ?? 'none'],

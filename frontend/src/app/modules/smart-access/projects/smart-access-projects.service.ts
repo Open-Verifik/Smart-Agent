@@ -291,6 +291,13 @@ export class SmartAccessProjectsService {
         );
     }
 
+    resetAuthUserMfa(userId: string): Observable<{ data: { reset: boolean; userId: string; deletedFactors: number } }> {
+        return this._http.delete<{ data: { reset: boolean; userId: string; deletedFactors: number } }>(
+            `${this.apiUrl}/v3/auth/users/${userId}/mfa`,
+            { headers: this.authHeaders }
+        );
+    }
+
     listAuthSessions(
         projectId: string,
         page = 1,

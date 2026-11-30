@@ -5546,6 +5546,20 @@
                 "sameBrowser": "Exiger une confirmation sur un autre navigateur ou appareil",
                 "save": "Enregistrer le lien magique",
                 "savedToast": "Paramètres du lien magique mis à jour"
+            },
+            "mfa": {
+                "title": "MFA par authentificateur (TOTP)",
+                "subtitle": "Exigez ou proposez les applications TOTP RFC 6238 avec 10 codes de récupération à usage unique.",
+                "policyLabel": "Politique MFA",
+                "policy_off": "Désactivé",
+                "policy_optional": "Optionnel (inscription ou ignorer)",
+                "policy_required": "Requis pour toutes les connexions",
+                "issuerLabel": "Libellé d'émetteur (optionnel)",
+                "issuerHint": "Affiché dans l'authentificateur ; nom du projet par défaut",
+                "badge_optional": "MFA : Optionnel",
+                "badge_required": "MFA : Requis",
+                "save": "Enregistrer la politique MFA",
+                "savedToast": "Politique MFA mise à jour"
             }
         },
         "loginDetail": {
@@ -5779,7 +5793,8 @@
                 "confirmErase": "Confirmer",
                 "revoke": "Révoquer",
                 "revokeAll": "Tout révoquer",
-                "confirmRevokeAll": "Confirmer tout révoquer"
+                "confirmRevokeAll": "Confirmer tout révoquer",
+                "resetMfa": "Réinitialiser MFA"
             },
             "emptyUsersTitle": "Aucun utilisateur",
             "emptyUsersBody": "Les utilisateurs apparaîtront ici après s'être authentifiés.",
@@ -5800,7 +5815,8 @@
             "backedUp": "Sauvegardée",
             "emptyPasskeysTitle": "Aucune clé d'accès",
             "emptyPasskeysBody": "Les clés FIDO2 WebAuthn enregistrées pour ce projet s'afficheront ici.",
-            "passkeyRevokedToast": "Clé révoquée"
+            "passkeyRevokedToast": "Clé révoquée",
+            "mfaResetToast": "MFA utilisateur réinitialisé"
         }
     },
     "smartEnrollPlans": {

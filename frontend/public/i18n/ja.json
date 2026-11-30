@@ -5546,6 +5546,20 @@
                 "sameBrowser": "別のブラウザや端末で開いた際に確認を要求する",
                 "save": "マジックリンクを保存",
                 "savedToast": "マジックリンク設定を更新しました"
+            },
+            "mfa": {
+                "title": "認証アプリ MFA (TOTP)",
+                "subtitle": "RFC 6238 認証アプリと10個の使い捨てリカバリーコードを提供または必須化します。",
+                "policyLabel": "MFA ポリシー",
+                "policy_off": "オフ",
+                "policy_optional": "任意（登録またはスキップ可能）",
+                "policy_required": "すべてのログインで必須",
+                "issuerLabel": "発行者ラベル（任意）",
+                "issuerHint": "認証アプリに表示されます（既定はプロジェクト名）",
+                "badge_optional": "MFA: 任意",
+                "badge_required": "MFA: 必須",
+                "save": "MFA ポリシーを保存",
+                "savedToast": "MFA ポリシーを更新しました"
             }
         },
         "loginDetail": {
@@ -5779,7 +5793,8 @@
                 "confirmErase": "削除を確認",
                 "revoke": "取り消す",
                 "revokeAll": "すべて取り消す",
-                "confirmRevokeAll": "全取り消しを確認"
+                "confirmRevokeAll": "全取り消しを確認",
+                "resetMfa": "MFA リセット"
             },
             "emptyUsersTitle": "まだユーザーがいません",
             "emptyUsersBody": "ユーザーがこのフローで認証すると表示されます。",
@@ -5800,7 +5815,8 @@
             "backedUp": "バックアップ済み",
             "emptyPasskeysTitle": "パスキーが登録されていません",
             "emptyPasskeysBody": "このプロジェクトで登録された FIDO2 WebAuthn パスキーがここに表示されます。",
-            "passkeyRevokedToast": "パスキーを取り消しました"
+            "passkeyRevokedToast": "パスキーを取り消しました",
+            "mfaResetToast": "ユーザーの MFA をリセットしました"
         }
     },
     "smartEnrollPlans": {

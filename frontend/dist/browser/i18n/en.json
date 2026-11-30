@@ -5829,6 +5829,20 @@
                 "sameBrowser": "Require confirmation when opened on another browser or device",
                 "save": "Save Magic Link",
                 "savedToast": "Magic Link settings updated"
+            },
+            "mfa": {
+                "title": "Authenticator MFA (TOTP)",
+                "subtitle": "Require or offer RFC 6238 authenticator apps (Google Authenticator, Authy, 1Password) with 10 single-use recovery codes.",
+                "policyLabel": "MFA Policy",
+                "policy_off": "Off",
+                "policy_optional": "Optional (user can enroll or skip)",
+                "policy_required": "Required for all logins",
+                "issuerLabel": "Authenticator issuer label (optional)",
+                "issuerHint": "Shown in authenticator apps; defaults to your project name",
+                "badge_optional": "MFA: Optional",
+                "badge_required": "MFA: Required",
+                "save": "Save MFA Policy",
+                "savedToast": "MFA policy updated"
             }
         },
         "loginDetail": {
@@ -6062,7 +6076,8 @@
                 "confirmErase": "Confirm Delete",
                 "revoke": "Revoke",
                 "revokeAll": "Revoke All Active",
-                "confirmRevokeAll": "Confirm Revoke All"
+                "confirmRevokeAll": "Confirm Revoke All",
+                "resetMfa": "Reset MFA"
             },
             "emptyUsersTitle": "No end users yet",
             "emptyUsersBody": "Users will appear here once people authenticate through this SmartAccess flow.",
@@ -6083,7 +6098,8 @@
             "backedUp": "Backed Up",
             "emptyPasskeysTitle": "No passkeys enrolled",
             "emptyPasskeysBody": "Registered FIDO2 WebAuthn passkeys for this project will appear here.",
-            "passkeyRevokedToast": "Passkey revoked"
+            "passkeyRevokedToast": "Passkey revoked",
+            "mfaResetToast": "User MFA reset"
         }
     },
     "smartEnrollPlans": {
