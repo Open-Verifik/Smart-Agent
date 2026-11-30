@@ -6,10 +6,12 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { environment } from 'environments/environment';
 import { Subscription } from 'rxjs';
-import { smartAccessLoginFlow } from '../login-flow.util';
+import { normalizeProjectFlows, smartAccessLoginFlow } from '../login-flow.util';
 import {
     flowStatusTranslationKey,
     isIncompleteSmartAccessWizard,
@@ -61,6 +63,8 @@ interface LoginPreview {
         MatButtonModule,
         MatIconModule,
         MatProgressSpinnerModule,
+        MatSlideToggleModule,
+        MatSnackBarModule,
         TranslocoModule,
         AccessSignInPreviewComponent,
         ProjectFlowOtpEmailEditorComponent,
@@ -74,12 +78,14 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
     private _projectsService = inject(SmartAccessProjectsService);
     private _clipboard = inject(Clipboard);
     private _transloco = inject(TranslocoService);
+    private _snack = inject(MatSnackBar);
     private _fb = inject(FormBuilder);
 
     private _paramSub?: Subscription;
 
     project = signal<AccessProject | null>(null);
     loading = signal(true);
+    statusSaving = signal(false);
     errorKey = signal<string | null>(null);
     showOtpEmailEditor = signal(false);
 
@@ -196,6 +202,48 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
 
     flowStatusKey(): string {
         return flowStatusTranslationKey(this.flow()?.status, 'smartAccessProjects.list');
+    }
+
+    onFlowStatusToggle(event: MatSlideToggleChange): void {
+        const proj = this.project();
+        const flow = this.flow();
+        if (!proj || !flow?._id || this.statusSaving()) {
+            event.source.checked = !event.source.checked;
+            return;
+        }
+        const nextStatus = event.checked ? 'active' : 'draft';
+        this.statusSaving.set(true);
+        this._projectsService.updateProjectFlow(flow._id, { status: nextStatus }).subscribe({
+            next: (res) => {
+                const status = res?.data?.status ?? nextStatus;
+                this.project.update((current) => {
+                    if (!current) return current;
+                    const flows = normalizeProjectFlows(current.projectFlows).map((f) =>
+                        f._id === flow._id ? { ...f, status } : f
+                    );
+                    return {
+                        ...current,
+                        status: status === 'active' ? 'active' : current.status,
+                        projectFlows: flows,
+                    };
+                });
+                this.statusSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.detail.statusUpdated'),
+                    this._transloco.translate('close'),
+                    { duration: 2500 }
+                );
+            },
+            error: () => {
+                event.source.checked = !event.source.checked;
+                this.statusSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+        });
     }
 
     openSetup(step = 0): void {

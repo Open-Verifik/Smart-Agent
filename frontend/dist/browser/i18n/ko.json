@@ -2129,6 +2129,12 @@
                 "postman": "Postman 열기",
                 "docs": "문서 보기",
                 "webhooks": "검증 결과를 받을 웹훅 만들기"
+            },
+            "smartAccess": {
+                "badgeNoCode": "노코드",
+                "title": "SmartAccess 설정",
+                "body": "이메일, SMS/WhatsApp OTP, 얼굴 라이브니스 및 HumanID 기반 비밀번호 없는 로그인을 시작하세요.",
+                "cta": "프로젝트 보기"
             }
         },
         "tutorial": {
@@ -5259,7 +5265,8 @@
                     "tooLarge": "파일이 {{maxSize}}을 초과합니다.",
                     "notAccepted": "지원하지 않는 파일 형식입니다.",
                     "uploadedSuccessfully": "{{name}}을 저장했습니다.",
-                    "uploadFailed": "파일을 업로드할 수 없습니다."
+                    "uploadFailed": "파일을 업로드할 수 없습니다.",
+                    "logoRequiredHint": "설정을 완료하려면 로고가 필요합니다."
                 },
                 "flowOrder": {
                     "title": "Enrollment order",
@@ -5496,7 +5503,8 @@
                 "buttonTextColor": "버튼 텍스트 색",
                 "backgroundColor": "배경색",
                 "imageBackgroundColor": "이미지 배경색"
-            }
+            },
+            "statusUpdated": "프로젝트 상태가 업데이트되었습니다."
         },
         "loginDetail": {
             "title": "로그인 기록"
@@ -5600,7 +5608,8 @@
                 "actual_score": "현재 점수",
                 "additional_options": "추가 옵션",
                 "additional_subtitle": "로그인 환경의 부차적인 동작을 미세 조정합니다.",
-                "at_least_one_method": "계속하려면 이메일, 전화 또는 생체 인증 중 하나 이상을 켜세요."
+                "at_least_one_method": "계속하려면 이메일, 전화 또는 생체 인증 중 하나 이상을 켜세요.",
+                "enable_biometrics_hint": "위에서 생체 인식을 활성화하여 라이브니스 점수 임계값을 설정하세요."
             },
             "whitelist": {
                 "title": "데이터베이스 연결",
@@ -5738,10 +5747,6 @@
         "VOTING": "투표",
         "ANTISPOOFING": "안티 스푸핑",
         "OCR": "OCR",
-        "PEP": "PEP",
-        "PROFESSIONAL_LICENSE": "전문 면허",
-        "COMPANY": "기업",
-        "EDUCATION_VERIFICATION": "학력 확인",
         "Biometrics": "생체 인식",
         "BIOMETRICS": "생체 인식",
         "all": "모든 카테고리",

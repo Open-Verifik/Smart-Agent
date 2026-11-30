@@ -118,7 +118,10 @@ export class SmartAccessSetupSaveGuard implements CanDeactivate<SmartAccessSetup
                     emitted = true;
                     this._ngZone.run(() => {
                         component.saving.set(false);
-                        component.rememberWizardProgress(progress);
+                        const finishedWizard =
+                            currentStepIndex === component.stepsLength - 1 &&
+                            progress.currentStep >= component.stepsLength;
+                        component.rememberWizardProgress(progress, finishedWizard ? 'active' : undefined);
 
                         if ((!component.projectId || component.projectId === 'new') && response?.data?._id) {
                             const newId = response.data._id as string;

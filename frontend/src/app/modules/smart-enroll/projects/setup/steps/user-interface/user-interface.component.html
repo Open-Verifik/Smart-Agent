@@ -49,10 +49,16 @@
             <header>
                 <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
                     {{ t('smartEnrollProjects.setup.ui.images.logo') }}
+                    <span class="text-red-500" aria-hidden="true">*</span>
                 </h2>
                 <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
                     {{ t('smartEnrollProjects.setup.ui.images.logoSubtitle') }}
                 </p>
+                @if (logoCtrl?.hasError('required')) {
+                    <p class="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400" role="alert">
+                        {{ t('smartEnrollProjects.setup.ui.images.logoRequiredHint') }}
+                    </p>
+                }
             </header>
 
             @if (imageValue('logo'); as src) {

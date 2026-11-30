@@ -2129,6 +2129,12 @@
                 "postman": "Abrir Postman",
                 "docs": "Ver documentação",
                 "webhooks": "Criar webhooks para receber resultados de verificação"
+            },
+            "smartAccess": {
+                "badgeNoCode": "Sem código",
+                "title": "Configurar SmartAccess",
+                "body": "Ative login sem senha com E-mail, SMS/WhatsApp OTP, prova de vida facial e HumanID.",
+                "cta": "Ver projetos"
             }
         },
         "tutorial": {
@@ -5259,7 +5265,8 @@
                     "tooLarge": "O arquivo excede {{maxSize}}.",
                     "notAccepted": "Tipo de arquivo não suportado.",
                     "uploadedSuccessfully": "{{name}} salvo.",
-                    "uploadFailed": "Não foi possível enviar o arquivo."
+                    "uploadFailed": "Não foi possível enviar o arquivo.",
+                    "logoRequiredHint": "Um logotipo é obrigatório para concluir a configuração."
                 },
                 "flowOrder": {
                     "title": "Enrollment order",
@@ -5496,7 +5503,8 @@
                 "buttonTextColor": "Cor do texto do botão",
                 "backgroundColor": "Cor de fundo",
                 "imageBackgroundColor": "Cor de fundo da imagem"
-            }
+            },
+            "statusUpdated": "Status do projeto atualizado."
         },
         "loginDetail": {
             "title": "Registo de início de sessão"
@@ -5600,7 +5608,8 @@
                 "actual_score": "Pontuação atual",
                 "additional_options": "Opções adicionais",
                 "additional_subtitle": "Ajuste comportamentos secundários da experiência de início de sessão.",
-                "at_least_one_method": "Ative pelo menos um método de autenticação (e-mail, telefone ou biometria) para continuar."
+                "at_least_one_method": "Ative pelo menos um método de autenticação (e-mail, telefone ou biometria) para continuar.",
+                "enable_biometrics_hint": "Ative a biometria acima para configurar o limite de pontuação de prova de vida."
             },
             "whitelist": {
                 "title": "Ligar base de dados",

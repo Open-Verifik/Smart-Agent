@@ -2129,6 +2129,12 @@
                 "postman": "打开 Postman",
                 "docs": "查看文档",
                 "webhooks": "创建 Webhook 以接收核验结果"
+            },
+            "smartAccess": {
+                "badgeNoCode": "无代码",
+                "title": "配置 SmartAccess",
+                "body": "使用电子邮件、短信/WhatsApp 验证码、人脸活体检测和 HumanID 启用无密码登录。",
+                "cta": "查看项目"
             }
         },
         "tutorial": {
@@ -5259,7 +5265,8 @@
                     "tooLarge": "文件超过 {{maxSize}}。",
                     "notAccepted": "不支持的文件类型。",
                     "uploadedSuccessfully": "已保存 {{name}}。",
-                    "uploadFailed": "无法上传文件。"
+                    "uploadFailed": "无法上传文件。",
+                    "logoRequiredHint": "需要上传徽标才能完成设置。"
                 },
                 "flowOrder": {
                     "title": "Enrollment order",
@@ -5496,7 +5503,8 @@
                 "buttonTextColor": "按钮文字颜色",
                 "backgroundColor": "背景颜色",
                 "imageBackgroundColor": "图片背景颜色"
-            }
+            },
+            "statusUpdated": "项目状态已更新。"
         },
         "loginDetail": {
             "title": "登录记录"
@@ -5600,7 +5608,8 @@
                 "actual_score": "当前分数",
                 "additional_options": "附加选项",
                 "additional_subtitle": "微调登录体验的次要行为。",
-                "at_least_one_method": "请至少启用一种身份验证方式（邮箱、手机或生物识别）以继续。"
+                "at_least_one_method": "请至少启用一种身份验证方式（邮箱、手机或生物识别）以继续。",
+                "enable_biometrics_hint": "在上方启用生物识别以配置活体检测分数阈值。"
             },
             "whitelist": {
                 "title": "连接数据库",

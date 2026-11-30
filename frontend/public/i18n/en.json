@@ -2432,6 +2432,12 @@
                 "postman": "Open Postman",
                 "docs": "View documentation",
                 "webhooks": "Create Webhooks to receive verification results"
+            },
+            "smartAccess": {
+                "badgeNoCode": "No code",
+                "title": "Configure SmartAccess",
+                "body": "Launch passwordless login with Email, SMS/WhatsApp OTP, Face Liveness, and HumanID.",
+                "cta": "View projects"
             }
         },
         "tutorial": {
@@ -5090,7 +5096,8 @@
                     "tooLarge": "File is larger than {{maxSize}}.",
                     "notAccepted": "Unsupported file type.",
                     "uploadedSuccessfully": "Saved {{name}}.",
-                    "uploadFailed": "Could not upload the file."
+                    "uploadFailed": "Could not upload the file.",
+                    "logoRequiredHint": "A logo is required to finish setup."
                 }
             },
             "signUp": {
@@ -5779,7 +5786,8 @@
                 "buttonTextColor": "Button text color",
                 "backgroundColor": "Background color",
                 "imageBackgroundColor": "Image background color"
-            }
+            },
+            "statusUpdated": "Project status updated."
         },
         "loginDetail": {
             "title": "Login record"
@@ -5883,7 +5891,8 @@
                 "actual_score": "Actual score",
                 "additional_options": "Additional options",
                 "additional_subtitle": "Fine-tune secondary behaviours for the login experience.",
-                "at_least_one_method": "Enable at least one authentication method (email, phone, or biometrics) to continue."
+                "at_least_one_method": "Enable at least one authentication method (email, phone, or biometrics) to continue.",
+                "enable_biometrics_hint": "Enable biometrics above to configure the liveness score threshold."
             },
             "whitelist": {
                 "title": "Connect database",
