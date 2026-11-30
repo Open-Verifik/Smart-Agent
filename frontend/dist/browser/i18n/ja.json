@@ -5534,6 +5534,17 @@
                 "postLogoutRedirectUris": "ログアウト後リダイレクト URI（1行に1つ）",
                 "savedToast": "OAuth / OIDC 設定を更新しました",
                 "secretRotatedToast": "新しいクライアントシークレットを生成しました"
+            },
+            "magicLink": {
+                "badge": "マジックリンク",
+                "title": "マジックリンク ログイン",
+                "subtitle": "OTPコード不要で、1回限りのメールリンクでサインインできます。",
+                "enabled": "有効",
+                "ttlLabel": "リンク有効期限（秒）",
+                "ttlHint": "120〜3600秒（既定 600）",
+                "sameBrowser": "別のブラウザや端末で開いた際に確認を要求する",
+                "save": "マジックリンクを保存",
+                "savedToast": "マジックリンク設定を更新しました"
             }
         },
         "loginDetail": {

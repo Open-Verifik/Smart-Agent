@@ -5534,6 +5534,17 @@
                 "postLogoutRedirectUris": "로그아웃 후 리디렉션 URI (줄당 하나)",
                 "savedToast": "OAuth / OIDC 설정이 업데이트되었습니다",
                 "secretRotatedToast": "새 클라이언트 시크릿이 생성되었습니다"
+            },
+            "magicLink": {
+                "badge": "매직 링크",
+                "title": "매직 링크 로그인",
+                "subtitle": "OTP 코드 없이 일회용 이메일 링크로 로그인할 수 있습니다.",
+                "enabled": "사용",
+                "ttlLabel": "링크 만료 시간(초)",
+                "ttlHint": "120~3600초 (기본값 600)",
+                "sameBrowser": "다른 브라우저나 기기에서 열 때 확인 요구",
+                "save": "매직 링크 저장",
+                "savedToast": "매직 링크 설정이 업데이트되었습니다"
             }
         },
         "loginDetail": {

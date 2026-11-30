@@ -5534,6 +5534,17 @@
                 "postLogoutRedirectUris": "URIs après déconnexion (une par ligne)",
                 "savedToast": "Paramètres OAuth / OIDC mis à jour",
                 "secretRotatedToast": "Nouveau secret client généré"
+            },
+            "magicLink": {
+                "badge": "Lien magique",
+                "title": "Connexion par lien magique",
+                "subtitle": "Permettez la connexion via un lien e-mail à usage unique, sans code OTP.",
+                "enabled": "Activé",
+                "ttlLabel": "Expiration du lien (secondes)",
+                "ttlHint": "120 à 3600 secondes (600 par défaut)",
+                "sameBrowser": "Exiger une confirmation sur un autre navigateur ou appareil",
+                "save": "Enregistrer le lien magique",
+                "savedToast": "Paramètres du lien magique mis à jour"
             }
         },
         "loginDetail": {

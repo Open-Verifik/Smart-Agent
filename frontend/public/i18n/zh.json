@@ -5534,6 +5534,17 @@
                 "postLogoutRedirectUris": "登出后重定向 URI（每行一个）",
                 "savedToast": "OAuth / OIDC 设置已更新",
                 "secretRotatedToast": "已生成新的客户端密钥"
+            },
+            "magicLink": {
+                "badge": "免密链接",
+                "title": "免密链接登录",
+                "subtitle": "允许用户通过一次性邮件链接登录，无需输入验证码。",
+                "enabled": "已启用",
+                "ttlLabel": "链接有效期（秒）",
+                "ttlHint": "120 至 3600 秒（默认 600）",
+                "sameBrowser": "在其他浏览器或设备打开时需要确认",
+                "save": "保存免密链接",
+                "savedToast": "免密链接设置已更新"
             }
         },
         "loginDetail": {

@@ -58,6 +58,9 @@ interface LoginPreview {
     searchMinScorePct: number;
     searchMode: string;
     allowPasskeys: boolean;
+    magicLink: boolean;
+    magicLinkTtlSeconds: number;
+    magicLinkSameBrowser: boolean;
     showFaceLivenessRecommendation: boolean;
 }
 
@@ -99,12 +102,14 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
     statusSaving = signal(false);
     sessionSaving = signal(false);
     oidcSaving = signal(false);
+    magicLinkSaving = signal(false);
     errorKey = signal<string | null>(null);
     showOtpEmailEditor = signal(false);
 
     /** Reactive form used only to drive the sign-in preview widget. */
     previewForm = signal<FormGroup | null>(null);
     sessionPolicyForm = signal<FormGroup | null>(null);
+    magicLinkForm = signal<FormGroup | null>(null);
     oidcConfig = signal<SmartAccessOidcClientConfig | null>(null);
     oidcForm = signal<FormGroup | null>(null);
     rotatedClientSecret = signal<string | null>(null);
@@ -164,6 +169,9 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
             searchMinScorePct: pct(ls.searchMinScore),
             searchMode: ls.searchMode || 'FAST',
             allowPasskeys: !!ls.allowPasskeys,
+            magicLink: !!ls.magicLink,
+            magicLinkTtlSeconds: typeof ls.magicLinkTtlSeconds === 'number' ? ls.magicLinkTtlSeconds : 600,
+            magicLinkSameBrowser: ls.magicLinkSameBrowser !== false,
             showFaceLivenessRecommendation: !!ls.showFaceLivenessRecommendation,
         };
     });
@@ -203,6 +211,7 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
                         this.project.set(proj);
                         this.previewForm.set(this._buildPreviewForm(proj));
                         this.sessionPolicyForm.set(this._buildSessionPolicyForm(proj));
+                        this.magicLinkForm.set(this._buildMagicLinkForm(proj));
                         const flowId = smartAccessLoginFlow(proj)?._id;
                         if (flowId) this._loadOidcConfig(flowId);
                     }
@@ -286,6 +295,63 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
         const id = this.project()?._id;
         if (!id) return;
         void this._router.navigate(['/smart-access/projects', id, 'users']);
+    }
+
+    saveMagicLinkSettings(): void {
+        const flow = this.flow();
+        const form = this.magicLinkForm();
+        if (!flow?._id || !form || this.magicLinkSaving()) return;
+
+        const raw = form.getRawValue() as {
+            magicLink: boolean;
+            magicLinkTtlSeconds: number;
+            magicLinkSameBrowser: boolean;
+        };
+
+        const ttlRaw = Number(raw.magicLinkTtlSeconds);
+        const magicLinkTtlSeconds = Number.isFinite(ttlRaw)
+            ? Math.min(3600, Math.max(120, Math.trunc(ttlRaw)))
+            : 600;
+
+        const nextLoginSettings: SmartAccessLoginSettings = {
+            ...(flow.loginSettings ?? {}),
+            magicLink: !!raw.magicLink,
+            magicLinkTtlSeconds,
+            magicLinkSameBrowser: !!raw.magicLinkSameBrowser,
+        };
+        form.patchValue({
+            magicLink: nextLoginSettings.magicLink,
+            magicLinkTtlSeconds,
+            magicLinkSameBrowser: nextLoginSettings.magicLinkSameBrowser,
+        });
+
+        this.magicLinkSaving.set(true);
+        this._projectsService.updateProjectFlow(flow._id, { loginSettings: nextLoginSettings }).subscribe({
+            next: (res) => {
+                const updated = res?.data?.loginSettings ?? nextLoginSettings;
+                this.project.update((current) => {
+                    if (!current) return current;
+                    const flows = normalizeProjectFlows(current.projectFlows).map((f) =>
+                        f._id === flow._id ? { ...f, loginSettings: updated } : f
+                    );
+                    return { ...current, projectFlows: flows };
+                });
+                this.magicLinkSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.detail.magicLink.savedToast'),
+                    this._transloco.translate('close'),
+                    { duration: 2500 }
+                );
+            },
+            error: () => {
+                this.magicLinkSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+        });
     }
 
     saveSessionPolicy(): void {
@@ -510,6 +576,16 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
             idleTimeoutSeconds: [s.idleTimeoutSeconds ?? 0],
             maxActiveSessions: [s.maxActiveSessions ?? 10],
             singleSessionOnly: [!!s.singleSessionOnly],
+        });
+    }
+
+    private _buildMagicLinkForm(proj: AccessProject): FormGroup {
+        const flow = smartAccessLoginFlow(proj);
+        const ls = flow?.loginSettings ?? {};
+        return this._fb.group({
+            magicLink: [!!ls.magicLink],
+            magicLinkTtlSeconds: [ls.magicLinkTtlSeconds ?? 600],
+            magicLinkSameBrowser: [ls.magicLinkSameBrowser !== false],
         });
     }
 }

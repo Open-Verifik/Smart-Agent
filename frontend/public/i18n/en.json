@@ -5817,6 +5817,17 @@
                 "postLogoutRedirectUris": "Post-Logout Redirect URIs (one per line)",
                 "savedToast": "OAuth / OIDC settings updated",
                 "secretRotatedToast": "New client secret generated"
+            },
+            "magicLink": {
+                "badge": "Magic Link",
+                "title": "Magic Link sign-in",
+                "subtitle": "Let users sign in with a single-use email link — no OTP code required.",
+                "enabled": "Enabled",
+                "ttlLabel": "Link expiry (seconds)",
+                "ttlHint": "120 to 3600 seconds (default 600)",
+                "sameBrowser": "Require confirmation when opened on another browser or device",
+                "save": "Save Magic Link",
+                "savedToast": "Magic Link settings updated"
             }
         },
         "loginDetail": {

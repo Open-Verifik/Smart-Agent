@@ -5534,6 +5534,17 @@
                 "postLogoutRedirectUris": "URIs pós-logout (uma por linha)",
                 "savedToast": "Configurações OAuth / OIDC atualizadas",
                 "secretRotatedToast": "Novo segredo gerado"
+            },
+            "magicLink": {
+                "badge": "Link mágico",
+                "title": "Login com link mágico",
+                "subtitle": "Permita entrar com um link de uso único por e-mail, sem código OTP.",
+                "enabled": "Ativado",
+                "ttlLabel": "Expiração do link (segundos)",
+                "ttlHint": "120 a 3600 segundos (padrão 600)",
+                "sameBrowser": "Exigir confirmação ao abrir em outro navegador ou dispositivo",
+                "save": "Salvar link mágico",
+                "savedToast": "Configurações de link mágico atualizadas"
             }
         },
         "loginDetail": {

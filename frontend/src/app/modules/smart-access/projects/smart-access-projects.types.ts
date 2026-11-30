@@ -11,6 +11,9 @@ export type SmartAccessLoginSettings = {
     searchMinScore?: number;
     showFaceLivenessRecommendation?: boolean;
     allowPasskeys?: boolean;
+    magicLink?: boolean;
+    magicLinkTtlSeconds?: number;
+    magicLinkSameBrowser?: boolean;
 };
 
 export type SmartAccessSecurity = {
