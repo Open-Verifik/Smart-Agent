@@ -1025,6 +1025,25 @@ const collectArrayPaths = (
                                         }
                                 </div>
                             </div>
+                            <footer class="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-900">
+                                <span class="min-w-0 truncate text-xs font-medium text-slate-600 dark:text-slate-300">
+                                    @if (endpointNodes().length) {
+                                        {{ endpointNodes().length }} {{ ('visitaGuide.flowLibrary' | transloco).toLowerCase() }}
+                                    } @else {
+                                        {{ 'visitaGuide.pickEndpoints' | transloco }}
+                                    }
+                                </span>
+                                <button
+                                    type="button"
+                                    data-testid="library-continue-btn"
+                                    class="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-slate-950 px-5 text-sm font-semibold text-white transition hover:bg-slate-800 active:bg-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 dark:bg-white dark:text-gray-950 dark:hover:bg-slate-200 dark:active:bg-slate-300 dark:disabled:bg-gray-800 dark:disabled:text-gray-500"
+                                    [disabled]="!endpointNodes().length"
+                                    (click)="continueFromLibrary()"
+                                >
+                                    {{ 'visitaGuide.countryContinue' | transloco }}
+                                    <mat-icon class="!h-4 !w-4 !text-[18px] !text-current" aria-hidden="true">arrow_forward</mat-icon>
+                                </button>
+                            </footer>
                         </aside>
 
                     <aside
@@ -2107,6 +2126,12 @@ export class EndpointChainBoardComponent {
         if (shouldRestoreFocus) {
             queueMicrotask(() => this._libraryTrigger()?.nativeElement?.focus({ preventScroll: true }));
         }
+    }
+
+    continueFromLibrary(): void {
+        if (!this.endpointNodes().length) return;
+        this.closeLibrary();
+        this.continueChain.emit();
     }
 
     /** Opening the catalog starts from a clean search. */
