@@ -23,6 +23,7 @@ import type {
     AccessProject,
     SmartAccessFlowIntegrations,
     SmartAccessLoginSettings,
+    SmartAccessOidcClientConfig,
     SmartAccessSecurity,
     SmartAccessSessionSettings,
 } from '../smart-access-projects.types';
@@ -97,12 +98,16 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
     loading = signal(true);
     statusSaving = signal(false);
     sessionSaving = signal(false);
+    oidcSaving = signal(false);
     errorKey = signal<string | null>(null);
     showOtpEmailEditor = signal(false);
 
     /** Reactive form used only to drive the sign-in preview widget. */
     previewForm = signal<FormGroup | null>(null);
     sessionPolicyForm = signal<FormGroup | null>(null);
+    oidcConfig = signal<SmartAccessOidcClientConfig | null>(null);
+    oidcForm = signal<FormGroup | null>(null);
+    rotatedClientSecret = signal<string | null>(null);
 
     flow = computed(() => smartAccessLoginFlow(this.project()));
 
@@ -198,6 +203,8 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
                         this.project.set(proj);
                         this.previewForm.set(this._buildPreviewForm(proj));
                         this.sessionPolicyForm.set(this._buildSessionPolicyForm(proj));
+                        const flowId = smartAccessLoginFlow(proj)?._id;
+                        if (flowId) this._loadOidcConfig(flowId);
                     }
                     this.loading.set(false);
                 },
@@ -328,6 +335,108 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
                     { duration: 3000 }
                 );
             },
+        });
+    }
+
+    saveOidcConfig(): void {
+        const flow = this.flow();
+        const form = this.oidcForm();
+        if (!flow?._id || !form || this.oidcSaving()) return;
+
+        const raw = form.getRawValue() as {
+            enabled: boolean;
+            requirePkce: boolean;
+            redirectUrisText: string;
+            postLogoutRedirectUrisText: string;
+        };
+
+        const parseLines = (text: string) =>
+            String(text || '')
+                .split(/\r?\n/)
+                .map((l) => l.trim())
+                .filter(Boolean);
+
+        this.oidcSaving.set(true);
+        this._projectsService
+            .updateOidcClientConfig(flow._id, {
+                enabled: !!raw.enabled,
+                requirePkce: !!raw.requirePkce,
+                redirectUris: parseLines(raw.redirectUrisText),
+                postLogoutRedirectUris: parseLines(raw.postLogoutRedirectUrisText),
+            })
+            .subscribe({
+                next: (res) => {
+                    this.oidcConfig.set(res.data);
+                    this.oidcForm.set(this._buildOidcForm(res.data));
+                    this.oidcSaving.set(false);
+                    this._snack.open(
+                        this._transloco.translate('smartAccessProjects.detail.oidc.savedToast'),
+                        this._transloco.translate('close'),
+                        { duration: 2500 }
+                    );
+                },
+                error: () => {
+                    this.oidcSaving.set(false);
+                    this._snack.open(
+                        this._transloco.translate('smartAccessProjects.setup.api_error'),
+                        this._transloco.translate('close'),
+                        { duration: 3000 }
+                    );
+                },
+            });
+    }
+
+    rotateOidcSecret(): void {
+        const flow = this.flow();
+        if (!flow?._id || this.oidcSaving()) return;
+        this.oidcSaving.set(true);
+        this._projectsService.rotateOidcClientSecret(flow._id).subscribe({
+            next: (res) => {
+                this.rotatedClientSecret.set(res.data.clientSecret);
+                this.oidcConfig.update((c) =>
+                    c
+                        ? {
+                              ...c,
+                              hasClientSecret: true,
+                              clientSecretPreview: res.data.clientSecretPreview,
+                          }
+                        : c
+                );
+                this.oidcSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.detail.oidc.secretRotatedToast'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+            error: () => {
+                this.oidcSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+        });
+    }
+
+    private _loadOidcConfig(flowId: string): void {
+        this._projectsService.getOidcClientConfig(flowId).subscribe({
+            next: (res) => {
+                if (res?.data) {
+                    this.oidcConfig.set(res.data);
+                    this.oidcForm.set(this._buildOidcForm(res.data));
+                }
+            },
+        });
+    }
+
+    private _buildOidcForm(cfg: SmartAccessOidcClientConfig): FormGroup {
+        return this._fb.group({
+            enabled: [!!cfg.enabled],
+            requirePkce: [cfg.requirePkce !== false],
+            redirectUrisText: [(cfg.redirectUris || []).join('\n')],
+            postLogoutRedirectUrisText: [(cfg.postLogoutRedirectUris || []).join('\n')],
         });
     }
 

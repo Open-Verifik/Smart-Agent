@@ -5516,6 +5516,24 @@
                 "singleSessionOnly": "単一セッションのみ",
                 "singleSessionHint": "新しいデバイスでサインインすると、以前のセッションを自動的に取り消します。",
                 "savedToast": "セッションポリシーを更新しました"
+            },
+            "oidc": {
+                "title": "OAuth 2.0 / OIDC プロバイダー",
+                "subtitle": "Authorization Code + PKCE、ES256 JWKS 検証、許可リダイレクト URI を設定します。",
+                "rotateSecret": "シークレットを再生成",
+                "save": "OAuth 設定を保存",
+                "enabled": "OAuth 2.0 / OIDC を有効化",
+                "requirePkce": "PKCE (S256) を必須にする",
+                "secretOneTime": "このクライアントシークレットは今すぐコピーしてください（再表示されません）。",
+                "clientId": "Client ID",
+                "clientSecret": "Client Secret",
+                "publicClient": "パブリッククライアント (PKCE)",
+                "jwksUri": "JWKS URL (ES256)",
+                "discoveryUrl": "OIDC Discovery URL",
+                "redirectUris": "許可リダイレクト URI（1行に1つ）",
+                "postLogoutRedirectUris": "ログアウト後リダイレクト URI（1行に1つ）",
+                "savedToast": "OAuth / OIDC 設定を更新しました",
+                "secretRotatedToast": "新しいクライアントシークレットを生成しました"
             }
         },
         "loginDetail": {

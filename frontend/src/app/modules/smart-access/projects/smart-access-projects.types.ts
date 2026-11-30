@@ -103,6 +103,25 @@ export interface PasskeyCredentialRow {
     createdAt?: string;
 }
 
+export interface SmartAccessOidcClientConfig {
+    projectFlowId: string;
+    projectId: string;
+    enabled: boolean;
+    clientId: string;
+    hasClientSecret: boolean;
+    clientSecretPreview?: string;
+    redirectUris: string[];
+    postLogoutRedirectUris: string[];
+    allowedScopes: string[];
+    requirePkce: boolean;
+    idTokenTtlSeconds: number;
+    refreshTokenTtlSeconds: number;
+    discoveryUrl: string;
+    jwksUri: string;
+    authorizeUrl: string;
+    tokenUrl: string;
+}
+
 export interface AccessProjectFlow {
     _id: string;
     name?: string;

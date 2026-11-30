@@ -5516,6 +5516,24 @@
                 "singleSessionOnly": "仅允许单设备会话",
                 "singleSessionHint": "用户在新设备登录时自动吊销先前的活跃会话。",
                 "savedToast": "会话策略已更新"
+            },
+            "oidc": {
+                "title": "OAuth 2.0 / OIDC 提供商",
+                "subtitle": "配置 Authorization Code + PKCE 凭据、ES256 JWKS 验证与重定向白名单。",
+                "rotateSecret": "轮换客户端密钥",
+                "save": "保存 OAuth 设置",
+                "enabled": "启用 OAuth 2.0 / OIDC",
+                "requirePkce": "强制 PKCE (S256)",
+                "secretOneTime": "请立即复制此客户端密钥 — 关闭后将不再显示。",
+                "clientId": "Client ID",
+                "clientSecret": "客户端密钥",
+                "publicClient": "公共客户端 (PKCE)",
+                "jwksUri": "JWKS URL (ES256)",
+                "discoveryUrl": "OIDC Discovery URL",
+                "redirectUris": "允许的重定向 URI（每行一个）",
+                "postLogoutRedirectUris": "登出后重定向 URI（每行一个）",
+                "savedToast": "OAuth / OIDC 设置已更新",
+                "secretRotatedToast": "已生成新的客户端密钥"
             }
         },
         "loginDetail": {

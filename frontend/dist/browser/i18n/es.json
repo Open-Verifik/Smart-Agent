@@ -5799,6 +5799,24 @@
                 "singleSessionOnly": "Solo una sesión activa",
                 "singleSessionHint": "Revoca automáticamente sesiones anteriores cuando el usuario inicia sesión en un nuevo dispositivo.",
                 "savedToast": "Política de sesiones actualizada"
+            },
+            "oidc": {
+                "title": "Proveedor OAuth 2.0 / OIDC",
+                "subtitle": "Configura credenciales Authorization Code + PKCE, verificación JWKS ES256 y URLs de redirección.",
+                "rotateSecret": "Rotar secreto cliente",
+                "save": "Guardar OAuth",
+                "enabled": "Habilitar OAuth 2.0 / OIDC",
+                "requirePkce": "Requerir PKCE (S256)",
+                "secretOneTime": "Copia este secreto cliente ahora: no volverá a mostrarse.",
+                "clientId": "Client ID",
+                "clientSecret": "Client Secret",
+                "publicClient": "Cliente público (PKCE)",
+                "jwksUri": "URL JWKS (ES256)",
+                "discoveryUrl": "URL Discovery OIDC",
+                "redirectUris": "Redirect URIs permitidas (una por línea)",
+                "postLogoutRedirectUris": "URIs tras cierre de sesión (una por línea)",
+                "savedToast": "Configuración OAuth / OIDC actualizada",
+                "secretRotatedToast": "Nuevo secreto cliente generado"
             }
         },
         "loginDetail": {

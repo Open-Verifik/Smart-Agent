@@ -20,6 +20,7 @@ import type {
     AuthSessionRow,
     AuthUserRow,
     PasskeyCredentialRow,
+    SmartAccessOidcClientConfig,
 } from './smart-access-projects.types';
 
 const LOGIN_TYPE = 'login';
@@ -349,6 +350,34 @@ export class SmartAccessProjectsService {
         return this._http.delete<{ data: PasskeyCredentialRow }>(`${this.apiUrl}/v3/passkeys/${passkeyId}`, {
             headers: this.authHeaders,
         });
+    }
+
+    getOidcClientConfig(projectFlowId: string): Observable<{ data: SmartAccessOidcClientConfig }> {
+        return this._http.get<{ data: SmartAccessOidcClientConfig }>(
+            `${this.apiUrl}/v3/oidc/clients/${projectFlowId}`,
+            { headers: this.authHeaders }
+        );
+    }
+
+    updateOidcClientConfig(
+        projectFlowId: string,
+        payload: Record<string, unknown>
+    ): Observable<{ data: SmartAccessOidcClientConfig }> {
+        return this._http.put<{ data: SmartAccessOidcClientConfig }>(
+            `${this.apiUrl}/v3/oidc/clients/${projectFlowId}`,
+            payload,
+            { headers: this.authHeaders }
+        );
+    }
+
+    rotateOidcClientSecret(
+        projectFlowId: string
+    ): Observable<{ data: { clientId: string; clientSecret: string; clientSecretPreview: string } }> {
+        return this._http.post<{ data: { clientId: string; clientSecret: string; clientSecretPreview: string } }>(
+            `${this.apiUrl}/v3/oidc/clients/${projectFlowId}/rotate-secret`,
+            {},
+            { headers: this.authHeaders }
+        );
     }
 
     private _fetchStaffProjectIds(staffId: string): Observable<string[]> {

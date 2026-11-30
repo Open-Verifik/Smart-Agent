@@ -5516,6 +5516,24 @@
                 "singleSessionOnly": "단일 세션만 허용",
                 "singleSessionHint": "새 기기에서 로그인하면 이전 세션을 자동으로 해지합니다.",
                 "savedToast": "세션 정책이 업데이트되었습니다"
+            },
+            "oidc": {
+                "title": "OAuth 2.0 / OIDC 공급자",
+                "subtitle": "Authorization Code + PKCE 자격 증명, ES256 JWKS 검증 및 리디렉션 허용 목록을 구성합니다.",
+                "rotateSecret": "시크릿 재발급",
+                "save": "OAuth 설정 저장",
+                "enabled": "OAuth 2.0 / OIDC 활성화",
+                "requirePkce": "PKCE (S256) 필수",
+                "secretOneTime": "이 클라이언트 시크릿을 지금 복사하세요 — 다시 표시되지 않습니다.",
+                "clientId": "Client ID",
+                "clientSecret": "Client Secret",
+                "publicClient": "퍼블릭 클라이언트 (PKCE)",
+                "jwksUri": "JWKS URL (ES256)",
+                "discoveryUrl": "OIDC Discovery URL",
+                "redirectUris": "허용된 리디렉션 URI (줄당 하나)",
+                "postLogoutRedirectUris": "로그아웃 후 리디렉션 URI (줄당 하나)",
+                "savedToast": "OAuth / OIDC 설정이 업데이트되었습니다",
+                "secretRotatedToast": "새 클라이언트 시크릿이 생성되었습니다"
             }
         },
         "loginDetail": {
