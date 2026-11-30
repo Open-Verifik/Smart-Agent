@@ -1088,6 +1088,25 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         });
     });
     hoveredEndpoint = signal<AppFeature | null>(null);
+    activeConsultSequence = signal<number | null>(null);
+    private _consultScrollObserver: IntersectionObserver | null = null;
+    private readonly _syncActiveConsultEffect = effect(() => {
+        const inStudioPrepare = this.step() === 'layout' && this.reportStudioStep() === 'prepare';
+        this.layoutSections();
+        const selectedId = this.selectedLayoutSectionId();
+        untracked(() => {
+            if (!inStudioPrepare) {
+                this._disconnectConsultScrollObserver();
+                return;
+            }
+            if (selectedId) {
+                const selected = this.layoutSections().find((item) => item.id === selectedId) ?? null;
+                const seq = selected ? this._consultSequenceForSection(selected) : null;
+                if (seq != null) this.activeConsultSequence.set(seq);
+            }
+            queueMicrotask(() => requestAnimationFrame(() => this._refreshConsultScrollObserver()));
+        });
+    });
     endpointHoverVisible = signal(false);
     endpointHoverLeft = signal(0);
     endpointHoverTop = signal(0);
@@ -2013,6 +2032,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         if (this._layoutFocusTimer) clearTimeout(this._layoutFocusTimer);
         if (this._contextMoreCloseTimer) clearTimeout(this._contextMoreCloseTimer);
         this._documentViewportAbort?.abort();
+        this._disconnectConsultScrollObserver();
         this._stopFormatBarLoop();
         this._stopPoll();
         this._browserRunner.stop();
@@ -2606,6 +2626,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this._preferCompactFormatBar();
         writeScratchDraft(this._layoutDesignSnapshot());
         this.enterLayout();
+        this._markLayoutClean();
         this.step.set('layout');
     }
 
@@ -2623,6 +2644,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 this._dropTrailFrom('layout');
                 this._seedOpeningSheet();
                 this.enterLayout();
+                if (!this._layoutSavedFingerprint) this._markLayoutClean();
                 this.step.set('layout');
                 this._snack.open(this._transloco.translate('visitaGuide.layoutFlowApplied'), undefined, {
                     duration: 2500,
@@ -2653,6 +2675,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             this._seedOpeningSheet();
             writeScratchDraft(this._layoutDesignSnapshot());
             this.enterLayout();
+            if (!this._layoutSavedFingerprint) this._markLayoutClean();
             this.step.set('layout');
             this._snack.open(this._transloco.translate('visitaGuide.layoutFlowApplied'), undefined, { duration: 2500 });
         } catch (error) {
@@ -2830,6 +2853,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this._seedOpeningSheet();
         writeScratchDraft(this._layoutDesignSnapshot());
         this.enterLayout();
+        if (!this._layoutSavedFingerprint) this._markLayoutClean();
         this.step.set('layout');
     }
 
@@ -5527,6 +5551,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this.selectedLayoutSectionId.set(this.layoutSections()[0]?.id ?? null);
         this._preferCompactFormatBar();
         this.enterLayout();
+        if (!options?.restore || !this._layoutSavedFingerprint) this._markLayoutClean();
         if (!options?.restore && origin !== 'layout') this._pushTrail(origin);
         this.step.set('layout');
         void this.ensureFeaturesLoaded();
@@ -6348,12 +6373,14 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             this.seedDefaultLayout();
             this.selectedLayoutSectionId.set(this.layoutSections()[0]?.id ?? null);
             this._preferCompactFormatBar();
+            this._markLayoutClean();
             return;
         }
         this.layoutSections.set(cloneReportValue(sections).map((section, index) => ({ ...section, order: index })));
         this._state.templateChoice.set('visita');
         this.selectedLayoutSectionId.set(this.layoutSections()[0]?.id ?? null);
         this._preferCompactFormatBar();
+        this._markLayoutClean();
     }
 
     isCardOnLayout(sequence: number): boolean {
@@ -6362,6 +6389,121 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             const path = (section.dataPath ?? '').trim();
             return path === root || path.startsWith(`${root}.`) || path.startsWith(`${root}[`);
         });
+    }
+
+    private _consultSequenceForSection(section: ReportSection): number | null {
+        const path = (section.dataPath ?? '').trim();
+        const match = /^results\.(\d+)(?:$|\.|\[)/.exec(path);
+        if (!match) return null;
+        const parsed = Number(match[1]);
+        return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    /** Returns the first section representing `sequence` on the sheet, ordered by earliest page & vertical position. */
+    sectionForCard(sequence: number): ReportSection | null {
+        const root = `results.${sequence}`;
+        const matches = this.layoutSections().filter((section) => {
+            const path = (section.dataPath ?? '').trim();
+            return path === root || path.startsWith(`${root}.`) || path.startsWith(`${root}[`);
+        });
+        if (!matches.length) return null;
+        return [...matches].sort((a, b) => {
+            const pageA = this._layoutEditorPreview?.firstPageForSection(a.id) ?? a.frame?.page ?? 0;
+            const pageB = this._layoutEditorPreview?.firstPageForSection(b.id) ?? b.frame?.page ?? 0;
+            if (pageA !== pageB) return pageA - pageB;
+            const yA = a.frame?.y ?? 0;
+            const yB = b.frame?.y ?? 0;
+            if (yA !== yB) return yA - yB;
+            return (a.order ?? 0) - (b.order ?? 0);
+        })[0];
+    }
+
+    cardFirstPage(sequence: number): number | null {
+        const section = this.sectionForCard(sequence);
+        if (!section) return null;
+        const pageIndex = this._layoutEditorPreview?.firstPageForSection(section.id) ?? section.frame?.page ?? 0;
+        return pageIndex + 1;
+    }
+
+    isConsultCardActive(sequence: number): boolean {
+        return this.activeConsultSequence() === sequence;
+    }
+
+    navigateToConsultCard(card: GuideResultCard): void {
+        const section = this.sectionForCard(card.sequence);
+        if (!section) {
+            this.addCardToLayout(card);
+            this.activeConsultSequence.set(card.sequence);
+            return;
+        }
+        const firstPage = this._layoutEditorPreview?.firstPageForSection(section.id) ?? section.frame?.page ?? 0;
+        this.activeConsultSequence.set(card.sequence);
+        this.activeLayoutPage.set(firstPage + 1);
+        this.selectedLayoutSectionId.set(section.id);
+        this.selectedLayoutSectionIds.set([section.id]);
+        const target =
+            this._layoutEditorPreview?.sectionHost(section.id, firstPage) ??
+            this._layoutEditorPreview?.pageHost(firstPage);
+        if (!target) return;
+        const reducedMotion =
+            typeof window !== 'undefined' &&
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
+    }
+
+    private _disconnectConsultScrollObserver(): void {
+        this._consultScrollObserver?.disconnect();
+        this._consultScrollObserver = null;
+    }
+
+    private _refreshConsultScrollObserver(): void {
+        this._disconnectConsultScrollObserver();
+        if (!this._alive || typeof IntersectionObserver === 'undefined') return;
+        if (this.step() !== 'layout' || this.reportStudioStep() !== 'prepare') return;
+        const sections = this.layoutSections();
+        if (!sections.length) return;
+        const seqBySectionId = new Map<string, number>();
+        for (const section of sections) {
+            const seq = this._consultSequenceForSection(section);
+            if (seq != null) seqBySectionId.set(section.id, seq);
+        }
+        if (!seqBySectionId.size) return;
+
+        const targets: HTMLElement[] = [];
+        for (const sectionId of seqBySectionId.keys()) {
+            const firstPage = this._layoutEditorPreview?.firstPageForSection(sectionId) ?? 0;
+            const host = this._layoutEditorPreview?.sectionHost(sectionId, firstPage);
+            if (host) targets.push(host);
+        }
+        if (!targets.length) return;
+
+        const visible = new Map<Element, number>();
+        this._consultScrollObserver = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    if (entry.isIntersecting) visible.set(entry.target, entry.boundingClientRect.top);
+                    else visible.delete(entry.target);
+                }
+                if (!visible.size) return;
+                let topEl: Element | null = null;
+                let bestTop = Infinity;
+                for (const [el, top] of visible.entries()) {
+                    const dist = Math.abs(top - 96);
+                    if (dist < bestTop) {
+                        bestTop = dist;
+                        topEl = el;
+                    }
+                }
+                const sectionId = topEl?.getAttribute('data-section-id') ?? '';
+                const seq = seqBySectionId.get(sectionId);
+                if (seq != null && this.activeConsultSequence() !== seq) {
+                    this.activeConsultSequence.set(seq);
+                }
+            },
+            { rootMargin: '-15% 0px -65% 0px', threshold: [0, 0.25] }
+        );
+        for (const el of targets) this._consultScrollObserver.observe(el);
     }
 
     setLayoutTitle(value: string): void {
@@ -9709,6 +9851,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this._preferCompactFormatBar();
         writeScratchDraft(this._layoutDesignSnapshot());
         this.enterLayout();
+        this._markLayoutClean();
         this._goTo('layout');
     }
 
@@ -11539,6 +11682,9 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                     if (this.templateChoice() === 'scratch') {
                         this.ensureIncludeItems();
                         this.seedDefaultLayout();
+                        if (!draftIsScratch(readScratchDraft()) && !this._layoutSavedFingerprint) {
+                            this._markLayoutClean();
+                        }
                     }
                 },
             });
@@ -11594,6 +11740,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this.selectedLayoutSectionId.set(this.layoutSections()[0]?.id ?? null);
         this._preferCompactFormatBar();
         this.enterLayout();
+        if (!draftIsScratch(draft)) this._markLayoutClean();
     }
 
     private _applyPendingFeatureIds(): void {

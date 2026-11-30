@@ -82,4 +82,21 @@ describe('EndpointChainBoardComponent endpoint library close UX (#1193)', () => 
         expect(boardSource).toContain('(click)="removeFeatureFromLibrary(feature); $event.stopPropagation()"');
         expect(boardSource).toContain(`[attr.aria-label]="'visitaGuide.flowRemoveEndpoint' | transloco"`);
     });
+
+    it('renders a Siguiente footer button inside #libraryPanel that advances while keeping selected endpoints (#1197)', () => {
+        const panelFooterMatch = boardSource.match(
+            /#libraryPanel[\s\S]*?<footer[\s\S]*?data-testid="library-continue-btn"[\s\S]*?<\/footer>[\s\S]*?<\/aside>/
+        );
+        expect(panelFooterMatch).not.toBeNull();
+        const footer = panelFooterMatch![0];
+        expect(footer).toContain('[disabled]="!endpointNodes().length"');
+        expect(footer).toContain('(click)="continueFromLibrary()"');
+        expect(footer).toContain(`'visitaGuide.countryContinue' | transloco`);
+
+        const methodMatch = boardSource.match(/continueFromLibrary\(\): void \{[\s\S]*?\n    \}/);
+        expect(methodMatch).not.toBeNull();
+        expect(methodMatch![0]).toContain('if (!this.endpointNodes().length) return;');
+        expect(methodMatch![0]).toContain('this.closeLibrary();');
+        expect(methodMatch![0]).toContain('this.continueChain.emit();');
+    });
 });

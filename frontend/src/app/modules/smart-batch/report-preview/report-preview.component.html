@@ -27,6 +27,7 @@
     ) {
         <div
             #reportPage
+            tabindex="-1"
             data-report-page
             [attr.data-report-row]="previewData()?.rowIndex"
             [attr.data-report-page-index]="pageIndex"
@@ -1010,7 +1011,7 @@
 
     @if (section.type === 'table') {
         <div class="mb-4" [style.font-family]="roleFontFamily(section, 'title')" [style.text-align]="roleTextAlign(section, 'title')">
-            @if (section.label) {
+            @if (section.label && !flowContinuation(section, pageIndex)) {
                 <h4
                     data-sheet-role="title"
                     class="mb-2 inline-block max-w-full tracking-wide"
@@ -1233,7 +1234,7 @@
     <!-- dataTable: derived headings plus two sample rows. -->
     @if (section.type === 'dataTable') {
         <div class="mb-4" [style.font-family]="roleFontFamily(section, 'title')" [style.text-align]="roleTextAlign(section, 'title')">
-            @if (section.label) {
+            @if (section.label && !flowContinuation(section, pageIndex)) {
                 <h4
                     data-sheet-role="title"
                     class="mb-2 inline-block max-w-full tracking-wide"
@@ -1255,17 +1256,28 @@
                 </h4>
             }
             @if (structuralColumns(section).length > 0) {
+                @let dtColumns = structuralColumns(section);
+                @let dtRecords = structuralRecords(section);
                 <table class="w-full max-w-full table-fixed border-collapse">
+                    <colgroup>
+                        @for (column of dtColumns; track column.key) {
+                            <col [style.width]="columnShareWidth(section, dtColumns, '', column.key, dtRecords)" />
+                        }
+                    </colgroup>
                     <thead>
                         <tr [class.border-b-2]="sectionShowsRowLines(section)" [style.border-color]="primaryColor()">
-                            @for (column of structuralColumns(section); track column.key) {
+                            @for (column of dtColumns; track column.key) {
                                 <th
-                                    class="relative min-w-0 py-1.5 pr-3 text-left align-top break-words [overflow-wrap:anywhere]"
+                                    class="relative min-w-0 text-left align-top leading-snug [overflow-wrap:break-word] [word-break:normal]"
                                     [class.ring-1]="isCellSelected(section, column.key, 'label')"
                                     [class.ring-lime-500]="isCellSelected(section, column.key, 'label')"
-                                    [style.width]="columnShareWidth(section, structuralColumns(section), '', column.key)"
+                                    [style.width]="columnShareWidth(section, dtColumns, '', column.key, dtRecords)"
+                                    [style.padding-left.px]="tableDensityPadX(dtColumns.length)"
+                                    [style.padding-right.px]="tableDensityPadX(dtColumns.length)"
+                                    [style.padding-top.px]="tableDensityPadY(dtColumns.length)"
+                                    [style.padding-bottom.px]="tableDensityPadY(dtColumns.length)"
                                     [style.font-family]="roleFontFamily(section, 'label')"
-                                    [style.font-size.px]="roleFontSize(section, 'label')"
+                                    [style.font-size.px]="tableDensityFontSize(section, 'label', dtColumns.length, '', column.key, roleFontSize(section, 'label'))"
                                     [style.font-weight]="roleFontWeight(section, 'label')"
                                     [style.font-style]="roleFontStyle(section, 'label')" [style.text-decoration]="roleTextDecoration(section, 'label')"
                                     [style.text-align]="roleTextAlign(section, 'label')"
@@ -1287,22 +1299,26 @@
                             <tr [attr.data-flow-row]="flowRowIndex(section, pageIndex, rowIndex)" [ngStyle]="rowLineBg(section)">
                                 @for (cell of row; track $index; let colIndex = $index) {
                                     <td
-                                        class="min-w-0 py-1.5 pr-3 align-top break-words [overflow-wrap:anywhere]"
-                                        [class.ring-1]="isCellSelected(section, structuralColumns(section)[colIndex].key, 'value')"
-                                        [class.ring-orange-400]="isCellSelected(section, structuralColumns(section)[colIndex].key, 'value')"
+                                        class="min-w-0 align-top leading-snug [overflow-wrap:break-word] [word-break:normal]"
+                                        [class.ring-1]="isCellSelected(section, dtColumns[colIndex].key, 'value')"
+                                        [class.ring-orange-400]="isCellSelected(section, dtColumns[colIndex].key, 'value')"
+                                        [style.padding-left.px]="tableDensityPadX(dtColumns.length)"
+                                        [style.padding-right.px]="tableDensityPadX(dtColumns.length)"
+                                        [style.padding-top.px]="tableDensityPadY(dtColumns.length)"
+                                        [style.padding-bottom.px]="tableDensityPadY(dtColumns.length)"
                                         [style.font-family]="roleFontFamily(section, 'value')"
-                                        [style.font-size.px]="roleFontSize(section, 'value')"
+                                        [style.font-size.px]="tableDensityFontSize(section, 'value', dtColumns.length, '', dtColumns[colIndex].key, roleFontSize(section, 'value'))"
                                         [style.font-weight]="roleFontWeight(section, 'value')"
                                         [style.font-style]="roleFontStyle(section, 'value')" [style.text-decoration]="roleTextDecoration(section, 'value')"
                                         [style.text-align]="roleTextAlign(section, 'value')"
                                         [style.color]="roleColor(section, 'value')"
                                 [style.--report-link-color]="roleLinkColor(section, 'value')"
-                                        (click)="onCellActivate(section, structuralColumns(section)[colIndex].key, 'value', $event)"
-                                        (contextmenu)="onCellContextMenu(section, structuralColumns(section)[colIndex].key, $event)"
+                                        (click)="onCellActivate(section, dtColumns[colIndex].key, 'value', $event)"
+                                        (contextmenu)="onCellContextMenu(section, dtColumns[colIndex].key, $event)"
                                     >
                                         <ng-container
                                             [ngTemplateOutlet]="sheetText"
-                                            [ngTemplateOutletContext]="sheetTextContext(section, 'cellValue', boundValue(section, cellStoreKey(structuralColumns(section)[colIndex].key, flowRowIndex(section, pageIndex, rowIndex)), cell), measure, false, cellStoreKey(structuralColumns(section)[colIndex].key, flowRowIndex(section, pageIndex, rowIndex)), cell)"
+                                            [ngTemplateOutletContext]="sheetTextContext(section, 'cellValue', boundValue(section, cellStoreKey(dtColumns[colIndex].key, flowRowIndex(section, pageIndex, rowIndex)), cell), measure, false, cellStoreKey(dtColumns[colIndex].key, flowRowIndex(section, pageIndex, rowIndex)), cell)"
                                         ></ng-container>
                                     </td>
                                 }
@@ -1323,7 +1339,7 @@
     <!-- keyValueGrid: label/value pairs in the configured column count. -->
     @if (section.type === 'keyValueGrid') {
         <div class="mb-4" [style.font-family]="roleFontFamily(section, 'title')" [style.text-align]="roleTextAlign(section, 'title')">
-            @if (section.label) {
+            @if (section.label && !flowContinuation(section, pageIndex)) {
                 <h4
                     data-sheet-role="title"
                     class="mb-2 inline-block max-w-full tracking-wide"
@@ -1412,7 +1428,7 @@
                 </div>
             } @else if (sectionHasStructuredData(section)) {
                 @for (chunk of sheetChunks(section); track chunk.kind === 'table' ? chunk.table.key : chunk.entries[0]?.key) {
-                    @if (chunk.kind === 'fields') {
+                    @if (chunk.kind === 'fields' && !flowContinuation(section, pageIndex)) {
                         <div
                             class="grid gap-x-4 gap-y-1.5"
                             [style.grid-template-columns]="
@@ -1498,7 +1514,7 @@
                                 </div>
                             }
                         </div>
-                    } @else {
+                    } @else if (chunk.kind === 'table' && flowChunkVisible(section, chunk.table, pageIndex)) {
                         <div
                             data-report-cell
                             [attr.data-cell-key]="chunk.table.key"
@@ -1544,18 +1560,27 @@
                                 </p>
                             }
                             <table class="w-full max-w-full table-fixed border-collapse">
+                                <colgroup>
+                                    @for (column of chunk.table.columns; track column.key) {
+                                        <col [style.width]="columnShareWidth(section, chunk.table.columns, chunk.table.key, column.key, chunk.table.rows)" />
+                                    }
+                                </colgroup>
                                 <thead>
                                     <tr [style.background-color]="tableHeaderFill(section, chunk.table.key)">
                                         @for (column of chunk.table.columns; track column.key) {
                                             <th
-                                                class="relative min-w-0 py-1 pr-2 text-left align-top break-words [overflow-wrap:anywhere]"
+                                                class="relative min-w-0 text-left align-top leading-snug [overflow-wrap:break-word] [word-break:normal]"
                                                 [class.border-b]="tableShowsRowLines(section, chunk.table.key)"
                                                 [class.ring-1]="isCellSelected(section, tableColumnKey(chunk.table.key, column.key), 'label')"
                                                 [class.ring-lime-500]="isCellSelected(section, tableColumnKey(chunk.table.key, column.key), 'label')"
-                                                [style.width]="columnShareWidth(section, chunk.table.columns, chunk.table.key, column.key)"
+                                                [style.width]="columnShareWidth(section, chunk.table.columns, chunk.table.key, column.key, chunk.table.rows)"
+                                                [style.padding-left.px]="tableDensityPadX(chunk.table.columns.length)"
+                                                [style.padding-right.px]="tableDensityPadX(chunk.table.columns.length)"
+                                                [style.padding-top.px]="tableDensityPadY(chunk.table.columns.length)"
+                                                [style.padding-bottom.px]="tableDensityPadY(chunk.table.columns.length)"
                                                 [style.border-color]="tableEdge(section, chunk.table.key)"
                                                 [style.font-family]="tableText(section, 'label', chunk.table.key, column.key).fontFamily"
-                                                [style.font-size.px]="tableText(section, 'label', chunk.table.key, column.key).fontSize"
+                                                [style.font-size.px]="tableDensityFontSize(section, 'label', chunk.table.columns.length, chunk.table.key, column.key, tableText(section, 'label', chunk.table.key, column.key).fontSize)"
                                                 [style.font-weight]="tableText(section, 'label', chunk.table.key, column.key).fontWeight"
                                                 [style.font-style]="tableText(section, 'label', chunk.table.key, column.key).fontStyle" [style.text-decoration]="tableText(section, 'label', chunk.table.key, column.key).textDecoration"
                                                 [style.text-align]="tableText(section, 'label', chunk.table.key, column.key).textAlign"
@@ -1577,11 +1602,15 @@
                                         <tr [attr.data-flow-row]="flowChunkRowIndex(section, pageIndex, chunk.table.key, rowIndex)" [class.border-b]="tableShowsRowLines(section, chunk.table.key) && !last" [style.border-color]="tableEdge(section, chunk.table.key)">
                                             @for (column of chunk.table.columns; track column.key) {
                                                 <td
-                                                    class="min-w-0 py-1 pr-2 align-top break-words [overflow-wrap:anywhere]"
+                                                    class="min-w-0 align-top leading-snug [overflow-wrap:break-word] [word-break:normal]"
                                                     [class.ring-1]="isCellSelected(section, tableColumnKey(chunk.table.key, column.key), 'value')"
                                                     [class.ring-orange-400]="isCellSelected(section, tableColumnKey(chunk.table.key, column.key), 'value')"
+                                                    [style.padding-left.px]="tableDensityPadX(chunk.table.columns.length)"
+                                                    [style.padding-right.px]="tableDensityPadX(chunk.table.columns.length)"
+                                                    [style.padding-top.px]="tableDensityPadY(chunk.table.columns.length)"
+                                                    [style.padding-bottom.px]="tableDensityPadY(chunk.table.columns.length)"
                                                     [style.font-family]="tableText(section, 'value', chunk.table.key, column.key).fontFamily"
-                                                    [style.font-size.px]="tableText(section, 'value', chunk.table.key, column.key).fontSize"
+                                                    [style.font-size.px]="tableDensityFontSize(section, 'value', chunk.table.columns.length, chunk.table.key, column.key, tableText(section, 'value', chunk.table.key, column.key).fontSize)"
                                                     [style.font-weight]="tableText(section, 'value', chunk.table.key, column.key).fontWeight"
                                                     [style.font-style]="tableText(section, 'value', chunk.table.key, column.key).fontStyle" [style.text-decoration]="tableText(section, 'value', chunk.table.key, column.key).textDecoration"
                                                     [style.text-align]="tableText(section, 'value', chunk.table.key, column.key).textAlign"
@@ -1660,7 +1689,7 @@
             [style.font-family]="roleFontFamily(section, 'title')"
             [style.text-align]="roleTextAlign(section, 'title')"
         >
-            @if (section.label) {
+            @if (section.label && !flowContinuation(section, pageIndex)) {
                 <h4
                     data-sheet-role="title"
                     class="mb-1 inline-block max-w-full"
@@ -1681,7 +1710,7 @@
                     ></ng-container>
                 </h4>
             }
-            @if (section.staticContent) {
+            @if (section.staticContent && !flowContinuation(section, pageIndex)) {
                 <p
                     class="whitespace-pre-wrap opacity-90"
                     [style.font-family]="roleFontFamily(section, 'value')"
@@ -1700,7 +1729,7 @@
             }
             @if (sectionHasStructuredData(section)) {
                 @for (chunk of sheetChunks(section); track chunk.kind === 'table' ? chunk.table.key : chunk.entries[0]?.key) {
-                    @if (chunk.kind === 'fields') {
+                    @if (chunk.kind === 'fields' && !flowContinuation(section, pageIndex)) {
                         <div class="mt-2 space-y-0.5">
                             @for (entry of chunk.entries; track entry.key; let last = $last) {
                                 <div
@@ -1778,7 +1807,7 @@
                                 </div>
                             }
                         </div>
-                    } @else {
+                    } @else if (chunk.kind === 'table' && flowChunkVisible(section, chunk.table, pageIndex)) {
                         <div
                             data-report-cell
                             [attr.data-cell-key]="chunk.table.key"
@@ -1824,18 +1853,27 @@
                                 </p>
                             }
                             <table class="w-full max-w-full table-fixed border-collapse">
+                                <colgroup>
+                                    @for (column of chunk.table.columns; track column.key) {
+                                        <col [style.width]="columnShareWidth(section, chunk.table.columns, chunk.table.key, column.key, chunk.table.rows)" />
+                                    }
+                                </colgroup>
                                 <thead>
                                     <tr [style.background-color]="tableHeaderFill(section, chunk.table.key)">
                                         @for (column of chunk.table.columns; track column.key) {
                                             <th
-                                                class="relative min-w-0 py-1 pr-2 text-left align-top break-words [overflow-wrap:anywhere]"
+                                                class="relative min-w-0 text-left align-top leading-snug [overflow-wrap:break-word] [word-break:normal]"
                                                 [class.border-b]="tableShowsRowLines(section, chunk.table.key)"
                                                 [class.ring-1]="isCellSelected(section, tableColumnKey(chunk.table.key, column.key), 'label')"
                                                 [class.ring-lime-500]="isCellSelected(section, tableColumnKey(chunk.table.key, column.key), 'label')"
-                                                [style.width]="columnShareWidth(section, chunk.table.columns, chunk.table.key, column.key)"
+                                                [style.width]="columnShareWidth(section, chunk.table.columns, chunk.table.key, column.key, chunk.table.rows)"
+                                                [style.padding-left.px]="tableDensityPadX(chunk.table.columns.length)"
+                                                [style.padding-right.px]="tableDensityPadX(chunk.table.columns.length)"
+                                                [style.padding-top.px]="tableDensityPadY(chunk.table.columns.length)"
+                                                [style.padding-bottom.px]="tableDensityPadY(chunk.table.columns.length)"
                                                 [style.border-color]="tableEdge(section, chunk.table.key)"
                                                 [style.font-family]="tableText(section, 'label', chunk.table.key, column.key).fontFamily"
-                                                [style.font-size.px]="tableText(section, 'label', chunk.table.key, column.key).fontSize"
+                                                [style.font-size.px]="tableDensityFontSize(section, 'label', chunk.table.columns.length, chunk.table.key, column.key, tableText(section, 'label', chunk.table.key, column.key).fontSize)"
                                                 [style.font-weight]="tableText(section, 'label', chunk.table.key, column.key).fontWeight"
                                                 [style.font-style]="tableText(section, 'label', chunk.table.key, column.key).fontStyle" [style.text-decoration]="tableText(section, 'label', chunk.table.key, column.key).textDecoration"
                                                 [style.text-align]="tableText(section, 'label', chunk.table.key, column.key).textAlign"
@@ -1857,11 +1895,15 @@
                                         <tr [attr.data-flow-row]="flowChunkRowIndex(section, pageIndex, chunk.table.key, rowIndex)" [class.border-b]="tableShowsRowLines(section, chunk.table.key) && !last" [style.border-color]="tableEdge(section, chunk.table.key)">
                                             @for (column of chunk.table.columns; track column.key) {
                                                 <td
-                                                    class="min-w-0 py-1 pr-2 align-top break-words [overflow-wrap:anywhere]"
+                                                    class="min-w-0 align-top leading-snug [overflow-wrap:break-word] [word-break:normal]"
                                                     [class.ring-1]="isCellSelected(section, tableColumnKey(chunk.table.key, column.key), 'value')"
                                                     [class.ring-orange-400]="isCellSelected(section, tableColumnKey(chunk.table.key, column.key), 'value')"
+                                                    [style.padding-left.px]="tableDensityPadX(chunk.table.columns.length)"
+                                                    [style.padding-right.px]="tableDensityPadX(chunk.table.columns.length)"
+                                                    [style.padding-top.px]="tableDensityPadY(chunk.table.columns.length)"
+                                                    [style.padding-bottom.px]="tableDensityPadY(chunk.table.columns.length)"
                                                     [style.font-family]="tableText(section, 'value', chunk.table.key, column.key).fontFamily"
-                                                    [style.font-size.px]="tableText(section, 'value', chunk.table.key, column.key).fontSize"
+                                                    [style.font-size.px]="tableDensityFontSize(section, 'value', chunk.table.columns.length, chunk.table.key, column.key, tableText(section, 'value', chunk.table.key, column.key).fontSize)"
                                                     [style.font-weight]="tableText(section, 'value', chunk.table.key, column.key).fontWeight"
                                                     [style.font-style]="tableText(section, 'value', chunk.table.key, column.key).fontStyle" [style.text-decoration]="tableText(section, 'value', chunk.table.key, column.key).textDecoration"
                                                     [style.text-align]="tableText(section, 'value', chunk.table.key, column.key).textAlign"
