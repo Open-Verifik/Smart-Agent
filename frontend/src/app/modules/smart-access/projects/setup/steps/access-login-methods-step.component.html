@@ -40,9 +40,9 @@
                         </div>
                         <span class="integrations-panel__status">
                             {{
-                                (phoneOn ? 1 : 0) + (loginSettings.get('email')?.value ? 1 : 0)
+                                (phoneOn ? 1 : 0) + (loginSettings.get('email')?.value ? 1 : 0) + (magicLinkOn ? 1 : 0)
                             }}
-                            / 2
+                            / 3
                         </span>
                     </header>
 
@@ -112,6 +112,38 @@
                                     </div>
                                     <mat-slide-toggle formControlName="email" [disabled]="loading || saving"></mat-slide-toggle>
                                 </div>
+                            </div>
+
+                            <!-- Magic Link sub-card -->
+                            <div class="channel-card md:col-span-2" [class.channel-card--active]="magicLinkOn">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="flex flex-col gap-1">
+                                        <h4 class="flex items-center gap-2 text-sm font-semibold text-stone-900 dark:text-white">
+                                            <mat-icon class="!h-4 !w-4 text-stone-600 dark:text-stone-300">auto_awesome</mat-icon>
+                                            {{ t('smartAccessProjects.detail.magicLink.title') }}
+                                        </h4>
+                                        <p class="text-xs text-stone-500 dark:text-stone-400">
+                                            {{ t('smartAccessProjects.detail.magicLink.subtitle') }}
+                                        </p>
+                                    </div>
+                                    <mat-slide-toggle formControlName="magicLink" [disabled]="loading || saving"></mat-slide-toggle>
+                                </div>
+
+                                @if (magicLinkOn) {
+                                    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 items-center">
+                                        <mat-form-field appearance="outline" class="w-full">
+                                            <mat-label>{{ t('smartAccessProjects.detail.magicLink.ttlLabel') }}</mat-label>
+                                            <input matInput type="number" min="120" max="3600" formControlName="magicLinkTtlSeconds" />
+                                            <mat-hint>{{ t('smartAccessProjects.detail.magicLink.ttlHint') }}</mat-hint>
+                                        </mat-form-field>
+
+                                        <div class="flex items-center">
+                                            <mat-slide-toggle formControlName="magicLinkSameBrowser" [disabled]="loading || saving">
+                                                {{ t('smartAccessProjects.detail.magicLink.sameBrowser') }}
+                                            </mat-slide-toggle>
+                                        </div>
+                                    </div>
+                                }
                             </div>
                         </div>
 

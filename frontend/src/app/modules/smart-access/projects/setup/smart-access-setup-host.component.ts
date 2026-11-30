@@ -85,6 +85,9 @@ const LOGIN_SETTINGS_PREFIX = 'projectFlow.loginSettings';
 
 const LOGIN_SETTINGS_KEYS = [
     `${LOGIN_SETTINGS_PREFIX}.email`,
+    `${LOGIN_SETTINGS_PREFIX}.magicLink`,
+    `${LOGIN_SETTINGS_PREFIX}.magicLinkTtlSeconds`,
+    `${LOGIN_SETTINGS_PREFIX}.magicLinkSameBrowser`,
     `${LOGIN_SETTINGS_PREFIX}.phone`,
     `${LOGIN_SETTINGS_PREFIX}.phoneGateway`,
     `${LOGIN_SETTINGS_PREFIX}.faceLiveness`,
@@ -100,11 +103,12 @@ const loginSettingsGroupValidator: ValidatorFn = (control) => {
     const g = control as FormGroup;
     if (!g?.controls) return null;
     const email = !!g.get('email')?.value;
+    const magicLink = !!g.get('magicLink')?.value;
     const phone = !!g.get('phone')?.value;
     const faceLiveness = !!g.get('faceLiveness')?.value;
     const phoneGateway = `${g.get('phoneGateway')?.value ?? ''}`;
     const errors: Record<string, boolean> = {};
-    if (!email && !phone && !faceLiveness) errors['atLeastOneMethod'] = true;
+    if (!email && !magicLink && !phone && !faceLiveness) errors['atLeastOneMethod'] = true;
     if (phone && !['whatsapp', 'sms', 'both'].includes(phoneGateway))
         errors['phoneGatewayRequired'] = true;
     return Object.keys(errors).length ? errors : null;
@@ -616,6 +620,12 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
                                 ? (flow.loginSettings?.emailGateway ?? 'mailgun')
                                 : 'none',
                         ],
+                        magicLink: [!!flow.loginSettings?.magicLink],
+                        magicLinkTtlSeconds: [
+                            flow.loginSettings?.magicLinkTtlSeconds ?? 600,
+                            [Validators.min(120), Validators.max(3600)],
+                        ],
+                        magicLinkSameBrowser: [flow.loginSettings?.magicLinkSameBrowser !== false],
                         faceLiveness: [!!flow.loginSettings?.faceLiveness],
                         phone: [!!flow.loginSettings?.phone],
                         phoneGateway: [flow.loginSettings?.phoneGateway ?? 'none'],

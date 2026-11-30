@@ -5700,7 +5700,8 @@
             "or_continue": "O continua con",
             "use_biometrics": "Verificación facial",
             "use_passkey": "Ingresar con llave de acceso",
-            "no_methods": "Activa al menos un método de acceso para ver la vista previa."
+            "no_methods": "Activa al menos un método de acceso para ver la vista previa.",
+            "send_magic_link": "Enviar enlace mágico"
         },
         "staff": {
             "title": "Añade miembros al proyecto",

@@ -5417,7 +5417,8 @@
             "or_continue": "또는 다음으로 계속",
             "use_biometrics": "안면 인증",
             "use_passkey": "패스키로 로그인",
-            "no_methods": "로그인 미리 보기를 보려면 로그인 방법을 하나 이상 켜세요."
+            "no_methods": "로그인 미리 보기를 보려면 로그인 방법을 하나 이상 켜세요.",
+            "send_magic_link": "매직 링크 보내기"
         },
         "staff": {
             "title": "프로젝트에 멤버 추가",

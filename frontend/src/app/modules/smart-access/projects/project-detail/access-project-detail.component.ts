@@ -334,7 +334,9 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
                     const flows = normalizeProjectFlows(current.projectFlows).map((f) =>
                         f._id === flow._id ? { ...f, loginSettings: updated } : f
                     );
-                    return { ...current, projectFlows: flows };
+                    const nextProj = { ...current, projectFlows: flows };
+                    this.previewForm.set(this._buildPreviewForm(nextProj));
+                    return nextProj;
                 });
                 this.magicLinkSaving.set(false);
                 this._snack.open(
@@ -554,6 +556,9 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
                 loginSettings: this._fb.group({
                     email: [!!ls.email],
                     emailGateway: [ls.emailGateway || 'none'],
+                    magicLink: [!!ls.magicLink],
+                    magicLinkTtlSeconds: [ls.magicLinkTtlSeconds ?? 600],
+                    magicLinkSameBrowser: [ls.magicLinkSameBrowser !== false],
                     phone: [!!ls.phone],
                     phoneGateway: [ls.phoneGateway || 'none'],
                     faceLiveness: [!!ls.faceLiveness],

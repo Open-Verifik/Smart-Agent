@@ -5700,7 +5700,8 @@
             "or_continue": "Or continue with",
             "use_biometrics": "Face verification",
             "use_passkey": "Sign in with passkey",
-            "no_methods": "Enable at least one login method to see the sign-in preview."
+            "no_methods": "Enable at least one login method to see the sign-in preview.",
+            "send_magic_link": "Send magic link"
         },
         "staff": {
             "title": "Add members to the project",

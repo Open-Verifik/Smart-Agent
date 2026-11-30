@@ -5417,7 +5417,8 @@
             "or_continue": "Ou continue com",
             "use_biometrics": "Verificação facial",
             "use_passkey": "Iniciar sessão com chave de acesso",
-            "no_methods": "Ative pelo menos um método de início de sessão para ver a pré-visualização."
+            "no_methods": "Ative pelo menos um método de início de sessão para ver a pré-visualização.",
+            "send_magic_link": "Enviar link mágico"
         },
         "staff": {
             "title": "Adicionar membros ao projeto",

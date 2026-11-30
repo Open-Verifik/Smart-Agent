@@ -5417,7 +5417,8 @@
             "or_continue": "或使用以下方式继续",
             "use_biometrics": "人脸验证",
             "use_passkey": "使用通行密钥登录",
-            "no_methods": "请至少启用一种登录方式以预览登录界面。"
+            "no_methods": "请至少启用一种登录方式以预览登录界面。",
+            "send_magic_link": "发送免密登录链接"
         },
         "staff": {
             "title": "向项目添加成员",
