@@ -13,12 +13,13 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import type { Observable } from 'rxjs';
-import type { AuthSessionRow, AuthUserRow } from '../smart-access-projects.types';
+import type { AuthSessionRow, AuthUserRow, PasskeyCredentialRow } from '../smart-access-projects.types';
 import { SmartAccessProjectsService } from '../smart-access-projects.service';
 
-type DirectoryTab = 'users' | 'sessions';
+type DirectoryTab = 'users' | 'sessions' | 'passkeys';
 type UserStatusFilter = 'all' | 'active' | 'blocked';
 type SessionStatusFilter = 'active' | 'revoked' | 'expired' | 'all';
+type PasskeyStatusFilter = 'active' | 'revoked' | 'all';
 
 @Component({
     selector: 'smart-access-project-users',
@@ -51,6 +52,7 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
 
     readonly userStatusOptions: UserStatusFilter[] = ['all', 'active', 'blocked'];
     readonly sessionStatusOptions: SessionStatusFilter[] = ['active', 'revoked', 'expired', 'all'];
+    readonly passkeyStatusOptions: PasskeyStatusFilter[] = ['active', 'revoked', 'all'];
     readonly pageSizeOptions = [10, 20, 50];
 
     projectId = '';
@@ -79,6 +81,15 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
     busySessionId = signal<string | null>(null);
     confirmRevokeAll = signal(false);
 
+    // Passkeys tab state
+    passkeys = signal<PasskeyCredentialRow[]>([]);
+    passkeysTotal = signal(0);
+    passkeysLoading = signal(false);
+    passkeysPageIndex = 0;
+    passkeysPageSize = 20;
+    passkeyStatusFilter = signal<PasskeyStatusFilter>('active');
+    busyPasskeyId = signal<string | null>(null);
+
     errorKey = signal<string | null>(null);
 
     hasActiveSessions = computed(() =>
@@ -92,8 +103,8 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
             return;
         }
         const initialTab = this._route.snapshot.queryParamMap.get('tab');
-        if (initialTab === 'sessions') {
-            this.activeTab.set('sessions');
+        if (initialTab === 'sessions' || initialTab === 'passkeys') {
+            this.activeTab.set(initialTab);
         }
 
         this._projectsService.getProject(this.projectId).subscribe({
@@ -103,6 +114,8 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
         this.fetchUsers();
         if (this.activeTab() === 'sessions') {
             this.fetchSessions();
+        } else if (this.activeTab() === 'passkeys') {
+            this.fetchPasskeys();
         }
     }
 
@@ -117,8 +130,10 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
         this.confirmRevokeAll.set(false);
         if (tab === 'users') {
             this.fetchUsers();
-        } else {
+        } else if (tab === 'sessions') {
             this.fetchSessions();
+        } else {
+            this.fetchPasskeys();
         }
     }
 
@@ -204,10 +219,72 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
         this.fetchSessions();
     }
 
+    viewUserPasskeys(user: AuthUserRow): void {
+        this.selectedUserFilter.set(user);
+        this.passkeysPageIndex = 0;
+        this.activeTab.set('passkeys');
+        this.fetchPasskeys();
+    }
+
+    onPasskeyStatusChange(status: PasskeyStatusFilter): void {
+        this.passkeyStatusFilter.set(status);
+        this.passkeysPageIndex = 0;
+        this.fetchPasskeys();
+    }
+
+    onPasskeysPageChange(event: PageEvent): void {
+        this.passkeysPageIndex = event.pageIndex;
+        this.passkeysPageSize = event.pageSize;
+        this.fetchPasskeys();
+    }
+
+    fetchPasskeys(): void {
+        this.passkeysLoading.set(true);
+        this.errorKey.set(null);
+        this._projectsService
+            .listPasskeys(this.projectId, this.passkeysPageIndex + 1, this.passkeysPageSize, {
+                authUser: this.selectedUserFilter()?._id,
+                status: this.passkeyStatusFilter(),
+            })
+            .subscribe({
+                next: (res) => {
+                    this.passkeys.set(res?.data ?? []);
+                    this.passkeysTotal.set(res?.total ?? 0);
+                    this.passkeysLoading.set(false);
+                },
+                error: () => {
+                    this.errorKey.set('smartAccessProjects.loadError');
+                    this.passkeysLoading.set(false);
+                },
+            });
+    }
+
+    revokePasskey(passkey: PasskeyCredentialRow): void {
+        if (this.busyPasskeyId() || passkey.status !== 'active') return;
+        this.busyPasskeyId.set(passkey._id);
+
+        this._projectsService.revokePasskey(passkey._id).subscribe({
+            next: () => {
+                this.busyPasskeyId.set(null);
+                this._toast('smartAccessProjects.users.passkeyRevokedToast');
+                this.fetchPasskeys();
+            },
+            error: () => {
+                this.busyPasskeyId.set(null);
+                this._toast('smartAccessProjects.setup.api_error');
+            },
+        });
+    }
+
     clearUserFilter(): void {
         this.selectedUserFilter.set(null);
         this.sessionsPageIndex = 0;
-        this.fetchSessions();
+        this.passkeysPageIndex = 0;
+        if (this.activeTab() === 'passkeys') {
+            this.fetchPasskeys();
+        } else {
+            this.fetchSessions();
+        }
     }
 
     toggleBlockUser(user: AuthUserRow): void {

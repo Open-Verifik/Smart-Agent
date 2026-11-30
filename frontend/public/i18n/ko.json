@@ -5713,7 +5713,8 @@
             "searchPlaceholder": "이름, 이메일, 전화번호 또는 외부 ID로 검색",
             "tabs": {
                 "users": "사용자",
-                "sessions": "세션"
+                "sessions": "세션",
+                "passkeys": "패스키"
             },
             "status": {
                 "all": "전체",
@@ -5735,7 +5736,10 @@
                 "actions": "작업",
                 "factors": "인증 요소",
                 "deviceIp": "기기 및 IP",
-                "expiresAt": "발급 / 만료"
+                "expiresAt": "발급 / 만료",
+                "device": "기기",
+                "syncBackup": "유형 및 백업",
+                "lastUsed": "최근 사용"
             },
             "actions": {
                 "sessions": "세션",
@@ -5755,7 +5759,18 @@
             "unblockedToast": "사용자 차단이 해제되었습니다",
             "erasedToast": "사용자 및 모든 세션 기록이 영구 삭제되었습니다",
             "sessionRevokedToast": "세션이 해지되었습니다",
-            "allRevokedToast": "활성 세션이 모두 해지되었습니다"
+            "allRevokedToast": "활성 세션이 모두 해지되었습니다",
+            "passkeyStatus": {
+                "active": "활성",
+                "revoked": "해지됨",
+                "all": "전체"
+            },
+            "synced": "동기화됨",
+            "singleDevice": "기기 종속",
+            "backedUp": "백업됨",
+            "emptyPasskeysTitle": "등록된 패스키가 없습니다",
+            "emptyPasskeysBody": "이 프로젝트에 등록된 FIDO2 WebAuthn 패스키가 여기에 표시됩니다.",
+            "passkeyRevokedToast": "패스키가 해지되었습니다"
         }
     },
     "smartEnrollPlans": {

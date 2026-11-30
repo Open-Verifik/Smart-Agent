@@ -87,6 +87,22 @@ export interface AuthSessionRow {
     createdAt?: string;
 }
 
+export interface PasskeyCredentialRow {
+    _id: string;
+    client?: string;
+    project?: string;
+    authUser?: AuthUserRow | string;
+    credentialId: string;
+    deviceType?: string;
+    backedUp?: boolean;
+    rpId?: string;
+    deviceName?: string;
+    lastUsedAt?: string | null;
+    revokedAt?: string | null;
+    status: 'active' | 'revoked';
+    createdAt?: string;
+}
+
 export interface AccessProjectFlow {
     _id: string;
     name?: string;

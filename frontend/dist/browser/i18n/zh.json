@@ -5713,7 +5713,8 @@
             "searchPlaceholder": "按姓名、邮箱、手机号或外部 ID 搜索",
             "tabs": {
                 "users": "用户",
-                "sessions": "会话"
+                "sessions": "会话",
+                "passkeys": "通行密钥"
             },
             "status": {
                 "all": "全部",
@@ -5735,7 +5736,10 @@
                 "actions": "操作",
                 "factors": "认证因子",
                 "deviceIp": "设备与 IP",
-                "expiresAt": "签发 / 过期时间"
+                "expiresAt": "签发 / 过期时间",
+                "device": "设备",
+                "syncBackup": "类型与备份",
+                "lastUsed": "上次使用"
             },
             "actions": {
                 "sessions": "会话",
@@ -5755,7 +5759,18 @@
             "unblockedToast": "已解除用户封禁",
             "erasedToast": "已永久删除用户及所有会话记录",
             "sessionRevokedToast": "会话已吊销",
-            "allRevokedToast": "已吊销所有活跃会话"
+            "allRevokedToast": "已吊销所有活跃会话",
+            "passkeyStatus": {
+                "active": "有效",
+                "revoked": "已吊销",
+                "all": "全部"
+            },
+            "synced": "已同步",
+            "singleDevice": "设备绑定",
+            "backedUp": "已备份",
+            "emptyPasskeysTitle": "暂无通行密钥",
+            "emptyPasskeysBody": "此项目注册的 FIDO2 WebAuthn 通行密钥将显示在此处。",
+            "passkeyRevokedToast": "通行密钥已吊销"
         }
     },
     "smartEnrollPlans": {

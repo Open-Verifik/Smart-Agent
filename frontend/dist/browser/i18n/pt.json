@@ -5713,7 +5713,8 @@
             "searchPlaceholder": "Buscar por nome, e-mail, telefone ou ID externo",
             "tabs": {
                 "users": "Usuários",
-                "sessions": "Sessões"
+                "sessions": "Sessões",
+                "passkeys": "Passkeys"
             },
             "status": {
                 "all": "Todos",
@@ -5735,7 +5736,10 @@
                 "actions": "Ações",
                 "factors": "Fatores",
                 "deviceIp": "Dispositivo e IP",
-                "expiresAt": "Emissão / Expiração"
+                "expiresAt": "Emissão / Expiração",
+                "device": "Dispositivo",
+                "syncBackup": "Tipo e backup",
+                "lastUsed": "Último uso"
             },
             "actions": {
                 "sessions": "Sessões",
@@ -5755,7 +5759,18 @@
             "unblockedToast": "Usuário desbloqueado",
             "erasedToast": "Usuário e sessões excluídos permanentemente",
             "sessionRevokedToast": "Sessão revogada",
-            "allRevokedToast": "Sessões ativas revogadas"
+            "allRevokedToast": "Sessões ativas revogadas",
+            "passkeyStatus": {
+                "active": "Ativa",
+                "revoked": "Revogada",
+                "all": "Todas"
+            },
+            "synced": "Sincronizada",
+            "singleDevice": "Vinculada ao dispositivo",
+            "backedUp": "Com backup",
+            "emptyPasskeysTitle": "Nenhuma passkey registrada",
+            "emptyPasskeysBody": "As passkeys FIDO2 WebAuthn registradas neste projeto aparecerão aqui.",
+            "passkeyRevokedToast": "Passkey revogada"
         }
     },
     "smartEnrollPlans": {

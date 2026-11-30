@@ -5713,7 +5713,8 @@
             "searchPlaceholder": "名前・メール・電話番号・外部IDで検索",
             "tabs": {
                 "users": "ユーザー",
-                "sessions": "セッション"
+                "sessions": "セッション",
+                "passkeys": "パスキー"
             },
             "status": {
                 "all": "すべて",
@@ -5735,7 +5736,10 @@
                 "actions": "操作",
                 "factors": "認証要素",
                 "deviceIp": "デバイス・IP",
-                "expiresAt": "発行 / 有効期限"
+                "expiresAt": "発行 / 有効期限",
+                "device": "デバイス",
+                "syncBackup": "種類・バックアップ",
+                "lastUsed": "最終使用"
             },
             "actions": {
                 "sessions": "セッション",
@@ -5755,7 +5759,18 @@
             "unblockedToast": "ユーザーのブロックを解除しました",
             "erasedToast": "ユーザーとセッションを完全に削除しました",
             "sessionRevokedToast": "セッションを取り消しました",
-            "allRevokedToast": "アクティブなセッションをすべて取り消しました"
+            "allRevokedToast": "アクティブなセッションをすべて取り消しました",
+            "passkeyStatus": {
+                "active": "有効",
+                "revoked": "取り消し済み",
+                "all": "すべて"
+            },
+            "synced": "同期済み",
+            "singleDevice": "デバイス固定",
+            "backedUp": "バックアップ済み",
+            "emptyPasskeysTitle": "パスキーが登録されていません",
+            "emptyPasskeysBody": "このプロジェクトで登録された FIDO2 WebAuthn パスキーがここに表示されます。",
+            "passkeyRevokedToast": "パスキーを取り消しました"
         }
     },
     "smartEnrollPlans": {

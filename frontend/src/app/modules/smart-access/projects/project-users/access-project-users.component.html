@@ -45,6 +45,7 @@
                     >
                         <mat-button-toggle value="users">{{ t('smartAccessProjects.users.tabs.users') }}</mat-button-toggle>
                         <mat-button-toggle value="sessions">{{ t('smartAccessProjects.users.tabs.sessions') }}</mat-button-toggle>
+                        <mat-button-toggle value="passkeys">{{ t('smartAccessProjects.users.tabs.passkeys') }}</mat-button-toggle>
                     </mat-button-toggle-group>
                 </div>
             </div>
@@ -145,6 +146,9 @@
                                                     <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
                                                         <button mat-stroked-button type="button" class="rounded-lg text-xs" (click)="viewUserSessions(user)">
                                                             {{ t('smartAccessProjects.users.actions.sessions') }}
+                                                        </button>
+                                                        <button mat-stroked-button type="button" class="rounded-lg text-xs" (click)="viewUserPasskeys(user)">
+                                                            {{ t('smartAccessProjects.users.tabs.passkeys') }}
                                                         </button>
                                                         <button
                                                             mat-stroked-button
@@ -335,6 +339,120 @@
                                 [pageIndex]="sessionsPageIndex"
                                 [pageSizeOptions]="pageSizeOptions"
                                 (page)="onSessionsPageChange($event)"
+                            ></mat-paginator>
+                        </div>
+                    }
+                }
+
+                <!-- PASSKEYS TAB -->
+                @if (activeTab() === 'passkeys') {
+                    <div class="mb-4 flex flex-wrap items-center gap-3">
+                        <mat-form-field appearance="outline" class="w-full sm:w-52" subscriptSizing="dynamic">
+                            <mat-label>{{ t('smartAccessProjects.filterStatus') }}</mat-label>
+                            <mat-select [value]="passkeyStatusFilter()" (selectionChange)="onPasskeyStatusChange($event.value)">
+                                @for (opt of passkeyStatusOptions; track opt) {
+                                    <mat-option [value]="opt">{{ t('smartAccessProjects.users.passkeyStatus.' + opt) }}</mat-option>
+                                }
+                            </mat-select>
+                        </mat-form-field>
+
+                        @if (selectedUserFilter(); as u) {
+                            <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-200">
+                                {{ userDisplayLabel(u) }}
+                                <button type="button" (click)="clearUserFilter()" class="inline-flex items-center hover:opacity-75" [attr.aria-label]="t('smartAccessProjects.clearFilters')">
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">close</mat-icon>
+                                </button>
+                            </span>
+                        }
+                    </div>
+
+                    @if (passkeysLoading()) {
+                        <div class="flex justify-center py-16">
+                            <mat-spinner diameter="40"></mat-spinner>
+                        </div>
+                    } @else if (passkeys().length === 0) {
+                        <div class="rounded-2xl border border-stone-200/90 bg-white p-10 text-center dark:border-gray-700 dark:bg-gray-900/40">
+                            <p class="text-base font-medium text-stone-800 dark:text-stone-100">{{ t('smartAccessProjects.users.emptyPasskeysTitle') }}</p>
+                            <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">{{ t('smartAccessProjects.users.emptyPasskeysBody') }}</p>
+                        </div>
+                    } @else {
+                        <div class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white dark:border-gray-700 dark:bg-gray-900/40">
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-stone-200 text-left text-sm dark:divide-gray-800">
+                                    <thead class="bg-stone-50/90 text-xs font-semibold uppercase tracking-wide text-stone-500 dark:bg-gray-900 dark:text-stone-400">
+                                        <tr>
+                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.user') }}</th>
+                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.device') }}</th>
+                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.syncBackup') }}</th>
+                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.lastUsed') }}</th>
+                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.status') }}</th>
+                                            <th class="px-4 py-3 text-right">{{ t('smartAccessProjects.users.cols.actions') }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-stone-100 dark:divide-gray-800">
+                                        @for (pk of passkeys(); track pk._id) {
+                                            <tr class="hover:bg-stone-50/70 dark:hover:bg-gray-900/60">
+                                                <td class="px-4 py-3 font-medium text-stone-900 dark:text-white">
+                                                    {{ userDisplayLabel(pk.authUser) }}
+                                                </td>
+                                                <td class="px-4 py-3 text-xs text-stone-700 dark:text-stone-200">
+                                                    <div class="font-medium">{{ pk.deviceName || 'Passkey' }}</div>
+                                                    <div class="font-mono text-[11px] text-stone-400">{{ pk.rpId || '—' }}</div>
+                                                </td>
+                                                <td class="px-4 py-3">
+                                                    <div class="flex flex-wrap items-center gap-1">
+                                                        @if (pk.deviceType) {
+                                                            <span class="rounded-full border border-stone-200 bg-stone-50 px-2 py-0.5 text-xs font-medium text-stone-700 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200">
+                                                                {{ pk.deviceType === 'multiDevice' ? t('smartAccessProjects.users.synced') : t('smartAccessProjects.users.singleDevice') }}
+                                                            </span>
+                                                        }
+                                                        @if (pk.backedUp) {
+                                                            <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-200">
+                                                                {{ t('smartAccessProjects.users.backedUp') }}
+                                                            </span>
+                                                        }
+                                                    </div>
+                                                </td>
+                                                <td class="px-4 py-3 text-xs text-stone-600 dark:text-stone-300">
+                                                    {{ pk.lastUsedAt ? (pk.lastUsedAt | date:'short') : '—' }}
+                                                </td>
+                                                <td class="px-4 py-3">
+                                                    <span
+                                                        class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                                                        [ngClass]="pk.status === 'active'
+                                                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
+                                                            : 'bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-200'"
+                                                    >
+                                                        {{ t('smartAccessProjects.users.passkeyStatus.' + pk.status) }}
+                                                    </span>
+                                                </td>
+                                                <td class="px-4 py-3 text-right">
+                                                    @if (pk.status === 'active') {
+                                                        <button
+                                                            mat-stroked-button
+                                                            color="warn"
+                                                            type="button"
+                                                            class="rounded-lg text-xs"
+                                                            [disabled]="busyPasskeyId() === pk._id"
+                                                            (click)="revokePasskey(pk)"
+                                                        >
+                                                            {{ t('smartAccessProjects.users.actions.revoke') }}
+                                                        </button>
+                                                    } @else {
+                                                        <span class="text-xs text-stone-400">—</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <mat-paginator
+                                [length]="passkeysTotal()"
+                                [pageSize]="passkeysPageSize"
+                                [pageIndex]="passkeysPageIndex"
+                                [pageSizeOptions]="pageSizeOptions"
+                                (page)="onPasskeysPageChange($event)"
                             ></mat-paginator>
                         </div>
                     }

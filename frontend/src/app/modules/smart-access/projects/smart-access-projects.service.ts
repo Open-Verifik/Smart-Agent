@@ -19,6 +19,7 @@ import type {
     AppLoginRow,
     AuthSessionRow,
     AuthUserRow,
+    PasskeyCredentialRow,
 } from './smart-access-projects.types';
 
 const LOGIN_TYPE = 'login';
@@ -323,6 +324,31 @@ export class SmartAccessProjectsService {
             payload,
             { headers: this.authHeaders }
         );
+    }
+
+    listPasskeys(
+        projectId: string,
+        page = 1,
+        perPage = 20,
+        filters: { authUser?: string; status?: string } = {}
+    ): Observable<PaginatedResponse<PasskeyCredentialRow>> {
+        const params: Record<string, string> = {
+            project: projectId,
+            page: String(page),
+            perPage: String(perPage),
+        };
+        if (filters.authUser) params['authUser'] = filters.authUser;
+        if (filters.status) params['status'] = filters.status;
+        return this._http.get<PaginatedResponse<PasskeyCredentialRow>>(`${this.apiUrl}/v3/passkeys`, {
+            params,
+            headers: this.authHeaders,
+        });
+    }
+
+    revokePasskey(passkeyId: string): Observable<{ data: PasskeyCredentialRow }> {
+        return this._http.delete<{ data: PasskeyCredentialRow }>(`${this.apiUrl}/v3/passkeys/${passkeyId}`, {
+            headers: this.authHeaders,
+        });
     }
 
     private _fetchStaffProjectIds(staffId: string): Observable<string[]> {
