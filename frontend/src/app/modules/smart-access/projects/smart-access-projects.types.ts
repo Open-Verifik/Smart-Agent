@@ -151,6 +151,52 @@ export interface SmartAccessWebhookTestResult {
     error?: string;
 }
 
+export type AuthProtectionPolicyAction = 'off' | 'log' | 'challenge' | 'verify' | 'block';
+
+export interface SmartAccessAuthProtectionConfig {
+    projectFlowId: string;
+    projectId: string | null;
+    attackModeActive: boolean;
+    attackMode: {
+        enabled: boolean;
+        until: string | null;
+        blockOtp: boolean;
+        pauseNewSignups: boolean;
+        blockRiskyNetworks: boolean;
+    };
+    policies: {
+        botDetection: { action: AuthProtectionPolicyAction; threshold: number };
+        credentialStuffing: { action: AuthProtectionPolicyAction; maxDistinctAccounts: number; windowMinutes: number };
+        bruteForce: { action: AuthProtectionPolicyAction; maxAttempts: number; lockoutMinutes: number };
+        disposableEmail: { action: AuthProtectionPolicyAction };
+        riskyNetwork: { action: AuthProtectionPolicyAction };
+        impossibleTravel: { action: AuthProtectionPolicyAction; minDistanceKm: number; maxSpeedKmh: number };
+    };
+    deviceTracking: {
+        enabled: boolean;
+        alertOnNewDevice: boolean;
+        detectDuplicatedDevices: boolean;
+    };
+    stats?: {
+        blockedDevicesCount: number;
+        recentRiskEvents24h: number;
+    };
+}
+
+export interface AuthDeviceRow {
+    _id: string;
+    fingerprintHash: string;
+    deviceLabel?: string;
+    status: 'trusted' | 'blocked';
+    blockedReason?: string;
+    lastIp?: string;
+    duplicatedDevice?: boolean;
+    associatedUsers?: string[];
+    loginCount?: number;
+    lastSeenAt?: string;
+    authUser?: AuthUserRow | string;
+}
+
 export interface AccessProjectFlow {
     _id: string;
     name?: string;

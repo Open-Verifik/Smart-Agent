@@ -5858,6 +5858,41 @@
                 "testDeliveredToast": "Test webhook delivered",
                 "testFailedToast": "Test webhook delivery failed",
                 "testDeliveredDetail": "Signed test event delivered (HTTP {{status}})."
+            },
+            "protection": {
+                "title": "Bot & Fraud Protection (6 Policies) & Attack Mode",
+                "subtitle": "Protect login and OTP flows against bots, credential stuffing, brute force, disposable emails, risky networks, and impossible travel.",
+                "save": "Save policies",
+                "savedToast": "Protection policies saved",
+                "attackModeTitle": "One-Click Attack Mode",
+                "attackModeDesc": "Temporarily enforces Passkeys/Biometrics only, pauses new sign-ups, and blocks risky networks.",
+                "attackActive": "Active",
+                "attackStandby": "Standby",
+                "enableAttackMode": "Enable Attack Mode",
+                "disableAttackMode": "Disable Attack Mode",
+                "attackModeEnabledToast": "Attack Mode enabled",
+                "attackModeDisabledToast": "Attack Mode disabled",
+                "blockedDevicesStat": "Blocked devices",
+                "riskEventsStat": "Risk events (24h)",
+                "stepUpApiSnippet": "Step-Up API snippet",
+                "trackedDevicesTitle": "Tracked Devices & Blocklist",
+                "blockDevice": "Block device",
+                "unblockDevice": "Unblock",
+                "policies": {
+                    "botDetection": "Bot Detection",
+                    "credentialStuffing": "Credential Stuffing",
+                    "bruteForce": "Brute Force Lockout",
+                    "disposableEmail": "Disposable Email Blocking",
+                    "riskyNetwork": "Risky Network (VPN / Tor / Proxy)",
+                    "impossibleTravel": "Impossible Travel (Geo-Velocity)"
+                },
+                "actions": {
+                    "off": "Off",
+                    "log": "Log only",
+                    "challenge": "Challenge",
+                    "verify": "Verify (Step-Up)",
+                    "block": "Block"
+                }
             }
         },
         "loginDetail": {

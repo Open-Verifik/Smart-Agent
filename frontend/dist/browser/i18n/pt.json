@@ -5575,6 +5575,41 @@
                 "testDeliveredToast": "Webhook de teste entregue",
                 "testFailedToast": "Falha ao entregar webhook de teste",
                 "testDeliveredDetail": "Evento de teste assinado entregue (HTTP {{status}})."
+            },
+            "protection": {
+                "title": "Proteção contra Bots e Fraude (6 Políticas) e Modo Ataque",
+                "subtitle": "Proteja fluxos de login e OTP contra bots, credential stuffing, força bruta, e-mails descartáveis, redes de risco e viagem impossível.",
+                "save": "Salvar políticas",
+                "savedToast": "Políticas de proteção salvas",
+                "attackModeTitle": "Modo Ataque com um clique",
+                "attackModeDesc": "Exige temporariamente apenas Passkeys/Biometria, pausa novos cadastros e bloqueia redes de risco.",
+                "attackActive": "Ativo",
+                "attackStandby": "Em espera",
+                "enableAttackMode": "Ativar Modo Ataque",
+                "disableAttackMode": "Desativar Modo Ataque",
+                "attackModeEnabledToast": "Modo Ataque ativado",
+                "attackModeDisabledToast": "Modo Ataque desativado",
+                "blockedDevicesStat": "Dispositivos bloqueados",
+                "riskEventsStat": "Eventos de risco (24h)",
+                "stepUpApiSnippet": "Trecho API Step-Up",
+                "trackedDevicesTitle": "Dispositivos rastreados e bloqueio",
+                "blockDevice": "Bloquear dispositivo",
+                "unblockDevice": "Desbloquear",
+                "policies": {
+                    "botDetection": "Detecção de Bots",
+                    "credentialStuffing": "Credential Stuffing",
+                    "bruteForce": "Bloqueio de Força Bruta",
+                    "disposableEmail": "Bloqueio de E-mail Descartável",
+                    "riskyNetwork": "Rede de Risco (VPN / Tor / Proxy)",
+                    "impossibleTravel": "Viagem Impossível (Geo-Velocidade)"
+                },
+                "actions": {
+                    "off": "Desativado",
+                    "log": "Apenas registrar",
+                    "challenge": "Desafio",
+                    "verify": "Verificar (Step-Up)",
+                    "block": "Bloquear"
+                }
             }
         },
         "loginDetail": {

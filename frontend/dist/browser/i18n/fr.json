@@ -5575,6 +5575,41 @@
                 "testDeliveredToast": "Webhook de test envoyé",
                 "testFailedToast": "Échec de l’envoi du webhook de test",
                 "testDeliveredDetail": "Événement test signé livré (HTTP {{status}})."
+            },
+            "protection": {
+                "title": "Protection Bots & Fraude (6 Politiques) et Mode Attaque",
+                "subtitle": "Protégez vos flux de connexion et OTP contre les bots, le credential stuffing, la force brute, les e-mails jetables, les réseaux à risque et les déplacements impossibles.",
+                "save": "Enregistrer les politiques",
+                "savedToast": "Politiques de protection enregistrées",
+                "attackModeTitle": "Mode Attaque en un clic",
+                "attackModeDesc": "Impose temporairement Passkeys/Biométrie uniquement, suspend les inscriptions et bloque les réseaux à risque.",
+                "attackActive": "Actif",
+                "attackStandby": "Veille",
+                "enableAttackMode": "Activer le Mode Attaque",
+                "disableAttackMode": "Désactiver le Mode Attaque",
+                "attackModeEnabledToast": "Mode Attaque activé",
+                "attackModeDisabledToast": "Mode Attaque désactivé",
+                "blockedDevicesStat": "Appareils bloqués",
+                "riskEventsStat": "Événements à risque (24h)",
+                "stepUpApiSnippet": "Exemple API Step-Up",
+                "trackedDevicesTitle": "Appareils suivis et liste de blocage",
+                "blockDevice": "Bloquer l’appareil",
+                "unblockDevice": "Débloquer",
+                "policies": {
+                    "botDetection": "Détection de Bots",
+                    "credentialStuffing": "Credential Stuffing",
+                    "bruteForce": "Verrouillage Force Brute",
+                    "disposableEmail": "Blocage E-mails Jetables",
+                    "riskyNetwork": "Réseau à Risque (VPN / Tor / Proxy)",
+                    "impossibleTravel": "Déplacement Impossible"
+                },
+                "actions": {
+                    "off": "Désactivé",
+                    "log": "Journaliser",
+                    "challenge": "Défi",
+                    "verify": "Vérifier (Step-Up)",
+                    "block": "Bloquer"
+                }
             }
         },
         "loginDetail": {

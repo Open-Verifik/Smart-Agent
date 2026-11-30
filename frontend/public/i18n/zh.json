@@ -5575,6 +5575,41 @@
                 "testDeliveredToast": "测试 Webhook 已送达",
                 "testFailedToast": "测试 Webhook 发送失败",
                 "testDeliveredDetail": "已签名的测试事件已送达 (HTTP {{status}})。"
+            },
+            "protection": {
+                "title": "机器人与欺诈防护（6 项策略）与攻击模式",
+                "subtitle": "保护登录和 OTP 流程免受机器人、撞库、暴力破解、一次性邮箱、高风险网络和不可能旅行攻击。",
+                "save": "保存策略",
+                "savedToast": "防护策略已保存",
+                "attackModeTitle": "一键攻击模式",
+                "attackModeDesc": "临时仅允许通行密钥/生物识别登录，暂停新用户注册并拦截高风险网络。",
+                "attackActive": "已启用",
+                "attackStandby": "待命",
+                "enableAttackMode": "启用攻击模式",
+                "disableAttackMode": "停用攻击模式",
+                "attackModeEnabledToast": "已启用攻击模式",
+                "attackModeDisabledToast": "已停用攻击模式",
+                "blockedDevicesStat": "已拦截设备",
+                "riskEventsStat": "风险事件（24小时）",
+                "stepUpApiSnippet": "Step-Up API 示例",
+                "trackedDevicesTitle": "已追踪设备与黑名单",
+                "blockDevice": "拦截设备",
+                "unblockDevice": "解除拦截",
+                "policies": {
+                    "botDetection": "机器人检测",
+                    "credentialStuffing": "撞库防护",
+                    "bruteForce": "暴力破解锁定",
+                    "disposableEmail": "一次性邮箱拦截",
+                    "riskyNetwork": "高风险网络 (VPN / Tor / 代理)",
+                    "impossibleTravel": "不可能旅行 (地理速度)"
+                },
+                "actions": {
+                    "off": "关闭",
+                    "log": "仅记录",
+                    "challenge": "质询验证",
+                    "verify": "增强验证 (Step-Up)",
+                    "block": "拦截"
+                }
             }
         },
         "loginDetail": {

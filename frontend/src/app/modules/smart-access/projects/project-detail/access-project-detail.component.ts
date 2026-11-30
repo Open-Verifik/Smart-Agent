@@ -22,6 +22,9 @@ import {
 } from '../setup/smart-access-setup-draft.util';
 import type {
     AccessProject,
+    AuthDeviceRow,
+    AuthProtectionPolicyAction,
+    SmartAccessAuthProtectionConfig,
     SmartAccessFlowIntegrations,
     SmartAccessLoginSettings,
     SmartAccessOidcClientConfig,
@@ -126,6 +129,33 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
     webhookTestBusy = signal(false);
     showWebhookVerifySnippet = signal(false);
     webhookTestResult = signal<SmartAccessWebhookTestResult | null>(null);
+    authProtectionConfig = signal<SmartAccessAuthProtectionConfig | null>(null);
+    authProtectionForm = signal<FormGroup | null>(null);
+    authProtectionSaving = signal(false);
+    attackModeBusy = signal(false);
+    attackModeDurationHours = signal<number>(1);
+    authDevices = signal<AuthDeviceRow[]>([]);
+    deviceActionBusyId = signal<string | null>(null);
+    showStepUpSnippet = signal(false);
+
+    readonly policyActions: AuthProtectionPolicyAction[] = ['off', 'log', 'challenge', 'verify', 'block'];
+
+    readonly stepUpApiSnippet = `// 1. Create action-bound step-up challenge
+const res = await fetch('https://api.verifik.co/v3/auth/step-up', {
+  method: 'POST',
+  headers: {
+    Authorization: 'Bearer <OPERATOR_JWT>',
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    projectId: '<PROJECT_ID>',
+    authUserId: '<AUTH_USER_ID>',
+    actionType: 'wire_transfer',
+    actionMetadata: { amount: 2500, currency: 'USD' },
+    allowedMethods: ['passkey', 'totp'],
+  }),
+});
+// 2. Verify returned ES256 proofToken via /.well-known/jwks.json or POST /v3/auth/step-up/verify`;
 
     readonly webhookVerifySnippet = `import crypto from 'crypto';
 
@@ -247,6 +277,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
                         if (flowId) {
                             this._loadOidcConfig(flowId);
                             this._loadWebhookSigningConfig(flowId);
+                            this._loadAuthProtection(flowId);
                         }
                     }
                     this.loading.set(false);
@@ -668,6 +699,138 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
 
     toggleWebhookVerifySnippet(): void {
         this.showWebhookVerifySnippet.update((v) => !v);
+    }
+
+    toggleStepUpSnippet(): void {
+        this.showStepUpSnippet.update((v) => !v);
+    }
+
+    setAttackDuration(hours: number): void {
+        this.attackModeDurationHours.set(hours);
+    }
+
+    private _loadAuthProtection(flowId: string): void {
+        this._projectsService.getAuthProtectionConfig(flowId).subscribe({
+            next: (res) => {
+                if (res?.data) {
+                    this.authProtectionConfig.set(res.data);
+                    this.authProtectionForm.set(this._buildAuthProtectionForm(res.data));
+                }
+            },
+        });
+        this._projectsService.listAuthDevices(flowId, 1, 10).subscribe({
+            next: (res) => {
+                this.authDevices.set(res?.data ?? []);
+            },
+        });
+    }
+
+    private _buildAuthProtectionForm(cfg: SmartAccessAuthProtectionConfig): FormGroup {
+        return this._fb.group({
+            botDetection: [cfg.policies?.botDetection?.action || 'off'],
+            credentialStuffing: [cfg.policies?.credentialStuffing?.action || 'off'],
+            bruteForce: [cfg.policies?.bruteForce?.action || 'off'],
+            disposableEmail: [cfg.policies?.disposableEmail?.action || 'off'],
+            riskyNetwork: [cfg.policies?.riskyNetwork?.action || 'off'],
+            impossibleTravel: [cfg.policies?.impossibleTravel?.action || 'off'],
+        });
+    }
+
+    saveAuthProtectionPolicies(): void {
+        const flow = this.flow();
+        const form = this.authProtectionForm();
+        if (!flow?._id || !form || this.authProtectionSaving()) return;
+        const raw = form.getRawValue() as Record<string, AuthProtectionPolicyAction>;
+        this.authProtectionSaving.set(true);
+        this._projectsService
+            .updateAuthProtectionConfig(flow._id, {
+                policies: {
+                    botDetection: { action: raw['botDetection'] },
+                    credentialStuffing: { action: raw['credentialStuffing'] },
+                    bruteForce: { action: raw['bruteForce'] },
+                    disposableEmail: { action: raw['disposableEmail'] },
+                    riskyNetwork: { action: raw['riskyNetwork'] },
+                    impossibleTravel: { action: raw['impossibleTravel'] },
+                },
+            })
+            .subscribe({
+                next: (res) => {
+                    this.authProtectionConfig.set(res.data);
+                    this.authProtectionForm.set(this._buildAuthProtectionForm(res.data));
+                    this.authProtectionSaving.set(false);
+                    this._snack.open(
+                        this._transloco.translate('smartAccessProjects.detail.protection.savedToast'),
+                        this._transloco.translate('close'),
+                        { duration: 2500 }
+                    );
+                },
+                error: () => {
+                    this.authProtectionSaving.set(false);
+                    this._snack.open(
+                        this._transloco.translate('smartAccessProjects.setup.api_error'),
+                        this._transloco.translate('close'),
+                        { duration: 3000 }
+                    );
+                },
+            });
+    }
+
+    toggleAttackMode(enable: boolean): void {
+        const flow = this.flow();
+        if (!flow?._id || this.attackModeBusy()) return;
+        this.attackModeBusy.set(true);
+        this._projectsService
+            .setAttackMode(flow._id, {
+                enabled: enable,
+                durationHours: this.attackModeDurationHours(),
+            })
+            .subscribe({
+                next: (res) => {
+                    this.authProtectionConfig.set(res.data);
+                    this.attackModeBusy.set(false);
+                    this._snack.open(
+                        this._transloco.translate(
+                            enable
+                                ? 'smartAccessProjects.detail.protection.attackModeEnabledToast'
+                                : 'smartAccessProjects.detail.protection.attackModeDisabledToast'
+                        ),
+                        this._transloco.translate('close'),
+                        { duration: 3000 }
+                    );
+                },
+                error: () => {
+                    this.attackModeBusy.set(false);
+                    this._snack.open(
+                        this._transloco.translate('smartAccessProjects.setup.api_error'),
+                        this._transloco.translate('close'),
+                        { duration: 3000 }
+                    );
+                },
+            });
+    }
+
+    toggleDeviceBlock(device: AuthDeviceRow): void {
+        const flow = this.flow();
+        if (!flow?._id || this.deviceActionBusyId()) return;
+        this.deviceActionBusyId.set(device._id);
+        const obs =
+            device.status === 'blocked'
+                ? this._projectsService.unblockAuthDevice(flow._id, device._id)
+                : this._projectsService.blockAuthDevice(flow._id, device._id);
+        obs.subscribe({
+            next: (res) => {
+                this.authDevices.update((list) => list.map((d) => (d._id === device._id ? res.data : d)));
+                this.deviceActionBusyId.set(null);
+            },
+            error: () => {
+                this.deviceActionBusyId.set(null);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+        });
     }
 
     private _buildOidcForm(cfg: SmartAccessOidcClientConfig): FormGroup {

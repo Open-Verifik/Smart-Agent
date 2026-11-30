@@ -5575,6 +5575,41 @@
                 "testDeliveredToast": "テスト Webhook を配信しました",
                 "testFailedToast": "テスト Webhook の配信に失敗しました",
                 "testDeliveredDetail": "署名付きテストイベントを配信しました (HTTP {{status}})。"
+            },
+            "protection": {
+                "title": "ボット・不正対策 (6ポリシー) とアタックモード",
+                "subtitle": "ボット、クレデンシャルスタッフィング、ブルートフォース、使い捨てメール、危険なネットワーク、不可能な移動からログインを保護します。",
+                "save": "ポリシーを保存",
+                "savedToast": "保護ポリシーを保存しました",
+                "attackModeTitle": "ワンクリック アタックモード",
+                "attackModeDesc": "一時的にパスキー/生体認証のみを許可し、新規登録を停止して危険なネットワークをブロックします。",
+                "attackActive": "有効",
+                "attackStandby": "待機中",
+                "enableAttackMode": "アタックモードを有効化",
+                "disableAttackMode": "アタックモードを無効化",
+                "attackModeEnabledToast": "アタックモードを有効にしました",
+                "attackModeDisabledToast": "アタックモードを無効にしました",
+                "blockedDevicesStat": "ブロック済みデバイス",
+                "riskEventsStat": "リスクイベント (24時間)",
+                "stepUpApiSnippet": "Step-Up API コード例",
+                "trackedDevicesTitle": "追跡デバイスとブロックリスト",
+                "blockDevice": "デバイスをブロック",
+                "unblockDevice": "ブロック解除",
+                "policies": {
+                    "botDetection": "ボット検知",
+                    "credentialStuffing": "クレデンシャルスタッフィング",
+                    "bruteForce": "ブルートフォースロック",
+                    "disposableEmail": "使い捨てメール遮断",
+                    "riskyNetwork": "危険ネットワーク (VPN / Tor / Proxy)",
+                    "impossibleTravel": "不可能な移動 (ジオ速度)"
+                },
+                "actions": {
+                    "off": "オフ",
+                    "log": "ログのみ",
+                    "challenge": "チャレンジ",
+                    "verify": "検証 (Step-Up)",
+                    "block": "ブロック"
+                }
             }
         },
         "loginDetail": {

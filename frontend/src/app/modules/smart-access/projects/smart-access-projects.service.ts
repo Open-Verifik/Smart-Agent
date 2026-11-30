@@ -17,9 +17,11 @@ import type {
     AccessProjectFlow,
     AppLoginListFilters,
     AppLoginRow,
+    AuthDeviceRow,
     AuthSessionRow,
     AuthUserRow,
     PasskeyCredentialRow,
+    SmartAccessAuthProtectionConfig,
     SmartAccessOidcClientConfig,
     SmartAccessWebhookSigningConfig,
     SmartAccessWebhookTestResult,
@@ -407,6 +409,61 @@ export class SmartAccessProjectsService {
     sendTestAuthWebhook(projectFlowId: string): Observable<{ data: SmartAccessWebhookTestResult }> {
         return this._http.post<{ data: SmartAccessWebhookTestResult }>(
             `${this.apiUrl}/v3/auth/webhooks/${projectFlowId}/test`,
+            {},
+            { headers: this.authHeaders }
+        );
+    }
+
+    getAuthProtectionConfig(projectFlowId: string): Observable<{ data: SmartAccessAuthProtectionConfig }> {
+        return this._http.get<{ data: SmartAccessAuthProtectionConfig }>(
+            `${this.apiUrl}/v3/auth/protection/${projectFlowId}`,
+            { headers: this.authHeaders }
+        );
+    }
+
+    updateAuthProtectionConfig(
+        projectFlowId: string,
+        payload: Record<string, unknown>
+    ): Observable<{ data: SmartAccessAuthProtectionConfig }> {
+        return this._http.put<{ data: SmartAccessAuthProtectionConfig }>(
+            `${this.apiUrl}/v3/auth/protection/${projectFlowId}`,
+            payload,
+            { headers: this.authHeaders }
+        );
+    }
+
+    setAttackMode(
+        projectFlowId: string,
+        payload: { enabled: boolean; durationHours?: number }
+    ): Observable<{ data: SmartAccessAuthProtectionConfig }> {
+        return this._http.post<{ data: SmartAccessAuthProtectionConfig }>(
+            `${this.apiUrl}/v3/auth/protection/${projectFlowId}/attack-mode`,
+            payload,
+            { headers: this.authHeaders }
+        );
+    }
+
+    listAuthDevices(projectFlowId: string, page = 1, perPage = 10): Observable<PaginatedResponse<AuthDeviceRow>> {
+        return this._http.get<PaginatedResponse<AuthDeviceRow>>(
+            `${this.apiUrl}/v3/auth/protection/${projectFlowId}/devices`,
+            {
+                params: { page: String(page), perPage: String(perPage) },
+                headers: this.authHeaders,
+            }
+        );
+    }
+
+    blockAuthDevice(projectFlowId: string, deviceId: string, reason = 'operator_blocked'): Observable<{ data: AuthDeviceRow }> {
+        return this._http.post<{ data: AuthDeviceRow }>(
+            `${this.apiUrl}/v3/auth/protection/${projectFlowId}/devices/${deviceId}/block`,
+            { reason },
+            { headers: this.authHeaders }
+        );
+    }
+
+    unblockAuthDevice(projectFlowId: string, deviceId: string): Observable<{ data: AuthDeviceRow }> {
+        return this._http.post<{ data: AuthDeviceRow }>(
+            `${this.apiUrl}/v3/auth/protection/${projectFlowId}/devices/${deviceId}/unblock`,
             {},
             { headers: this.authHeaders }
         );

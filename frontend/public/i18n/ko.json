@@ -5575,6 +5575,41 @@
                 "testDeliveredToast": "테스트 웹훅이 전송되었습니다",
                 "testFailedToast": "테스트 웹훅 전송에 실패했습니다",
                 "testDeliveredDetail": "서명된 테스트 이벤트가 전달되었습니다 (HTTP {{status}})."
+            },
+            "protection": {
+                "title": "봇 및 사기 방지 (6가지 정책) 및 공격 모드",
+                "subtitle": "봇, 크리덴셜 스터핑, 무차별 대입, 일회용 이메일, 위험 네트워크 및 불가능한 이동으로부터 로그인 흐름을 보호합니다.",
+                "save": "정책 저장",
+                "savedToast": "보호 정책이 저장되었습니다",
+                "attackModeTitle": "원클릭 공격 모드",
+                "attackModeDesc": "일시적으로 패스키/생체인증만 허용하고 신규 가입을 일시 중지하며 위험 네트워크를 차단합니다.",
+                "attackActive": "활성",
+                "attackStandby": "대기",
+                "enableAttackMode": "공격 모드 활성화",
+                "disableAttackMode": "공격 모드 비활성화",
+                "attackModeEnabledToast": "공격 모드가 활성화되었습니다",
+                "attackModeDisabledToast": "공격 모드가 비활성화되었습니다",
+                "blockedDevicesStat": "차단된 기기",
+                "riskEventsStat": "위험 이벤트 (24시간)",
+                "stepUpApiSnippet": "Step-Up API 스니펫",
+                "trackedDevicesTitle": "추적된 기기 및 차단 목록",
+                "blockDevice": "기기 차단",
+                "unblockDevice": "차단 해제",
+                "policies": {
+                    "botDetection": "봇 탐지",
+                    "credentialStuffing": "크리덴셜 스터핑",
+                    "bruteForce": "무차별 대입 잠금",
+                    "disposableEmail": "일회용 이메일 차단",
+                    "riskyNetwork": "위험 네트워크 (VPN / Tor / Proxy)",
+                    "impossibleTravel": "불가능한 이동 (위치 속도)"
+                },
+                "actions": {
+                    "off": "끄기",
+                    "log": "로그만",
+                    "challenge": "챌린지",
+                    "verify": "추가 인증 (Step-Up)",
+                    "block": "차단"
+                }
             }
         },
         "loginDetail": {
