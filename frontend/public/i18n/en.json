@@ -5793,6 +5793,7 @@
                 "title": "Session Policy",
                 "subtitle": "Configure access token expiry, session duration, idle timeout, and concurrent session limits.",
                 "save": "Save Policy",
+                "saving": "Saving...",
                 "accessTokenTtl": "Access Token TTL (sec)",
                 "sessionTtl": "Session TTL (sec)",
                 "idleTimeout": "Idle Timeout (0 = off)",

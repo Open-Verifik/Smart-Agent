@@ -5510,6 +5510,7 @@
                 "title": "会话策略",
                 "subtitle": "配置访问令牌过期时间、会话时长、空闲超时与最大并发会话数。",
                 "save": "保存策略",
+                "saving": "保存中...",
                 "accessTokenTtl": "令牌有效期 (秒)",
                 "sessionTtl": "会话有效期 (秒)",
                 "idleTimeout": "空闲超时 (0 = 关闭)",

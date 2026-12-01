@@ -5510,6 +5510,7 @@
                 "title": "Politique de session",
                 "subtitle": "Configurez l'expiration du jeton, la durée de session, le délai d'inactivité et la limite.",
                 "save": "Enregistrer",
+                "saving": "Enregistrement...",
                 "accessTokenTtl": "TTL du jeton (s)",
                 "sessionTtl": "TTL de session (s)",
                 "idleTimeout": "Délai d'inactivité (0 = off)",

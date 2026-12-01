@@ -562,12 +562,12 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
                         { duration: 2500 }
                     );
                 },
-                error: () => {
+                error: (err: { error?: { message?: string } }) => {
                     this.oidcSaving.set(false);
                     this._snack.open(
-                        this._transloco.translate('smartAccessProjects.setup.api_error'),
+                        err?.error?.message || this._transloco.translate('smartAccessProjects.setup.api_error'),
                         this._transloco.translate('close'),
-                        { duration: 3000 }
+                        { duration: 3500 }
                     );
                 },
             });
@@ -615,6 +615,9 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
                     this.oidcForm.set(this._buildOidcForm(res.data));
                 }
             },
+            error: () => {
+                this.oidcConfig.set(null);
+            },
         });
     }
 
@@ -624,6 +627,9 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
                 if (res?.data) {
                     this.webhookSigningConfig.set(res.data);
                 }
+            },
+            error: () => {
+                this.webhookSigningConfig.set(null);
             },
         });
     }
@@ -723,10 +729,16 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
                     this.authProtectionForm.set(this._buildAuthProtectionForm(res.data));
                 }
             },
+            error: () => {
+                this.authProtectionConfig.set(null);
+            },
         });
         this._projectsService.listAuthDevices(flowId, 1, 10).subscribe({
             next: (res) => {
                 this.authDevices.set(res?.data ?? []);
+            },
+            error: () => {
+                this.authDevices.set([]);
             },
         });
     }
@@ -846,6 +858,9 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
                     this.usageSummary.set(res.data);
                 }
             },
+            error: () => {
+                this.usageSummary.set(null);
+            },
         });
     }
 
@@ -925,6 +940,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
         if (!id) return;
         this._projectsService.getProject(id).subscribe({
             next: (proj) => this.project.set(proj),
+            error: () => {},
         });
     }
 

@@ -5793,6 +5793,7 @@
                 "title": "Política de Sesiones",
                 "subtitle": "Configura la expiración del token de acceso, duración de sesión, tiempo de inactividad y límite de sesiones.",
                 "save": "Guardar política",
+                "saving": "Guardando...",
                 "accessTokenTtl": "TTL del token (seg)",
                 "sessionTtl": "TTL de sesión (seg)",
                 "idleTimeout": "Inactividad (0 = desactivado)",

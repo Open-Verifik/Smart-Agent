@@ -5510,6 +5510,7 @@
                 "title": "Política de Sessões",
                 "subtitle": "Configure expiração de token, duração da sessão, inatividade e limite de sessões simultâneas.",
                 "save": "Salvar política",
+                "saving": "Salvando...",
                 "accessTokenTtl": "TTL do token (seg)",
                 "sessionTtl": "TTL da sessão (seg)",
                 "idleTimeout": "Inatividade (0 = desligado)",
