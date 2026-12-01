@@ -96,7 +96,7 @@ import {
     REPORT_SHEET_Z_PEEK,
     REPORT_UI_Z_MARQUEE,
 } from '../report-design-z-index.constants';
-import { placeSheetFlow, SheetFlowInput, SheetFlowSlice } from './report-sheet-flow';
+import { placeSheetFlow, SHEET_FLOW_SLOP, SheetFlowInput, SheetFlowSlice } from './report-sheet-flow';
 import { AutoTableColumn, computeAutoColumnWidths, computeTableDensity } from './report-table-layout.util';
 
 export type ReportOverlayId = 'logo' | 'watermark' | 'signature' | `img:${string}` | `hdr:${string}`;
@@ -2771,6 +2771,58 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         return this._reportPages?.toArray()[pageIndex]?.nativeElement ?? null;
     }
 
+    /** Returns the next non-overlapping (0-based page, y) slot below existing blocks on the sheet. */
+    nextAvailableBlockSlot(blockHeight = 420, gap = 24): { page: number; y: number } {
+        const inset = PAGE_INSET_PX;
+        const limit = Math.max(inset + 120, this.contentBottomLimitPx());
+        const sections = (this.template().sections ?? []).filter((section) => !isReportPageAnchor(section));
+        if (!sections.length) return { page: 0, y: inset };
+
+        const flowBySection = new Map<string, SheetFlowSlice[]>();
+        for (const slice of this._sheetFlow() ?? []) {
+            const bucket = flowBySection.get(slice.sectionId) ?? [];
+            bucket.push(slice);
+            flowBySection.set(slice.sectionId, bucket);
+        }
+
+        let maxPage = 0;
+        let maxBottomOnMaxPage = inset - gap;
+
+        for (const section of sections) {
+            const slices = flowBySection.get(section.id);
+            if (slices?.length) {
+                for (const slice of slices) {
+                    const bottom = slice.y + slice.height;
+                    if (slice.page > maxPage) {
+                        maxPage = slice.page;
+                        maxBottomOnMaxPage = bottom;
+                    } else if (slice.page === maxPage && bottom > maxBottomOnMaxPage) {
+                        maxBottomOnMaxPage = bottom;
+                    }
+                }
+                continue;
+            }
+            const frame = this.displayFrame(section);
+            if (!frame) continue;
+            const page = Math.max(0, frame.page ?? 0);
+            const y = Number(frame.y) || 0;
+            const h = Math.max(24, Number(frame.height) || Number(frame.minHeight) || 24);
+            const bottom = y + h;
+            if (page > maxPage) {
+                maxPage = page;
+                maxBottomOnMaxPage = bottom;
+            } else if (page === maxPage && bottom > maxBottomOnMaxPage) {
+                maxBottomOnMaxPage = bottom;
+            }
+        }
+
+        const candidateY = Math.round(maxBottomOnMaxPage + gap);
+        if (candidateY + Math.min(blockHeight, 220) <= limit) {
+            return { page: maxPage, y: Math.max(inset, candidateY) };
+        }
+        return { page: maxPage + 1, y: inset };
+    }
+
     /** Lowest 0-based rendered page containing `sectionId` (handles multi-page endpoints, #1202). */
     firstPageForSection(sectionId: string): number {
         if (!sectionId) return 0;
@@ -4345,6 +4397,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
             let rowHeights: number[] = [];
             let chrome = 0;
             let continuationChrome: number | undefined;
+            let measuredBoxHeight = 0;
             if (this._splitsAcrossSheets(section)) {
                 const expected = this._renderedRowCount(section);
                 let measured = new Map<number, number>();
@@ -4352,6 +4405,14 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
                     measured = this._measureFlowRows(section.id, scale);
                     chrome = this._measureFlowChrome(section.id, scale);
                     continuationChrome = this._measureFlowContinuationChrome(section, scale, chrome);
+                    if (expected === 0 && (section.type === 'keyValueGrid' || section.type === 'card')) {
+                        const firstHost = this._flowHosts(section.id)[0];
+                        if (firstHost) {
+                            measuredBoxHeight = Math.round(
+                                Math.max(firstHost.scrollHeight, firstHost.getBoundingClientRect().height) * scale
+                            );
+                        }
+                    }
                 });
                 if ((this._flowRowCache.get(section.id)?.length ?? 0) !== expected) this._flowRowCache.delete(section.id);
                 const cached = this._flowRowCache.get(section.id) ?? [];
@@ -4369,7 +4430,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
             }
             const natural = rowHeights.length
                 ? chrome + rowHeights.reduce((sum, rowHeight) => sum + rowHeight, 0)
-                : height;
+                : Math.max(height, measuredBoxHeight);
             const capped = this._splitsAcrossSheets(section) && Number(frame.minHeight) > 0;
             items.push({
                 sectionId: section.id,
@@ -4378,7 +4439,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
                 top: authoredPage * pageH + authoredY,
                 height,
                 natural,
-                growable: rowHeights.length > 0,
+                growable: rowHeights.length > 0 || natural > height + SHEET_FLOW_SLOP,
                 capped,
                 left: Number(frame.x) || 0,
                 width: this._flowBoxWidth(section, frame),
