@@ -45,4 +45,117 @@ describe('placeSheetFlow continuation chrome (#1200)', () => {
         expect(slices[1].rowEnd).toBe(20);
         expect(slices[1].height).toBe(48 + 13 * 45);
     });
+
+    it('pushes subsequent blocks below a multi-page continuation table with zero overlap', () => {
+        const pageHeight = 1123;
+        const contentEnd = 1043;
+        const inset = 32;
+        const slices = placeSheetFlow(
+            [
+                {
+                    sectionId: 'consulta-1',
+                    authoredPage: 0,
+                    authoredY: 96,
+                    top: 96,
+                    height: 420,
+                    natural: 500 + 18 * 140,
+                    growable: true,
+                    left: 32,
+                    width: 730,
+                    chrome: 420,
+                    continuationChrome: 56,
+                    rowHeights: Array.from({ length: 18 }, () => 140),
+                },
+                {
+                    sectionId: 'consulta-2',
+                    authoredPage: 0,
+                    authoredY: 351,
+                    top: 351,
+                    height: 420,
+                    natural: 420,
+                    growable: false,
+                    left: 87,
+                    width: 620,
+                    chrome: 0,
+                    rowHeights: [],
+                },
+                {
+                    sectionId: 'consulta-3',
+                    authoredPage: 0,
+                    authoredY: 351,
+                    top: 351,
+                    height: 420,
+                    natural: 420,
+                    growable: false,
+                    left: 87,
+                    width: 620,
+                    chrome: 0,
+                    rowHeights: [],
+                },
+            ],
+            pageHeight,
+            contentEnd,
+            inset
+        );
+
+        const consulta1Last = slices.filter((s) => s.sectionId === 'consulta-1').pop()!;
+        const consulta2 = slices.find((s) => s.sectionId === 'consulta-2')!;
+        const consulta3 = slices.find((s) => s.sectionId === 'consulta-3')!;
+
+        expect(consulta1Last).toBeDefined();
+        expect(consulta2).toBeDefined();
+        expect(consulta3).toBeDefined();
+
+        const globalEnd1 = consulta1Last.page * pageHeight + consulta1Last.y + consulta1Last.height;
+        const globalStart2 = consulta2.page * pageHeight + consulta2.y;
+        const globalEnd2 = globalStart2 + consulta2.height;
+        const globalStart3 = consulta3.page * pageHeight + consulta3.y;
+
+        expect(globalStart2).toBeGreaterThanOrEqual(globalEnd1 + 16);
+        expect(globalStart3).toBeGreaterThanOrEqual(globalEnd2 + 16);
+    });
+
+    it('prevents two KV-only blocks from overlapping when the first grows past its authored box', () => {
+        const pageHeight = 1123;
+        const contentEnd = 1043;
+        const inset = 32;
+        const slices = placeSheetFlow(
+            [
+                {
+                    sectionId: 'kv-1',
+                    authoredPage: 0,
+                    authoredY: 96,
+                    top: 96,
+                    height: 420,
+                    natural: 720,
+                    growable: true,
+                    left: 32,
+                    width: 730,
+                    chrome: 0,
+                    rowHeights: [],
+                },
+                {
+                    sectionId: 'kv-2',
+                    authoredPage: 0,
+                    authoredY: 540,
+                    top: 540,
+                    height: 360,
+                    natural: 360,
+                    growable: false,
+                    left: 32,
+                    width: 730,
+                    chrome: 0,
+                    rowHeights: [],
+                },
+            ],
+            pageHeight,
+            contentEnd,
+            inset
+        );
+
+        const kv1 = slices.find((s) => s.sectionId === 'kv-1')!;
+        const kv2 = slices.find((s) => s.sectionId === 'kv-2')!;
+        expect(kv1.height).toBe(720);
+        expect(kv2.page * pageHeight + kv2.y).toBeGreaterThanOrEqual(kv1.page * pageHeight + kv1.y + kv1.height + 16);
+    });
 });

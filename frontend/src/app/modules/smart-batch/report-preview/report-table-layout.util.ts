@@ -69,8 +69,9 @@ export function computeAutoColumnWidths(
         lengths.sort((a, b) => a - b);
         const p75CellLen = lengths.length ? lengths[Math.floor((lengths.length - 1) * 0.75)] : 0;
         const shortTokenFloor = Math.min(maxShortToken, 14) * 1.05;
-        const rawWeight = Math.max(headerToken * 0.95, headerScore, p75CellLen * 0.85, shortTokenFloor, 5);
-        return clamp(rawWeight, 5, 28);
+        const minHeaderFloor = Math.max(6, headerToken * 1.3);
+        const rawWeight = Math.max(headerToken * 1.35, headerScore, p75CellLen * 0.85, shortTokenFloor, minHeaderFloor);
+        return clamp(rawWeight, minHeaderFloor, 28);
     });
 
     const total = weights.reduce((sum, w) => sum + w, 0);
@@ -90,6 +91,6 @@ export function computeTableDensity(columnCount: number, baseFontSize = 10): Tab
     if (columnCount >= 12) return { fontSize: Math.min(base, 7.2), padX: 2.5, padY: 3 };
     if (columnCount >= 10) return { fontSize: Math.min(base, 7.8), padX: 3, padY: 3.5 };
     if (columnCount >= 8) return { fontSize: Math.min(base, 8.5), padX: 4, padY: 4 };
-    if (columnCount >= 6) return { fontSize: Math.min(base, 9.5), padX: 6, padY: 4 };
+    if (columnCount >= 6) return { fontSize: Math.min(base, 9.5), padX: 4, padY: 4 };
     return { fontSize: base, padX: 8, padY: 5 };
 }
