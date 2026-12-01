@@ -5610,6 +5610,18 @@
                     "verify": "增强验证 (Step-Up)",
                     "block": "拦截"
                 }
+            },
+            "usage": {
+                "title": "月活跃用户 (MAU) 与沙盒模式",
+                "subtitle": "跨邮箱、手机、魔法链接、通行密钥、OIDC 和 HumanID 去重统计。沙盒事件完全免费。",
+                "sandboxToggle": "沙盒模式",
+                "mauProgress": "本月独立 MAU",
+                "returningMau": "回访 MAU",
+                "totalLogins": "正式登录",
+                "stepUps": "Step-Up 证明",
+                "sandboxLogins": "沙盒登录",
+                "sandboxEnabledToast": "已启用沙盒模式 — 零配额消耗",
+                "sandboxDisabledToast": "已停用沙盒模式 — 正式计量已启用"
             }
         },
         "loginDetail": {

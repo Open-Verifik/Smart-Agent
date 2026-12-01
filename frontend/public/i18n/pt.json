@@ -5610,6 +5610,18 @@
                     "verify": "Verificar (Step-Up)",
                     "block": "Bloquear"
                 }
+            },
+            "usage": {
+                "title": "Usuários Ativos Mensais (MAU) e Modo Sandbox",
+                "subtitle": "Sem duplicação entre E-mail, Telefone, Magic Link, Passkeys, OIDC e HumanID. Eventos Sandbox são gratuitos.",
+                "sandboxToggle": "Modo Sandbox",
+                "mauProgress": "MAU únicos neste mês",
+                "returningMau": "MAU recorrentes",
+                "totalLogins": "Logins ao vivo",
+                "stepUps": "Provas Step-Up",
+                "sandboxLogins": "Logins Sandbox",
+                "sandboxEnabledToast": "Modo Sandbox ativado — sem consumo de cota",
+                "sandboxDisabledToast": "Modo Sandbox desativado — medição ao vivo ativa"
             }
         },
         "loginDetail": {

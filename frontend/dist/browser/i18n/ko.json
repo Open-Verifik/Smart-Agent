@@ -5610,6 +5610,18 @@
                     "verify": "추가 인증 (Step-Up)",
                     "block": "차단"
                 }
+            },
+            "usage": {
+                "title": "월간 활성 사용자 (MAU) 및 샌드박스 모드",
+                "subtitle": "이메일, 전화, 매직 링크, 패스키, OIDC, HumanID 전체에서 중복 제거. 샌드박스 이벤트는 무료입니다.",
+                "sandboxToggle": "샌드박스 모드",
+                "mauProgress": "이번 달 고유 MAU",
+                "returningMau": "재방문 MAU",
+                "totalLogins": "라이브 로그인",
+                "stepUps": "Step-Up 증명",
+                "sandboxLogins": "샌드박스 로그인",
+                "sandboxEnabledToast": "샌드박스 모드 활성화 — 할당량 차감 없음",
+                "sandboxDisabledToast": "샌드박스 모드 비활성화 — 라이브 계량 활성"
             }
         },
         "loginDetail": {

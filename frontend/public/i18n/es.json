@@ -5893,6 +5893,18 @@
                     "verify": "Verificar (Step-Up)",
                     "block": "Bloquear"
                 }
+            },
+            "usage": {
+                "title": "Usuarios Activos Mensuales (MAU) y Modo Sandbox",
+                "subtitle": "Sin duplicados entre Correo, Teléfono, Enlace Mágico, Passkeys, OIDC y HumanID. Los eventos Sandbox son gratis.",
+                "sandboxToggle": "Modo Sandbox",
+                "mauProgress": "MAU únicos este mes",
+                "returningMau": "MAU recurrentes",
+                "totalLogins": "Accesos en vivo",
+                "stepUps": "Pruebas Step-Up",
+                "sandboxLogins": "Accesos Sandbox",
+                "sandboxEnabledToast": "Modo Sandbox activado — sin consumo de cuota",
+                "sandboxDisabledToast": "Modo Sandbox desactivado — medición en vivo activa"
             }
         },
         "loginDetail": {

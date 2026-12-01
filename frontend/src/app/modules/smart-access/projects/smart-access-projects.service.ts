@@ -23,6 +23,7 @@ import type {
     PasskeyCredentialRow,
     SmartAccessAuthProtectionConfig,
     SmartAccessOidcClientConfig,
+    SmartAccessUsageSummary,
     SmartAccessWebhookSigningConfig,
     SmartAccessWebhookTestResult,
 } from './smart-access-projects.types';
@@ -465,6 +466,21 @@ export class SmartAccessProjectsService {
         return this._http.post<{ data: AuthDeviceRow }>(
             `${this.apiUrl}/v3/auth/protection/${projectFlowId}/devices/${deviceId}/unblock`,
             {},
+            { headers: this.authHeaders }
+        );
+    }
+
+    getAuthUsageSummary(projectId: string): Observable<{ data: SmartAccessUsageSummary }> {
+        return this._http.get<{ data: SmartAccessUsageSummary }>(`${this.apiUrl}/v3/auth/usage`, {
+            params: { project: projectId },
+            headers: this.authHeaders,
+        });
+    }
+
+    setSandboxMode(enabled: boolean): Observable<{ data: { clientId: string; sandboxMode: boolean } }> {
+        return this._http.post<{ data: { clientId: string; sandboxMode: boolean } }>(
+            `${this.apiUrl}/v3/auth/usage/sandbox-mode`,
+            { enabled },
             { headers: this.authHeaders }
         );
     }

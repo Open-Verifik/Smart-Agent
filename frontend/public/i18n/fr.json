@@ -5610,6 +5610,18 @@
                     "verify": "Vérifier (Step-Up)",
                     "block": "Bloquer"
                 }
+            },
+            "usage": {
+                "title": "Utilisateurs Actifs Mensuels (MAU) et Mode Sandbox",
+                "subtitle": "Dédupliqués sur E-mail, Téléphone, Lien Magique, Passkeys, OIDC et HumanID. Les événements Sandbox sont gratuits.",
+                "sandboxToggle": "Mode Sandbox",
+                "mauProgress": "MAU uniques ce mois-ci",
+                "returningMau": "MAU récurrents",
+                "totalLogins": "Connexions live",
+                "stepUps": "Preuves Step-Up",
+                "sandboxLogins": "Connexions Sandbox",
+                "sandboxEnabledToast": "Mode Sandbox activé — aucune consommation de quota",
+                "sandboxDisabledToast": "Mode Sandbox désactivé — comptage live actif"
             }
         },
         "loginDetail": {

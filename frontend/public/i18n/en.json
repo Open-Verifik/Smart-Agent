@@ -5893,6 +5893,18 @@
                     "verify": "Verify (Step-Up)",
                     "block": "Block"
                 }
+            },
+            "usage": {
+                "title": "Monthly Active Users (MAU) & Sandbox Mode",
+                "subtitle": "Deduplicated across Email, Phone, Magic Link, Passkeys, OIDC, and HumanID. Sandbox events are free.",
+                "sandboxToggle": "Sandbox Mode",
+                "mauProgress": "Unique MAU this month",
+                "returningMau": "Returning MAU",
+                "totalLogins": "Live Logins",
+                "stepUps": "Step-Up Proofs",
+                "sandboxLogins": "Sandbox Logins",
+                "sandboxEnabledToast": "Sandbox Mode enabled — zero quota deduction",
+                "sandboxDisabledToast": "Sandbox Mode disabled — live metering active"
             }
         },
         "loginDetail": {

@@ -197,6 +197,37 @@ export interface AuthDeviceRow {
     authUser?: AuthUserRow | string;
 }
 
+export interface SmartAccessUsageSummary {
+    period: string;
+    projectId: string | null;
+    sandboxMode: boolean;
+    plan: {
+        name: string;
+        code: string;
+        billingModel: string;
+        mauIncluded: number;
+        mauOveragePrice: number;
+        biometricStepUpPrice: number;
+    };
+    live: {
+        totalLogins: number;
+        uniqueMau: number;
+        returningMau: number;
+        stepUpCompleted: number;
+        biometricAddOnUses: number;
+        overageMau: number;
+        mauUtilizationPct: number;
+        estimatedOverageUsd: number;
+        methodCounts: Record<string, number>;
+    };
+    sandbox: {
+        totalLogins: number;
+        stepUpCompleted: number;
+        biometricAddOnUses: number;
+        methodCounts: Record<string, number>;
+    };
+}
+
 export interface AccessProjectFlow {
     _id: string;
     name?: string;

@@ -30,6 +30,7 @@ import type {
     SmartAccessOidcClientConfig,
     SmartAccessSecurity,
     SmartAccessSessionSettings,
+    SmartAccessUsageSummary,
     SmartAccessWebhookSigningConfig,
     SmartAccessWebhookTestResult,
 } from '../smart-access-projects.types';
@@ -137,6 +138,8 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
     authDevices = signal<AuthDeviceRow[]>([]);
     deviceActionBusyId = signal<string | null>(null);
     showStepUpSnippet = signal(false);
+    usageSummary = signal<SmartAccessUsageSummary | null>(null);
+    sandboxModeBusy = signal(false);
 
     readonly policyActions: AuthProtectionPolicyAction[] = ['off', 'log', 'challenge', 'verify', 'block'];
 
@@ -278,6 +281,9 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
                             this._loadOidcConfig(flowId);
                             this._loadWebhookSigningConfig(flowId);
                             this._loadAuthProtection(flowId);
+                        }
+                        if (proj._id) {
+                            this._loadUsageSummary(proj._id);
                         }
                     }
                     this.loading.set(false);
@@ -824,6 +830,50 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
             },
             error: () => {
                 this.deviceActionBusyId.set(null);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+        });
+    }
+
+    private _loadUsageSummary(projectId: string): void {
+        this._projectsService.getAuthUsageSummary(projectId).subscribe({
+            next: (res) => {
+                if (res?.data) {
+                    this.usageSummary.set(res.data);
+                }
+            },
+        });
+    }
+
+    onSandboxModeToggle(event: MatSlideToggleChange): void {
+        if (this.sandboxModeBusy()) {
+            event.source.checked = !event.source.checked;
+            return;
+        }
+        const nextVal = event.checked;
+        this.sandboxModeBusy.set(true);
+        this._projectsService.setSandboxMode(nextVal).subscribe({
+            next: (res) => {
+                const enabled = res?.data?.sandboxMode ?? nextVal;
+                this.usageSummary.update((u) => (u ? { ...u, sandboxMode: enabled } : u));
+                this.sandboxModeBusy.set(false);
+                this._snack.open(
+                    this._transloco.translate(
+                        enabled
+                            ? 'smartAccessProjects.detail.usage.sandboxEnabledToast'
+                            : 'smartAccessProjects.detail.usage.sandboxDisabledToast'
+                    ),
+                    this._transloco.translate('close'),
+                    { duration: 2500 }
+                );
+            },
+            error: () => {
+                event.source.checked = !event.source.checked;
+                this.sandboxModeBusy.set(false);
                 this._snack.open(
                     this._transloco.translate('smartAccessProjects.setup.api_error'),
                     this._transloco.translate('close'),

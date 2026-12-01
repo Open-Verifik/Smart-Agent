@@ -5610,6 +5610,18 @@
                     "verify": "検証 (Step-Up)",
                     "block": "ブロック"
                 }
+            },
+            "usage": {
+                "title": "月間アクティブユーザー (MAU) とサンドボックスモード",
+                "subtitle": "メール、電話、マジックリンク、パスキー、OIDC、HumanID 全体で重複排除。サンドボックスイベントは無料です。",
+                "sandboxToggle": "サンドボックスモード",
+                "mauProgress": "今月のユニーク MAU",
+                "returningMau": "リピート MAU",
+                "totalLogins": "本番ログイン",
+                "stepUps": "Step-Up 証明",
+                "sandboxLogins": "サンドボックスログイン",
+                "sandboxEnabledToast": "サンドボックスモード有効 — クォータ消費なし",
+                "sandboxDisabledToast": "サンドボックスモード無効 — 本番計測が有効"
             }
         },
         "loginDetail": {
