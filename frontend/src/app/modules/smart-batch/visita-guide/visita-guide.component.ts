@@ -5468,6 +5468,46 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         });
     }
 
+    private _nextConsultCardFrame(height = 420): ReportSectionFrame {
+        const box = this._layoutContentBox();
+        const gap = 24;
+        const previewSlot = this._layoutEditorPreview?.nextAvailableBlockSlot(height, gap);
+        if (previewSlot) {
+            return {
+                page: previewSlot.page,
+                x: box.x,
+                y: previewSlot.y,
+                width: box.width,
+                height,
+            };
+        }
+        const paper = reportPaperSizePx(this.pageSize(), this.orientation());
+        const limit = Math.max(160, Math.round(paper.height - 80));
+        const blocks = this.layoutSections().filter((section) => !isReportPageAnchor(section));
+        if (!blocks.length) {
+            return { page: 0, x: box.x, y: 32, width: box.width, height };
+        }
+        let maxPage = 0;
+        let maxBottom = 32 - gap;
+        for (const section of blocks) {
+            const page = Math.max(0, section.frame?.page ?? 0);
+            const y = Number(section.frame?.y) || 0;
+            const h = Math.max(24, Number(section.frame?.height) || 24);
+            const bottom = y + h;
+            if (page > maxPage) {
+                maxPage = page;
+                maxBottom = bottom;
+            } else if (page === maxPage && bottom > maxBottom) {
+                maxBottom = bottom;
+            }
+        }
+        const nextY = Math.round(maxBottom + gap);
+        if (nextY + Math.min(height, 220) <= limit) {
+            return { page: maxPage, x: box.x, y: nextY, width: box.width, height };
+        }
+        return { page: maxPage + 1, x: box.x, y: 32, width: box.width, height };
+    }
+
     addCardToLayout(card: GuideResultCard, at?: { x: number; y: number } | null): void {
         if (this.isCardOnLayout(card.sequence)) {
             this._snack.open(this._transloco.translate('visitaGuide.layoutAlreadyAdded'), undefined, { duration: 2500 });
@@ -5477,7 +5517,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         const height = 420;
         const frame = at
             ? (this._layoutEditorPreview?.frameAtPointer(at.x, at.y, width, height) ?? this._centerFrame(width, height))
-            : this._centerFrame(width, height);
+            : this._nextConsultCardFrame(height);
         const section: ReportSection = {
             ...this._sectionFromCard(card),
             order: this.layoutSections().length,
@@ -6002,13 +6042,25 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
     addAllCardsToLayout(): void {
         const fresh: ReportSection[] = [];
+        const cardHeight = 420;
+        const gap = 24;
+        const paper = reportPaperSizePx(this.pageSize(), this.orientation());
+        const limit = Math.max(160, Math.round(paper.height - 80));
+        let cursor = this._nextConsultCardFrame(cardHeight);
         for (const card of this.layoutSourceCards()) {
             if (this.isCardOnLayout(card.sequence)) continue;
+            const frame: ReportSectionFrame = { ...cursor };
             fresh.push({
                 ...this._sectionFromCard(card),
                 order: this.layoutSections().length + fresh.length,
-                frame: this._centerFrame(620, 420),
+                frame,
             });
+            const nextY = frame.y + cardHeight + gap;
+            if (nextY + Math.min(cardHeight, 220) <= limit) {
+                cursor = { ...frame, y: nextY };
+            } else {
+                cursor = { ...frame, page: (frame.page ?? 0) + 1, y: 32 };
+            }
         }
         if (!fresh.length) return;
         this.layoutSections.update((list) =>
