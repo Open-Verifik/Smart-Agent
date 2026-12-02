@@ -1090,21 +1090,37 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     hoveredEndpoint = signal<AppFeature | null>(null);
     activeConsultSequence = signal<number | null>(null);
     private _consultScrollObserver: IntersectionObserver | null = null;
+    /** Scroll sync ignores the observer until this time, so a card click is not overridden mid-scroll. */
+    private _consultHoldUntil = 0;
+    private _consultHoldMaxUntil = 0;
+    private _consultHoldListening = false;
+    private _consultHoldTimer: ReturnType<typeof setTimeout> | null = null;
+    private _consultRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+    private _consultCommitTimer: ReturnType<typeof setTimeout> | null = null;
+    private _consultLastSelectedId: string | null = null;
+    private readonly _onConsultHoldScroll = (): void => {
+        const now = performance.now();
+        this._consultHoldUntil = Math.min(this._consultHoldMaxUntil, now + 300);
+    };
     private readonly _syncActiveConsultEffect = effect(() => {
         const inStudioPrepare = this.step() === 'layout' && this.reportStudioStep() === 'prepare';
         this.layoutSections();
         const selectedId = this.selectedLayoutSectionId();
         untracked(() => {
             if (!inStudioPrepare) {
+                this._consultLastSelectedId = null;
                 this._disconnectConsultScrollObserver();
                 return;
             }
-            if (selectedId) {
+            // Only a new selection moves the highlight. Layout edits re-arm the observer without
+            // flipping the active card back to the selected block.
+            if (selectedId && selectedId !== this._consultLastSelectedId) {
                 const selected = this.layoutSections().find((item) => item.id === selectedId) ?? null;
                 const seq = selected ? this._consultSequenceForSection(selected) : null;
                 if (seq != null) this.activeConsultSequence.set(seq);
             }
-            queueMicrotask(() => requestAnimationFrame(() => this._refreshConsultScrollObserver()));
+            this._consultLastSelectedId = selectedId;
+            this._scheduleConsultObserverRefresh();
         });
     });
     endpointHoverVisible = signal(false);
@@ -2033,6 +2049,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         if (this._contextMoreCloseTimer) clearTimeout(this._contextMoreCloseTimer);
         this._documentViewportAbort?.abort();
         this._disconnectConsultScrollObserver();
+        this._stopConsultHoldListening();
         this._stopFormatBarLoop();
         this._stopPoll();
         this._browserRunner.stop();
@@ -6489,6 +6506,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             return;
         }
         const firstPage = this._layoutEditorPreview?.firstPageForSection(section.id) ?? section.frame?.page ?? 0;
+        this._holdConsultScrollSync();
         this.activeConsultSequence.set(card.sequence);
         this.activeLayoutPage.set(firstPage + 1);
         this.selectedLayoutSectionId.set(section.id);
@@ -6505,12 +6523,69 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     private _disconnectConsultScrollObserver(): void {
+        if (this._consultRefreshTimer) clearTimeout(this._consultRefreshTimer);
+        if (this._consultCommitTimer) clearTimeout(this._consultCommitTimer);
+        this._consultRefreshTimer = null;
+        this._consultCommitTimer = null;
         this._consultScrollObserver?.disconnect();
         this._consultScrollObserver = null;
     }
 
+    /**
+     * After a card click the page scrolls smoothly past every other block. Without a hold the
+     * observer would highlight each of them in turn and finally drop the card that was clicked.
+     */
+    private _holdConsultScrollSync(): void {
+        const now = performance.now();
+        this._consultHoldUntil = now + 900;
+        this._consultHoldMaxUntil = now + 3000;
+        if (this._consultCommitTimer) clearTimeout(this._consultCommitTimer);
+        this._consultCommitTimer = null;
+        if (!this._consultHoldListening) {
+            this._consultHoldListening = true;
+            document.addEventListener('scroll', this._onConsultHoldScroll, { capture: true, passive: true });
+        }
+        const release = (): void => {
+            this._consultHoldTimer = null;
+            if (performance.now() < this._consultHoldUntil) {
+                this._consultHoldTimer = setTimeout(release, Math.max(30, this._consultHoldUntil - performance.now()));
+                return;
+            }
+            this._consultHoldUntil = 0;
+            this._stopConsultHoldListening();
+        };
+        if (this._consultHoldTimer) clearTimeout(this._consultHoldTimer);
+        this._consultHoldTimer = setTimeout(release, 920);
+    }
+
+    private _stopConsultHoldListening(): void {
+        if (this._consultHoldTimer) clearTimeout(this._consultHoldTimer);
+        this._consultHoldTimer = null;
+        if (!this._consultHoldListening) return;
+        this._consultHoldListening = false;
+        document.removeEventListener('scroll', this._onConsultHoldScroll, true);
+    }
+
+    private _scheduleConsultObserverRefresh(): void {
+        if (this._consultRefreshTimer) clearTimeout(this._consultRefreshTimer);
+        this._consultRefreshTimer = setTimeout(() => {
+            this._consultRefreshTimer = null;
+            requestAnimationFrame(() => this._refreshConsultScrollObserver());
+        }, 150);
+    }
+
+    private _commitConsultSequence(seq: number): void {
+        if (this._consultCommitTimer) clearTimeout(this._consultCommitTimer);
+        this._consultCommitTimer = setTimeout(() => {
+            this._consultCommitTimer = null;
+            if (performance.now() < this._consultHoldUntil) return;
+            if (this.activeConsultSequence() !== seq) this.activeConsultSequence.set(seq);
+        }, 120);
+    }
+
     private _refreshConsultScrollObserver(): void {
-        this._disconnectConsultScrollObserver();
+        this._consultScrollObserver?.disconnect();
+        this._consultScrollObserver = null;
         if (!this._alive || typeof IntersectionObserver === 'undefined') return;
         if (this.step() !== 'layout' || this.reportStudioStep() !== 'prepare') return;
         const sections = this.layoutSections();
@@ -6530,18 +6605,25 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         }
         if (!targets.length) return;
 
-        const visible = new Map<Element, number>();
+        const visible = new Set<Element>();
+        // A new observer reports every target once. That first report is the current scroll
+        // position, not a user scroll, so it must not replace the card the user just picked.
+        let primed = false;
         this._consultScrollObserver = new IntersectionObserver(
             (entries) => {
                 for (const entry of entries) {
-                    if (entry.isIntersecting) visible.set(entry.target, entry.boundingClientRect.top);
+                    if (entry.isIntersecting) visible.add(entry.target);
                     else visible.delete(entry.target);
                 }
+                const initial = !primed;
+                primed = true;
+                if (performance.now() < this._consultHoldUntil) return;
+                if (initial && this.activeConsultSequence() != null) return;
                 if (!visible.size) return;
                 let topEl: Element | null = null;
                 let bestTop = Infinity;
-                for (const [el, top] of visible.entries()) {
-                    const dist = Math.abs(top - 96);
+                for (const el of visible) {
+                    const dist = Math.abs(el.getBoundingClientRect().top - 96);
                     if (dist < bestTop) {
                         bestTop = dist;
                         topEl = el;
@@ -6549,9 +6631,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 }
                 const sectionId = topEl?.getAttribute('data-section-id') ?? '';
                 const seq = seqBySectionId.get(sectionId);
-                if (seq != null && this.activeConsultSequence() !== seq) {
-                    this.activeConsultSequence.set(seq);
-                }
+                if (seq != null && this.activeConsultSequence() !== seq) this._commitConsultSequence(seq);
             },
             { rootMargin: '-15% 0px -65% 0px', threshold: [0, 0.25] }
         );
