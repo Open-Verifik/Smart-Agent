@@ -189,6 +189,11 @@ export class ProjectListComponent implements OnInit {
         this._router.navigate(['/smart-enroll/projects', project._id, 'records']);
     }
 
+    openDevices(project: EnrollProject, event?: Event): void {
+        event?.stopPropagation();
+        this._router.navigate(['/smart-enroll/projects', project._id, 'devices']);
+    }
+
     openStaff(project: EnrollProject, event?: Event): void {
         event?.stopPropagation();
         this._router.navigate(['/smart-enroll/projects', project._id, 'staff']);

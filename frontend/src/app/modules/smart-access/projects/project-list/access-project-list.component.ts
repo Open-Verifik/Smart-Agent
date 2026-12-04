@@ -145,6 +145,11 @@ export class AccessProjectListComponent implements OnInit {
         void this._router.navigate(['/smart-access/projects', project._id, 'records']);
     }
 
+    openDevices(project: AccessProject, event?: Event): void {
+        event?.stopPropagation();
+        void this._router.navigate(['/smart-access/projects', project._id, 'devices']);
+    }
+
     openStaff(project: AccessProject, event?: Event): void {
         event?.stopPropagation();
         void this._router.navigate(['/smart-access/projects', project._id, 'staff']);

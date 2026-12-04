@@ -262,6 +262,12 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
         void this._router.navigate(['/smart-access/projects', id, 'records']);
     }
 
+    openDevices(): void {
+        const id = this.project()?._id;
+        if (!id) return;
+        void this._router.navigate(['/smart-access/projects', id, 'devices']);
+    }
+
     openLive(): void {
         const url = this.liveUrl();
         if (!url || typeof window === 'undefined') return;

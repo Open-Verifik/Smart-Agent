@@ -1,0 +1,141 @@
+{
+    "deviceIntelligence": {
+        "title": "Devices",
+        "breadcrumb": "Devices",
+        "menu": "Devices",
+        "subtitle": {
+            "smartAccess": "Browsers that signed in to this project, with shared-identity and network signals.",
+            "smartEnroll": "Browsers seen on this project's enrollments, with shared-identity and network signals."
+        },
+        "backToProject": "Back to project",
+        "allProjects": "All projects",
+        "loading": "Loading devices",
+        "retry": "Try again",
+        "empty": "No devices in this period.",
+        "pageSize": "Rows per page",
+        "toggle": {
+            "label": "Device fingerprinting",
+            "hint": "Off by default. Nothing is stored until you turn it on.",
+            "saved": "Saved"
+        },
+        "toggleSaved": "Device fingerprinting updated",
+        "toggleError": "Could not save the device fingerprinting setting",
+        "disabled": {
+            "title": "Device fingerprinting is off",
+            "noToggle": "This project is not recording a persistent device id. When fingerprinting is turned on, devices will show up here instead of an empty list.",
+            "body": {
+                "smartAccess": "This project is not recording a persistent device id. Turn it on to see returning browsers, shared identities, and VPN or hosting traffic. Sign-in keeps working either way.",
+                "smartEnroll": "This project is not recording a persistent device id. Turn it on to see returning browsers, shared identities, and VPN or hosting traffic. Enrollment keeps working either way."
+            }
+        },
+        "unavailable": {
+            "title": "Device intelligence is not available yet",
+            "body": "The devices service did not respond for this project. Try again once the API is deployed."
+        },
+        "error": {
+            "title": "Devices could not be loaded",
+            "body": "Something went wrong while reading this project. Try again in a moment."
+        },
+        "statsError": "Device totals could not be loaded.",
+        "listError": "The device list could not be loaded.",
+        "kpi": {
+            "group": "Device totals",
+            "unique": "Unique devices",
+            "returning": "Returning",
+            "multi": "More than one identity",
+            "vpn": "VPN share",
+            "hosting": "Hosting",
+            "vpnOrHosting": "VPN or hosting"
+        },
+        "chart": {
+            "newReturning": "New and returning devices",
+            "new": "New",
+            "returning": "Returning",
+            "network": "VPN and hosting",
+            "vpn": "VPN",
+            "hosting": "Hosting",
+            "vpnOrHosting": "VPN or hosting",
+            "clear": "Other networks",
+            "empty": "No chart data for this period."
+        },
+        "asn": {
+            "title": "Top networks",
+            "asn": "ASN",
+            "name": "Network",
+            "count": "Devices",
+            "empty": "No network data for this period."
+        },
+        "breakdown": {
+            "title": "Browsers and systems",
+            "browsers": "Browsers",
+            "os": "Operating systems",
+            "empty": "No browser or system data for this period."
+        },
+        "filters": {
+            "search": "Device id",
+            "group": "Device filters",
+            "multi": "Multiple identities",
+            "vpn": "VPN",
+            "all": "All",
+            "yes": "Yes",
+            "no": "No",
+            "clear": "Clear filters"
+        },
+        "date": {
+            "group": "Date range",
+            "7d": "7 days",
+            "30d": "30 days",
+            "90d": "90 days",
+            "all": "All time",
+            "custom": "Custom",
+            "range": "Custom range",
+            "start": "Start",
+            "end": "End"
+        },
+        "table": {
+            "caption": "Devices in this project",
+            "device": "Device",
+            "lastSeen": "Last seen",
+            "firstSeen": "First seen",
+            "identities": "Identities",
+            "network": "Network",
+            "browser": "Browser",
+            "stability": "Stability",
+            "risk": "Multiple identities"
+        },
+        "network": {
+            "vpn": "VPN",
+            "hosting": "Hosting",
+            "tor": "Tor",
+            "clear": "Other"
+        },
+        "detail": {
+            "kicker": "Device",
+            "title": "Device detail",
+            "close": "Close device detail",
+            "loading": "Loading device",
+            "error": "This device could not be loaded.",
+            "notFound": "This device was not found in the project.",
+            "stability": "Stability",
+            "seen": "First and last seen",
+            "ips": "IP addresses and ASNs",
+            "identities": "Linked identities",
+            "timeline": "Activity",
+            "noIps": "No IP addresses recorded.",
+            "noIdentities": "No linked identities.",
+            "noTimeline": "No activity recorded.",
+            "identityKind": {
+                "login": "Sign-in",
+                "signup": "Sign-up",
+                "enrollment": "Enrollment"
+            },
+            "event": {
+                "identify": "Identified",
+                "login": "Sign-in",
+                "signup": "Sign-up",
+                "enrollment": "Enrollment",
+                "seen": "Seen"
+            }
+        }
+    }
+}

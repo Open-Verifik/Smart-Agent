@@ -122,6 +122,25 @@ const mergeKybVerificationPatch = (
     .pipe(
       map((patch) => deepMergeTranslations(merged, patch)),
       catchError(() => of(merged)),
+      switchMap((withKyb) => mergeDeviceIntelligencePatch(http, lang, withKyb)),
+    );
+
+/**
+ * Smart Access and Smart Enroll device intelligence. The main locale files are root-owned.
+ */
+const mergeDeviceIntelligencePatch = (
+  http: HttpClient,
+  lang: string,
+  merged: Translation,
+): Observable<Translation> =>
+  http
+    .get<Translation>(`./i18n/patches/device-intelligence-${lang}.json`, {
+      responseType: 'json',
+      observe: 'body',
+    })
+    .pipe(
+      map((patch) => deepMergeTranslations(merged, patch)),
+      catchError(() => of(merged)),
     );
 
 /** Optional patch files for AppFeature URL strings (avoids editing root-owned features-*.json). */

@@ -37,6 +37,18 @@ export default [
             ),
     },
     {
+        path: ':projectId/devices',
+        canActivate: [staffPermissionGuard],
+        data: {
+            permission: { resource: 'smartAccess', action: 'read' },
+            product: 'smartAccess',
+            projectsLink: '/smart-access/projects',
+            projectsTitleKey: 'smartAccessProjects.title',
+        },
+        loadComponent: () =>
+            import('../../device-intelligence/device-intelligence-page.component').then((m) => m.DeviceIntelligencePageComponent),
+    },
+    {
         path: ':projectId/records',
         canActivate: [staffPermissionGuard],
         data: { permission: { resource: 'smartAccess', action: 'read' } },
