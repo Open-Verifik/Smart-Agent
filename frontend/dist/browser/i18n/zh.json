@@ -1940,7 +1940,7 @@
                 "subscribe_smart_access": "订阅免费 the Smart Access 计划并创建第一个项目",
                 "subscribe_smart_enroll": "订阅免费 the Smart Enroll 计划并创建第一个项目",
                 "add_billing_details": "添加账单详情",
-                "complete_kyc": "完成 KYC 身份验证"
+                "complete_kyc": "验证身份 (KYC)"
             },
             "completeTask": "完成任务",
             "explanations": {
@@ -2018,7 +2018,7 @@
                 "sectionApiReference": "技术 API 参考",
                 "close": "关闭",
                 "goToTask": "前往任务",
-                "verifyIdentity": "验证身份",
+                "verifyIdentity": "验证身份 (KYC)",
                 "helpTooltip": "了解此任务的更多信息"
             }
         },
@@ -2094,6 +2094,7 @@
             "title": "完成企业验证以切换到生产环境。",
             "body": "使用生产环境前，我们需要审核贵司信息以满足监管机构和合作伙伴的要求。免费额度在购买积分或订阅付费套餐后解锁。",
             "cta": "开始企业验证",
+            "kycCta": "验证身份 (KYC)",
             "pendingTitle": "您的企业验证正在审核中。",
             "pendingBody": "我们正在审核贵司信息。验证完成后将开通生产环境。免费额度在购买积分或订阅付费套餐后解锁。",
             "step1": "提供公司信息",
@@ -2824,7 +2825,7 @@
             "pendingText": "您的验证正在人工审核中，完成后我们会通知您。",
             "creditTitle": "解锁免费积分",
             "creditText": "完成首次积分充值或选择付费套餐。",
-            "cta": "验证身份",
+            "cta": "验证身份 (KYC)",
             "pendingCta": "审核中",
             "rechargeCta": "充值积分"
         },
@@ -5510,6 +5511,7 @@
                 "title": "会话策略",
                 "subtitle": "配置访问令牌过期时间、会话时长、空闲超时与最大并发会话数。",
                 "save": "保存策略",
+                "saving": "保存中...",
                 "accessTokenTtl": "令牌有效期 (秒)",
                 "sessionTtl": "会话有效期 (秒)",
                 "idleTimeout": "空闲超时 (0 = 关闭)",

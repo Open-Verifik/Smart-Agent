@@ -1324,7 +1324,7 @@
                             }
                             <button
                                 type="button"
-                                class="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-stone-950 px-4 text-sm font-medium text-white transition hover:bg-stone-800 dark:bg-white dark:text-gray-950"
+                                class="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-stone-950 px-4 text-sm font-medium text-white transition hover:bg-stone-800 active:bg-stone-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200 dark:active:bg-stone-300 dark:disabled:bg-gray-700 dark:disabled:text-gray-400"
                                 (click)="consultThenReturnToLayout() ? submitLayoutConsult() : goNext()"
                             >
                                 {{ t(consultThenReturnToLayout() ? 'visitaGuide.layoutConsultAndReturn' : 'visitaGuide.searchAction') }}
@@ -1441,16 +1441,16 @@
                                 <div class="mt-4 flex flex-wrap items-center gap-2">
                                     <button
                                         type="button"
-                                        class="inline-flex h-10 items-center gap-2 rounded-full border border-stone-200 bg-white px-4 text-sm font-semibold text-stone-700 hover:bg-stone-50 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200"
+                                        class="inline-flex h-10 items-center gap-2 rounded-full border border-stone-200 bg-white px-4 text-sm font-semibold text-stone-700 transition hover:bg-stone-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:border-gray-600 dark:hover:bg-gray-800 dark:hover:text-white dark:active:bg-gray-700"
                                         (click)="goBack()"
                                     >
-                                        <mat-icon class="!h-4 !w-4 !text-[18px] !text-stone-700 dark:!text-stone-200">arrow_back</mat-icon>
+                                        <mat-icon class="!h-4 !w-4 !text-[18px] !text-current">arrow_back</mat-icon>
                                         {{ t('visitaGuide.back') }}
                                     </button>
                                     @if (consultGate() === 'idle') {
                                         <button
                                             type="button"
-                                            class="inline-flex h-10 items-center rounded-full bg-stone-950 px-4 text-sm font-semibold text-white hover:bg-stone-800 disabled:opacity-50 dark:bg-white dark:text-gray-950"
+                                            class="inline-flex h-10 items-center rounded-full bg-stone-950 px-4 text-sm font-semibold text-white transition hover:bg-stone-800 active:bg-stone-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200 dark:active:bg-stone-300 dark:disabled:bg-gray-700 dark:disabled:text-gray-400"
                                             [disabled]="!consultCost().items.length"
                                             (click)="confirmAndRunConsult()"
                                         >
@@ -1460,10 +1460,10 @@
                                     @if (consultGate() === 'running') {
                                         <button
                                             type="button"
-                                            class="inline-flex h-10 items-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 text-sm font-semibold text-red-700 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"
+                                            class="inline-flex h-10 items-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 text-sm font-semibold text-red-700 transition hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200 dark:hover:bg-red-950/70 dark:hover:text-red-100"
                                             (click)="stopConsult()"
                                         >
-                                            <mat-icon class="!h-4 !w-4 !text-[18px] !text-red-700 dark:!text-red-200">stop_circle</mat-icon>
+                                            <mat-icon class="!h-4 !w-4 !text-[18px] !text-current">stop_circle</mat-icon>
                                             {{ t('visitaGuide.consultStop') }}
                                         </button>
                                     }
@@ -2337,17 +2337,21 @@
                                         [cdkDragDisabled]="isCardOnLayout(card.sequence)"
                                         (cdkDragStarted)="onLayoutPaletteDragStart()"
                                         (cdkDragEnded)="onLayoutPaletteDragEnd()"
-                                        class="rounded-lg border bg-white px-1.5 py-1 text-left dark:bg-gray-900/70"
-                                        [ngClass]="
-                                            card.status === 'ok'
-                                                ? 'border-emerald-300 dark:border-emerald-800/70'
-                                                : card.status === 'failed'
-                                                  ? 'border-red-300 dark:border-red-800/70'
-                                                  : 'border-stone-200 dark:border-gray-700/80'
-                                        "
-                                        [class.cursor-grab]="!isCardOnLayout(card.sequence)"
-                                        [class.cursor-default]="isCardOnLayout(card.sequence)"
-                                        [class.opacity-80]="isCardOnLayout(card.sequence)"
+                                        tabindex="0"
+                                        [attr.aria-current]="isConsultCardActive(card.sequence) ? 'true' : null"
+                                        (click)="navigateToConsultCard(card)"
+                                        (keydown.enter)="navigateToConsultCard(card)"
+                                        (keydown.space)="$event.preventDefault(); navigateToConsultCard(card)"
+                                        class="cursor-pointer rounded-lg border px-1.5 py-1 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+                                        [ngClass]="[
+                                            isConsultCardActive(card.sequence)
+                                                ? 'border-l-4 border-l-indigo-600 border-indigo-400 bg-indigo-50/70 shadow-sm dark:border-l-indigo-400 dark:border-indigo-500/80 dark:bg-indigo-950/50'
+                                                : card.status === 'ok'
+                                                  ? 'border-emerald-300 bg-white hover:bg-stone-50 dark:border-emerald-800/70 dark:bg-gray-900/70 dark:hover:bg-gray-800/80'
+                                                  : card.status === 'failed'
+                                                    ? 'border-red-300 bg-white hover:bg-stone-50 dark:border-red-800/70 dark:bg-gray-900/70 dark:hover:bg-gray-800/80'
+                                                    : 'border-stone-200 bg-white hover:bg-stone-50 dark:border-gray-700/80 dark:bg-gray-900/70 dark:hover:bg-gray-800/80'
+                                        ]"
                                     >
                                         <div class="flex items-center gap-0.5">
                                             <span
@@ -2359,11 +2363,25 @@
                                                 [attr.aria-label]="t(resultStatusKey(card.status))"
                                             ></span>
                                             <span
-                                                class="min-w-0 flex-1 truncate text-xs font-medium text-stone-950 dark:text-white"
+                                                class="min-w-0 flex-1 truncate text-xs text-stone-950 dark:text-white"
+                                                [class.font-semibold]="isConsultCardActive(card.sequence)"
+                                                [class.font-medium]="!isConsultCardActive(card.sequence)"
                                                 [matTooltip]="layoutConsultTooltip(card)"
                                                 matTooltipPosition="right"
                                                 matTooltipShowDelay="300"
                                             >{{ card.label }}</span>
+                                            @if (cardFirstPage(card.sequence); as pageNum) {
+                                                <span
+                                                    class="shrink-0 rounded px-1 py-0.5 text-[10px] font-semibold"
+                                                    [ngClass]="
+                                                        isConsultCardActive(card.sequence)
+                                                            ? 'bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white'
+                                                            : 'bg-stone-100 text-stone-700 dark:bg-gray-800 dark:text-stone-300'
+                                                    "
+                                                >
+                                                    P.{{ pageNum }}
+                                                </span>
+                                            }
                                             <button
                                                 type="button"
                                                 class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-stone-500 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-gray-800"
@@ -2455,7 +2473,7 @@
                                 }
                                 <button
                                     type="button"
-                                    class="mt-1 flex min-h-8 w-full items-center justify-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/40 px-2 py-1 text-[11px] font-semibold text-indigo-800 transition hover:border-indigo-400 hover:bg-indigo-50 dark:border-indigo-500/50 dark:bg-indigo-950/20 dark:text-indigo-200"
+                                    class="mt-1 flex min-h-8 w-full items-center justify-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-2 py-1 text-[11px] font-semibold text-indigo-800 transition hover:border-indigo-500 hover:bg-indigo-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-indigo-400/60 dark:bg-indigo-950/40 dark:text-indigo-100 dark:hover:border-indigo-300 dark:hover:bg-indigo-900/70 dark:hover:text-white"
                                     (click)="openLayoutAddConsultDialog()"
                                 >
                                     <mat-icon class="!h-4 !w-4 !text-[16px]">add_circle</mat-icon>

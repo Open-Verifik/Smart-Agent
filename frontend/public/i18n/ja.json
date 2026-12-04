@@ -1940,7 +1940,7 @@
                 "subscribe_smart_access": "無料のSmart Accessプランを購読し、最初のプロジェクトを作成する",
                 "subscribe_smart_enroll": "無料のSmart Enrollプランを購読し、最初のプロジェクトを作成する",
                 "add_billing_details": "請求情報を追加する",
-                "complete_kyc": "KYC本人確認を完了する"
+                "complete_kyc": "本人確認 (KYC)"
             },
             "completeTask": "タスクを完了する",
             "explanations": {
@@ -2018,7 +2018,7 @@
                 "sectionApiReference": "技術APIリファレンス",
                 "close": "閉じる",
                 "goToTask": "タスクへ移動",
-                "verifyIdentity": "本人確認",
+                "verifyIdentity": "本人確認 (KYC)",
                 "helpTooltip": "このタスクの詳細を見る"
             }
         },
@@ -2094,6 +2094,7 @@
             "title": "法人認証を完了して本番環境に切り替えます。",
             "body": "本番環境を使うには、規制当局およびパートナーの要件のため会社情報の確認が必要です。無料クレジットはクレジット購入または有料プラン登録で解除されます。",
             "cta": "法人認証を開始",
+            "kycCta": "本人確認 (KYC)",
             "pendingTitle": "法人認証は審査中です。",
             "pendingBody": "会社情報を確認しています。認証完了後に本番環境が有効になります。無料クレジットはクレジット購入または有料プラン登録で解除されます。",
             "step1": "会社情報の提供",
@@ -2824,7 +2825,7 @@
             "pendingText": "本人確認を審査しています。完了後にお知らせします。",
             "creditTitle": "無料クレジットを解除",
             "creditText": "初回チャージまたは有料プランへの登録で解除されます。",
-            "cta": "本人確認を行う",
+            "cta": "本人確認 (KYC)",
             "pendingCta": "審査中",
             "rechargeCta": "クレジットをチャージ"
         },

@@ -96,7 +96,8 @@ import {
     REPORT_SHEET_Z_PEEK,
     REPORT_UI_Z_MARQUEE,
 } from '../report-design-z-index.constants';
-import { placeSheetFlow, SheetFlowInput, SheetFlowSlice } from './report-sheet-flow';
+import { placeSheetFlow, SHEET_FLOW_SLOP, SheetFlowInput, SheetFlowSlice } from './report-sheet-flow';
+import { AutoTableColumn, computeAutoColumnWidths, computeTableDensity } from './report-table-layout.util';
 
 export type ReportOverlayId = 'logo' | 'watermark' | 'signature' | `img:${string}` | `hdr:${string}`;
 
@@ -623,6 +624,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     private readonly _sheetFlow = signal<SheetFlowSlice[] | null>(null);
     private readonly _flowRowCache = new Map<string, number[]>();
     private readonly _flowChromeCache = new Map<string, number>();
+    private readonly _flowContinuationChromeCache = new Map<string, number>();
     private _flowPasses = 0;
 
     private isResizing = false;
@@ -2769,6 +2771,86 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         return this._reportPages?.toArray()[pageIndex]?.nativeElement ?? null;
     }
 
+    /** Returns the next non-overlapping (0-based page, y) slot below existing blocks on the sheet. */
+    nextAvailableBlockSlot(blockHeight = 420, gap = 24): { page: number; y: number } {
+        const inset = PAGE_INSET_PX;
+        const limit = Math.max(inset + 120, this.contentBottomLimitPx());
+        const sections = (this.template().sections ?? []).filter((section) => !isReportPageAnchor(section));
+        if (!sections.length) return { page: 0, y: inset };
+
+        const flowBySection = new Map<string, SheetFlowSlice[]>();
+        for (const slice of this._sheetFlow() ?? []) {
+            const bucket = flowBySection.get(slice.sectionId) ?? [];
+            bucket.push(slice);
+            flowBySection.set(slice.sectionId, bucket);
+        }
+
+        let maxPage = 0;
+        let maxBottomOnMaxPage = inset - gap;
+
+        for (const section of sections) {
+            const slices = flowBySection.get(section.id);
+            if (slices?.length) {
+                for (const slice of slices) {
+                    const bottom = slice.y + slice.height;
+                    if (slice.page > maxPage) {
+                        maxPage = slice.page;
+                        maxBottomOnMaxPage = bottom;
+                    } else if (slice.page === maxPage && bottom > maxBottomOnMaxPage) {
+                        maxBottomOnMaxPage = bottom;
+                    }
+                }
+                continue;
+            }
+            const frame = this.displayFrame(section);
+            if (!frame) continue;
+            const page = Math.max(0, frame.page ?? 0);
+            const y = Number(frame.y) || 0;
+            const h = Math.max(24, Number(frame.height) || Number(frame.minHeight) || 24);
+            const bottom = y + h;
+            if (page > maxPage) {
+                maxPage = page;
+                maxBottomOnMaxPage = bottom;
+            } else if (page === maxPage && bottom > maxBottomOnMaxPage) {
+                maxBottomOnMaxPage = bottom;
+            }
+        }
+
+        const candidateY = Math.round(maxBottomOnMaxPage + gap);
+        if (candidateY + Math.min(blockHeight, 220) <= limit) {
+            return { page: maxPage, y: Math.max(inset, candidateY) };
+        }
+        return { page: maxPage + 1, y: inset };
+    }
+
+    /** Lowest 0-based rendered page containing `sectionId` (handles multi-page endpoints, #1202). */
+    firstPageForSection(sectionId: string): number {
+        if (!sectionId) return 0;
+        const pages = this.visiblePages();
+        for (let pageIndex = 0; pageIndex < pages.length; pageIndex += 1) {
+            if (pages[pageIndex]?.some((section) => section.id === sectionId)) return pageIndex;
+        }
+        const slice = this._primarySlice(sectionId);
+        if (slice) return Math.max(0, slice.page);
+        const section = this._sectionById(sectionId);
+        return Math.max(0, (section ? this.displayFrame(section)?.page : 0) ?? 0);
+    }
+
+    /** First rendered DOM host for `sectionId`, optionally pinned to a specific 0-based page (#1202). */
+    sectionHost(sectionId: string, pageIndex?: number): HTMLElement | null {
+        if (!sectionId) return null;
+        const selector = `[data-report-section][data-section-id="${CSS.escape(sectionId)}"]`;
+        if (pageIndex != null) {
+            const found = this.pageHost(pageIndex)?.querySelector(selector);
+            if (found instanceof HTMLElement) return found;
+        }
+        for (const page of this._reportPages?.toArray() ?? []) {
+            const found = page.nativeElement.querySelector(selector);
+            if (found instanceof HTMLElement) return found;
+        }
+        return null;
+    }
+
     /** Screen box of the selected block, its title, or one cell inside it. */
     anchorRect(sectionId: string, cellKey?: string | null, part?: ReportCellPart | null): DOMRect | null {
         const root = this._host.nativeElement as HTMLElement;
@@ -4056,6 +4138,12 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         return end > start ? rows.slice(start, end) : [];
     }
 
+    /** Hides nested tables inside a grid/card on continuation pages where none of their rows appear. */
+    flowChunkVisible(section: ReportSection, table: { key: string; rows: unknown[] }, pageIndex?: number): boolean {
+        if (!this.flowRowWindow(section.id, pageIndex)) return true;
+        return this.flowChunkRows(section, table.rows, table.key, pageIndex).length > 0;
+    }
+
     flowChunkRowIndex(section: ReportSection, pageIndex: number | undefined, chunkKey: string, localIndex: number): number {
         const offset = this.chunkTableOffset(section, chunkKey);
         const window = this.flowRowWindow(section.id, pageIndex);
@@ -4247,6 +4335,46 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         return this._flowChromeCache.get(sectionId) ?? 0;
     }
 
+    /** Measures continuation overhead without repeating the section heading or KV grid. */
+    private _measureFlowContinuationChrome(section: ReportSection, scale: number, fullChrome: number): number {
+        for (const host of this._flowHosts(section.id)) {
+            const hostStyle = getComputedStyle(host);
+            const hostPad =
+                (parseFloat(hostStyle.paddingTop) || 0) +
+                (parseFloat(hostStyle.borderTopWidth) || 0) +
+                (parseFloat(hostStyle.paddingBottom) || 0) +
+                (parseFloat(hostStyle.borderBottomWidth) || 0);
+
+            let measured = 0;
+            if (section.type === 'keyValueGrid' || section.type === 'card') {
+                const row = host.querySelector('[data-flow-row], tbody tr') as HTMLElement | null;
+                const box = row && !row.closest('td, th') ? (row.closest('[data-report-cell]') as HTMLElement | null) : null;
+                if (row && box) {
+                    const boxStyle = getComputedStyle(box);
+                    const boxBottom = (parseFloat(boxStyle.paddingBottom) || 0) + (parseFloat(boxStyle.borderBottomWidth) || 0);
+                    measured = (hostPad + this._offsetWithin(row, box) + boxBottom + 8) * scale;
+                } else {
+                    const thead = host.querySelector('thead') as HTMLElement | null;
+                    measured = (hostPad + (thead?.offsetHeight || 28) + 24) * scale;
+                }
+            } else if (section.type === 'dataTable') {
+                const thead = host.querySelector('thead') as HTMLElement | null;
+                measured = (hostPad + (thead?.offsetHeight || 28)) * scale;
+            } else {
+                measured = Math.max(8, hostPad) * scale;
+            }
+
+            if (measured > 0) {
+                const bounded = fullChrome > 0 ? Math.min(fullChrome, measured) : measured;
+                this._flowContinuationChromeCache.set(section.id, bounded);
+                return bounded;
+            }
+        }
+        const cached = this._flowContinuationChromeCache.get(section.id);
+        if (cached != null) return fullChrome > 0 ? Math.min(fullChrome, cached) : cached;
+        return fullChrome;
+    }
+
     /** Measure rows, then keep each sheet at paper size and continue the table. */
     private _layoutSheetFlow(): void {
         if (this._sectionDrag || this._sectionResize || this._cellResize) return;
@@ -4268,12 +4396,23 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
             const authoredY = Number(frame.y) || 0;
             let rowHeights: number[] = [];
             let chrome = 0;
+            let continuationChrome: number | undefined;
+            let measuredBoxHeight = 0;
             if (this._splitsAcrossSheets(section)) {
                 const expected = this._renderedRowCount(section);
                 let measured = new Map<number, number>();
                 this._releaseFlowHosts(section.id, () => {
                     measured = this._measureFlowRows(section.id, scale);
                     chrome = this._measureFlowChrome(section.id, scale);
+                    continuationChrome = this._measureFlowContinuationChrome(section, scale, chrome);
+                    if (expected === 0 && (section.type === 'keyValueGrid' || section.type === 'card')) {
+                        const firstHost = this._flowHosts(section.id)[0];
+                        if (firstHost) {
+                            measuredBoxHeight = Math.round(
+                                Math.max(firstHost.scrollHeight, firstHost.getBoundingClientRect().height) * scale
+                            );
+                        }
+                    }
                 });
                 if ((this._flowRowCache.get(section.id)?.length ?? 0) !== expected) this._flowRowCache.delete(section.id);
                 const cached = this._flowRowCache.get(section.id) ?? [];
@@ -4291,7 +4430,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
             }
             const natural = rowHeights.length
                 ? chrome + rowHeights.reduce((sum, rowHeight) => sum + rowHeight, 0)
-                : height;
+                : Math.max(height, measuredBoxHeight);
             const capped = this._splitsAcrossSheets(section) && Number(frame.minHeight) > 0;
             items.push({
                 sectionId: section.id,
@@ -4300,11 +4439,12 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
                 top: authoredPage * pageH + authoredY,
                 height,
                 natural,
-                growable: rowHeights.length > 0,
+                growable: rowHeights.length > 0 || natural > height + SHEET_FLOW_SLOP,
                 capped,
                 left: Number(frame.x) || 0,
                 width: this._flowBoxWidth(section, frame),
                 chrome,
+                continuationChrome,
                 rowHeights,
             });
         }
@@ -5735,25 +5875,65 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     }
 
     /**
-     * Column widths are shares of the table. A column without a width keeps a
-     * baseline so one wide column cannot crush the others.
+     * Column widths are shares of the table. Author-dragged widths win; otherwise
+     * proportional widths are derived from headers and sample cell text (#1201).
      */
     columnShareWidth(
         section: ReportSection,
-        columns: { key: string }[],
+        columns: AutoTableColumn[] | { key: string; label?: string }[],
         tableKey: string,
-        columnKey: string
+        columnKey: string,
+        rows: readonly (Record<string, unknown> | readonly unknown[])[] = []
     ): string | null {
         if (!columns?.length) return null;
+        const index = columns.findIndex((column) => column.key === columnKey);
+        if (index < 0) return null;
         const stored = columns.map((column) =>
             this.columnWidth(section, this.tableColumnKey(tableKey, column.key))
         );
-        if (!stored.some((width) => width != null && width > 0)) return null;
-        const weights = stored.map((width) => (width != null && width > 0 ? width : 96));
-        const total = weights.reduce((sum, width) => sum + width, 0);
-        const index = columns.findIndex((column) => column.key === columnKey);
-        if (index < 0 || !(total > 0)) return null;
-        return `${(weights[index] / total) * 100}%`;
+        if (stored.some((width) => width != null && width > 0)) {
+            const weights = stored.map((width) => (width != null && width > 0 ? width : 96));
+            const total = weights.reduce((sum, width) => sum + width, 0);
+            if (!(total > 0)) return null;
+            return `${(weights[index] / total) * 100}%`;
+        }
+        const normalizedCols: AutoTableColumn[] = columns.map((col) => ({
+            key: col.key,
+            label: col.label ?? col.key,
+        }));
+        return computeAutoColumnWidths(normalizedCols, rows)[index] ?? null;
+    }
+
+    tableDensityFontSize(
+        section: ReportSection,
+        role: 'label' | 'value',
+        columnCount: number,
+        tableKey: string,
+        columnKey: string,
+        fallbackSize: number
+    ): number {
+        const colPath = this.tableColumnKey(tableKey, columnKey);
+        const colOverride =
+            role === 'label'
+                ? section.keyOverrides?.[colPath]?.labelStyle?.fontSize
+                : section.keyOverrides?.[colPath]?.valueStyle?.fontSize;
+        const tableOverride = tableKey
+            ? role === 'label'
+                ? section.keyOverrides?.[tableKey]?.labelStyle?.fontSize
+                : section.keyOverrides?.[tableKey]?.valueStyle?.fontSize
+            : undefined;
+        if ((Number.isFinite(Number(colOverride)) && Number(colOverride) > 0) || (Number.isFinite(Number(tableOverride)) && Number(tableOverride) > 0)) {
+            return fallbackSize;
+        }
+        return computeTableDensity(columnCount, fallbackSize).fontSize;
+    }
+
+    tableDensityPadX(columnCount: number): number {
+        return computeTableDensity(columnCount).padX;
+    }
+
+    tableDensityPadY(columnCount: number): number {
+        return computeTableDensity(columnCount).padY;
     }
 
     /**

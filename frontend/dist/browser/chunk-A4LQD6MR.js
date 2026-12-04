@@ -1,0 +1,1 @@
+function i(n){return n.kybOnboardingEnabled||n.kybStatusKnown?!1:n.kybStatusLoading?!0:n.isAuthenticated&&!n.sessionHydrated}function o(n,e,r){return n==="company-verification"&&!r?"general":e[n]||n}export{i as a,o as b};

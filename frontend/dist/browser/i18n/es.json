@@ -2243,7 +2243,7 @@
                 "subscribe_smart_access": "Suscribirse al plan gratuito de Smart Access y crear primer proyecto",
                 "subscribe_smart_enroll": "Suscribirse al plan gratuito de Smart Enroll y crear primer proyecto",
                 "add_billing_details": "Agregar detalles de facturación",
-                "complete_kyc": "Completar la verificación de identidad KYC"
+                "complete_kyc": "Verificar identidad (KYC)"
             },
             "completeTask": "Completar tarea",
             "explanations": {
@@ -2293,7 +2293,7 @@
                 },
                 "complete_kyc": {
                     "description": "Verifica tu identidad de desarrollador para cumplir con las regulaciones de seguridad y activar el modo de producción.",
-                    "requirement": "Haz clic en 'Verificar identidad' en el banner superior o completa el formulario de verificación de identidad KYC para desbloquear el acceso a APIs de producción."
+                    "requirement": "Haz clic en 'Verificar identidad (KYC)' en el banner superior o completa la verificación de identidad para desbloquear el acceso a APIs de producción."
                 }
             },
             "taskReward": "+$1.00 USD",
@@ -2321,7 +2321,7 @@
                 "sectionApiReference": "Referencia técnica de la API",
                 "close": "Cerrar",
                 "goToTask": "Ir a la tarea",
-                "verifyIdentity": "Verificar identidad",
+                "verifyIdentity": "Verificar identidad (KYC)",
                 "helpTooltip": "Más información sobre esta tarea"
             }
         },
@@ -2397,6 +2397,7 @@
             "title": "Verifica tu empresa para pasar a Producción.",
             "body": "Para usar Producción debemos revisar la información de tu empresa por requisitos de reguladores y socios. Los créditos gratuitos se desbloquean al comprar créditos o suscribirte a un plan de pago.",
             "cta": "Iniciar verificación de empresa",
+            "kycCta": "Verificar identidad (KYC)",
             "pendingTitle": "La verificación de tu empresa está en revisión.",
             "pendingBody": "Estamos revisando la información de tu empresa. Producción se activa al completar la verificación. Los créditos gratuitos se desbloquean al comprar créditos o suscribirte a un plan de pago.",
             "step1": "Proporcionar información de la empresa",
@@ -3127,7 +3128,7 @@
             "pendingText": "Tu verificación está en revisión manual. Te avisaremos cuando esté completa.",
             "creditTitle": "Desbloquea tus créditos gratis",
             "creditText": "Haz tu primera recarga de créditos o elige un plan de pago.",
-            "cta": "Verificar identidad",
+            "cta": "Verificar identidad (KYC)",
             "pendingCta": "Revisión pendiente",
             "rechargeCta": "Recargar créditos"
         },
@@ -5793,6 +5794,7 @@
                 "title": "Política de Sesiones",
                 "subtitle": "Configura la expiración del token de acceso, duración de sesión, tiempo de inactividad y límite de sesiones.",
                 "save": "Guardar política",
+                "saving": "Guardando...",
                 "accessTokenTtl": "TTL del token (seg)",
                 "sessionTtl": "TTL de sesión (seg)",
                 "idleTimeout": "Inactividad (0 = desactivado)",

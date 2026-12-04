@@ -14,6 +14,7 @@ import { Onboarding, OnboardingService } from 'app/core/services/onboarding.serv
 import { ApexOptions, NgApexchartsModule } from 'ng-apexcharts';
 import { catchError, map, of, switchMap } from 'rxjs';
 import { AccountEnvironmentService } from '../../core/account/account-environment.service';
+import { shouldDeferCompanyVerificationDeepLink } from '../../core/account/company-verification-link';
 import { SessionService } from '../../core/services/session.service';
 import { UserService } from '../../core/user/user.service';
 import type {
@@ -133,6 +134,20 @@ export class HomeComponent implements OnInit {
     companyVerificationPending = computed(() => this.approvalRequestStatus() === 'requested');
 
     companyVerificationStep = computed(() => (this.companyVerificationPending() ? 2 : 1));
+
+    /**
+     * Keep the existing company-verification label until my-kyb settles.
+     * KYB accounts then stay on that label; KYC-only accounts switch to identity verification.
+     */
+    kycLabelPending = computed(() =>
+        shouldDeferCompanyVerificationDeepLink({
+            kybOnboardingEnabled: this.accountEnv.kybOnboardingEnabled(),
+            kybStatusKnown: this.accountEnv.kybStatus() !== null,
+            kybStatusLoading: this.accountEnv.kybStatusLoading(),
+            isAuthenticated: this.accountEnv.isAuthenticated(),
+            sessionHydrated: this.accountEnv.sessionHydrated(),
+        })
+    );
 
     welcomeCreditsAmount = computed(() => this.pendingWelcomeCredits()?.amount ?? 0);
 

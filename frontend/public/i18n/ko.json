@@ -1940,7 +1940,7 @@
                 "subscribe_smart_access": "무료 Smart Access 플랜 구독 및 첫 프로젝트 생성하기",
                 "subscribe_smart_enroll": "무료 Smart Enroll 플랜 구독 및 첫 프로젝트 생성하기",
                 "add_billing_details": "결제 정보 추가하기",
-                "complete_kyc": "KYC 신원 인증 완료하기"
+                "complete_kyc": "신원 인증 (KYC)"
             },
             "completeTask": "작업 완료하기",
             "explanations": {
@@ -2018,7 +2018,7 @@
                 "sectionApiReference": "기술 API 참조",
                 "close": "닫기",
                 "goToTask": "작업으로 이동",
-                "verifyIdentity": "신원 확인",
+                "verifyIdentity": "신원 인증 (KYC)",
                 "helpTooltip": "이 작업에 대해 자세히 알아보기"
             }
         },
@@ -2094,6 +2094,7 @@
             "title": "회사를 인증하여 프로덕션으로 전환하세요.",
             "body": "프로덕션을 사용하려면 규제 기관과 파트너 요건을 위해 회사 정보를 검토해야 합니다. 무료 크레딧은 크레딧 구매 또는 유료 플랜 구독 시 잠금이 해제됩니다.",
             "cta": "회사 인증 시작",
+            "kycCta": "신원 인증 (KYC)",
             "pendingTitle": "회사 인증이 검토 중입니다.",
             "pendingBody": "회사 정보를 검토하고 있습니다. 인증이 완료되면 프로덕션이 활성화됩니다. 무료 크레딧은 크레딧 구매 또는 유료 플랜 구독 시 잠금이 해제됩니다.",
             "step1": "회사 정보 제공",
@@ -2824,7 +2825,7 @@
             "pendingText": "신원 인증을 검토하고 있습니다. 완료되면 알려드리겠습니다.",
             "creditTitle": "무료 크레딧 잠금 해제",
             "creditText": "첫 크레딧 충전 또는 유료 플랜 구독으로 잠금을 해제하세요.",
-            "cta": "신원 인증",
+            "cta": "신원 인증 (KYC)",
             "pendingCta": "검토 중",
             "rechargeCta": "크레딧 충전"
         },

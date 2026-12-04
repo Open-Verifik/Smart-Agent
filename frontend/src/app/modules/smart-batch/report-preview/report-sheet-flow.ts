@@ -23,6 +23,8 @@ export interface SheetFlowInput {
     left: number;
     width: number;
     chrome: number;
+    /** Overhead on continuation pages (e.g. repeated table header without KV/title). */
+    continuationChrome?: number;
     rowHeights: number[];
 }
 
@@ -169,16 +171,18 @@ function packFlowRows(
     pageHeight: number,
     contentEnd: number,
     inset: number,
-    firstBox?: number
+    firstBox?: number,
+    continuationChrome?: number
 ): PackedRows[] {
     const stride = Math.max(1, pageHeight);
     const slices: PackedRows[] = [];
     let slice: PackedRows | null = null;
+    const contChrome = continuationChrome != null ? Math.max(1, continuationChrome) : chrome;
 
     const open = (at: number) => {
         slice = {
             y: at,
-            h: chrome,
+            h: slices.length === 0 ? chrome : contChrome,
             start: slices.reduce((count, item) => count + item.count, 0),
             count: 0,
         };
@@ -217,28 +221,87 @@ export function placeSheetFlow(
 ): SheetFlowSlice[] {
     if (!items.length || pageHeight < 1) return [];
     const end = Math.min(pageHeight, Math.max(inset + 1, contentEnd));
-    const laid = bumpFlowPages(layoutFlowItems(items), pageHeight, inset);
+    const laid = bumpFlowPages(layoutFlowItems(items), pageHeight, inset).sort(
+        (left, right) => left.y - right.y || left.top - right.top || left.sectionId.localeCompare(right.sectionId)
+    );
     const slices: SheetFlowSlice[] = [];
+    const placedBounds: {
+        left: number;
+        width: number;
+        authoredTop: number;
+        authoredBottom: number;
+        actualEnd: number;
+        grew: boolean;
+        height: number;
+    }[] = [];
 
     for (const item of laid) {
+        let effectiveY = item.y;
+        for (const prev of placedBounds) {
+            const horizontalOverlap =
+                !Number.isFinite(prev.left) ||
+                !Number.isFinite(prev.width) ||
+                prev.width <= 0 ||
+                !Number.isFinite(item.left) ||
+                !Number.isFinite(item.width) ||
+                item.width <= 0 ||
+                sharesX(prev, item);
+            if (!horizontalOverlap) continue;
+            const authoredBelow = prev.authoredBottom <= item.top + SHEET_BELOW_SLOP;
+            const pushedInto = prev.grew && prev.authoredTop <= item.top + SHEET_BELOW_SLOP;
+            const stackedSameSpot = Math.abs(prev.authoredTop - item.top) <= 8 && prev.height >= 120 && item.height >= 120;
+            if ((authoredBelow || pushedInto || stackedSameSpot) && prev.actualEnd + 12 > effectiveY) {
+                effectiveY = Math.max(effectiveY, prev.actualEnd + 16);
+            }
+        }
+
         const authoredGlobal = item.authoredPage * pageHeight + item.authoredY;
         const overflowsBox = !!item.capped && item.natural > item.height + 2;
         const canSplit =
-            item.growable && item.rowHeights.length > 1 && (crossesContent(item.y, item.h, pageHeight, end) || overflowsBox);
+            item.growable && item.rowHeights.length > 1 && (crossesContent(effectiveY, item.h, pageHeight, end) || overflowsBox);
+        if (!canSplit && item.h <= end - inset) {
+            const pageStart = Math.floor(Math.max(0, effectiveY) / pageHeight) * pageHeight;
+            const local = effectiveY - pageStart;
+            if (local + item.h > end && local > inset) {
+                effectiveY = pageStart + pageHeight + inset;
+            }
+        }
+
         const packed = canSplit
             ? packFlowRows(
                   item.rowHeights,
-                  item.y,
+                  effectiveY,
                   Math.max(1, item.chrome),
                   pageHeight,
                   end,
                   inset,
-                  item.capped ? item.height : undefined
+                  item.capped ? item.height : undefined,
+                  item.continuationChrome
               )
-            : [{ y: item.y, h: item.h, start: 0, count: item.rowHeights.length }];
+            : [{ y: effectiveY, h: item.h, start: 0, count: item.rowHeights.length }];
         const parts = packed.filter((part) => part.count > 0 || !canSplit);
+        const lastPart = parts[parts.length - 1];
+        const lastPartPage = lastPart ? Math.max(0, Math.floor(Math.max(0, lastPart.y) / pageHeight)) : item.authoredPage;
+        const lastPartLocal = lastPart ? lastPart.y - lastPartPage * pageHeight : item.authoredY;
+        const lastPartRoom = Math.max(1, end - lastPartLocal);
+        const lastDrawn = lastPart
+            ? item.capped && parts.length === 1
+                ? Math.min(lastPartRoom, Math.max(lastPart.h, item.height))
+                : lastPart.h
+            : item.h;
+        const actualEnd = lastPart ? lastPart.y + Math.max(1, lastDrawn) : effectiveY + item.h;
+        placedBounds.push({
+            left: item.left,
+            width: item.width,
+            authoredTop: item.top,
+            authoredBottom: item.top + item.height,
+            actualEnd,
+            grew: actualEnd > item.top + item.height + 2 || parts.length > 1,
+            height: item.height,
+        });
+
         const allRows = parts.length === 1 && (!canSplit || parts[0].count >= item.rowHeights.length);
-        const shift = (parts[0]?.y ?? item.y) - authoredGlobal;
+        const shift = (parts[0]?.y ?? effectiveY) - authoredGlobal;
         const affected = parts.some((part, index) => {
             const page = Math.floor(Math.max(0, part.y) / pageHeight);
             const local = part.y - page * pageHeight;

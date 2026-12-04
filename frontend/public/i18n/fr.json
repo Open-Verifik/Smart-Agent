@@ -1912,7 +1912,7 @@
                 "subscribe_smart_access": "S'abonner au plan gratuit Smart Access et créer un premier projet",
                 "subscribe_smart_enroll": "S'abonner au plan gratuit Smart Enroll et créer un premier projet",
                 "add_billing_details": "Ajouter les détails de facturation",
-                "complete_kyc": "Compléter la vérification d'identité KYC"
+                "complete_kyc": "Vérifier l'identité (KYC)"
             },
             "completeTask": "Compléter la tâche",
             "explanations": {
@@ -1990,7 +1990,7 @@
                 "sectionApiReference": "Référence technique de l'API",
                 "close": "Fermer",
                 "goToTask": "Aller à la tâche",
-                "verifyIdentity": "Vérifier l'identité",
+                "verifyIdentity": "Vérifier l'identité (KYC)",
                 "helpTooltip": "En savoir plus sur cette tâche"
             }
         },
@@ -2066,6 +2066,7 @@
             "title": "Vérifiez votre entreprise pour passer en Production.",
             "body": "Pour utiliser la Production, nous devons examiner les informations de votre entreprise pour nos régulateurs et partenaires. Les crédits gratuits se débloquent lorsque vous achetez des crédits ou souscrivez un forfait payant.",
             "cta": "Démarrer la vérification d'entreprise",
+            "kycCta": "Vérifier l'identité (KYC)",
             "pendingTitle": "La vérification de votre entreprise est en cours d'examen.",
             "pendingBody": "Nous examinons les informations de votre entreprise. La Production s'active à la fin de la vérification. Les crédits gratuits se débloquent à l'achat de crédits ou à la souscription d'un forfait payant.",
             "step1": "Fournir les informations de l'entreprise",
@@ -2824,7 +2825,7 @@
             "pendingText": "Votre vérification est en cours d'examen. Nous vous informerons dès qu'elle sera terminée.",
             "creditTitle": "Débloquez vos crédits gratuits",
             "creditText": "Effectuez votre première recharge ou choisissez un forfait payant.",
-            "cta": "Vérifier l'identité",
+            "cta": "Vérifier l'identité (KYC)",
             "pendingCta": "Examen en cours",
             "rechargeCta": "Recharger"
         },
