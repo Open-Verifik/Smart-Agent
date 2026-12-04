@@ -7,7 +7,6 @@ import {
     normalizeDetail,
     normalizeList,
     normalizeStats,
-    readEndpointSetting,
     readProjectSetting,
 } from './device-intelligence.normalize';
 
@@ -60,8 +59,9 @@ describe('device intelligence normalizers', () => {
         expect(page.limit).toBe(10);
         expect(page.enabled).toBe(true);
         expect(page.items[0]).toMatchObject({
-            id: 'abc',
+            id: 'dev_1',
             deviceId: 'dev_1',
+            product: null,
             lastSeen: '2026-12-01T00:00:00.000Z',
             identityCount: 2,
             multiIdentity: true,
@@ -231,28 +231,18 @@ describe('device intelligence normalizers', () => {
             { date: '2026-12-01', newDevices: 3, returningDevices: 0 },
         ]);
         expect(stats.vpnOrHostingShare).toBe(0.5);
+        expect(stats.vpnOrHostingDevices).toBe(2);
         expect(stats.vpnShare).toBe(0);
+        expect(page.items[0].product).toBe('smartAccess');
         expect(stats.topAsns[0]).toMatchObject({ asn: 'AS3816', name: 'Columbus' });
     });
 
-    it('reads a project flag and an endpoint setting, and classifies disabled vs missing routes', () => {
-        expect(
-            readProjectSetting({ data: { name: 'Norte', deviceFingerprintEnabled: false } })
-        ).toMatchObject({
-            supported: true,
+    it('reads project.deviceFingerprintEnabled and classifies disabled vs missing routes', () => {
+        expect(readProjectSetting({ data: { name: 'Norte', deviceFingerprintEnabled: false } })).toEqual({
             enabled: false,
-            projectField: 'deviceFingerprintEnabled',
         });
-        expect(
-            readProjectSetting({ data: { deviceFingerprint: { enabled: true, mode: 'passive' } } })
-        ).toMatchObject({
-            supported: true,
-            enabled: true,
-            projectField: 'deviceFingerprint',
-        });
-        expect(readProjectSetting({ data: { name: 'Norte' } }).supported).toBe(false);
-        expect(readEndpointSetting({ data: { enabled: true } })?.source).toBe('endpoint');
-        expect(readEndpointSetting({ data: {} })).toBeNull();
+        expect(readProjectSetting({ data: { deviceFingerprintEnabled: true } })).toEqual({ enabled: true });
+        expect(readProjectSetting({ data: { name: 'Norte' } })).toEqual({ enabled: false });
 
         expect(classifyFailure(404, { code: 'device_fingerprint_disabled' }, 'list')).toBe(
             'disabled'

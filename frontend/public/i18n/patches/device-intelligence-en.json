@@ -15,7 +15,7 @@
         "pageSize": "Rows per page",
         "toggle": {
             "label": "Device fingerprinting",
-            "hint": "Off by default. Nothing is stored until you turn it on.",
+            "hint": "Off by default. Turn this on to record a persistent device id for this project.",
             "saved": "Saved"
         },
         "toggleSaved": "Device fingerprinting updated",

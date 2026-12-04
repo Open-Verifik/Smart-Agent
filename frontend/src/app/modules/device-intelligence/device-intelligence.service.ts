@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from 'environments/environment';
-import { Observable, forkJoin, of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 
 import {
@@ -11,7 +11,6 @@ import {
     normalizeList,
     normalizeStats,
     projectNameOf,
-    readEndpointSetting,
     readProjectSetting,
 } from './device-intelligence.normalize';
 import type {
@@ -38,9 +37,11 @@ import { DeviceRequestError } from './device-intelligence.types';
  *   `multiIdentityDevices`, `vpnOrHostingShare`, `newDevicesPerDay` (`{ date, count }`),
  *   `topAsns`, `browsers`, `operatingSystems`.
  *   A daily returning series is plotted only when the payload includes one.
- * - Setting, only when the backend exposes it: `GET/PUT /v2/devices/settings`
- *   or a boolean already present on `GET /v2/projects/:id` (`deviceFingerprintEnabled`
- *   or `deviceFingerprint.enabled`). Default off. A missing flag does not invent a toggle.
+ * - `project.deviceFingerprintEnabled` (boolean, default false) on the v2 and v3 project
+ *   models. Read with `GET /v3/projects/:id` and written with `PUT /v3/projects/:id`
+ *   `{ deviceFingerprintEnabled }`, which is on the v3 update allowlist.
+ *   There is no `/v2/devices/settings` route. Recording also needs
+ *   `DEVICE_FINGERPRINT_ENABLED=true` on the API.
  */
 @Injectable({ providedIn: 'root' })
 export class DeviceIntelligenceService {
@@ -97,65 +98,34 @@ export class DeviceIntelligenceService {
             );
     }
 
-    /** Project name plus the fingerprinting toggle when the API exposes one. */
-    readContext(projectId: string, product: DeviceProduct): Observable<DeviceContext> {
-        return forkJoin({
-            endpoint: this._http
-                .get<unknown>(`${this.apiUrl}/v2/devices/settings`, {
-                    headers: this.authHeaders,
-                    params: { project: projectId, product },
-                })
-                .pipe(catchError(() => of(null))),
-            project: this._http
-                .get<unknown>(`${this.apiUrl}/v2/projects/${encodeURIComponent(projectId)}`, {
-                    headers: this.authHeaders,
-                })
-                .pipe(catchError(() => of(null))),
-        }).pipe(
-            map(({ endpoint, project }) => {
-                const fromEndpoint = endpoint ? readEndpointSetting(endpoint) : null;
-                const fromProject = project ? readProjectSetting(project) : emptySetting();
-                const setting =
-                    fromEndpoint ?? (fromProject.supported ? fromProject : emptySetting());
-                return {
-                    projectName: project ? projectNameOf(project) : null,
-                    setting,
-                };
-            })
-        );
-    }
-
-    updateSetting(
-        projectId: string,
-        product: DeviceProduct,
-        setting: DeviceSetting,
-        enabled: boolean
-    ): Observable<DeviceSetting> {
-        if (!setting.supported || setting.source === 'none') {
-            return throwError(() => new DeviceRequestError('failed', 404));
-        }
-        if (setting.source === 'endpoint') {
-            return this._http
-                .put<unknown>(
-                    `${this.apiUrl}/v2/devices/settings`,
-                    { project: projectId, product, enabled },
-                    { headers: this.authHeaders }
-                )
-                .pipe(
-                    map((body) => readEndpointSetting(body) ?? { ...setting, enabled }),
-                    catchError((error) => throwError(() => this._asRequestError(error, 'settings')))
-                );
-        }
-        const body =
-            setting.projectField === 'deviceFingerprint'
-                ? { deviceFingerprint: { ...(setting.projectFingerprint ?? {}), enabled } }
-                : { deviceFingerprintEnabled: enabled };
+    /**
+     * Project name and `deviceFingerprintEnabled`.
+     * A missing project or a missing flag stays off.
+     */
+    readContext(projectId: string, _product: DeviceProduct): Observable<DeviceContext> {
         return this._http
-            .put<unknown>(`${this.apiUrl}/v2/projects/${encodeURIComponent(projectId)}`, body, {
+            .get<unknown>(`${this.apiUrl}/v3/projects/${encodeURIComponent(projectId)}`, {
                 headers: this.authHeaders,
             })
             .pipe(
-                map(() => ({ ...setting, enabled })),
+                map((project) => ({
+                    projectName: projectNameOf(project),
+                    setting: readProjectSetting(project),
+                })),
+                catchError(() => of({ projectName: null, setting: emptySetting() }))
+            );
+    }
+
+    /** Writes only the allowlisted project flag. Other project fields are left alone. */
+    updateSetting(projectId: string, _product: DeviceProduct, enabled: boolean): Observable<DeviceSetting> {
+        return this._http
+            .put<unknown>(
+                `${this.apiUrl}/v3/projects/${encodeURIComponent(projectId)}`,
+                { deviceFingerprintEnabled: enabled },
+                { headers: this.authHeaders }
+            )
+            .pipe(
+                map((body) => readProjectSetting(body)),
                 catchError((error) => throwError(() => this._asRequestError(error, 'settings')))
             );
     }

@@ -68,19 +68,17 @@
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-3">
-                        @if (setting().supported) {
-                            <div class="toggle">
-                                <mat-slide-toggle
-                                    color="primary"
-                                    [checked]="setting().enabled"
-                                    [disabled]="settingSaving() || phase() === 'loading'"
-                                    (change)="onToggle($event)"
-                                >
-                                    {{ t('deviceIntelligence.toggle.label') }}
-                                </mat-slide-toggle>
-                                <p>{{ t('deviceIntelligence.toggle.hint') }}</p>
-                            </div>
-                        }
+                        <div class="toggle">
+                            <mat-slide-toggle
+                                color="primary"
+                                [checked]="setting().enabled"
+                                [disabled]="settingSaving() || phase() === 'loading'"
+                                (change)="onToggle($event)"
+                            >
+                                {{ t('deviceIntelligence.toggle.label') }}
+                            </mat-slide-toggle>
+                            <p>{{ t('deviceIntelligence.toggle.hint') }}</p>
+                        </div>
                         <a mat-stroked-button class="rounded-xl" [routerLink]="projectsLink">{{
                             t('deviceIntelligence.allProjects')
                         }}</a>
@@ -104,11 +102,9 @@
                             <p>
                                 {{
                                     t(
-                                        setting().supported
-                                            ? product === 'smartEnroll'
-                                                ? 'deviceIntelligence.disabled.body.smartEnroll'
-                                                : 'deviceIntelligence.disabled.body.smartAccess'
-                                            : 'deviceIntelligence.disabled.noToggle'
+                                        product === 'smartEnroll'
+                                            ? 'deviceIntelligence.disabled.body.smartEnroll'
+                                            : 'deviceIntelligence.disabled.body.smartAccess'
                                     )
                                 }}
                             </p>

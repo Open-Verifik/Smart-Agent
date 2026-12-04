@@ -21,6 +21,7 @@ export const sampleDeviceStats = (now = DateTime.local()): DeviceStats => {
         multiIdentityDevices: 3,
         vpnShare: 0.125,
         hostingShare: 0.0625,
+        vpnOrHostingDevices: 9,
         vpnOrHostingShare: 0,
         newDevicesPerDay: days,
         topAsns: [
@@ -53,6 +54,7 @@ export const sampleDeviceList = (now = DateTime.local()): DeviceListPage => ({
         {
             id: '6640aa01aa01aa01aa01aa01',
             deviceId: 'dev_7f3a91c2e81b',
+            product: 'smartAccess',
             firstSeen: iso(now.minus({ days: 18 })),
             lastSeen: iso(now.minus({ hours: 2 })),
             identityCount: 3,
@@ -69,6 +71,7 @@ export const sampleDeviceList = (now = DateTime.local()): DeviceListPage => ({
         {
             id: '6640aa01aa01aa01aa01aa02',
             deviceId: 'dev_b104ee80c33a',
+            product: 'smartAccess',
             firstSeen: iso(now.minus({ days: 6 })),
             lastSeen: iso(now.minus({ hours: 5 })),
             identityCount: 1,
@@ -85,6 +88,7 @@ export const sampleDeviceList = (now = DateTime.local()): DeviceListPage => ({
         {
             id: '6640aa01aa01aa01aa01aa03',
             deviceId: 'dev_19c0d4a77e02',
+            product: 'smartAccess',
             firstSeen: iso(now.minus({ days: 2 })),
             lastSeen: iso(now.minus({ hours: 9 })),
             identityCount: 1,
@@ -101,6 +105,7 @@ export const sampleDeviceList = (now = DateTime.local()): DeviceListPage => ({
         {
             id: '6640aa01aa01aa01aa01aa04',
             deviceId: 'dev_55e2ab0194fd',
+            product: 'smartAccess',
             firstSeen: iso(now.minus({ days: 40 })),
             lastSeen: iso(now.minus({ days: 1, hours: 3 })),
             identityCount: 2,
@@ -178,6 +183,7 @@ export const emptyDeviceStats = (): DeviceStats => ({
     multiIdentityDevices: 0,
     vpnShare: 0,
     hostingShare: 0,
+    vpnOrHostingDevices: 0,
     vpnOrHostingShare: 0,
     newDevicesPerDay: [],
     topAsns: [],

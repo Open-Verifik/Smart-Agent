@@ -15,7 +15,7 @@
         "pageSize": "Filas por página",
         "toggle": {
             "label": "Huella del dispositivo",
-            "hint": "Desactivada por defecto. No se guarda nada hasta que la enciendas.",
+            "hint": "Desactivada por defecto. Enciéndela para registrar un identificador persistente en este proyecto.",
             "saved": "Guardado"
         },
         "toggleSaved": "Huella del dispositivo actualizada",

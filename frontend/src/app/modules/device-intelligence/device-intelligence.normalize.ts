@@ -21,13 +21,7 @@ const DISABLED_CODES = new Set([
     'fingerprint_disabled',
 ]);
 
-export const emptySetting = (): DeviceSetting => ({
-    supported: false,
-    enabled: false,
-    source: 'none',
-    projectField: null,
-    projectFingerprint: null,
-});
+export const emptySetting = (): DeviceSetting => ({ enabled: false });
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
     !!value && typeof value === 'object' && !Array.isArray(value);
@@ -251,8 +245,10 @@ export const normalizeListItem = (value: unknown): DeviceListItem | null => {
     if (!isRecord(value)) return null;
     const deviceId = firstText(value, ['deviceId', 'device_id']);
     const documentId = firstText(value, ['id', '_id']);
-    const id = documentId || deviceId;
+    const id = deviceId || documentId;
     if (!id) return null;
+    const productText = firstText(value, ['product']);
+    const product = productText === 'smartAccess' || productText === 'smartEnroll' ? productText : null;
     const identities = value['identities'];
     const identityCount = identityCountOf(value, identities);
     const network = networkOf(value);
@@ -260,6 +256,7 @@ export const normalizeListItem = (value: unknown): DeviceListItem | null => {
     return {
         id,
         deviceId: deviceId || id,
+        product,
         firstSeen: firstText(value, ['firstSeen', 'first_seen']),
         lastSeen: firstText(value, ['lastSeen', 'last_seen', 'updatedAt']),
         identityCount,
@@ -575,6 +572,10 @@ export const normalizeStats = (body: unknown): DeviceStats => {
         uniqueDevices: unique,
         returningDevices: returning,
         multiIdentityDevices: multi,
+        vpnOrHostingDevices: Math.max(
+            0,
+            Math.round(integer(source['vpnOrHostingDevices'] ?? source['vpnHostingDevices']) ?? 0)
+        ),
         vpnShare,
         hostingShare,
         vpnOrHostingShare:
@@ -595,46 +596,10 @@ export const normalizeStats = (body: unknown): DeviceStats => {
     };
 };
 
+/** `deviceFingerprintEnabled` on the project document. Absent means off. */
 export const readProjectSetting = (body: unknown): DeviceSetting => {
     const project = unwrapObject(body);
-    if (typeof project['deviceFingerprintEnabled'] === 'boolean') {
-        return {
-            supported: true,
-            enabled: project['deviceFingerprintEnabled'],
-            source: 'project',
-            projectField: 'deviceFingerprintEnabled',
-            projectFingerprint: null,
-        };
-    }
-    const nested = nestedRecord(project, 'deviceFingerprint');
-    if (nested && typeof nested['enabled'] === 'boolean') {
-        return {
-            supported: true,
-            enabled: nested['enabled'],
-            source: 'project',
-            projectField: 'deviceFingerprint',
-            projectFingerprint: nested,
-        };
-    }
-    const settings = nestedRecord(project, 'settings');
-    if (settings) {
-        const fromSettings = readProjectSetting(settings);
-        if (fromSettings.supported) return fromSettings;
-    }
-    return emptySetting();
-};
-
-export const readEndpointSetting = (body: unknown): DeviceSetting | null => {
-    const source = unwrapObject(body);
-    const enabled = readEnabled(source);
-    if (enabled === null) return null;
-    return {
-        supported: true,
-        enabled,
-        source: 'endpoint',
-        projectField: null,
-        projectFingerprint: null,
-    };
+    return { enabled: project['deviceFingerprintEnabled'] === true };
 };
 
 export const projectNameOf = (body: unknown): string | null => {

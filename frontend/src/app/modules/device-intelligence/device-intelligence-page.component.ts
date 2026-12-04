@@ -39,7 +39,6 @@ import {
 import { emptySetting } from './device-intelligence.normalize';
 import { DeviceIntelligenceService } from './device-intelligence.service';
 import type {
-    DeviceContext,
     DeviceDatePreset,
     DeviceDetail,
     DeviceFailure,
@@ -131,6 +130,8 @@ export class DeviceIntelligencePageComponent implements OnInit {
     private _lang = signal('en');
     private _dark = signal(false);
     private _preview: string | null = null;
+    /** Local override so the preview toggle can switch the explainer without a new query. */
+    private _previewEnabled: boolean | null = null;
     private _searchTimer: ReturnType<typeof setTimeout> | null = null;
 
     readonly dailyChart = computed<ApexOptions | null>(() => {
@@ -159,7 +160,9 @@ export class DeviceIntelligencePageComponent implements OnInit {
         const separate = stats.vpnShare > 0 || stats.hostingShare > 0;
         const vpn = separate
             ? Math.round(stats.vpnShare * stats.uniqueDevices)
-            : Math.round(stats.vpnOrHostingShare * stats.uniqueDevices);
+            : stats.vpnOrHostingDevices > 0
+              ? stats.vpnOrHostingDevices
+              : Math.round(stats.vpnOrHostingShare * stats.uniqueDevices);
         const hosting = separate ? Math.round(stats.hostingShare * stats.uniqueDevices) : 0;
         const clear = Math.max(0, stats.uniqueDevices - vpn - hosting);
         return buildNetworkShareChart(
@@ -317,18 +320,19 @@ export class DeviceIntelligencePageComponent implements OnInit {
 
     onToggle(event: MatSlideToggleChange): void {
         const current = this.setting();
-        if (!current.supported || this.settingSaving()) {
+        if (this.settingSaving()) {
             event.source.checked = current.enabled;
             return;
         }
         const next = event.checked;
         if (this._preview) {
-            this.setting.set({ ...current, enabled: next });
+            this._previewEnabled = next;
+            this.setting.set({ enabled: next });
             this.load();
             return;
         }
         this.settingSaving.set(true);
-        this._devices.updateSetting(this.projectId, this.product, current, next).subscribe({
+        this._devices.updateSetting(this.projectId, this.product, next).subscribe({
             next: (setting) => {
                 this.setting.set(setting);
                 this.settingSaving.set(false);
@@ -414,11 +418,29 @@ export class DeviceIntelligencePageComponent implements OnInit {
             return;
         }
 
+        this._devices
+            .readContext(this.projectId, this.product)
+            .pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe((context) => {
+                if (token !== this._request) return;
+                this.projectName.set(context.projectName);
+                this.setting.set(context.setting);
+                if (!context.setting.enabled) {
+                    this.phase.set('disabled');
+                    this.stats.set(null);
+                    this.list.set(null);
+                    this.refreshing.set(false);
+                    return;
+                }
+                this._loadDevices(token);
+            });
+    }
+
+    private _loadDevices(token: number): void {
         const range = this._range();
         const tri = (value: TriFilter): boolean | undefined =>
             value === 'all' ? undefined : value === 'yes';
         forkJoin({
-            context: this._devices.readContext(this.projectId, this.product),
             stats: this._devices
                 .stats({ project: this.projectId, product: this.product, ...range })
                 .pipe(catchError((error) => of(error))),
@@ -438,7 +460,7 @@ export class DeviceIntelligencePageComponent implements OnInit {
             .pipe(takeUntilDestroyed(this._destroyRef))
             .subscribe((result) => {
                 if (token !== this._request) return;
-                this._applyPayload(result.context, result.stats, result.list);
+                this._applyPayload(result.stats, result.list);
             });
     }
 
@@ -448,6 +470,7 @@ export class DeviceIntelligencePageComponent implements OnInit {
         const key = `${this.projectId}|${this.product}|${this._preview ?? ''}`;
         if (projectChanged || key !== this._loadKey) {
             this._loadKey = key;
+            this._previewEnabled = null;
             this.pageIndex = 0;
             this.detail.set(null);
             this.load();
@@ -502,30 +525,24 @@ export class DeviceIntelligencePageComponent implements OnInit {
     private _applyPreview(token: number): void {
         const name = this.product === 'smartEnroll' ? 'Andes Enroll' : 'Norte Access';
         this.projectName.set(name);
-        const supported: DeviceSetting = {
-            supported: true,
-            enabled: this._preview !== 'disabled',
-            source: 'endpoint',
-            projectField: null,
-            projectFingerprint: null,
-        };
-        this.setting.set(
-            this._preview === 'error' || this._preview === 'unavailable'
-                ? emptySetting()
-                : supported
-        );
-        if (this._preview === 'disabled') {
-            this.phase.set('disabled');
-            this.refreshing.set(false);
-            return;
-        }
-        if (this._preview === 'error') {
+        const enabled =
+            this._previewEnabled ??
+            (this._preview !== 'disabled' &&
+                this._preview !== 'error' &&
+                this._preview !== 'unavailable');
+        this.setting.set({ enabled });
+        if (this._preview === 'error' && this._previewEnabled === null) {
             this.phase.set('error');
             this.refreshing.set(false);
             return;
         }
-        if (this._preview === 'unavailable') {
+        if (this._preview === 'unavailable' && this._previewEnabled === null) {
             this.phase.set('unavailable');
+            this.refreshing.set(false);
+            return;
+        }
+        if (!enabled) {
+            this.phase.set('disabled');
             this.refreshing.set(false);
             return;
         }
@@ -551,18 +568,14 @@ export class DeviceIntelligencePageComponent implements OnInit {
     }
 
     private _applyPayload(
-        context: DeviceContext,
         stats: DeviceStats | DeviceRequestError,
         list: DeviceListPage | DeviceRequestError
     ): void {
-        this.projectName.set(context.projectName);
-        this.setting.set(context.setting);
         this.refreshing.set(false);
         const statsError = stats instanceof DeviceRequestError ? stats : null;
         const listError = list instanceof DeviceRequestError ? list : null;
-        const settingOff = context.setting.supported && !context.setting.enabled;
         const flaggedOff =
-            settingOff ||
+            !this.setting().enabled ||
             statsError?.kind === 'disabled' ||
             listError?.kind === 'disabled' ||
             (!(stats instanceof DeviceRequestError) && stats.enabled === false);

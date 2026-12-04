@@ -19,9 +19,10 @@ export interface DeviceListQuery {
 }
 
 export interface DeviceListItem {
-    /** Path id for `GET /v2/devices/:id`. Prefers the document id, then `deviceId`. */
+    /** Path id for `GET /v2/devices/:deviceId`. */
     id: string;
     deviceId: string;
+    product: DeviceProduct | null;
     firstSeen: string | null;
     lastSeen: string | null;
     identityCount: number;
@@ -99,6 +100,8 @@ export interface DeviceStats {
     uniqueDevices: number;
     returningDevices: number;
     multiIdentityDevices: number;
+    /** Devices whose network is VPN, hosting, or Tor. */
+    vpnOrHostingDevices: number;
     /** 0–1. Separate from hosting when the API sends both. */
     vpnShare: number;
     /** 0–1. */
@@ -114,16 +117,9 @@ export interface DeviceStats {
     operatingSystems: DeviceNamedCount[];
 }
 
-export type DeviceSettingSource = 'endpoint' | 'project' | 'none';
-
+/** `project.deviceFingerprintEnabled`. Missing values stay off. */
 export interface DeviceSetting {
-    /** True only when a project flag or settings endpoint returned a boolean. */
-    supported: boolean;
     enabled: boolean;
-    source: DeviceSettingSource;
-    projectField: 'deviceFingerprintEnabled' | 'deviceFingerprint' | null;
-    /** Existing nested object, merged back on save so other keys are kept. */
-    projectFingerprint: Record<string, unknown> | null;
 }
 
 export interface DeviceContext {
