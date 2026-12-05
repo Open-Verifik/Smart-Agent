@@ -8,6 +8,7 @@ import {
 } from './safe-html.directive';
 import { parseSmartAgentRouteContext } from './support-rag.service';
 import { buildGuideCodeSnippet } from './support-guide-detail-page/support-guide-detail-page.component';
+import { isBackendDownloadUrl } from '../../core/services/attachment.service';
 
 describe('SafeHtmlDirective & Markdown sanitizer', () => {
     it('allows https/http/mailto/relative URLs and blocks javascript:/data:/vbscript: schemes', () => {
@@ -19,6 +20,15 @@ describe('SafeHtmlDirective & Markdown sanitizer', () => {
         expect(isSafeHref('  JaVaScRiPt:alert(document.cookie)')).toBe(false);
         expect(isSafeHref('data:text/html,<script>alert(1)</script>')).toBe(false);
         expect(isSafeHref('//evil.example.com/phish')).toBe(false);
+    });
+
+    it('blocks every protocol-relative spelling, not just a literal "//"', () => {
+        expect(isSafeHref('/\\evil.example.com/phish')).toBe(false);
+        expect(isSafeHref('\\\\evil.example.com/phish')).toBe(false);
+        expect(isSafeHref('\\/evil.example.com')).toBe(false);
+        expect(isSafeHref('/\t/evil.example.com')).toBe(false);
+        expect(isSafeHref(' /\n/evil.example.com')).toBe(false);
+        expect(isSafeHref('/support/guides/auth-tokens')).toBe(true);
     });
 
     it('strips script, iframe, svg, style, on* handlers, and unsafe hrefs while keeping safe formatting', () => {
@@ -120,5 +130,19 @@ describe('isSafeHref & protocol-relative URL hardening', () => {
         expect(isSafeHref('//evil.example/steal')).toBe(false);
         expect(isSafeHref('/support/guides/auth')).toBe(true);
         expect(isSafeHref('https://docs.verifik.co')).toBe(true);
+    });
+});
+
+describe('AttachmentService backend-origin check (Authorization header gate)', () => {
+    it('only treats the exact API origin as the backend', () => {
+        const api = 'https://verifik.app';
+        expect(isBackendDownloadUrl('https://verifik.app/v2/attachments/signed/abc.def', api)).toBe(true);
+        expect(isBackendDownloadUrl('/v2/attachments/signed/abc.def', api)).toBe(true);
+
+        expect(isBackendDownloadUrl('https://verifik.app.evil.net/steal', api)).toBe(false);
+        expect(isBackendDownloadUrl('https://verifik.appevil.net/steal', api)).toBe(false);
+        expect(isBackendDownloadUrl('//evil.net/steal', api)).toBe(false);
+        expect(isBackendDownloadUrl('https://cdn.verifik.co/pdf/project/logo.png', api)).toBe(false);
+        expect(isBackendDownloadUrl('http://verifik.app/v2/attachments/signed/x', api)).toBe(false);
     });
 });
