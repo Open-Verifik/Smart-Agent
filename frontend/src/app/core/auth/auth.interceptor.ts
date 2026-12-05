@@ -102,7 +102,7 @@ export const authInterceptor = (
                     const isBackendApiCall =
                         req.url.includes('ai.verifik.co') ||
                         req.url.includes('api/') ||
-                        req.url.includes('staging-api.verifik.co') ||
+                        req.url.includes('sandbox-api.verifik.co') ||
                         req.url.includes('api.verifik.co') ||
                         req.url.includes('verifik.app') ||
                         req.url.includes('localhost:3006') ||
