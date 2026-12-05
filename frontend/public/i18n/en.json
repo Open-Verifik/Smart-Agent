@@ -13636,5 +13636,97 @@
         "tabCurl": "cURL Workflow",
         "copySnippet": "Copy Snippet",
         "copied": "Copied!"
+    },
+    "supportHub": {
+        "launcher": "Help",
+        "close": "Close",
+        "title": "Verifik Support",
+        "subtitle": "Instant AI answers & live support chat",
+        "expandFullPage": "Open full Support Center",
+        "on": "ON",
+        "off": "OFF",
+        "tabs": {
+            "ask": "Ask AI",
+            "tickets": "Tickets",
+            "help": "Guides"
+        },
+        "ask": {
+            "welcomeTitle": "Ask anything about Verifik",
+            "welcomeBody": "Get instant answers on API tokens, live endpoint pricing, credits, KYC/KYB, or errors — or turn your question into a support ticket in 1 click.",
+            "placeholder": "Ask about tokens, endpoints, pricing...",
+            "send": "Send",
+            "thinking": "Searching docs & live endpoints...",
+            "error": "Could not reach the support assistant. Try again or open a ticket.",
+            "handoffTicket": "Turn into support ticket",
+            "handoffUrgent": "Open Urgent Ticket (1h SLA)"
+        },
+        "topics": {
+            "smartCheck": "SmartCheck API",
+            "billing": "Billing & Credits",
+            "integration": "API Keys & Auth",
+            "smartEnroll": "SmartEnroll KYC",
+            "smartAccess": "SmartAccess OTP",
+            "other": "Other"
+        },
+        "tickets": {
+            "signInTitle": "Sign in to view tickets",
+            "signInBody": "Log in with your Verifik workspace account to open and reply to support tickets.",
+            "back": "Back",
+            "newTitle": "New Support Chat",
+            "newShort": "New",
+            "composerIntro": "Pick a topic and tell us what happened. Your conversation starts right away — no forms.",
+            "topicLabel": "Topic",
+            "subjectOptional": "Short subject (optional)",
+            "subjectPlaceholder": "e.g., 401 error on Colombia cédula endpoint",
+            "urgentToggle": "Urgent production blocker (1h continuous SLA)",
+            "attachFile": "Attach screenshot or file",
+            "messagePlaceholder": "Describe your issue... (Enter to send)",
+            "replyPlaceholder": "Write a reply... (Enter to send)",
+            "searchPlaceholder": "Search #number or title...",
+            "filters": {
+                "all": "All",
+                "open": "Open",
+                "closed": "Resolved"
+            },
+            "emptyTitle": "No conversations yet",
+            "emptyBody": "Ask our AI assistant first or start a direct chat with Verifik Support.",
+            "startFirst": "Start a chat ticket",
+            "loadError": "Could not load your tickets right now.",
+            "createError": "Could not create the ticket. Please try again.",
+            "supportTeam": "Verifik Support",
+            "you": "You",
+            "urgentSlaActive": "Urgent 1h continuous SLA active",
+            "slaDue": "First response due:",
+            "standardSla": "Standard support SLA active",
+            "escalateUrgent": "Escalate to Urgent (1h)"
+        },
+        "help": {
+            "searchPlaceholder": "Search guides (tokens, prices, RUNT, invoices)...",
+            "directEmail": "Direct support email",
+            "copy": "Copy",
+            "copied": "Copied",
+            "openFullCenter": "Open full Support Center"
+        },
+        "guideDetail": {
+            "readMore": "Read full guide",
+            "backToGuides": "Back to Guides",
+            "minRead": "min read",
+            "tryApiShort": "Try API",
+            "interactiveHelperBadge": "Interactive API Call Helper",
+            "stepByStep": "Step-by-step walkthrough",
+            "proTips": "Pro tips & common gotchas",
+            "liveEndpointsTitle": "Live Endpoints & Pricing",
+            "liveEndpointsSubtitle": "Real-time catalog paths & USD prices from your Verifik workspace.",
+            "tryInSmartCheck": "Open in SmartCheck",
+            "copyCode": "Copy code",
+            "runTestCall": "Run test call",
+            "openPostman": "Open Postman",
+            "liveResponse": "Live response",
+            "sampleResponse": "Example JSON response",
+            "relatedGuides": "Related guides",
+            "askAiAboutThis": "Ask AI about this",
+            "needHumanHelp": "Open ticket",
+            "notFoundTitle": "Guide not found"
+        }
     }
 }

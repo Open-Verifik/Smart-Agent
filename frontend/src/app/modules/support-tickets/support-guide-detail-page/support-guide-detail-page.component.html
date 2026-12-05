@@ -1,0 +1,403 @@
+<div class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <!-- Top Breadcrumb Bar -->
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+            (click)="backToGuides()"
+            data-testid="guide-back-btn"
+        >
+            <mat-icon class="icon-size-4" svgIcon="heroicons_outline:arrow-left"></mat-icon>
+            <span>{{ 'supportHub.guideDetail.backToGuides' | transloco }}</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+            <button
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300"
+                (click)="askAiAboutGuide()"
+            >
+                <mat-icon class="icon-size-4" svgIcon="heroicons_outline:sparkles"></mat-icon>
+                <span>{{ 'supportHub.guideDetail.askAiAboutThis' | transloco }}</span>
+            </button>
+            <button
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                (click)="openTicketFromGuide()"
+            >
+                <mat-icon class="icon-size-4" svgIcon="heroicons_outline:chat-bubble-left-right"></mat-icon>
+                <span>{{ 'supportHub.guideDetail.needHumanHelp' | transloco }}</span>
+            </button>
+        </div>
+    </div>
+
+    @if (loading()) {
+        <div class="flex items-center justify-center py-24">
+            <mat-progress-spinner diameter="32" mode="indeterminate"></mat-progress-spinner>
+        </div>
+    } @else if (notFound() || !article()) {
+        <div class="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <p class="text-base font-semibold text-slate-900 dark:text-slate-100">
+                {{ 'supportHub.guideDetail.notFoundTitle' | transloco }}
+            </p>
+            <button
+                type="button"
+                class="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white"
+                (click)="backToGuides()"
+            >
+                {{ 'supportHub.guideDetail.backToGuides' | transloco }}
+            </button>
+        </div>
+    } @else {
+        @let guide = article()!;
+
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <!-- LEFT COLUMN: Rich Editorial Guide Content -->
+            <article class="space-y-6 lg:col-span-7">
+                <!-- Hero Card -->
+                <header class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                            {{ categoryLabel() }}
+                        </span>
+                        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                            {{ guide.readTimeMinutes || 2 }} {{ 'supportHub.guideDetail.minRead' | transloco }}
+                        </span>
+                        @if (guide.interactiveApi) {
+                            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                                <mat-icon class="icon-size-3.5" svgIcon="heroicons_outline:bolt"></mat-icon>
+                                <span>{{ 'supportHub.guideDetail.interactiveHelperBadge' | transloco }}</span>
+                            </span>
+                        }
+                    </div>
+
+                    <h1 class="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                        {{ guide.title }}
+                    </h1>
+                    <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        {{ guide.summary }}
+                    </p>
+
+                    <div
+                        class="prose prose-sm mt-5 max-w-none border-t border-slate-100 pt-5 text-slate-700 dark:prose-invert dark:border-slate-800 dark:text-slate-200"
+                        [appSafeHtml]="formattedBodyHtml()"
+                    ></div>
+
+                    @if (guide.quickActions && guide.quickActions.length > 0) {
+                        <div class="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+                            @for (action of guide.quickActions; track action.route) {
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                                    (click)="navigateToRoute(action.route)"
+                                >
+                                    <span>{{ action.label }}</span>
+                                    <mat-icon class="icon-size-3.5" svgIcon="heroicons_outline:arrow-right"></mat-icon>
+                                </button>
+                            }
+                        </div>
+                    }
+                </header>
+
+                <!-- Numbered Step-by-Step Walkthrough -->
+                @if (guide.steps && guide.steps.length > 0) {
+                    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            {{ 'supportHub.guideDetail.stepByStep' | transloco }}
+                        </h2>
+                        <ol class="mt-4 space-y-4">
+                            @for (step of guide.steps; track step.title; let idx = $index) {
+                                <li class="flex gap-3.5">
+                                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
+                                        {{ idx + 1 }}
+                                    </span>
+                                    <div class="min-w-0 flex-1">
+                                        <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                                            {{ step.title }}
+                                        </h3>
+                                        <p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                                            {{ step.detail }}
+                                        </p>
+                                        @if (step.actionRoute) {
+                                            <button
+                                                type="button"
+                                                class="mt-2 inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300"
+                                                (click)="navigateToRoute(step.actionRoute)"
+                                            >
+                                                <span>{{ step.actionLabel }}</span>
+                                                <mat-icon class="icon-size-3.5" svgIcon="heroicons_outline:arrow-right"></mat-icon>
+                                            </button>
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        </ol>
+                    </section>
+                }
+
+                <!-- Pro Tips Callout -->
+                @if (guide.proTips && guide.proTips.length > 0) {
+                    <section class="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 dark:border-amber-900/50 dark:bg-amber-950/20">
+                        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                            <mat-icon class="icon-size-4" svgIcon="heroicons_outline:light-bulb"></mat-icon>
+                            <span>{{ 'supportHub.guideDetail.proTips' | transloco }}</span>
+                        </div>
+                        <ul class="mt-2.5 space-y-2 text-xs leading-relaxed text-amber-950 dark:text-amber-100">
+                            @for (tip of guide.proTips; track tip) {
+                                <li class="flex gap-2">
+                                    <span class="font-bold">•</span>
+                                    <span>{{ tip }}</span>
+                                </li>
+                            }
+                        </ul>
+                    </section>
+                }
+
+                <!-- Live Related AppFeature Endpoints from MongoDB -->
+                @if (liveEndpoints().length > 0) {
+                    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-sm font-bold text-slate-900 dark:text-slate-100">
+                                    {{ 'supportHub.guideDetail.liveEndpointsTitle' | transloco }}
+                                </h2>
+                                <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                                    {{ 'supportHub.guideDetail.liveEndpointsSubtitle' | transloco }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
+                            @for (ep of liveEndpoints(); track ep.code) {
+                                <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-2">
+                                            <span class="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                                                {{ ep.method }}
+                                            </span>
+                                            <span class="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                                                {{ ep.name }}
+                                            </span>
+                                        </div>
+                                        <div class="mt-0.5 truncate font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                                            {{ ep.url || ep.code }}
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center gap-2">
+                                        <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                                            ${{ ep.priceUsd.toFixed(2) }}
+                                        </span>
+                                        <button
+                                            type="button"
+                                            class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-700 dark:text-slate-200"
+                                            (click)="openInPostman(ep.code)"
+                                        >
+                                            <span>{{ 'supportHub.guideDetail.tryInSmartCheck' | transloco }}</span>
+                                            <mat-icon class="icon-size-3.5" svgIcon="heroicons_outline:arrow-right"></mat-icon>
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </section>
+                }
+            </article>
+
+            <!-- RIGHT COLUMN: Interactive API Call Builder & Related Guides -->
+            <aside class="space-y-6 lg:col-span-5">
+                @if (guide.interactiveApi; as api) {
+                    <section
+                        class="sticky top-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                        data-testid="guide-interactive-helper"
+                    >
+                        <div class="border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-950/40">
+                            <div class="flex items-center gap-2">
+                                <span class="rounded bg-indigo-600 px-2 py-0.5 font-mono text-[11px] font-bold text-white">
+                                    {{ api.method }}
+                                </span>
+                                <code class="truncate font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">
+                                    {{ api.path }}
+                                </code>
+                            </div>
+                            <h2 class="mt-2 text-sm font-bold text-slate-900 dark:text-slate-100">
+                                {{ api.title }}
+                            </h2>
+                            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                                {{ api.description }}
+                            </p>
+                        </div>
+
+                        <div class="space-y-4 p-5">
+                            <!-- Editable Request Parameters -->
+                            @if (api.params && api.params.length > 0) {
+                                <div class="space-y-3">
+                                    @for (param of api.params; track param.name) {
+                                        <div>
+                                            <label class="mb-1 flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                                <span>
+                                                    {{ param.label }}
+                                                    <code class="ml-1 font-mono text-[10px] font-normal text-slate-400">{{ param.name }}</code>
+                                                </span>
+                                                @if (param.required) {
+                                                    <span class="text-[10px] font-semibold text-rose-500">*</span>
+                                                }
+                                            </label>
+
+                                            @if (param.options && param.options.length > 0) {
+                                                <select
+                                                    class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                                                    [ngModel]="paramValues()[param.name] || ''"
+                                                    (ngModelChange)="updateParam(param.name, $event)"
+                                                >
+                                                    @for (opt of param.options; track opt) {
+                                                        <option [value]="opt">{{ opt }}</option>
+                                                    }
+                                                </select>
+                                            } @else {
+                                                <input
+                                                    type="text"
+                                                    class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                                                    [ngModel]="paramValues()[param.name] || ''"
+                                                    (ngModelChange)="updateParam(param.name, $event)"
+                                                    [placeholder]="param.placeholder || ''"
+                                                />
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            }
+
+                            <!-- Language Switcher + Copyable Snippet -->
+                            <div>
+                                <div class="mb-2 flex items-center justify-between gap-2">
+                                    <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-700 dark:bg-slate-800">
+                                        @for (lang of ['curl', 'javascript', 'python']; track lang) {
+                                            <button
+                                                type="button"
+                                                class="rounded-md px-2.5 py-1 text-[11px] font-semibold capitalize"
+                                                [ngClass]="
+                                                    snippetLang() === lang
+                                                        ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-400'
+                                                        : 'text-slate-600 dark:text-slate-400'
+                                                "
+                                                (click)="snippetLang.set($any(lang))"
+                                            >
+                                                {{ lang === 'curl' ? 'cURL' : lang }}
+                                            </button>
+                                        }
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                                        (click)="copySnippet()"
+                                        data-testid="guide-copy-snippet-btn"
+                                    >
+                                        <mat-icon class="icon-size-3.5" svgIcon="heroicons_outline:clipboard-document"></mat-icon>
+                                        <span>
+                                            {{ (copiedSnippet() ? 'supportHub.help.copied' : 'supportHub.guideDetail.copyCode') | transloco }}
+                                        </span>
+                                    </button>
+                                </div>
+
+                                <pre class="max-h-56 overflow-x-auto rounded-xl bg-slate-950 p-3.5 font-mono text-[11px] leading-relaxed text-slate-100"><code>{{ generatedSnippet() }}</code></pre>
+                            </div>
+
+                            <!-- Action Buttons: Run Live Test + Open SmartCheck -->
+                            <div class="flex flex-wrap items-center gap-2">
+                                @if (api.canExecuteLive) {
+                                    <button
+                                        type="button"
+                                        class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
+                                        [disabled]="runningCall()"
+                                        (click)="runInteractiveCall()"
+                                        data-testid="guide-run-call-btn"
+                                    >
+                                        @if (runningCall()) {
+                                            <mat-progress-spinner diameter="14" mode="indeterminate"></mat-progress-spinner>
+                                        } @else {
+                                            <mat-icon class="icon-size-4" svgIcon="heroicons_outline:play"></mat-icon>
+                                        }
+                                        <span>{{ 'supportHub.guideDetail.runTestCall' | transloco }}</span>
+                                    </button>
+                                }
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                                    (click)="openInPostman()"
+                                >
+                                    <span>{{ 'supportHub.guideDetail.openPostman' | transloco }}</span>
+                                    <mat-icon class="icon-size-3.5" svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
+                                </button>
+                            </div>
+
+                            <!-- Live Response OR Sample Preview -->
+                            @if (liveResult(); as res) {
+                                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60" data-testid="guide-live-response">
+                                    <div class="mb-2 flex items-center justify-between text-[11px]">
+                                        <span class="font-bold uppercase tracking-wider text-slate-500">
+                                            {{ 'supportHub.guideDetail.liveResponse' | transloco }}
+                                        </span>
+                                        <div class="flex items-center gap-2">
+                                            <span
+                                                class="rounded-full px-2 py-0.5 font-mono font-bold"
+                                                [ngClass]="
+                                                    res.ok
+                                                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                                        : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
+                                                "
+                                            >
+                                                HTTP {{ res.status }}
+                                            </span>
+                                            <span class="font-mono text-slate-500">{{ res.durationMs }} ms</span>
+                                        </div>
+                                    </div>
+                                    <pre class="max-h-60 overflow-auto rounded-lg bg-slate-950 p-3 font-mono text-[11px] leading-relaxed text-emerald-300"><code>{{ res.bodyPretty }}</code></pre>
+                                </div>
+                            } @else if (sampleResponsePretty()) {
+                                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
+                                    <div class="mb-2 flex items-center justify-between text-[11px]">
+                                        <span class="font-bold uppercase tracking-wider text-slate-500">
+                                            {{ 'supportHub.guideDetail.sampleResponse' | transloco }}
+                                        </span>
+                                        <span class="font-mono text-slate-400">200 OK</span>
+                                    </div>
+                                    <pre class="max-h-52 overflow-auto rounded-lg bg-slate-950 p-3 font-mono text-[11px] leading-relaxed text-slate-300"><code>{{ sampleResponsePretty() }}</code></pre>
+                                </div>
+                            }
+                        </div>
+                    </section>
+                }
+
+                <!-- Related Guides -->
+                @if (relatedArticles().length > 0) {
+                    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            {{ 'supportHub.guideDetail.relatedGuides' | transloco }}
+                        </h3>
+                        <div class="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
+                            @for (rel of relatedArticles(); track rel.id) {
+                                <button
+                                    type="button"
+                                    class="flex w-full items-start justify-between gap-2 py-2.5 text-left transition hover:text-indigo-600"
+                                    (click)="openRelatedArticle(rel.id)"
+                                >
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                                            {{ rel.title }}
+                                        </div>
+                                        <div class="mt-0.5 line-clamp-1 text-[11px] text-slate-500 dark:text-slate-400">
+                                            {{ rel.summary }}
+                                        </div>
+                                    </div>
+                                    <mat-icon class="icon-size-4 shrink-0 text-slate-400" svgIcon="heroicons_outline:chevron-right"></mat-icon>
+                                </button>
+                            }
+                        </div>
+                    </section>
+                }
+            </aside>
+        </div>
+    }
+</div>
