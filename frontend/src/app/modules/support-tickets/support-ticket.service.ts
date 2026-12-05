@@ -49,10 +49,23 @@ export class SupportTicketService {
     }
 
     createSupportTicket(data: SupportTicketFormData): Observable<SupportTicketResponse> {
-        return this._http.sendRequest('post', `${this._base}/insert`, data).pipe(
+        const payload: SupportTicketFormData = {
+            originApp: 'smart_agent',
+            ...data,
+        };
+        return this._http.sendRequest('post', `${this._base}/insert`, payload).pipe(
             map((response: SupportTicketResponse) => response),
             catchError((err) => throwError(() => err)),
         );
+    }
+
+    escalateTicket(ticketId: string, reason?: string): Observable<SupportTicketResponse> {
+        return this._http
+            .sendRequest('post', `${this._base}/${ticketId}/escalate`, { reason: reason || '' })
+            .pipe(
+                map((response: SupportTicketResponse) => response),
+                catchError((err) => throwError(() => err)),
+            );
     }
 
     createThread(

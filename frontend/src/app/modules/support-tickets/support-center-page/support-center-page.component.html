@@ -1,0 +1,510 @@
+<div class="mx-auto flex h-full w-full max-w-7xl flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
+    <!-- Top Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-800">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                {{ 'supportHub.title' | transloco }}
+            </h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                {{ 'supportHub.subtitle' | transloco }}
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-900">
+                <button
+                    type="button"
+                    class="rounded-md px-3 py-1.5 text-xs font-semibold transition"
+                    [ngClass]="
+                        activeSection() === 'tickets'
+                            ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-800 dark:text-indigo-400'
+                            : 'text-slate-600 dark:text-slate-400'
+                    "
+                    (click)="activeSection.set('tickets')"
+                >
+                    {{ 'supportHub.tabs.tickets' | transloco }}
+                </button>
+                <button
+                    type="button"
+                    class="rounded-md px-3 py-1.5 text-xs font-semibold transition"
+                    [ngClass]="
+                        activeSection() === 'ask'
+                            ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-800 dark:text-indigo-400'
+                            : 'text-slate-600 dark:text-slate-400'
+                    "
+                    (click)="activeSection.set('ask')"
+                >
+                    {{ 'supportHub.tabs.ask' | transloco }}
+                </button>
+                <button
+                    type="button"
+                    class="rounded-md px-3 py-1.5 text-xs font-semibold transition"
+                    [ngClass]="
+                        activeSection() === 'kb'
+                            ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-800 dark:text-indigo-400'
+                            : 'text-slate-600 dark:text-slate-400'
+                    "
+                    (click)="activeSection.set('kb')"
+                >
+                    {{ 'supportHub.tabs.help' | transloco }}
+                </button>
+            </div>
+
+            <button
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700"
+                (click)="startNewTicket()"
+            >
+                <mat-icon class="icon-size-4" svgIcon="heroicons_outline:plus"></mat-icon>
+                <span>{{ 'supportHub.tickets.newTitle' | transloco }}</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- SECTION 1: MASTER-DETAIL CHAT TICKETS -->
+    @if (activeSection() === 'tickets') {
+        <div class="grid min-h-[34rem] flex-1 grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:grid-cols-12">
+            <!-- Left Rail: Ticket Conversations -->
+            <aside class="flex flex-col border-b border-slate-200 dark:border-slate-800 lg:col-span-4 lg:border-b-0 lg:border-r">
+                <div class="space-y-2 border-b border-slate-200 p-3 dark:border-slate-800">
+                    <input
+                        type="search"
+                        class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                        [ngModel]="ticketSearch()"
+                        (ngModelChange)="ticketSearch.set($event)"
+                        [placeholder]="'supportHub.tickets.searchPlaceholder' | transloco"
+                    />
+                    <div class="flex gap-1.5">
+                        @for (f of ['all', 'open', 'closed']; track f) {
+                            <button
+                                type="button"
+                                class="rounded-full border px-2.5 py-1 text-[11px] font-semibold"
+                                [ngClass]="
+                                    ticketFilter() === f
+                                        ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                                        : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-400'
+                                "
+                                (click)="ticketFilter.set($any(f))"
+                            >
+                                {{ ('supportHub.tickets.filters.' + f) | transloco }}
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <div class="flex-1 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
+                    @if (ticketsLoading()) {
+                        <div class="flex justify-center py-10">
+                            <mat-progress-spinner diameter="24" mode="indeterminate"></mat-progress-spinner>
+                        </div>
+                    } @else if (filteredTickets().length === 0) {
+                        <div class="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                            {{ 'supportHub.tickets.emptyTitle' | transloco }}
+                        </div>
+                    } @else {
+                        @for (ticket of filteredTickets(); track ticket._id) {
+                            <button
+                                type="button"
+                                class="block w-full px-4 py-3 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                                [ngClass]="
+                                    selectedTicket()?._id === ticket._id
+                                        ? 'bg-indigo-50/70 dark:bg-indigo-950/30'
+                                        : ''
+                                "
+                                (click)="selectTicket(ticket)"
+                            >
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-mono text-xs font-semibold text-slate-500">
+                                        #{{ ticket.number }}
+                                    </span>
+                                    <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                        {{ ticket.status }}
+                                    </span>
+                                </div>
+                                <div class="mt-1 truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                                    {{ ticket.title }}
+                                </div>
+                                <div class="mt-1 flex items-center justify-between text-xs text-slate-500">
+                                    <span class="capitalize">{{ ticket.category }}</span>
+                                    <span>{{ ticket.updatedAt | date: 'shortDate' }}</span>
+                                </div>
+                            </button>
+                        }
+                    }
+                </div>
+            </aside>
+
+            <!-- Right Pane: Inline Composer OR Active Chat Thread -->
+            <section class="flex flex-col lg:col-span-8">
+                @if (composing()) {
+                    <div class="flex flex-1 flex-col gap-4 p-5">
+                        <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">
+                            {{ 'supportHub.tickets.newTitle' | transloco }}
+                        </h2>
+                        <div class="flex flex-wrap gap-2">
+                            @for (topic of topicOptions; track topic.id) {
+                                <button
+                                    type="button"
+                                    class="rounded-full border px-3 py-1 text-xs font-semibold"
+                                    [ngClass]="
+                                        newCategory() === topic.id
+                                            ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                                            : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300'
+                                    "
+                                    (click)="newCategory.set(topic.id)"
+                                >
+                                    {{ topic.labelKey | transloco }}
+                                </button>
+                            }
+                        </div>
+
+                        <input
+                            type="text"
+                            class="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"
+                            [ngModel]="newTitle()"
+                            (ngModelChange)="newTitle.set($event)"
+                            [placeholder]="'supportHub.tickets.subjectPlaceholder' | transloco"
+                        />
+
+                        <button
+                            type="button"
+                            class="flex items-center justify-between rounded-xl border px-4 py-2.5 text-xs font-semibold"
+                            [ngClass]="
+                                newUrgent()
+                                    ? 'border-rose-400 bg-rose-50 text-rose-700 dark:border-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
+                                    : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                            "
+                            (click)="newUrgent.set(!newUrgent())"
+                        >
+                            <span>{{ 'supportHub.tickets.urgentToggle' | transloco }}</span>
+                            <span>{{ (newUrgent() ? 'supportHub.on' : 'supportHub.off') | transloco }}</span>
+                        </button>
+
+                        <textarea
+                            rows="6"
+                            class="w-full flex-1 rounded-xl border border-slate-200 bg-white p-3.5 text-sm dark:border-slate-700 dark:bg-slate-800"
+                            [ngModel]="newMessage()"
+                            (ngModelChange)="newMessage.set($event)"
+                            [placeholder]="'supportHub.tickets.messagePlaceholder' | transloco"
+                        ></textarea>
+
+                        <div class="flex items-center justify-between">
+                            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300">
+                                <input type="file" class="sr-only" multiple (change)="onFileUpload($event, 'create')" />
+                                <mat-icon class="icon-size-4" svgIcon="heroicons_outline:paper-clip"></mat-icon>
+                                <span>{{ 'supportHub.tickets.attachFile' | transloco }} ({{ newAttachments().length }})</span>
+                            </label>
+
+                            <button
+                                type="button"
+                                class="rounded-lg bg-indigo-600 px-5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                                [disabled]="!newMessage().trim() || newBusy()"
+                                (click)="submitNewTicket()"
+                            >
+                                {{ 'supportHub.ask.send' | transloco }}
+                            </button>
+                        </div>
+                    </div>
+                } @else if (selectedTicket()) {
+                    @let ticket = selectedTicket()!;
+                    <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono text-xs font-semibold text-slate-500">#{{ ticket.number }}</span>
+                                <h2 class="truncate text-base font-semibold text-slate-900 dark:text-slate-100">
+                                    {{ ticket.title }}
+                                </h2>
+                            </div>
+                        </div>
+
+                        @if (isTicketOpen(ticket) && ticket.priority !== 'critical') {
+                            <button
+                                type="button"
+                                class="shrink-0 rounded-full border border-rose-300 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
+                                [disabled]="escalating()"
+                                (click)="escalateSelected()"
+                                data-testid="support-escalate-btn"
+                            >
+                                {{ 'supportHub.tickets.escalateUrgent' | transloco }}
+                            </button>
+                        }
+                    </div>
+
+                    @if (isTicketOpen(ticket)) {
+                        <div
+                            class="flex items-center justify-between gap-2 border-b px-5 py-2 text-xs font-medium"
+                            [ngClass]="
+                                ticket.priority === 'critical'
+                                    ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300'
+                                    : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300'
+                            "
+                            data-testid="support-sla-bar"
+                        >
+                            <div class="flex items-center gap-1.5">
+                                <mat-icon class="icon-size-4" svgIcon="heroicons_outline:clock"></mat-icon>
+                                <span>
+                                    @if (ticket.priority === 'critical') {
+                                        {{ 'supportHub.tickets.urgentSlaActive' | transloco }}
+                                    } @else if (ticket.firstResponseDueAt) {
+                                        {{ 'supportHub.tickets.slaDue' | transloco }} {{ ticket.firstResponseDueAt | date: 'short' }}
+                                    } @else {
+                                        {{ 'supportHub.tickets.standardSla' | transloco }}
+                                    }
+                                </span>
+                            </div>
+                            <span class="uppercase tracking-wide text-[10px] font-bold">{{ ticket.priority || 'normal' }}</span>
+                        </div>
+                    }
+
+                    <div class="flex-1 space-y-3 overflow-y-auto p-5">
+                        @if (detailLoading()) {
+                            <div class="flex justify-center py-10">
+                                <mat-progress-spinner diameter="24" mode="indeterminate"></mat-progress-spinner>
+                            </div>
+                        } @else {
+                            @for (thread of ticket.threads || []; track thread._id) {
+                                <div
+                                    class="flex flex-col gap-1"
+                                    [ngClass]="isSupportReply(thread) ? 'items-start' : 'items-end'"
+                                >
+                                    <span class="px-1 text-[11px] text-slate-400">
+                                        {{
+                                            (isSupportReply(thread)
+                                                ? 'supportHub.tickets.supportTeam'
+                                                : 'supportHub.tickets.you') | transloco
+                                        }}
+                                        · {{ thread.createdAt | date: 'short' }}
+                                    </span>
+                                    <div
+                                        class="max-w-2xl rounded-2xl px-4 py-3 text-sm"
+                                        [ngClass]="
+                                            isSupportReply(thread)
+                                                ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100'
+                                                : 'bg-indigo-600 text-white'
+                                        "
+                                    >
+                                        <div [appSafeHtml]="thread.message"></div>
+
+                                        @if (getPopulatedAttachments(thread).length > 0) {
+                                            <div class="mt-2.5 flex flex-wrap gap-2">
+                                                @for (att of getPopulatedAttachments(thread); track att._id) {
+                                                    <button
+                                                        type="button"
+                                                        class="inline-flex items-center gap-1.5 rounded-lg bg-white/90 px-2.5 py-1 text-xs font-medium text-slate-800 shadow-sm"
+                                                        (click)="downloadAttachment(att)"
+                                                    >
+                                                        <mat-icon class="icon-size-3.5" svgIcon="heroicons_outline:paper-clip"></mat-icon>
+                                                        <span>{{ att.name }}</span>
+                                                    </button>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+
+                    @if (isTicketOpen(ticket)) {
+                        <div class="flex items-end gap-2 border-t border-slate-200 p-4 dark:border-slate-800">
+                            <label class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300">
+                                <input type="file" class="sr-only" multiple (change)="onFileUpload($event, 'reply')" />
+                                <mat-icon class="icon-size-4" svgIcon="heroicons_outline:paper-clip"></mat-icon>
+                            </label>
+                            <textarea
+                                rows="2"
+                                class="flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                                [ngModel]="replyDraft()"
+                                (ngModelChange)="replyDraft.set($event)"
+                                [placeholder]="'supportHub.tickets.replyPlaceholder' | transloco"
+                            ></textarea>
+                            <button
+                                type="button"
+                                class="inline-flex h-10 items-center justify-center rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                                [disabled]="(!replyDraft().trim() && replyAttachments().length === 0) || replyBusy()"
+                                (click)="sendReply()"
+                            >
+                                {{ 'supportHub.ask.send' | transloco }}
+                            </button>
+                        </div>
+                    }
+                } @else {
+                    <div class="flex flex-1 flex-col items-center justify-center p-10 text-center">
+                        <p class="text-sm font-medium text-slate-600 dark:text-slate-300">
+                            {{ 'supportHub.tickets.emptyBody' | transloco }}
+                        </p>
+                    </div>
+                }
+            </section>
+        </div>
+    }
+
+    <!-- SECTION 2: FULL-PAGE MINI-RAG ASSISTANT -->
+    @if (activeSection() === 'ask') {
+        <div class="flex min-h-[34rem] flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="flex-1 space-y-3 overflow-y-auto p-6">
+                @for (msg of askMessages(); track msg.id) {
+                    <div class="flex flex-col gap-2" [ngClass]="msg.role === 'user' ? 'items-end' : 'items-start'">
+                        <div
+                            class="max-w-2xl rounded-2xl px-4 py-3 text-sm"
+                            [ngClass]="
+                                msg.role === 'user'
+                                    ? 'bg-indigo-600 text-white'
+                                    : 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100'
+                            "
+                        >
+                            <div [appSafeHtml]="msg.html"></div>
+                            @if (msg.quickActions && msg.quickActions.length > 0) {
+                                <div class="mt-3 flex flex-wrap gap-2">
+                                    @for (action of msg.quickActions; track action.route) {
+                                        <button
+                                            type="button"
+                                            class="rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+                                            (click)="navigateToRoute(action.route)"
+                                        >
+                                            {{ action.label }} →
+                                        </button>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        @if (msg.role === 'assistant') {
+                            <button
+                                type="button"
+                                class="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                                (click)="handoffFromAsk(msg)"
+                            >
+                                {{ 'supportHub.ask.handoffTicket' | transloco }}
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="flex items-center gap-2 border-t border-slate-200 p-4 dark:border-slate-800">
+                <input
+                    type="text"
+                    class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"
+                    [ngModel]="askInput()"
+                    (ngModelChange)="askInput.set($event)"
+                    (keydown.enter)="submitAsk()"
+                    [placeholder]="'supportHub.ask.placeholder' | transloco"
+                />
+                <button
+                    type="button"
+                    class="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                    [disabled]="!askInput().trim() || askBusy()"
+                    (click)="submitAsk()"
+                >
+                    {{ 'supportHub.ask.send' | transloco }}
+                </button>
+            </div>
+        </div>
+    }
+
+    <!-- SECTION 3: FULL KNOWLEDGE BASE -->
+    @if (activeSection() === 'kb') {
+        <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <input
+                    type="search"
+                    class="w-full max-w-xl rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-900"
+                    [ngModel]="kbSearch()"
+                    (ngModelChange)="kbSearch.set($event); loadKb()"
+                    [placeholder]="'supportHub.help.searchPlaceholder' | transloco"
+                />
+                <div class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs dark:border-slate-800 dark:bg-slate-900">
+                    <span class="font-semibold text-slate-600 dark:text-slate-300">{{ 'supportHub.help.directEmail' | transloco }}:</span>
+                    <a href="mailto:support@mg.verifik.co" class="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+                        support&#64;mg.verifik.co
+                    </a>
+                </div>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="flex flex-wrap items-center gap-1.5">
+                <button
+                    type="button"
+                    class="rounded-full border px-3 py-1 text-xs font-semibold transition"
+                    [ngClass]="
+                        kbSelectedCategory() === 'all'
+                            ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                            : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                    "
+                    (click)="selectKbCategory('all')"
+                >
+                    {{ 'supportHub.tickets.filters.all' | transloco }}
+                </button>
+                @for (cat of kbCategories(); track cat.id) {
+                    <button
+                        type="button"
+                        class="rounded-full border px-3 py-1 text-xs font-semibold transition"
+                        [ngClass]="
+                            kbSelectedCategory() === cat.id
+                                ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                                : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                        "
+                        (click)="selectKbCategory(cat.id)"
+                    >
+                        {{ cat.label }}
+                    </button>
+                }
+            </div>
+
+            @if (kbLoading()) {
+                <div class="flex justify-center py-12">
+                    <mat-progress-spinner diameter="28" mode="indeterminate"></mat-progress-spinner>
+                </div>
+            } @else {
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    @for (article of kbArticles(); track article.id) {
+                        <article
+                            class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700"
+                            data-testid="support-guide-card"
+                        >
+                            <div>
+                                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                                    <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                                        {{ categoryLabelFor(article.category) }}
+                                    </span>
+                                    <span class="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                                        {{ article.readTimeMinutes || 2 }} {{ 'supportHub.guideDetail.minRead' | transloco }}
+                                    </span>
+                                    @if (article.hasInteractiveApi) {
+                                        <span class="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                                            <mat-icon class="icon-size-3" svgIcon="heroicons_outline:bolt"></mat-icon>
+                                            <span>{{ 'supportHub.guideDetail.tryApiShort' | transloco }}</span>
+                                        </span>
+                                    }
+                                </div>
+
+                                <h3 class="mt-3 text-base font-semibold leading-snug text-slate-900 group-hover:text-indigo-600 dark:text-slate-100 dark:group-hover:text-indigo-400">
+                                    {{ article.title }}
+                                </h3>
+                                <p class="mt-1.5 line-clamp-3 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                                    {{ article.summary }}
+                                </p>
+                            </div>
+
+                            <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 transition hover:text-indigo-700 dark:text-indigo-400"
+                                    (click)="openGuideDetail(article.id)"
+                                    data-testid="guide-read-more-btn"
+                                >
+                                    <span>{{ 'supportHub.guideDetail.readMore' | transloco }}</span>
+                                    <mat-icon class="icon-size-3.5 transition-transform group-hover:translate-x-0.5" svgIcon="heroicons_outline:arrow-right"></mat-icon>
+                                </button>
+
+                                @if (article.hasInteractiveApi) {
+                                    <span class="text-[11px] font-medium text-slate-400">cURL · JS · Python</span>
+                                }
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

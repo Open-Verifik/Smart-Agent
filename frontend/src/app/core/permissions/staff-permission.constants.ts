@@ -411,6 +411,15 @@ export const STAFF_RESOURCES: readonly ResourceDefinition[] = [
         navGroup: 'workspace',
         applicableActions: ['read', 'update', 'delete', 'manageKeys'],
     },
+    {
+        key: 'supportTickets',
+        label: 'Support Hub, Mini-RAG & Tickets',
+        labelKey: 'staffRbac.resources.supportTickets',
+        group: 'Workspace & Team',
+        groupKey: 'staffRbac.groups.workspace',
+        navGroup: 'workspace',
+        applicableActions: ['read', 'create', 'update', 'delete', 'readAll'],
+    },
 ] as const;
 
 export const RESOURCE_MAP: Record<string, ResourceDefinition> = Object.fromEntries(
@@ -445,6 +454,7 @@ const DEFAULT_MATRIX_CODES: Record<StaffResource, Record<SystemRoleSlug, string>
     apiKeys: { admin: 'RCDK', team_manager: '', compliance_officer: '', developer: 'RCK', finance: '', operator: '', report_builder: '', viewer: '' },
     team: { admin: 'RCUDALM', team_manager: 'RCUDAM', compliance_officer: '', developer: '', finance: '', operator: '', report_builder: '', viewer: '' },
     workspaceSettings: { admin: 'RUK', team_manager: 'R', compliance_officer: 'R', developer: 'R', finance: 'R', operator: 'R', report_builder: 'R', viewer: 'R' },
+    supportTickets: { admin: 'RCUDL', team_manager: 'RCU', compliance_officer: 'RCU', developer: 'RCU', finance: 'RCU', operator: 'RCU', report_builder: 'RCU', viewer: 'R' },
 };
 
 export const DEFAULT_STAFF_ACCESS_POLICY: StaffAccessPolicy = {
