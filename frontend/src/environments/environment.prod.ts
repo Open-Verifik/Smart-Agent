@@ -15,7 +15,7 @@ const isSandbox = (): boolean => {
 
 const sameOrigin = (): string => (typeof window === 'undefined' ? '' : window.location.origin);
 
-const STAGING_API_URL = 'https://staging-api.verifik.co';
+const STAGING_API_URL = 'https://sandbox-api.verifik.co';
 const STAGING_APP_URL = 'https://staging.verifik.co';
 const PRODUCTION_API_URL = 'https://api.verifik.co';
 
@@ -66,7 +66,7 @@ export const environment = {
         return 'Verifik';
     },
     get kycBaseUrl(): string {
-        return isStaging() || isSandbox() ? 'https://staging-access.verifik.co' : 'https://access.verifik.co';
+        return isStaging() || isSandbox() ? 'https://sandbox-access.verifik.co' : 'https://access.verifik.co';
     },
     get documentationBaseUrl(): string {
         return 'https://docs.verifik.co';
