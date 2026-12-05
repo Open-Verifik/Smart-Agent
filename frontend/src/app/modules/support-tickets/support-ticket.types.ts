@@ -87,6 +87,7 @@ export interface SupportTicketFormData {
     title: string;
     category: SupportTicketCategory;
     priority?: SupportTicketPriority;
+    originApp?: 'dashboard' | 'smart_agent' | 'reports_b2c' | 'inbound_email' | 'mcp' | 'api';
     threads: { message: string; attachments?: string[] }[];
     subject?: string;
     api?: string;

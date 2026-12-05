@@ -7,9 +7,7 @@ import {
     computed,
     inject,
     signal,
-    SecurityContext,
 } from '@angular/core';
-import { DomSanitizer } from '@angular/platform-browser';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -24,6 +22,7 @@ import { FuseScrollbarDirective } from '@fuse/directives/scrollbar';
 import { AuthModalComponent } from 'app/layout/common/auth-modal/auth-modal.component';
 import { FileDropZoneComponent } from 'app/shared/file-drop-zone/file-drop-zone.component';
 import { Subject, takeUntil } from 'rxjs';
+import { SafeHtmlDirective } from '../safe-html.directive';
 import { SupportTicketCreateDialogComponent } from '../create-dialog/support-ticket-create-dialog.component';
 import { SupportTicketService } from '../support-ticket.service';
 import {
@@ -58,6 +57,7 @@ import type {
         TranslocoModule,
         FuseScrollbarDirective,
         FileDropZoneComponent,
+        SafeHtmlDirective,
     ],
     templateUrl: './support-ticket-chat-panel.component.html',
     styleUrls: ['./support-ticket-chat-panel.component.scss'],
@@ -66,7 +66,6 @@ export class SupportTicketChatPanelComponent implements OnDestroy {
     private readonly _ticketsApi = inject(SupportTicketService);
     private readonly _session = inject(SessionService);
     private readonly _dialog = inject(MatDialog);
-    private readonly _sanitizer = inject(DomSanitizer);
     private readonly _transloco = inject(TranslocoService);
     private readonly _attachments = inject(AttachmentService);
     private readonly _unsubscribeAll = new Subject<void>();
@@ -370,32 +369,6 @@ export class SupportTicketChatPanelComponent implements OnDestroy {
         } catch {
             /* ignore */
         }
-    }
-
-    /** Same approach as verifik-client-panel support tickets: minimal DOM hygiene + bypass. */
-    safeMessageHtml(html: string) {
-        if (!html?.trim()) {
-            return this._sanitizer.bypassSecurityTrustHtml('');
-        }
-        if (typeof document === 'undefined') {
-            const cleaned = this._sanitizer.sanitize(SecurityContext.HTML, html) ?? '';
-            return this._sanitizer.bypassSecurityTrustHtml(cleaned);
-        }
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = html;
-        Array.from(tempDiv.querySelectorAll('script, style')).forEach((el) => el.remove());
-        Array.from(tempDiv.querySelectorAll('*')).forEach((el) => {
-            Array.from(el.attributes).forEach((attr) => {
-                if (!/^on/i.test(attr.name)) return;
-                el.removeAttribute(attr.name);
-            });
-        });
-        Array.from(tempDiv.querySelectorAll('a')).forEach((link) => {
-            const href = link.getAttribute('href');
-            if (!href?.toLowerCase().startsWith('javascript:')) return;
-            link.removeAttribute('href');
-        });
-        return this._sanitizer.bypassSecurityTrustHtml(tempDiv.innerHTML);
     }
 
     trackByThreadId(_i: number, t: SupportTicketThread): string {

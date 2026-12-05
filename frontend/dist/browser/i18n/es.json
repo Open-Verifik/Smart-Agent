@@ -13640,5 +13640,97 @@
         "tabCurl": "Flujo cURL",
         "copySnippet": "Copiar código",
         "copied": "¡Copiado!"
+    },
+    "supportHub": {
+        "launcher": "Ayuda",
+        "close": "Cerrar",
+        "title": "Soporte Verifik",
+        "subtitle": "Respuestas instantáneas con IA y chat de soporte",
+        "expandFullPage": "Abrir Centro de Soporte completo",
+        "on": "ACTIVO",
+        "off": "INACTIVO",
+        "tabs": {
+            "ask": "Preguntar",
+            "tickets": "Tickets",
+            "help": "Guías"
+        },
+        "ask": {
+            "welcomeTitle": "Pregunta cualquier cosa sobre Verifik",
+            "welcomeBody": "Obtén respuestas inmediatas sobre tokens de API, precios de endpoints en vivo, créditos, KYC/KYB o errores — o convierte tu consulta en ticket en 1 clic.",
+            "placeholder": "Pregunta sobre tokens, endpoints, precios...",
+            "send": "Enviar",
+            "thinking": "Buscando en guías y endpoints en vivo...",
+            "error": "No pudimos conectar con el asistente. Intenta de nuevo o abre un ticket.",
+            "handoffTicket": "Convertir en ticket de soporte",
+            "handoffUrgent": "Abrir Ticket Urgente (SLA 1h)"
+        },
+        "topics": {
+            "smartCheck": "API SmartCheck",
+            "billing": "Facturación y Créditos",
+            "integration": "API Keys y Auth",
+            "smartEnroll": "SmartEnroll KYC",
+            "smartAccess": "SmartAccess OTP",
+            "other": "Otro"
+        },
+        "tickets": {
+            "signInTitle": "Inicia sesión para ver tus tickets",
+            "signInBody": "Ingresa con tu cuenta de Verifik para abrir y responder conversaciones de soporte.",
+            "back": "Volver",
+            "newTitle": "Nuevo chat de soporte",
+            "newShort": "Nuevo",
+            "composerIntro": "Elige un tema y cuéntanos qué pasó. Tu conversación comienza al instante, sin formularios largos.",
+            "topicLabel": "Tema",
+            "subjectOptional": "Asunto corto (opcional)",
+            "subjectPlaceholder": "Ej.: Error 401 en el endpoint de cédula Colombia",
+            "urgentToggle": "Incidente urgente en producción (SLA continuo 1h)",
+            "attachFile": "Adjuntar captura o archivo",
+            "messagePlaceholder": "Describe tu consulta... (Enter para enviar)",
+            "replyPlaceholder": "Escribe una respuesta... (Enter para enviar)",
+            "searchPlaceholder": "Buscar #número o título...",
+            "filters": {
+                "all": "Todos",
+                "open": "Abiertos",
+                "closed": "Resueltos"
+            },
+            "emptyTitle": "Aún no tienes conversaciones",
+            "emptyBody": "Consulta primero al asistente o inicia un chat directo con el equipo de Verifik.",
+            "startFirst": "Iniciar chat de soporte",
+            "loadError": "No pudimos cargar tus tickets en este momento.",
+            "createError": "No se pudo crear el ticket. Intenta nuevamente.",
+            "supportTeam": "Soporte Verifik",
+            "you": "Tú",
+            "urgentSlaActive": "SLA Urgente de 1h continuo activo",
+            "slaDue": "Primera respuesta antes de:",
+            "standardSla": "SLA estándar de soporte activo",
+            "escalateUrgent": "Escalar a Urgente (1h)"
+        },
+        "help": {
+            "searchPlaceholder": "Buscar guías (tokens, precios, RUNT, facturas)...",
+            "directEmail": "Correo directo de soporte",
+            "copy": "Copiar",
+            "copied": "Copiado",
+            "openFullCenter": "Abrir Centro de Soporte completo"
+        },
+        "guideDetail": {
+            "readMore": "Leer guía completa",
+            "backToGuides": "Volver a Guías",
+            "minRead": "min lectura",
+            "tryApiShort": "Probar API",
+            "interactiveHelperBadge": "Asistente interactivo de llamadas API",
+            "stepByStep": "Paso a paso",
+            "proTips": "Consejos prácticos",
+            "liveEndpointsTitle": "Endpoints y precios en vivo",
+            "liveEndpointsSubtitle": "Rutas activas del catálogo y tarifas USD en tiempo real.",
+            "tryInSmartCheck": "Abrir en SmartCheck",
+            "copyCode": "Copiar código",
+            "runTestCall": "Ejecutar prueba",
+            "openPostman": "Abrir Postman",
+            "liveResponse": "Respuesta en vivo",
+            "sampleResponse": "Ejemplo de respuesta JSON",
+            "relatedGuides": "Guías relacionadas",
+            "askAiAboutThis": "Preguntar a la IA",
+            "needHumanHelp": "Abrir ticket",
+            "notFoundTitle": "Guía no encontrada"
+        }
     }
 }
