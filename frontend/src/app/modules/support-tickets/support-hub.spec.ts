@@ -8,6 +8,15 @@ import {
 } from './safe-html.directive';
 import { parseSmartAgentRouteContext } from './support-rag.service';
 import { buildGuideCodeSnippet } from './support-guide-detail-page/support-guide-detail-page.component';
+import {
+    filterSmartCheckApis,
+    resolveSmartCheckApiDisplayLabel,
+    resolveSupportTicketEndpointPrefill,
+    SUPPORT_TICKET_TOPIC_OPTIONS,
+    ticketCategoryUsesApiPicker,
+    ticketSubjectSubtitle,
+} from './support-ticket-smartcheck-api-display';
+import { SUPPORT_TICKET_SMARTCHECK_APIS } from './support-ticket-smartcheck-apis.constants';
 import { isBackendDownloadUrl } from '../../core/services/attachment.service';
 
 describe('SafeHtmlDirective & Markdown sanitizer', () => {
@@ -85,6 +94,11 @@ describe('parseSmartAgentRouteContext', () => {
         const billingCtx = parseSmartAgentRouteContext('/add-credits');
         expect(billingCtx.contextKey).toBe('billing');
         expect(billingCtx.ticketCategory).toBe('billing');
+        expect(billingCtx.suggestedPromptsEn.some((p) => /plan/i.test(p))).toBe(true);
+
+        const enrollCtx = parseSmartAgentRouteContext('/smart-enroll/plans');
+        expect(enrollCtx.contextKey).toBe('smart_enroll');
+        expect(enrollCtx.suggestedPromptsEn.some((p) => /SmartEnroll plans/i.test(p))).toBe(true);
 
         const teamCtx = parseSmartAgentRouteContext('/settings/team');
         expect(teamCtx.contextKey).toBe('team');
@@ -144,5 +158,74 @@ describe('AttachmentService backend-origin check (Authorization header gate)', (
         expect(isBackendDownloadUrl('//evil.net/steal', api)).toBe(false);
         expect(isBackendDownloadUrl('https://cdn.verifik.co/pdf/project/logo.png', api)).toBe(false);
         expect(isBackendDownloadUrl('http://verifik.app/v2/attachments/signed/x', api)).toBe(false);
+    });
+});
+
+describe('Support ticket SmartCheck endpoint picker helpers', () => {
+    it('resolves localized API display labels with endpoint/country fallback and humanized unknown codes', () => {
+        const translations = {
+            appFeatures: {
+                argentina_api_identity_lookup: {
+                    title: 'Argentina Identity Lookup (DNI)',
+                },
+            },
+        };
+
+        expect(resolveSmartCheckApiDisplayLabel(translations, 'argentina_api_identity_lookup')).toBe(
+            'Argentina Identity Lookup (DNI)',
+        );
+        expect(resolveSmartCheckApiDisplayLabel({}, 'argentina_api_identity_lookup')).toBe(
+            '/v2/ar/cedula · Argentina',
+        );
+        expect(resolveSmartCheckApiDisplayLabel({}, 'custom_partner_endpoint')).toBe(
+            'Custom Partner Endpoint',
+        );
+        expect(resolveSmartCheckApiDisplayLabel({}, '')).toBe('');
+    });
+
+    it('filters endpoints by query text (country, path, code, localized title) and category type chips', () => {
+        const argentinaMatches = filterSmartCheckApis(
+            SUPPORT_TICKET_SMARTCHECK_APIS,
+            '/v2/ar/cedula',
+            [],
+        );
+        expect(argentinaMatches.some((a) => a.value === 'argentina_api_identity_lookup')).toBe(true);
+
+        const vehicleOnly = filterSmartCheckApis(
+            SUPPORT_TICKET_SMARTCHECK_APIS,
+            '',
+            ['vehicle'],
+        );
+        expect(vehicleOnly.length).toBeGreaterThan(0);
+        expect(vehicleOnly.every((a) => a.type === 'vehicle')).toBe(true);
+
+        const localizedMatch = filterSmartCheckApis(
+            SUPPORT_TICKET_SMARTCHECK_APIS,
+            'Custom Spanish Name',
+            [],
+            (a) => (a.value === 'argentina_api_identity_lookup' ? 'Custom Spanish Name' : a.label),
+        );
+        expect(localizedMatch.map((a) => a.value)).toEqual(['argentina_api_identity_lookup']);
+    });
+
+    it('prefills endpoint codes from Ask AI liveEndpoints and exposes SmartScan + API categories', () => {
+        expect(
+            resolveSupportTicketEndpointPrefill([
+                { code: 'argentina_api_identity_lookup', url: 'https://api.verifik.co/v2/ar/cedula' },
+            ]),
+        ).toBe('argentina_api_identity_lookup');
+
+        expect(
+            resolveSupportTicketEndpointPrefill([
+                { code: 'unmapped_alias', url: 'https://api.verifik.co/v2/ar/cedula' },
+            ]),
+        ).toBe('argentina_api_identity_lookup');
+
+        expect(SUPPORT_TICKET_TOPIC_OPTIONS.some((t) => t.id === 'smartScan')).toBe(true);
+        expect(ticketCategoryUsesApiPicker('smartCheck')).toBe(true);
+        expect(ticketCategoryUsesApiPicker('integration')).toBe(true);
+        expect(ticketCategoryUsesApiPicker('billing')).toBe(false);
+        expect(ticketSubjectSubtitle({ title: 'Help', subject: 'DNI 404' })).toBe('DNI 404');
+        expect(ticketSubjectSubtitle({ title: 'Same', subject: 'Same' })).toBeNull();
     });
 });
