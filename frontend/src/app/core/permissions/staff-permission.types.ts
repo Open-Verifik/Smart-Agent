@@ -37,7 +37,8 @@ export type StaffResource =
     | 'billingUsage'
     | 'apiKeys'
     | 'team'
-    | 'workspaceSettings';
+    | 'workspaceSettings'
+    | 'supportTickets';
 
 export type SystemRoleSlug =
     | 'admin'
