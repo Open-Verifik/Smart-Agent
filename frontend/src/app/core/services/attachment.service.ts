@@ -31,6 +31,19 @@ interface CreateAttachmentBody {
 }
 
 /**
+ * True only when `url` points at the exact origin of the backend API (scheme + host + port).
+ * A plain prefix check would also match `https://api.example.com.evil.net/...`.
+ */
+export function isBackendDownloadUrl(url: string, apiUrl: string): boolean {
+    try {
+        const backend = new URL(apiUrl);
+        return new URL(url, backend).origin === backend.origin;
+    } catch {
+        return false;
+    }
+}
+
+/**
  * Thin client for the verifik backend `/v2/attachments` route.
  *
  * Mirrors the surface used by the client-panel `AttachmentService`
@@ -126,9 +139,8 @@ export class AttachmentService {
             throw new Error('Attachment URL is missing');
         }
 
-        const backendOrigin = this.apiUrl.replace(/\/+$/, '');
         const fetchFile = async (url: string): Promise<Response> => {
-            const isBackendTarget = url.startsWith(backendOrigin) || (url.startsWith('/') && !url.startsWith('//'));
+            const isBackendTarget = isBackendDownloadUrl(url, this.apiUrl);
             return fetch(url, {
                 credentials: 'omit',
                 headers: isBackendTarget ? this.authHeaders : undefined,
