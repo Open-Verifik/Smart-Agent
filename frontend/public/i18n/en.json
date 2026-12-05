@@ -5700,7 +5700,8 @@
             "or_continue": "Or continue with",
             "use_biometrics": "Face verification",
             "use_passkey": "Sign in with passkey",
-            "no_methods": "Enable at least one login method to see the sign-in preview."
+            "no_methods": "Enable at least one login method to see the sign-in preview.",
+            "send_magic_link": "Send magic link"
         },
         "staff": {
             "title": "Add members to the project",
@@ -5787,7 +5788,125 @@
                 "backgroundColor": "Background color",
                 "imageBackgroundColor": "Image background color"
             },
-            "statusUpdated": "Project status updated."
+            "statusUpdated": "Project status updated.",
+            "sessionPolicy": {
+                "title": "Session Policy",
+                "subtitle": "Configure access token expiry, session duration, idle timeout, and concurrent session limits.",
+                "save": "Save Policy",
+                "saving": "Saving...",
+                "accessTokenTtl": "Access Token TTL (sec)",
+                "sessionTtl": "Session TTL (sec)",
+                "idleTimeout": "Idle Timeout (0 = off)",
+                "maxActiveSessions": "Max Active Sessions",
+                "singleSessionOnly": "Single Session Only",
+                "singleSessionHint": "Automatically revoke previous sessions when a user signs in on a new device.",
+                "savedToast": "Session policy updated"
+            },
+            "oidc": {
+                "title": "OAuth 2.0 / OIDC Provider",
+                "subtitle": "Configure Authorization Code + PKCE credentials, ES256 JWKS verification, and redirect allowlists.",
+                "rotateSecret": "Rotate Client Secret",
+                "save": "Save OAuth Settings",
+                "enabled": "Enable OAuth 2.0 / OIDC",
+                "requirePkce": "Require PKCE (S256)",
+                "secretOneTime": "Copy this client secret now — it will not be shown again.",
+                "clientId": "Client ID",
+                "clientSecret": "Client Secret",
+                "publicClient": "Public Client (PKCE)",
+                "jwksUri": "JWKS URL (ES256)",
+                "discoveryUrl": "OIDC Discovery URL",
+                "redirectUris": "Allowed Redirect URIs (one per line)",
+                "postLogoutRedirectUris": "Post-Logout Redirect URIs (one per line)",
+                "savedToast": "OAuth / OIDC settings updated",
+                "secretRotatedToast": "New client secret generated"
+            },
+            "magicLink": {
+                "badge": "Magic Link",
+                "title": "Magic Link sign-in",
+                "subtitle": "Let users sign in with a single-use email link — no OTP code required.",
+                "enabled": "Enabled",
+                "ttlLabel": "Link expiry (seconds)",
+                "ttlHint": "120 to 3600 seconds (default 600)",
+                "sameBrowser": "Require confirmation when opened on another browser or device",
+                "save": "Save Magic Link",
+                "savedToast": "Magic Link settings updated"
+            },
+            "mfa": {
+                "title": "Authenticator MFA (TOTP)",
+                "subtitle": "Require or offer RFC 6238 authenticator apps (Google Authenticator, Authy, 1Password) with 10 single-use recovery codes.",
+                "policyLabel": "MFA Policy",
+                "policy_off": "Off",
+                "policy_optional": "Optional (user can enroll or skip)",
+                "policy_required": "Required for all logins",
+                "issuerLabel": "Authenticator issuer label (optional)",
+                "issuerHint": "Shown in authenticator apps; defaults to your project name",
+                "badge_optional": "MFA: Optional",
+                "badge_required": "MFA: Required",
+                "save": "Save MFA Policy",
+                "savedToast": "MFA policy updated"
+            },
+            "webhookSigning": {
+                "title": "Signed auth.* Webhooks (HMAC-SHA256)",
+                "subtitle": "Verify incoming auth.login.succeeded, auth.session.revoked, auth.user.*, auth.passkey.*, and auth.mfa.* webhooks using X-Verifik-Signature.",
+                "generateSecret": "Generate signing secret",
+                "rotateSecret": "Rotate secret",
+                "sendTest": "Send test event",
+                "secretOneTime": "Copy this signing secret now — it will not be shown again.",
+                "secretLabel": "Signing secret",
+                "notConfigured": "Not configured",
+                "verifySnippet": "Verification snippet",
+                "rotatedToast": "Webhook signing secret rotated",
+                "testDeliveredToast": "Test webhook delivered",
+                "testFailedToast": "Test webhook delivery failed",
+                "testDeliveredDetail": "Signed test event delivered (HTTP {{status}})."
+            },
+            "protection": {
+                "title": "Bot & Fraud Protection (6 Policies) & Attack Mode",
+                "subtitle": "Protect login and OTP flows against bots, credential stuffing, brute force, disposable emails, risky networks, and impossible travel.",
+                "save": "Save policies",
+                "savedToast": "Protection policies saved",
+                "attackModeTitle": "One-Click Attack Mode",
+                "attackModeDesc": "Temporarily enforces Passkeys/Biometrics only, pauses new sign-ups, and blocks risky networks.",
+                "attackActive": "Active",
+                "attackStandby": "Standby",
+                "enableAttackMode": "Enable Attack Mode",
+                "disableAttackMode": "Disable Attack Mode",
+                "attackModeEnabledToast": "Attack Mode enabled",
+                "attackModeDisabledToast": "Attack Mode disabled",
+                "blockedDevicesStat": "Blocked devices",
+                "riskEventsStat": "Risk events (24h)",
+                "stepUpApiSnippet": "Step-Up API snippet",
+                "trackedDevicesTitle": "Tracked Devices & Blocklist",
+                "blockDevice": "Block device",
+                "unblockDevice": "Unblock",
+                "policies": {
+                    "botDetection": "Bot Detection",
+                    "credentialStuffing": "Credential Stuffing",
+                    "bruteForce": "Brute Force Lockout",
+                    "disposableEmail": "Disposable Email Blocking",
+                    "riskyNetwork": "Risky Network (VPN / Tor / Proxy)",
+                    "impossibleTravel": "Impossible Travel (Geo-Velocity)"
+                },
+                "actions": {
+                    "off": "Off",
+                    "log": "Log only",
+                    "challenge": "Challenge",
+                    "verify": "Verify (Step-Up)",
+                    "block": "Block"
+                }
+            },
+            "usage": {
+                "title": "Monthly Active Users (MAU) & Sandbox Mode",
+                "subtitle": "Deduplicated across Email, Phone, Magic Link, Passkeys, OIDC, and HumanID. Sandbox events are free.",
+                "sandboxToggle": "Sandbox Mode",
+                "mauProgress": "Unique MAU this month",
+                "returningMau": "Returning MAU",
+                "totalLogins": "Live Logins",
+                "stepUps": "Step-Up Proofs",
+                "sandboxLogins": "Sandbox Logins",
+                "sandboxEnabledToast": "Sandbox Mode enabled — zero quota deduction",
+                "sandboxDisabledToast": "Sandbox Mode disabled — live metering active"
+            }
         },
         "loginDetail": {
             "title": "Login record"
@@ -5977,6 +6096,73 @@
             "email": "Email",
             "countryCode": "Country code",
             "phone": "Phone"
+        },
+        "users": {
+            "title": "Users & Sessions",
+            "subtitle": "Manage authenticated end users, active sessions, access blocks, and GDPR erasure.",
+            "searchPlaceholder": "Search by name, email, phone, or external ID",
+            "tabs": {
+                "users": "Users",
+                "sessions": "Sessions",
+                "passkeys": "Passkeys"
+            },
+            "status": {
+                "all": "All",
+                "active": "Active",
+                "blocked": "Blocked"
+            },
+            "sessionStatus": {
+                "active": "Active",
+                "revoked": "Revoked",
+                "expired": "Expired",
+                "all": "All"
+            },
+            "cols": {
+                "user": "User",
+                "methods": "Auth Methods",
+                "activeSessions": "Active Sessions",
+                "lastLogin": "Last Login",
+                "status": "Status",
+                "actions": "Actions",
+                "factors": "Auth Factors",
+                "deviceIp": "Device & IP",
+                "expiresAt": "Issued / Expires",
+                "device": "Passkey Device",
+                "syncBackup": "Type & Backup",
+                "lastUsed": "Last Used"
+            },
+            "actions": {
+                "sessions": "Sessions",
+                "block": "Block",
+                "unblock": "Unblock",
+                "erase": "Delete (GDPR)",
+                "confirmErase": "Confirm Delete",
+                "revoke": "Revoke",
+                "revokeAll": "Revoke All Active",
+                "confirmRevokeAll": "Confirm Revoke All",
+                "resetMfa": "Reset MFA"
+            },
+            "emptyUsersTitle": "No end users yet",
+            "emptyUsersBody": "Users will appear here once people authenticate through this SmartAccess flow.",
+            "emptySessionsTitle": "No sessions found",
+            "emptySessionsBody": "No active or historical sessions match the selected filters.",
+            "blockedToast": "User blocked and active sessions revoked",
+            "unblockedToast": "User unblocked",
+            "erasedToast": "User and all session records permanently erased",
+            "sessionRevokedToast": "Session revoked",
+            "allRevokedToast": "Active sessions revoked",
+            "passkeyStatus": {
+                "active": "Active",
+                "revoked": "Revoked",
+                "all": "All"
+            },
+            "synced": "Synced",
+            "singleDevice": "Device-bound",
+            "backedUp": "Backed Up",
+            "emptyPasskeysTitle": "No passkeys enrolled",
+            "emptyPasskeysBody": "Registered FIDO2 WebAuthn passkeys for this project will appear here.",
+            "passkeyRevokedToast": "Passkey revoked",
+            "mfaResetToast": "User MFA reset"
         }
     },
     "smartEnrollPlans": {

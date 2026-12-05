@@ -4,8 +4,11 @@ import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -17,7 +20,20 @@ import {
     isIncompleteSmartAccessWizard,
     resumeStepIndex,
 } from '../setup/smart-access-setup-draft.util';
-import type { AccessProject, SmartAccessLoginSettings, SmartAccessSecurity, SmartAccessFlowIntegrations } from '../smart-access-projects.types';
+import type {
+    AccessProject,
+    AuthDeviceRow,
+    AuthProtectionPolicyAction,
+    SmartAccessAuthProtectionConfig,
+    SmartAccessFlowIntegrations,
+    SmartAccessLoginSettings,
+    SmartAccessOidcClientConfig,
+    SmartAccessSecurity,
+    SmartAccessSessionSettings,
+    SmartAccessUsageSummary,
+    SmartAccessWebhookSigningConfig,
+    SmartAccessWebhookTestResult,
+} from '../smart-access-projects.types';
 import { SmartAccessProjectsService } from '../smart-access-projects.service';
 import { AccessSignInPreviewComponent } from '../setup/preview/access-sign-in-preview.component';
 import { ProjectFlowOtpEmailEditorComponent } from 'app/core/project-flow-otp-email/project-flow-otp-email-editor.component';
@@ -49,6 +65,10 @@ interface LoginPreview {
     searchMinScorePct: number;
     searchMode: string;
     allowPasskeys: boolean;
+    magicLink: boolean;
+    magicLinkTtlSeconds: number;
+    magicLinkSameBrowser: boolean;
+    mfaPolicy: 'off' | 'optional' | 'required';
     showFaceLivenessRecommendation: boolean;
 }
 
@@ -61,8 +81,11 @@ interface LoginPreview {
         RouterModule,
         ClipboardModule,
         MatButtonModule,
+        MatFormFieldModule,
         MatIconModule,
+        MatInputModule,
         MatProgressSpinnerModule,
+        MatSelectModule,
         MatSlideToggleModule,
         MatSnackBarModule,
         TranslocoModule,
@@ -86,11 +109,72 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
     project = signal<AccessProject | null>(null);
     loading = signal(true);
     statusSaving = signal(false);
+    sessionSaving = signal(false);
+    oidcSaving = signal(false);
+    magicLinkSaving = signal(false);
+    mfaSaving = signal(false);
     errorKey = signal<string | null>(null);
     showOtpEmailEditor = signal(false);
 
     /** Reactive form used only to drive the sign-in preview widget. */
     previewForm = signal<FormGroup | null>(null);
+    sessionPolicyForm = signal<FormGroup | null>(null);
+    magicLinkForm = signal<FormGroup | null>(null);
+    mfaForm = signal<FormGroup | null>(null);
+    oidcConfig = signal<SmartAccessOidcClientConfig | null>(null);
+    oidcForm = signal<FormGroup | null>(null);
+    rotatedClientSecret = signal<string | null>(null);
+    webhookSigningConfig = signal<SmartAccessWebhookSigningConfig | null>(null);
+    rotatedWebhookSecret = signal<string | null>(null);
+    webhookSigningBusy = signal(false);
+    webhookTestBusy = signal(false);
+    showWebhookVerifySnippet = signal(false);
+    webhookTestResult = signal<SmartAccessWebhookTestResult | null>(null);
+    authProtectionConfig = signal<SmartAccessAuthProtectionConfig | null>(null);
+    authProtectionForm = signal<FormGroup | null>(null);
+    authProtectionSaving = signal(false);
+    attackModeBusy = signal(false);
+    attackModeDurationHours = signal<number>(1);
+    authDevices = signal<AuthDeviceRow[]>([]);
+    deviceActionBusyId = signal<string | null>(null);
+    showStepUpSnippet = signal(false);
+    usageSummary = signal<SmartAccessUsageSummary | null>(null);
+    sandboxModeBusy = signal(false);
+
+    readonly policyActions: AuthProtectionPolicyAction[] = ['off', 'log', 'challenge', 'verify', 'block'];
+
+    readonly stepUpApiSnippet = `// 1. Create action-bound step-up challenge
+const res = await fetch('https://api.verifik.co/v3/auth/step-up', {
+  method: 'POST',
+  headers: {
+    Authorization: 'Bearer <OPERATOR_JWT>',
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    projectId: '<PROJECT_ID>',
+    authUserId: '<AUTH_USER_ID>',
+    actionType: 'wire_transfer',
+    actionMetadata: { amount: 2500, currency: 'USD' },
+    allowedMethods: ['passkey', 'totp'],
+  }),
+});
+// 2. Verify returned ES256 proofToken via /.well-known/jwks.json or POST /v3/auth/step-up/verify`;
+
+    readonly webhookVerifySnippet = `import crypto from 'crypto';
+
+function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
+  const parts = Object.fromEntries(
+    signatureHeader.split(',').map((p) => p.split('='))
+  );
+  const expected = crypto
+    .createHmac('sha256', secret)
+    .update(\`\${parts.t}.\${rawBody}\`)
+    .digest('hex');
+  return crypto.timingSafeEqual(
+    Buffer.from(parts.v1 || '', 'hex'),
+    Buffer.from(expected, 'hex')
+  );
+}`;
 
     flow = computed(() => smartAccessLoginFlow(this.project()));
 
@@ -147,6 +231,10 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
             searchMinScorePct: pct(ls.searchMinScore),
             searchMode: ls.searchMode || 'FAST',
             allowPasskeys: !!ls.allowPasskeys,
+            magicLink: !!ls.magicLink,
+            magicLinkTtlSeconds: typeof ls.magicLinkTtlSeconds === 'number' ? ls.magicLinkTtlSeconds : 600,
+            magicLinkSameBrowser: ls.magicLinkSameBrowser !== false,
+            mfaPolicy: ls.mfaPolicy === 'required' || ls.mfaPolicy === 'optional' ? ls.mfaPolicy : 'off',
             showFaceLivenessRecommendation: !!ls.showFaceLivenessRecommendation,
         };
     });
@@ -185,6 +273,18 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
                     } else {
                         this.project.set(proj);
                         this.previewForm.set(this._buildPreviewForm(proj));
+                        this.sessionPolicyForm.set(this._buildSessionPolicyForm(proj));
+                        this.magicLinkForm.set(this._buildMagicLinkForm(proj));
+                        this.mfaForm.set(this._buildMfaForm(proj));
+                        const flowId = smartAccessLoginFlow(proj)?._id;
+                        if (flowId) {
+                            this._loadOidcConfig(flowId);
+                            this._loadWebhookSigningConfig(flowId);
+                            this._loadAuthProtection(flowId);
+                        }
+                        if (proj._id) {
+                            this._loadUsageSummary(proj._id);
+                        }
                     }
                     this.loading.set(false);
                 },
@@ -262,6 +362,551 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
         void this._router.navigate(['/smart-access/projects', id, 'records']);
     }
 
+    openUsers(): void {
+        const id = this.project()?._id;
+        if (!id) return;
+        void this._router.navigate(['/smart-access/projects', id, 'users']);
+    }
+
+    saveMagicLinkSettings(): void {
+        const flow = this.flow();
+        const form = this.magicLinkForm();
+        if (!flow?._id || !form || this.magicLinkSaving()) return;
+
+        const raw = form.getRawValue() as {
+            magicLink: boolean;
+            magicLinkTtlSeconds: number;
+            magicLinkSameBrowser: boolean;
+        };
+
+        const ttlRaw = Number(raw.magicLinkTtlSeconds);
+        const magicLinkTtlSeconds = Number.isFinite(ttlRaw)
+            ? Math.min(3600, Math.max(120, Math.trunc(ttlRaw)))
+            : 600;
+
+        const nextLoginSettings: SmartAccessLoginSettings = {
+            ...(flow.loginSettings ?? {}),
+            magicLink: !!raw.magicLink,
+            magicLinkTtlSeconds,
+            magicLinkSameBrowser: !!raw.magicLinkSameBrowser,
+        };
+        form.patchValue({
+            magicLink: nextLoginSettings.magicLink,
+            magicLinkTtlSeconds,
+            magicLinkSameBrowser: nextLoginSettings.magicLinkSameBrowser,
+        });
+
+        this.magicLinkSaving.set(true);
+        this._projectsService.updateProjectFlow(flow._id, { loginSettings: nextLoginSettings }).subscribe({
+            next: (res) => {
+                const updated = res?.data?.loginSettings ?? nextLoginSettings;
+                this.project.update((current) => {
+                    if (!current) return current;
+                    const flows = normalizeProjectFlows(current.projectFlows).map((f) =>
+                        f._id === flow._id ? { ...f, loginSettings: updated } : f
+                    );
+                    const nextProj = { ...current, projectFlows: flows };
+                    this.previewForm.set(this._buildPreviewForm(nextProj));
+                    return nextProj;
+                });
+                this.magicLinkSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.detail.magicLink.savedToast'),
+                    this._transloco.translate('close'),
+                    { duration: 2500 }
+                );
+            },
+            error: () => {
+                this.magicLinkSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+        });
+    }
+
+    saveMfaPolicy(): void {
+        const flow = this.flow();
+        const form = this.mfaForm();
+        if (!flow?._id || !form || this.mfaSaving()) return;
+
+        const raw = form.getRawValue() as {
+            mfaPolicy: 'off' | 'optional' | 'required';
+            mfaIssuer: string;
+        };
+
+        const mfaPolicy = raw.mfaPolicy === 'required' || raw.mfaPolicy === 'optional' ? raw.mfaPolicy : 'off';
+        const mfaIssuer = `${raw.mfaIssuer ?? ''}`.trim().slice(0, 64);
+
+        const nextLoginSettings: SmartAccessLoginSettings = {
+            ...(flow.loginSettings ?? {}),
+            mfaPolicy,
+            mfaIssuer,
+        };
+
+        this.mfaSaving.set(true);
+        this._projectsService.updateProjectFlow(flow._id, { loginSettings: nextLoginSettings }).subscribe({
+            next: (res) => {
+                const updated = res?.data?.loginSettings ?? nextLoginSettings;
+                this.project.update((current) => {
+                    if (!current) return current;
+                    const flows = normalizeProjectFlows(current.projectFlows).map((f) =>
+                        f._id === flow._id ? { ...f, loginSettings: updated } : f
+                    );
+                    return { ...current, projectFlows: flows };
+                });
+                this.mfaSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.detail.mfa.savedToast'),
+                    this._transloco.translate('close'),
+                    { duration: 2500 }
+                );
+            },
+            error: () => {
+                this.mfaSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+        });
+    }
+
+    saveSessionPolicy(): void {
+        const flow = this.flow();
+        const form = this.sessionPolicyForm();
+        if (!flow?._id || !form || this.sessionSaving()) return;
+
+        const raw = form.getRawValue() as SmartAccessSessionSettings;
+        const clamp = (val: unknown, min: number, max: number, fallback: number): number => {
+            const num = Number(val);
+            if (!Number.isFinite(num)) return fallback;
+            return Math.min(max, Math.max(min, Math.trunc(num)));
+        };
+
+        const sessionSettings: SmartAccessSessionSettings = {
+            accessTokenTtlSeconds: clamp(raw.accessTokenTtlSeconds, 60, 86400, 900),
+            sessionTtlSeconds: clamp(raw.sessionTtlSeconds, 300, 2592000, 86400),
+            idleTimeoutSeconds: clamp(raw.idleTimeoutSeconds, 0, 86400, 0),
+            maxActiveSessions: clamp(raw.maxActiveSessions, 1, 100, 10),
+            singleSessionOnly: !!raw.singleSessionOnly,
+        };
+        form.patchValue(sessionSettings);
+
+        this.sessionSaving.set(true);
+        this._projectsService.updateProjectFlow(flow._id, { sessionSettings }).subscribe({
+            next: (res) => {
+                const updated = res?.data?.sessionSettings ?? sessionSettings;
+                this.project.update((current) => {
+                    if (!current) return current;
+                    const flows = normalizeProjectFlows(current.projectFlows).map((f) =>
+                        f._id === flow._id ? { ...f, sessionSettings: updated } : f
+                    );
+                    return { ...current, projectFlows: flows };
+                });
+                this.sessionSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.detail.sessionPolicy.savedToast'),
+                    this._transloco.translate('close'),
+                    { duration: 2500 }
+                );
+            },
+            error: () => {
+                this.sessionSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+        });
+    }
+
+    saveOidcConfig(): void {
+        const flow = this.flow();
+        const form = this.oidcForm();
+        if (!flow?._id || !form || this.oidcSaving()) return;
+
+        const raw = form.getRawValue() as {
+            enabled: boolean;
+            requirePkce: boolean;
+            redirectUrisText: string;
+            postLogoutRedirectUrisText: string;
+        };
+
+        const parseLines = (text: string) =>
+            String(text || '')
+                .split(/\r?\n/)
+                .map((l) => l.trim())
+                .filter(Boolean);
+
+        this.oidcSaving.set(true);
+        this._projectsService
+            .updateOidcClientConfig(flow._id, {
+                enabled: !!raw.enabled,
+                requirePkce: !!raw.requirePkce,
+                redirectUris: parseLines(raw.redirectUrisText),
+                postLogoutRedirectUris: parseLines(raw.postLogoutRedirectUrisText),
+            })
+            .subscribe({
+                next: (res) => {
+                    this.oidcConfig.set(res.data);
+                    this.oidcForm.set(this._buildOidcForm(res.data));
+                    this.oidcSaving.set(false);
+                    this._snack.open(
+                        this._transloco.translate('smartAccessProjects.detail.oidc.savedToast'),
+                        this._transloco.translate('close'),
+                        { duration: 2500 }
+                    );
+                },
+                error: (err: { error?: { message?: string } }) => {
+                    this.oidcSaving.set(false);
+                    this._snack.open(
+                        err?.error?.message || this._transloco.translate('smartAccessProjects.setup.api_error'),
+                        this._transloco.translate('close'),
+                        { duration: 3500 }
+                    );
+                },
+            });
+    }
+
+    rotateOidcSecret(): void {
+        const flow = this.flow();
+        if (!flow?._id || this.oidcSaving()) return;
+        this.oidcSaving.set(true);
+        this._projectsService.rotateOidcClientSecret(flow._id).subscribe({
+            next: (res) => {
+                this.rotatedClientSecret.set(res.data.clientSecret);
+                this.oidcConfig.update((c) =>
+                    c
+                        ? {
+                              ...c,
+                              hasClientSecret: true,
+                              clientSecretPreview: res.data.clientSecretPreview,
+                          }
+                        : c
+                );
+                this.oidcSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.detail.oidc.secretRotatedToast'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+            error: () => {
+                this.oidcSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+        });
+    }
+
+    private _loadOidcConfig(flowId: string): void {
+        this._projectsService.getOidcClientConfig(flowId).subscribe({
+            next: (res) => {
+                if (res?.data) {
+                    this.oidcConfig.set(res.data);
+                    this.oidcForm.set(this._buildOidcForm(res.data));
+                }
+            },
+            error: () => {
+                this.oidcConfig.set(null);
+            },
+        });
+    }
+
+    private _loadWebhookSigningConfig(flowId: string): void {
+        this._projectsService.getWebhookSigningConfig(flowId).subscribe({
+            next: (res) => {
+                if (res?.data) {
+                    this.webhookSigningConfig.set(res.data);
+                }
+            },
+            error: () => {
+                this.webhookSigningConfig.set(null);
+            },
+        });
+    }
+
+    rotateWebhookSecret(): void {
+        const flow = this.flow();
+        if (!flow?._id || this.webhookSigningBusy()) return;
+        this.webhookSigningBusy.set(true);
+        this._projectsService.rotateWebhookSigningSecret(flow._id).subscribe({
+            next: (res) => {
+                this.rotatedWebhookSecret.set(res.data.signingSecret);
+                this.webhookSigningConfig.update((c) =>
+                    c
+                        ? {
+                              ...c,
+                              hasSigningSecret: true,
+                              signingSecretPreview: res.data.signingSecretPreview,
+                          }
+                        : {
+                              projectFlowId: flow._id,
+                              projectId: this.project()?._id || null,
+                              webhookId: null,
+                              webhookName: '',
+                              webhookUrl: '',
+                              webhookActive: false,
+                              hasSigningSecret: true,
+                              signingSecretPreview: res.data.signingSecretPreview,
+                              subscribedEvents: [],
+                              availableEvents: [],
+                          }
+                );
+                this.webhookSigningBusy.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.detail.webhookSigning.rotatedToast'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+            error: () => {
+                this.webhookSigningBusy.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+        });
+    }
+
+    sendTestWebhook(): void {
+        const flow = this.flow();
+        if (!flow?._id || this.webhookTestBusy()) return;
+        this.webhookTestBusy.set(true);
+        this.webhookTestResult.set(null);
+        this._projectsService.sendTestAuthWebhook(flow._id).subscribe({
+            next: (res) => {
+                this.webhookTestResult.set(res.data);
+                this.webhookTestBusy.set(false);
+                this._snack.open(
+                    this._transloco.translate(
+                        res.data.delivered
+                            ? 'smartAccessProjects.detail.webhookSigning.testDeliveredToast'
+                            : 'smartAccessProjects.detail.webhookSigning.testFailedToast'
+                    ),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+            error: () => {
+                this.webhookTestBusy.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+        });
+    }
+
+    toggleWebhookVerifySnippet(): void {
+        this.showWebhookVerifySnippet.update((v) => !v);
+    }
+
+    toggleStepUpSnippet(): void {
+        this.showStepUpSnippet.update((v) => !v);
+    }
+
+    setAttackDuration(hours: number): void {
+        this.attackModeDurationHours.set(hours);
+    }
+
+    private _loadAuthProtection(flowId: string): void {
+        this._projectsService.getAuthProtectionConfig(flowId).subscribe({
+            next: (res) => {
+                if (res?.data) {
+                    this.authProtectionConfig.set(res.data);
+                    this.authProtectionForm.set(this._buildAuthProtectionForm(res.data));
+                }
+            },
+            error: () => {
+                this.authProtectionConfig.set(null);
+            },
+        });
+        this._projectsService.listAuthDevices(flowId, 1, 10).subscribe({
+            next: (res) => {
+                this.authDevices.set(res?.data ?? []);
+            },
+            error: () => {
+                this.authDevices.set([]);
+            },
+        });
+    }
+
+    private _buildAuthProtectionForm(cfg: SmartAccessAuthProtectionConfig): FormGroup {
+        return this._fb.group({
+            botDetection: [cfg.policies?.botDetection?.action || 'off'],
+            credentialStuffing: [cfg.policies?.credentialStuffing?.action || 'off'],
+            bruteForce: [cfg.policies?.bruteForce?.action || 'off'],
+            disposableEmail: [cfg.policies?.disposableEmail?.action || 'off'],
+            riskyNetwork: [cfg.policies?.riskyNetwork?.action || 'off'],
+            impossibleTravel: [cfg.policies?.impossibleTravel?.action || 'off'],
+        });
+    }
+
+    saveAuthProtectionPolicies(): void {
+        const flow = this.flow();
+        const form = this.authProtectionForm();
+        if (!flow?._id || !form || this.authProtectionSaving()) return;
+        const raw = form.getRawValue() as Record<string, AuthProtectionPolicyAction>;
+        this.authProtectionSaving.set(true);
+        this._projectsService
+            .updateAuthProtectionConfig(flow._id, {
+                policies: {
+                    botDetection: { action: raw['botDetection'] },
+                    credentialStuffing: { action: raw['credentialStuffing'] },
+                    bruteForce: { action: raw['bruteForce'] },
+                    disposableEmail: { action: raw['disposableEmail'] },
+                    riskyNetwork: { action: raw['riskyNetwork'] },
+                    impossibleTravel: { action: raw['impossibleTravel'] },
+                },
+            })
+            .subscribe({
+                next: (res) => {
+                    this.authProtectionConfig.set(res.data);
+                    this.authProtectionForm.set(this._buildAuthProtectionForm(res.data));
+                    this.authProtectionSaving.set(false);
+                    this._snack.open(
+                        this._transloco.translate('smartAccessProjects.detail.protection.savedToast'),
+                        this._transloco.translate('close'),
+                        { duration: 2500 }
+                    );
+                },
+                error: () => {
+                    this.authProtectionSaving.set(false);
+                    this._snack.open(
+                        this._transloco.translate('smartAccessProjects.setup.api_error'),
+                        this._transloco.translate('close'),
+                        { duration: 3000 }
+                    );
+                },
+            });
+    }
+
+    toggleAttackMode(enable: boolean): void {
+        const flow = this.flow();
+        if (!flow?._id || this.attackModeBusy()) return;
+        this.attackModeBusy.set(true);
+        this._projectsService
+            .setAttackMode(flow._id, {
+                enabled: enable,
+                durationHours: this.attackModeDurationHours(),
+            })
+            .subscribe({
+                next: (res) => {
+                    this.authProtectionConfig.set(res.data);
+                    this.attackModeBusy.set(false);
+                    this._snack.open(
+                        this._transloco.translate(
+                            enable
+                                ? 'smartAccessProjects.detail.protection.attackModeEnabledToast'
+                                : 'smartAccessProjects.detail.protection.attackModeDisabledToast'
+                        ),
+                        this._transloco.translate('close'),
+                        { duration: 3000 }
+                    );
+                },
+                error: () => {
+                    this.attackModeBusy.set(false);
+                    this._snack.open(
+                        this._transloco.translate('smartAccessProjects.setup.api_error'),
+                        this._transloco.translate('close'),
+                        { duration: 3000 }
+                    );
+                },
+            });
+    }
+
+    toggleDeviceBlock(device: AuthDeviceRow): void {
+        const flow = this.flow();
+        if (!flow?._id || this.deviceActionBusyId()) return;
+        this.deviceActionBusyId.set(device._id);
+        const obs =
+            device.status === 'blocked'
+                ? this._projectsService.unblockAuthDevice(flow._id, device._id)
+                : this._projectsService.blockAuthDevice(flow._id, device._id);
+        obs.subscribe({
+            next: (res) => {
+                this.authDevices.update((list) => list.map((d) => (d._id === device._id ? res.data : d)));
+                this.deviceActionBusyId.set(null);
+            },
+            error: () => {
+                this.deviceActionBusyId.set(null);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+        });
+    }
+
+    private _loadUsageSummary(projectId: string): void {
+        this._projectsService.getAuthUsageSummary(projectId).subscribe({
+            next: (res) => {
+                if (res?.data) {
+                    this.usageSummary.set(res.data);
+                }
+            },
+            error: () => {
+                this.usageSummary.set(null);
+            },
+        });
+    }
+
+    onSandboxModeToggle(event: MatSlideToggleChange): void {
+        if (this.sandboxModeBusy()) {
+            event.source.checked = !event.source.checked;
+            return;
+        }
+        const nextVal = event.checked;
+        this.sandboxModeBusy.set(true);
+        this._projectsService.setSandboxMode(nextVal).subscribe({
+            next: (res) => {
+                const enabled = res?.data?.sandboxMode ?? nextVal;
+                this.usageSummary.update((u) => (u ? { ...u, sandboxMode: enabled } : u));
+                this.sandboxModeBusy.set(false);
+                this._snack.open(
+                    this._transloco.translate(
+                        enabled
+                            ? 'smartAccessProjects.detail.usage.sandboxEnabledToast'
+                            : 'smartAccessProjects.detail.usage.sandboxDisabledToast'
+                    ),
+                    this._transloco.translate('close'),
+                    { duration: 2500 }
+                );
+            },
+            error: () => {
+                event.source.checked = !event.source.checked;
+                this.sandboxModeBusy.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+        });
+    }
+
+    private _buildOidcForm(cfg: SmartAccessOidcClientConfig): FormGroup {
+        return this._fb.group({
+            enabled: [!!cfg.enabled],
+            requirePkce: [cfg.requirePkce !== false],
+            redirectUrisText: [(cfg.redirectUris || []).join('\n')],
+            postLogoutRedirectUrisText: [(cfg.postLogoutRedirectUris || []).join('\n')],
+        });
+    }
+
     openLive(): void {
         const url = this.liveUrl();
         if (!url || typeof window === 'undefined') return;
@@ -295,6 +940,7 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
         if (!id) return;
         this._projectsService.getProject(id).subscribe({
             next: (proj) => this.project.set(proj),
+            error: () => {},
         });
     }
 
@@ -310,6 +956,9 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
                 loginSettings: this._fb.group({
                     email: [!!ls.email],
                     emailGateway: [ls.emailGateway || 'none'],
+                    magicLink: [!!ls.magicLink],
+                    magicLinkTtlSeconds: [ls.magicLinkTtlSeconds ?? 600],
+                    magicLinkSameBrowser: [ls.magicLinkSameBrowser !== false],
                     phone: [!!ls.phone],
                     phoneGateway: [ls.phoneGateway || 'none'],
                     faceLiveness: [!!ls.faceLiveness],
@@ -320,6 +969,37 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
                     showFaceLivenessRecommendation: [!!ls.showFaceLivenessRecommendation],
                 }),
             }),
+        });
+    }
+
+    private _buildSessionPolicyForm(proj: AccessProject): FormGroup {
+        const flow = smartAccessLoginFlow(proj);
+        const s = flow?.sessionSettings ?? {};
+        return this._fb.group({
+            accessTokenTtlSeconds: [s.accessTokenTtlSeconds ?? 900],
+            sessionTtlSeconds: [s.sessionTtlSeconds ?? 86400],
+            idleTimeoutSeconds: [s.idleTimeoutSeconds ?? 0],
+            maxActiveSessions: [s.maxActiveSessions ?? 10],
+            singleSessionOnly: [!!s.singleSessionOnly],
+        });
+    }
+
+    private _buildMagicLinkForm(proj: AccessProject): FormGroup {
+        const flow = smartAccessLoginFlow(proj);
+        const ls = flow?.loginSettings ?? {};
+        return this._fb.group({
+            magicLink: [!!ls.magicLink],
+            magicLinkTtlSeconds: [ls.magicLinkTtlSeconds ?? 600],
+            magicLinkSameBrowser: [ls.magicLinkSameBrowser !== false],
+        });
+    }
+
+    private _buildMfaForm(proj: AccessProject): FormGroup {
+        const flow = smartAccessLoginFlow(proj);
+        const ls = flow?.loginSettings ?? {};
+        return this._fb.group({
+            mfaPolicy: [ls.mfaPolicy === 'required' || ls.mfaPolicy === 'optional' ? ls.mfaPolicy : 'off'],
+            mfaIssuer: [ls.mfaIssuer ?? ''],
         });
     }
 }
