@@ -13705,5 +13705,97 @@
         "tabCurl": "cURL ワークフロー",
         "copySnippet": "スニペットをコピー",
         "copied": "コピーしました！"
+    },
+    "supportHub": {
+        "launcher": "ヘルプ",
+        "close": "閉じる",
+        "title": "Verifik サポート",
+        "subtitle": "AI即時回答とサポートチャット",
+        "expandFullPage": "サポートセンターを全画面で開く",
+        "on": "ON",
+        "off": "OFF",
+        "tabs": {
+            "ask": "AIに質問",
+            "tickets": "チケット",
+            "help": "ガイド"
+        },
+        "ask": {
+            "welcomeTitle": "Verifikについて何でも質問してください",
+            "welcomeBody": "APIトークン、エンドポイント料金、クレジット、エラーについて即座に回答します。ワンクリックでサポートチケットにも変換できます。",
+            "placeholder": "トークン、エンドポイント、料金について質問...",
+            "send": "送信",
+            "thinking": "ガイドとエンドポイントを検索中...",
+            "error": "アシスタントに接続できませんでした。再試行するかチケットを作成してください。",
+            "handoffTicket": "サポートチケットに変換",
+            "handoffUrgent": "緊急チケットを作成 (1時間SLA)"
+        },
+        "topics": {
+            "smartCheck": "SmartCheck API",
+            "billing": "請求・クレジット",
+            "integration": "APIキー・認証",
+            "smartEnroll": "SmartEnroll KYC",
+            "smartAccess": "SmartAccess OTP",
+            "other": "その他"
+        },
+        "tickets": {
+            "signInTitle": "チケットを表示するにはログインしてください",
+            "signInBody": "Verifikアカウントでログインするとサポートチケットの作成・返信ができます。",
+            "back": "戻る",
+            "newTitle": "新しいサポートチャット",
+            "newShort": "新規",
+            "composerIntro": "トピックを選んで状況を記入してください。すぐにチャットを開始できます。",
+            "topicLabel": "トピック",
+            "subjectOptional": "件名（任意）",
+            "subjectPlaceholder": "例：APIエンドポイントで401エラー",
+            "urgentToggle": "本番障害・緊急対応 (24時間体制 1時間SLA)",
+            "attachFile": "スクリーンショットまたはファイルを添付",
+            "messagePlaceholder": "問題の内容を入力... (Enterで送信)",
+            "replyPlaceholder": "返信を入力... (Enterで送信)",
+            "searchPlaceholder": "#番号またはタイトルで検索...",
+            "filters": {
+                "all": "すべて",
+                "open": "対応中",
+                "closed": "解決済み"
+            },
+            "emptyTitle": "会話はまだありません",
+            "emptyBody": "AIアシスタントに質問するか、サポートチームと直接チャットを開始してください。",
+            "startFirst": "サポートチャットを開始",
+            "loadError": "チケットを読み込めませんでした。",
+            "createError": "チケットを作成できませんでした。もう一度お試しください。",
+            "supportTeam": "Verifik サポート",
+            "you": "あなた",
+            "urgentSlaActive": "緊急1時間SLA適用中",
+            "slaDue": "初回回答期限:",
+            "standardSla": "標準サポートSLA適用中",
+            "escalateUrgent": "緊急へエスカレーション (1時間)"
+        },
+        "help": {
+            "searchPlaceholder": "ガイドを検索 (トークン、料金、請求書)...",
+            "directEmail": "サポート直通メール",
+            "copy": "コピー",
+            "copied": "コピー完了",
+            "openFullCenter": "サポートセンターを全画面で開く"
+        },
+        "guideDetail": {
+            "readMore": "ガイド全文を読む",
+            "backToGuides": "ガイド一覧に戻る",
+            "minRead": "分で読了",
+            "tryApiShort": "APIを試す",
+            "interactiveHelperBadge": "インタラクティブAPIコールビルダー",
+            "stepByStep": "ステップバイステップ手順",
+            "proTips": "ヒントと注意点",
+            "liveEndpointsTitle": "ライブエンドポイントと料金",
+            "liveEndpointsSubtitle": "ワークスペースの最新APIパスとUSD料金。",
+            "tryInSmartCheck": "SmartCheckで開く",
+            "copyCode": "コードをコピー",
+            "runTestCall": "テストリクエスト実行",
+            "openPostman": "Postmanを開く",
+            "liveResponse": "ライブレスポンス",
+            "sampleResponse": "JSONレスポンス例",
+            "relatedGuides": "関連ガイド",
+            "askAiAboutThis": "AIに質問する",
+            "needHumanHelp": "チケットを作成",
+            "notFoundTitle": "ガイドが見つかりません"
+        }
     }
 }
