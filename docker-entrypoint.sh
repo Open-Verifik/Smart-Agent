@@ -20,6 +20,16 @@ if [ ! -d node_modules/@angular/cli ]; then
     npm install --force
 fi
 
+# How long (seconds) ng serve may take to open port 5555 on a cold start before the
+# container is restarted. Override with e.g. `-e STARTUP_TIMEOUT_SECONDS=600`.
+STARTUP_TIMEOUT_SECONDS="${STARTUP_TIMEOUT_SECONDS:-300}"
+case "$STARTUP_TIMEOUT_SECONDS" in
+    ''|*[!0-9]*)
+        echo "[entrypoint] invalid STARTUP_TIMEOUT_SECONDS='$STARTUP_TIMEOUT_SECONDS', using 300" >&2
+        STARTUP_TIMEOUT_SECONDS=300
+        ;;
+esac
+
 probe_port() {
     node -e "const s=require('net').connect(5555,'127.0.0.1',()=>process.exit(0));s.on('error',()=>process.exit(1));setTimeout(()=>process.exit(1),2000);"
 }
@@ -31,7 +41,7 @@ trap 'kill -TERM "$APP_PID" 2>/dev/null || true; wait "$APP_PID" 2>/dev/null || 
 
 waited=0
 ready=0
-while [ "$waited" -lt 120 ]; do
+while [ "$waited" -lt "$STARTUP_TIMEOUT_SECONDS" ]; do
     if ! kill -0 "$APP_PID" 2>/dev/null; then
         echo "[entrypoint] ng serve exited during startup" >&2
         exit 1
@@ -45,7 +55,7 @@ while [ "$waited" -lt 120 ]; do
 done
 
 if [ "$ready" -ne 1 ]; then
-    echo "[entrypoint] port 5555 failed to open within 120s — restarting smart-agent-frontend" >&2
+    echo "[entrypoint] port 5555 failed to open within ${STARTUP_TIMEOUT_SECONDS}s — restarting smart-agent-frontend" >&2
     kill -TERM "$APP_PID" 2>/dev/null || true
     sleep 2
     kill -KILL "$APP_PID" 2>/dev/null || true
