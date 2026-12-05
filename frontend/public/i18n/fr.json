@@ -5418,7 +5418,8 @@
             "or_continue": "Or continue with",
             "use_biometrics": "Face verification",
             "use_passkey": "Sign in with passkey",
-            "no_methods": "Enable at least one login method to see the sign-in preview."
+            "no_methods": "Enable at least one login method to see the sign-in preview.",
+            "send_magic_link": "Envoyer un lien magique"
         },
         "staff": {
             "title": "Add members to the project",
@@ -5505,7 +5506,125 @@
                 "backgroundColor": "Background color",
                 "imageBackgroundColor": "Image background color"
             },
-            "statusUpdated": "Statut du projet mis à jour."
+            "statusUpdated": "Statut du projet mis à jour.",
+            "sessionPolicy": {
+                "title": "Politique de session",
+                "subtitle": "Configurez l'expiration du jeton, la durée de session, le délai d'inactivité et la limite.",
+                "save": "Enregistrer",
+                "saving": "Enregistrement...",
+                "accessTokenTtl": "TTL du jeton (s)",
+                "sessionTtl": "TTL de session (s)",
+                "idleTimeout": "Délai d'inactivité (0 = off)",
+                "maxActiveSessions": "Sessions actives max.",
+                "singleSessionOnly": "Session unique",
+                "singleSessionHint": "Révoquer automatiquement les sessions précédentes lors d'une connexion sur un nouvel appareil.",
+                "savedToast": "Politique de session mise à jour"
+            },
+            "oidc": {
+                "title": "Fournisseur OAuth 2.0 / OIDC",
+                "subtitle": "Configurez Authorization Code + PKCE, la vérification JWKS ES256 et les URLs de redirection.",
+                "rotateSecret": "Renouveler le secret",
+                "save": "Enregistrer OAuth",
+                "enabled": "Activer OAuth 2.0 / OIDC",
+                "requirePkce": "Exiger PKCE (S256)",
+                "secretOneTime": "Copiez ce secret client maintenant — il ne sera plus affiché.",
+                "clientId": "Client ID",
+                "clientSecret": "Secret client",
+                "publicClient": "Client public (PKCE)",
+                "jwksUri": "URL JWKS (ES256)",
+                "discoveryUrl": "URL Discovery OIDC",
+                "redirectUris": "URIs de redirection autorisées (une par ligne)",
+                "postLogoutRedirectUris": "URIs après déconnexion (une par ligne)",
+                "savedToast": "Paramètres OAuth / OIDC mis à jour",
+                "secretRotatedToast": "Nouveau secret client généré"
+            },
+            "magicLink": {
+                "badge": "Lien magique",
+                "title": "Connexion par lien magique",
+                "subtitle": "Permettez la connexion via un lien e-mail à usage unique, sans code OTP.",
+                "enabled": "Activé",
+                "ttlLabel": "Expiration du lien (secondes)",
+                "ttlHint": "120 à 3600 secondes (600 par défaut)",
+                "sameBrowser": "Exiger une confirmation sur un autre navigateur ou appareil",
+                "save": "Enregistrer le lien magique",
+                "savedToast": "Paramètres du lien magique mis à jour"
+            },
+            "mfa": {
+                "title": "MFA par authentificateur (TOTP)",
+                "subtitle": "Exigez ou proposez les applications TOTP RFC 6238 avec 10 codes de récupération à usage unique.",
+                "policyLabel": "Politique MFA",
+                "policy_off": "Désactivé",
+                "policy_optional": "Optionnel (inscription ou ignorer)",
+                "policy_required": "Requis pour toutes les connexions",
+                "issuerLabel": "Libellé d'émetteur (optionnel)",
+                "issuerHint": "Affiché dans l'authentificateur ; nom du projet par défaut",
+                "badge_optional": "MFA : Optionnel",
+                "badge_required": "MFA : Requis",
+                "save": "Enregistrer la politique MFA",
+                "savedToast": "Politique MFA mise à jour"
+            },
+            "webhookSigning": {
+                "title": "Webhooks auth.* signés (HMAC-SHA256)",
+                "subtitle": "Vérifiez les webhooks entrants auth.login.succeeded, auth.session.revoked, auth.user.*, auth.passkey.* et auth.mfa.* avec X-Verifik-Signature.",
+                "generateSecret": "Générer un secret de signature",
+                "rotateSecret": "Renouveler le secret",
+                "sendTest": "Envoyer un événement test",
+                "secretOneTime": "Copiez ce secret de signature maintenant — il ne sera plus affiché.",
+                "secretLabel": "Secret de signature",
+                "notConfigured": "Non configuré",
+                "verifySnippet": "Exemple de vérification",
+                "rotatedToast": "Secret de signature du webhook renouvelé",
+                "testDeliveredToast": "Webhook de test envoyé",
+                "testFailedToast": "Échec de l’envoi du webhook de test",
+                "testDeliveredDetail": "Événement test signé livré (HTTP {{status}})."
+            },
+            "protection": {
+                "title": "Protection Bots & Fraude (6 Politiques) et Mode Attaque",
+                "subtitle": "Protégez vos flux de connexion et OTP contre les bots, le credential stuffing, la force brute, les e-mails jetables, les réseaux à risque et les déplacements impossibles.",
+                "save": "Enregistrer les politiques",
+                "savedToast": "Politiques de protection enregistrées",
+                "attackModeTitle": "Mode Attaque en un clic",
+                "attackModeDesc": "Impose temporairement Passkeys/Biométrie uniquement, suspend les inscriptions et bloque les réseaux à risque.",
+                "attackActive": "Actif",
+                "attackStandby": "Veille",
+                "enableAttackMode": "Activer le Mode Attaque",
+                "disableAttackMode": "Désactiver le Mode Attaque",
+                "attackModeEnabledToast": "Mode Attaque activé",
+                "attackModeDisabledToast": "Mode Attaque désactivé",
+                "blockedDevicesStat": "Appareils bloqués",
+                "riskEventsStat": "Événements à risque (24h)",
+                "stepUpApiSnippet": "Exemple API Step-Up",
+                "trackedDevicesTitle": "Appareils suivis et liste de blocage",
+                "blockDevice": "Bloquer l’appareil",
+                "unblockDevice": "Débloquer",
+                "policies": {
+                    "botDetection": "Détection de Bots",
+                    "credentialStuffing": "Credential Stuffing",
+                    "bruteForce": "Verrouillage Force Brute",
+                    "disposableEmail": "Blocage E-mails Jetables",
+                    "riskyNetwork": "Réseau à Risque (VPN / Tor / Proxy)",
+                    "impossibleTravel": "Déplacement Impossible"
+                },
+                "actions": {
+                    "off": "Désactivé",
+                    "log": "Journaliser",
+                    "challenge": "Défi",
+                    "verify": "Vérifier (Step-Up)",
+                    "block": "Bloquer"
+                }
+            },
+            "usage": {
+                "title": "Utilisateurs Actifs Mensuels (MAU) et Mode Sandbox",
+                "subtitle": "Dédupliqués sur E-mail, Téléphone, Lien Magique, Passkeys, OIDC et HumanID. Les événements Sandbox sont gratuits.",
+                "sandboxToggle": "Mode Sandbox",
+                "mauProgress": "MAU uniques ce mois-ci",
+                "returningMau": "MAU récurrents",
+                "totalLogins": "Connexions live",
+                "stepUps": "Preuves Step-Up",
+                "sandboxLogins": "Connexions Sandbox",
+                "sandboxEnabledToast": "Mode Sandbox activé — aucune consommation de quota",
+                "sandboxDisabledToast": "Mode Sandbox désactivé — comptage live actif"
+            }
         },
         "loginDetail": {
             "title": "Login record"
@@ -5695,6 +5814,73 @@
             "email": "Email",
             "countryCode": "Country code",
             "phone": "Phone"
+        },
+        "users": {
+            "title": "Utilisateurs et sessions",
+            "subtitle": "Gérez les utilisateurs authentifiés, les sessions actives, les blocages et la suppression RGPD.",
+            "searchPlaceholder": "Rechercher par nom, e-mail, téléphone ou ID externe",
+            "tabs": {
+                "users": "Utilisateurs",
+                "sessions": "Sessions",
+                "passkeys": "Clés d'accès"
+            },
+            "status": {
+                "all": "Tous",
+                "active": "Actif",
+                "blocked": "Bloqué"
+            },
+            "sessionStatus": {
+                "active": "Active",
+                "revoked": "Révoquée",
+                "expired": "Expirée",
+                "all": "Toutes"
+            },
+            "cols": {
+                "user": "Utilisateur",
+                "methods": "Méthodes",
+                "activeSessions": "Sessions actives",
+                "lastLogin": "Dernière connexion",
+                "status": "Statut",
+                "actions": "Actions",
+                "factors": "Facteurs",
+                "deviceIp": "Appareil & IP",
+                "expiresAt": "Émis / Expire",
+                "device": "Appareil",
+                "syncBackup": "Type et sauvegarde",
+                "lastUsed": "Dernière utilisation"
+            },
+            "actions": {
+                "sessions": "Sessions",
+                "block": "Bloquer",
+                "unblock": "Débloquer",
+                "erase": "Supprimer (RGPD)",
+                "confirmErase": "Confirmer",
+                "revoke": "Révoquer",
+                "revokeAll": "Tout révoquer",
+                "confirmRevokeAll": "Confirmer tout révoquer",
+                "resetMfa": "Réinitialiser MFA"
+            },
+            "emptyUsersTitle": "Aucun utilisateur",
+            "emptyUsersBody": "Les utilisateurs apparaîtront ici après s'être authentifiés.",
+            "emptySessionsTitle": "Aucune session",
+            "emptySessionsBody": "Aucune session ne correspond aux filtres sélectionnés.",
+            "blockedToast": "Utilisateur bloqué et sessions révoquées",
+            "unblockedToast": "Utilisateur débloqué",
+            "erasedToast": "Utilisateur et sessions supprimés définitivement",
+            "sessionRevokedToast": "Session révoquée",
+            "allRevokedToast": "Sessions actives révoquées",
+            "passkeyStatus": {
+                "active": "Active",
+                "revoked": "Révoquée",
+                "all": "Toutes"
+            },
+            "synced": "Synchronisée",
+            "singleDevice": "Liée à l'appareil",
+            "backedUp": "Sauvegardée",
+            "emptyPasskeysTitle": "Aucune clé d'accès",
+            "emptyPasskeysBody": "Les clés FIDO2 WebAuthn enregistrées pour ce projet s'afficheront ici.",
+            "passkeyRevokedToast": "Clé révoquée",
+            "mfaResetToast": "MFA utilisateur réinitialisé"
         }
     },
     "smartEnrollPlans": {

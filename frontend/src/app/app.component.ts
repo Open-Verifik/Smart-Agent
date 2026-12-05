@@ -70,8 +70,13 @@ export class AppComponent implements OnInit {
 
         const path = window.location.pathname || '';
 
-        // Bridge route owns exchange + final JWT flow (see BridgeComponent).
-        if (path.includes('/bridge') || path.includes('/proposal')) {
+        // Bridge and SmartAccess test callback routes handle incoming tokens directly without /v2/auth/project-login.
+        if (
+            path.includes('/bridge') ||
+            path.includes('/proposal') ||
+            path.includes('/smart-access-callback') ||
+            path.includes('/smart-access-preview')
+        ) {
             return;
         }
 

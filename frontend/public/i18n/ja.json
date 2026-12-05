@@ -5418,7 +5418,8 @@
             "or_continue": "または次で続行",
             "use_biometrics": "顔認証",
             "use_passkey": "パスキーでサインイン",
-            "no_methods": "サインインプレビューを表示するには、ログイン方法を1つ以上有効にしてください。"
+            "no_methods": "サインインプレビューを表示するには、ログイン方法を1つ以上有効にしてください。",
+            "send_magic_link": "マジックリンクを送信"
         },
         "staff": {
             "title": "プロジェクトにメンバーを追加",
@@ -5505,7 +5506,125 @@
                 "backgroundColor": "背景色",
                 "imageBackgroundColor": "画像背景の色"
             },
-            "statusUpdated": "プロジェクトのステータスが更新されました。"
+            "statusUpdated": "プロジェクトのステータスが更新されました。",
+            "sessionPolicy": {
+                "title": "セッションポリシー",
+                "subtitle": "アクセストークンの有効期限、セッション期間、アイドルタイムアウト、最大同時セッション数を設定します。",
+                "save": "ポリシーを保存",
+                "saving": "保存中...",
+                "accessTokenTtl": "トークン TTL (秒)",
+                "sessionTtl": "セッション TTL (秒)",
+                "idleTimeout": "アイドルタイムアウト (0 = 無効)",
+                "maxActiveSessions": "最大アクティブセッション数",
+                "singleSessionOnly": "単一セッションのみ",
+                "singleSessionHint": "新しいデバイスでサインインすると、以前のセッションを自動的に取り消します。",
+                "savedToast": "セッションポリシーを更新しました"
+            },
+            "oidc": {
+                "title": "OAuth 2.0 / OIDC プロバイダー",
+                "subtitle": "Authorization Code + PKCE、ES256 JWKS 検証、許可リダイレクト URI を設定します。",
+                "rotateSecret": "シークレットを再生成",
+                "save": "OAuth 設定を保存",
+                "enabled": "OAuth 2.0 / OIDC を有効化",
+                "requirePkce": "PKCE (S256) を必須にする",
+                "secretOneTime": "このクライアントシークレットは今すぐコピーしてください（再表示されません）。",
+                "clientId": "Client ID",
+                "clientSecret": "Client Secret",
+                "publicClient": "パブリッククライアント (PKCE)",
+                "jwksUri": "JWKS URL (ES256)",
+                "discoveryUrl": "OIDC Discovery URL",
+                "redirectUris": "許可リダイレクト URI（1行に1つ）",
+                "postLogoutRedirectUris": "ログアウト後リダイレクト URI（1行に1つ）",
+                "savedToast": "OAuth / OIDC 設定を更新しました",
+                "secretRotatedToast": "新しいクライアントシークレットを生成しました"
+            },
+            "magicLink": {
+                "badge": "マジックリンク",
+                "title": "マジックリンク ログイン",
+                "subtitle": "OTPコード不要で、1回限りのメールリンクでサインインできます。",
+                "enabled": "有効",
+                "ttlLabel": "リンク有効期限（秒）",
+                "ttlHint": "120〜3600秒（既定 600）",
+                "sameBrowser": "別のブラウザや端末で開いた際に確認を要求する",
+                "save": "マジックリンクを保存",
+                "savedToast": "マジックリンク設定を更新しました"
+            },
+            "mfa": {
+                "title": "認証アプリ MFA (TOTP)",
+                "subtitle": "RFC 6238 認証アプリと10個の使い捨てリカバリーコードを提供または必須化します。",
+                "policyLabel": "MFA ポリシー",
+                "policy_off": "オフ",
+                "policy_optional": "任意（登録またはスキップ可能）",
+                "policy_required": "すべてのログインで必須",
+                "issuerLabel": "発行者ラベル（任意）",
+                "issuerHint": "認証アプリに表示されます（既定はプロジェクト名）",
+                "badge_optional": "MFA: 任意",
+                "badge_required": "MFA: 必須",
+                "save": "MFA ポリシーを保存",
+                "savedToast": "MFA ポリシーを更新しました"
+            },
+            "webhookSigning": {
+                "title": "署名付き auth.* Webhook (HMAC-SHA256)",
+                "subtitle": "X-Verifik-Signature を使用して auth.login.succeeded、auth.session.revoked、auth.user.*、auth.passkey.*、auth.mfa.* Webhook を検証します。",
+                "generateSecret": "署名シークレットを生成",
+                "rotateSecret": "シークレットをローテーション",
+                "sendTest": "テストイベントを送信",
+                "secretOneTime": "この署名シークレットを今すぐコピーしてください。再表示されません。",
+                "secretLabel": "署名シークレット",
+                "notConfigured": "未設定",
+                "verifySnippet": "検証コード例",
+                "rotatedToast": "Webhook 署名シークレットを更新しました",
+                "testDeliveredToast": "テスト Webhook を配信しました",
+                "testFailedToast": "テスト Webhook の配信に失敗しました",
+                "testDeliveredDetail": "署名付きテストイベントを配信しました (HTTP {{status}})。"
+            },
+            "protection": {
+                "title": "ボット・不正対策 (6ポリシー) とアタックモード",
+                "subtitle": "ボット、クレデンシャルスタッフィング、ブルートフォース、使い捨てメール、危険なネットワーク、不可能な移動からログインを保護します。",
+                "save": "ポリシーを保存",
+                "savedToast": "保護ポリシーを保存しました",
+                "attackModeTitle": "ワンクリック アタックモード",
+                "attackModeDesc": "一時的にパスキー/生体認証のみを許可し、新規登録を停止して危険なネットワークをブロックします。",
+                "attackActive": "有効",
+                "attackStandby": "待機中",
+                "enableAttackMode": "アタックモードを有効化",
+                "disableAttackMode": "アタックモードを無効化",
+                "attackModeEnabledToast": "アタックモードを有効にしました",
+                "attackModeDisabledToast": "アタックモードを無効にしました",
+                "blockedDevicesStat": "ブロック済みデバイス",
+                "riskEventsStat": "リスクイベント (24時間)",
+                "stepUpApiSnippet": "Step-Up API コード例",
+                "trackedDevicesTitle": "追跡デバイスとブロックリスト",
+                "blockDevice": "デバイスをブロック",
+                "unblockDevice": "ブロック解除",
+                "policies": {
+                    "botDetection": "ボット検知",
+                    "credentialStuffing": "クレデンシャルスタッフィング",
+                    "bruteForce": "ブルートフォースロック",
+                    "disposableEmail": "使い捨てメール遮断",
+                    "riskyNetwork": "危険ネットワーク (VPN / Tor / Proxy)",
+                    "impossibleTravel": "不可能な移動 (ジオ速度)"
+                },
+                "actions": {
+                    "off": "オフ",
+                    "log": "ログのみ",
+                    "challenge": "チャレンジ",
+                    "verify": "検証 (Step-Up)",
+                    "block": "ブロック"
+                }
+            },
+            "usage": {
+                "title": "月間アクティブユーザー (MAU) とサンドボックスモード",
+                "subtitle": "メール、電話、マジックリンク、パスキー、OIDC、HumanID 全体で重複排除。サンドボックスイベントは無料です。",
+                "sandboxToggle": "サンドボックスモード",
+                "mauProgress": "今月のユニーク MAU",
+                "returningMau": "リピート MAU",
+                "totalLogins": "本番ログイン",
+                "stepUps": "Step-Up 証明",
+                "sandboxLogins": "サンドボックスログイン",
+                "sandboxEnabledToast": "サンドボックスモード有効 — クォータ消費なし",
+                "sandboxDisabledToast": "サンドボックスモード無効 — 本番計測が有効"
+            }
         },
         "loginDetail": {
             "title": "ログイン記録"
@@ -5695,6 +5814,73 @@
             "email": "メール",
             "countryCode": "国番号",
             "phone": "電話"
+        },
+        "users": {
+            "title": "ユーザーとセッション",
+            "subtitle": "認証済みエンドユーザー、アクティブなセッション、ブロック、GDPR削除を管理します。",
+            "searchPlaceholder": "名前・メール・電話番号・外部IDで検索",
+            "tabs": {
+                "users": "ユーザー",
+                "sessions": "セッション",
+                "passkeys": "パスキー"
+            },
+            "status": {
+                "all": "すべて",
+                "active": "有効",
+                "blocked": "ブロック済み"
+            },
+            "sessionStatus": {
+                "active": "有効",
+                "revoked": "取り消し済み",
+                "expired": "期限切れ",
+                "all": "すべて"
+            },
+            "cols": {
+                "user": "ユーザー",
+                "methods": "認証方法",
+                "activeSessions": "アクティブセッション",
+                "lastLogin": "最終ログイン",
+                "status": "ステータス",
+                "actions": "操作",
+                "factors": "認証要素",
+                "deviceIp": "デバイス・IP",
+                "expiresAt": "発行 / 有効期限",
+                "device": "デバイス",
+                "syncBackup": "種類・バックアップ",
+                "lastUsed": "最終使用"
+            },
+            "actions": {
+                "sessions": "セッション",
+                "block": "ブロック",
+                "unblock": "ブロック解除",
+                "erase": "削除 (GDPR)",
+                "confirmErase": "削除を確認",
+                "revoke": "取り消す",
+                "revokeAll": "すべて取り消す",
+                "confirmRevokeAll": "全取り消しを確認",
+                "resetMfa": "MFA リセット"
+            },
+            "emptyUsersTitle": "まだユーザーがいません",
+            "emptyUsersBody": "ユーザーがこのフローで認証すると表示されます。",
+            "emptySessionsTitle": "セッションが見つかりません",
+            "emptySessionsBody": "選択したフィルターに一致するセッションはありません。",
+            "blockedToast": "ユーザーをブロックし、セッションを取り消しました",
+            "unblockedToast": "ユーザーのブロックを解除しました",
+            "erasedToast": "ユーザーとセッションを完全に削除しました",
+            "sessionRevokedToast": "セッションを取り消しました",
+            "allRevokedToast": "アクティブなセッションをすべて取り消しました",
+            "passkeyStatus": {
+                "active": "有効",
+                "revoked": "取り消し済み",
+                "all": "すべて"
+            },
+            "synced": "同期済み",
+            "singleDevice": "デバイス固定",
+            "backedUp": "バックアップ済み",
+            "emptyPasskeysTitle": "パスキーが登録されていません",
+            "emptyPasskeysBody": "このプロジェクトで登録された FIDO2 WebAuthn パスキーがここに表示されます。",
+            "passkeyRevokedToast": "パスキーを取り消しました",
+            "mfaResetToast": "ユーザーの MFA をリセットしました"
         }
     },
     "smartEnrollPlans": {
