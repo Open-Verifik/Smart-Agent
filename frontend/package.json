@@ -4,7 +4,7 @@
     "scripts": {
         "ng": "ng",
         "start": "ng serve --port=4201",
-        "start:docker": "GOMAXPROCS=4 GOMEMLIMIT=1536MiB NODE_OPTIONS='--max-old-space-size=1536' node scripts/patch-vite-hmr-host.mjs && GOMAXPROCS=4 GOMEMLIMIT=1536MiB NODE_OPTIONS='--max-old-space-size=1536' ng serve --configuration=docker",
+        "start:docker": "NG_BUILD_PARALLEL_TS=0 GOMAXPROCS=4 GOMEMLIMIT=2048MiB NODE_OPTIONS='--max-old-space-size=2048' node scripts/patch-vite-hmr-host.mjs && NG_BUILD_PARALLEL_TS=0 GOMAXPROCS=4 GOMEMLIMIT=2048MiB NODE_OPTIONS='--max-old-space-size=2048' ng serve --configuration=docker",
         "prebuild": "node ../backend/scripts/sync-discovery-frontend-public.js",
         "build": "ng build",
         "build:staging": "node ../backend/scripts/sync-discovery-frontend-public.js --staging && ng build --configuration=production",

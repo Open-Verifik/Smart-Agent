@@ -1,0 +1,182 @@
+{
+	"tools": [
+		{
+			"name": "vehicle_report_preview",
+			"description": "Free pre-check of any Colombian car or motorcycle plate against live RUNT/SIMIT/Fasecolda availability and masked summary before generating or billing a report.",
+			"method": "GET",
+			"verifikPath": "/v3/reports-b2c/public/preview",
+			"openApiPath": "/v3/reports-b2c/public/preview",
+			"category": "VehicleReports",
+			"inputSchema": {
+				"type": "object",
+				"required": ["plate"],
+				"properties": {
+					"plate": {
+						"type": "string",
+						"description": "Colombian license plate (6 characters, e.g. ABC123 or KJM45F)."
+					}
+				}
+			}
+		},
+		{
+			"name": "vehicle_report_generate",
+			"description": "Generate a 13-source Colombian vehicle history report headlessly (live via prepaid Report Voucher first or Verifik API credits fallback, OR $0 COP simulated via sandbox: true) and immediately return hosted CDN pdfUrl, price-free shareUrl, health score summary, and SHA-256 verificationHash.",
+			"method": "POST",
+			"verifikPath": "/v3/reports-b2c/generate",
+			"openApiPath": "/v3/reports-b2c/generate",
+			"category": "VehicleReports",
+			"inputSchema": {
+				"type": "object",
+				"required": ["plate"],
+				"properties": {
+					"plate": {
+						"type": "string",
+						"description": "Colombian car or motorcycle plate (e.g. ABC123, SIM100, KJM45F)."
+					},
+					"productCode": {
+						"type": "string",
+						"enum": ["co_vehicle_full", "co_vehicle_basic"],
+						"description": "Report tier: co_vehicle_full (13 sources from plate only, default) or co_vehicle_basic (12 sources requiring owner documentType + documentNumber)."
+					},
+					"documentType": {
+						"type": "string",
+						"enum": ["CC", "NIT", "CE", "PA"],
+						"description": "Owner document type (required when productCode is co_vehicle_basic)."
+					},
+					"documentNumber": {
+						"type": "string",
+						"description": "Owner document number (required when productCode is co_vehicle_basic)."
+					},
+					"sandbox": {
+						"type": "boolean",
+						"description": "Set true for $0 COP simulated 13-source report with anti-fraud watermark; false for live billing."
+					},
+					"sandboxScenario": {
+						"type": "string",
+						"enum": ["auto", "clean", "warnings", "alerts"],
+						"description": "Optional scenario when sandbox is true (auto, clean 96/100, warnings 68/100, alerts 34/100)."
+					},
+					"billingPreference": {
+						"type": "string",
+						"enum": ["auto", "voucher", "api_credits"],
+						"description": "Live billing mode: auto uses prepaid Report Vouchers first then falls back to Verifik API credits."
+					},
+					"lang": {
+						"type": "string",
+						"enum": ["es", "en"],
+						"description": "Rendered PDF language (es default or en)."
+					},
+					"mode": {
+						"type": "string",
+						"enum": ["sync", "async"],
+						"description": "sync waits for all 13 registries and returns pdfUrl immediately; async returns 202 with pollUrl."
+					},
+					"includeShareLink": {
+						"type": "boolean",
+						"description": "Whether to mint a revocable price-free client shareUrl (default true)."
+					},
+					"includeComposedReport": {
+						"type": "boolean",
+						"description": "Whether to include all 13 structured blocks alongside summary and pdfUrl (default true)."
+					},
+					"brandingOverride": {
+						"type": "object",
+						"description": "Optional white-label header override ({ businessName, brandColor, logoUrl, contactWhatsapp, contactEmail })."
+					},
+					"externalRefId": {
+						"type": "string",
+						"description": "Caller correlation ID stored on the order."
+					},
+					"webhookUrl": {
+						"type": "string",
+						"description": "Optional HTTPS webhook URL notified when the report and pdfUrl are ready."
+					}
+				}
+			}
+		},
+		{
+			"name": "vehicle_report_get",
+			"description": "Retrieve a generated Colombian vehicle report order by ID, including status, pdfUrl, verificationHash, stepStates, and structured blocks.",
+			"method": "GET",
+			"verifikPath": "/v3/reports-b2c/orders/{id}",
+			"openApiPath": "/v3/reports-b2c/orders/{id}",
+			"category": "VehicleReports",
+			"inputSchema": {
+				"type": "object",
+				"required": ["id"],
+				"properties": {
+					"id": {
+						"type": "string",
+						"description": "Report order ID."
+					}
+				}
+			}
+		},
+		{
+			"name": "vehicle_report_list",
+			"description": "List Colombian vehicle report orders for the authenticated account, including status, paymentMethod, isSandbox, and pdfUrl.",
+			"method": "GET",
+			"verifikPath": "/v3/reports-b2c/orders",
+			"openApiPath": "/v3/reports-b2c/orders",
+			"category": "VehicleReports",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"limit": {
+						"type": "number",
+						"description": "Maximum orders to return (1-100)."
+					},
+					"offset": {
+						"type": "number",
+						"description": "Pagination offset."
+					}
+				}
+			}
+		},
+		{
+			"name": "vehicle_report_export_pdf_url",
+			"description": "Render and upload the light-mode A4 PDF for an existing completed or partial vehicle report order to DigitalOcean Spaces CDN and return its HTTPS pdfUrl.",
+			"method": "POST",
+			"verifikPath": "/v3/reports-b2c/orders/{id}/pdf-url",
+			"openApiPath": "/v3/reports-b2c/orders/{id}/pdf-url",
+			"category": "VehicleReports",
+			"inputSchema": {
+				"type": "object",
+				"required": ["id"],
+				"properties": {
+					"id": {
+						"type": "string",
+						"description": "Report order ID."
+					},
+					"lang": {
+						"type": "string",
+						"enum": ["es", "en"],
+						"description": "Rendered PDF language (es default or en)."
+					},
+					"forceRegenerate": {
+						"type": "boolean",
+						"description": "Force re-rendering and uploading a fresh tokenized PDF object even if pdfUrl already exists."
+					}
+				}
+			}
+		},
+		{
+			"name": "vehicle_report_revoke_pdf_url",
+			"description": "Revoke an exported vehicle report CDN pdfUrl and delete the underlying PDF file from Spaces storage.",
+			"method": "DELETE",
+			"verifikPath": "/v3/reports-b2c/orders/{id}/pdf",
+			"openApiPath": "/v3/reports-b2c/orders/{id}/pdf",
+			"category": "VehicleReports",
+			"inputSchema": {
+				"type": "object",
+				"required": ["id"],
+				"properties": {
+					"id": {
+						"type": "string",
+						"description": "Report order ID."
+					}
+				}
+			}
+		}
+	]
+}

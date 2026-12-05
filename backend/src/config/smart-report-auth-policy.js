@@ -119,6 +119,13 @@ const normalizeSmartReportPath = (pathname) => {
 const isSmartReportProtectedPath = (pathname) => {
 	if (pathname === "__INVALID_TARGET_URL__") return true;
 	const cleanPath = normalizeSmartReportPath(pathname);
+	const normalizedV3 = cleanPath.startsWith("/api/v3/") ? cleanPath.slice(4) : cleanPath;
+	if (normalizedV3 === "/v3/reports-b2c" || normalizedV3.startsWith("/v3/reports-b2c/")) {
+		if (normalizedV3 === "/v3/reports-b2c/public" || normalizedV3.startsWith("/v3/reports-b2c/public/")) {
+			return false;
+		}
+		return true;
+	}
 	return PROTECTED_V2_SEGMENTS.some(
 		(segment) =>
 			cleanPath === `/v2/${segment}` ||
