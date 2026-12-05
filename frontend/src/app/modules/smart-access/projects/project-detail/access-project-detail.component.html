@@ -40,6 +40,9 @@
                     </div>
                     @if (project() && !loading()) {
                         <div class="flex flex-wrap gap-2">
+                            <button mat-stroked-button type="button" class="shrink-0 rounded-xl" (click)="openDevices()">
+                                {{ t('deviceIntelligence.menu') }}
+                            </button>
                             <button mat-stroked-button type="button" class="shrink-0 rounded-xl" (click)="openRecords()">
                                 {{ t('smartAccessProjects.viewRecords') }}
                             </button>

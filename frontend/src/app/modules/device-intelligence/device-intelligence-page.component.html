@@ -1,0 +1,667 @@
+<ng-container *transloco="let t">
+    <div class="devices-page">
+        <header
+            class="border-b border-stone-200/90 bg-white/90 px-5 py-6 dark:border-gray-800 dark:bg-gray-950/90 md:px-8 md:py-8"
+        >
+            <div class="mx-auto max-w-6xl">
+                <div
+                    class="flex flex-wrap items-center text-xs font-medium leading-none text-stone-500 dark:text-stone-400"
+                >
+                    <a
+                        routerLink="/chat"
+                        class="text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
+                        >Verifik</a
+                    >
+                    <mat-icon
+                        class="icon-size-4 mx-2 text-stone-400"
+                        svgIcon="heroicons_solid:chevron-right"
+                    ></mat-icon>
+                    <a
+                        [routerLink]="projectsLink"
+                        class="text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
+                        >{{ t(projectsTitleKey) }}</a
+                    >
+                    <mat-icon
+                        class="icon-size-4 mx-2 text-stone-400"
+                        svgIcon="heroicons_solid:chevron-right"
+                    ></mat-icon>
+                    <a
+                        [routerLink]="[projectsLink, projectId]"
+                        class="text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
+                        >{{ projectName() || projectId }}</a
+                    >
+                    <mat-icon
+                        class="icon-size-4 mx-2 text-stone-400"
+                        svgIcon="heroicons_solid:chevron-right"
+                    ></mat-icon>
+                    <span class="text-stone-600 dark:text-stone-300">{{
+                        t('deviceIntelligence.breadcrumb')
+                    }}</span>
+                </div>
+
+                <div class="mt-5 flex flex-wrap items-start justify-between gap-4">
+                    <div class="flex min-w-0 items-start gap-3">
+                        <a
+                            mat-icon-button
+                            [routerLink]="[projectsLink, projectId]"
+                            class="shrink-0 !text-stone-600 dark:!text-stone-300"
+                            [attr.aria-label]="t('deviceIntelligence.backToProject')"
+                        >
+                            <mat-icon>arrow_back</mat-icon>
+                        </a>
+                        <div class="min-w-0">
+                            <h1
+                                id="devices-heading"
+                                class="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white md:text-3xl"
+                            >
+                                {{ t('deviceIntelligence.title') }}
+                            </h1>
+                            <p class="mt-1 max-w-2xl text-sm text-stone-600 dark:text-stone-400">
+                                {{
+                                    t(
+                                        product === 'smartEnroll'
+                                            ? 'deviceIntelligence.subtitle.smartEnroll'
+                                            : 'deviceIntelligence.subtitle.smartAccess'
+                                    )
+                                }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="toggle">
+                            <mat-slide-toggle
+                                color="primary"
+                                [checked]="setting().enabled"
+                                [disabled]="settingSaving() || phase() === 'loading'"
+                                (change)="onToggle($event)"
+                            >
+                                {{ t('deviceIntelligence.toggle.label') }}
+                            </mat-slide-toggle>
+                            <p>{{ t('deviceIntelligence.toggle.hint') }}</p>
+                        </div>
+                        <a mat-stroked-button class="rounded-xl" [routerLink]="projectsLink">{{
+                            t('deviceIntelligence.allProjects')
+                        }}</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="px-5 py-8 md:px-8 md:py-10">
+            <div class="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-4">
+                @if (phase() === 'loading') {
+                    <div class="state" role="status">
+                        <mat-spinner diameter="40"></mat-spinner>
+                        <p class="sr-only">{{ t('deviceIntelligence.loading') }}</p>
+                    </div>
+                } @else if (phase() === 'disabled') {
+                    <section class="panel explainer" role="status">
+                        <mat-icon svgIcon="heroicons_outline:finger-print"></mat-icon>
+                        <div>
+                            <h2>{{ t('deviceIntelligence.disabled.title') }}</h2>
+                            <p>
+                                {{
+                                    t(
+                                        product === 'smartEnroll'
+                                            ? 'deviceIntelligence.disabled.body.smartEnroll'
+                                            : 'deviceIntelligence.disabled.body.smartAccess'
+                                    )
+                                }}
+                            </p>
+                        </div>
+                    </section>
+                } @else if (phase() === 'unavailable' || phase() === 'error') {
+                    <section class="panel explainer" role="alert">
+                        <mat-icon svgIcon="heroicons_outline:exclamation-circle"></mat-icon>
+                        <div>
+                            <h2>
+                                {{
+                                    t(
+                                        phase() === 'unavailable'
+                                            ? 'deviceIntelligence.unavailable.title'
+                                            : 'deviceIntelligence.error.title'
+                                    )
+                                }}
+                            </h2>
+                            <p>
+                                {{
+                                    t(
+                                        phase() === 'unavailable'
+                                            ? 'deviceIntelligence.unavailable.body'
+                                            : 'deviceIntelligence.error.body'
+                                    )
+                                }}
+                            </p>
+                            <button
+                                mat-stroked-button
+                                type="button"
+                                class="mt-4 rounded-xl"
+                                (click)="retry()"
+                            >
+                                {{ t('deviceIntelligence.retry') }}
+                            </button>
+                        </div>
+                    </section>
+                } @else {
+                    @if (stats(); as data) {
+                        <section class="kpi" [attr.aria-label]="t('deviceIntelligence.kpi.group')">
+                            <div>
+                                <p>{{ t('deviceIntelligence.kpi.unique') }}</p>
+                                <strong>{{ data.uniqueDevices }}</strong>
+                            </div>
+                            <div>
+                                <p>{{ t('deviceIntelligence.kpi.returning') }}</p>
+                                <strong>{{ data.returningDevices }}</strong>
+                            </div>
+                            <div [class.kpi-risk]="data.multiIdentityDevices > 0">
+                                <p>{{ t('deviceIntelligence.kpi.multi') }}</p>
+                                <strong>{{ data.multiIdentityDevices }}</strong>
+                            </div>
+                            <div>
+                                @if (data.vpnShare > 0 || data.hostingShare > 0) {
+                                    <p>{{ t('deviceIntelligence.kpi.vpn') }}</p>
+                                    <strong>{{ shareLabel(data.vpnShare) }}</strong>
+                                    <span
+                                        >{{ t('deviceIntelligence.kpi.hosting') }}
+                                        {{ shareLabel(data.hostingShare) }}</span
+                                    >
+                                } @else {
+                                    <p>{{ t('deviceIntelligence.kpi.vpnOrHosting') }}</p>
+                                    <strong>{{ shareLabel(data.vpnOrHostingShare) }}</strong>
+                                }
+                            </div>
+                        </section>
+
+                        <div class="chart-grid">
+                            <section class="panel">
+                                <h2>{{ t('deviceIntelligence.chart.newReturning') }}</h2>
+                                @if (dailyChart(); as options) {
+                                    <apx-chart
+                                        [chart]="options.chart!"
+                                        [series]="options.series!"
+                                        [colors]="options.colors!"
+                                        [xaxis]="options.xaxis!"
+                                        [yaxis]="options.yaxis!"
+                                        [plotOptions]="options.plotOptions!"
+                                        [dataLabels]="options.dataLabels!"
+                                        [grid]="options.grid!"
+                                        [legend]="options.legend!"
+                                        [tooltip]="options.tooltip!"
+                                    ></apx-chart>
+                                } @else {
+                                    <p class="muted">{{ t('deviceIntelligence.chart.empty') }}</p>
+                                }
+                            </section>
+                            <section class="panel">
+                                <h2>{{ t('deviceIntelligence.chart.network') }}</h2>
+                                @if (networkChart(); as options) {
+                                    <apx-chart
+                                        [chart]="options.chart!"
+                                        [series]="options.series!"
+                                        [labels]="options.labels!"
+                                        [colors]="options.colors!"
+                                        [plotOptions]="options.plotOptions!"
+                                        [dataLabels]="options.dataLabels!"
+                                        [legend]="options.legend!"
+                                        [stroke]="options.stroke!"
+                                        [tooltip]="options.tooltip!"
+                                    ></apx-chart>
+                                } @else {
+                                    <p class="muted">{{ t('deviceIntelligence.chart.empty') }}</p>
+                                }
+                            </section>
+                        </div>
+
+                        <div class="chart-grid">
+                            <section class="panel">
+                                <h2>{{ t('deviceIntelligence.asn.title') }}</h2>
+                                @if (data.topAsns.length) {
+                                    <table class="plain">
+                                        <thead>
+                                            <tr>
+                                                <th>{{ t('deviceIntelligence.asn.asn') }}</th>
+                                                <th>{{ t('deviceIntelligence.asn.name') }}</th>
+                                                <th class="num">
+                                                    {{ t('deviceIntelligence.asn.count') }}
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @for (asn of data.topAsns; track asn.asn) {
+                                                <tr>
+                                                    <td>{{ asn.asn }}</td>
+                                                    <td>{{ asn.name || '—' }}</td>
+                                                    <td class="num">{{ asn.count }}</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                } @else {
+                                    <p class="muted">{{ t('deviceIntelligence.asn.empty') }}</p>
+                                }
+                            </section>
+                            <section class="panel">
+                                <h2>{{ t('deviceIntelligence.breakdown.title') }}</h2>
+                                @if (data.browsers.length || data.operatingSystems.length) {
+                                    <div class="split">
+                                        <div>
+                                            <h3>
+                                                {{ t('deviceIntelligence.breakdown.browsers') }}
+                                            </h3>
+                                            @for (row of data.browsers; track row.name) {
+                                                <div class="meter">
+                                                    <span>{{ row.name }}</span>
+                                                    <span class="meter-track"
+                                                        ><span
+                                                            [style.width.%]="barWidth(row.count)"
+                                                        ></span
+                                                    ></span>
+                                                    <span class="num">{{ row.count }}</span>
+                                                </div>
+                                            }
+                                        </div>
+                                        <div>
+                                            <h3>{{ t('deviceIntelligence.breakdown.os') }}</h3>
+                                            @for (row of data.operatingSystems; track row.name) {
+                                                <div class="meter">
+                                                    <span>{{ row.name }}</span>
+                                                    <span class="meter-track"
+                                                        ><span
+                                                            [style.width.%]="barWidth(row.count)"
+                                                        ></span
+                                                    ></span>
+                                                    <span class="num">{{ row.count }}</span>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                } @else {
+                                    <p class="muted">
+                                        {{ t('deviceIntelligence.breakdown.empty') }}
+                                    </p>
+                                }
+                            </section>
+                        </div>
+                    } @else if (statsProblem()) {
+                        <section class="panel explainer" role="alert">
+                            <p>{{ t('deviceIntelligence.statsError') }}</p>
+                        </section>
+                    }
+
+                    <section class="panel filters">
+                        <label class="search">
+                            <mat-icon>search</mat-icon>
+                            <input
+                                type="search"
+                                [value]="searchInput"
+                                (input)="searchInput = $any($event.target).value; onSearchInput()"
+                                [attr.placeholder]="t('deviceIntelligence.filters.search')"
+                                [attr.aria-label]="t('deviceIntelligence.filters.search')"
+                            />
+                        </label>
+                        <div
+                            class="chips"
+                            role="group"
+                            [attr.aria-label]="t('deviceIntelligence.filters.group')"
+                        >
+                            <button
+                                type="button"
+                                [attr.aria-pressed]="multiFilter() === 'yes'"
+                                (click)="onMultiChange(multiFilter() === 'yes' ? 'all' : 'yes')"
+                            >
+                                {{ t('deviceIntelligence.filters.multi') }}
+                            </button>
+                            <button
+                                type="button"
+                                [attr.aria-pressed]="vpnFilter() === 'yes'"
+                                (click)="onVpnChange(vpnFilter() === 'yes' ? 'all' : 'yes')"
+                            >
+                                {{ t('deviceIntelligence.filters.vpn') }}
+                            </button>
+                        </div>
+                        <div
+                            class="chips"
+                            role="group"
+                            [attr.aria-label]="t('deviceIntelligence.date.group')"
+                        >
+                            @for (preset of datePresets; track preset) {
+                                <button
+                                    type="button"
+                                    [attr.aria-pressed]="datePreset() === preset"
+                                    (click)="setPreset(preset)"
+                                >
+                                    {{ t('deviceIntelligence.date.' + preset) }}
+                                </button>
+                            }
+                        </div>
+                        @if (datePreset() === 'custom') {
+                            <mat-form-field
+                                appearance="outline"
+                                class="range"
+                                subscriptSizing="dynamic"
+                            >
+                                <mat-label>{{ t('deviceIntelligence.date.range') }}</mat-label>
+                                <mat-date-range-input [rangePicker]="picker">
+                                    <input
+                                        matStartDate
+                                        [formControl]="rangeStart"
+                                        (dateChange)="onCustomRangeChange()"
+                                        [placeholder]="t('deviceIntelligence.date.start')"
+                                    />
+                                    <input
+                                        matEndDate
+                                        [formControl]="rangeEnd"
+                                        (dateChange)="onCustomRangeChange()"
+                                        [placeholder]="t('deviceIntelligence.date.end')"
+                                    />
+                                </mat-date-range-input>
+                                <mat-datepicker-toggle
+                                    matIconSuffix
+                                    [for]="picker"
+                                ></mat-datepicker-toggle>
+                                <mat-date-range-picker #picker></mat-date-range-picker>
+                            </mat-form-field>
+                        }
+                        @if (activeFilterCount() > 0) {
+                            <button mat-button type="button" (click)="clearFilters()">
+                                {{ t('deviceIntelligence.filters.clear') }}
+                            </button>
+                        }
+                    </section>
+
+                    @if (listProblem()) {
+                        <section class="panel explainer" role="alert">
+                            <p>{{ t('deviceIntelligence.listError') }}</p>
+                            <button
+                                mat-stroked-button
+                                type="button"
+                                class="rounded-xl"
+                                (click)="retry()"
+                            >
+                                {{ t('deviceIntelligence.retry') }}
+                            </button>
+                        </section>
+                    } @else if (list()) {
+                        @if (list(); as page) {
+                            <div
+                                class="table-wrap"
+                                tabindex="0"
+                                role="region"
+                                aria-labelledby="devices-heading"
+                            >
+                                <table class="devices">
+                                    <caption class="sr-only">
+                                        {{
+                                            t('deviceIntelligence.table.caption')
+                                        }}
+                                    </caption>
+                                    <thead>
+                                        <tr>
+                                            <th>{{ t('deviceIntelligence.table.device') }}</th>
+                                            <th>{{ t('deviceIntelligence.table.lastSeen') }}</th>
+                                            <th>{{ t('deviceIntelligence.table.identities') }}</th>
+                                            <th>{{ t('deviceIntelligence.table.network') }}</th>
+                                            <th>{{ t('deviceIntelligence.table.browser') }}</th>
+                                            <th>{{ t('deviceIntelligence.table.stability') }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (row of page.items; track row.id) {
+                                            <tr [class.risk]="row.multiIdentity">
+                                                <th scope="row">
+                                                    <button
+                                                        type="button"
+                                                        class="device-link"
+                                                        (click)="openDevice(row)"
+                                                    >
+                                                        <span class="device-id">{{
+                                                            row.deviceId
+                                                        }}</span>
+                                                        @if (row.multiIdentity) {
+                                                            <span class="risk-chip">{{
+                                                                t('deviceIntelligence.table.risk')
+                                                            }}</span>
+                                                        }
+                                                    </button>
+                                                </th>
+                                                <td
+                                                    [attr.data-label]="
+                                                        t('deviceIntelligence.table.lastSeen')
+                                                    "
+                                                >
+                                                    {{ formatWhen(row.lastSeen) }}
+                                                </td>
+                                                <td
+                                                    [attr.data-label]="
+                                                        t('deviceIntelligence.table.identities')
+                                                    "
+                                                >
+                                                    {{ row.identityCount }}
+                                                </td>
+                                                <td
+                                                    [attr.data-label]="
+                                                        t('deviceIntelligence.table.network')
+                                                    "
+                                                >
+                                                    {{ t(networkKey(row))
+                                                    }}{{ row.asn ? ' · ' + row.asn : '' }}
+                                                </td>
+                                                <td
+                                                    [attr.data-label]="
+                                                        t('deviceIntelligence.table.browser')
+                                                    "
+                                                >
+                                                    {{ row.browser || '—'
+                                                    }}<span class="os">{{
+                                                        row.os ? ' · ' + row.os : ''
+                                                    }}</span>
+                                                </td>
+                                                <td
+                                                    [attr.data-label]="
+                                                        t('deviceIntelligence.table.stability')
+                                                    "
+                                                >
+                                                    {{
+                                                        row.stabilityScore === null
+                                                            ? '—'
+                                                            : row.stabilityScore
+                                                    }}
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                                @if (!page.items.length) {
+                                    <p class="empty">{{ t('deviceIntelligence.empty') }}</p>
+                                }
+                            </div>
+                            <div class="pager">
+                                <label>
+                                    <span class="sr-only">{{
+                                        t('deviceIntelligence.pageSize')
+                                    }}</span>
+                                    <select
+                                        [value]="pageSize"
+                                        (change)="
+                                            onPage({
+                                                pageIndex: 0,
+                                                pageSize: +$any($event.target).value,
+                                                length: page.total,
+                                            })
+                                        "
+                                    >
+                                        @for (size of pageSizeOptions; track size) {
+                                            <option [value]="size">{{ size }}</option>
+                                        }
+                                    </select>
+                                </label>
+                                <mat-paginator
+                                    [length]="page.total"
+                                    [pageIndex]="pageIndex"
+                                    [pageSize]="pageSize"
+                                    [hidePageSize]="true"
+                                    (page)="onPage($event)"
+                                >
+                                </mat-paginator>
+                            </div>
+                        }
+                    }
+                    @if (refreshing()) {
+                        <p class="refresh" role="status">{{ t('deviceIntelligence.loading') }}</p>
+                    }
+                }
+            </div>
+        </main>
+    </div>
+
+    <dialog
+        #drawer
+        class="device-drawer"
+        closedby="any"
+        aria-labelledby="device-detail-title"
+        (close)="onDrawerClose()"
+        (click)="onDrawerClick($event)"
+        (pointerdown)="onDrawerPointerDown($event)"
+        (pointerup)="onDrawerPointerUp($event)"
+    >
+        <div class="device-sheet" (click)="$event.stopPropagation()">
+            <header>
+                <div class="min-w-0">
+                    <p class="eyebrow">{{ t('deviceIntelligence.detail.kicker') }}</p>
+                    <h2 id="device-detail-title">
+                        {{ detail()?.deviceId || t('deviceIntelligence.detail.title') }}
+                    </h2>
+                </div>
+                <button
+                    type="button"
+                    class="icon-btn"
+                    (click)="closeDetail()"
+                    [attr.aria-label]="t('deviceIntelligence.detail.close')"
+                    autofocus
+                >
+                    <mat-icon>close</mat-icon>
+                </button>
+            </header>
+            <div class="sheet-body">
+                @if (detailLoading()) {
+                    <div class="state" role="status">
+                        <mat-spinner diameter="32"></mat-spinner>
+                    </div>
+                } @else if (detailProblem()) {
+                    <p class="muted" role="alert">
+                        {{
+                            t(
+                                detailProblem() === 'notFound'
+                                    ? 'deviceIntelligence.detail.notFound'
+                                    : 'deviceIntelligence.detail.error'
+                            )
+                        }}
+                    </p>
+                } @else if (detail()) {
+                    @if (detail(); as device) {
+                        <dl class="facts">
+                            <div>
+                                <dt>{{ t('deviceIntelligence.detail.seen') }}</dt>
+                                <dd>
+                                    {{ formatWhen(device.firstSeen) }} –
+                                    {{ formatWhen(device.lastSeen) }}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>{{ t('deviceIntelligence.detail.stability') }}</dt>
+                                <dd>
+                                    {{
+                                        device.stabilityScore === null ? '—' : device.stabilityScore
+                                    }}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>{{ t('deviceIntelligence.table.browser') }}</dt>
+                                <dd>
+                                    {{ device.browser || '—'
+                                    }}{{ device.os ? ' · ' + device.os : '' }}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>{{ t('deviceIntelligence.table.identities') }}</dt>
+                                <dd [class.risk-text]="device.multiIdentity">
+                                    {{ device.identityCount }}
+                                    @if (device.multiIdentity) {
+                                        · {{ t('deviceIntelligence.table.risk') }}
+                                    }
+                                </dd>
+                            </div>
+                        </dl>
+
+                        <section>
+                            <h3>{{ t('deviceIntelligence.detail.ips') }}</h3>
+                            @if (device.ips.length) {
+                                <ul class="stack">
+                                    @for (ip of device.ips; track ip.ip + (ip.asn || '')) {
+                                        <li>
+                                            <strong>{{ ip.ip }}</strong>
+                                            <span
+                                                >{{ ip.asn || '—' }} · {{ t(networkKey(ip)) }}</span
+                                            >
+                                        </li>
+                                    }
+                                </ul>
+                            } @else {
+                                <p class="muted">{{ t('deviceIntelligence.detail.noIps') }}</p>
+                            }
+                        </section>
+
+                        <section>
+                            <h3>{{ t('deviceIntelligence.detail.identities') }}</h3>
+                            @if (device.identities.length) {
+                                <ul class="stack">
+                                    @for (
+                                        identity of device.identities;
+                                        track identity.masked + (identity.at || '')
+                                    ) {
+                                        <li>
+                                            <strong>{{ identity.masked }}</strong>
+                                            <span
+                                                >{{ kindLabel(identity.kind)
+                                                }}{{
+                                                    identity.at
+                                                        ? ' · ' + formatWhen(identity.at)
+                                                        : ''
+                                                }}</span
+                                            >
+                                        </li>
+                                    }
+                                </ul>
+                            } @else {
+                                <p class="muted">
+                                    {{ t('deviceIntelligence.detail.noIdentities') }}
+                                </p>
+                            }
+                        </section>
+
+                        <section>
+                            <h3>{{ t('deviceIntelligence.detail.timeline') }}</h3>
+                            @if (device.timeline.length) {
+                                <ol class="timeline">
+                                    @for (event of device.timeline; track event.at + event.type) {
+                                        <li>
+                                            <time [attr.datetime]="event.at">{{
+                                                formatWhen(event.at)
+                                            }}</time>
+                                            <p>{{ eventLabel(event.type, event.label) }}</p>
+                                            @if (event.ip) {
+                                                <p class="muted">{{ event.ip }}</p>
+                                            }
+                                        </li>
+                                    }
+                                </ol>
+                            } @else {
+                                <p class="muted">{{ t('deviceIntelligence.detail.noTimeline') }}</p>
+                            }
+                        </section>
+                    }
+                }
+            </div>
+        </div>
+    </dialog>
+</ng-container>

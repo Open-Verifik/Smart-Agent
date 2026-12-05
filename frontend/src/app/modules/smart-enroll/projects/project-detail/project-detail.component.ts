@@ -484,6 +484,12 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
         this._router.navigate(['/smart-enroll/projects']);
     }
 
+    goToDevices(): void {
+        const id = this.project()?._id;
+        if (!id) return;
+        this._router.navigate(['/smart-enroll/projects', id, 'devices']);
+    }
+
     goToRecords(step?: string): void {
         const id = this.project()?._id;
         if (!id) return;

@@ -33,6 +33,18 @@ export default [
             import('./project-record-detail.component').then((m) => m.ProjectRecordDetailComponent),
     },
     {
+        path: ':projectId/devices',
+        canActivate: [staffPermissionGuard],
+        data: {
+            permission: { any: [['smartEnrollProjects', 'read'], ['smartEnrollRecords', 'read']] },
+            product: 'smartEnroll',
+            projectsLink: '/smart-enroll/projects',
+            projectsTitleKey: 'smartEnrollProjects.title',
+        },
+        loadComponent: () =>
+            import('../../device-intelligence/device-intelligence-page.component').then((m) => m.DeviceIntelligencePageComponent),
+    },
+    {
         path: ':projectId/records',
         canActivate: [staffPermissionGuard],
         data: { permission: { resource: 'smartEnrollRecords', action: 'read' } },

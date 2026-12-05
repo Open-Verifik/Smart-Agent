@@ -1,0 +1,141 @@
+{
+    "deviceIntelligence": {
+        "title": "Dispositivos",
+        "breadcrumb": "Dispositivos",
+        "menu": "Dispositivos",
+        "subtitle": {
+            "smartAccess": "Navegadores que iniciaron sesión en este proyecto, con señales de identidad compartida y de red.",
+            "smartEnroll": "Navegadores vistos en los enrolamientos de este proyecto, con señales de identidad compartida y de red."
+        },
+        "backToProject": "Volver al proyecto",
+        "allProjects": "Todos los proyectos",
+        "loading": "Cargando dispositivos",
+        "retry": "Reintentar",
+        "empty": "No hay dispositivos en este periodo.",
+        "pageSize": "Filas por página",
+        "toggle": {
+            "label": "Huella del dispositivo",
+            "hint": "Desactivada por defecto. Enciéndela para registrar un identificador persistente en este proyecto.",
+            "saved": "Guardado"
+        },
+        "toggleSaved": "Huella del dispositivo actualizada",
+        "toggleError": "No se pudo guardar la huella del dispositivo",
+        "disabled": {
+            "title": "La huella del dispositivo está desactivada",
+            "noToggle": "Este proyecto no está registrando un identificador persistente. Cuando se active, los dispositivos aparecerán aquí.",
+            "body": {
+                "smartAccess": "Este proyecto no está registrando un identificador persistente del navegador. Actívalo para ver dispositivos que regresan, identidades compartidas y tráfico de VPN o hosting. El inicio de sesión sigue funcionando igual.",
+                "smartEnroll": "Este proyecto no está registrando un identificador persistente del navegador. Actívalo para ver dispositivos que regresan, identidades compartidas y tráfico de VPN o hosting. El enrolamiento sigue funcionando igual."
+            }
+        },
+        "unavailable": {
+            "title": "La inteligencia de dispositivos aún no está disponible",
+            "body": "El servicio de dispositivos no respondió para este proyecto. Reintenta cuando el API esté publicado."
+        },
+        "error": {
+            "title": "No se pudieron cargar los dispositivos",
+            "body": "Hubo un problema al consultar este proyecto. Reintenta en un momento."
+        },
+        "statsError": "No se pudieron cargar los totales.",
+        "listError": "No se pudo cargar la lista de dispositivos.",
+        "kpi": {
+            "group": "Totales de dispositivos",
+            "unique": "Dispositivos únicos",
+            "returning": "Que regresan",
+            "multi": "Con más de una identidad",
+            "vpn": "Parte VPN",
+            "hosting": "Hosting",
+            "vpnOrHosting": "VPN o hosting"
+        },
+        "chart": {
+            "newReturning": "Dispositivos nuevos y que regresan",
+            "new": "Nuevos",
+            "returning": "Que regresan",
+            "network": "VPN y hosting",
+            "vpn": "VPN",
+            "hosting": "Hosting",
+            "vpnOrHosting": "VPN o hosting",
+            "clear": "Otras redes",
+            "empty": "No hay datos para este periodo."
+        },
+        "asn": {
+            "title": "Redes principales",
+            "asn": "ASN",
+            "name": "Red",
+            "count": "Dispositivos",
+            "empty": "No hay datos de red para este periodo."
+        },
+        "breakdown": {
+            "title": "Navegadores y sistemas",
+            "browsers": "Navegadores",
+            "os": "Sistemas operativos",
+            "empty": "No hay datos de navegador o sistema para este periodo."
+        },
+        "filters": {
+            "search": "Id del dispositivo",
+            "group": "Filtros de dispositivos",
+            "multi": "Varias identidades",
+            "vpn": "VPN",
+            "all": "Todos",
+            "yes": "Sí",
+            "no": "No",
+            "clear": "Limpiar filtros"
+        },
+        "date": {
+            "group": "Rango de fechas",
+            "7d": "7 días",
+            "30d": "30 días",
+            "90d": "90 días",
+            "all": "Todo",
+            "custom": "Personalizado",
+            "range": "Rango personalizado",
+            "start": "Inicio",
+            "end": "Fin"
+        },
+        "table": {
+            "caption": "Dispositivos de este proyecto",
+            "device": "Dispositivo",
+            "lastSeen": "Última vez",
+            "firstSeen": "Primera vez",
+            "identities": "Identidades",
+            "network": "Red",
+            "browser": "Navegador",
+            "stability": "Estabilidad",
+            "risk": "Varias identidades"
+        },
+        "network": {
+            "vpn": "VPN",
+            "hosting": "Hosting",
+            "tor": "Tor",
+            "clear": "Otra"
+        },
+        "detail": {
+            "kicker": "Dispositivo",
+            "title": "Detalle del dispositivo",
+            "close": "Cerrar detalle del dispositivo",
+            "loading": "Cargando dispositivo",
+            "error": "No se pudo cargar este dispositivo.",
+            "notFound": "Este dispositivo no está en el proyecto.",
+            "stability": "Estabilidad",
+            "seen": "Primera y última vez",
+            "ips": "Direcciones IP y ASN",
+            "identities": "Identidades vinculadas",
+            "timeline": "Actividad",
+            "noIps": "No hay direcciones IP registradas.",
+            "noIdentities": "No hay identidades vinculadas.",
+            "noTimeline": "No hay actividad registrada.",
+            "identityKind": {
+                "login": "Inicio de sesión",
+                "signup": "Alta de cuenta",
+                "enrollment": "Enrolamiento"
+            },
+            "event": {
+                "identify": "Identificación",
+                "login": "Inicio de sesión",
+                "signup": "Alta de cuenta",
+                "enrollment": "Enrolamiento",
+                "seen": "Visto"
+            }
+        }
+    }
+}
