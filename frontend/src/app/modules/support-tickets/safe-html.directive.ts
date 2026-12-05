@@ -28,9 +28,12 @@ const SAFE_URL_PROTOCOLS = new Set(['https:', 'http:', 'mailto:']);
  * Validate a link href against a strict protocol allowlist (blocks `javascript:`, `data:`, `vbscript:`).
  */
 export function isSafeHref(rawHref: string | null | undefined): boolean {
-    const trimmed = String(rawHref || '').trim();
+    // Browsers drop tab/CR/LF inside URLs, so "/\t/evil.com" would still resolve protocol-relative.
+    const trimmed = String(rawHref || '').replace(/[\t\n\r]/g, '').trim();
     if (!trimmed) return false;
-    if (trimmed.startsWith('/')) return !trimmed.startsWith('//');
+    // "//host", "/\host", "\\host" and "\/host" are all protocol-relative to a browser.
+    if (/^[\/\\]{2}/.test(trimmed)) return false;
+    if (trimmed.startsWith('/')) return true;
     try {
         const parsed = new URL(trimmed, 'https://app.verifik.co');
         return SAFE_URL_PROTOCOLS.has(parsed.protocol.toLowerCase());
