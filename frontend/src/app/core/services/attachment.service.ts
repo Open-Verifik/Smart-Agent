@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from 'environments/environment';
-import { Observable, catchError, throwError } from 'rxjs';
+import { Observable, catchError, firstValueFrom, throwError } from 'rxjs';
 
 /** Source bucket for an uploaded attachment (mirrors backend enum). */
 export type AttachmentSource = 'project' | 'support-ticket';
@@ -11,6 +11,8 @@ export interface Attachment {
     _id: string;
     name: string;
     url: string;
+    signedUrl?: string;
+    expiresAt?: string;
     size?: number;
     type?: string;
     source?: AttachmentSource;
@@ -91,28 +93,75 @@ export class AttachmentService {
             .pipe(catchError((err) => throwError(() => err)));
     }
 
+    /** Request a fresh 15-minute signed download URL for a private attachment. */
+    refreshAttachmentUrl(
+        id: string
+    ): Observable<{ data: Attachment & { signedUrl: string; expiresAt: string } }> {
+        return this._http
+            .post<{ data: Attachment & { signedUrl: string; expiresAt: string } }>(
+                `${this.apiUrl}/v2/attachments/${id}/refresh-url`,
+                {},
+                { headers: this.authHeaders }
+            )
+            .pipe(catchError((err) => throwError(() => err)));
+    }
+
+    /** Resolve relative backend signed paths (`/v2/attachments/signed/...`) against `environment.apiUrl`. */
+    resolveDownloadUrl(rawUrl?: string | null): string {
+        const value = String(rawUrl || '').trim();
+        if (!value) return '';
+        if (/^https?:\/\//i.test(value)) return value;
+        const base = this.apiUrl.replace(/\/+$/, '');
+        return `${base}${value.startsWith('/') ? '' : '/'}${value}`;
+    }
+
     /**
-     * Download via CDN URL (public). Falls back to opening in a new tab if fetch fails.
+     * Download an attachment via its signed expiring URL.
+     * If the token has expired (HTTP 410) or been rejected (403), refreshes the signed link
+     * via `POST /v2/attachments/:id/refresh-url` and retries once automatically.
      */
     async downloadAttachmentFromUrl(attachment: Attachment): Promise<void> {
-        if (!attachment?.url) {
+        const initialTarget = this.resolveDownloadUrl(attachment?.signedUrl || attachment?.url);
+        if (!initialTarget && !attachment?._id) {
             throw new Error('Attachment URL is missing');
         }
-        try {
-            const response = await fetch(attachment.url);
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
+
+        const backendOrigin = this.apiUrl.replace(/\/+$/, '');
+        const fetchFile = async (url: string): Promise<Response> => {
+            const isBackendTarget = url.startsWith(backendOrigin) || (url.startsWith('/') && !url.startsWith('//'));
+            return fetch(url, {
+                credentials: 'omit',
+                headers: isBackendTarget ? this.authHeaders : undefined,
+            });
+        };
+
+        let targetUrl = initialTarget;
+        let response = targetUrl ? await fetchFile(targetUrl) : null;
+
+        if ((!response || response.status === 410 || response.status === 403) && attachment?._id) {
+            const refreshed = await firstValueFrom(this.refreshAttachmentUrl(attachment._id));
+            const nextUrl = this.resolveDownloadUrl(refreshed?.data?.signedUrl || refreshed?.data?.url);
+            if (!nextUrl) {
+                throw new Error('Failed to refresh attachment download link');
             }
-            const blob = await response.blob();
-            const objectUrl = URL.createObjectURL(blob);
-            const anchor = document.createElement('a');
-            anchor.href = objectUrl;
-            anchor.download = attachment.name?.trim() || 'attachment';
-            anchor.rel = 'noopener noreferrer';
-            anchor.click();
-            URL.revokeObjectURL(objectUrl);
-        } catch {
-            window.open(attachment.url, '_blank', 'noopener,noreferrer');
+            attachment.url = refreshed.data.url;
+            attachment.signedUrl = refreshed.data.signedUrl;
+            attachment.expiresAt = refreshed.data.expiresAt;
+            targetUrl = nextUrl;
+            response = await fetchFile(targetUrl);
         }
+
+        if (!response || !response.ok) {
+            throw new Error(`HTTP ${response?.status ?? 'ERR'}`);
+        }
+
+        const blob = await response.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = objectUrl;
+        anchor.download = attachment.name?.trim() || 'attachment';
+        anchor.rel = 'noopener noreferrer';
+        anchor.click();
+        URL.revokeObjectURL(objectUrl);
     }
 }

@@ -362,7 +362,7 @@
                                             </div>
                                             <div
                                                 class="min-w-4 pt-1 text-sm leading-relaxed [&_a]:underline"
-                                                [innerHTML]="safeMessageHtml(thread.message)"
+                                                [appSafeHtml]="thread.message"
                                             ></div>
                                             @if (populatedThreadAttachments(thread).length) {
                                                 <div

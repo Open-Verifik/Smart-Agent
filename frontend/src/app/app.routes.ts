@@ -172,6 +172,33 @@ export const appRoutes: Route[] = [
                 loadChildren: () =>
                     import('app/modules/smart-tools/smart-tools.routes').then((m) => m.default),
             },
+            {
+                path: 'support',
+                canActivate: [staffPermissionGuard],
+                data: { permission: { resource: 'supportTickets', action: 'read' } },
+                loadComponent: () =>
+                    import(
+                        'app/modules/support-tickets/support-center-page/support-center-page.component'
+                    ).then((m) => m.SupportCenterPageComponent),
+            },
+            {
+                path: 'support/guides/:articleId',
+                canActivate: [staffPermissionGuard],
+                data: { permission: { resource: 'supportTickets', action: 'read' } },
+                loadComponent: () =>
+                    import(
+                        'app/modules/support-tickets/support-guide-detail-page/support-guide-detail-page.component'
+                    ).then((m) => m.SupportGuideDetailPageComponent),
+            },
+            {
+                path: 'support/:ticketId',
+                canActivate: [staffPermissionGuard],
+                data: { permission: { resource: 'supportTickets', action: 'read' } },
+                loadComponent: () =>
+                    import(
+                        'app/modules/support-tickets/support-center-page/support-center-page.component'
+                    ).then((m) => m.SupportCenterPageComponent),
+            },
         ],
     },
 
