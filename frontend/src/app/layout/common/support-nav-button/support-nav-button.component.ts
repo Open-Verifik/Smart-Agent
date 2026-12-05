@@ -37,6 +37,6 @@ export class SupportNavButtonComponent {
     private readonly _quickChatService = inject(QuickChatService);
 
     openSupport(): void {
-        this._quickChatService.requestOpenPanel({ tab: 'tickets' });
+        this._quickChatService.requestOpenPanel({ tab: 'ask' });
     }
 }

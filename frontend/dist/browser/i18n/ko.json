@@ -13891,5 +13891,97 @@
         "tabCurl": "cURL 워크플로",
         "copySnippet": "스니펫 복사",
         "copied": "복사됨!"
+    },
+    "supportHub": {
+        "launcher": "도움말",
+        "close": "닫기",
+        "title": "Verifik 지원",
+        "subtitle": "즉시 AI 답변 및 실시간 지원 채팅",
+        "expandFullPage": "전체 지원 센터 열기",
+        "on": "켜짐",
+        "off": "꺼짐",
+        "tabs": {
+            "ask": "AI 질문",
+            "tickets": "티켓",
+            "help": "가이드"
+        },
+        "ask": {
+            "welcomeTitle": "Verifik에 대해 무엇이든 물어보세요",
+            "welcomeBody": "API 토큰, 실시간 엔드포인트 가격, 크레딧, 오류에 대한 즉시 답변을 받거나 클릭 한 번으로 지원 티켓을 열 수 있습니다.",
+            "placeholder": "토큰, 엔드포인트, 가격에 대해 질문...",
+            "send": "전송",
+            "thinking": "가이드 및 실시간 엔드포인트 검색 중...",
+            "error": "지원 도우미에 연결할 수 없습니다. 다시 시도하거나 티켓을 열어주세요.",
+            "handoffTicket": "지원 티켓으로 전환",
+            "handoffUrgent": "긴급 티켓 열기 (1시간 SLA)"
+        },
+        "topics": {
+            "smartCheck": "SmartCheck API",
+            "billing": "결제 및 크레딧",
+            "integration": "API 키 및 인증",
+            "smartEnroll": "SmartEnroll KYC",
+            "smartAccess": "SmartAccess OTP",
+            "other": "기타"
+        },
+        "tickets": {
+            "signInTitle": "티켓을 보려면 로그인하세요",
+            "signInBody": "Verifik 계정으로 로그인하여 지원 티켓을 만들고 답변하세요.",
+            "back": "뒤로",
+            "newTitle": "새 지원 채팅",
+            "newShort": "새로 만들기",
+            "composerIntro": "주제를 선택하고 상황을 알려주세요. 즉시 대화가 시작됩니다.",
+            "topicLabel": "주제",
+            "subjectOptional": "짧은 제목 (선택 사항)",
+            "subjectPlaceholder": "예: API 엔드포인트 401 오류",
+            "urgentToggle": "긴급 프로덕션 장애 (1시간 연속 SLA)",
+            "attachFile": "스크린샷 또는 파일 첨부",
+            "messagePlaceholder": "문제를 설명해 주세요... (Enter로 전송)",
+            "replyPlaceholder": "답장을 입력하세요... (Enter로 전송)",
+            "searchPlaceholder": "#번호 또는 제목 검색...",
+            "filters": {
+                "all": "전체",
+                "open": "진행 중",
+                "closed": "해결됨"
+            },
+            "emptyTitle": "아직 대화가 없습니다",
+            "emptyBody": "먼저 AI 도우미에게 질문하거나 Verifik 지원팀과 채팅을 시작하세요.",
+            "startFirst": "채팅 티켓 시작",
+            "loadError": "티켓을 불러오지 못했습니다.",
+            "createError": "티켓을 생성하지 못했습니다. 다시 시도해 주세요.",
+            "supportTeam": "Verifik 지원팀",
+            "you": "나",
+            "urgentSlaActive": "긴급 1시간 연속 SLA 활성",
+            "slaDue": "첫 응답 기한:",
+            "standardSla": "표준 지원 SLA 활성",
+            "escalateUrgent": "긴급으로 에스컬레이션 (1시간)"
+        },
+        "help": {
+            "searchPlaceholder": "가이드 검색 (토큰, 가격, 청구서)...",
+            "directEmail": "지원 직통 이메일",
+            "copy": "복사",
+            "copied": "복사됨",
+            "openFullCenter": "전체 지원 센터 열기"
+        },
+        "guideDetail": {
+            "readMore": "전체 가이드 읽기",
+            "backToGuides": "가이드로 돌아가기",
+            "minRead": "분 소요",
+            "tryApiShort": "API 테스트",
+            "interactiveHelperBadge": "인터랙티브 API 호출 도우미",
+            "stepByStep": "단계별 안내",
+            "proTips": "실무 팁 및 주의사항",
+            "liveEndpointsTitle": "실시간 엔드포인트 및 요금",
+            "liveEndpointsSubtitle": "워크스페이스의 최신 경로 및 USD 단가.",
+            "tryInSmartCheck": "SmartCheck에서 열기",
+            "copyCode": "코드 복사",
+            "runTestCall": "테스트 호출 실행",
+            "openPostman": "Postman 열기",
+            "liveResponse": "실시간 응답",
+            "sampleResponse": "예시 JSON 응답",
+            "relatedGuides": "관련 가이드",
+            "askAiAboutThis": "AI에게 질문",
+            "needHumanHelp": "티켓 열기",
+            "notFoundTitle": "가이드를 찾을 수 없습니다"
+        }
     }
 }

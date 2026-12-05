@@ -13891,5 +13891,97 @@
         "tabCurl": "cURL 工作流",
         "copySnippet": "复制代码片段",
         "copied": "已复制！"
+    },
+    "supportHub": {
+        "launcher": "帮助",
+        "close": "关闭",
+        "title": "Verifik 支持",
+        "subtitle": "AI 即时解答与在线工单对话",
+        "expandFullPage": "打开完整支持中心",
+        "on": "开启",
+        "off": "关闭",
+        "tabs": {
+            "ask": "问 AI",
+            "tickets": "工单",
+            "help": "指南"
+        },
+        "ask": {
+            "welcomeTitle": "随时询问关于 Verifik 的任何问题",
+            "welcomeBody": "即时获取 API Token、实时接口价格、额度或错误排查答案，也可一键转为人工支持工单。",
+            "placeholder": "询问 Token、接口地址、价格...",
+            "send": "发送",
+            "thinking": "正在检索文档与实时接口...",
+            "error": "暂时无法连接助手，请重试或直接提交工单。",
+            "handoffTicket": "一键转为支持工单",
+            "handoffUrgent": "提交紧急工单 (1小时 SLA)"
+        },
+        "topics": {
+            "smartCheck": "SmartCheck API",
+            "billing": "账单与额度",
+            "integration": "API 密钥与认证",
+            "smartEnroll": "SmartEnroll KYC",
+            "smartAccess": "SmartAccess OTP",
+            "other": "其他"
+        },
+        "tickets": {
+            "signInTitle": "登录后查看工单",
+            "signInBody": "请使用您的 Verifik 工作区账号登录以创建和回复工单。",
+            "back": "返回",
+            "newTitle": "新建支持对话",
+            "newShort": "新建",
+            "composerIntro": "选择主题并输入您的问题，立即开始实时工单对话。",
+            "topicLabel": "主题",
+            "subjectOptional": "简短标题（可选）",
+            "subjectPlaceholder": "例如：调用接口返回 401 错误",
+            "urgentToggle": "生产环境紧急故障（1小时连续 SLA）",
+            "attachFile": "添加截图或附件",
+            "messagePlaceholder": "请描述您遇到的问题...（按 Enter 发送）",
+            "replyPlaceholder": "输入回复...（按 Enter 发送）",
+            "searchPlaceholder": "搜索工单号或标题...",
+            "filters": {
+                "all": "全部",
+                "open": "处理中",
+                "closed": "已解决"
+            },
+            "emptyTitle": "暂无工单对话",
+            "emptyBody": "您可以先向 AI 助手提问，或直接发起支持对话。",
+            "startFirst": "发起支持对话",
+            "loadError": "暂时无法加载工单列表。",
+            "createError": "创建工单失败，请重试。",
+            "supportTeam": "Verifik 支持团队",
+            "you": "您",
+            "urgentSlaActive": "紧急 1 小时连续 SLA 已生效",
+            "slaDue": "首次响应截止时间：",
+            "standardSla": "标准支持 SLA 已生效",
+            "escalateUrgent": "升级为紧急 (1小时)"
+        },
+        "help": {
+            "searchPlaceholder": "搜索指南（Token、价格、发票）...",
+            "directEmail": "支持直通邮箱",
+            "copy": "复制",
+            "copied": "已复制",
+            "openFullCenter": "打开完整支持中心"
+        },
+        "guideDetail": {
+            "readMore": "阅读完整指南",
+            "backToGuides": "返回指南列表",
+            "minRead": "分钟阅读",
+            "tryApiShort": "测试 API",
+            "interactiveHelperBadge": "交互式 API 调用助手",
+            "stepByStep": "分步操作指南",
+            "proTips": "实用提示与注意事项",
+            "liveEndpointsTitle": "实时接口与价格",
+            "liveEndpointsSubtitle": "来自您工作区的实时目录路径与美元单价。",
+            "tryInSmartCheck": "在 SmartCheck 中打开",
+            "copyCode": "复制代码",
+            "runTestCall": "运行测试调用",
+            "openPostman": "打开 Postman",
+            "liveResponse": "实时响应",
+            "sampleResponse": "示例 JSON 响应",
+            "relatedGuides": "相关指南",
+            "askAiAboutThis": "向 AI 提问",
+            "needHumanHelp": "提交工单",
+            "notFoundTitle": "未找到该指南"
+        }
     }
 }
