@@ -41,6 +41,30 @@ export interface SupportInteractiveApi {
     sampleResponse?: unknown;
 }
 
+export interface SupportKbComparisonTable {
+    caption: string;
+    columns: string[];
+    rows: string[][];
+}
+
+export interface SupportLivePlan {
+    product: 'smartEnroll' | 'smartAccess' | 'smartSign' | 'smartCheck' | 'platform' | string;
+    productLabel: string;
+    code: string;
+    name: string;
+    description: string;
+    priceUsd: number;
+    currency: string;
+    interval: string;
+    intervalLabel: string;
+    trialDays: number;
+    unitPriceUsd: number;
+    meteredUnitPriceUsd: number;
+    quotas: Record<string, number | boolean>;
+    highlights: string[];
+    route: string;
+}
+
 export interface SupportKbArticle {
     id: string;
     category: string;
@@ -54,6 +78,7 @@ export interface SupportKbArticle {
     keywords: string[];
     steps?: SupportKbStep[];
     proTips?: string[];
+    comparisonTable?: SupportKbComparisonTable | null;
     interactiveApi?: SupportInteractiveApi | null;
     quickActions: SupportQuickAction[];
     score?: number;
@@ -63,6 +88,7 @@ export interface SupportKbArticleDetailResponse {
     article: SupportKbArticle;
     categoryLabel: string;
     liveEndpoints: SupportLiveEndpoint[];
+    livePlans?: SupportLivePlan[];
     relatedArticles: SupportKbArticle[];
     supportEmail: string;
 }
@@ -81,12 +107,13 @@ export interface SupportRagResponse {
     answer: string;
     citations: SupportKbArticle[];
     liveEndpoints: SupportLiveEndpoint[];
+    livePlans?: SupportLivePlan[];
     quickActions: SupportQuickAction[];
     suggestedCategory: SupportTicketCategory;
     suggestTicketEscalation: boolean;
     suggestUrgent: boolean;
     confidence: 'high' | 'medium' | 'low';
-    mode: 'hybrid_llm' | 'deterministic_bm25';
+    mode: 'hybrid_llm' | 'deterministic_bm25' | 'off_topic_guard';
     supportEmail: string;
 }
 
@@ -152,14 +179,14 @@ export function parseSmartAgentRouteContext(rawUrl: string): SmartAgentRouteCont
             contextKey: 'billing',
             ticketCategory: 'billing',
             suggestedPromptsEn: [
-                'How do pricing and credits work?',
-                'How do I add credits with Stripe or PSE?',
-                'Where do I download my DIAN / fiscal invoices?',
+                'Compare Pay-as-you-go credits vs monthly plans',
+                'What are the SmartEnroll & SmartAccess plans and benefits?',
+                'How do I add credits with Stripe or Colombian PSE?',
             ],
             suggestedPromptsEs: [
-                '¿Cómo funcionan los precios y créditos?',
+                'Compara créditos Pay-as-you-go vs planes mensuales',
+                '¿Qué planes y beneficios tienen SmartEnroll y SmartAccess?',
                 '¿Cómo recargo créditos con tarjeta o PSE?',
-                '¿Dónde descargo mis facturas DIAN?',
             ],
         };
     }
@@ -169,14 +196,14 @@ export function parseSmartAgentRouteContext(rawUrl: string): SmartAgentRouteCont
             contextKey: 'smart_enroll',
             ticketCategory: 'smartEnroll',
             suggestedPromptsEn: [
+                'Compare SmartEnroll plans, prices & included checks',
                 'How do I set up a KYC flow in SmartEnroll?',
                 'Why is facial liveness or camera failing?',
-                'How do webhooks notify KYC completion?',
             ],
             suggestedPromptsEs: [
+                'Compara planes, precios y cuotas de SmartEnroll',
                 '¿Cómo creo un flujo KYC en SmartEnroll?',
                 '¿Por qué falla el liveness o la cámara?',
-                '¿Cómo configuro webhooks de KYC?',
             ],
         };
     }
@@ -186,14 +213,14 @@ export function parseSmartAgentRouteContext(rawUrl: string): SmartAgentRouteCont
             contextKey: 'smart_access',
             ticketCategory: 'smartAccess',
             suggestedPromptsEn: [
+                'Compare SmartAccess plans, prices & OTP/biometric limits',
                 'How do I set up passwordless OTP login?',
                 'How do redirect URLs work in SmartAccess?',
-                'How do I get my API token?',
             ],
             suggestedPromptsEs: [
+                'Compara planes, precios y límites de SmartAccess',
                 '¿Cómo configuro login sin contraseña (OTP)?',
                 '¿Cómo funcionan las URLs de redirección?',
-                '¿Cómo obtengo mi token de API?',
             ],
         };
     }
@@ -219,15 +246,15 @@ export function parseSmartAgentRouteContext(rawUrl: string): SmartAgentRouteCont
         contextKey: 'general',
         ticketCategory: 'other',
         suggestedPromptsEn: [
-            'How do I get my API token?',
-            'Where are all the API endpoints & prices?',
-            'How do I add credits and download invoices?',
+            'Compare Verifik plans, prices & benefits',
+            'How much do Colombia Cédula & RUNT endpoints cost?',
+            'How do I get my Bearer API token?',
             'How does Urgent 1h SLA escalation work?',
         ],
         suggestedPromptsEs: [
-            '¿Cómo obtengo mi token de API?',
-            '¿Dónde encuentro los endpoints y precios?',
-            '¿Cómo recargo créditos y descargo facturas?',
+            'Compara planes, precios y beneficios de Verifik',
+            '¿Cuánto cuestan los endpoints de Cédula y RUNT?',
+            '¿Cómo obtengo mi token Bearer de API?',
             '¿Cómo funciona el SLA urgente de 1 hora?',
         ],
     };
