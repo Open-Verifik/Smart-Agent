@@ -6876,7 +6876,17 @@
             "emptyFolderDropHint": "将端点拖放到此处",
             "cancel": "取消",
             "save": "保存",
-            "layoutLoadError": "无法加载已保存的布局；仅显示目录。"
+            "layoutLoadError": "无法加载已保存的布局；仅显示目录。",
+            "tabCategories": "分类",
+            "tabFolders": "我的文件夹",
+            "filterByCategory": "按分类筛选",
+            "allCategories": "全部",
+            "expandAll": "展开全部分类",
+            "collapseAll": "收起全部分类",
+            "emptyFoldersTitle": "还没有文件夹",
+            "emptyFoldersBody": "创建文件夹来整理常用接口，或从分类中固定 API 以便快速访问。",
+            "browseCategories": "浏览分类",
+            "noFolderResults": "没有匹配的文件夹或已保存接口"
         },
         "requestEditor": {
             "title": "请求",
@@ -6976,7 +6986,13 @@
                 "description": "在 Sandbox 模式下，这些测试值会返回可预测的响应。选择一个配置文件以自动填充请求参数。",
                 "selectLabel": "测试配置文件",
                 "profileMeta": "{{gender}} · {{birthDate}}"
-            }
+            },
+            "costShort": "费用",
+            "copyUrl": "复制链接",
+            "copiedUrl": "已复制",
+            "fillSamplePrompt": "不确定填写什么？",
+            "fillSampleHint": "一键载入免费沙盒测试样例。",
+            "fillSampleButton": "填入示例"
         },
         "responseViewer": {
             "title": "响应",
@@ -7024,7 +7040,9 @@
             "errorTechnicalDetails": "技术详情",
             "endpointOutOfServiceTitle": "数据源暂时不可用",
             "endpointOutOfServiceBody": "官方数据源出现临时中断，目前无法完成此请求。请稍后再试，或使用沙盒模式进行测试。",
-            "retryRequest": "重试请求"
+            "retryRequest": "重试请求",
+            "printReportTooltip": "打印或保存 PDF 核验报告",
+            "noResponseHint": "填写参数（或点击填入示例）后点击发送，结果将显示在这里。"
         },
         "dynamicQuery": {
             "priceRange": "从 {{standard}} · 最高 {{premium}} 积分",
@@ -7041,6 +7059,91 @@
             "keys": "键",
             "null": "空",
             "emptyObject": "{}"
+        },
+        "regions": {
+            "all": "全部",
+            "global": "全球",
+            "latam": "拉丁美洲",
+            "northAmerica": "北美",
+            "europe": "欧洲",
+            "apac": "亚太地区",
+            "mea": "中东和非洲",
+            "filterAria": "按地区筛选国家"
+        },
+        "atlas": {
+            "pinHint": "将常用市场固定到快捷栏"
+        },
+        "workbench": {
+            "openTabs": "已打开的接口",
+            "closeTab": "关闭标签页",
+            "sandbox": "沙盒",
+            "production": "生产环境",
+            "sandboxTooltip": "当前为沙盒测试环境",
+            "productionTooltip": "当前为线上生产环境"
+        },
+        "tour": {
+            "guideButton": "指南",
+            "triggerTooltip": "开始 30 秒交互式引导",
+            "stepCounter": "第 {{current}} / {{total}} 步",
+            "close": "关闭指南",
+            "skip": "跳过",
+            "back": "上一步",
+            "next": "下一步",
+            "done": "完成",
+            "step1Title": "1. 选择国家或全球服务",
+            "step1Body": "点击国家卡片（或按 ⌘K）按地区筛选市场，或使用快捷栏一键切换常用国家。",
+            "step1Tip": "提示：固定常用市场即可一键切换。",
+            "step2Title": "2. 按分类筛选或保存到文件夹",
+            "step2Body": "使用分类筛选快速定位接口，或将常用验证整理到“我的文件夹”。",
+            "step2Tip": "提示：悬停接口可固定或移动到自定义文件夹。",
+            "step3Title": "3. 填写参数或一键填入示例",
+            "step3Body": "在下方输入证件号或车牌号。不确定格式？点击“填入示例”即可加载免费沙盒测试数据。",
+            "step3Tip": "提示：常规查询无需修改 Headers 标签页。",
+            "step4Title": "4. 安全测试并分享给开发者",
+            "step4Body": "点击发送（或 ⌘↵）执行验证。通过“分享”可复制直达链接或自动隐藏密钥的 cURL 给开发团队。",
+            "step4Tip": "提示：CREDITS 使用账户余额；x402 为可选钱包按次付费。",
+            "step5Title": "5. 查看表格报告或打印 PDF",
+            "step5Body": "切换到表格视图阅读清晰报告，或点击打印导出 PDF 留档。",
+            "step5Tip": "随时可点击顶部“指南”按钮重新查看。"
+        },
+        "help": {
+            "sandboxTitle": "沙盒测试模式已开启",
+            "sandboxBody": "当前使用免费示例数据测试，点击发送不会扣费或查询真实数据源。准备好真实核验后可在账户设置中切换到生产环境。",
+            "productionTitle": "生产环境模式",
+            "productionBody": "请求将查询实时官方数据源，并按接口标注价格扣除额度（或 x402）。",
+            "billingTitle": "计费方式说明",
+            "recommended": "推荐",
+            "creditsShortTooltip": "使用 Verifik 账户余额（推荐）",
+            "x402ShortTooltip": "使用加密钱包按次支付（x402）",
+            "creditsBody": "自动从您的 Verifik 账户余额扣除；沙盒模式下免费。",
+            "x402Body": "可选 Web3 模式：无需预充值，直接通过已连接钱包按次付费。"
+        },
+        "share": {
+            "button": "分享",
+            "tooltip": "复制链接或 cURL 给开发者",
+            "title": "分享给开发者",
+            "copyLink": "复制直达链接",
+            "copyLinkHint": "直接打开当前国家与接口",
+            "copyCurl": "复制安全 cURL",
+            "copyCurlHint": "包含已填参数，API 令牌已自动脱敏",
+            "copied": "已复制"
+        },
+        "quickStart": {
+            "availableCount": "共 {{count}} 项可用验证",
+            "title": "运行您的第一次核验",
+            "subtitleSandbox": "在下方或左侧任选一项接口。沙盒模式已开启，可使用示例数据免费测试。",
+            "subtitleLive": "在下方选择热门核验，或在左侧按国家和分类浏览接口。",
+            "tourButton": "30 秒快速引导",
+            "step1Tag": "第 1 步",
+            "step1Title": "选择接口",
+            "step1Body": "在左侧按国家与分类筛选。",
+            "step2Tag": "第 2 步",
+            "step2Title": "填写或用示例",
+            "step2Body": "输入信息或点击“填入示例”。",
+            "step3Tag": "第 3 步",
+            "step3Title": "查看与导出报告",
+            "step3Body": "查看表格报告、打印 PDF 或分享给开发。",
+            "popularInCountry": "{{country}} 常用核验"
         }
     },
     "proofCard": {
