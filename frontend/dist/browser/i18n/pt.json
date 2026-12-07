@@ -1940,7 +1940,7 @@
                 "subscribe_smart_access": "Assinar o plano gratuito do Smart Access e criar primeiro projeto",
                 "subscribe_smart_enroll": "Assinar o plano gratuito do Smart Enroll e criar primeiro projeto",
                 "add_billing_details": "Adicionar detalhes de faturamento",
-                "complete_kyc": "Completar a verificação de identidade KYC"
+                "complete_kyc": "Verificar identidade (KYC)"
             },
             "completeTask": "Concluir tarefa",
             "explanations": {
@@ -2018,7 +2018,7 @@
                 "sectionApiReference": "Referência técnica da API",
                 "close": "Fechar",
                 "goToTask": "Ir para a tarefa",
-                "verifyIdentity": "Verificar identidade",
+                "verifyIdentity": "Verificar identidade (KYC)",
                 "helpTooltip": "Saiba mais sobre esta tarefa"
             }
         },
@@ -2123,6 +2123,7 @@
             "title": "Verifique a sua empresa para passar à Produção.",
             "body": "Para usar a Produção, precisamos de rever as informações da sua empresa para os nossos reguladores e parceiros. Os créditos gratuitos desbloqueiam-se ao comprar créditos ou assinar um plano pago.",
             "cta": "Iniciar verificação da empresa",
+            "kycCta": "Verificar identidade (KYC)",
             "pendingTitle": "A verificação da sua empresa está em análise.",
             "pendingBody": "Estamos a rever as informações da sua empresa. A Produção ativa-se no fim da verificação. Os créditos gratuitos desbloqueiam-se ao comprar créditos ou assinar um plano pago.",
             "step1": "Fornecer informações da empresa",
@@ -2853,7 +2854,7 @@
             "pendingText": "A sua verificação está em análise. Avisaremos quando estiver concluída.",
             "creditTitle": "Desbloqueie os créditos grátis",
             "creditText": "Faça a primeira recarga ou escolha um plano pago.",
-            "cta": "Verificar identidade",
+            "cta": "Verificar identidade (KYC)",
             "pendingCta": "Análise pendente",
             "rechargeCta": "Recarregar créditos"
         },
