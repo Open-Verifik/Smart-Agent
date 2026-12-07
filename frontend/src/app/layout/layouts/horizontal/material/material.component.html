@@ -14,14 +14,11 @@
         <ng-container fuseVerticalNavigationContentHeader>
             <!-- Logo -->
             <div class="flex h-20 items-center px-8 pt-6">
-                <img
-                    class="w-24 dark:hidden"
+                <verifik-seasonal-logo
+                    variant="wordmark"
                     src="/images/logo/logo_verifik_brand.svg"
-                    alt="Logo image"
-                />
-                <img
-                    class="hidden w-24 dark:flex"
-                    src="/images/logo/logo_verifik_brand_on_dark.svg"
+                    darkSrc="/images/logo/logo_verifik_brand_on_dark.svg"
+                    imgClass="w-24"
                     alt="Logo image"
                 />
             </div>
@@ -50,16 +47,11 @@
                 <!-- Logo -->
                 @if (!isScreenSmall) {
                     <div class="mx-2 flex items-center">
-                        <!-- Light version -->
-                        <img
-                            class="w-24 dark:hidden"
+                        <verifik-seasonal-logo
+                            variant="wordmark"
                             src="/images/logo/logo_verifik_brand.svg"
-                            alt="Logo image"
-                        />
-                        <!-- Dark version (white wordmark) -->
-                        <img
-                            class="hidden w-24 dark:flex"
-                            src="/images/logo/logo_verifik_brand_on_dark.svg"
+                            darkSrc="/images/logo/logo_verifik_brand_on_dark.svg"
+                            imgClass="w-24"
                             alt="Logo image"
                         />
                     </div>
