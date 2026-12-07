@@ -7083,7 +7083,9 @@
         },
         "themes": {
             "theme-default": "Default"
-        }
+        },
+        "appearance": "Appearance",
+        "moreOptions": "More layouts"
     },
     "postman": {
         "demoCta": {
