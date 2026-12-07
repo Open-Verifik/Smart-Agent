@@ -37,7 +37,11 @@ import {
     getHistoryBillingTooltipParams,
     isDynamicQueryPremiumAdjustment,
 } from '../postman/postman-billing.util';
-import { historyNotChargedExplanationKey, isHistoryRequestNotCharged } from './history-charge.util';
+import {
+    historyNotChargedExplanationKey,
+    isHistoryRequestNotCharged,
+    resolveHistoryExportCost,
+} from './history-charge.util';
 import {
     POSTMAN_HISTORY_PREFILL_STORAGE_KEY,
     PostmanHistoryPrefillPayload,
@@ -781,7 +785,7 @@ export class HistoryComponent implements OnInit, OnDestroy {
     };
 
     private _exportCost = (row: ApiRequest): string =>
-        this.isNotCharged(row) ? this._t('history.notCharged') : this.formatCost(row.cost);
+        resolveHistoryExportCost(row, this.formatCost, this._t('history.notCharged'));
 
     private _exportParams = (row: ApiRequest): Record<string, unknown> => {
         const params = row.params;

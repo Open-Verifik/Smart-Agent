@@ -30,7 +30,11 @@ import { DateTime } from 'luxon';
 import { EMPTY, firstValueFrom, Subject } from 'rxjs';
 import { catchError, debounceTime, switchMap, takeUntil } from 'rxjs/operators';
 import * as XLSX from 'xlsx';
-import { historyNotChargedExplanationKey, isHistoryRequestNotCharged } from '../../history/history-charge.util';
+import {
+    historyNotChargedExplanationKey,
+    isHistoryRequestNotCharged,
+    resolveHistoryExportCost,
+} from '../../history/history-charge.util';
 import { FACE_RECOGNITION_CODES } from '../biometrics/biometrics.constants';
 import {
     ApiRequestDetail,
@@ -508,7 +512,7 @@ export class SmartEnrollUsageHistoryComponent implements OnInit, OnDestroy {
     }
 
     private _exportCost(row: ApiRequestRow): string {
-        return this.isNotCharged(row) ? this._t('history.notCharged') : this.formatCost(row.cost);
+        return resolveHistoryExportCost(row, (c) => this.formatCost(c ?? undefined), this._t('history.notCharged'));
     }
 
     private _exportFileName(format: HistoryExportFormat): string {

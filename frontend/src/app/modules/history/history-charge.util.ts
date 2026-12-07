@@ -18,8 +18,11 @@
 
 export const CEDULA_CHARGE_ON_NOT_FOUND_PATHS = ['/v2/co/cedula'] as const;
 
-/** Used only when the row has no endpoint path. */
-export const CEDULA_CHARGE_ON_NOT_FOUND_CODES = ['colombia_api_identity_lookup'] as const;
+/** Used only when the row has no endpoint path. Includes billAsCode swap for CEDULA NO EXISTE. */
+export const CEDULA_CHARGE_ON_NOT_FOUND_CODES = [
+    'colombia_api_identity_lookup',
+    'colombia_api_identity_lookup_vigencia',
+] as const;
 
 /** Colombia RUNT routes that deduct credits on HTTP 404 with code NotFound. */
 export const RUNT_CHARGE_ON_NOT_FOUND_PATHS = [
@@ -65,12 +68,14 @@ export interface HistoryChargeRow {
     endpoint?: string | null;
     code?: string | null;
     method?: string | null;
+    cost?: number | string | null;
     charged?: boolean | null;
     creditsCharged?: number | string | null;
     credits?: { charged?: boolean | null; amount?: number | string | null } | null;
     billing?: { chargedCredits?: number | string | null } | null;
     apiResponse?: unknown;
     response?: unknown;
+    exception?: unknown;
     paymentTx?: string | null;
     paymentAmount?: string | number | null;
 }
@@ -108,12 +113,44 @@ export const isHistoryRequestCharged = (row?: HistoryChargeRow | null): boolean 
     if (hasOnChainPayment(row)) return true;
 
     const statusCode = parseStatusCode(row.statusCode);
+    const numericCost = parseNumeric(row.cost);
+    const rowFailed = isFailedRow(row) || (statusCode != null && statusCode >= 400);
+
     if (isPendingRow(row) && (statusCode == null || statusCode < 400)) return false;
+    // Post-cutover verifik-backend logs cost = 0 for every unbilled failure, including
+    // non-billable 404s (e.g. MissingParameter or failed billAsCode swaps).
+    if (rowFailed && numericCost === 0) return false;
     if (statusCode != null && statusCode >= 400) return isBillableNotFound(row, statusCode);
     if (statusCode != null && statusCode >= 200 && statusCode < 400) return true;
     if (isFailedRow(row)) return false;
     if (isSuccessRow(row)) return true;
     return false;
+};
+
+/**
+ * Shared cost/amount formatter for CSV, Excel, and JSON history exports.
+ */
+export const resolveHistoryExportCost = (
+    row: HistoryChargeRow,
+    formatCredits: (cost?: number | null) => string,
+    notChargedLabel: string
+): string => {
+    if (hasOnChainPayment(row)) {
+        const paymentAmount =
+            typeof row.paymentAmount === 'number'
+                ? Number.isFinite(row.paymentAmount)
+                    ? String(row.paymentAmount)
+                    : ''
+                : typeof row.paymentAmount === 'string'
+                    ? row.paymentAmount.trim()
+                    : '';
+        const fallbackCost = row.cost != null ? String(row.cost).trim() : '';
+        const amount = paymentAmount || fallbackCost;
+        return amount ? `${amount} AVAX` : '—';
+    }
+    if (isHistoryRequestNotCharged(row)) return notChargedLabel;
+    const numericCost = parseNumeric(row.cost);
+    return formatCredits(numericCost);
 };
 
 /**
@@ -196,7 +233,7 @@ const notFoundVerdict = (signals: ErrorSignals | null): 'not-found' | 'other' | 
 };
 
 const readErrorSignals = (row: HistoryChargeRow): ErrorSignals | null => {
-    const sources = [row.apiResponse, row.response];
+    const sources = [row.apiResponse, row.response, row.exception];
     const codes: string[] = [];
     const texts: string[] = [];
     let saw = false;

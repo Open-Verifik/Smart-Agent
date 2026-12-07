@@ -27,7 +27,11 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { DateTime } from 'luxon';
 import { EMPTY, firstValueFrom, Subject } from 'rxjs';
 import { catchError, debounceTime, switchMap, takeUntil } from 'rxjs/operators';
-import { historyNotChargedExplanationKey, isHistoryRequestNotCharged } from '../../history/history-charge.util';
+import {
+    historyNotChargedExplanationKey,
+    isHistoryRequestNotCharged,
+    resolveHistoryExportCost,
+} from '../../history/history-charge.util';
 import { HUMAN_AUTHN_FEATURE_CODES } from './human-authn-history.constants';
 import {
     HumanAuthnHistoryDetail,
@@ -487,7 +491,7 @@ export class HumanAuthnHistoryComponent implements OnInit, OnDestroy {
     });
 
     private _exportCost = (row: HumanAuthnHistoryRow): string =>
-        this.isNotCharged(row) ? this._t('history.notCharged') : this.formatCost(row.cost);
+        resolveHistoryExportCost(row, this.formatCost, this._t('history.notCharged'));
 
     private _exportFileName = (format: HistoryExportFormat): string => {
         const range = this._dateRangeForPreset(this.datePreset);

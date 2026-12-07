@@ -3,6 +3,7 @@ import {
     historyNotChargedExplanationKey,
     isHistoryRequestCharged,
     isHistoryRequestNotCharged,
+    resolveHistoryExportCost,
 } from './history-charge.util';
 
 const cedula = {
@@ -262,5 +263,86 @@ describe('history-charge.util', () => {
                 cost: 0.3,
             })
         ).toBe(true);
+    });
+
+    it('treats backend-logged cost === 0 failures as not charged even on charge-on-404 routes', () => {
+        expect(
+            isHistoryRequestNotCharged({
+                ...cedula,
+                status: 'failed',
+                statusCode: 404,
+                cost: 0,
+            })
+        ).toBe(true);
+
+        expect(
+            isHistoryRequestNotCharged({
+                endpoint: '/v2/co/afiliaciones',
+                code: 'colombia_api_affiliations',
+                status: 'failed',
+                statusCode: 404,
+                cost: 0,
+            })
+        ).toBe(true);
+    });
+
+    it('inspects failed_api_requests exception payloads when apiResponse and response are null', () => {
+        expect(
+            isHistoryRequestNotCharged({
+                ...cedula,
+                status: 'failed',
+                statusCode: 404,
+                cost: 0.3,
+                apiResponse: null,
+                response: null,
+                exception: { code: 'MissingParameter', message: 'missing documentNumber' },
+            })
+        ).toBe(true);
+
+        expect(
+            isHistoryRequestCharged({
+                endpoint: '/v2/co/cedula',
+                code: 'colombia_api_identity_lookup_vigencia',
+                status: 'failed',
+                statusCode: 404,
+                cost: 0.1,
+                apiResponse: null,
+                response: null,
+                exception: { code: 'NotFound', message: 'CEDULA NO EXISTE' },
+            })
+        ).toBe(true);
+
+        expect(
+            isHistoryRequestCharged({
+                code: 'colombia_api_identity_lookup_vigencia',
+                statusCode: 404,
+                cost: 0.1,
+            })
+        ).toBe(true);
+    });
+
+    it('formats export cost for x402 on-chain rows, credit rows, and uncharged failures', () => {
+        const fmt = (c?: number | null) => (c == null ? '—' : `${c.toFixed(4)} credits`);
+        expect(
+            resolveHistoryExportCost(
+                { endpoint: '/v2/co/cedula', status: 'failed', statusCode: 409, cost: 0.3 },
+                fmt,
+                'Not charged'
+            )
+        ).toBe('Not charged');
+        expect(
+            resolveHistoryExportCost(
+                { endpoint: '/v2/co/cedula', status: 'ok', statusCode: 200, cost: 0.3 },
+                fmt,
+                'Not charged'
+            )
+        ).toBe('0.3000 credits');
+        expect(
+            resolveHistoryExportCost(
+                { paymentTx: '0xabc', paymentAmount: '0.01', status: 'failed', statusCode: 500, cost: 0 },
+                fmt,
+                'Not charged'
+            )
+        ).toBe('0.01 AVAX');
     });
 });
