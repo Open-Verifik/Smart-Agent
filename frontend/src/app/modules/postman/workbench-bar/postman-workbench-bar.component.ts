@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { SeasonalThemeService } from 'app/core/appearance/seasonal-theme.service';
 import {
     formatPostmanCountryDisplayName,
     postmanCountryFlagUi,
@@ -24,7 +25,8 @@ import { ApiEndpoint } from '../postman.types';
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <header
-            class="postman-workbench-bar flex h-11 min-w-0 flex-shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/90 px-2 dark:border-slate-800 dark:bg-slate-950/70 sm:px-3"
+            class="postman-workbench-bar relative flex h-11 min-w-0 flex-shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/90 px-2 dark:border-slate-800 dark:bg-slate-950/70 sm:px-3"
+            [class.postman-workbench-bar--seasonal]="seasonalTheme.isHolidaySeason()"
         >
             <!-- Left: Mobile menu + Open Endpoint Tabs (or quiet country breadcrumb) -->
             <div class="flex min-w-0 flex-1 items-center gap-1.5 h-full">
@@ -134,8 +136,39 @@ import { ApiEndpoint } from '../postman.types';
                 }
             </div>
 
-            <!-- Right: Guide + Environment pill + CREDITS|x402 (+?) + Split layout toggle -->
+            <!-- Right: Holiday snow + Guide + Environment pill + CREDITS|x402 (+?) + Split layout toggle -->
             <div class="flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
+                @if (seasonalTheme.isHolidaySeason()) {
+                    <button
+                        type="button"
+                        (click)="seasonalTheme.toggleSnow()"
+                        [matTooltip]="'seasonal.snowToggle' | transloco"
+                        [attr.aria-label]="'seasonal.snowToggle' | transloco"
+                        [attr.aria-pressed]="seasonalTheme.snowEnabled()"
+                        class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 transition-colors hover:border-sky-300 hover:text-slate-900 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-sky-700 dark:hover:text-white"
+                    >
+                        <mat-icon
+                            class="!h-3.5 !w-3.5 !text-[14px] text-sky-500 dark:text-sky-400"
+                            aria-hidden="true"
+                            >ac_unit</mat-icon
+                        >
+                        <span class="hidden lg:inline">{{
+                            'seasonal.snowToggle' | transloco
+                        }}</span>
+                        <span
+                            class="rounded bg-sky-500/15 px-1 text-[9.5px] font-bold text-sky-600 dark:text-sky-400"
+                            aria-hidden="true"
+                        >
+                            {{
+                                (seasonalTheme.snowEnabled()
+                                    ? 'seasonal.snowOn'
+                                    : 'seasonal.snowOff'
+                                ) | transloco
+                            }}
+                        </span>
+                    </button>
+                }
+
                 <!-- Interactive ? Guide Tour Trigger -->
                 <button
                     type="button"
@@ -376,6 +409,31 @@ import { ApiEndpoint } from '../postman.types';
                 flex-shrink: 0;
             }
 
+            .postman-workbench-bar--seasonal::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 2px;
+                pointer-events: none;
+                background: linear-gradient(
+                    90deg,
+                    rgba(38, 66, 255, 0.25) 0%,
+                    rgba(56, 189, 248, 0.62) 50%,
+                    rgba(38, 66, 255, 0.22) 100%
+                );
+            }
+
+            :host-context(.dark) .postman-workbench-bar--seasonal::before {
+                background: linear-gradient(
+                    90deg,
+                    rgba(59, 130, 246, 0.28) 0%,
+                    rgba(186, 230, 253, 0.65) 50%,
+                    rgba(56, 189, 248, 0.35) 100%
+                );
+            }
+
             .postman-tabs-strip {
                 overflow-x: auto;
                 scrollbar-width: none;
@@ -482,6 +540,7 @@ import { ApiEndpoint } from '../postman.types';
 })
 export class PostmanWorkbenchBarComponent {
     private _transloco = inject(TranslocoService);
+    readonly seasonalTheme = inject(SeasonalThemeService);
     private _activeLang = toSignal(this._transloco.langChanges$, {
         initialValue: this._transloco.getActiveLang(),
     });

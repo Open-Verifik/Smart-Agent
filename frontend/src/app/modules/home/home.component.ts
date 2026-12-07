@@ -36,6 +36,8 @@ import { OnboardingQuestsComponent } from './onboarding-quests/onboarding-quests
 import { OnboardingExplanationModalComponent } from './onboarding-explanation-modal/onboarding-explanation-modal.component';
 import { HomeTutorialModalComponent } from './tutorial-modal/tutorial-modal.component';
 import { UsageGlobeComponent, UsageGlobeService } from './usage-globe/usage-globe.component';
+import { SeasonalThemeService } from 'app/core/appearance/seasonal-theme.service';
+import { VerifikSnowfallComponent } from 'app/shared/components/snowfall/snowfall.component';
 
 interface ChartTheme {
     tooltipTheme: 'light' | 'dark';
@@ -85,6 +87,7 @@ interface PodiumEntry {
         HomeGetStartedComponent,
         OnboardingQuestsComponent,
         UsageGlobeComponent,
+        VerifikSnowfallComponent,
     ],
     templateUrl: './home.component.html',
     styleUrls: ['./home.component.scss'],
@@ -110,6 +113,7 @@ export class HomeComponent implements OnInit {
     private _fuseConfig = inject(FuseConfigService);
     private _quickChatService = inject(QuickChatService);
     private _appNotificationsService = inject(AppNotificationsService);
+    readonly seasonalTheme = inject(SeasonalThemeService);
 
     private _schemeAutoListenerCleanup: (() => void) | null = null;
     private _onboardingService = inject(OnboardingService);

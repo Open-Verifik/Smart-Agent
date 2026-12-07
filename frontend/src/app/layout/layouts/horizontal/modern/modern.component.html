@@ -14,14 +14,11 @@
         <ng-container fuseVerticalNavigationContentHeader>
             <!-- Logo -->
             <div class="flex h-20 items-center px-8 pt-6">
-                <img
-                    class="w-24 dark:hidden"
+                <verifik-seasonal-logo
+                    variant="wordmark"
                     src="/images/logo/logo_verifik_brand.svg"
-                    alt="Logo image"
-                />
-                <img
-                    class="hidden w-24 dark:flex"
-                    src="/images/logo/logo_verifik_brand_on_dark.svg"
+                    darkSrc="/images/logo/logo_verifik_brand_on_dark.svg"
+                    imgClass="w-24"
                     alt="Logo image"
                 />
             </div>
@@ -42,20 +39,19 @@
             <!-- Logo -->
             <div class="mx-2 flex items-center lg:mr-8">
                 <div class="hidden lg:flex">
-                    <img
-                        class="w-24 dark:hidden"
+                    <verifik-seasonal-logo
+                        variant="wordmark"
                         src="/images/logo/logo_verifik_brand.svg"
-                        alt="Verifik"
-                    />
-                    <img
-                        class="hidden w-24 dark:flex"
-                        src="/images/logo/logo_verifik_brand_on_dark.svg"
+                        darkSrc="/images/logo/logo_verifik_brand_on_dark.svg"
+                        imgClass="w-24"
                         alt="Verifik"
                     />
                 </div>
-                <img
-                    class="flex w-8 lg:hidden"
-                    src="https://verifik.co/wp-content/uploads/2024/05/icon_blue-brand.svg"
+                <verifik-seasonal-logo
+                    class="flex lg:hidden"
+                    variant="icon"
+                    imgClass="w-8"
+                    alt="Verifik"
                 />
             </div>
             <!-- Horizontal navigation -->

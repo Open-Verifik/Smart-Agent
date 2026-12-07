@@ -26,6 +26,7 @@ import { LayoutFooterComponent } from 'app/layout/common/layout-footer/layout-fo
 import { NotificationBellComponent } from 'app/layout/common/notification-bell/notification-bell.component';
 import { SupportNavButtonComponent } from 'app/layout/common/support-nav-button/support-nav-button.component';
 import { UserComponent } from 'app/layout/common/user/user.component';
+import { VerifikSeasonalLogoComponent } from 'app/layout/common/seasonal-logo/seasonal-logo.component';
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
@@ -53,6 +54,7 @@ import { Subject, takeUntil } from 'rxjs';
         SandboxNoticeStripComponent,
         ProductionModeToggleComponent,
         LayoutFooterComponent,
+        VerifikSeasonalLogoComponent,
     ],
 })
 export class ClassyLayoutComponent implements OnInit, OnDestroy {
