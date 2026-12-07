@@ -1,6 +1,17 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { AuthService } from 'app/core/auth/auth.service';
 import { AuthUtils } from 'app/core/auth/auth.utils';
+import { isStaffSessionRevoked } from 'app/core/auth/session-rejection';
+import {
+    CustomRoleSummary,
+    EndpointPolicy,
+    PermissionMap,
+    StaffAccessPolicy,
+    StaffTeamSummary,
+    StaffTemporaryGrant,
+} from 'app/core/permissions/staff-permission.types';
 import { HttpWrapperService } from 'app/core/services/http-wrapper.service';
+import { SessionService } from 'app/core/services/session.service';
 import { environment } from 'environments/environment';
 import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
@@ -93,6 +104,7 @@ export interface ClientSettings {
     testAccount: boolean;
     invoiceSettings: InvoiceSettings;
     sendEmailNotifications: boolean;
+    staffAccessPolicy?: StaffAccessPolicy;
     client: string;
 }
 
@@ -111,15 +123,40 @@ export interface WorkspaceResponse {
     data: Workspace;
 }
 
+export type StaffRoleSlug =
+    | 'admin'
+    | 'team_manager'
+    | 'compliance_officer'
+    | 'developer'
+    | 'finance'
+    | 'operator'
+    | 'report_builder'
+    | 'viewer'
+    | 'empleado'
+    | 'contabilidad'
+    | 'desarrollador'
+    | 'administrador';
+
 export interface StaffMember {
     _id?: string;
     name: string;
     email: string;
     phone: string;
     countryCode: string;
-    role: 'empleado' | 'contabilidad' | 'desarrollador' | 'administrador';
+    role: StaffRoleSlug;
+    canonicalRole?: string;
+    customRole?: CustomRoleSummary | string | null;
+    team?: StaffTeamSummary | string | null;
+    additionalTeams?: Array<StaffTeamSummary | string>;
+    useCustomPermissions?: boolean;
+    customPermissions?: PermissionMap | null;
+    endpointPolicy?: EndpointPolicy;
+    temporaryGrants?: StaffTemporaryGrant[];
+    activeTemporaryGrants?: StaffTemporaryGrant[];
+    activeTemporaryGrantsCount?: number;
+    lastActiveAt?: string | null;
     client: string;
-    status?: 'active' | 'pending' | 'inactive';
+    status?: 'active' | 'pending' | 'inactive' | 'invited' | 'joined' | 'banned';
     avatar?: string;
 }
 
@@ -163,8 +200,9 @@ export class SettingsService {
      * Uses apiUrl from environment (e.g., https://verifik.app)
      */
     private readonly apiUrl = environment.apiUrl;
-
-    constructor(private _httpWrapper: HttpWrapperService) {}
+    private _httpWrapper = inject(HttpWrapperService);
+    private _authService = inject(AuthService);
+    private _sessionService = inject(SessionService);
 
     /**
      * Get the current access token from localStorage
@@ -210,6 +248,10 @@ export class SettingsService {
             }),
             catchError((error) => {
                 console.error('[SettingsService] Token renewal failed:', error);
+                if (isStaffSessionRevoked(error)) {
+                    this._authService.signOut(true);
+                    this._sessionService.handleRevokedSession();
+                }
                 return throwError(() => error);
             })
         );
@@ -432,6 +474,22 @@ export class SettingsService {
         return this._httpWrapper.sendRequest('post', url, billingData).pipe(
             catchError((error) => {
                 console.error('[SettingsService] Save billing config failed:', error);
+                return throwError(() => error);
+            })
+        );
+    }
+
+    updateClientSettings(
+        settingsId: string,
+        payload: Partial<ClientSettings>
+    ): Observable<BillingConfigResponse> {
+        if (!this.accessToken) return throwError(() => new Error('No access token available'));
+
+        const url = `${this.apiUrl}/v2/client-settings/${settingsId}`;
+
+        return this._httpWrapper.sendRequest('put', url, payload).pipe(
+            catchError((error) => {
+                console.error('[SettingsService] Update client settings failed:', error);
                 return throwError(() => error);
             })
         );

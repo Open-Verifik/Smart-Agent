@@ -11,6 +11,11 @@ export type SmartAccessLoginSettings = {
     searchMinScore?: number;
     showFaceLivenessRecommendation?: boolean;
     allowPasskeys?: boolean;
+    magicLink?: boolean;
+    magicLinkTtlSeconds?: number;
+    magicLinkSameBrowser?: boolean;
+    mfaPolicy?: 'off' | 'optional' | 'required';
+    mfaIssuer?: string;
 };
 
 export type SmartAccessSecurity = {
@@ -26,6 +31,203 @@ export type SmartAccessFlowIntegrations = {
     webhook?: string | null;
 };
 
+export type SmartAccessSessionSettings = {
+    accessTokenTtlSeconds?: number;
+    sessionTtlSeconds?: number;
+    idleTimeoutSeconds?: number;
+    maxActiveSessions?: number;
+    singleSessionOnly?: boolean;
+};
+
+export interface AuthUserIdentity {
+    provider: string;
+    providerId: string;
+    verified?: boolean;
+    linkedAt?: string;
+}
+
+export interface AuthUserRow {
+    _id: string;
+    client?: string;
+    project?: string;
+    email?: string;
+    emailVerified?: boolean;
+    phone?: string;
+    countryCode?: string;
+    phoneVerified?: boolean;
+    fullName?: string;
+    externalUserId?: string;
+    status: 'active' | 'blocked';
+    blockedAt?: string | null;
+    blockedReason?: string;
+    mfaEnabled?: boolean;
+    identities?: AuthUserIdentity[];
+    lastLoginAt?: string | null;
+    lastLoginMethod?: string | null;
+    loginCount?: number;
+    activeSessionCount?: number;
+    createdAt?: string;
+}
+
+export interface AuthSessionRow {
+    _id: string;
+    client?: string;
+    project?: string;
+    authUser?: AuthUserRow | string;
+    jti: string;
+    amr?: string[];
+    acr?: string;
+    ipAddress?: string;
+    userAgent?: string;
+    deviceInfo?: {
+        browser?: string;
+        os?: string;
+        device?: string;
+    };
+    status: 'active' | 'revoked' | 'expired';
+    lastActivityAt?: string;
+    expiresAt: string;
+    revokedAt?: string | null;
+    revokedReason?: string;
+    createdAt?: string;
+}
+
+export interface PasskeyCredentialRow {
+    _id: string;
+    client?: string;
+    project?: string;
+    authUser?: AuthUserRow | string;
+    credentialId: string;
+    deviceType?: string;
+    backedUp?: boolean;
+    rpId?: string;
+    deviceName?: string;
+    lastUsedAt?: string | null;
+    revokedAt?: string | null;
+    status: 'active' | 'revoked';
+    createdAt?: string;
+}
+
+export interface SmartAccessOidcClientConfig {
+    projectFlowId: string;
+    projectId: string;
+    enabled: boolean;
+    clientId: string;
+    hasClientSecret: boolean;
+    clientSecretPreview?: string;
+    redirectUris: string[];
+    postLogoutRedirectUris: string[];
+    allowedScopes: string[];
+    requirePkce: boolean;
+    idTokenTtlSeconds: number;
+    refreshTokenTtlSeconds: number;
+    discoveryUrl: string;
+    jwksUri: string;
+    authorizeUrl: string;
+    tokenUrl: string;
+}
+
+export interface SmartAccessWebhookSigningConfig {
+    projectFlowId: string;
+    projectId: string | null;
+    webhookId: string | null;
+    webhookName: string;
+    webhookUrl: string;
+    webhookActive: boolean;
+    hasSigningSecret: boolean;
+    signingSecretPreview: string;
+    subscribedEvents: string[];
+    availableEvents: string[];
+}
+
+export interface SmartAccessWebhookTestResult {
+    delivered: boolean;
+    skipped: boolean;
+    eventId?: string;
+    eventType?: string;
+    signed?: boolean;
+    statusCode?: number | null;
+    webhookUrl?: string;
+    error?: string;
+}
+
+export type AuthProtectionPolicyAction = 'off' | 'log' | 'challenge' | 'verify' | 'block';
+
+export interface SmartAccessAuthProtectionConfig {
+    projectFlowId: string;
+    projectId: string | null;
+    attackModeActive: boolean;
+    attackMode: {
+        enabled: boolean;
+        until: string | null;
+        blockOtp: boolean;
+        pauseNewSignups: boolean;
+        blockRiskyNetworks: boolean;
+    };
+    policies: {
+        botDetection: { action: AuthProtectionPolicyAction; threshold: number };
+        credentialStuffing: { action: AuthProtectionPolicyAction; maxDistinctAccounts: number; windowMinutes: number };
+        bruteForce: { action: AuthProtectionPolicyAction; maxAttempts: number; lockoutMinutes: number };
+        disposableEmail: { action: AuthProtectionPolicyAction };
+        riskyNetwork: { action: AuthProtectionPolicyAction };
+        impossibleTravel: { action: AuthProtectionPolicyAction; minDistanceKm: number; maxSpeedKmh: number };
+    };
+    deviceTracking: {
+        enabled: boolean;
+        alertOnNewDevice: boolean;
+        detectDuplicatedDevices: boolean;
+    };
+    stats?: {
+        blockedDevicesCount: number;
+        recentRiskEvents24h: number;
+    };
+}
+
+export interface AuthDeviceRow {
+    _id: string;
+    fingerprintHash: string;
+    deviceLabel?: string;
+    status: 'trusted' | 'blocked';
+    blockedReason?: string;
+    lastIp?: string;
+    duplicatedDevice?: boolean;
+    associatedUsers?: string[];
+    loginCount?: number;
+    lastSeenAt?: string;
+    authUser?: AuthUserRow | string;
+}
+
+export interface SmartAccessUsageSummary {
+    period: string;
+    projectId: string | null;
+    sandboxMode: boolean;
+    plan: {
+        name: string;
+        code: string;
+        billingModel: string;
+        mauIncluded: number;
+        mauOveragePrice: number;
+        biometricStepUpPrice: number;
+    };
+    live: {
+        totalLogins: number;
+        uniqueMau: number;
+        returningMau: number;
+        stepUpCompleted: number;
+        biometricAddOnUses: number;
+        overageMau: number;
+        mauUtilizationPct: number;
+        estimatedOverageUsd: number;
+        methodCounts: Record<string, number>;
+    };
+    sandbox: {
+        totalLogins: number;
+        stepUpCompleted: number;
+        biometricAddOnUses: number;
+        methodCounts: Record<string, number>;
+    };
+}
+
 export interface AccessProjectFlow {
     _id: string;
     name?: string;
@@ -33,6 +235,7 @@ export interface AccessProjectFlow {
     type?: string;
     version?: number;
     loginSettings?: SmartAccessLoginSettings;
+    sessionSettings?: SmartAccessSessionSettings;
     integrations?: SmartAccessFlowIntegrations;
     security?: SmartAccessSecurity;
     emailTemplates?: Record<string, Record<string, unknown>>;

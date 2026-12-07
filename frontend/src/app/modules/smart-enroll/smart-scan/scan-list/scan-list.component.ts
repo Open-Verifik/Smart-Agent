@@ -22,11 +22,19 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule } from '@jsverse/transloco';
 import { DateTime } from 'luxon';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
 import { SmartScanService } from '../smart-scan.service';
 import type { DocumentValidation } from '../smart-scan.types';
+
+import {
+    isPurged,
+    isNoStorage,
+    isEphemeral,
+    getRetentionBadge,
+} from '../smart-scan-retention.util';
 
 interface ScanFilters {
     documentType: string;
@@ -62,6 +70,7 @@ const EMPTY_FILTERS: ScanFilters = {
         MatFormFieldModule,
         MatInputModule,
         MatSelectModule,
+        MatTooltipModule,
         TranslocoModule,
     ],
     templateUrl: './scan-list.component.html',
@@ -86,6 +95,7 @@ export class ScanListComponent implements OnInit {
     pageSize = this._scanService.pageSize;
     pageIndex = this._scanService.pageIndex;
     readonly pageSizeOptions = [6, 12, 24, 48];
+    failedImageIds = signal<Set<string>>(new Set());
 
     quickSearch = '';
     showFilters = false;
@@ -96,6 +106,11 @@ export class ScanListComponent implements OnInit {
         'NEEDS_MANUAL_VERIFICATION', 'NOT_FOUND',
         'EXPIRED', 'ACTIVE_BUT_UNVERIFIED',
     ];
+
+    readonly isPurged = isPurged;
+    readonly isNoStorage = isNoStorage;
+    readonly isEphemeral = isEphemeral;
+    readonly getRetentionBadge = getRetentionBadge;
 
     constructor() {
         effect(() => {
@@ -153,7 +168,20 @@ export class ScanListComponent implements OnInit {
         });
     }
 
+    get isBusinessMode(): boolean {
+        return this._router.url.startsWith('/smart-business');
+    }
+
+    get scanTarget(): 'business' | 'personal' {
+        return this.isBusinessMode ? 'business' : 'personal';
+    }
+
+    get basePath(): string {
+        return this.isBusinessMode ? '/smart-business/smart-scan' : '/smart-enroll/smart-scan';
+    }
+
     loadData() {
+        this.failedImageIds.set(new Set());
         this._scanService.pageIndex.set(this.pageIndex());
         this._scanService.pageSize.set(this.pageSize());
 
@@ -162,7 +190,9 @@ export class ScanListComponent implements OnInit {
             if (val) filters[key] = val;
         }
 
-        this._scanService.getScans(this.pageIndex() + 1, this.pageSize(), filters).subscribe();
+        this._scanService
+            .getScans(this.pageIndex() + 1, this.pageSize(), filters, this.scanTarget)
+            .subscribe();
     }
 
     applyFilters() {
@@ -193,16 +223,29 @@ export class ScanListComponent implements OnInit {
     }
 
     goToNewScan() {
-        this._router.navigate(['/smart-enroll/smart-scan/new']);
+        this._router.navigate([`${this.basePath}/new`]);
     }
 
     goToDetail(id: string) {
-        this._router.navigate(['/smart-enroll/smart-scan', id]);
+        this._router.navigate([this.basePath, id]);
+    }
+
+    onImageError(scanId: string): void {
+        if (!scanId || this.failedImageIds().has(scanId)) return;
+        const next = new Set(this.failedImageIds());
+        next.add(scanId);
+        this.failedImageIds.set(next);
+    }
+
+    hasImageFailed(scanId: string): boolean {
+        return Boolean(scanId && this.failedImageIds().has(scanId));
     }
 
     getScanName(scan: DocumentValidation): string {
         const ocr = scan.OCRExtraction as Record<string, unknown> | undefined;
         if (!ocr) return '';
+        const legal = String(ocr['legalName'] ?? ocr['companyName'] ?? ocr['razonSocial'] ?? '');
+        if (legal) return legal.trim();
         const first = String(ocr['firstName'] ?? '');
         const last = String(ocr['lastName'] ?? '');
         if (first || last) return `${first} ${last}`.trim();

@@ -22,24 +22,24 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 /** External docs anchors keyed by section id, matching client-panel ProjectFlowLogin. */
 const DOC_LINKS: Record<number, Record<'en' | 'es', string>> = {
     1: {
-        en: 'https://docs.verifik.co/services/smartaccess#id-2.-configure-login-methods',
-        es: 'https://docs.verifik.co/verifik-es/services/smartaccess#id-2.-configurar-metodos-de-inicio-de-sesion',
+        en: 'https://docs.verifik.co/smartaccess',
+        es: 'https://docs.verifik.co/verifik-es/smartaccess',
     },
     2: {
-        en: 'https://docs.verifik.co/services/smartaccess#id-2.-configure-login-methods',
-        es: 'https://docs.verifik.co/verifik-es/services/smartaccess#id-2.-configurar-metodos-de-inicio-de-sesion',
+        en: 'https://docs.verifik.co/smartaccess',
+        es: 'https://docs.verifik.co/verifik-es/smartaccess',
     },
     3: {
-        en: 'https://docs.verifik.co/services/smartaccess#biometric-authentication',
-        es: 'https://docs.verifik.co/verifik-es/services/smartaccess#autenticacion-biometrica',
+        en: 'https://docs.verifik.co/smartaccess',
+        es: 'https://docs.verifik.co/verifik-es/smartaccess',
     },
     4: {
-        en: 'https://docs.verifik.co/services/smartaccess#biometric-authentication',
-        es: 'https://docs.verifik.co/verifik-es/services/smartaccess#autenticacion-biometrica',
+        en: 'https://docs.verifik.co/smartaccess',
+        es: 'https://docs.verifik.co/verifik-es/smartaccess',
     },
     5: {
-        en: 'https://docs.verifik.co/services/smartaccess#id-2.-configure-login-methods',
-        es: 'https://docs.verifik.co/verifik-es/services/smartaccess#id-2.-configurar-metodos-de-inicio-de-sesion',
+        en: 'https://docs.verifik.co/smartaccess',
+        es: 'https://docs.verifik.co/verifik-es/smartaccess',
     },
 };
 
@@ -127,6 +127,10 @@ export class AccessLoginMethodsStepComponent implements OnInit {
         return !!this.loginSettings.get('phone')?.value;
     }
 
+    get magicLinkOn(): boolean {
+        return !!this.loginSettings.get('magicLink')?.value;
+    }
+
     get faceLivenessOn(): boolean {
         return !!this.loginSettings.get('faceLiveness')?.value;
     }
@@ -135,16 +139,8 @@ export class AccessLoginMethodsStepComponent implements OnInit {
         return Number(this.loginSettings.get('livenessMinScore')?.value ?? 0);
     }
 
-    get searchMinScore(): number {
-        return Number(this.loginSettings.get('searchMinScore')?.value ?? 0);
-    }
-
     livenessPct(): number {
         return Math.round(this.livenessMinScore * 100);
-    }
-
-    searchPct(): number {
-        return Math.round(this.searchMinScore * 100);
     }
 
     /** True when phone is on and neither WhatsApp nor SMS is selected. */

@@ -1,10 +1,20 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal, computed, HostListener } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl, SafeUrl } from '@angular/platform-browser';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
 import { PostmanService } from '../postman.service';
@@ -33,96 +43,135 @@ function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
 @Component({
   selector: 'postman-response-viewer',
   standalone: true,
-  imports: [CommonModule, JsonTableComponent, RouterModule, MatButtonModule, MatIconModule, TranslocoPipe],
+  imports: [CommonModule, JsonTableComponent, RouterModule, MatButtonModule, MatIconModule, MatTooltipModule, TranslocoPipe],
   host: { class: 'flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden' },
   template: `
-    <div class="flex h-full min-h-0 flex-col overflow-hidden bg-transparent">
+    <div
+      data-tour-target="response"
+      class="flex h-full min-h-0 flex-col overflow-hidden bg-white dark:bg-slate-900"
+    >
+      <!-- Crisp 44px Postman Response Status Strip -->
       <div
-        class="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex-shrink-0"
+        class="flex h-11 flex-shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-3.5 dark:border-slate-800 dark:bg-slate-900 sm:px-4"
       >
-        <div class="font-bold text-xs uppercase tracking-wider text-slate-500">
-          {{ 'postman.responseViewer.title' | transloco }}
+        <div class="flex min-w-0 items-center gap-2.5 text-xs">
+          <span class="font-semibold text-slate-800 dark:text-slate-100">
+            {{ 'postman.responseViewer.title' | transloco }}
+          </span>
+          @if (response(); as res) {
+            <span
+              class="inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums"
+              [ngClass]="{
+                'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-400':
+                  res.status >= 200 && res.status < 300,
+                'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300':
+                  res.status >= 300 && res.status < 400,
+                'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-400':
+                  res.status >= 400,
+              }"
+            >
+              {{ res.status }} {{ res.statusText }}
+            </span>
+            <span class="shrink-0 font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+              {{ responseTime() ?? '--' }} ms
+            </span>
+            @if (responseSizeLabel(); as sizeLabel) {
+              <span class="hidden shrink-0 font-mono text-[11px] tabular-nums text-slate-400 dark:text-slate-500 sm:inline">
+                {{ sizeLabel }}
+              </span>
+            }
+          }
         </div>
 
-        <div class="flex items-center gap-2">
-          <!-- View Switcher -->
-          <div class="flex items-center gap-2" *ngIf="response()">
-            <div
-              class="flex bg-slate-100 dark:bg-slate-800 rounded-lg p-1 border border-slate-200 dark:border-slate-700"
-            >
-              <button
-                (click)="viewMode.set('json')"
-                [class.bg-white]="viewMode() === 'json'"
-                [class.dark:bg-slate-700]="viewMode() === 'json'"
-                [class.shadow-sm]="viewMode() === 'json'"
-                class="px-3 py-1 text-xs rounded-md transition-all font-medium text-slate-600 dark:text-slate-300"
-              >
-                {{ 'postman.responseViewer.viewMode.json' | transloco }}
-              </button>
-              <button
-                (click)="viewMode.set('table')"
-                [class.bg-white]="viewMode() === 'table'"
-                [class.dark:bg-slate-700]="viewMode() === 'table'"
-                [class.shadow-sm]="viewMode() === 'table'"
-                class="px-3 py-1 text-xs rounded-md transition-all font-medium text-slate-600 dark:text-slate-300 flex items-center gap-1"
-              >
-                {{ 'postman.responseViewer.viewMode.table' | transloco }}
-              </button>
-            </div>
-
-            <!-- Full Screen Button -->
+        <div class="flex shrink-0 items-center gap-1.5" *ngIf="response()">
+          <!-- JSON | Table View Switcher -->
+          <div
+            class="flex items-center rounded-md border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-700 dark:bg-slate-950"
+            role="group"
+            aria-label="Response view mode"
+          >
             <button
-              mat-icon-button
-              class="!w-8 !h-8 flex items-center justify-center text-slate-400 hover:text-blue-600"
-              (click)="isFullScreen.set(true)"
-              [title]="'postman.responseViewer.fullScreen' | transloco"
+              type="button"
+              (click)="viewMode.set('json')"
+              [attr.aria-pressed]="viewMode() === 'json'"
+              class="rounded px-2.5 py-0.5 text-xs font-medium transition-all"
+              [ngClass]="
+                viewMode() === 'json'
+                  ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
+                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+              "
             >
-              <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">open_in_full</mat-icon>
+              {{ 'postman.responseViewer.viewMode.json' | transloco }}
+            </button>
+            <button
+              type="button"
+              (click)="viewMode.set('table')"
+              [attr.aria-pressed]="viewMode() === 'table'"
+              class="rounded px-2.5 py-0.5 text-xs font-medium transition-all"
+              [ngClass]="
+                viewMode() === 'table'
+                  ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
+                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+              "
+            >
+              {{ 'postman.responseViewer.viewMode.table' | transloco }}
             </button>
           </div>
+
+          <button
+            type="button"
+            class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition-colors hover:border-slate-300 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:text-white"
+            (click)="copyJson()"
+            [matTooltip]="(copiedJson() ? 'postman.requestEditor.copiedUrl' : 'postman.responseViewer.copyJson') | transloco"
+            [attr.aria-label]="'postman.responseViewer.copyJson' | transloco"
+          >
+            <mat-icon class="!h-4 !w-4 !text-[15px]" aria-hidden="true">{{ copiedJson() ? 'check' : 'content_copy' }}</mat-icon>
+          </button>
+
+          <!-- Direct Print / PDF Report Button -->
+          <button
+            type="button"
+            class="hidden h-7 items-center gap-1 rounded-md border border-slate-200 bg-white px-2 text-xs font-medium text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white sm:inline-flex"
+            (click)="printFromToolbar()"
+            [matTooltip]="'postman.responseViewer.printReportTooltip' | transloco"
+          >
+            <mat-icon class="!h-3.5 !w-3.5 !text-[15px]" aria-hidden="true">print</mat-icon>
+            <span>{{ 'postman.responseViewer.print' | transloco }}</span>
+          </button>
+
+          <!-- Full Screen Dialog Trigger -->
+          <button
+            type="button"
+            class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition-colors hover:border-slate-300 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:text-white"
+            (click)="openFullScreen()"
+            [matTooltip]="'postman.responseViewer.fullScreen' | transloco"
+            [attr.aria-label]="'postman.responseViewer.fullScreen' | transloco"
+          >
+            <mat-icon class="!h-4 !w-4 !text-[16px]" aria-hidden="true">open_in_full</mat-icon>
+          </button>
         </div>
       </div>
 
-      <div class="flex-1 min-h-0 flex flex-col overflow-hidden px-3 py-3 relative">
+      <div class="relative flex min-h-0 flex-1 flex-col overflow-hidden px-3.5 py-3 sm:px-4">
         <div
           *ngIf="isLoading()"
-          class="absolute inset-0 flex items-center justify-center bg-white/50 dark:bg-black/50 z-10 backdrop-blur-sm"
+          class="absolute inset-0 z-10 flex items-center justify-center bg-white/60 backdrop-blur-[2px] dark:bg-slate-950/60"
         >
-          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+          <div class="h-7 w-7 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 dark:border-slate-700 dark:border-t-blue-400"></div>
         </div>
 
-        <div *ngIf="response(); else noResponse" class="flex flex-col h-full overflow-hidden">
-          <div class="flex items-center gap-4 mb-4 text-xs flex-shrink-0">
-            <span
-              class="font-bold px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 border dark:border-slate-700"
-              [ngClass]="{
-                'text-green-600': response().status >= 200 && response().status < 300,
-                'text-red-600': response().status >= 400,
-              }"
-            >
-              {{ 'postman.responseViewer.status' | transloco }}: {{ response().status }}
-              {{ response().statusText }}
-            </span>
-            <span class="text-slate-500 font-mono"
-              >{{ 'postman.responseViewer.time' | transloco }}: {{ responseTime() ?? '--' }} ms
-            </span>
-          </div>
-
+        <div *ngIf="response(); else noResponse" class="flex min-h-0 flex-1 flex-col overflow-hidden">
           <div
             *ngIf="dynamicQueryBilling() as billingInfo"
-            class="mb-4 rounded-xl border border-amber-200/90 bg-amber-50/90 p-4 shadow-sm dark:border-amber-900/40 dark:bg-amber-950/30"
+            class="mb-3 rounded-lg border border-amber-200/90 bg-amber-50/80 p-3 dark:border-amber-900/40 dark:bg-amber-950/30"
           >
-            <div class="flex items-start gap-3">
-              <div
-                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
-              >
-                <mat-icon class="!h-5 !w-5">auto_awesome_motion</mat-icon>
-              </div>
-              <div class="min-w-0 flex-1">
-                <h3 class="text-sm font-semibold text-amber-950 dark:text-amber-100">
+            <div class="flex items-start gap-2.5">
+              <mat-icon class="!h-4 !w-4 !text-[16px] mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true">auto_awesome_motion</mat-icon>
+              <div class="min-w-0 flex-1 text-xs">
+                <div class="font-semibold text-amber-950 dark:text-amber-100">
                   {{ 'postman.dynamicQuery.postResponseTitle' | transloco }}
-                </h3>
-                <p class="mt-1 text-sm leading-relaxed text-amber-900/90 dark:text-amber-100/85">
+                </div>
+                <p class="mt-0.5 leading-relaxed text-amber-900/90 dark:text-amber-100/85">
                   {{
                     'postman.dynamicQuery.postResponseBody'
                       | transloco
@@ -132,80 +181,57 @@ function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
                           }
                   }}
                 </p>
-                <p
-                  *ngIf="billingInfo.featureCode"
-                  class="mt-2 font-mono text-xs text-amber-800/80 dark:text-amber-200/70"
-                >
-                  {{ 'postman.dynamicQuery.billedFeatureCode' | transloco }}:
-                  {{ billingInfo.featureCode }}
-                </p>
-                <a
-                  [href]="dynamicQuerySlaUrl"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="mt-2 inline-flex text-xs font-medium text-amber-900 underline-offset-2 hover:underline dark:text-amber-200"
-                >
-                  {{ 'postman.dynamicQuery.slaLink' | transloco }}
-                </a>
+                <div class="mt-1.5 flex flex-wrap items-center gap-3">
+                  <span
+                    *ngIf="billingInfo.featureCode"
+                    class="font-mono text-[11px] text-amber-800/80 dark:text-amber-200/70"
+                  >
+                    {{ 'postman.dynamicQuery.billedFeatureCode' | transloco }}:
+                    {{ billingInfo.featureCode }}
+                  </span>
+                  <a
+                    [href]="dynamicQuerySlaUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="font-medium text-amber-900 underline-offset-2 hover:underline dark:text-amber-200"
+                  >
+                    {{ 'postman.dynamicQuery.slaLink' | transloco }}
+                  </a>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Proof Card (ERC8004) -->
-          <div *ngIf="parsedBody()?._proof as proof" class="mx-4 mb-4">
+          <!-- Compact ERC-8004 Proof Strip -->
+          <div *ngIf="parsedBody()?._proof as proof" class="mb-3">
             <div
-              class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg shadow-sm p-4 animate-fade-in relative overflow-hidden"
+              class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200/80 bg-emerald-50/50 px-3 py-2 text-xs dark:border-emerald-900/50 dark:bg-emerald-950/25"
             >
-              <!-- Gradient Line -->
-              <div
-                class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-green-500"
-              ></div>
-
-              <div class="flex items-start gap-4">
-                <div
-                  class="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 flex items-center justify-center flex-shrink-0"
-                >
-                  <mat-icon>verified_user</mat-icon>
-                </div>
-
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center justify-between mb-1">
-                    <h4 class="font-bold text-slate-800 dark:text-slate-100">
-                      {{ 'proofCard.title' | transloco }}
-                    </h4>
-                    <span
-                      class="px-2 py-0.5 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs font-bold uppercase tracking-wide border border-green-200 dark:border-green-900 flex items-center gap-1"
-                    >
-                      <mat-icon class="!inline-block !w-3 !h-3 !text-[12px]">check</mat-icon>
-                      {{ 'proofCard.validated' | transloco }}
-                    </span>
-                  </div>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
-                    {{ 'proofCard.network' | transloco }}
-                  </p>
-
-                  <div class="bg-slate-100 dark:bg-slate-900 rounded p-2 flex items-center gap-2">
-                    <div
-                      class="flex-1 font-mono text-xs text-slate-600 dark:text-slate-300 break-all"
-                    >
-                      {{ proof }}
-                    </div>
-                    <a
-                      [href]="snowtraceUrl + '/tx/' + proof"
-                      target="_blank"
-                      class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 transition-colors"
-                      [title]="'View on Snowtrace'"
-                    >
-                      <mat-icon class="!w-4 !h-4 !text-[16px]">open_in_new</mat-icon>
-                    </a>
-                  </div>
-                </div>
+              <div class="flex min-w-0 items-center gap-2">
+                <mat-icon class="!h-4 !w-4 !text-[16px] shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true">verified_user</mat-icon>
+                <span class="font-semibold text-slate-900 dark:text-slate-100">
+                  {{ 'proofCard.title' | transloco }}
+                </span>
+                <span class="hidden text-slate-400 sm:inline">·</span>
+                <span class="truncate font-mono text-[11px] text-slate-500 dark:text-slate-400 max-w-[200px] sm:max-w-[260px]">
+                  {{ proof }}
+                </span>
               </div>
+              <a
+                [href]="snowtraceUrl + '/tx/' + proof"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex shrink-0 items-center gap-1 font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                title="View on Snowtrace"
+              >
+                <span>{{ 'proofCard.validated' | transloco }}</span>
+                <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" aria-hidden="true">open_in_new</mat-icon>
+              </a>
             </div>
           </div>
 
-          <!-- Scrollable Content Area -->
-          <div class="flex-1 overflow-auto min-h-0">
+          <!-- Scrollable Content Area (scroll-state shadows) -->
+          <div class="postman-res-scroll min-h-0 flex-1 overflow-auto">
             <ng-container *ngIf="normalizedAuditImageUrl() as auditImageUrl">
               <div class="mb-4">
                 <div
@@ -511,152 +537,230 @@ function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
 
           <div
             *ngIf="!error() && !isLoading()"
-            class="h-full flex flex-col items-center justify-center text-slate-400 dark:text-slate-600"
+            class="flex h-full flex-col items-center justify-center gap-2 text-center px-6 text-slate-400 dark:text-slate-500"
           >
-            <div class="text-6xl mb-4 opacity-20">
-              <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
-                <path
-                  fill="currentColor"
-                  d="M14 12l-4-4v3H2v2h8v3m12-4a10 10 0 0 1-19.54 3h2.13a8 8 0 1 0 0-6H2.46A10 10 0 0 1 22 12"
-                />
-              </svg>
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-500">
+              <mat-icon class="!h-5 !w-5 !text-[20px]" aria-hidden="true">terminal</mat-icon>
             </div>
-            <div>{{ 'postman.responseViewer.noResponse' | transloco }}</div>
+            <div class="text-xs font-semibold text-slate-700 dark:text-slate-200">{{ 'postman.responseViewer.noResponse' | transloco }}</div>
+            <p class="max-w-xs text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+              {{ 'postman.responseViewer.noResponseHint' | transloco }}
+            </p>
           </div>
         </ng-template>
       </div>
 
-      <!-- Full Screen Overlay -->
-      <div
-        *ngIf="isFullScreen()"
-        class="fixed inset-0 z-50 bg-white dark:bg-slate-950 flex flex-col animate-fade-in"
+      <!-- Native Top-Layer Full Screen Response Dialog -->
+      <dialog
+        #fullscreenDialog
+        class="postman-fs-dialog"
+        (close)="onFullScreenDialogClosed()"
       >
-        <!-- Full Screen Header -->
         <div
-          class="flex items-center justify-between px-6 py-3 border-b dark:border-slate-800 bg-slate-50 dark:bg-slate-900 shadow-sm print:hidden"
+          *ngIf="isFullScreen()"
+          class="flex h-full max-h-[calc(100dvh-2rem)] flex-col bg-white dark:bg-slate-950"
         >
-          <div class="flex items-center gap-3">
-            <button
-              mat-icon-button
-              (click)="isFullScreen.set(false)"
-              class="!text-slate-500 hover:!text-slate-800"
-            >
-              <mat-icon>arrow_back</mat-icon>
-            </button>
-            <h2 class="text-lg font-semibold text-slate-800 dark:text-slate-200">
-              {{ 'postman.responseViewer.fullScreenTitle' | transloco }}
-            </h2>
-          </div>
-          <div class="flex items-center gap-2">
-            <button
-              mat-stroked-button
-              color="primary"
-              (click)="print()"
-              class="!flex !items-center !gap-2"
-            >
-              <mat-icon>print</mat-icon>
-              {{ 'postman.responseViewer.print' | transloco }}
-            </button>
-            <button mat-icon-button color="warn" (click)="isFullScreen.set(false)">
-              <mat-icon>close</mat-icon>
-            </button>
-          </div>
-        </div>
-
-        <!-- Full Screen Content -->
-        <div
-          class="flex-1 overflow-auto p-8 max-w-5xl mx-auto w-full print:p-0 print:overflow-visible"
-        >
-          <!-- Request Info Section -->
+          <!-- Full Screen Header -->
           <div
-            class="mb-8 p-6 bg-slate-50 dark:bg-slate-900 rounded-lg border dark:border-slate-800 print:border-0 print:p-0"
+            class="flex flex-shrink-0 items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3 dark:border-slate-800 dark:bg-slate-900 print:hidden"
           >
-            <h3
-              class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4 border-b pb-2"
-            >
-              {{ 'postman.responseViewer.requestInfo' | transloco }}
-            </h3>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" *ngIf="selectedEndpoint() as ep">
-              <div>
-                <div class="text-xs text-slate-400 mb-1">
-                  {{ 'postman.responseViewer.endpoint' | transloco }}
-                </div>
-                <div class="font-mono text-sm break-all font-medium">{{ ep.label }}</div>
-              </div>
-              <div>
-                <div class="text-xs text-slate-400 mb-1">
-                  {{ 'postman.responseViewer.method' | transloco }}
-                </div>
-                <div
-                  class="font-mono text-sm font-bold"
-                  [ngClass]="{
-                    'text-green-600': ep.method === 'GET',
-                    'text-yellow-600': ep.method === 'POST',
-                    'text-blue-600': ep.method === 'PUT',
-                    'text-red-600': ep.method === 'DELETE',
-                  }"
-                >
-                  {{ ep.method }}
-                </div>
-              </div>
-              <div class="col-span-1 md:col-span-2">
-                <div class="text-xs text-slate-400 mb-1">
-                  {{ 'postman.responseViewer.url' | transloco }}
-                </div>
-                <div
-                  class="font-mono text-sm text-blue-600 dark:text-blue-400 break-all bg-white dark:bg-slate-800 p-2 rounded border dark:border-slate-700"
-                >
-                  {{ ep.url }}
-                </div>
-              </div>
+            <div class="flex items-center gap-3">
+              <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                {{ 'postman.responseViewer.fullScreenTitle' | transloco }}
+              </h2>
+              <span
+                *ngIf="response() as res"
+                class="rounded-md border border-slate-200 bg-white px-2 py-0.5 font-mono text-xs font-semibold dark:border-slate-700 dark:bg-slate-800"
+                [ngClass]="{
+                  'text-emerald-600 dark:text-emerald-400': res.status >= 200 && res.status < 300,
+                  'text-rose-600 dark:text-rose-400': res.status >= 400,
+                }"
+              >
+                {{ res.status }} {{ res.statusText }} · {{ responseTime() ?? '--' }} ms
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                mat-stroked-button
+                color="primary"
+                type="button"
+                (click)="print()"
+                class="!flex !items-center !gap-1.5 !text-xs"
+              >
+                <mat-icon class="!h-4 !w-4 !text-[16px]">print</mat-icon>
+                {{ 'postman.responseViewer.print' | transloco }}
+              </button>
+              <button
+                mat-icon-button
+                type="button"
+                (click)="closeFullScreen()"
+                aria-label="Close fullscreen inspector"
+              >
+                <mat-icon>close</mat-icon>
+              </button>
             </div>
           </div>
 
-          <!-- Response Section -->
-          <div class="mb-8">
-            <h3
-              class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4 border-b pb-2 flex items-center justify-between"
+          <!-- Full Screen Content -->
+          <div
+            class="mx-auto w-full max-w-5xl flex-1 overflow-auto p-6 print:overflow-visible print:p-0"
+          >
+            <!-- Request Info Section -->
+            <div
+              class="mb-6 rounded-lg border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-900 print:border-0 print:p-0"
             >
-              <span>{{ 'postman.responseViewer.responseBody' | transloco }}</span>
-              <span class="text-xs font-normal normal-case" *ngIf="response()">
-                {{ response().status }} {{ response().statusText }} ({{ responseTime() }}ms)
-              </span>
-            </h3>
-
-            <div class="print:block">
-              <ng-container *ngIf="normalizedAuditImageUrl() as auditImageUrl">
-                <div class="mb-6" *ngIf="!showSandboxAuditDemo()">
-                  <img
-                    [src]="sanitizeImageSrc(auditImageUrl)"
-                    [alt]="'postman.responseViewer.auditPreview' | transloco"
-                    class="mx-auto max-w-full rounded-lg border border-slate-200 dark:border-slate-800"
-                  />
-                </div>
-              </ng-container>
-              <!-- Always use Table view for print layout if parsed body exists, otherwise JSON -->
-              <ng-container *ngIf="displayBody() as body">
-                <!-- Use Table with expandAll forced when printing -->
-                <div class="border dark:border-slate-800 rounded-lg overflow-hidden">
-                  <postman-json-table [data]="body" [expandAll]="isPrinting()"></postman-json-table>
-                </div>
-              </ng-container>
-
-              <div
-                *ngIf="!parsedBody() && response()"
-                class="p-4 bg-slate-50 dark:bg-slate-900 rounded border font-mono text-xs whitespace-pre-wrap"
+              <h3
+                class="mb-4 border-b border-slate-200 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800"
               >
-                {{ response().body }}
+                {{ 'postman.responseViewer.requestInfo' | transloco }}
+              </h3>
+
+              <div class="grid grid-cols-1 gap-4 md:grid-cols-2" *ngIf="selectedEndpoint() as ep">
+                <div>
+                  <div class="mb-1 text-xs text-slate-400">
+                    {{ 'postman.responseViewer.endpoint' | transloco }}
+                  </div>
+                  <div class="break-all font-mono text-sm font-medium">{{ ep.label }}</div>
+                </div>
+                <div>
+                  <div class="mb-1 text-xs text-slate-400">
+                    {{ 'postman.responseViewer.method' | transloco }}
+                  </div>
+                  <div
+                    class="font-mono text-sm font-bold"
+                    [ngClass]="{
+                      'text-emerald-600': ep.method === 'GET',
+                      'text-amber-600': ep.method === 'POST',
+                      'text-blue-600': ep.method === 'PUT',
+                      'text-rose-600': ep.method === 'DELETE',
+                    }"
+                  >
+                    {{ ep.method }}
+                  </div>
+                </div>
+                <div class="col-span-1 md:col-span-2">
+                  <div class="mb-1 text-xs text-slate-400">
+                    {{ 'postman.responseViewer.url' | transloco }}
+                  </div>
+                  <div
+                    class="break-all rounded border border-slate-200 bg-white p-2 font-mono text-xs text-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-blue-400"
+                  >
+                    {{ ep.url }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Response Section -->
+            <div class="mb-6">
+              <h3
+                class="mb-4 flex items-center justify-between border-b border-slate-200 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800"
+              >
+                <span>{{ 'postman.responseViewer.responseBody' | transloco }}</span>
+                <span class="text-xs font-normal normal-case" *ngIf="response()">
+                  {{ response().status }} {{ response().statusText }} ({{ responseTime() }}ms)
+                </span>
+              </h3>
+
+              <div class="print:block">
+                <ng-container *ngIf="normalizedAuditImageUrl() as auditImageUrl">
+                  <div class="mb-6" *ngIf="!showSandboxAuditDemo()">
+                    <img
+                      [src]="sanitizeImageSrc(auditImageUrl)"
+                      [alt]="'postman.responseViewer.auditPreview' | transloco"
+                      class="mx-auto max-w-full rounded-lg border border-slate-200 dark:border-slate-800"
+                    />
+                  </div>
+                </ng-container>
+                <ng-container *ngIf="displayBody() as body">
+                  <div class="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
+                    <postman-json-table [data]="body" [expandAll]="isPrinting()"></postman-json-table>
+                  </div>
+                </ng-container>
+
+                <div
+                  *ngIf="!parsedBody() && response()"
+                  class="whitespace-pre-wrap rounded border bg-slate-50 p-4 font-mono text-xs dark:bg-slate-900"
+                >
+                  {{ response().body }}
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </dialog>
     </div>
   `,
   styles: [
     `
+      .postman-res-scroll {
+        container-type: scroll-state;
+        scrollbar-width: thin;
+      }
+
+      .postman-res-scroll::before,
+      .postman-res-scroll::after {
+        content: '';
+        display: block;
+        position: sticky;
+        block-size: 0.75rem;
+        z-index: 2;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .postman-res-scroll::before {
+        inset-block-start: 0;
+        margin-block-end: -0.75rem;
+        background: radial-gradient(farthest-side at 50% 0, rgb(15 23 42 / 0.1), transparent);
+      }
+      .postman-res-scroll::after {
+        inset-block-end: 0;
+        margin-block-start: -0.75rem;
+        background: radial-gradient(farthest-side at 50% 100%, rgb(15 23 42 / 0.1), transparent);
+      }
+      @container scroll-state(scrollable: block-start) {
+        .postman-res-scroll::before {
+          opacity: 1;
+        }
+      }
+      @container scroll-state(scrollable: block-end) {
+        .postman-res-scroll::after {
+          opacity: 1;
+        }
+      }
+
+      dialog.postman-fs-dialog {
+        width: min(68rem, calc(100vw - 2rem));
+        max-width: none;
+        max-height: calc(100dvh - 2rem);
+        padding: 0;
+        margin: auto;
+        border: 1px solid rgb(226 232 240);
+        border-radius: 0.875rem;
+        background: transparent;
+        overflow: hidden;
+        box-shadow: 0 24px 60px -12px rgb(15 23 42 / 0.35);
+      }
+
+      :host-context(.dark) dialog.postman-fs-dialog {
+        border-color: rgb(30 41 59);
+      }
+
+      dialog.postman-fs-dialog::backdrop {
+        background: rgb(15 23 42 / 0.5);
+        backdrop-filter: blur(4px);
+      }
+
       @media print {
+        dialog.postman-fs-dialog {
+          position: static;
+          width: 100%;
+          max-height: none;
+          border: none;
+          box-shadow: none;
+          overflow: visible;
+        }
         .print\\:hidden {
           display: none !important;
         }
@@ -671,19 +775,6 @@ function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
         }
         .print\\:border-0 {
           border: none !important;
-        }
-      }
-      .animate-fade-in {
-        animation: fadeIn 0.2s ease-out;
-      }
-      @keyframes fadeIn {
-        from {
-          opacity: 0;
-          transform: scale(0.98);
-        }
-        to {
-          opacity: 1;
-          transform: scale(1);
         }
       }
     `,
@@ -758,7 +849,7 @@ export class ResponseViewerComponent {
   });
 
   /**
-   * True when Registraduría / upstream captcha path returned Endpoint_out_of_service.
+   * True when the official source returned Endpoint_out_of_service.
    */
   endpointOutOfServiceError = computed(() => {
     const err = this.httpError();
@@ -840,9 +931,52 @@ export class ResponseViewerComponent {
     };
   });
 
+  readonly fullscreenDialog = viewChild<ElementRef<HTMLDialogElement>>('fullscreenDialog');
+
   viewMode = signal<'json' | 'table'>('json');
   isFullScreen = signal(false);
   isPrinting = signal(false);
+  copiedJson = signal(false);
+
+  responseSizeLabel = computed(() => {
+    const res = this.response();
+    if (!res?.body) return null;
+    try {
+      const str = typeof res.body === 'string' ? res.body : JSON.stringify(res.body);
+      const bytes = new Blob([str]).size;
+      if (bytes < 1024) return `${bytes} B`;
+      return `${(bytes / 1024).toFixed(1)} KB`;
+    } catch {
+      return null;
+    }
+  });
+
+  openFullScreen(): void {
+    this.isFullScreen.set(true);
+    queueMicrotask(() => {
+      const dialog = this.fullscreenDialog()?.nativeElement;
+      if (dialog && typeof dialog.showModal === 'function' && !dialog.open) {
+        dialog.showModal();
+      }
+    });
+  }
+
+  closeFullScreen(): void {
+    const dialog = this.fullscreenDialog()?.nativeElement;
+    if (dialog?.open) {
+      dialog.close();
+    }
+    this.isFullScreen.set(false);
+  }
+
+  onFullScreenDialogClosed(): void {
+    this.isFullScreen.set(false);
+  }
+
+  printFromToolbar(): void {
+    this.openFullScreen();
+    setTimeout(() => this.print(), 120);
+  }
 
   parsedBody = computed(() => {
     const res = this.response();
@@ -907,7 +1041,8 @@ export class ResponseViewerComponent {
     if (res && res.body) {
       const json = JSON.stringify(res.body, null, 2);
       navigator.clipboard.writeText(json).then(() => {
-        console.log('JSON copied to clipboard');
+        this.copiedJson.set(true);
+        setTimeout(() => this.copiedJson.set(false), 1600);
       });
     }
   }

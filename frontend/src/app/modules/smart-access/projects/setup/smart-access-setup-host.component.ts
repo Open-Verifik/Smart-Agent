@@ -46,6 +46,7 @@ import {
 
 import { SetupBasicSetupComponent } from '../../../smart-enroll/projects/setup/steps/basic-setup/basic-setup.component';
 import { SetupUserInterfaceComponent } from '../../../smart-enroll/projects/setup/steps/user-interface/user-interface.component';
+import { normalizeProjectFlows } from '../login-flow.util';
 import { SmartAccessProjectsService } from '../smart-access-projects.service';
 import type { SmartAccessSecurity } from '../smart-access-projects.types';
 import type { AccessProjectLike } from '../smart-access-setup.service';
@@ -84,6 +85,11 @@ const LOGIN_SETTINGS_PREFIX = 'projectFlow.loginSettings';
 
 const LOGIN_SETTINGS_KEYS = [
     `${LOGIN_SETTINGS_PREFIX}.email`,
+    `${LOGIN_SETTINGS_PREFIX}.magicLink`,
+    `${LOGIN_SETTINGS_PREFIX}.magicLinkTtlSeconds`,
+    `${LOGIN_SETTINGS_PREFIX}.magicLinkSameBrowser`,
+    `${LOGIN_SETTINGS_PREFIX}.mfaPolicy`,
+    `${LOGIN_SETTINGS_PREFIX}.mfaIssuer`,
     `${LOGIN_SETTINGS_PREFIX}.phone`,
     `${LOGIN_SETTINGS_PREFIX}.phoneGateway`,
     `${LOGIN_SETTINGS_PREFIX}.faceLiveness`,
@@ -99,11 +105,12 @@ const loginSettingsGroupValidator: ValidatorFn = (control) => {
     const g = control as FormGroup;
     if (!g?.controls) return null;
     const email = !!g.get('email')?.value;
+    const magicLink = !!g.get('magicLink')?.value;
     const phone = !!g.get('phone')?.value;
     const faceLiveness = !!g.get('faceLiveness')?.value;
     const phoneGateway = `${g.get('phoneGateway')?.value ?? ''}`;
     const errors: Record<string, boolean> = {};
-    if (!email && !phone && !faceLiveness) errors['atLeastOneMethod'] = true;
+    if (!email && !magicLink && !phone && !faceLiveness) errors['atLeastOneMethod'] = true;
     if (phone && !['whatsapp', 'sms', 'both'].includes(phoneGateway))
         errors['phoneGatewayRequired'] = true;
     return Object.keys(errors).length ? errors : null;
@@ -136,7 +143,7 @@ const optionalStrictUrlValidator: ValidatorFn = (control) => {
     return STRICT_URL_PATTERN.test(raw) ? null : { strictUrl: true };
 };
 
-const DEFAULT_SMART_ACCESS_REDIRECT = 'https://ai.verifik.co/smart-access-preview';
+const DEFAULT_SMART_ACCESS_REDIRECT = '';
 
 @Component({
     selector: 'smart-access-setup-host',
@@ -182,8 +189,11 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
     get loginFlowShellId(): string {
         const fromForm = `${this.form?.get('projectFlow')?.get('_id')?.value ?? ''}`.trim();
         if (fromForm) return fromForm;
+        const rawFlows = this.project?.projectFlows as unknown;
+        if (typeof rawFlows === 'string') return rawFlows.trim();
+        const flows = normalizeProjectFlows(rawFlows);
         const fromProject =
-            `${this.project?.projectFlows?.find((f: { type?: string }) => f.type === 'login')?._id ?? ''}`.trim();
+            `${flows.find((f) => f.type === 'login')?._id ?? ''}`.trim();
         return fromProject;
     }
 
@@ -273,12 +283,25 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
 
     /** Keeps in-memory progress aligned with the payload just stored. */
     rememberWizardProgress(progress: WizardProgress, status?: string): void {
+        const normalizedFlows = normalizeProjectFlows(this.project?.projectFlows);
+        const updatedFlows =
+            status === 'active' && normalizedFlows.length
+                ? normalizedFlows.map((f) =>
+                      f.type === 'login' && (!f.status || f.status === 'draft') ? { ...f, status: 'active' } : f
+                  )
+                : normalizedFlows;
+
         this.project = {
             ...this.project,
             currentStep: progress.currentStep,
             lastStep: progress.lastStep,
+            ...(normalizedFlows.length ? { projectFlows: updatedFlows } : {}),
             ...(status ? { status } : {}),
         };
+
+        if (status === 'active' && this.form?.get('projectFlow.status')?.value === 'draft') {
+            this.form.get('projectFlow')?.patchValue({ status: 'active' }, { emitEvent: false });
+        }
     }
 
     saveProject(progress?: WizardProgress): Observable<{ data: AccessProjectLike }> {
@@ -356,9 +379,15 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         this.projectId = id;
         if (this.project) this.project._id = id;
         if (hydrated) {
-            this.project = hydrated;
-            const login = hydrated.projectFlows?.find((f: { type?: string }) => f.type === 'login');
-            const fid = `${(login as { _id?: string })?._id ?? ''}`.trim();
+            const rawFlows = (hydrated as unknown as { projectFlows?: unknown }).projectFlows;
+            const normalizedFlows = normalizeProjectFlows(rawFlows);
+            this.project = {
+                ...hydrated,
+                ...(normalizedFlows.length ? { projectFlows: normalizedFlows } : {}),
+            };
+            const login = normalizedFlows.find((f) => f.type === 'login');
+            const fid =
+                `${login?._id ?? (typeof rawFlows === 'string' ? rawFlows : '')}`.trim();
             if (fid && this.form)
                 this.form.get('projectFlow')?.patchValue({ _id: fid }, { emitEvent: false });
         }
@@ -376,7 +405,7 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
 
     /** Whether to mount the live sign-in preview aside for the current step. */
     showPreviewForStep(): boolean {
-        return this.stepIndex === 1 || this.stepIndex === 3;
+        return true;
     }
 
     previewProject(): void {
@@ -388,7 +417,9 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
                   '');
         const baseUrl = `${baseRaw}`.replace(/\/+$/, '');
         if (!baseUrl || this.projectId === 'new') return;
-        window.open(`${baseUrl}/sign-in/${this.projectId}`, '_blank');
+        const style = `${this.form?.get('projectFlow.onboardingSettings.verifyStyle')?.value ?? ''}`.trim();
+        const query = style ? `?style=${encodeURIComponent(style)}` : '';
+        window.open(`${baseUrl}/sign-in/${this.projectId}${query}`, '_blank');
     }
 
     previousStep(): void {
@@ -492,7 +523,7 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
     }
 
     private _loginFlow(raw: AccessProjectLike) {
-        return raw?.projectFlows?.find((f) => f.type === 'login');
+        return normalizeProjectFlows(raw?.projectFlows).find((f) => f.type === 'login');
     }
 
     private _initForm(): void {
@@ -591,6 +622,19 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
                                 ? (flow.loginSettings?.emailGateway ?? 'mailgun')
                                 : 'none',
                         ],
+                        magicLink: [!!flow.loginSettings?.magicLink],
+                        magicLinkTtlSeconds: [
+                            flow.loginSettings?.magicLinkTtlSeconds ?? 600,
+                            [Validators.min(120), Validators.max(3600)],
+                        ],
+                        magicLinkSameBrowser: [flow.loginSettings?.magicLinkSameBrowser !== false],
+                        mfaPolicy: [
+                            flow.loginSettings?.mfaPolicy === 'required' ||
+                            flow.loginSettings?.mfaPolicy === 'optional'
+                                ? flow.loginSettings.mfaPolicy
+                                : 'off',
+                        ],
+                        mfaIssuer: [flow.loginSettings?.mfaIssuer ?? ''],
                         faceLiveness: [!!flow.loginSettings?.faceLiveness],
                         phone: [!!flow.loginSettings?.phone],
                         phoneGateway: [flow.loginSettings?.phoneGateway ?? 'none'],
@@ -613,6 +657,45 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
                 integrations: this._fb.group({
                     redirectUrl: [redirectUrl, [optionalStrictUrlValidator]],
                     webhook: [(flow.integrations?.webhook as string | null) ?? null],
+                }),
+                onboardingSettings: this._fb.group({
+                    enrollmentClient: [
+                        (
+                            flow as {
+                                onboardingSettings?: {
+                                    enrollmentClient?: string;
+                                    verifyStyle?: string;
+                                    flowOrder?: string;
+                                };
+                            }
+                        )?.onboardingSettings?.enrollmentClient || 'v2',
+                    ],
+                    verifyStyle: [
+                        (
+                            flow as {
+                                onboardingSettings?: {
+                                    enrollmentClient?: string;
+                                    verifyStyle?: string;
+                                    flowOrder?: string;
+                                };
+                            }
+                        )?.onboardingSettings?.verifyStyle !== undefined
+                            ? (
+                                  flow as {
+                                      onboardingSettings?: { verifyStyle?: string };
+                                  }
+                              ).onboardingSettings?.verifyStyle
+                            : 'a',
+                    ],
+                    flowOrder: [
+                        (
+                            flow as {
+                                onboardingSettings?: { flowOrder?: string };
+                            }
+                        )?.onboardingSettings?.flowOrder === 'consent_first'
+                            ? 'consent_first'
+                            : 'contact_first',
+                    ],
                 }),
                 security: this._fb.group({
                     apiTestType: [(flow.security as SmartAccessSecurity)?.apiTestType || 'email'],
@@ -639,6 +722,16 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
             login.updateValueAndValidity({ onlySelf: true, emitEvent: false });
             this._cdr.markForCheck();
         });
+
+        this.form
+            .get('branding')
+            ?.valueChanges.pipe(takeUntil(this._unsub$))
+            .subscribe(() => this._cdr.markForCheck());
+
+        this.form
+            .get('projectFlow.onboardingSettings')
+            ?.valueChanges.pipe(takeUntil(this._unsub$))
+            .subscribe(() => this._cdr.markForCheck());
     }
 
     private _adjustSecurityValidators(source: string | null): void {
@@ -718,11 +811,18 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         const pf = raw['projectFlow'] as Record<string, unknown>;
         const loginSettings = pf['loginSettings'];
         const integrations = pf['integrations'];
+        const onboardingSettings = pf['onboardingSettings'];
         const security = pf['security'];
+
+        const isFinishing = this.stepIndex === 3 && !!progress && progress.currentStep >= this.stepsLength;
+        const resolvedFlowStatus =
+            isFinishing && (!pf['status'] || pf['status'] === 'draft')
+                ? 'active'
+                : (pf['status'] as string) || 'draft';
 
         let projectFlow: Record<string, unknown> = {
             ...(pf['_id'] ? { _id: pf['_id'] } : {}),
-            status: pf['status'] || 'draft',
+            status: resolvedFlowStatus,
             type: 'login',
             version: 3,
         };
@@ -731,8 +831,16 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
             projectFlow = { ...projectFlow, loginSettings };
         } else if (this.stepIndex === 2) {
             projectFlow = { ...projectFlow, integrations, security };
-        } else         if (this.stepIndex === 3) {
-            return { branding, projectFlowType: 'login', ...progressFields };
+        } else if (this.stepIndex === 3) {
+            projectFlow = { ...projectFlow, onboardingSettings };
+            return {
+                branding,
+                projectFlow,
+                projectFlowType: 'login',
+                target: 'personal',
+                ...(resolvedFlowStatus === 'active' ? { status: 'active' } : {}),
+                ...progressFields,
+            };
         }
 
         return { ...baseSlice, branding, projectFlow, projectFlowType: 'login' };

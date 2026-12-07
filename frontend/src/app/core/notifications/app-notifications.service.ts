@@ -7,6 +7,7 @@ import {
     finalize,
     map,
     of,
+    shareReplay,
     Subject,
     tap,
     throwError,
@@ -55,6 +56,8 @@ export class AppNotificationsService {
     private _bannerGeneration = 0;
     private readonly _activeBanners = signal<InboxItem[] | null>(null);
     private readonly _detailCache = new Map<string, DetailCacheEntry>();
+    private _activeBannersInFlight$: Observable<InboxListResponse> | null = null;
+    private readonly _surfaceInFlight = new Map<string, Observable<InboxListResponse>>();
 
     readonly unreadCount = this._unreadCount.asReadonly();
     /** Home banners. Updated as soon as a cached or fresh list is available. */
@@ -173,10 +176,14 @@ export class AppNotificationsService {
             return of(payload);
         }
 
+        if (!force && this._activeBannersInFlight$) {
+            return this._activeBannersInFlight$;
+        }
+
         const generation = ++this._bannerGeneration;
         const revision = !force ? this._bannerCache?.revision : undefined;
 
-        return this._http
+        const request$ = this._http
             .get<InboxListResponse>(`${this._baseUrl}/inbox/active-banners`, {
                 params: {
                     productScope,
@@ -192,8 +199,15 @@ export class AppNotificationsService {
                         this._activeBanners.set(fallback.data || []);
                     }
                     return of(fallback);
-                })
+                }),
+                finalize(() => {
+                    this._activeBannersInFlight$ = null;
+                }),
+                shareReplay({ bufferSize: 1, refCount: false })
             );
+
+        this._activeBannersInFlight$ = request$;
+        return request$;
     }
 
     getActiveModals(productScope = APP_NOTIFICATION_PRODUCT_SCOPE) {
@@ -229,7 +243,7 @@ export class AppNotificationsService {
     }
 
     markSeen(notificationId: string, productScope = APP_NOTIFICATION_PRODUCT_SCOPE) {
-        return this._http.put<{ data: unknown }>(
+        return this._http.put<{ data: unknown; meta?: { unreadCount?: number } }>(
             `${this._baseUrl}/inbox/${notificationId}/seen`,
             null,
             { params: { productScope } }
@@ -237,7 +251,7 @@ export class AppNotificationsService {
     }
 
     markSeenBulk(notificationIds: string[], productScope = APP_NOTIFICATION_PRODUCT_SCOPE) {
-        return this._http.put<{ data: unknown }>(
+        return this._http.put<{ data?: { count?: number; unreadCount?: number }; meta?: { unreadCount?: number } }>(
             `${this._baseUrl}/inbox/seen`,
             { notificationIds },
             { params: { productScope } }
@@ -245,7 +259,7 @@ export class AppNotificationsService {
     }
 
     acknowledge(notificationId: string, productScope = APP_NOTIFICATION_PRODUCT_SCOPE) {
-        return this._http.put<{ data: InboxItem }>(
+        return this._http.put<{ data: InboxItem; meta?: { unreadCount?: number } }>(
             `${this._baseUrl}/inbox/${notificationId}/acknowledge`,
             null,
             { params: { productScope } }
@@ -257,7 +271,7 @@ export class AppNotificationsService {
         body: AcceptNotificationPayload,
         productScope = APP_NOTIFICATION_PRODUCT_SCOPE
     ) {
-        return this._http.put<{ data: InboxItem }>(
+        return this._http.put<{ data: InboxItem; meta?: { unreadCount?: number } }>(
             `${this._baseUrl}/inbox/${notificationId}/accept`,
             body,
             { params: { productScope } }
@@ -265,7 +279,7 @@ export class AppNotificationsService {
     }
 
     dismiss(notificationId: string, productScope = APP_NOTIFICATION_PRODUCT_SCOPE) {
-        return this._http.put<{ data: InboxItem }>(
+        return this._http.put<{ data: InboxItem; meta?: { unreadCount?: number } }>(
             `${this._baseUrl}/inbox/${notificationId}/dismiss`,
             null,
             { params: { productScope } }
@@ -290,10 +304,35 @@ export class AppNotificationsService {
     }
 
     /**
-     * Mark an informational or seen-required row read locally without removing it.
+     * Optimistically mark an informational or seen_required notification as read
+     * and persist via PUT /inbox/:id/seen. Rolls back local state if the request fails.
      */
-    noteSeenLocally(notificationId: string): void {
+    markAsSeen(notificationId: string, productScope = APP_NOTIFICATION_PRODUCT_SCOPE): Observable<void> {
+        const wasUnread = this.noteSeenLocally(notificationId);
+
+        return this.markSeen(notificationId, productScope).pipe(
+            tap((response) => {
+                if (response?.meta?.unreadCount != null) {
+                    this._unreadCount.set(Math.max(0, response.meta.unreadCount));
+                }
+            }),
+            catchError((err) => {
+                if (wasUnread) {
+                    this._revertSeenLocally(notificationId);
+                }
+                return throwError(() => err);
+            }),
+            map(() => undefined)
+        );
+    }
+
+    /**
+     * Mark an informational or seen-required row read locally without removing it.
+     * Returns true when an unread item transitioned to read.
+     */
+    noteSeenLocally(notificationId: string): boolean {
         let clearedUnread = false;
+        const seenAt = new Date().toISOString();
         this._hubInboxItems.update((items) =>
             items.map((item) => {
                 if (item.notificationId !== notificationId || !item.receipt?.isUnread) return item;
@@ -303,35 +342,80 @@ export class AppNotificationsService {
                     ...item,
                     receipt: {
                         ...item.receipt,
+                        status:
+                            item.receipt.status === 'dismissed' ||
+                            item.receipt.status === 'acknowledged' ||
+                            item.receipt.status === 'accepted'
+                                ? item.receipt.status
+                                : 'seen',
                         isUnread: false,
-                        firstSeenAt: item.receipt.firstSeenAt || new Date().toISOString(),
+                        firstSeenAt: item.receipt.firstSeenAt || seenAt,
                     },
                 };
             })
         );
         if (clearedUnread) {
             this._unreadCount.update((count) => Math.max(0, count - 1));
-            this._markCachedSeen(notificationId);
+        }
+        this._markCachedSeen(notificationId, seenAt);
+        return clearedUnread;
+    }
+
+    private _revertSeenLocally(notificationId: string): void {
+        let restored = false;
+        this._hubInboxItems.update((items) =>
+            items.map((item) => {
+                if (item.notificationId !== notificationId || item.receipt?.isUnread) return item;
+                if (item.interactionMode === 'acknowledge' || item.interactionMode === 'accept') return item;
+                restored = true;
+                return {
+                    ...item,
+                    receipt: {
+                        ...item.receipt,
+                        isUnread: true,
+                        firstSeenAt: null,
+                    },
+                };
+            })
+        );
+        if (restored) {
+            this._unreadCount.update((count) => count + 1);
+            this._detailCache.delete(notificationId);
         }
     }
 
     dismissAndForget(notificationId: string): Observable<void> {
         return this.dismiss(notificationId).pipe(
-            tap(() => this.forgetHubItem(notificationId)),
+            tap((response) => {
+                this.forgetHubItem(notificationId);
+                if (response?.meta?.unreadCount != null) {
+                    this._unreadCount.set(Math.max(0, response.meta.unreadCount));
+                }
+            }),
             map(() => undefined)
         );
     }
 
     acknowledgeAndForget(notificationId: string): Observable<void> {
         return this.acknowledge(notificationId).pipe(
-            tap(() => this.forgetHubItem(notificationId)),
+            tap((response) => {
+                this.forgetHubItem(notificationId);
+                if (response?.meta?.unreadCount != null) {
+                    this._unreadCount.set(Math.max(0, response.meta.unreadCount));
+                }
+            }),
             map(() => undefined)
         );
     }
 
     acceptAndForget(notificationId: string, body: AcceptNotificationPayload): Observable<void> {
         return this.accept(notificationId, body).pipe(
-            tap(() => this.forgetHubItem(notificationId)),
+            tap((response) => {
+                this.forgetHubItem(notificationId);
+                if (response?.meta?.unreadCount != null) {
+                    this._unreadCount.set(Math.max(0, response.meta.unreadCount));
+                }
+            }),
             map(() => undefined)
         );
     }
@@ -349,8 +433,12 @@ export class AppNotificationsService {
         if (!ids.length) return of(undefined);
 
         return this.markSeenBulk(ids).pipe(
-            tap(() => {
+            tap((response) => {
                 for (const id of ids) this.noteSeenLocally(id);
+                const serverCount = response?.meta?.unreadCount ?? response?.data?.unreadCount;
+                if (serverCount != null) {
+                    this._unreadCount.set(Math.max(0, serverCount));
+                }
             }),
             map(() => undefined)
         );
@@ -410,11 +498,6 @@ export class AppNotificationsService {
                 if (generation !== this._hubRefreshGeneration) return;
                 this._inboxCache = this._rememberList(this._inboxCache, inbox);
                 this._applyInboxPayload(this._inboxCache.payload);
-                if (!inbox.meta?.unchanged) {
-                    this.getActiveBanners(APP_NOTIFICATION_PRODUCT_SCOPE, true).subscribe({
-                        error: () => undefined,
-                    });
-                }
                 this._logHubDebug('refreshHubInbox', {
                     inboxCount: (this._inboxCache.payload.data || []).length,
                     unchanged: Boolean(inbox.meta?.unchanged),
@@ -477,7 +560,12 @@ export class AppNotificationsService {
             return of(current!.payload);
         }
 
-        return this._http
+        const inFlight = this._surfaceInFlight.get(url);
+        if (inFlight) {
+            return inFlight;
+        }
+
+        const request$ = this._http
             .get<InboxListResponse>(url, {
                 params: {
                     productScope,
@@ -491,8 +579,15 @@ export class AppNotificationsService {
                     writeCache(next);
                     return next.payload;
                 }),
-                catchError(() => of(readCache()?.payload ?? this._emptyList()))
+                catchError(() => of(readCache()?.payload ?? this._emptyList())),
+                finalize(() => {
+                    this._surfaceInFlight.delete(url);
+                }),
+                shareReplay({ bufferSize: 1, refCount: false })
             );
+
+        this._surfaceInFlight.set(url, request$);
+        return request$;
     }
 
     private _emptyList(perPage = 10): InboxListResponse {
@@ -561,8 +656,32 @@ export class AppNotificationsService {
         };
     }
 
-    private _markCachedSeen(notificationId: string): void {
-        const seenAt = new Date().toISOString();
+    private _markCachedSeen(notificationId: string, seenAt = new Date().toISOString()): void {
+        const cachedDetail = this._detailCache.get(notificationId);
+        if (
+            cachedDetail &&
+            cachedDetail.item.interactionMode !== 'acknowledge' &&
+            cachedDetail.item.interactionMode !== 'accept'
+        ) {
+            this._detailCache.set(notificationId, {
+                ...cachedDetail,
+                item: {
+                    ...cachedDetail.item,
+                    receipt: {
+                        ...cachedDetail.item.receipt,
+                        status:
+                            cachedDetail.item.receipt?.status === 'dismissed' ||
+                            cachedDetail.item.receipt?.status === 'acknowledged' ||
+                            cachedDetail.item.receipt?.status === 'accepted'
+                                ? cachedDetail.item.receipt.status
+                                : 'seen',
+                        isUnread: false,
+                        firstSeenAt: cachedDetail.item.receipt?.firstSeenAt || seenAt,
+                    },
+                },
+            });
+        }
+
         for (const cache of [this._inboxCache, this._bannerCache, this._modalCache]) {
             if (!cache?.payload.data) continue;
             const matched = cache.payload.data.some(
@@ -574,11 +693,19 @@ export class AppNotificationsService {
             cache.payload = {
                 ...cache.payload,
                 data: cache.payload.data.map((item) =>
-                    item.notificationId === notificationId
+                    item.notificationId === notificationId &&
+                    item.interactionMode !== 'acknowledge' &&
+                    item.interactionMode !== 'accept'
                         ? {
                               ...item,
                               receipt: {
                                   ...item.receipt,
+                                  status:
+                                      item.receipt?.status === 'dismissed' ||
+                                      item.receipt?.status === 'acknowledged' ||
+                                      item.receipt?.status === 'accepted'
+                                          ? item.receipt.status
+                                          : 'seen',
                                   isUnread: false,
                                   firstSeenAt: item.receipt?.firstSeenAt || seenAt,
                               },
@@ -593,6 +720,10 @@ export class AppNotificationsService {
                           }
                         : cache.payload.meta,
             };
+        }
+
+        if (this._bannerCache) {
+            this._activeBanners.set(this._bannerCache.payload.data || []);
         }
     }
 

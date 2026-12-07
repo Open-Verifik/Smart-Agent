@@ -1,0 +1,241 @@
+<ng-container *transloco="let t">
+    <div class="kyb-journey">
+        <div class="kyb-intro">
+            <div class="kyb-intro__icon">
+                <mat-icon>palette</mat-icon>
+            </div>
+            <div>
+                <h2>{{ t('smartBusiness.setup.ui.bannerTitle') }}</h2>
+                <p>{{ t('smartBusiness.setup.ui.bannerSubtitle') }}</p>
+            </div>
+        </div>
+
+        <ol class="kyb-timeline">
+            <!-- Stage 1: Verification look (Styles A - F) -->
+            <li class="kyb-stage">
+                <div class="kyb-stage__marker">1</div>
+                <div class="min-w-0">
+                    <verify-style-picker [control]="verifyStyleControl"></verify-style-picker>
+                </div>
+            </li>
+
+            <!-- Stage 2: Enrollment Order -->
+            <li class="kyb-stage" [formGroup]="onboardingSettingsGroup">
+                <div class="kyb-stage__marker">2</div>
+                <section class="kyb-panel">
+                    <header class="kyb-panel__header">
+                        <div>
+                            <span class="kyb-panel__eyebrow">
+                                {{ t('smartEnrollProjects.setup.documents.journey.stage', { number: 2 }) }}
+                            </span>
+                            <h3>{{ t('smartEnrollProjects.setup.ui.flowOrder.title') }}</h3>
+                            <p>{{ t('smartEnrollProjects.setup.ui.flowOrder.subtitle') }}</p>
+                        </div>
+                        <span class="kyb-panel__status">
+                            {{
+                                onboardingSettingsGroup.get('flowOrder')?.value === 'consent_first'
+                                    ? t('smartEnrollProjects.setup.ui.flowOrder.consent_first')
+                                    : t('smartEnrollProjects.setup.ui.flowOrder.contact_first')
+                            }}
+                        </span>
+                    </header>
+
+                    <mat-button-toggle-group
+                        formControlName="flowOrder"
+                        class="requirement-options requirement-options--two"
+                        [hideSingleSelectionIndicator]="true"
+                    >
+                        <mat-button-toggle value="contact_first">
+                            <span class="requirement-option">
+                                <strong>{{ t('smartEnrollProjects.setup.ui.flowOrder.contact_first') }}</strong>
+                                <small>{{ t('smartEnrollProjects.setup.ui.flowOrder.contact_first_desc') }}</small>
+                            </span>
+                        </mat-button-toggle>
+                        <mat-button-toggle value="consent_first">
+                            <span class="requirement-option">
+                                <strong>{{ t('smartEnrollProjects.setup.ui.flowOrder.consent_first') }}</strong>
+                                <small>{{ t('smartEnrollProjects.setup.ui.flowOrder.consent_first_desc') }}</small>
+                            </span>
+                        </mat-button-toggle>
+                    </mat-button-toggle-group>
+                </section>
+            </li>
+
+            <!-- Stage 3: Corporate Logo -->
+            <li class="kyb-stage">
+                <div class="kyb-stage__marker">3</div>
+                <section class="kyb-panel">
+                    <header class="kyb-panel__header">
+                        <div>
+                            <span class="kyb-panel__eyebrow">
+                                {{ t('smartEnrollProjects.setup.documents.journey.stage', { number: 3 }) }}
+                            </span>
+                            <h3>{{ t('smartEnrollProjects.setup.ui.images.logo') }}</h3>
+                            <p>{{ t('smartEnrollProjects.setup.ui.images.logoSubtitle') }}</p>
+                        </div>
+                        <span class="kyb-panel__status">
+                            {{
+                                imageValue('logo')
+                                    ? t('smartEnrollProjects.setup.basicSetup.journey.configured')
+                                    : t('smartEnrollProjects.setup.basicSetup.journey.notConfigured')
+                            }}
+                        </span>
+                    </header>
+
+                    <div class="panel-body">
+                        @if (imageValue('logo'); as src) {
+                            <div class="media-preview-box">
+                                <div class="media-preview-box__thumb">
+                                    <img [src]="src" alt="" />
+                                </div>
+                                <div class="media-preview-box__meta">
+                                    <strong>{{ t('smartEnrollProjects.setup.ui.images.currentLogo') }}</strong>
+                                    <small>{{ src }}</small>
+                                </div>
+                                <button
+                                    mat-stroked-button
+                                    type="button"
+                                    color="warn"
+                                    class="rounded-full"
+                                    (click)="clearImage('logo')"
+                                    [attr.aria-label]="t('smartEnrollProjects.setup.ui.images.removeLogo')"
+                                >
+                                    <mat-icon class="!h-4 !w-4">delete</mat-icon>
+                                    {{ t('smartEnrollProjects.setup.ui.images.removeLogo') }}
+                                </button>
+                            </div>
+                        } @else {
+                            <file-drop-zone
+                                [accept]="imageAccept"
+                                [maxFileSize]="logoMaxSize"
+                                [expirationDays]="0"
+                                source="project"
+                                (attachmentUploaded)="onAttachmentUploaded('logo', $event)"
+                                (uploadError)="onUploadError('logo', $event)"
+                                (fileError)="onFileError('logo', $event)"
+                            ></file-drop-zone>
+                        }
+                    </div>
+                </section>
+            </li>
+
+            <!-- Stage 4: Banner image -->
+            <li class="kyb-stage">
+                <div class="kyb-stage__marker">4</div>
+                <section class="kyb-panel">
+                    <header class="kyb-panel__header">
+                        <div>
+                            <span class="kyb-panel__eyebrow">
+                                {{ t('smartEnrollProjects.setup.documents.journey.stage', { number: 4 }) }}
+                            </span>
+                            <h3>{{ t('smartEnrollProjects.setup.ui.images.banner') }}</h3>
+                            <p>{{ t('smartEnrollProjects.setup.ui.images.bannerSubtitle') }}</p>
+                        </div>
+                        <span class="kyb-panel__status">
+                            {{
+                                imageValue('image')
+                                    ? t('smartEnrollProjects.setup.basicSetup.journey.configured')
+                                    : t('smartBusiness.common.optional')
+                            }}
+                        </span>
+                    </header>
+
+                    <div class="panel-body">
+                        @if (imageValue('image'); as src) {
+                            <div class="media-preview-box">
+                                <div class="media-preview-box__thumb">
+                                    <img [src]="src" alt="" />
+                                </div>
+                                <div class="media-preview-box__meta">
+                                    <strong>{{ t('smartEnrollProjects.setup.ui.images.currentImage') }}</strong>
+                                    <small>{{ src }}</small>
+                                </div>
+                                <button
+                                    mat-stroked-button
+                                    type="button"
+                                    color="warn"
+                                    class="rounded-full"
+                                    (click)="clearImage('image')"
+                                    [attr.aria-label]="t('smartEnrollProjects.setup.ui.images.removeImage')"
+                                >
+                                    <mat-icon class="!h-4 !w-4">delete</mat-icon>
+                                    {{ t('smartEnrollProjects.setup.ui.images.removeImage') }}
+                                </button>
+                            </div>
+                        } @else {
+                            <file-drop-zone
+                                [accept]="imageAccept"
+                                [maxFileSize]="imageMaxSize"
+                                [expirationDays]="0"
+                                source="project"
+                                (attachmentUploaded)="onAttachmentUploaded('image', $event)"
+                                (uploadError)="onUploadError('image', $event)"
+                                (fileError)="onFileError('image', $event)"
+                            ></file-drop-zone>
+                        }
+                    </div>
+                </section>
+            </li>
+
+            <!-- Stage 5: Brand colors -->
+            <li class="kyb-stage" [formGroup]="brandingGroup">
+                <div class="kyb-stage__marker">5</div>
+                <section class="kyb-panel">
+                    <header class="kyb-panel__header">
+                        <div>
+                            <span class="kyb-panel__eyebrow">
+                                {{ t('smartEnrollProjects.setup.documents.journey.stage', { number: 5 }) }}
+                            </span>
+                            <h3>{{ t('smartEnrollProjects.setup.ui.colors.heading') }}</h3>
+                            <p>{{ t('smartEnrollProjects.setup.ui.colors.subtitle') }}</p>
+                        </div>
+                        <span class="kyb-panel__status">
+                            {{ brandingGroup.get('buttonColor')?.value || '#9fe870' }}
+                        </span>
+                    </header>
+
+                    <div class="panel-body">
+                        <div class="grid grid-cols-1 gap-3">
+                            <swatch-picker
+                                formControlName="titleColor"
+                                [colors]="titleColors"
+                                [label]="t('smartEnrollProjects.setup.ui.colors.title')"
+                                [required]="true"
+                            ></swatch-picker>
+                            <swatch-picker
+                                formControlName="textColor"
+                                [colors]="textColors"
+                                [label]="t('smartEnrollProjects.setup.ui.colors.text')"
+                                [required]="true"
+                            ></swatch-picker>
+                            <swatch-picker
+                                formControlName="buttonColor"
+                                [colors]="buttonColors"
+                                [label]="t('smartEnrollProjects.setup.ui.colors.button')"
+                                [required]="true"
+                            ></swatch-picker>
+                            <swatch-picker
+                                formControlName="buttonTextColor"
+                                [colors]="buttonTextColors"
+                                [label]="t('smartEnrollProjects.setup.ui.colors.buttonText')"
+                                [required]="true"
+                            ></swatch-picker>
+                            <swatch-picker
+                                formControlName="backgroundColor"
+                                [colors]="backgroundColors"
+                                [label]="t('smartEnrollProjects.setup.ui.colors.background')"
+                                [required]="true"
+                            ></swatch-picker>
+                            <swatch-picker
+                                formControlName="imageBackgroundColor"
+                                [colors]="imageBackgroundColors"
+                                [label]="t('smartEnrollProjects.setup.ui.colors.imageBackground')"
+                                [required]="true"
+                            ></swatch-picker>
+                        </div>
+                    </div>
+                </section>
+            </li>
+        </ol>
+    </div>
+</ng-container>

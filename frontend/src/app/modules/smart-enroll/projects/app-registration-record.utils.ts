@@ -1,6 +1,12 @@
-import type { AppRegistrationDetail, AppRegistrationRow, EnrollProject } from './smart-enroll-projects.types';
+import type {
+    AppRegistrationDetail,
+    AppRegistrationRow,
+    EnrollProject,
+    ProjectDataRetentionOverride,
+    RecordRetentionInfo,
+} from './smart-enroll-projects.types';
 
-export type FaceMediaRef = { base64?: string; url?: string };
+export type FaceMediaRef = { base64?: string; url?: string; retention?: RecordRetentionInfo };
 
 /**
  * Selfie source for list/detail: top-level `face` then `biometricValidation.face`.
@@ -42,8 +48,14 @@ export const cleanOcrExtraction = (ocr: Record<string, unknown> | null | undefin
     if (!ocr || typeof ocr !== 'object') return [];
 
     delete ocr.barcodeValidation;
+    delete ocr.documentClassification;
+    delete ocr.smartCheck;
 
     Object.keys(ocr).forEach((key) => {
+        if (key.startsWith('_') || (typeof ocr[key] === 'object' && ocr[key] !== null)) {
+            delete (ocr as Record<string, unknown>)[key];
+            return;
+        }
         const camelCaseKey = key
             .replace(/([A-Z])/g, ' $1')
             .replace(/^./, (char) => char.toUpperCase());
@@ -70,15 +82,55 @@ export const scoreToPercent = (score: number | string | null | undefined): numbe
 
 export type ManualVerificationReason = { key: string; params?: Record<string, unknown> };
 
+export const DEFAULT_ARCFACE_COMPARE_MIN_SCORE = 0.75;
+
+export const FACE_COMPARE_THRESHOLD_PRESETS = [
+    { labelKey: 'smartEnrollDemos.faceComparison.presetRelaxed', value: 0.65 },
+    { labelKey: 'smartEnrollDemos.faceComparison.presetStandard', value: 0.7 },
+    { labelKey: 'smartEnrollDemos.faceComparison.presetBalanced', value: 0.75 },
+    { labelKey: 'smartEnrollDemos.faceComparison.presetStrict', value: 0.85 },
+] as const;
+
+export const calibrateSliderCompareThreshold = (
+    value: unknown,
+    fallback = DEFAULT_ARCFACE_COMPARE_MIN_SCORE
+): number => Math.round(calibrateArcFaceCompareThreshold(value, fallback) * 100) / 100;
+
+/**
+ * Color class for configured threshold bars (liveness 52–90%, compare 60–95%, search 70–95%).
+ * Normalized (1 + cos) / 2 thresholds at Balanced/Strict (>=75%) render emerald;
+ * Standard/Relaxed (65–74%) render amber; permissive (<65%) render rose.
+ */
+export const thresholdScoreBarClass = (percent: number): string => {
+    if (percent >= 75) return 'bg-emerald-500';
+    if (percent >= 65) return 'bg-amber-500';
+    return 'bg-rose-500';
+};
+
+/**
+ * Normalizes compare thresholds onto the canonical [0.60, 0.95] unit scale without shrinking,
+ * matching `verifik-backend/Repositories/OpenCV/helpers/compare-threshold.helper.js`
+ * where engine scores use `(1 + cos) / 2`.
+ */
+export const calibrateArcFaceCompareThreshold = (
+    value: unknown,
+    fallback = DEFAULT_ARCFACE_COMPARE_MIN_SCORE
+): number => {
+    if (value === undefined || value === null || value === '') return fallback;
+    const num = Number(value);
+    if (!Number.isFinite(num) || num <= 0) return fallback;
+    const numeric = num > 1 && num <= 100 ? num / 100 : num;
+    return Math.max(0.6, Math.min(0.95, Number(numeric.toFixed(4))));
+};
+
 /** Face-compare threshold from project flow (v3: liveness.compareMinScore; v2: onboardingSettings.document.compareMinScore). */
 export const resolveCompareMinScoreUnit = (record: AppRegistrationDetail | null): number => {
-    if (!record) return 0.85;
+    if (!record) return DEFAULT_ARCFACE_COMPARE_MIN_SCORE;
     const pf = record.projectFlow;
-    return (
+    const raw =
         (pf?.liveness as { compareMinScore?: number } | undefined)?.compareMinScore ??
-        (pf?.onboardingSettings as { document?: { compareMinScore?: number } } | undefined)?.document?.compareMinScore ??
-        0.85
-    );
+        (pf?.onboardingSettings as { document?: { compareMinScore?: number } } | undefined)?.document?.compareMinScore;
+    return calibrateArcFaceCompareThreshold(raw, DEFAULT_ARCFACE_COMPARE_MIN_SCORE);
 };
 
 /**
@@ -133,11 +185,22 @@ export type CompareStatus = 'passed' | 'failed' | 'missingDocumentFace' | 'notRu
 export const resolveCompareStatus = (record: AppRegistrationDetail | null): CompareStatus => {
     if (!record) return 'notApplicable';
 
-    const compare = record.compareFaceVerification as { result?: { score?: number } } | null | undefined;
-    const score = compare?.result?.score;
+    const compare = record.compareFaceVerification as
+        | { result?: { score?: number; passed?: boolean; compare_min_score?: number } }
+        | null
+        | undefined;
+    const result = compare?.result;
+    const score = result?.score;
 
     if (score != null) {
-        return normalizeUnitScore(score) >= resolveCompareMinScoreUnit(record) - 0.001 ? 'passed' : 'failed';
+        if (result?.passed === false) return 'failed';
+        if (result?.passed === true) return 'passed';
+
+        const storedMin =
+            result?.compare_min_score != null
+                ? normalizeUnitScore(result.compare_min_score)
+                : resolveCompareMinScoreUnit(record);
+        return normalizeUnitScore(score) >= storedMin - 0.001 ? 'passed' : 'failed';
     }
 
     // The compare needs a scanned document and a captured selfie. Without both the step is
@@ -148,8 +211,17 @@ export const resolveCompareStatus = (record: AppRegistrationDetail | null): Comp
 };
 
 /** True when a reviewer can usefully ask for the compare to be run again. */
-export const canRerunCompare = (record: AppRegistrationDetail | null): boolean =>
-    ['failed', 'notRun', 'missingDocumentFace'].includes(resolveCompareStatus(record));
+export const canRerunCompare = (record: AppRegistrationDetail | null): boolean => {
+    if (!record) return false;
+    if (isDocPurged(record) && !record.documentFace) return false;
+    return ['failed', 'notRun', 'missingDocumentFace'].includes(resolveCompareStatus(record));
+};
+
+/** True when the document must be re-scanned because its storage expired per 24h retention policy */
+export const requiresDocumentRescan = (record: AppRegistrationDetail | null): boolean => {
+    if (!record) return false;
+    return isDocPurged(record) && (!record.compareFaceVerification || resolveCompareStatus(record) !== 'passed');
+};
 
 /** Reasons the backend records for a scan that arrived without a cropped portrait. */
 const DOCUMENT_FACE_REASONS = new Set(['document_face_not_provided']);
@@ -675,7 +747,8 @@ export const buildManualVerificationReasons = (record: AppRegistrationDetail | n
 
     const compare = record.compareFaceVerification as { result?: { compare_min_score?: number; score?: number } } | null;
     if (compare?.result) {
-        const storedMin = compare.result.compare_min_score;
+        const storedMin =
+            compare.result.compare_min_score != null ? normalizeUnitScore(compare.result.compare_min_score) : null;
         const score = normalizeUnitScore(compare.result.score);
         const isStale = storedMin != null && Math.abs(storedMin - resolvedCompareMin) > 0.001;
 
@@ -834,3 +907,107 @@ export const resolveOtpStepState = (
 
     return isOtpGatewayConfigured(record, channel) ? 'warn' : 'info';
 };
+
+/**
+ * Checks whether an enrollee's selfie is in no-storage mode.
+ */
+export const isFaceNoStorage = (
+    record: AppRegistrationRow | AppRegistrationDetail | null | undefined,
+    projectRetention?: ProjectDataRetentionOverride | null
+): boolean => {
+    if (!record) return false;
+    const face = record.face as { retention?: RecordRetentionInfo; base64?: string; url?: string } | null | undefined;
+    const bioFace = record.biometricValidation?.face as { retention?: RecordRetentionInfo; base64?: string; url?: string } | null | undefined;
+    const r = face?.retention || bioFace?.retention || record.retention;
+    if (r?.mode === 'none' && !r?.purgedAt) return true;
+
+    // Inferred: if no media exists and project is set to 'none' and the record reached a selfie/liveness step
+    const hasMedia = Boolean(face?.base64 || face?.url || bioFace?.base64 || bioFace?.url);
+    if (!hasMedia && (projectRetention?.mode === 'none' || projectRetention?.types?.faceImages?.mode === 'none')) {
+        const step = record.currentStep;
+        if (step === 'liveness' || step === 'end' || record.status === 'COMPLETED' || record.biometricValidation) {
+            return true;
+        }
+    }
+    return false;
+};
+
+/**
+ * Checks whether an enrollee's selfie was purged.
+ */
+export const isFacePurged = (
+    record: AppRegistrationRow | AppRegistrationDetail | null | undefined
+): boolean => {
+    if (!record) return false;
+    const face = record.face as { retention?: RecordRetentionInfo } | null | undefined;
+    const bioFace = record.biometricValidation?.face as { retention?: RecordRetentionInfo } | null | undefined;
+    const r = face?.retention || bioFace?.retention || record.retention;
+    return Boolean(r?.purgedAt);
+};
+
+/**
+ * Checks whether document images are in no-storage mode.
+ */
+export const isDocNoStorage = (
+    record: AppRegistrationDetail | null | undefined,
+    projectRetention?: ProjectDataRetentionOverride | null
+): boolean => {
+    if (!record) return false;
+    const doc = record.documentValidation as { retention?: RecordRetentionInfo; url?: string; backUrl?: string } | null | undefined;
+    if (doc?.retention?.mode === 'none' && !doc?.retention?.purgedAt) return true;
+
+    const hasDocMedia = Boolean(doc?.url || doc?.backUrl);
+    if (doc && !hasDocMedia && (projectRetention?.mode === 'none' || projectRetention?.types?.documentImages?.mode === 'none')) {
+        return true;
+    }
+    return false;
+};
+
+/**
+ * Checks whether document images were purged.
+ */
+export const isDocPurged = (
+    record: AppRegistrationDetail | null | undefined
+): boolean => {
+    if (!record) return false;
+    const doc = record.documentValidation as { retention?: RecordRetentionInfo } | null | undefined;
+    return Boolean(doc?.retention?.purgedAt);
+};
+
+export interface RecordRetentionNotice {
+    type: 'noStorage' | 'purged';
+    icon: string;
+    title: string;
+    description: string;
+}
+
+/**
+ * Returns a banner notice if any portion of the record was purged or subject to no-storage mode.
+ */
+export const recordRetentionNotice = (
+    record: AppRegistrationDetail | null | undefined,
+    projectRetention?: ProjectDataRetentionOverride | null
+): RecordRetentionNotice | null => {
+    if (!record) return null;
+
+    if (isFacePurged(record) || isDocPurged(record)) {
+        return {
+            type: 'purged',
+            icon: 'heroicons_outline:trash',
+            title: 'smartEnrollProjects.recordDetail.retentionBannerPurgedTitle',
+            description: 'smartEnrollProjects.recordDetail.retentionBannerPurgedDesc',
+        };
+    }
+
+    if (isFaceNoStorage(record, projectRetention) || isDocNoStorage(record, projectRetention)) {
+        return {
+            type: 'noStorage',
+            icon: 'heroicons_outline:shield-check',
+            title: 'smartEnrollProjects.recordDetail.retentionBannerNoStorageTitle',
+            description: 'smartEnrollProjects.recordDetail.retentionBannerNoStorageDesc',
+        };
+    }
+
+    return null;
+};
+

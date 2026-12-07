@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Chat } from 'app/layout/common/quick-chat/quick-chat.types';
+import type { SupportTicketCategory } from 'app/modules/support-tickets/support-ticket.types';
 import {
     BehaviorSubject,
     map,
@@ -12,10 +13,16 @@ import {
     throwError,
 } from 'rxjs';
 
-export type QuickChatTab = 'tickets';
+export type QuickChatTab = 'ask' | 'tickets' | 'help';
 
 export interface QuickChatOpenRequest {
     tab?: QuickChatTab;
+    ticketId?: string;
+    prefillQuery?: string;
+    category?: SupportTicketCategory;
+    api?: string;
+    subject?: string;
+    startNewTicket?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -24,7 +31,7 @@ export class QuickChatService {
     private _chats: BehaviorSubject<Chat[]> = new BehaviorSubject<Chat[]>(null);
     private readonly _openPanel$ = new Subject<QuickChatOpenRequest>();
 
-    /** Emits when a feature requests the messages hub panel. */
+    /** Emits when a feature requests the floating support hub popover. */
     readonly openPanel$ = this._openPanel$.asObservable();
 
     constructor(private _httpClient: HttpClient) {}
@@ -37,7 +44,7 @@ export class QuickChatService {
         return this._chats.asObservable();
     }
 
-    /** Open the support drawer. */
+    /** Open the floating support hub popover on the requested tab or ticket. */
     requestOpenPanel(options?: QuickChatOpenRequest): void {
         this._openPanel$.next(options ?? {});
     }

@@ -53,12 +53,12 @@ fuse-vertical-navigation {
                 > fuse-vertical-navigation-aside-item,
                 > fuse-vertical-navigation-basic-item {
                     .fuse-vertical-navigation-item-wrapper {
-                        margin: 4px 8px 0 8px;
+                        margin: 4px 6px 0 6px;
 
                         .fuse-vertical-navigation-item {
                             flex-direction: column;
                             justify-content: center;
-                            padding: 12px;
+                            padding: 10px 4px;
                             border-radius: 6px;
 
                             .fuse-vertical-navigation-item-icon {
@@ -67,10 +67,18 @@ fuse-vertical-navigation {
 
                             .fuse-vertical-navigation-item-title-wrapper {
                                 margin-top: 8px;
+                                width: 100%;
+                                max-width: 100%;
+                                overflow: hidden;
 
                                 .fuse-vertical-navigation-item-title {
-                                    font-size: 12px;
+                                    max-width: 100%;
+                                    overflow: hidden;
+                                    text-overflow: ellipsis;
+                                    white-space: nowrap;
+                                    font-size: 11px;
                                     font-weight: 500;
+                                    letter-spacing: -0.01em;
                                     text-align: center;
                                     line-height: 16px;
                                 }

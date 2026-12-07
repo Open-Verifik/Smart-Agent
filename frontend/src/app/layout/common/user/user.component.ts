@@ -11,6 +11,7 @@ import {
     ViewChild,
     ViewEncapsulation,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
@@ -30,7 +31,16 @@ import { UserService } from 'app/core/user/user.service';
 import { User } from 'app/core/user/user.types';
 import { environment } from 'environments/environment';
 import { Subject, takeUntil } from 'rxjs';
+import {
+    SYSTEM_ROLE_METADATA,
+    StaffAction,
+    StaffPermissionService,
+    StaffResource,
+    SystemRoleSlug,
+} from 'app/core/permissions';
 import { QuickChatService } from 'app/layout/common/quick-chat/quick-chat.service';
+import { FuseDrawerService } from '@fuse/components/drawer/drawer.service';
+import { FuseConfig, FuseConfigService, Scheme } from '@fuse/services/config';
 import { AgentWalletService } from '../../../modules/chat/services/agent-wallet.service';
 import { AuthModalComponent } from '../auth-modal/auth-modal.component';
 import { AccountMenuService } from './account-menu.service';
@@ -42,6 +52,7 @@ interface AccountMenuShortcut {
     labelKey: string;
     link?: string;
     action?: 'support';
+    permission?: { resource: StaffResource; action?: StaffAction };
 }
 
 @Component({
@@ -100,7 +111,13 @@ export class UserComponent implements OnInit, OnDestroy {
 
     readonly accountMenu = inject(AccountMenuService);
     readonly env = inject(AccountEnvironmentService);
+    readonly permissions = inject(StaffPermissionService);
     private readonly _quickChatService = inject(QuickChatService);
+    private readonly _fuseConfigService = inject(FuseConfigService);
+    private readonly _fuseDrawerService = inject(FuseDrawerService);
+
+    readonly fuseConfig = toSignal<FuseConfig | undefined>(this._fuseConfigService.config$);
+    readonly quickLayouts: readonly string[] = ['compact', 'dense', 'classy'];
 
     readonly shortcuts: AccountMenuShortcut[] = [
         {
@@ -108,24 +125,28 @@ export class UserComponent implements OnInit, OnDestroy {
             icon: 'heroicons_outline:key',
             labelKey: 'userMenu.shortcuts.apiKey',
             link: '/settings/api-key',
+            permission: { resource: 'apiKeys', action: 'read' },
         },
         {
             id: 'postman',
             icon: 'heroicons_outline:command-line',
             labelKey: 'userMenu.shortcuts.postman',
             link: '/postman',
+            permission: { resource: 'smartCheckPlayground', action: 'read' },
         },
         {
             id: 'payment-history',
             icon: 'heroicons_outline:document-text',
             labelKey: 'userMenu.shortcuts.paymentHistory',
             link: '/settings/payment-history',
+            permission: { resource: 'billingCredits', action: 'read' },
         },
         {
             id: 'usage-history',
             icon: 'heroicons_outline:chart-bar',
             labelKey: 'userMenu.shortcuts.usageHistory',
             link: '/settings/usage-history',
+            permission: { resource: 'billingUsage', action: 'read' },
         },
         {
             id: 'support',
@@ -134,6 +155,71 @@ export class UserComponent implements OnInit, OnDestroy {
             action: 'support',
         },
     ];
+
+    get visibleShortcuts(): AccountMenuShortcut[] {
+        return this.shortcuts.filter(
+            (shortcut) =>
+                !shortcut.permission ||
+                this.permissions.can(
+                    shortcut.permission.resource,
+                    shortcut.permission.action || 'read'
+                )
+        );
+    }
+
+    get canAddCredits(): boolean {
+        return this.permissions.can('billingCredits', 'create');
+    }
+
+    get canViewPlans(): boolean {
+        return this.permissions.can('billingSubscriptions', 'read');
+    }
+
+    get canViewTeam(): boolean {
+        return this.permissions.can('team', 'read');
+    }
+
+    get canViewBilling(): boolean {
+        return this.permissions.can('billingCredits', 'read');
+    }
+
+    get staffTeamBudget(): {
+        name: string;
+        used: number;
+        cap: number;
+        remaining: number;
+        percent: number;
+        paused: boolean;
+    } | null {
+        const team = this.permissions.team();
+        if (!team || team.budget?.effectiveCap == null) {
+            return null;
+        }
+        const used = team.budget.currentPeriodUsage ?? 0;
+        const cap = team.budget.effectiveCap;
+        const remaining = team.budget.remaining ?? Math.max(0, cap - used);
+        const percent = cap > 0 ? Math.min(100, Math.round((used / cap) * 100)) : 100;
+        return {
+            name: team.name,
+            used,
+            cap,
+            remaining,
+            percent,
+            paused: team.status === 'paused',
+        };
+    }
+
+    get displayRoleLabel(): string {
+        const customName = this.permissions.customRole()?.name;
+        if (customName) {
+            return customName;
+        }
+        const canonical = this.permissions.canonicalRole();
+        if (canonical && canonical in SYSTEM_ROLE_METADATA) {
+            return SYSTEM_ROLE_METADATA[canonical as SystemRoleSlug].name;
+        }
+        return this.permissions.role() || this.user?.role || '';
+    }
 
     /**
      * Initial rendered inside the avatar circle.
@@ -488,5 +574,41 @@ export class UserComponent implements OnInit, OnDestroy {
     navigateTo(link: string): void {
         this.menuTrigger?.closeMenu();
         this._router.navigateByUrl(link);
+    }
+
+    /**
+     * Updates the color scheme without dismissing the account menu so users can compare themes inline.
+     */
+    setScheme(event: Event, scheme: Scheme): void {
+        event.stopPropagation();
+        this._fuseConfigService.config = { scheme };
+    }
+
+    /**
+     * Updates the shell layout inline without closing unless the layout container itself changes.
+     */
+    setLayout(event: Event, layout: string): void {
+        event.stopPropagation();
+        this._router
+            .navigate([], {
+                queryParams: {
+                    layout: null,
+                },
+                queryParamsHandling: 'merge',
+            })
+            .then(() => {
+                this._fuseConfigService.config = { layout };
+            });
+    }
+
+    /**
+     * Closes the account dropdown and opens the full Appearance drawer (all layouts + scheme details).
+     */
+    openAppearanceDrawer(event?: Event): void {
+        event?.stopPropagation();
+        this.menuTrigger?.closeMenu();
+        setTimeout(() => {
+            this._fuseDrawerService.getComponent('settingsDrawer')?.open();
+        }, 0);
     }
 }

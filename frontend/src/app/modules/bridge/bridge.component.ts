@@ -7,11 +7,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { fuseAnimations } from '@fuse/animations';
 import { AuthService } from 'app/core/auth/auth.service';
 import { AuthUtils } from 'app/core/auth/auth.utils';
+import { isStaffSessionRevoked } from 'app/core/auth/session-rejection';
 import { AuthApiService } from 'app/core/services/auth-api.service';
 import { SessionService } from 'app/core/services/session.service';
 import { UserService } from 'app/core/user/user.service';
 import { environment } from 'environments/environment';
 import { firstValueFrom, take } from 'rxjs';
+import { isKycIncompleteError, KYC_INCOMPLETE_BRIDGE_MESSAGE } from './bridge-auth-error';
 
 /**
  * Bridge Component
@@ -128,8 +130,15 @@ import { firstValueFrom, take } from 'rxjs';
                             >error_outline</mat-icon
                         >
                     </div>
-                    <h1 class="text-xl font-bold text-slate-900 mb-2">Auth Failed</h1>
-                    <p class="text-slate-500 text-sm mb-10 leading-relaxed">{{ errorMessage() }}</p>
+                    <h1
+                        class="text-xl font-bold text-slate-900 mb-2 leading-snug"
+                        [class.mb-10]="!errorMessage()"
+                    >
+                        {{ errorTitle() }}
+                    </h1>
+                    <p *ngIf="errorMessage()" class="text-slate-500 text-sm mb-10 leading-relaxed">
+                        {{ errorMessage() }}
+                    </p>
 
                     <button
                         mat-flat-button
@@ -201,6 +210,7 @@ export class BridgeComponent implements OnInit {
     private _sessionService = inject(SessionService);
 
     status = signal<'loading' | 'success' | 'error' | 'no_token'>('loading');
+    errorTitle = signal<string>('Auth Failed');
     errorMessage = signal<string>('');
     countdown = signal<number>(3);
     verifikUrl = signal<string>(environment.appUrl);
@@ -227,9 +237,17 @@ export class BridgeComponent implements OnInit {
             }
 
             await this.processAccessAppHandoff(token, redirect, projectTypeRaw);
-        } catch (error: any) {
+        } catch (error: unknown) {
             this.status.set('error');
-            this.errorMessage.set(error.message || 'An unexpected error occurred');
+            if (isKycIncompleteError(error)) {
+                this.errorTitle.set(KYC_INCOMPLETE_BRIDGE_MESSAGE);
+                this.errorMessage.set('');
+                return;
+            }
+            const rawMessage = (error as { message?: unknown } | null)?.message;
+            const message = typeof rawMessage === 'string' ? rawMessage : '';
+            this.errorTitle.set('Auth Failed');
+            this.errorMessage.set(message || 'An unexpected error occurred');
         }
     }
 
@@ -262,15 +280,20 @@ export class BridgeComponent implements OnInit {
         }
 
         const hydrated = await this.hydrateUserFromApi();
+        if (hydrated === 'revoked') {
+            this.status.set('error');
+            this.errorMessage.set('This staff session is no longer valid. Sign in again.');
+            return;
+        }
         // Incomplete admin handoff `user` payloads can overwrite canRecharge/settings.
-        if (!hydrated) {
+        if (hydrated !== 'ok') {
             await this.applyOptionalBase64UserOverlay();
         }
 
         this.startSuccessCountdownAndRedirect(redirect);
     }
 
-    private async hydrateUserFromApi(): Promise<boolean> {
+    private async hydrateUserFromApi(): Promise<'ok' | 'revoked' | 'skipped'> {
         try {
             const res = await firstValueFrom(this._authApiService.getSession().pipe(take(1)));
             const userData = res.data?.user || res.user || res;
@@ -278,13 +301,18 @@ export class BridgeComponent implements OnInit {
                 localStorage.setItem('verifik_account', JSON.stringify(userData));
                 this._userService.user = userData;
                 this._sessionService.resetReloadTracking();
-                return true;
+                return 'ok';
             }
         } catch (e) {
+            if (isStaffSessionRevoked(e)) {
+                this._authService.signOut(true);
+                this._sessionService.handleRevokedSession();
+                return 'revoked';
+            }
             console.warn('[Bridge] Session hydrate skipped or failed:', e);
         }
 
-        return false;
+        return 'skipped';
     }
 
     /** Legacy SSO: incoming token is already the client JWT */

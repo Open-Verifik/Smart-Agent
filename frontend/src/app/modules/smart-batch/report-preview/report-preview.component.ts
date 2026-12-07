@@ -17,9 +17,30 @@ import {
     signal,
     untracked,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { TranslocoModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { autolinkHtml } from '../report-autolink.util';
+import {
+    hasPastedTable,
+    insertHtmlAtPlainSelection,
+    pasteTablesFromClipboard,
+    resolveTableChrome,
+    sanitizePastedHtml,
+} from '../report-paste-table.util';
+import {
+    barRects,
+    buildChartSlices,
+    isReportChartKind,
+    pieArcs,
+    ReportChartBar,
+    ReportChartKind,
+    ReportChartPieArc,
+    ReportChartSlice,
+} from '../report-chart.util';
+import { reportDateStampForPath, substituteReportPlaceholders } from '../report-date-stamp.util';
+import { isExternalReportHref, reportClickHref, reportJumpAnchorId } from '../report-jump.util';
 import { colorIconSvg } from '../report-icon.util';
 import {
     ReportCellPart,
@@ -42,6 +63,7 @@ import {
     formatReportCellValue,
     humanizeParamKey,
     isAutoOmittedParamKey,
+    tableDataName,
     LayoutSheetChunk,
     tableColumnPath,
     valueAtDataPath,
@@ -54,6 +76,17 @@ import {
 import { resolveTextRole } from '../report-text-role.util';
 import { applyTextCase, isReportTextCase, ReportTextCase } from '../report-text-case.util';
 import { availableFontWeights, fontHeadMarkup, fontWeightStep, nearestFontWeight, registerReportFonts, ReportFontWeight } from '../report-fonts.util';
+import { ReportThemeBlockComponent, type ThemeInlineEdit } from '../report-theme/report-theme-block.component';
+import {
+    defaultThemeTokens,
+    extractReportThemeConfig,
+    isReportThemeId,
+    normalizeReportThemeId,
+    themeBlockKindFromType,
+    type ReportThemeId,
+    type ScoreDisplayFormat,
+    type VerificationScoreModel,
+} from '../report-theme/report-theme.model';
 import { scalableImageSrc } from '../report-image.util';
 import { resolveRuleImageSource, resolveShapeRuleValue } from '../report-shape-rules.util';
 import { keyValueRules, matchValueRule, ReportValueRule, ruleIconMarkup } from '../report-value-rules.util';
@@ -63,6 +96,8 @@ import {
     REPORT_SHEET_Z_PEEK,
     REPORT_UI_Z_MARQUEE,
 } from '../report-design-z-index.constants';
+import { placeSheetFlow, SHEET_FLOW_SLOP, SheetFlowInput, SheetFlowSlice } from './report-sheet-flow';
+import { AutoTableColumn, computeAutoColumnWidths, computeTableDensity } from './report-table-layout.util';
 
 export type ReportOverlayId = 'logo' | 'watermark' | 'signature' | `img:${string}` | `hdr:${string}`;
 
@@ -136,19 +171,47 @@ export function reportPaperSizePx(
 @Component({
     selector: 'report-preview',
     standalone: true,
-    imports: [CommonModule, MatIconModule, TranslocoModule],
+    imports: [CommonModule, MatIconModule, TranslocoModule, ReportThemeBlockComponent],
     templateUrl: './report-preview.component.html',
+    styleUrls: ['./report-preview.component.scss'],
     styles: [
         `
             .layer-quiet,
             .layer-quiet * {
                 pointer-events: none !important;
             }
+            table {
+                table-layout: fixed !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            th,
+            td {
+                min-width: 0;
+                max-width: 100%;
+                overflow-wrap: anywhere !important;
+                word-break: break-word !important;
+            }
+            td {
+                overflow: hidden;
+            }
+            th [data-sheet-text],
+            td [data-sheet-text] {
+                display: block !important;
+                width: auto !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                white-space: pre-wrap !important;
+                overflow-wrap: anywhere !important;
+                word-break: break-word !important;
+            }
+            .rp-page,
             [data-report-page] {
+                contain: layout style;
                 border-radius: 0 !important;
             }
             .selection-outline {
-                outline: 2px solid rgba(129, 140, 248, 0.9);
+                outline: 1px solid rgba(129, 140, 248, 0.9);
                 outline-offset: 6px;
                 border-radius: 6px;
             }
@@ -156,13 +219,92 @@ export function reportPaperSizePx(
                 outline-offset: 2px;
                 border-radius: 4px;
             }
+            /* The outline sits outside the box and cannot be grabbed. This ring is that line. */
+            .selection-move-ring {
+                position: absolute;
+                z-index: 12;
+                pointer-events: none;
+                inset: -12px;
+            }
+            .selection-move-ring-tight {
+                inset: -8px;
+            }
+            .selection-move-ring-cell {
+                inset: -5px;
+            }
+            .selection-move-ring > span {
+                position: absolute;
+                pointer-events: auto;
+                cursor: grab;
+                touch-action: none;
+            }
+            .selection-move-ring > span:nth-child(1) {
+                top: 0;
+                right: 0;
+                left: 0;
+                height: 12px;
+            }
+            .selection-move-ring > span:nth-child(2) {
+                right: 0;
+                bottom: 0;
+                left: 0;
+                height: 12px;
+            }
+            .selection-move-ring > span:nth-child(3) {
+                top: 12px;
+                bottom: 12px;
+                left: 0;
+                width: 12px;
+            }
+            .selection-move-ring > span:nth-child(4) {
+                top: 12px;
+                right: 0;
+                bottom: 12px;
+                width: 12px;
+            }
+            .selection-move-ring-tight > span:nth-child(1),
+            .selection-move-ring-tight > span:nth-child(2) {
+                height: 8px;
+            }
+            .selection-move-ring-tight > span:nth-child(3),
+            .selection-move-ring-tight > span:nth-child(4) {
+                top: 8px;
+                bottom: 8px;
+                width: 8px;
+            }
+            .selection-move-ring-cell > span:nth-child(1),
+            .selection-move-ring-cell > span:nth-child(2) {
+                height: 10px;
+            }
+            .selection-move-ring-cell > span:nth-child(3),
+            .selection-move-ring-cell > span:nth-child(4) {
+                top: 10px;
+                bottom: 10px;
+                width: 10px;
+            }
+            .report-move-hand,
+            .report-move-hand :not([data-section-handle]):not([data-cell-handle]):not([data-overlay-handle]):not([data-inline-edit]) {
+                cursor: grab;
+            }
+            .report-move-hand.is-grabbing,
+            .report-move-hand.is-grabbing :not([data-section-handle]):not([data-cell-handle]):not([data-overlay-handle]):not([data-inline-edit]),
+            .is-grabbing,
+            .is-grabbing :not([data-section-handle]):not([data-cell-handle]):not([data-overlay-handle]):not([data-inline-edit]) {
+                cursor: grabbing;
+            }
+            [data-inline-edit] {
+                cursor: text;
+            }
             textarea.hug-field {
                 display: inline-block;
                 field-sizing: content;
                 width: auto;
+                max-width: 100%;
                 min-width: 1ch;
+                height: auto;
                 white-space: pre-wrap;
                 vertical-align: top;
+                box-sizing: border-box;
             }
             [data-overlay-handle],
             [data-section-handle],
@@ -176,7 +318,6 @@ export function reportPaperSizePx(
             [data-cell-handle]:hover {
                 opacity: 1;
             }
-            .is-text-editing [data-section-handle],
             .is-text-editing [data-cell-handle],
             .is-text-editing [data-move-badge] {
                 opacity: 0;
@@ -195,8 +336,80 @@ export function reportPaperSizePx(
                 z-index: ${REPORT_UI_Z_MARQUEE};
                 border: 1px solid rgb(67 56 202);
                 background: rgba(79, 70, 229, 0.28);
-                box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
                 pointer-events: none;
+            }
+            a.report-autolink {
+                color: var(--report-link-color, #2563eb);
+                text-decoration: none !important;
+                text-decoration-line: none !important;
+                text-decoration-color: transparent !important;
+                outline: none;
+                background: transparent;
+                box-shadow: none;
+                -webkit-tap-highlight-color: transparent;
+            }
+            a.report-autolink:hover,
+            a.report-jump:hover {
+                outline: none;
+                background: transparent;
+                box-shadow: none;
+            }
+            a.report-jump {
+                position: absolute;
+                inset: 0;
+                z-index: 4;
+                cursor: pointer;
+                text-decoration: none !important;
+                text-decoration-line: none !important;
+                background: transparent;
+            }
+            a.report-jump.report-jump--edit {
+                pointer-events: none;
+                cursor: inherit;
+            }
+            :host table.report-rich-table {
+                width: 100%;
+                max-width: 100%;
+                margin: 0.4em 0;
+                border-collapse: collapse;
+                table-layout: fixed;
+                font: inherit;
+                color: inherit;
+            }
+            :host table.report-rich-table th,
+            :host table.report-rich-table td {
+                border: var(--report-table-border-width, 1px) solid var(--report-table-border, #d6d3d1) !important;
+                background-color: var(--report-table-cell-bg, #ffffff) !important;
+                color: var(--report-table-cell-color, #1c1917) !important;
+                padding: 6px 8px;
+                vertical-align: top;
+                word-break: break-word;
+                overflow-wrap: anywhere;
+            }
+            :host table.report-rich-table thead th,
+            :host table.report-rich-table thead td,
+            :host table.report-rich-table th,
+            :host table.report-rich-table:not(:has(thead)) tr:first-child > th,
+            :host table.report-rich-table:not(:has(thead)) tr:first-child > td {
+                background-color: var(--report-table-header-bg, #f5f5f4) !important;
+                color: var(--report-table-header-color, #1c1917) !important;
+                font-weight: 600;
+            }
+            :host table.report-rich-table th *,
+            :host table.report-rich-table td * {
+                color: inherit !important;
+                background: transparent !important;
+                background-color: transparent !important;
+            }
+            :host table.report-rich-table p {
+                margin: 0;
+            }
+            :host [data-rich-table] {
+                min-height: 1em;
+                outline: none;
+            }
+            :host [data-rich-table] table.report-rich-table {
+                user-select: text;
             }
         `,
     ],
@@ -204,8 +417,15 @@ export function reportPaperSizePx(
 })
 export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     private _domSanitizer = inject(DomSanitizer);
+    private readonly _transloco = inject(TranslocoService);
+    private readonly _activeLang = toSignal(this._transloco.langChanges$, {
+        initialValue: this._transloco.getActiveLang(),
+    });
     /** Same SafeHtml instance per markup so `[innerHTML]` does not repaint every check. */
     private _iconMarkupCache = new Map<string, SafeHtml>();
+    private _autolinkCache = new Map<string, SafeHtml>();
+    private _sheetChunksWeakCache = new WeakMap<ReportSection, { dataRef: unknown; chunks: LayoutSheetChunk[] }>();
+    private _sheetChunksSigCache = new Map<string, { sig: string; dataRef: unknown; chunks: LayoutSheetChunk[] }>();
 
     /** All paper cards in the rendered preview. The first card is used as the
      *  reference for canonical-to-screen scaling and overlay anchoring. */
@@ -221,6 +441,12 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     template = input.required<SmartReportTemplate>();
     /** Data to resolve paths against (inputData, results, etc.) */
     previewData = input.required<Record<string, any>>();
+    /**
+     * Row counts the author designed against. The painted data may be a 1-row
+     * or 10-row probe; this root stays the design sample so the PDF keeps the
+     * drawn boxes until the row count actually changes.
+     */
+    designPreviewData = input<Record<string, any> | null>(null);
     /** Primary color for styling */
     primaryColor = input<string>('#4F46E5');
     /** Paper background color */
@@ -263,6 +489,8 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     showPageNumbers = input<boolean>(false);
     /** Page number position */
     pageNumberPosition = input<string>('bottom-center');
+    /** Hairline above a bottom number, or below a top number. */
+    pageNumberDivider = input<boolean>(false);
 
     /** Watermark enabled */
     watermarkEnabled = input<boolean>(false);
@@ -362,6 +590,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     @Output() groupOverlayMove = new EventEmitter<{ id: ReportOverlayId; x: number; y: number; page?: number }[]>();
     @Output() sectionFrameChange = new EventEmitter<{ id: string; frame: ReportSectionFrame }>();
     @Output() sectionRotationChange = new EventEmitter<{ id: string; rotation: number }>();
+    @Output() sectionFontSizeChange = new EventEmitter<{ id: string; fontSize: number }>();
     @Output() cellSelect = new EventEmitter<{
         section: ReportSection;
         key: string | null;
@@ -381,6 +610,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         extract: boolean;
     }>();
     @Output() inlineTextChange = new EventEmitter<ReportInlineTextChange>();
+    @Output() themeInlineEdit = new EventEmitter<ThemeInlineEdit>();
     @Output() cellSizeChange = new EventEmitter<ReportCellSizeChange>();
     @Output() addPage = new EventEmitter<void>();
     @Output() removePage = new EventEmitter<void>();
@@ -389,6 +619,13 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     /** Sections grouped into pages after measurement. Always has at least one
      *  page entry (which may be empty when there are no sections). */
     pages = signal<ReportSection[][]>([[]]);
+
+    /** Drawn pages when a table continues. The saved frames stay as the author left them. */
+    private readonly _sheetFlow = signal<SheetFlowSlice[] | null>(null);
+    private readonly _flowRowCache = new Map<string, number[]>();
+    private readonly _flowChromeCache = new Map<string, number>();
+    private readonly _flowContinuationChromeCache = new Map<string, number>();
+    private _flowPasses = 0;
 
     private isResizing = false;
     private isRotating = false;
@@ -557,10 +794,10 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         { id: 'ne', cls: 'right-[-14px] top-[-14px] h-3.5 w-3.5 rounded-sm cursor-nesw-resize' },
         { id: 'sw', cls: 'bottom-[-14px] left-[-14px] h-3.5 w-3.5 rounded-sm cursor-nesw-resize' },
         { id: 'se', cls: 'bottom-[-14px] right-[-14px] h-3.5 w-3.5 rounded-sm cursor-nwse-resize' },
-        { id: 'n', cls: 'left-1/2 top-[-12px] h-2.5 w-6 -translate-x-1/2 rounded-full cursor-ns-resize' },
-        { id: 's', cls: 'bottom-[-12px] left-1/2 h-2.5 w-6 -translate-x-1/2 rounded-full cursor-ns-resize' },
-        { id: 'e', cls: 'right-[-12px] top-1/2 h-6 w-2.5 -translate-y-1/2 rounded-full cursor-ew-resize' },
-        { id: 'w', cls: 'left-[-12px] top-1/2 h-6 w-2.5 -translate-y-1/2 rounded-full cursor-ew-resize' },
+        { id: 'n', cls: 'left-1/2 top-[-14px] h-3.5 w-3.5 -translate-x-1/2 rounded-sm cursor-ns-resize' },
+        { id: 's', cls: 'bottom-[-14px] left-1/2 h-3.5 w-3.5 -translate-x-1/2 rounded-sm cursor-ns-resize' },
+        { id: 'e', cls: 'right-[-14px] top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-sm cursor-ew-resize' },
+        { id: 'w', cls: 'left-[-14px] top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-sm cursor-ew-resize' },
     ];
     /** Cell sizes while a cell edge is dragged, keyed by `${sectionId}|${key}`. */
     readonly liveCellSizes = signal<Record<string, ReportCellSize>>({});
@@ -588,6 +825,14 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         rotation: number;
         minSize: number;
         tracksMinHeight: boolean;
+        /** The drag started on a flow slice, so the saved frame is the authored box. */
+        sizedSlice: boolean;
+        /** Title and free text: the handles change the font size instead of the box. */
+        scalesFont: boolean;
+        startFont: number;
+        startBoxWidth: number;
+        startBoxHeight: number;
+        textAlign: string;
     } | null = null;
     private _sectionRotate: {
         id: string;
@@ -608,7 +853,11 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     private _inlineSeedValue = '';
     /** Double-click selects the whole phrase so the next key replaces it. */
     private _selectAllOnFocus = false;
+    /** Plain-text offset from a double-click, so the caret lands on that word. */
+    private _pendingCaret: number | null = null;
     readonly liveFrames = signal<Record<string, ReportSectionFrame>>({});
+    /** Font multiplier while a title or text block is resized. */
+    private readonly liveFontScales = signal<Record<string, number>>({});
 
     constructor() {
         effect(() => registerReportFonts(this.template()?.customFonts));
@@ -626,6 +875,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
             // Track inputs that should trigger a remeasure
             this.template().sections;
             this.previewData();
+            this._sheetChunksSigCache.clear();
             this.legend();
             this.legendPosition();
             this.termsAndConditions();
@@ -638,6 +888,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
             this.logoAutoFitContent();
             this.showPageNumbers();
             this.pageNumberPosition();
+            this.pageNumberDivider();
 
             // Seed pages with everything in one bucket so the visible
             // rendering has something to show before measurement completes.
@@ -870,12 +1121,9 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         const el = this.reportPage?.nativeElement;
         if (!el) return { x: 1, y: 1 };
         const currentWidth = el.offsetWidth;
-        const currentHeight = el.offsetHeight;
-        if (!currentWidth || !currentHeight) return { x: 1, y: 1 };
-        return {
-            x: this.pageWidthPx() / currentWidth,
-            y: this.pageHeightPx() / currentHeight,
-        };
+        if (!currentWidth) return { x: 1, y: 1 };
+        const scale = this.pageWidthPx() / currentWidth;
+        return { x: scale, y: scale };
     }
 
     private _readPointerScale(): { x: number; y: number } {
@@ -948,25 +1196,12 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         return headerLogoBandHeight(this._logosInBand('header')) / this._scaleFactors.y;
     }
 
-    footerBandHeightView(): number {
-        return headerLogoBandHeight(this._logosInBand('footer')) / this._scaleFactors.y;
-    }
-
-    footerBandTopView(): number {
-        const band = headerLogoBandHeight(this._logosInBand('footer'));
-        return (this.pageHeightPx() - HEADER_LOGO_BAND_TOP - band) / this._scaleFactors.y;
-    }
-
     hasHeaderLogos(): boolean {
         return this._logosInBand('header').length > 0;
     }
 
-    hasFooterLogos(): boolean {
-        return this._logosInBand('footer').length > 0;
-    }
-
     headerLogoBorder(id: string): string {
-        return this._overlayOutline(this.headerOverlayId(id), '2px dashed rgba(99, 102, 241, 0.85)');
+        return this._overlayOutline(this.headerOverlayId(id), '1px dashed rgba(99, 102, 241, 0.85)');
     }
 
     headerOverlayId(id: string): ReportOverlayId {
@@ -1023,7 +1258,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     }
 
     sheetImageBorder(id: string): string {
-        return this._overlayOutline(this.sheetOverlayId(id), '2px dashed rgba(99, 102, 241, 0.85)');
+        return this._overlayOutline(this.sheetOverlayId(id), '1px dashed rgba(99, 102, 241, 0.85)');
     }
 
     private _sheetImageId(target: ReportOverlayId | null): string | null {
@@ -1062,15 +1297,15 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     }
 
     get logoOverlayBorder(): string {
-        return this._overlayOutline('logo', '2px dashed rgba(99, 102, 241, 0.85)');
+        return this._overlayOutline('logo', '1px dashed rgba(99, 102, 241, 0.85)');
     }
 
     get watermarkOverlayBorder(): string {
-        return this._overlayOutline('watermark', '2px dashed rgba(217, 119, 6, 0.9)');
+        return this._overlayOutline('watermark', '1px dashed rgba(217, 119, 6, 0.9)');
     }
 
     get signatureOverlayBorder(): string {
-        return this._overlayOutline('signature', '2px dashed rgba(99, 102, 241, 0.85)');
+        return this._overlayOutline('signature', '1px dashed rgba(99, 102, 241, 0.85)');
     }
 
     private _overlayOutline(id: ReportOverlayId, outline: string): string {
@@ -1124,17 +1359,36 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         return this.layerZIndex(id, fallback);
     }
 
+    /** Hand on the whole block when that block is selected and no inner piece is. */
+    showsSectionMoveHand(section: ReportSection): boolean {
+        if (!this.clickable() || !this.reorderable() || this.isLayerQuiet(`sec:${section.id}`)) return false;
+        if (this.draggingSectionId() && this.draggingSectionId() !== section.id) return false;
+        const chosen = this.selectedSectionId() === section.id || this.isSectionChosen(section);
+        if (!chosen) return false;
+        if (this.selectedSectionId() === section.id && this.selectedCellKey()) return false;
+        return true;
+    }
+
+    /** Hand on an inner field or table only after that piece is selected. */
+    showsCellMoveHand(section: ReportSection, key: string): boolean {
+        if (!this.clickable() || !this.reorderable() || this.isLayerQuiet(`sec:${section.id}`)) return false;
+        return this.isCellSelected(section, key);
+    }
+
     showsSectionOutline(section: ReportSection): boolean {
         if (!this.clickable()) return false;
         if (this.isLayerPeeked(`sec:${section.id}`)) return true;
+        if (this.isLayerLocked(`sec:${section.id}`) && this.isSectionChosen(section)) return true;
         if (this.isLayerQuiet(`sec:${section.id}`)) return false;
         if (this.isSectionChosen(section) && this.selectedSectionId() !== section.id) return true;
+        const textBlock = section.type === 'header' || section.type === 'text';
         return (
             this.selectedSectionId() === section.id &&
             !this.selectedCellKey() &&
-            this.selectedCellPart() !== 'title' &&
-            this.selectedCellPart() !== 'label' &&
-            this.selectedCellPart() !== 'value' &&
+            (textBlock ||
+                (this.selectedCellPart() !== 'title' &&
+                    this.selectedCellPart() !== 'label' &&
+                    this.selectedCellPart() !== 'value')) &&
             !this.isShapeSection(section)
         );
     }
@@ -1321,7 +1575,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         this._host.nativeElement.querySelectorAll('[data-report-section]').forEach((node) => {
             if (!(node instanceof HTMLElement)) return;
             const id = node.getAttribute('data-section-id');
-            if (!id || seenSections.has(id) || this.isLayerQuiet(`sec:${id}`)) return;
+            if (!id || seenSections.has(id) || this.isLayerHidden(`sec:${id}`)) return;
             const section = (this.template().sections ?? []).find((item) => item.id === id);
             if (!section || this.isPageAnchor(section)) return;
             const bounds = node.getBoundingClientRect();
@@ -1332,7 +1586,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         this._host.nativeElement.querySelectorAll('[data-overlay-box]').forEach((node) => {
             if (!(node instanceof HTMLElement)) return;
             const id = node.getAttribute('data-overlay-id');
-            if (!id || seenOverlays.has(id) || this.isLayerQuiet(id)) return;
+            if (!id || seenOverlays.has(id) || this.isLayerHidden(id)) return;
             const bounds = node.getBoundingClientRect();
             if (!this._rectsOverlap(bounds, box) || this._marqueeInside(bounds, box)) return;
             seenOverlays.add(id);
@@ -1383,7 +1637,6 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
             el.style.pointerEvents = 'none';
             el.style.border = '1px solid rgb(67, 56, 202)';
             el.style.background = 'rgba(79, 70, 229, 0.28)';
-            el.style.boxShadow = 'inset 0 0 0 1px rgba(255, 255, 255, 0.45)';
             document.body.appendChild(el);
             this._marqueeEl = el;
         }
@@ -1444,6 +1697,28 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
             x: Math.max(0, (clientX - origin.left) * scales.x),
             y: Math.max(0, (clientY - origin.top) * scales.y),
         };
+    }
+
+    /** Top-left of a new block at the pointer, on the sheet under the cursor. */
+    frameAtPointer(clientX: number, clientY: number, width: number, height: number): ReportSectionFrame | null {
+        const pageCount = this._reportPages?.length ?? 0;
+        if (!pageCount) return null;
+        let page = this._pageForDrag(clientX, clientY, 0);
+        if (page < 0) page = 0;
+        if (page >= pageCount) page = pageCount - 1;
+        const inner = this._pageInner(page);
+        if (!inner) return null;
+        const origin = this._innerOrigin(inner);
+        const scales = this._pointerScaleFactors;
+        const maxX = Math.max(0, this.pageWidthPx() - width);
+        const x = Math.min(Math.max(0, Math.round((clientX - origin.left) * scales.x)), maxX);
+        return this.fitFrameOnSheet({
+            page,
+            x,
+            y: Math.max(0, Math.round((clientY - origin.top) * scales.y)),
+            width,
+            height,
+        });
     }
 
     /** Section under the pointer, used when dropping a field or nested table. */
@@ -1510,8 +1785,47 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         return kind === 'title' || kind === 'body' || kind === 'itemTitle';
     }
 
+    /** Query values stay as data. Everything else on the sheet can be typed. */
+    showsTextCursor(kind: string, measure?: boolean): boolean {
+        return this.canInlineEdit(measure) && kind !== 'cellValue';
+    }
+
     onSheetTextPointerDown(kind: string, event: Event): void {
+        if (this.reorderable()) return;
         if (!this.isCanvasText(kind)) event.stopPropagation();
+    }
+
+    jumpAnchorId(sectionId: string): string {
+        return reportJumpAnchorId(sectionId);
+    }
+
+    jumpHref(item?: { linkToSectionId?: string; linkUrl?: string } | string | null): string | null {
+        if (typeof item === 'string') return reportClickHref({ linkToSectionId: item });
+        return reportClickHref(item);
+    }
+
+    isExternalJump(href?: string | null): boolean {
+        return isExternalReportHref(href);
+    }
+
+    isPairInline(section: ReportSection): boolean {
+        if (section.pairLayout === 'inline') return true;
+        if (section.pairLayout === 'stack') return false;
+        return section.type === 'card';
+    }
+
+    onJumpClick(event: MouseEvent): void {
+        if (this.clickable() && !this.printCapture()) {
+            event.preventDefault();
+            return;
+        }
+        const href = (event.currentTarget as HTMLAnchorElement | null)?.getAttribute('href') || '';
+        if (isExternalReportHref(href)) return;
+        const id = href.startsWith('#') ? href.slice(1) : '';
+        if (!id) return;
+        event.preventDefault();
+        const target = this._host.nativeElement.querySelector(`#${id}`);
+        target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     onSheetTextClick(
@@ -1521,8 +1835,8 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         key?: string,
         fallback = ''
     ): void {
-        if (this.isCanvasText(kind)) return;
-        this.startInlineEdit(section, kind, event, key, fallback);
+        if (this.clickable() && !this.printCapture()) event.preventDefault();
+        this._editSheetText(section, kind, event, key, fallback);
     }
 
     onSheetTextDoubleClick(
@@ -1532,10 +1846,23 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         key?: string,
         fallback = ''
     ): void {
-        if (!this.isCanvasText(kind)) return;
+        if (this.isEditingText(section.id, kind, key)) return;
+        this._editSheetText(section, kind, event, key, fallback);
+    }
+
+    /** One click on sheet text opens the caret where the pointer is. */
+    private _editSheetText(
+        section: ReportSection,
+        kind: string,
+        event: Event,
+        key?: string,
+        fallback = ''
+    ): void {
+        if (kind === 'cellValue' || !this.canInlineEdit() || this._sectionDragMoved || this._cellDragMoved) return;
         event.preventDefault();
         event.stopPropagation();
-        this._selectAllOnFocus = true;
+        this._pendingCaret = this._textOffsetAt(event);
+        this._selectAllOnFocus = false;
         this.startInlineEdit(section, kind, event, key, fallback);
     }
 
@@ -1551,6 +1878,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         this.cellSelect.emit({ section, key: null, part: kind === 'title' ? 'title' : 'cell' });
         this._inlineSeedValue = this._inlineSeed(section, kind);
         this.inlineDraft.set(replaceWith ?? this._inlineSeedValue);
+        this._pendingCaret = null;
         this._selectAllOnFocus = replaceWith == null;
         this.editingText.set({ sectionId: section.id, kind });
         queueMicrotask(() => {
@@ -1646,6 +1974,56 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         if (el.classList.contains('hug-field')) this._scheduleContentFit();
     }
 
+    onInlineRichInput(event: Event): void {
+        const el = event.target as HTMLElement;
+        this.inlineDraft.set(el.innerHTML);
+        this._scheduleContentFit();
+    }
+
+    isRichTableEdit(section: ReportSection, kind: string, key?: string | null): boolean {
+        return this.isEditingText(section.id, kind, key) && hasPastedTable(this.inlineDraft());
+    }
+
+    sectionHasRichTable(section: ReportSection): boolean {
+        const editing = this.editingText();
+        if (editing?.sectionId === section.id && (editing.kind === 'body' || editing.kind === 'title')) {
+            return hasPastedTable(this.inlineDraft());
+        }
+        return hasPastedTable(section.staticContent || (section.type === 'header' ? section.label : ''));
+    }
+
+    /** Inspector chrome as CSS variables Angular can bind without ngStyle sanitizing them away. */
+    richTableChrome(section: ReportSection) {
+        return resolveTableChrome(section.style);
+    }
+
+    onInlinePaste(event: ClipboardEvent, multiline: boolean): void {
+        if (!multiline) return;
+        const html = event.clipboardData?.getData('text/html') || '';
+        const plain = event.clipboardData?.getData('text/plain') || '';
+        const fragment = pasteTablesFromClipboard(html, plain);
+        if (!fragment) return;
+        event.preventDefault();
+        event.stopPropagation();
+        this._selectAllOnFocus = false;
+        const target = event.target as HTMLElement | null;
+        if (target?.isContentEditable) {
+            this._insertHtmlAtCaret(fragment);
+            this.inlineDraft.set(target.innerHTML);
+            this._scheduleContentFit();
+            return;
+        }
+        if (target instanceof HTMLTextAreaElement) {
+            const start = target.selectionStart ?? target.value.length;
+            const end = target.selectionEnd ?? start;
+            this.inlineDraft.set(insertHtmlAtPlainSelection(target.value, start, end, fragment));
+            requestAnimationFrame(() => {
+                this._focusInlineEditor();
+                this._scheduleContentFit();
+            });
+        }
+    }
+
     onInlineKeydown(event: KeyboardEvent, multiline: boolean): void {
         if (event.key === 'Escape') {
             event.preventDefault();
@@ -1666,7 +2044,8 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     private _flushInlineEdit(): void {
         const editing = this.editingText();
         if (!editing) return;
-        const value = this.inlineDraft();
+        const raw = this.inlineDraft();
+        const value = hasPastedTable(raw) ? sanitizePastedHtml(raw) : raw;
         this.editingText.set(null);
         if (value === this._inlineSeedValue) return;
         this.inlineTextChange.emit({ ...editing, value });
@@ -1697,34 +2076,167 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         const el = this._host.nativeElement.querySelector('[data-inline-edit]') as
             | HTMLInputElement
             | HTMLTextAreaElement
+            | HTMLElement
             | null;
         if (!el) {
             if (attempt < 5) requestAnimationFrame(() => this._focusInlineEditor(attempt + 1));
             return;
         }
-        el.focus();
-        if (this._selectAllOnFocus) {
-            el.select();
+        if (el instanceof HTMLElement && el.isContentEditable) {
+            if (!el.innerHTML.trim()) el.innerHTML = sanitizePastedHtml(this.inlineDraft());
+            el.focus();
+            this._placeRichCaret(el, this._selectAllOnFocus, this._takePendingCaret());
             this._selectAllOnFocus = false;
-        } else {
-            const end = el.value.length;
-            el.setSelectionRange(end, end);
+            this._scheduleContentFit();
+            return;
         }
-        this._fitInlineEditor(el);
+        const field = el as HTMLInputElement | HTMLTextAreaElement;
+        field.focus();
+        this._placeFieldCaret(field);
+        this._fitInlineEditor(field);
+    }
+
+    private _placeFieldCaret(field: HTMLInputElement | HTMLTextAreaElement): void {
+        const pending = this._takePendingCaret();
+        if (this._selectAllOnFocus) {
+            field.select();
+            this._selectAllOnFocus = false;
+            return;
+        }
+        const index = pending == null ? field.value.length : Math.max(0, Math.min(pending, field.value.length));
+        field.setSelectionRange(index, index);
+    }
+
+    private _takePendingCaret(): number | null {
+        const offset = this._pendingCaret;
+        this._pendingCaret = null;
+        return offset;
+    }
+
+    /** Character under the double-click, measured on the text that is still on the sheet. */
+    private _textOffsetAt(event: Event): number | null {
+        if (!(event instanceof MouseEvent)) return null;
+        const host = (event.target as HTMLElement | null)?.closest('[data-sheet-text]') as HTMLElement | null;
+        if (!host) return null;
+        const previous = host.style.userSelect;
+        host.style.userSelect = 'text';
+        const hit = this._caretFromPoint(event.clientX, event.clientY);
+        host.style.userSelect = previous;
+        if (!hit || !host.contains(hit.node)) return null;
+        const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+        let index = 0;
+        let current = walker.nextNode();
+        while (current) {
+            if (current.parentElement?.closest('[data-rule-badge]')) {
+                current = walker.nextNode();
+                continue;
+            }
+            if (current === hit.node) {
+                return index + Math.min(hit.offset, current.textContent?.length ?? 0);
+            }
+            index += current.textContent?.length ?? 0;
+            current = walker.nextNode();
+        }
+        return null;
+    }
+
+    private _caretFromPoint(x: number, y: number): { node: Node; offset: number } | null {
+        const doc = document as Document & {
+            caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
+            caretRangeFromPoint?: (x: number, y: number) => Range | null;
+        };
+        const position = doc.caretPositionFromPoint?.(x, y);
+        if (position?.offsetNode) return { node: position.offsetNode, offset: position.offset };
+        const range = doc.caretRangeFromPoint?.(x, y);
+        if (!range) return null;
+        return { node: range.startContainer, offset: range.startOffset };
+    }
+
+    private _placeRichCaret(el: HTMLElement, selectAll: boolean, plainOffset?: number | null): void {
+        const selection = window.getSelection();
+        if (!selection) return;
+        if (!selectAll && plainOffset != null) {
+            const placed = this._rangeAtPlainOffset(el, plainOffset);
+            if (placed) {
+                selection.removeAllRanges();
+                selection.addRange(placed);
+                return;
+            }
+        }
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        if (!selectAll) range.collapse(false);
+        selection.removeAllRanges();
+        selection.addRange(range);
+    }
+
+    private _rangeAtPlainOffset(root: HTMLElement, offset: number): Range | null {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        let remaining = Math.max(0, offset);
+        let current = walker.nextNode();
+        let last: Text | null = null;
+        while (current) {
+            const text = current as Text;
+            last = text;
+            const length = text.textContent?.length ?? 0;
+            if (remaining <= length) {
+                const range = document.createRange();
+                range.setStart(text, remaining);
+                range.collapse(true);
+                return range;
+            }
+            remaining -= length;
+            current = walker.nextNode();
+        }
+        if (!last) return null;
+        const range = document.createRange();
+        range.setStart(last, last.textContent?.length ?? 0);
+        range.collapse(true);
+        return range;
+    }
+
+    private _insertHtmlAtCaret(html: string): void {
+        const selection = window.getSelection();
+        if (!selection || selection.rangeCount === 0) {
+            document.execCommand('insertHTML', false, html);
+            return;
+        }
+        const range = selection.getRangeAt(0);
+        range.deleteContents();
+        const holder = document.createElement('div');
+        holder.innerHTML = html;
+        const frag = document.createDocumentFragment();
+        let last: ChildNode | null = null;
+        while (holder.firstChild) {
+            last = holder.firstChild;
+            frag.appendChild(holder.firstChild);
+        }
+        range.insertNode(frag);
+        if (last) {
+            range.setStartAfter(last);
+            range.collapse(true);
+            selection.removeAllRanges();
+            selection.addRange(range);
+        }
     }
 
     private _fitInlineEditor(el: HTMLInputElement | HTMLTextAreaElement): void {
         if (!(el instanceof HTMLTextAreaElement)) return;
         if (el.classList.contains('hug-field')) {
             const sizing = getComputedStyle(el).getPropertyValue('field-sizing').trim();
-            if (sizing !== 'content') {
-                const cap = parseFloat(el.style.maxWidth) || 0;
-                el.style.width = '0px';
-                const grown = Math.max(8, el.scrollWidth);
-                el.style.width = `${cap > 0 ? Math.min(cap, grown) : grown}px`;
+            // An explicit height overrides field-sizing and scrollHeight adds a blank line.
+            if (sizing === 'content') {
+                el.style.width = '';
+                el.style.height = '';
+                return;
             }
+            const rawCap = el.style.maxWidth;
+            const cap = rawCap.endsWith('px') ? parseFloat(rawCap) : (el.parentElement?.clientWidth ?? 0);
+            el.style.width = '0px';
+            const grown = Math.max(8, el.scrollWidth);
+            el.style.width = `${cap > 0 ? Math.min(cap, grown) : grown}px`;
         }
-        el.style.height = 'auto';
+        el.style.height = '0px';
         el.style.height = `${el.scrollHeight}px`;
     }
 
@@ -1739,10 +2251,8 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         if (!this.clickable() || !this.reorderable() || event.button !== 0 || this._sectionLocked(section)) return;
         const origin = event.target as HTMLElement | null;
         if (origin?.closest('[data-overlay-box]') || origin?.closest('[data-overlay-handle]')) return;
-        if (origin?.closest('[data-section-handle]')) return;
+        if (origin?.closest('[data-section-handle]') || origin?.closest('[data-cell-handle]')) return;
         if (origin?.closest('[data-inline-edit]')) return;
-        const textKind = origin?.closest('[data-sheet-text]')?.getAttribute('data-text-kind');
-        if (textKind && textKind !== 'title' && textKind !== 'body' && textKind !== 'itemTitle') return;
         const cellKey = origin?.closest('[data-report-cell]')?.getAttribute('data-cell-key') ?? null;
         const rawPart = origin?.closest('[data-cell-part]')?.getAttribute('data-cell-part');
         const cellPart: ReportCellPart = rawPart === 'label' || rawPart === 'value' ? rawPart : 'cell';
@@ -1752,7 +2262,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
             pointerId: event.pointerId,
             startClientX: event.clientX,
             startClientY: event.clientY,
-            startFrame: this.displayFrame(section) ?? { page: 0, x: 0, y: 0, width: 0 },
+            startFrame: this._visualFrame(section) ?? { page: 0, x: 0, y: 0, width: 0 },
             scrollTopAtStart: this._dragViewport()?.scrollTop ?? 0,
             active: false,
             cellKey,
@@ -1777,26 +2287,42 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         const frame = this.displayFrame(section);
         if (!frame) return;
         this._clearSectionDrag();
+        const scalesFont = this._resizeScalesFont(section);
         const fixed = this._locksFrameHeight(section) || section.type === 'image';
+        const vertical = /[ns]/.test(handle);
+        const slice = vertical && this._splitsAcrossSheets(section) ? this._primarySlice(section.id) : null;
         let width = frame.width;
-        let height = frame.height;
+        let height = slice?.height || frame.height;
+        const host = (event.currentTarget as HTMLElement | null)?.closest('[data-report-section]') as HTMLElement | null;
+        const scales = this._scaleFactors;
         if (!width || !height) {
-            const host = (event.currentTarget as HTMLElement | null)?.closest('[data-report-section]') as HTMLElement | null;
-            const scales = this._scaleFactors;
             width ||= host ? host.offsetWidth * scales.x : 48;
             height ||= host ? host.offsetHeight * scales.y : 48;
         }
+        const boxWidth = scalesFont && host?.offsetWidth ? host.offsetWidth * scales.x : width || 48;
+        const boxHeight = scalesFont && host?.offsetHeight ? host.offsetHeight * scales.y : height || 48;
         this._sectionResize = {
             id: section.id,
             pointerId: event.pointerId,
             handle,
             startClientX: event.clientX,
             startClientY: event.clientY,
-            startFrame: { ...frame, width: width || 48, height: height || 48 },
+            startFrame: {
+                ...frame,
+                width: width || 48,
+                height: height || 48,
+                ...(slice ? { y: slice.y, page: slice.page } : {}),
+            },
             keepRatio: this.isShapeSection(section) && this.shapeKeepRatio(section),
             rotation: this.sectionRotation(section),
-            minSize: fixed ? 12 : 40,
+            minSize: scalesFont ? 4 : fixed ? 12 : 40,
             tracksMinHeight: !fixed,
+            sizedSlice: Boolean(slice),
+            scalesFont,
+            startFont: scalesFont ? this.roleFontSize(section, 'title') : 16,
+            startBoxWidth: boxWidth,
+            startBoxHeight: boxHeight,
+            textAlign: scalesFont ? this.roleTextAlign(section, 'title') : 'left',
         };
         this._setSheetDragging(true);
         document.body.style.userSelect = 'none';
@@ -1849,8 +2375,8 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         if (!resize) return;
         const scales = this._pointerScaleFactors;
         const start = resize.startFrame;
-        const startW = start.width || 48;
-        const startH = start.height || 48;
+        const startW = resize.scalesFont ? resize.startBoxWidth || start.width || 48 : start.width || 48;
+        const startH = resize.scalesFont ? resize.startBoxHeight || start.height || 48 : start.height || 48;
         const rad = (-resize.rotation * Math.PI) / 180;
         const dx = (clientX - resize.startClientX) * scales.x;
         const dy = (clientY - resize.startClientY) * scales.y;
@@ -1880,6 +2406,10 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         }
         width = Math.max(resize.minSize, width);
         height = Math.max(resize.minSize, height);
+        if (resize.scalesFont) {
+            this._applyFontResize(resize, width, height);
+            return;
+        }
         const prev = this.liveFrames()[resize.id];
         if (prev && prev.x === x && prev.y === y && prev.width === width && prev.height === height) return;
         this.liveFrames.update((current) => ({
@@ -1911,11 +2441,77 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         document.body.style.cursor = '';
         const moved =
             Math.abs(event.clientX - resize.startClientX) > 2 || Math.abs(event.clientY - resize.startClientY) > 2;
-        if (frame && moved) this.sectionFrameChange.emit({ id: resize.id, frame });
+        if (resize.scalesFont) {
+            this._commitFontResize(resize, moved, frame);
+        } else if (frame && moved) {
+            const next = resize.sizedSlice ? this._resizedFlowFrame(resize.id, frame) : frame;
+            this.sectionFrameChange.emit({ id: resize.id, frame: next });
+        }
         this.liveFrames.set({});
         this._setSheetDragging(false);
         this._scheduleContentFit();
     };
+
+    /** Pulling a title or text handle grows or shrinks the letters. */
+    private _applyFontResize(
+        resize: {
+            id: string;
+            handle: ReportResizeHandle;
+            startFrame: ReportSectionFrame;
+            rotation: number;
+            startFont: number;
+            startBoxWidth: number;
+            startBoxHeight: number;
+            textAlign: string;
+        },
+        width: number,
+        height: number
+    ): void {
+        const startW = resize.startBoxWidth || 48;
+        const startH = resize.startBoxHeight || 48;
+        const sx = width / startW;
+        const sy = height / startH;
+        let scale = (sx + sy) / 2;
+        if (!Number.isFinite(scale) || scale <= 0) scale = 1;
+        const startFont = resize.startFont || 16;
+        scale = Math.min(72 / startFont, Math.max(8 / startFont, scale));
+        let x = resize.startFrame.x;
+        const y = resize.startFrame.y;
+        if (!resize.rotation) {
+            const growW = startW * (scale - 1);
+            if (resize.textAlign === 'center') x += growW / 2;
+            else if (resize.textAlign === 'right') x += growW;
+        }
+        const prevScale = this.liveFontScales()[resize.id];
+        const prev = this.liveFrames()[resize.id];
+        if (prevScale === scale && prev && prev.x === x && prev.y === y) return;
+        this.liveFontScales.update((current) => ({ ...current, [resize.id]: scale }));
+        this.liveFrames.update((current) => ({
+            ...current,
+            [resize.id]: { ...resize.startFrame, x, y },
+        }));
+    }
+
+    private _commitFontResize(
+        resize: { id: string; startFont: number; startFrame: ReportSectionFrame },
+        moved: boolean,
+        frame: ReportSectionFrame | undefined
+    ): void {
+        const scale = this.liveFontScales()[resize.id] ?? 1;
+        const fontSize = Math.round(Math.min(72, Math.max(8, (resize.startFont || 16) * scale)));
+        this.liveFontScales.update((current) => {
+            if (!(resize.id in current)) return current;
+            const next = { ...current };
+            delete next[resize.id];
+            return next;
+        });
+        if (!moved) return;
+        this.sectionFontSizeChange.emit({ id: resize.id, fontSize });
+        if (!frame || (frame.x === resize.startFrame.x && frame.y === resize.startFrame.y)) return;
+        const next: ReportSectionFrame = { ...resize.startFrame, x: frame.x, y: frame.y };
+        delete next.minHeight;
+        this.sectionFrameChange.emit({ id: resize.id, frame: next });
+    }
 
     private _onWindowSectionRotateMove = (event: PointerEvent): void => {
         const rotate = this._sectionRotate;
@@ -1996,7 +2592,14 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
                 /* Window listeners still follow the pointer if capture is unavailable. */
             }
             if (this.editingText()) this.commitInlineEdit();
-            drag.companions = this._dragCompanions(drag.id);
+            const dragged = this._sectionById(drag.id);
+            const visual = dragged && this._primarySlice(drag.id) ? this._visualFrame(dragged) : null;
+            if (visual) drag.startFrame = visual;
+            drag.companions = this._dragCompanions(drag.id).map((mate) => {
+                const section = this._sectionById(mate.id);
+                const mateVisual = section && this._primarySlice(mate.id) ? this._visualFrame(section) : null;
+                return mateVisual ? { ...mate, startFrame: mateVisual } : mate;
+            });
             drag.overlayMates = this.selectedSectionIds().includes(drag.id) ? this._groupOverlayMates() : [];
             this.draggingSectionId.set(drag.id);
             this._groupDragIds.set([drag.id, ...drag.companions.map((mate) => mate.id)]);
@@ -2056,7 +2659,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         const updates = [...changedIds]
             .map((id) => {
                 const frame = live[id];
-                return frame ? { id, frame } : null;
+                return frame ? { id, frame: this._authoredFrameFromVisual(id, frame) } : null;
             })
             .filter((item): item is { id: string; frame: ReportSectionFrame } => Boolean(item));
         this._stopSectionDragListeners();
@@ -2097,9 +2700,32 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     }
 
     visiblePages(): ReportSection[][] {
-        const pages = this.pages();
+        const pages = this._flowPages() ?? this.pages();
         if (!this.thumbnailMode()) return pages;
         return pages.length ? [pages[0]] : [[]];
+    }
+
+    private _flowPages(): ReportSection[][] | null {
+        const flow = this._sheetFlow();
+        if (!flow?.length) return null;
+        const authored = this.pages();
+        const maxFlow = flow.reduce((max, slice) => Math.max(max, slice.page), 0);
+        const count = Math.max(authored.length, maxFlow + 1, 1);
+        const byId = new Map((this.template().sections ?? []).map((section) => [section.id, section]));
+        const placed = new Set(flow.map((slice) => slice.sectionId));
+        const pages: ReportSection[][] = Array.from({ length: count }, () => []);
+        const ordered = [...flow].sort((left, right) => left.page - right.page || left.y - right.y);
+        for (const slice of ordered) {
+            const section = byId.get(slice.sectionId);
+            if (section) pages[slice.page].push(section);
+        }
+        authored.forEach((page, index) => {
+            if (index >= count) return;
+            for (const section of page) {
+                if (!placed.has(section.id)) pages[index].push(section);
+            }
+        });
+        return pages;
     }
 
     private _pagesFromFrames(sections: ReportSection[]): ReportSection[][] {
@@ -2143,6 +2769,86 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
 
     pageHost(pageIndex: number): HTMLElement | null {
         return this._reportPages?.toArray()[pageIndex]?.nativeElement ?? null;
+    }
+
+    /** Returns the next non-overlapping (0-based page, y) slot below existing blocks on the sheet. */
+    nextAvailableBlockSlot(blockHeight = 420, gap = 24): { page: number; y: number } {
+        const inset = PAGE_INSET_PX;
+        const limit = Math.max(inset + 120, this.contentBottomLimitPx());
+        const sections = (this.template().sections ?? []).filter((section) => !isReportPageAnchor(section));
+        if (!sections.length) return { page: 0, y: inset };
+
+        const flowBySection = new Map<string, SheetFlowSlice[]>();
+        for (const slice of this._sheetFlow() ?? []) {
+            const bucket = flowBySection.get(slice.sectionId) ?? [];
+            bucket.push(slice);
+            flowBySection.set(slice.sectionId, bucket);
+        }
+
+        let maxPage = 0;
+        let maxBottomOnMaxPage = inset - gap;
+
+        for (const section of sections) {
+            const slices = flowBySection.get(section.id);
+            if (slices?.length) {
+                for (const slice of slices) {
+                    const bottom = slice.y + slice.height;
+                    if (slice.page > maxPage) {
+                        maxPage = slice.page;
+                        maxBottomOnMaxPage = bottom;
+                    } else if (slice.page === maxPage && bottom > maxBottomOnMaxPage) {
+                        maxBottomOnMaxPage = bottom;
+                    }
+                }
+                continue;
+            }
+            const frame = this.displayFrame(section);
+            if (!frame) continue;
+            const page = Math.max(0, frame.page ?? 0);
+            const y = Number(frame.y) || 0;
+            const h = Math.max(24, Number(frame.height) || Number(frame.minHeight) || 24);
+            const bottom = y + h;
+            if (page > maxPage) {
+                maxPage = page;
+                maxBottomOnMaxPage = bottom;
+            } else if (page === maxPage && bottom > maxBottomOnMaxPage) {
+                maxBottomOnMaxPage = bottom;
+            }
+        }
+
+        const candidateY = Math.round(maxBottomOnMaxPage + gap);
+        if (candidateY + Math.min(blockHeight, 220) <= limit) {
+            return { page: maxPage, y: Math.max(inset, candidateY) };
+        }
+        return { page: maxPage + 1, y: inset };
+    }
+
+    /** Lowest 0-based rendered page containing `sectionId` (handles multi-page endpoints, #1202). */
+    firstPageForSection(sectionId: string): number {
+        if (!sectionId) return 0;
+        const pages = this.visiblePages();
+        for (let pageIndex = 0; pageIndex < pages.length; pageIndex += 1) {
+            if (pages[pageIndex]?.some((section) => section.id === sectionId)) return pageIndex;
+        }
+        const slice = this._primarySlice(sectionId);
+        if (slice) return Math.max(0, slice.page);
+        const section = this._sectionById(sectionId);
+        return Math.max(0, (section ? this.displayFrame(section)?.page : 0) ?? 0);
+    }
+
+    /** First rendered DOM host for `sectionId`, optionally pinned to a specific 0-based page (#1202). */
+    sectionHost(sectionId: string, pageIndex?: number): HTMLElement | null {
+        if (!sectionId) return null;
+        const selector = `[data-report-section][data-section-id="${CSS.escape(sectionId)}"]`;
+        if (pageIndex != null) {
+            const found = this.pageHost(pageIndex)?.querySelector(selector);
+            if (found instanceof HTMLElement) return found;
+        }
+        for (const page of this._reportPages?.toArray() ?? []) {
+            const found = page.nativeElement.querySelector(selector);
+            if (found instanceof HTMLElement) return found;
+        }
+        return null;
     }
 
     /** Screen box of the selected block, its title, or one cell inside it. */
@@ -2203,6 +2909,10 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     }
 
     onTitleContextMenu(section: ReportSection, event: MouseEvent): void {
+        if (this.customContextMenu() || section.type === 'header') {
+            this.onSectionContextMenu(section, event);
+            return;
+        }
         event.preventDefault();
         event.stopPropagation();
         if (!this.clickable()) return;
@@ -2221,6 +2931,11 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
 
     displayFrame(section: ReportSection): ReportSectionFrame | null {
         return this.liveFrames()[section.id] ?? section.frame ?? null;
+    }
+
+    /** Current editor. Older templates keep the box that was saved. */
+    private _usesCurrentLayout(): boolean {
+        return Number(this.template()?.layoutVersion) >= 2;
     }
 
     paperName(): ReportPageSizeName {
@@ -2255,7 +2970,11 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     zoomedStackHeightPx(): number {
         const pages = Math.max(1, this.visiblePages().length);
         const gap = 16;
-        return (this.pageHeightPx() * pages + gap * Math.max(0, pages - 1)) * this._viewZoom();
+        let total = 0;
+        for (let index = 0; index < pages; index += 1) {
+            total += this.designPageStretchPx(index) ?? this.pageHeightPx();
+        }
+        return (total + gap * Math.max(0, pages - 1)) * this._viewZoom();
     }
 
     private _viewZoom(): number {
@@ -2269,6 +2988,14 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
 
     pageHeightPx(): number {
         return this.paperSizeMm().height * MM_TO_PX;
+    }
+
+    /**
+     * The sheet stays the paper size. A long table continues on the next page
+     * instead of stretching this one.
+     */
+    designPageStretchPx(_pageIndex: number): number | null {
+        return null;
     }
 
     /** Last usable Y before the footer / bottom margin. */
@@ -2314,18 +3041,184 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         });
     }
 
-    sectionHostStyle(section: ReportSection): Record<string, string> {
+    /** The drawn box stays put. Extra content stays inside it, without a scrollbar. */
+    keepsDrawnFrame(section: ReportSection): boolean {
+        return (
+            section.type === 'dataTable' ||
+            section.type === 'table' ||
+            section.type === 'keyValueGrid' ||
+            section.type === 'card' ||
+            section.type === 'repeater' ||
+            section.type === 'reportBlocks' ||
+            themeBlockKindFromType(section.type) != null
+        );
+    }
+
+    isThemeSection(section: ReportSection): boolean {
+        return themeBlockKindFromType(section.type) != null;
+    }
+
+    /** Theme blocks follow the template theme. A bare block still has a palette to paint with. */
+    themeId(): ReportThemeId {
+        return normalizeReportThemeId(this.template()?.reportTheme) ?? 'premium_dark';
+    }
+
+    themeTokens() {
+        const tpl = this.template();
+        return extractReportThemeConfig(tpl?.reportTheme, tpl?.themeTokens, tpl?.scoreSettings, tpl?.scoreScale).tokens;
+    }
+
+    /**
+     * Resolves the rendered A4 sheet background color.
+     * Themed templates paint their theme palette (`cover` on page 1 for dark themes, `page` on inner pages)
+     * instead of falling back to the legacy `#ffffff` Mongoose default.
+     */
+    effectivePageBackground(pageIndex = 0): string {
+        const tpl = this.template();
+        const theme = normalizeReportThemeId(tpl?.reportTheme);
+        if (theme) {
+            const tokens = this.themeTokens();
+            if (pageIndex === 0 && theme === 'premium_dark' && tokens.cover) {
+                return tokens.cover;
+            }
+            return tokens.page || this.pageBackgroundColor() || '#ffffff';
+        }
+        return this.pageBackgroundColor() || '#ffffff';
+    }
+
+    effectivePageBorder(pageIndex = 0): string {
+        const bg = this.effectivePageBackground(pageIndex).trim().toLowerCase();
+        const m = /^#([0-9a-f]{6})$/.exec(bg);
+        if (m) {
+            const r = parseInt(m[1].slice(0, 2), 16);
+            const g = parseInt(m[1].slice(2, 4), 16);
+            const b = parseInt(m[1].slice(4, 6), 16);
+            const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            if (lum < 0.35) return 'rgba(255, 255, 255, 0.14)';
+        }
+        return '#e5e7eb';
+    }
+
+    themeScore(): VerificationScoreModel | null {
+        const score = this.previewData()?.verificationScore;
+        return score && typeof score === 'object' ? score : null;
+    }
+
+    themeScoreFormat(): ScoreDisplayFormat {
+        const tpl = this.template();
+        const obj = tpl?.reportTheme && typeof tpl.reportTheme === 'object' ? tpl.reportTheme : null;
+        const scale = tpl?.scoreScale ?? obj?.scoreScale ?? tpl?.scoreSettings?.format;
+        return scale === 'unit' ? 'unit' : 'percent';
+    }
+
+    themeScoreEnabled(): boolean {
+        const tpl = this.template();
+        const obj = tpl?.reportTheme && typeof tpl.reportTheme === 'object' ? tpl.reportTheme : null;
+        if (obj?.scoreEnabled === false) return false;
+        return tpl?.scoreSettings?.enabled !== false;
+    }
+
+    /** Lists, tables and repeaters keep the designed box on the sheet. The PDF grows them. */
+    sectionFlowsInPrint(section: ReportSection): boolean {
+        return (
+            section.type === 'dataTable' ||
+            section.type === 'keyValueGrid' ||
+            section.type === 'card' ||
+            section.type === 'repeater' ||
+            section.type === 'reportBlocks'
+        );
+    }
+
+    sectionDesignTop(section: ReportSection, pageIndex?: number): number | null {
+        const slice = this._flowSlice(section.id, pageIndex);
+        if (slice) return Math.round(slice.y);
+        const y = Number(this.displayFrame(section)?.y);
+        return Number.isFinite(y) ? Math.round(y) : null;
+    }
+
+    sectionDesignHeight(section: ReportSection, pageIndex?: number): number | null {
+        const slice = this._flowSlice(section.id, pageIndex);
+        if (slice) return Math.round(slice.height);
+        const height = Number(this.displayFrame(section)?.height);
+        return Number.isFinite(height) && height > 0 ? Math.round(height) : null;
+    }
+
+    /** The designer dragged this box. The PDF keeps that size instead of growing the table. */
+    designSized(section: ReportSection): boolean {
+        return this._splitsAcrossSheets(section) && Number(this.displayFrame(section)?.minHeight) > 0;
+    }
+
+    /** Body rows the design sample has. The PDF keeps this box until the count changes. */
+    sectionDesignRows(section: ReportSection, pageIndex?: number): number | null {
+        const window = this.flowRowWindow(section.id, pageIndex);
+        if (window) return Math.max(0, window.end - window.start);
+        const type = section.type;
+        if (
+            type !== 'dataTable' &&
+            type !== 'repeater' &&
+            type !== 'table' &&
+            type !== 'keyValueGrid' &&
+            type !== 'card' &&
+            type !== 'reportBlocks'
+        ) {
+            return null;
+        }
+        const root = this.designPreviewData() ?? this.previewData();
+        if (type === 'reportBlocks') {
+            const resolved = resolveReportBlocksSection(section, root);
+            if (!resolved) return 0;
+            return resolved.blocks.reduce(
+                (sum, block) => sum + block.tables.reduce((inner, table) => inner + table.rows.length, 0),
+                0
+            );
+        }
+        if (type === 'dataTable' || type === 'repeater') return this._recordsIn(section, root).length;
+        const chunks = chunkLayoutSheetItems(
+            collectLayoutSheetItems(section.dataPath ? valueAtDataPath(root, section.dataPath) : null, {
+                hiddenKeys: section.hiddenKeys,
+                keyOrder: section.keyOrder,
+                keyOverrides: section.keyOverrides,
+            })
+        );
+        if (type === 'table') {
+            return chunks.reduce((sum, chunk) => sum + (chunk.kind === 'fields' ? chunk.entries.length : 0), 0);
+        }
+        return chunks.reduce((sum, chunk) => sum + (chunk.kind === 'table' ? chunk.table.rows.length : 0), 0);
+    }
+
+    private _recordsIn(section: ReportSection, root: Record<string, any>): Record<string, any>[] {
+        if (!section.dataPath) return [];
+        const value = valueAtDataPath(root, section.dataPath);
+        if (Array.isArray(value)) return value.filter((entry) => entry && typeof entry === 'object');
+        if (value && typeof value === 'object') {
+            const table = value as Record<string, unknown>;
+            if (Array.isArray(table['rows'])) {
+                return (table['rows'] as unknown[]).filter((entry) => entry && typeof entry === 'object') as Record<string, any>[];
+            }
+            return [value as Record<string, any>];
+        }
+        return [];
+    }
+
+    sectionHostStyle(section: ReportSection, pageIndex?: number): Record<string, string> {
         const frame = this.displayFrame(section);
         if (!this.hasFreeLayout() || !frame) return {};
+        const slice = this._flowSlice(section.id, pageIndex);
+        const dragging =
+            this.draggingSectionId() === section.id || this._groupDragIds().includes(section.id);
+        const sizingThis =
+            this._sectionResize?.id === section.id && /[ns]/.test(this._sectionResize.handle);
+        const useSlice = Boolean(slice && (slice.continuation || (!dragging && !sizingThis)));
         const x = Number(frame.x);
-        const y = Number(frame.y);
+        const y = useSlice && slice ? slice.y : Number(frame.y);
+        const drawnHeight = useSlice && slice ? slice.height : Number(frame.height);
         if (!Number.isFinite(x) || !Number.isFinite(y)) return {};
         const scales = this._scaleFactors;
         const width = Number(frame.width) > 0 ? Number(frame.width) / scales.x : 0;
-        const height = Number(frame.height) > 0 ? Number(frame.height) / scales.y : 0;
+        const height = drawnHeight > 0 ? drawnHeight / scales.y : 0;
         const rotation = this.sectionRotation(section);
-        const dragging = this.draggingSectionId() === section.id || this._groupDragIds().includes(section.id);
         const hug = this.hugsText(section);
+        const moveRing = this.showsSectionMoveHand(section) && this.showsSectionOutline(section) && !slice?.continuation;
         const style: Record<string, string> = {
             position: 'absolute',
             top: `${y / scales.y}px`,
@@ -2333,12 +3226,16 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
             zIndex: dragging
                 ? String(REPORT_SHEET_Z_DRAG)
                 : String(this.layerZIndex(`sec:${section.id}`, this._sectionZIndex(section))),
-            pointerEvents: this._sectionPointer(section),
+            pointerEvents: slice?.continuation ? 'none' : this._sectionPointer(section),
         };
         if (this.isLayerHidden(`sec:${section.id}`) && !this.isLayerPeeked(`sec:${section.id}`)) style['visibility'] = 'hidden';
         if (this.isLayerPeeked(`sec:${section.id}`)) style['zIndex'] = String(REPORT_SHEET_Z_PEEK);
         if (this.isLayerPeeked(`sec:${section.id}`) && this.isLayerHidden(`sec:${section.id}`)) style['opacity'] = '0.55';
         if (dragging) style['willChange'] = 'left, top, width, height';
+        if (this.sectionHasRichTable(section) && !moveRing) {
+            style['overflow'] = 'hidden';
+            style['overflow-x'] = 'hidden';
+        }
         if (hug) {
             const align = this.roleTextAlign(section, 'title');
             const boxW = Number(frame.width) > 0 ? Number(frame.width) : 0;
@@ -2364,11 +3261,29 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         style['left'] = `${x / scales.x}px`;
         style['width'] = width ? `${width}px` : '100%';
         const clipToFrame = section.type === 'image';
-        if (height) {
-            if (clipToFrame || section.type === 'shape') style['height'] = `${height}px`;
-            else style['min-height'] = `${height}px`;
+        const flowClip = this.sectionFlowsInPrint(section) && !moveRing;
+        if (this.textWrapsInBox(section)) {
+            style['height'] = 'auto';
+            const extra = Number(frame.minHeight) || 0;
+            const vertical = this._sectionResize?.id === section.id && /[ns]/.test(this._sectionResize.handle);
+            if (vertical && height) style['min-height'] = `${height}px`;
+            else if (extra > 0) style['min-height'] = `${extra / scales.y}px`;
+            style['overflow'] = 'visible';
+        } else if (height) {
+            if (this.keepsDrawnFrame(section)) {
+                style['height'] = `${height}px`;
+                style['overflow'] = 'visible';
+                style['overflow-x'] = 'visible';
+            } else if (flowClip || clipToFrame || section.type === 'shape') {
+                style['height'] = `${height}px`;
+                style['overflow'] = flowClip || (clipToFrame && !moveRing) ? 'hidden' : 'visible';
+            } else {
+                style['min-height'] = `${height}px`;
+                style['overflow'] = 'visible';
+            }
+        } else {
+            style['overflow'] = clipToFrame && !moveRing ? 'hidden' : 'visible';
         }
-        style['overflow'] = clipToFrame ? 'hidden' : 'visible';
         if (rotation && this._rotatesHost(section)) {
             style['transform'] = `rotate(${rotation}deg)`;
             style['transform-origin'] = 'center center';
@@ -2398,9 +3313,25 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         return section.type === 'shape';
     }
 
-    /** Title and free text keep a box the size of the words, not the frame they were dropped in. */
-    hugsText(section: ReportSection): boolean {
+    isTextBlock(section: ReportSection): boolean {
         return section.type === 'header' || section.type === 'text';
+    }
+
+    /** Title or free text box the designer sized by hand. It no longer shrinks to the words. */
+    textWrapsInBox(section: ReportSection): boolean {
+        const frame = this.displayFrame(section) ?? section.frame;
+        return Boolean(frame?.fixedBox);
+    }
+
+    /** Title and free text keep a box the size of the words. */
+    hugsText(section: ReportSection): boolean {
+        if (this.sectionHasRichTable(section)) return false;
+        if (this.textWrapsInBox(section)) return false;
+        return section.type === 'header' || section.type === 'text';
+    }
+
+    private _resizeScalesFont(section: ReportSection): boolean {
+        return this.isTextBlock(section) && !this.sectionHasRichTable(section) && !this.textWrapsInBox(section);
     }
 
     /** Widest the words may grow before they wrap, in layout pixels. */
@@ -2988,17 +3919,27 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         return result;
     }
 
-    /** Shapes, rules and spacers keep the size the user drew. Data blocks do not. */
+    /** Shapes keep the drawn size. Lists and tables grow until every row is visible. */
     private _locksFrameHeight(section: ReportSection): boolean {
         return section.type === 'shape' || section.type === 'divider' || section.type === 'spacer';
     }
 
     /**
      * Border-box height of the data inside the block.
-     * The host's offsetHeight is the saved frame, so a short block still
-     * reports the tall box and the selection ring never tightens.
+     * A clipped list reports the hidden rows through the clip box, so the
+     * frame can grow to the whole table instead of the short selection.
      */
     private _contentBoxHeight(el: HTMLElement): number {
+        const clip = el.querySelector(':scope > [data-section-clip]') as HTMLElement | null;
+        if (clip) {
+            let needed = 0;
+            for (const node of Array.from(clip.children)) {
+                const child = node as HTMLElement;
+                if (child.dataset?.['printHide'] != null) continue;
+                needed = Math.max(needed, child.offsetTop + child.offsetHeight);
+            }
+            return el.offsetHeight + Math.max(0, needed - clip.clientHeight);
+        }
         let bottom = 0;
         let found = false;
         for (const node of Array.from(el.children)) {
@@ -3023,13 +3964,21 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
      * After the sheet paints, store the content height so the selection ring,
      * drag box and PDF use the same size as the data on the block.
      */
-    private _scheduleContentFit(): void {
-        if (!this.reorderable() || this.thumbnailMode() || this.printCapture() || this._sectionDrag) return;
+    private _scheduleContentFit(followUp = false): void {
+        if (!followUp) this._flowPasses = 0;
+        if (this.thumbnailMode() || this._sectionDrag) return;
+        if (!this._usesCurrentLayout()) {
+            if (this._sheetFlow() !== null) this._sheetFlow.set(null);
+            return;
+        }
+        if (!this.reorderable() && !this.printCapture() && !this.fullContent()) return;
         if (this._contentFitFrameId !== null) cancelAnimationFrame(this._contentFitFrameId);
+        const fitFrames = this.reorderable() && !this.printCapture();
         this._contentFitFrameId = requestAnimationFrame(() => {
             this._contentFitFrameId = requestAnimationFrame(() => {
                 this._contentFitFrameId = null;
-                this._fitContentBoxHeights();
+                if (fitFrames) this._fitContentBoxHeights();
+                this._layoutSheetFlow();
             });
         });
     }
@@ -3053,7 +4002,15 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
                 const id = el.dataset['sectionId'];
                 if (!id) return;
                 const section = byId.get(id);
-                if (!section || this._locksFrameHeight(section) || this.hugsText(section) || !frames.has(id)) return;
+                if (
+                    !section ||
+                    this._locksFrameHeight(section) ||
+                    this.hugsText(section) ||
+                    this._splitsAcrossSheets(section) ||
+                    !frames.has(id)
+                ) {
+                    return;
+                }
                 const natural = this._contentBoxHeight(el);
                 if (!natural) return;
                 const chosen = Number(frames.get(id)?.minHeight) || 0;
@@ -3075,6 +4032,12 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
             const oldBottom = (frame.y ?? 0) + item.current;
             const delta = item.height - item.current;
             frame.height = item.height;
+            const growingSection = byId.get(item.id);
+            if (growingSection && this.sectionHasRichTable(growingSection)) {
+                const room = this.contentBottomLimitPx() - (Number(frame.y) || 0);
+                if (room > 24) frame.height = Math.min(frame.height, room);
+                continue;
+            }
             if (delta <= 4) continue;
             const page = frame.page ?? 0;
             for (const [otherId, other] of frames) {
@@ -3110,6 +4073,424 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         this.sectionFramesChange.emit(updates);
     }
 
+    /** A data table is the block. A selected column still leaves the stretch handles. */
+    stretchesAsTable(section: ReportSection): boolean {
+        return section.type === 'dataTable' || section.type === 'table' || section.type === 'repeater';
+    }
+
+    /** A later slice of the same table. It is not a separate block. */
+    flowContinuation(section: ReportSection, pageIndex?: number): boolean {
+        return this._flowSlice(section.id, pageIndex)?.continuation === true;
+    }
+
+    /**
+     * A split table keeps its closing edge. The clip would cut the bottom
+     * border; the PDF already paints that edge, so the sheet should too.
+     */
+    flowSliceKeepsEdge(section: ReportSection, pageIndex?: number): boolean {
+        const slice = this._flowSlice(section.id, pageIndex);
+        return !!slice && slice.rowEnd > slice.rowStart;
+    }
+
+    flowRowIndex(section: ReportSection, pageIndex: number | undefined, localIndex: number): number {
+        const window = this.flowRowWindow(section.id, pageIndex);
+        return (window?.start ?? 0) + localIndex;
+    }
+
+    flowRowWindow(sectionId: string, pageIndex?: number): { start: number; end: number } | null {
+        const slice = this._flowSlice(sectionId, pageIndex);
+        if (!slice || slice.rowEnd < 0 || slice.rowEnd <= slice.rowStart) return null;
+        return { start: slice.rowStart, end: slice.rowEnd };
+    }
+
+    repeaterRecords(section: ReportSection, pageIndex?: number): Record<string, any>[] {
+        const records = this.structuralRecords(section);
+        const shown = this.fullContent() ? records : records.slice(0, 2);
+        return this._windowRows(shown, section.id, pageIndex);
+    }
+
+    tableRows(section: ReportSection, pageIndex?: number): { key: string; label: string; value: string }[] {
+        return this._windowRows(this.resolveTableData(section), section.id, pageIndex);
+    }
+
+    private _windowRows<T>(rows: T[], sectionId: string, pageIndex?: number): T[] {
+        const window = this.flowRowWindow(sectionId, pageIndex);
+        return window ? rows.slice(window.start, window.end) : rows;
+    }
+
+    private _splitsAcrossSheets(section: ReportSection | undefined): boolean {
+        return (
+            section?.type === 'dataTable' ||
+            section?.type === 'table' ||
+            section?.type === 'repeater' ||
+            section?.type === 'keyValueGrid' ||
+            section?.type === 'card'
+        );
+    }
+
+    /** Rows of one table inside a grid, limited to the rows that belong on this sheet. */
+    flowChunkRows<T>(section: ReportSection, rows: T[], chunkKey: string, pageIndex?: number): T[] {
+        const offset = this.chunkTableOffset(section, chunkKey);
+        const window = this.flowRowWindow(section.id, pageIndex);
+        if (!window) return rows;
+        const start = Math.max(0, window.start - offset);
+        const end = Math.min(rows.length, window.end - offset);
+        return end > start ? rows.slice(start, end) : [];
+    }
+
+    /** Hides nested tables inside a grid/card on continuation pages where none of their rows appear. */
+    flowChunkVisible(section: ReportSection, table: { key: string; rows: unknown[] }, pageIndex?: number): boolean {
+        if (!this.flowRowWindow(section.id, pageIndex)) return true;
+        return this.flowChunkRows(section, table.rows, table.key, pageIndex).length > 0;
+    }
+
+    flowChunkRowIndex(section: ReportSection, pageIndex: number | undefined, chunkKey: string, localIndex: number): number {
+        const offset = this.chunkTableOffset(section, chunkKey);
+        const window = this.flowRowWindow(section.id, pageIndex);
+        if (!window) return offset + localIndex;
+        return Math.max(window.start, offset) + localIndex;
+    }
+
+    private chunkTableOffset(section: ReportSection, chunkKey: string): number {
+        let count = 0;
+        for (const chunk of this.sheetChunks(section)) {
+            if (chunk.kind !== 'table') continue;
+            if (chunk.table.key === chunkKey) return count;
+            count += chunk.table.rows.length;
+        }
+        return count;
+    }
+
+    private _sectionById(id: string): ReportSection | null {
+        return (this.template().sections ?? []).find((section) => section.id === id) ?? null;
+    }
+
+    private _flowSlice(sectionId: string, pageIndex?: number): SheetFlowSlice | null {
+        if (pageIndex == null || !sectionId) return null;
+        return this._sheetFlow()?.find((slice) => slice.sectionId === sectionId && slice.page === pageIndex) ?? null;
+    }
+
+    private _primarySlice(sectionId: string): SheetFlowSlice | null {
+        const flow = this._sheetFlow();
+        if (!flow || !sectionId) return null;
+        return flow.find((slice) => slice.sectionId === sectionId && !slice.continuation) ?? flow.find((slice) => slice.sectionId === sectionId) ?? null;
+    }
+
+    private _visualFrame(section: ReportSection): ReportSectionFrame | null {
+        const frame = section.frame ?? this.displayFrame(section);
+        if (!frame) return null;
+        const slice = this._primarySlice(section.id);
+        if (!slice) return { ...frame };
+        return { ...frame, page: slice.page, y: slice.y, height: slice.height };
+    }
+
+    private _authoredFrameFromVisual(id: string, visual: ReportSectionFrame): ReportSectionFrame {
+        const shift = this._primarySlice(id)?.shift ?? 0;
+        const authored = this._sectionById(id)?.frame;
+        const pageH = this.pageHeightPx() || 1;
+        const visualGlobal = (visual.page ?? 0) * pageH + (Number(visual.y) || 0);
+        const authoredGlobal = Math.max(0, visualGlobal - shift);
+        const page = Math.floor(authoredGlobal / pageH);
+        return {
+            ...visual,
+            page,
+            y: authoredGlobal - page * pageH,
+            height: authored?.height ?? visual.height,
+        };
+    }
+
+    /** A resize that started on a split slice keeps the dragged size and the authored top. */
+    private _resizedFlowFrame(id: string, visual: ReportSectionFrame): ReportSectionFrame {
+        const authored = this._authoredFrameFromVisual(id, visual);
+        return { ...authored, x: visual.x, width: visual.width, height: visual.height };
+    }
+
+    private _renderedRowCount(section: ReportSection): number {
+        if (section.type === 'dataTable' || section.type === 'repeater') {
+            const count = this.structuralRecords(section).length;
+            return this.fullContent() ? count : Math.min(count, 2);
+        }
+        if (section.type === 'table') return this.resolveTableData(section).length;
+        if (section.type === 'keyValueGrid' || section.type === 'card') {
+            return this.sheetChunks(section).reduce(
+                (sum, chunk) => sum + (chunk.kind === 'table' ? chunk.table.rows.length : 0),
+                0
+            );
+        }
+        return 0;
+    }
+
+    private _flowBoxWidth(section: ReportSection, frame: ReportSectionFrame): number {
+        const width = Number(frame.width) || 0;
+        const text = `${section.label || ''} ${section.dataPath || ''} ${section.staticContent || ''}`;
+        if (section.id.startsWith('fecha-') || (section.type === 'field' && /fecha|consultedAt|generatedAt/i.test(text))) {
+            return Math.min(width || 320, 320);
+        }
+        return width;
+    }
+
+    private _offsetWithin(node: HTMLElement, host: HTMLElement): number {
+        let y = 0;
+        let current: HTMLElement | null = node;
+        while (current && current !== host) {
+            y += current.offsetTop;
+            const parent = current.offsetParent as HTMLElement | null;
+            if (!parent || (parent !== host && !host.contains(parent))) return node.offsetTop;
+            current = parent;
+        }
+        return y;
+    }
+
+    /** The clip hides the rows that do not fit. Let them lay out, then put the box back. */
+    private _releaseFlowHosts(sectionId: string, read: () => void): void {
+        const saved = this._flowHosts(sectionId).map((host) => {
+            const clip = host.querySelector(':scope > [data-section-clip]') as HTMLElement | null;
+            const snap = {
+                host,
+                clip,
+                height: host.style.height,
+                maxHeight: host.style.maxHeight,
+                overflow: host.style.overflow,
+                clipHeight: clip?.style.height ?? '',
+                clipMaxHeight: clip?.style.maxHeight ?? '',
+                clipOverflow: clip?.style.overflow ?? '',
+                clipPosition: clip?.style.position ?? '',
+                clipInset: clip?.style.inset ?? '',
+            };
+            host.style.height = 'auto';
+            host.style.maxHeight = 'none';
+            host.style.overflow = 'visible';
+            if (clip) {
+                clip.style.position = 'relative';
+                clip.style.height = 'auto';
+                clip.style.maxHeight = 'none';
+                clip.style.overflow = 'visible';
+                clip.style.inset = 'auto';
+            }
+            return snap;
+        });
+        saved.forEach((snap) => void snap.host.offsetHeight);
+        try {
+            read();
+        } finally {
+            for (const snap of saved) {
+                snap.host.style.height = snap.height;
+                snap.host.style.maxHeight = snap.maxHeight;
+                snap.host.style.overflow = snap.overflow;
+                if (!snap.clip) continue;
+                snap.clip.style.height = snap.clipHeight;
+                snap.clip.style.maxHeight = snap.clipMaxHeight;
+                snap.clip.style.overflow = snap.clipOverflow;
+                snap.clip.style.position = snap.clipPosition;
+                snap.clip.style.inset = snap.clipInset;
+            }
+        }
+    }
+
+    private _flowHosts(sectionId: string): HTMLElement[] {
+        const hosts: HTMLElement[] = [];
+        const selector = `[data-report-section][data-section-id="${CSS.escape(sectionId)}"]`;
+        for (const page of this._reportPages?.toArray() ?? []) {
+            page.nativeElement.querySelectorAll(selector).forEach((node) => hosts.push(node as HTMLElement));
+        }
+        return hosts;
+    }
+
+    private _measureFlowRows(sectionId: string, scale: number): Map<number, number> {
+        const found = new Map<number, number>();
+        for (const host of this._flowHosts(sectionId)) {
+            const tagged = Array.from(host.querySelectorAll('[data-flow-row]')).filter(
+                (node) => !(node as HTMLElement).closest('td, th')
+            ) as HTMLElement[];
+            const rows = tagged.length
+                ? tagged
+                : (Array.from(host.querySelectorAll('tbody tr, [data-repeat-item]')).filter(
+                      (node) => !(node as HTMLElement).closest('td, th')
+                  ) as HTMLElement[]);
+            rows.forEach((row, index) => {
+                const taggedIndex = Number(row.getAttribute('data-flow-row'));
+                const key = Number.isFinite(taggedIndex) ? taggedIndex : index;
+                const height = row.offsetHeight * scale;
+                if (height > 0) found.set(key, height);
+            });
+        }
+        return found;
+    }
+
+    private _measureFlowChrome(sectionId: string, scale: number): number {
+        for (const host of this._flowHosts(sectionId)) {
+            const row = host.querySelector('[data-flow-row], tbody tr, [data-repeat-item]') as HTMLElement | null;
+            if (!row || row.closest('td, th')) continue;
+            const style = getComputedStyle(host);
+            const chrome =
+                this._offsetWithin(row, host) +
+                (parseFloat(style.paddingBottom) || 0) +
+                (parseFloat(style.borderBottomWidth) || 0);
+            if (chrome > 0) {
+                const canonical = chrome * scale;
+                this._flowChromeCache.set(sectionId, canonical);
+                return canonical;
+            }
+        }
+        return this._flowChromeCache.get(sectionId) ?? 0;
+    }
+
+    /** Measures continuation overhead without repeating the section heading or KV grid. */
+    private _measureFlowContinuationChrome(section: ReportSection, scale: number, fullChrome: number): number {
+        for (const host of this._flowHosts(section.id)) {
+            const hostStyle = getComputedStyle(host);
+            const hostPad =
+                (parseFloat(hostStyle.paddingTop) || 0) +
+                (parseFloat(hostStyle.borderTopWidth) || 0) +
+                (parseFloat(hostStyle.paddingBottom) || 0) +
+                (parseFloat(hostStyle.borderBottomWidth) || 0);
+
+            let measured = 0;
+            if (section.type === 'keyValueGrid' || section.type === 'card') {
+                const row = host.querySelector('[data-flow-row], tbody tr') as HTMLElement | null;
+                const box = row && !row.closest('td, th') ? (row.closest('[data-report-cell]') as HTMLElement | null) : null;
+                if (row && box) {
+                    const boxStyle = getComputedStyle(box);
+                    const boxBottom = (parseFloat(boxStyle.paddingBottom) || 0) + (parseFloat(boxStyle.borderBottomWidth) || 0);
+                    measured = (hostPad + this._offsetWithin(row, box) + boxBottom + 8) * scale;
+                } else {
+                    const thead = host.querySelector('thead') as HTMLElement | null;
+                    measured = (hostPad + (thead?.offsetHeight || 28) + 24) * scale;
+                }
+            } else if (section.type === 'dataTable') {
+                const thead = host.querySelector('thead') as HTMLElement | null;
+                measured = (hostPad + (thead?.offsetHeight || 28)) * scale;
+            } else {
+                measured = Math.max(8, hostPad) * scale;
+            }
+
+            if (measured > 0) {
+                const bounded = fullChrome > 0 ? Math.min(fullChrome, measured) : measured;
+                this._flowContinuationChromeCache.set(section.id, bounded);
+                return bounded;
+            }
+        }
+        const cached = this._flowContinuationChromeCache.get(section.id);
+        if (cached != null) return fullChrome > 0 ? Math.min(fullChrome, cached) : cached;
+        return fullChrome;
+    }
+
+    /** Measure rows, then keep each sheet at paper size and continue the table. */
+    private _layoutSheetFlow(): void {
+        if (this._sectionDrag || this._sectionResize || this._cellResize) return;
+        if (!this.hasFreeLayout() || this.thumbnailMode()) return;
+        const pageH = this.pageHeightPx();
+        const pages = this._reportPages?.toArray() ?? [];
+        if (!pageH || !pages.length) return;
+
+        const scale = this._scaleFactors.y || 1;
+        const items: SheetFlowInput[] = [];
+        let incomplete = false;
+
+        for (const section of this.template().sections ?? []) {
+            if (!section?.id || isReportPageAnchor(section)) continue;
+            const frame = section.frame;
+            if (!frame || !Number.isFinite(Number(frame.x)) || !Number.isFinite(Number(frame.y))) continue;
+            const height = Math.max(1, Number(frame.height) || Number(frame.minHeight) || 24);
+            const authoredPage = frame.page ?? 0;
+            const authoredY = Number(frame.y) || 0;
+            let rowHeights: number[] = [];
+            let chrome = 0;
+            let continuationChrome: number | undefined;
+            let measuredBoxHeight = 0;
+            if (this._splitsAcrossSheets(section)) {
+                const expected = this._renderedRowCount(section);
+                let measured = new Map<number, number>();
+                this._releaseFlowHosts(section.id, () => {
+                    measured = this._measureFlowRows(section.id, scale);
+                    chrome = this._measureFlowChrome(section.id, scale);
+                    continuationChrome = this._measureFlowContinuationChrome(section, scale, chrome);
+                    if (expected === 0 && (section.type === 'keyValueGrid' || section.type === 'card')) {
+                        const firstHost = this._flowHosts(section.id)[0];
+                        if (firstHost) {
+                            measuredBoxHeight = Math.round(
+                                Math.max(firstHost.scrollHeight, firstHost.getBoundingClientRect().height) * scale
+                            );
+                        }
+                    }
+                });
+                if ((this._flowRowCache.get(section.id)?.length ?? 0) !== expected) this._flowRowCache.delete(section.id);
+                const cached = this._flowRowCache.get(section.id) ?? [];
+                if (expected > 1 && measured.size === 0 && cached.length !== expected) {
+                    incomplete = true;
+                } else if (expected > 0 || measured.size > 0) {
+                    const count = Math.max(expected, measured.size, cached.length);
+                    const known = [...measured.values(), ...cached].filter((rowHeight) => rowHeight > 0);
+                    const average = known.length
+                        ? known.reduce((sum, rowHeight) => sum + rowHeight, 0) / known.length
+                        : 22 * scale;
+                    rowHeights = Array.from({ length: count }, (_, index) => measured.get(index) || cached[index] || average);
+                    if (measured.size >= count) this._flowRowCache.set(section.id, rowHeights.slice());
+                }
+            }
+            const natural = rowHeights.length
+                ? chrome + rowHeights.reduce((sum, rowHeight) => sum + rowHeight, 0)
+                : Math.max(height, measuredBoxHeight);
+            const capped = this._splitsAcrossSheets(section) && Number(frame.minHeight) > 0;
+            items.push({
+                sectionId: section.id,
+                authoredPage,
+                authoredY,
+                top: authoredPage * pageH + authoredY,
+                height,
+                natural,
+                growable: rowHeights.length > 0 || natural > height + SHEET_FLOW_SLOP,
+                capped,
+                left: Number(frame.x) || 0,
+                width: this._flowBoxWidth(section, frame),
+                chrome,
+                continuationChrome,
+                rowHeights,
+            });
+        }
+
+        if (incomplete) {
+            if (this._sheetFlow() !== null) this._sheetFlow.set(null);
+            if (this._flowPasses < 3) {
+                this._flowPasses += 1;
+                this._scheduleContentFit(true);
+            }
+            return;
+        }
+
+        const next = placeSheetFlow(items, pageH, this.contentBottomLimitPx(), PAGE_INSET_PX);
+        if (this._sameFlow(next)) {
+            this._flowPasses = 0;
+            return;
+        }
+        this._sheetFlow.set(next.length ? next : null);
+        if (this._flowPasses < 2) {
+            this._flowPasses += 1;
+            this._scheduleContentFit(true);
+        } else {
+            this._flowPasses = 0;
+        }
+    }
+
+    private _sameFlow(next: SheetFlowSlice[]): boolean {
+        const prev = this._sheetFlow();
+        if (!prev?.length) return next.length === 0;
+        if (prev.length !== next.length) return false;
+        return prev.every((slice, index) => {
+            const other = next[index];
+            return (
+                other.sectionId === slice.sectionId &&
+                other.page === slice.page &&
+                other.continuation === slice.continuation &&
+                other.rowStart === slice.rowStart &&
+                other.rowEnd === slice.rowEnd &&
+                Math.abs(other.y - slice.y) <= 1 &&
+                Math.abs(other.height - slice.height) <= 2 &&
+                Math.abs(other.shift - slice.shift) <= 1
+            );
+        });
+    }
+
     /**
      * Header and text blocks shrink to the words. Center and right text keep
      * the edge they were aligned to, so a short title does not jump sideways.
@@ -3130,6 +4511,8 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
                 const stored = section ? this.displayFrame(section) : null;
                 const frame = (id && frames.get(id)) || stored;
                 if (!section || !frame || !stored || !el.offsetWidth || !el.offsetHeight) return;
+                if (this.sectionHasRichTable(section)) return;
+                if (this.textWrapsInBox(section)) return;
                 const placed = this._sectionCssBox(el);
                 const inner = el.closest('[data-report-page-inner]');
                 let cssX = placed.x;
@@ -3153,6 +4536,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
                 if (!changed) return;
                 const next: ReportSectionFrame = { ...frame, x, width, height };
                 delete next.minHeight;
+                if (stored.fixedBox !== undefined) next.fixedBox = stored.fixedBox;
                 updates.push({ id, frame: next });
             });
         }
@@ -3819,6 +5203,8 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     resolveDataPath(path: string | undefined): string {
         if (!path) return '';
         const source = this.previewData();
+        const stamp = reportDateStampForPath(path, source, this._previewLocale());
+        if (stamp) return stamp;
         const parts = path.split('.');
         let current: any = source;
         for (const part of parts) {
@@ -3848,6 +5234,10 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         return map[variant] ?? map['neutral'];
     }
 
+    private _previewLocale(): string {
+        return (this._activeLang() ?? this._transloco.getActiveLang() ?? 'es').split('-')[0].toLowerCase();
+    }
+
     /**
      * The consulted value. A `keyOverrides[key].value` left by older templates is
      * ignored, as the PDF ignores it: values change with every query.
@@ -3869,10 +5259,12 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         fallback?: string
     ): string {
         this.previewData();
-        if (kind === 'title') return section.staticContent || section.label || fallback || '';
-        if (kind === 'body') return section.staticContent || fallback || '';
-        if (kind === 'itemTitle') return section.itemTitle || fallback || '';
-        if (kind === 'itemTemplate') return section.itemTemplate || fallback || '';
+        this._activeLang();
+        const fill = (text: string) => substituteReportPlaceholders(text, this.previewData(), this._previewLocale());
+        if (kind === 'title') return fill(section.staticContent || section.label || fallback || '');
+        if (kind === 'body') return fill(section.staticContent || fallback || '');
+        if (kind === 'itemTitle') return fill(section.itemTitle || fallback || '');
+        if (kind === 'itemTemplate') return fill(section.itemTemplate || fallback || '');
         if (kind === 'cellLabel' && key) {
             return this.entryLabel(section, { key, label: fallback || key });
         }
@@ -3884,7 +5276,29 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
 
     /** `liveSheetText` with the role's letter case; inline editing keeps the stored text. */
     sheetDisplayText(section: ReportSection, kind: string, key?: string, fallback?: string): string {
-        return applyTextCase(this.liveSheetText(section, kind, key, fallback), this._sheetTextCase(section, kind, key));
+        const live = this.liveSheetText(section, kind, key, fallback);
+        if (hasPastedTable(live)) return live;
+        return applyTextCase(live, this._sheetTextCase(section, kind, key));
+    }
+
+    sheetAutolinkHtml(section: ReportSection, kind: string, key?: string, fallback?: string): SafeHtml {
+        const text = this.sheetDisplayText(section, kind, key, fallback) || '\u00a0';
+        if (hasPastedTable(text)) {
+            const markup = sanitizePastedHtml(text) || '\u00a0';
+            return this._domSanitizer.bypassSecurityTrustHtml(markup);
+        }
+        return this.autolinkSafeHtml(text, this.sheetLinkColor(section, kind, key));
+    }
+
+    autolinkSafeHtml(text: string | null | undefined, linkColor?: string): SafeHtml {
+        const markup = autolinkHtml(text || '\u00a0', linkColor);
+        let safe = this._autolinkCache.get(markup);
+        if (!safe) {
+            if (this._autolinkCache.size > 400) this._autolinkCache.clear();
+            safe = this._domSanitizer.bypassSecurityTrustHtml(markup);
+            this._autolinkCache.set(markup, safe);
+        }
+        return safe;
     }
 
     /**
@@ -3892,12 +5306,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
      * nested table's, then the block's role, the same order the PDF merges them.
      */
     private _sheetTextCase(section: ReportSection, kind: string, key?: string): ReportTextCase {
-        const role: ReportTextRole =
-            kind === 'cellLabel' || (kind === 'title' && section.type === 'field')
-                ? 'label'
-                : kind === 'title' || kind === 'itemTitle' || (kind === 'body' && section.type === 'text')
-                  ? 'title'
-                  : 'value';
+        const role = this.sheetTextRole(section, kind);
         if (role !== 'title' && key) {
             const styleKey = role === 'label' ? 'labelStyle' : 'valueStyle';
             let path = key.split('#')[0];
@@ -3986,51 +5395,52 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         return [];
     }
 
-    /** Declared columns, or the ones the backend would derive from the records. */
+    /** Declared columns first, then any column still present in the records. */
     structuralColumns(section: ReportSection): { key: string; label: string }[] {
         const hidden = new Set(section.hiddenKeys ?? []);
-
-        if (section.columns?.length) {
-            return section.columns
-                .filter((column) => !hidden.has(column.key))
-                .map((column) => ({
-                    key: column.key,
-                    label: column.label || this._humanize(column.key),
-                }));
-        }
-
+        const declared = (section.columns ?? [])
+            .filter((column) => column?.key)
+            .map((column) => ({
+                key: column.key,
+                label: column.label || this._humanize(column.key),
+            }));
+        const labeled: { key: string; label: string }[] = [];
         const raw = this._valueAt(section.dataPath);
         if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
             const table = raw as Record<string, unknown>;
-            if (Array.isArray(table['columns']) && table['columns'].length > 0) {
-                return (table['columns'] as { key?: string; label?: string }[])
-                    .filter((column) => column?.key && !hidden.has(column.key))
-                    .map((column) => ({
+            if (Array.isArray(table['columns'])) {
+                for (const column of table['columns'] as { key?: string; label?: string }[]) {
+                    if (!column?.key) continue;
+                    labeled.push({
                         key: String(column.key),
                         label: column.label || this._humanize(String(column.key)),
-                    }));
+                    });
+                }
             }
         }
-
-        const records = this.structuralRecords(section);
         const keys: string[] = [];
-
-        for (const record of records) {
+        for (const record of this.structuralRecords(section)) {
             for (const key of Object.keys(record)) {
                 if (!keys.includes(key)) keys.push(key);
             }
         }
-
-        const columns = keys.filter((key) => !hidden.has(key) && !isAutoOmittedParamKey(key));
-        const capped = this.fullContent() ? columns : columns.slice(0, section.maxColumns || 6);
-        return capped.map((key) => ({ key, label: this._humanize(key) }));
+        const discovered = keys.map((key) => ({ key, label: this._humanize(key) }));
+        const seen = new Set<string>();
+        const ordered: { key: string; label: string }[] = [];
+        for (const column of [...declared, ...labeled, ...discovered]) {
+            if (!column.key || seen.has(column.key) || hidden.has(column.key)) continue;
+            if (isAutoOmittedParamKey(column.key) && !declared.some((item) => item.key === column.key)) continue;
+            seen.add(column.key);
+            ordered.push(column);
+        }
+        return ordered;
     }
 
     /** Two rows are enough to show shape without reproducing the document. */
-    structuralSampleRows(section: ReportSection): string[][] {
+    structuralSampleRows(section: ReportSection, pageIndex?: number): string[][] {
         const columns = this.structuralColumns(section);
         const records = this.structuralRecords(section);
-        const shown = this.fullContent() ? records : records.slice(0, 2);
+        const shown = this._windowRows(this.fullContent() ? records : records.slice(0, 2), section.id, pageIndex);
 
         return shown
             .map((record) =>
@@ -4067,6 +5477,8 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     onCellPointerDown(section: ReportSection, key: string, event: PointerEvent): void {
         if (!this.clickable() || !this.reorderable() || event.button !== 0 || this._sectionLocked(section)) return;
         if ((event.target as HTMLElement | null)?.closest('[data-inline-edit]')) return;
+        if ((event.target as HTMLElement | null)?.closest('[data-cell-handle]')) return;
+        if (!this.isCellSelected(section, key)) return;
         event.stopPropagation();
         this._clearSectionDrag();
         this._cellDragMoved = false;
@@ -4095,7 +5507,12 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     }
 
     tableLabel(section: ReportSection, table: { key: string; label: string }): string {
-        return displayParamLabel(table.key, section.keyOverrides?.[table.key]?.label || table.label);
+        this._activeLang();
+        const custom = section.keyOverrides?.[table.key]?.label;
+        if (typeof custom === 'string') return custom.trim();
+        const name = tableDataName(table.key) || (section.label || '').trim();
+        if (!name) return this._transloco.translate('smartReport.sheetTable');
+        return this._transloco.translate('smartReport.sheetTableOf', { name });
     }
 
     tableFill(section: ReportSection, key: string): string {
@@ -4110,10 +5527,6 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         return `color-mix(in srgb, ${this.tableFill(section, key)} 82%, #000000)`;
     }
 
-    tableShowsBadge(section: ReportSection, key: string): boolean {
-        return section.keyOverrides?.[key]?.showTableBadge !== false;
-    }
-
     tableColumnKey(tableKey: string, column: string): string {
         return tableColumnPath(tableKey, column);
     }
@@ -4123,7 +5536,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         role: 'label' | 'value',
         tableKey: string,
         column?: string
-    ): { fontFamily: string; fontSize: number; fontWeight: number; fontStyle: string; textDecoration: string; textAlign: string; color: string } {
+    ): { fontFamily: string; fontSize: number; fontWeight: number; fontStyle: string; textDecoration: string; textAlign: string; color: string; linkColor: string } {
         const base = resolveTextRole(section, role, this.primaryColor(), tableKey);
         const fonts = this.template()?.customFonts ?? [];
         const snap = (family: string, weight: ReportFontWeight): number =>
@@ -4149,6 +5562,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
                     ? align
                     : base.textAlign,
             color: nested.color || base.color,
+            linkColor: nested.linkColor || base.linkColor,
         };
     }
 
@@ -4224,7 +5638,9 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
             const rule = matchValueRule(section.valueRules, value);
             if (rule?.color) return rule.color;
         }
-        return section.style?.color || section.style?.backgroundColor || this.primaryColor();
+        const color = section.style?.color;
+        if (color === 'none' || color === 'transparent') return 'none';
+        return color || section.style?.backgroundColor || this.primaryColor();
     }
 
     /** Resolved image URL for image blocks (static URL, data path, or conditional rule). */
@@ -4248,13 +5664,89 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     cellRule(section: ReportSection, kind: string, key?: string, fallback?: string): ReportValueRule | null {
         if (kind !== 'cellValue') return null;
         const rules = keyValueRules(section, (key || '__value').split('#')[0]);
-        if (!rules.length) return null;
         const raw = this._liveValueForKey(section, key, fallback);
         const forMatch =
             raw != null && typeof raw === 'object'
                 ? formatReportCellValue(raw)
                 : raw ?? fallback ?? '';
-        return matchValueRule(rules, forMatch);
+        if (rules.length) {
+            const matched = matchValueRule(rules, forMatch);
+            if (matched) return matched;
+        }
+
+        // Automatic semantic status badge for criminal checks, sanction lists, and finding statuses
+        const valStr = String(forMatch).trim().toLowerCase();
+        const leafKey = ((key || '').split('.').pop() || '').trim();
+
+        if (valStr) {
+            if (
+                valStr === 'sin hallazgos' ||
+                valStr === 'sin hallazgo' ||
+                valStr === 'no registra antecedentes' ||
+                valStr === 'no registra medidas' ||
+                valStr === 'no registra' ||
+                valStr === 'sin antecedentes' ||
+                valStr === 'paz y salvo' ||
+                valStr === 'al dia' ||
+                valStr === 'al día'
+            ) {
+                return {
+                    id: 'auto-clean',
+                    operator: 'contains',
+                    color: '#15803d',
+                    backgroundColor: '#dcfce7',
+                    bold: true,
+                    badge: 'check',
+                };
+            }
+            if (
+                valStr === 'con hallazgos' ||
+                valStr === 'con hallazgo' ||
+                valStr === 'registra antecedentes' ||
+                valStr === 'registra medidas' ||
+                valStr === 'con antecedentes' ||
+                valStr === 'con deuda' ||
+                valStr === 'requerido'
+            ) {
+                return {
+                    id: 'auto-alert',
+                    operator: 'contains',
+                    color: '#b91c1c',
+                    backgroundColor: '#fee2e2',
+                    bold: true,
+                    badge: 'cross',
+                };
+            }
+        }
+
+        if (/^foundIn/i.test(leafKey)) {
+            const isTrue = valStr === 'true' || valStr === 'si' || valStr === 'yes' || valStr === '1';
+            const isFalse = valStr === 'false' || valStr === 'no' || valStr === '0';
+            if (isTrue) {
+                return {
+                    id: 'auto-foundin-true',
+                    operator: 'isTrue',
+                    color: '#b91c1c',
+                    backgroundColor: '#fee2e2',
+                    bold: true,
+                    badge: 'cross',
+                    text: 'Con hallazgos',
+                };
+            }
+            if (isFalse) {
+                return {
+                    id: 'auto-foundin-false',
+                    operator: 'isFalse',
+                    color: '#15803d',
+                    backgroundColor: '#dcfce7',
+                    bold: true,
+                    badge: 'check',
+                    text: 'Sin hallazgos',
+                };
+            }
+        }
+
+        return null;
     }
 
     ruleBadge(rule: ReportValueRule): SafeHtml | null {
@@ -4326,10 +5818,49 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         return { colSpan: override?.colSpan, minHeight: override?.minHeight, width: override?.width };
     }
 
+    sectionGridCols(section: ReportSection): number {
+        return Math.max(1, section.columnsPerRow || 2);
+    }
+
+    kvCellSpan(section: ReportSection, key: string, maxCols = 2, value?: string): number {
+        const columns = Math.max(1, maxCols);
+        const live = this.liveCellSizes()[`${section.id}|${key}`];
+        const explicit = live?.colSpan ?? section.keyOverrides?.[key]?.colSpan;
+        if (explicit !== undefined && explicit !== null && Number.isFinite(Number(explicit))) {
+            return Math.min(columns, Math.max(1, Math.round(Number(explicit))));
+        }
+
+        if (columns > 1) {
+            const leaf = (key.split('.').pop() || key).replace(/[_-\s]/g, '').toLowerCase();
+            const autoSpanKeys = [
+                'legend',
+                'leyenda',
+                'details',
+                'detalle',
+                'message',
+                'mensaje',
+                'observations',
+                'observaciones',
+                'notes',
+                'notas',
+                'description',
+                'descripcion',
+                'summary',
+                'resumen',
+            ];
+            const resolvedVal = value !== undefined ? value : (this._valueAt(key) ?? '');
+            const valStr = typeof resolvedVal === 'string' ? resolvedVal : (resolvedVal != null ? String(resolvedVal) : '');
+            if (autoSpanKeys.includes(leaf) || valStr.length > 65) {
+                return columns;
+            }
+        }
+        return 1;
+    }
+
     /** `grid-column` for a field cell that covers more than one column. */
-    cellGridColumn(section: ReportSection, key: string): string | null {
-        const columns = Math.max(1, section.columnsPerRow || 2);
-        const span = Math.min(columns, Math.round(Number(this._cellSize(section, key).colSpan) || 1));
+    cellGridColumn(section: ReportSection, key: string, value?: string): string | null {
+        const columns = this.sectionGridCols(section);
+        const span = this.kvCellSpan(section, key, columns, value);
         return span > 1 ? `span ${span} / span ${span}` : null;
     }
 
@@ -4344,6 +5875,68 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     }
 
     /**
+     * Column widths are shares of the table. Author-dragged widths win; otherwise
+     * proportional widths are derived from headers and sample cell text (#1201).
+     */
+    columnShareWidth(
+        section: ReportSection,
+        columns: AutoTableColumn[] | { key: string; label?: string }[],
+        tableKey: string,
+        columnKey: string,
+        rows: readonly (Record<string, unknown> | readonly unknown[])[] = []
+    ): string | null {
+        if (!columns?.length) return null;
+        const index = columns.findIndex((column) => column.key === columnKey);
+        if (index < 0) return null;
+        const stored = columns.map((column) =>
+            this.columnWidth(section, this.tableColumnKey(tableKey, column.key))
+        );
+        if (stored.some((width) => width != null && width > 0)) {
+            const weights = stored.map((width) => (width != null && width > 0 ? width : 96));
+            const total = weights.reduce((sum, width) => sum + width, 0);
+            if (!(total > 0)) return null;
+            return `${(weights[index] / total) * 100}%`;
+        }
+        const normalizedCols: AutoTableColumn[] = columns.map((col) => ({
+            key: col.key,
+            label: col.label ?? col.key,
+        }));
+        return computeAutoColumnWidths(normalizedCols, rows)[index] ?? null;
+    }
+
+    tableDensityFontSize(
+        section: ReportSection,
+        role: 'label' | 'value',
+        columnCount: number,
+        tableKey: string,
+        columnKey: string,
+        fallbackSize: number
+    ): number {
+        const colPath = this.tableColumnKey(tableKey, columnKey);
+        const colOverride =
+            role === 'label'
+                ? section.keyOverrides?.[colPath]?.labelStyle?.fontSize
+                : section.keyOverrides?.[colPath]?.valueStyle?.fontSize;
+        const tableOverride = tableKey
+            ? role === 'label'
+                ? section.keyOverrides?.[tableKey]?.labelStyle?.fontSize
+                : section.keyOverrides?.[tableKey]?.valueStyle?.fontSize
+            : undefined;
+        if ((Number.isFinite(Number(colOverride)) && Number(colOverride) > 0) || (Number.isFinite(Number(tableOverride)) && Number(tableOverride) > 0)) {
+            return fallbackSize;
+        }
+        return computeTableDensity(columnCount, fallbackSize).fontSize;
+    }
+
+    tableDensityPadX(columnCount: number): number {
+        return computeTableDensity(columnCount).padX;
+    }
+
+    tableDensityPadY(columnCount: number): number {
+        return computeTableDensity(columnCount).padY;
+    }
+
+    /**
      * Drag a cell edge. `x` snaps a field cell to whole grid columns, `y` sets
      * its height, `w` sets a table column width.
      */
@@ -4351,8 +5944,11 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         if (!this.clickable() || event.button !== 0 || this._sectionLocked(section)) return;
         event.preventDefault();
         event.stopPropagation();
-        const cell = (event.currentTarget as HTMLElement | null)?.closest(
-            axis === 'w' ? 'th' : '[data-report-cell]'
+        const origin = event.currentTarget as HTMLElement | null;
+        const cell = (
+            axis === 'w'
+                ? origin?.closest('th') ?? origin?.closest('[data-report-cell]')
+                : origin?.closest('[data-report-cell]')
         ) as HTMLElement | null;
         if (!cell) return;
         this._clearSectionDrag();
@@ -4446,6 +6042,14 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         return this.sectionShowsRowLines(section) && !this.cellHasBox(section, key) && !isLast;
     }
 
+    /** Header and row rules of a nested table follow that table's line setting. */
+    tableShowsRowLines(section: ReportSection, key: string): boolean {
+        const override = section.keyOverrides?.[key];
+        if (override?.showRowLine === false) return false;
+        if (override?.showRowLine === true) return true;
+        return this.sectionShowsRowLines(section);
+    }
+
     rowLineStyle(section: ReportSection, key?: string): ReportRowLineStyle {
         const override = key ? section.keyOverrides?.[key]?.rowLineStyle : undefined;
         if (override === 'dotted' || override === 'dashed' || override === 'solid') return override;
@@ -4507,17 +6111,93 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     }
 
     sheetChunks(section: ReportSection): LayoutSheetChunk[] {
-        return chunkLayoutSheetItems(
+        const dataRef = this.previewData();
+        const cachedWeak = this._sheetChunksWeakCache.get(section);
+        if (cachedWeak && cachedWeak.dataRef === dataRef) {
+            return cachedWeak.chunks;
+        }
+
+        const id = section.id || '__sec__';
+        const customCells = (section as any).customCells ?? [];
+        const sig = `${id}:${section.dataPath}:${section.type}:${JSON.stringify(section.keyOverrides ?? {})}:${JSON.stringify(section.hiddenKeys ?? [])}:${JSON.stringify(section.keyOrder ?? [])}:${JSON.stringify(customCells)}:${JSON.stringify(section.columns ?? [])}:${JSON.stringify(section.style ?? {})}:${section.frame?.height ?? 0}:${section.frame?.fixedBox ?? false}`;
+
+        const cachedSig = this._sheetChunksSigCache.get(id);
+        if (cachedSig && cachedSig.sig === sig && cachedSig.dataRef === dataRef) {
+            this._sheetChunksWeakCache.set(section, cachedSig);
+            return cachedSig.chunks;
+        }
+
+        const chunks = chunkLayoutSheetItems(
             collectLayoutSheetItems(this._valueAt(section.dataPath), {
                 hiddenKeys: section.hiddenKeys,
                 keyOrder: section.keyOrder,
                 keyOverrides: section.keyOverrides,
             })
         );
+
+        const entry = { sig, dataRef, chunks };
+        this._sheetChunksWeakCache.set(section, entry);
+        this._sheetChunksSigCache.set(id, entry);
+        return chunks;
     }
 
     sectionHasStructuredData(section: ReportSection): boolean {
         return this.sheetChunks(section).length > 0;
+    }
+
+    chartKind(section: ReportSection): ReportChartKind {
+        return isReportChartKind(section.chartKind) ? section.chartKind : 'none';
+    }
+
+    showsChart(section: ReportSection): boolean {
+        const kind = this.chartKind(section);
+        return kind === 'pie' || kind === 'bar';
+    }
+
+    chartIsEmpty(section: ReportSection): boolean {
+        return this.chartSlices(section).every((slice) => slice.value <= 0);
+    }
+
+    chartSlices(section: ReportSection): ReportChartSlice[] {
+        const labels = Object.fromEntries(
+            this.structuralEntries(section).map((entry) => [entry.key, entry.label])
+        );
+        return buildChartSlices({
+            data: this._valueAt(section.dataPath),
+            keys: section.chartKeys,
+            labels,
+            colors: section.chartColors,
+            palette: section.chartPalette === 'mono' ? 'mono' : 'color',
+            breakdown: section.chartBreakdown === 'category' ? 'category' : 'outcome',
+            primaryColor: this.primaryColor(),
+        });
+    }
+
+    chartBox(section: ReportSection): { width: number; height: number } {
+        const width = Math.max(180, Number(section.frame?.width) || 320);
+        const height = Math.max(140, (Number(section.frame?.height) || 200) - (section.label ? 28 : 0));
+        return { width, height: Math.min(240, height) };
+    }
+
+    chartPieArcs(section: ReportSection): ReportChartPieArc[] {
+        const box = this.chartBox(section);
+        const radius = Math.max(28, Math.min(box.width * 0.28, box.height * 0.38));
+        return pieArcs(this.chartSlices(section), radius + 10, box.height / 2, radius);
+    }
+
+    chartPieRadius(section: ReportSection): number {
+        const box = this.chartBox(section);
+        return Math.max(28, Math.min(box.width * 0.28, box.height * 0.38));
+    }
+
+    chartBars(section: ReportSection): ReportChartBar[] {
+        const box = this.chartBox(section);
+        return barRects(this.chartSlices(section), box.width, box.height);
+    }
+
+    chartLegendStep(section: ReportSection): number {
+        const n = Math.max(1, this.chartSlices(section).length);
+        return Math.max(16, Math.min(22, (this.chartBox(section).height - 16) / n));
     }
 
     sectionShowsRowLines(section: ReportSection): boolean {
@@ -4529,7 +6209,11 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     }
 
     roleFontSize(section: ReportSection, role: ReportTextRole, key?: string): number {
-        return resolveTextRole(section, role, this.primaryColor(), key).fontSize;
+        const size = resolveTextRole(section, role, this.primaryColor(), key).fontSize;
+        if (role !== 'title') return size;
+        const scale = this.liveFontScales()[section.id];
+        if (!scale || scale === 1) return size;
+        return Math.min(72, Math.max(8, size * scale));
     }
 
     roleFontWeight(section: ReportSection, role: ReportTextRole, key?: string): number {
@@ -4554,6 +6238,20 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
 
     roleColor(section: ReportSection, role: ReportTextRole, key?: string): string {
         return resolveTextRole(section, role, this.primaryColor(), key).color;
+    }
+
+    roleLinkColor(section: ReportSection, role: ReportTextRole, key?: string): string {
+        return resolveTextRole(section, role, this.primaryColor(), key).linkColor;
+    }
+
+    sheetTextRole(section: ReportSection, kind: string): ReportTextRole {
+        if (kind === 'cellLabel' || kind === 'label' || (kind === 'title' && section.type === 'field')) return 'label';
+        if (kind === 'title' || kind === 'itemTitle' || (kind === 'body' && section.type === 'text')) return 'title';
+        return 'value';
+    }
+
+    sheetLinkColor(section: ReportSection, kind: string, key?: string): string {
+        return this.roleLinkColor(section, this.sheetTextRole(section, kind), key);
     }
 
     sectionFrameBorder(section: ReportSection): string {
@@ -4615,16 +6313,26 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         if (!sheets.length) return null;
 
         const pageCount = sheets.length;
-        return `<!DOCTYPE html><html data-print-pages="${pageCount}"><head><meta charset="utf-8"/>${fontHeadMarkup(this.template()?.customFonts)}<style>
+        const defaultFonts =
+            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" />';
+        const layoutMark = this._usesCurrentLayout() ? ' data-layout-version="2"' : '';
+        return `<!DOCTYPE html><html data-print-pages="${pageCount}"${layoutMark}><head><meta charset="utf-8"/>${defaultFonts}${fontHeadMarkup(this.template()?.customFonts)}<style>
 @page{size:${pageWidthMm}mm ${pageHeightMm}mm;margin:0}
 html,body{margin:0;padding:0;width:${pageWidthMm}mm;height:${pageCount * pageHeightMm}mm;overflow:hidden;background:#fff}
-.print-sheet{width:${pageWidthMm}mm;height:${pageHeightMm}mm;max-height:${pageHeightMm}mm;overflow:hidden;position:relative;box-sizing:border-box;border-radius:0;break-after:avoid;page-break-after:avoid;break-inside:avoid;page-break-inside:avoid}
+.print-sheet{width:${pageWidthMm}mm;height:${pageHeightMm}mm;max-height:${pageHeightMm}mm;overflow:hidden;position:relative;box-sizing:border-box;border-radius:0;break-after:avoid;page-break-after:avoid}
+.print-sheet table{table-layout:fixed;width:100%;max-width:100%}
+.print-sheet th,.print-sheet td{overflow-wrap:break-word;word-break:normal;min-width:0}
 .print-sheet [data-report-page-inner]{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;box-sizing:border-box}
 .print-sheet [data-report-footer]{position:absolute;left:0;right:0;bottom:0;width:100%;top:auto}
 .print-sheet [data-report-top-chrome]{position:absolute;left:0;right:0;top:0;width:100%;bottom:auto}
 .print-sheet + .print-sheet{break-before:page;page-break-before:always}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .print-sheet h1,.print-sheet h2,.print-sheet h3,.print-sheet h4,.print-sheet h5,.print-sheet h6,.print-sheet p{margin:0}
+.print-sheet a.report-autolink,.print-sheet a.report-jump{text-decoration:none!important;text-decoration-line:none!important;-webkit-text-decoration-line:none!important;text-decoration-color:transparent!important;outline:none!important;background:transparent!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
+.print-sheet a.report-autolink{color:var(--report-link-color,#2563eb)!important}
+.print-sheet a.report-autolink.is-underlined{text-decoration:underline!important;text-decoration-line:underline!important;-webkit-text-decoration-line:underline!important;text-decoration-color:currentColor!important}
+.print-sheet a.report-jump{position:absolute;inset:0;z-index:4;background:transparent;pointer-events:auto!important}
+@media print{a,a:link,a:visited,a[href],a.report-autolink,a.report-jump{text-decoration:none!important;text-decoration-line:none!important;-webkit-text-decoration-line:none!important;text-decoration-color:transparent!important}a.report-autolink.is-underlined{text-decoration:underline!important;text-decoration-line:underline!important;-webkit-text-decoration-line:underline!important;text-decoration-color:currentColor!important}}
 </style></head><body>${sheets.join('')}</body></html>`;
     }
 
@@ -4655,7 +6363,7 @@ html,body{margin:0;padding:0;width:${pageWidthMm}mm;height:${pageCount * pageHei
         clone.style.zoom = '1';
         clone.style.transform = 'none';
         this._pinPrintedLayout(paper, clone, Number(paper.getAttribute('data-report-page-index') || 0));
-        return `<div class="print-sheet">${clone.outerHTML}</div>`;
+        return `<div class="print-sheet" data-paper-height="${Math.round(this.pageHeightPx())}">${clone.outerHTML}</div>`;
     }
 
     private _pinPrintedLayout(source: HTMLElement, clone: HTMLElement, pageIndex = 0): void {
@@ -4676,8 +6384,39 @@ html,body{margin:0;padding:0;width:${pageWidthMm}mm;height:${pageCount * pageHei
         cloneInner.style.margin = '0';
 
         clone.querySelectorAll('[data-sheet-image]').forEach((node) => {
-            const imagePage = Number((node as HTMLElement).getAttribute('data-sheet-image-page') || 0);
-            if (imagePage !== pageIndex) node.remove();
+            const el = node as HTMLElement;
+            const imagePage = Number(el.getAttribute('data-sheet-image-page') || 0);
+            if (imagePage !== pageIndex) {
+                el.remove();
+                return;
+            }
+            el.style.position = 'absolute';
+            el.style.left = '0';
+            el.style.top = '0';
+            el.style.right = '0';
+            el.style.bottom = '0';
+            el.style.width = '100%';
+            el.style.height = '100%';
+            el.style.pointerEvents = 'none';
+        });
+
+        clone.querySelectorAll('[data-overlay-box]').forEach((node) => {
+            const parent = (node as HTMLElement).parentElement;
+            if (
+                parent &&
+                parent !== clone &&
+                !parent.hasAttribute('data-report-page') &&
+                !parent.hasAttribute('data-report-page-inner')
+            ) {
+                parent.style.position = 'absolute';
+                parent.style.left = '0';
+                parent.style.top = '0';
+                parent.style.right = '0';
+                parent.style.bottom = '0';
+                parent.style.width = '100%';
+                parent.style.height = '100%';
+                parent.style.pointerEvents = 'none';
+            }
         });
 
         if (this.hasFreeLayout()) {
@@ -4703,10 +6442,9 @@ html,body{margin:0;padding:0;width:${pageWidthMm}mm;height:${pageCount * pageHei
     }
 
     /**
-     * Title and free text shrink to the words on the sheet. The print document
-     * has no Tailwind reset, so an h2 or p would regain its browser margin and
-     * drop below the coordinate saved on the sheet. The box also stays wide
-     * enough that the PDF face does not wrap a line the author did not break.
+     * Title and free text keep the box already pinned from the sheet. Do not
+     * stretch them to one long line: that drops Enter and shoves neighbours
+     * (the generation date) when the PDF is emailed.
      */
     private _relaxPrintedHugText(source: HTMLElement, clone: HTMLElement): void {
         source.querySelectorAll('[data-report-section]').forEach((node) => {
@@ -4718,52 +6456,269 @@ html,body{margin:0;padding:0;width:${pageWidthMm}mm;height:${pageCount * pageHei
                 ? (clone.querySelector(`[data-section-id="${CSS.escape(id)}"]`) as HTMLElement | null)
                 : null;
             if (!dst) return;
-            const broken = /[\r\n]/.test(src.innerText || src.textContent || '');
-            const flow = broken ? 'pre' : 'nowrap';
+            const section = (this.template()?.sections ?? []).find((item) => item.id === id);
+            const isHug = section ? this.hugsText(section) : src.style.width === 'max-content';
             dst.style.margin = '0';
-            dst.style.height = 'auto';
             dst.style.maxHeight = 'none';
             dst.style.overflow = 'visible';
-            dst.style.width = 'max-content';
-            dst.style.maxWidth = 'none';
-            dst.style.whiteSpace = flow;
-            dst.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div').forEach((child) => {
+            dst.style.whiteSpace = 'pre-wrap';
+            dst.style.overflowWrap = 'break-word';
+            dst.style.wordBreak = 'normal';
+            if (isHug) {
+                dst.style.width = 'max-content';
+                dst.style.height = 'auto';
+                if (src.style.maxWidth) {
+                    dst.style.maxWidth = src.style.maxWidth;
+                } else if (section) {
+                    dst.style.maxWidth = `${this.textHugMaxCss(section)}px`;
+                }
+            }
+            dst.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div, a').forEach((child) => {
                 const el = child as HTMLElement;
-                el.style.margin = '0';
-                el.style.whiteSpace = flow;
-                el.style.width = 'max-content';
-                el.style.maxWidth = 'none';
-                el.style.minWidth = '0';
-                el.style.overflowWrap = 'normal';
+                el.style.marginTop = '0';
+                el.style.marginBottom = '0';
+                el.style.whiteSpace = 'pre-wrap';
+                el.style.maxWidth = '100%';
+                el.style.overflowWrap = 'break-word';
                 el.style.wordBreak = 'normal';
+                if (isHug && el.tagName === 'DIV') {
+                    el.style.width = 'fit-content';
+                }
             });
+            this._preservePrintedLineBreaks(dst);
         });
+    }
+
+    private _preservePrintedLineBreaks(root: HTMLElement): void {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const nodes: Text[] = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+        for (const text of nodes) {
+            const value = text.nodeValue || '';
+            if (!/[\r\n\u2028\u2029]/.test(value)) continue;
+            const parts = value.split(/\r\n|\n|\r|\u2028|\u2029/);
+            const frag = document.createDocumentFragment();
+            parts.forEach((part, index) => {
+                frag.appendChild(document.createTextNode(part));
+                if (index < parts.length - 1) frag.appendChild(document.createElement('br'));
+            });
+            text.parentNode?.replaceChild(frag, text);
+        }
     }
 
     /** When the live sheet has no layout box (hidden tab), pin from saved frames. */
     private _pinPrintedLayoutFromModel(clone: HTMLElement, pageIndex: number): void {
-        if (!this.hasFreeLayout()) return;
         const pageW = this.pageWidthPx() || 1;
         const pageH = this.pageHeightPx() || 1;
-        for (const section of this.template()?.sections ?? []) {
-            const frame = this.displayFrame(section);
-            if (!frame || (frame.page ?? 0) !== pageIndex || !section.id) continue;
-            const dst = clone.querySelector(
-                `[data-section-id="${CSS.escape(section.id)}"]`
-            ) as HTMLElement | null;
-            if (!dst || (dst.style.left && dst.style.width)) continue;
+
+        if (this.hasFreeLayout()) {
+            for (const section of this.template()?.sections ?? []) {
+                const frame = this.displayFrame(section);
+                if (!frame || (frame.page ?? 0) !== pageIndex || !section.id) continue;
+                const dst = clone.querySelector(
+                    `[data-section-id="${CSS.escape(section.id)}"]`
+                ) as HTMLElement | null;
+                if (!dst || (dst.style.left && dst.style.width)) continue;
+                dst.style.position = 'absolute';
+                dst.style.margin = '0';
+                dst.style.right = 'auto';
+                dst.style.bottom = 'auto';
+                dst.style.left = `${((Number(frame.x) || 0) / pageW) * 100}%`;
+                dst.style.top = `${((Number(frame.y) || 0) / pageH) * 100}%`;
+                if (Number(frame.width) > 0) {
+                    dst.style.width = `${(Number(frame.width) / pageW) * 100}%`;
+                }
+                if (Number(frame.height) > 0) {
+                    dst.style.height = `${(Number(frame.height) / pageH) * 100}%`;
+                }
+            }
+        }
+
+        // Fallback pinning for sheetImages when offsetWidth === 0 in offscreen capture
+        const sheetImages = this.sheetImages()?.length ? this.sheetImages() : (this.template()?.sheetImages ?? []);
+        for (const image of sheetImages) {
+            if ((image.page ?? 0) !== pageIndex || !image.id) continue;
+            const overlayId = this.sheetOverlayId(image.id);
+            const dst = clone.querySelector(`[data-overlay-id="${CSS.escape(overlayId)}"]`) as HTMLElement | null;
+            if (!dst) continue;
+            const alreadyPinned = Boolean(
+                dst.style.left && dst.style.left.includes('%') && dst.style.width && dst.style.width.includes('%')
+            );
+            if (alreadyPinned) continue;
+
             dst.style.position = 'absolute';
             dst.style.margin = '0';
             dst.style.right = 'auto';
             dst.style.bottom = 'auto';
-            dst.style.left = `${((Number(frame.x) || 0) / pageW) * 100}%`;
-            dst.style.top = `${((Number(frame.y) || 0) / pageH) * 100}%`;
-            if (Number(frame.width) > 0) {
-                dst.style.width = `${(Number(frame.width) / pageW) * 100}%`;
+            dst.style.left = `${((Number(image.x) || 0) / pageW) * 100}%`;
+            dst.style.top = `${((Number(image.y) || 0) / pageH) * 100}%`;
+            if (Number(image.width) > 0) {
+                dst.style.width = `${(Number(image.width) / pageW) * 100}%`;
             }
-            if (Number(frame.height) > 0) {
-                dst.style.height = `${(Number(frame.height) / pageH) * 100}%`;
+            if (Number(image.height) > 0) {
+                dst.style.height = `${(Number(image.height) / pageH) * 100}%`;
             }
+            const rot = image.rotation || 0;
+            if (rot) {
+                dst.style.transform = `rotate(${rot}deg)`;
+                dst.style.transformOrigin = 'center center';
+            }
+            dst.querySelectorAll('img').forEach((node) => {
+                const img = node as HTMLElement;
+                img.style.width = '100%';
+                img.style.height = '100%';
+                img.style.maxWidth = 'none';
+                img.style.maxHeight = 'none';
+                img.style.objectFit = 'contain';
+            });
+        }
+
+        // Fallback pinning for logo
+        if (pageIndex === 0) {
+            const dst = clone.querySelector('[data-overlay-id="logo"]') as HTMLElement | null;
+            if (dst) {
+                const alreadyPinned = Boolean(
+                    dst.style.left && dst.style.left.includes('%') && dst.style.width && dst.style.width.includes('%')
+                );
+                if (!alreadyPinned) {
+                    const logoX = this.logoX() ?? this.template()?.logoSettings?.x ?? 32;
+                    const logoY = this.logoY() ?? this.template()?.logoSettings?.y ?? 32;
+                    const logoW = this.logoWidth() ?? this.template()?.logoSettings?.width ?? 160;
+                    const logoH = this.logoHeight() ?? this.template()?.logoSettings?.height ?? 60;
+                    const logoRot = this.logoRotation() ?? this.template()?.logoSettings?.rotation ?? 0;
+
+                    dst.style.position = 'absolute';
+                    dst.style.margin = '0';
+                    dst.style.right = 'auto';
+                    dst.style.bottom = 'auto';
+                    dst.style.left = `${((Number(logoX) || 0) / pageW) * 100}%`;
+                    dst.style.top = `${((Number(logoY) || 0) / pageH) * 100}%`;
+                    if (Number(logoW) > 0) {
+                        dst.style.width = `${(Number(logoW) / pageW) * 100}%`;
+                    }
+                    if (Number(logoH) > 0) {
+                        dst.style.height = `${(Number(logoH) / pageH) * 100}%`;
+                    }
+                    if (logoRot) {
+                        dst.style.transform = `rotate(${logoRot}deg)`;
+                        dst.style.transformOrigin = 'center center';
+                    }
+                    dst.querySelectorAll('img').forEach((node) => {
+                        const img = node as HTMLElement;
+                        img.style.width = '100%';
+                        img.style.height = '100%';
+                        img.style.maxWidth = 'none';
+                        img.style.maxHeight = 'none';
+                        img.style.objectFit = 'contain';
+                    });
+                }
+            }
+        }
+
+        // Fallback pinning for signature
+        const sigPage = this.signaturePage() ?? this.template()?.signature?.page ?? 0;
+        if (pageIndex === sigPage) {
+            const dst = clone.querySelector('[data-overlay-id="signature"]') as HTMLElement | null;
+            if (dst) {
+                const alreadyPinned = Boolean(
+                    dst.style.left && dst.style.left.includes('%') && dst.style.width && dst.style.width.includes('%')
+                );
+                if (!alreadyPinned) {
+                    const sigX = this.signatureX() ?? this.template()?.signature?.x ?? 0;
+                    const sigY = this.signatureY() ?? this.template()?.signature?.y ?? 0;
+                    const sigW = this.signatureWidth() ?? this.template()?.signature?.width ?? 100;
+                    const sigH = this.signatureHeight() ?? this.template()?.signature?.height ?? 50;
+
+                    dst.style.position = 'absolute';
+                    dst.style.margin = '0';
+                    dst.style.right = 'auto';
+                    dst.style.bottom = 'auto';
+                    dst.style.left = `${((Number(sigX) || 0) / pageW) * 100}%`;
+                    dst.style.top = `${((Number(sigY) || 0) / pageH) * 100}%`;
+                    if (Number(sigW) > 0) {
+                        dst.style.width = `${(Number(sigW) / pageW) * 100}%`;
+                    }
+                    if (Number(sigH) > 0) {
+                        dst.style.height = `${(Number(sigH) / pageH) * 100}%`;
+                    }
+                    dst.querySelectorAll('img').forEach((node) => {
+                        const img = node as HTMLElement;
+                        img.style.width = '100%';
+                        img.style.height = '100%';
+                        img.style.maxWidth = 'none';
+                        img.style.maxHeight = 'none';
+                        img.style.objectFit = 'contain';
+                    });
+                }
+            }
+        }
+
+        // Fallback pinning for watermark
+        const watermarkDst = clone.querySelector('[data-overlay-box][data-overlay-id="watermark"]') as HTMLElement | null;
+        if (watermarkDst) {
+            const alreadyPinned = Boolean(
+                watermarkDst.style.left &&
+                    watermarkDst.style.left.includes('%') &&
+                    watermarkDst.style.width &&
+                    watermarkDst.style.width.includes('%')
+            );
+            if (!alreadyPinned) {
+                const wX = this.watermarkX() ?? this.template()?.watermark?.x ?? 250;
+                const wY = this.watermarkY() ?? this.template()?.watermark?.y ?? 420;
+                const wW = this.watermarkWidth() ?? this.template()?.watermark?.width ?? 280;
+                const wH = this.watermarkHeight() ?? this.template()?.watermark?.height ?? 160;
+                const wRot = this.watermarkRotation() ?? this.template()?.watermark?.rotation ?? -15;
+
+                watermarkDst.style.position = 'absolute';
+                watermarkDst.style.margin = '0';
+                watermarkDst.style.right = 'auto';
+                watermarkDst.style.bottom = 'auto';
+                watermarkDst.style.left = `${((Number(wX) || 0) / pageW) * 100}%`;
+                watermarkDst.style.top = `${((Number(wY) || 0) / pageH) * 100}%`;
+                if (Number(wW) > 0) {
+                    watermarkDst.style.width = `${(Number(wW) / pageW) * 100}%`;
+                }
+                if (Number(wH) > 0) {
+                    watermarkDst.style.height = `${(Number(wH) / pageH) * 100}%`;
+                }
+                if (wRot) {
+                    watermarkDst.style.transform = `rotate(${wRot}deg)`;
+                    watermarkDst.style.transformOrigin = 'center center';
+                }
+            }
+        }
+
+        // Fallback pinning for headerLogos
+        const headerLogos = this.headerLogoViews();
+        for (const hLogo of headerLogos) {
+            const overlayId = this.headerOverlayId(hLogo.id);
+            const dst = clone.querySelector(`[data-overlay-id="${CSS.escape(overlayId)}"]`) as HTMLElement | null;
+            if (!dst) continue;
+            const alreadyPinned = Boolean(
+                dst.style.left && dst.style.left.includes('%') && dst.style.width && dst.style.width.includes('%')
+            );
+            if (alreadyPinned) continue;
+
+            dst.style.position = 'absolute';
+            dst.style.margin = '0';
+            dst.style.right = 'auto';
+            dst.style.bottom = 'auto';
+            dst.style.left = `${((Number(hLogo.x) || 0) / pageW) * 100}%`;
+            dst.style.top = `${((Number(hLogo.y) || 0) / pageH) * 100}%`;
+            if (Number(hLogo.width) > 0) {
+                dst.style.width = `${(Number(hLogo.width) / pageW) * 100}%`;
+            }
+            if (Number(hLogo.height) > 0) {
+                dst.style.height = `${(Number(hLogo.height) / pageH) * 100}%`;
+            }
+            dst.querySelectorAll('img').forEach((node) => {
+                const img = node as HTMLElement;
+                img.style.width = '100%';
+                img.style.height = '100%';
+                img.style.maxWidth = 'none';
+                img.style.maxHeight = 'none';
+                img.style.objectFit = 'contain';
+            });
         }
     }
 
@@ -4780,6 +6735,10 @@ html,body{margin:0;padding:0;width:${pageWidthMm}mm;height:${pageCount * pageHei
         dst.style.top = `${(src.offsetTop / parentH) * 100}%`;
         dst.style.width = `${(src.offsetWidth / parentW) * 100}%`;
         dst.style.height = `${(src.offsetHeight / parentH) * 100}%`;
+        const secType = src.getAttribute('data-section-type');
+        if (secType && secType !== 'image' && secType !== 'shape') {
+            dst.style.overflow = 'visible';
+        }
         dst.style.transform = src.style.transform || 'none';
         dst.style.transformOrigin = src.style.transformOrigin || 'center center';
         const srcImgs = src.querySelectorAll('img');
@@ -4814,7 +6773,9 @@ html,body{margin:0;padding:0;width:${pageWidthMm}mm;height:${pageCount * pageHei
             el.style.maxHeight = 'none';
             el.style.margin = '0';
             el.style.transform = 'none';
-            el.style.zIndex = '30';
+            el.style.zIndex = '1';
+            el.style.background = 'transparent';
+            el.style.pointerEvents = 'none';
         });
         clone.querySelectorAll('[data-report-top-chrome]').forEach((node) => {
             const el = node as HTMLElement;
@@ -4826,12 +6787,38 @@ html,body{margin:0;padding:0;width:${pageWidthMm}mm;height:${pageCount * pageHei
             el.style.width = '100%';
             el.style.height = 'auto';
             el.style.margin = '0';
-            el.style.zIndex = '30';
+            el.style.zIndex = '1';
+            el.style.background = 'transparent';
+            el.style.pointerEvents = 'none';
         });
     }
 
     printSurfaceWidth(): number {
         return this._reportPages?.first?.nativeElement.getBoundingClientRect().width ?? 0;
+    }
+
+    /**
+     * Chromium's print UA stylesheet underlines every `a[href]`. Screen CSS is
+     * dropped when we rewrite `cssText`, so the PDF would show a line the
+     * preview does not. Keep autolinks bare unless the designer underlined them.
+     */
+    private _pinPrintedLinkDecoration(source: HTMLElement, target: HTMLElement, computed: CSSStyleDeclaration): void {
+        if (source.tagName !== 'A') return;
+        const own = `${computed.getPropertyValue('text-decoration-line')} ${computed.getPropertyValue('text-decoration')}`;
+        const underlined = /\bunderline\b/i.test(own);
+        const color = computed.color;
+        if (color) target.style.setProperty('color', color, 'important');
+        if (underlined) {
+            target.classList.add('is-underlined');
+            target.style.setProperty('text-decoration', 'underline', 'important');
+            target.style.setProperty('text-decoration-line', 'underline', 'important');
+            target.style.setProperty('text-decoration-color', 'currentColor', 'important');
+            return;
+        }
+        target.classList.remove('is-underlined');
+        target.style.setProperty('text-decoration', 'none', 'important');
+        target.style.setProperty('text-decoration-line', 'none', 'important');
+        target.style.setProperty('text-decoration-color', 'transparent', 'important');
     }
 
     private _inlineComputedStyles(source: Element, target: Element): void {
@@ -4855,9 +6842,21 @@ html,body{margin:0;padding:0;width:${pageWidthMm}mm;height:${pageCount * pageHei
             'flex-wrap',
             'align-items',
             'justify-content',
+            'flex',
+            'flex-grow',
+            'flex-shrink',
+            'flex-basis',
             'gap',
+            'column-gap',
+            'row-gap',
             'grid-template-columns',
             'grid-template-rows',
+            'grid-column',
+            'grid-column-start',
+            'grid-column-end',
+            'grid-row',
+            'grid-row-start',
+            'grid-row-end',
             'font-family',
             'font-size',
             'font-weight',
@@ -4870,7 +6869,10 @@ html,body{margin:0;padding:0;width:${pageWidthMm}mm;height:${pageCount * pageHei
             'transform',
             'transform-origin',
             'color',
+            '--report-link-color',
             'white-space',
+            'overflow-wrap',
+            'word-break',
             'background-color',
             'background-image',
             'background-repeat',
@@ -4911,7 +6913,18 @@ html,body{margin:0;padding:0;width:${pageWidthMm}mm;height:${pageCount * pageHei
         for (const key of keys) {
             const value = computed.getPropertyValue(key).trim();
             if (!value || skip.has(value)) {
-                if ((key === 'margin' || key === 'padding') && (value === '0px' || value === '0')) {
+                if (
+                    (key === 'margin' ||
+                        key === 'padding' ||
+                        key === 'min-width' ||
+                        key === 'min-height' ||
+                        key === 'flex-shrink' ||
+                        key === 'flex-grow' ||
+                        key === 'flex-basis' ||
+                        ((key === 'top' || key === 'left' || key === 'right' || key === 'bottom') &&
+                            computed.position !== 'static')) &&
+                    (value === '0px' || value === '0')
+                ) {
                     css += `${key}:0;`;
                 }
                 continue;
@@ -4929,12 +6942,89 @@ html,body{margin:0;padding:0;width:${pageWidthMm}mm;height:${pageCount * pageHei
         const elSrc = source as HTMLElement;
         const elDst = target as HTMLElement;
         if (css) elDst.style.cssText = css;
+        this._pinPrintedLinkDecoration(elSrc, elDst, computed);
         if (elSrc.style?.transform) elDst.style.transform = elSrc.style.transform;
         if (elSrc.style?.transformOrigin) elDst.style.transformOrigin = elSrc.style.transformOrigin;
         if (elSrc.style?.backgroundImage) elDst.style.backgroundImage = elSrc.style.backgroundImage;
         if (elSrc.style?.backgroundSize) elDst.style.backgroundSize = elSrc.style.backgroundSize;
         if (elSrc.style?.backgroundPosition) elDst.style.backgroundPosition = elSrc.style.backgroundPosition;
         if (elSrc.style?.backgroundRepeat) elDst.style.backgroundRepeat = elSrc.style.backgroundRepeat;
+        if (elSrc.style?.gridColumn) elDst.style.gridColumn = elSrc.style.gridColumn;
+        if (elSrc.style?.gridTemplateColumns) elDst.style.gridTemplateColumns = elSrc.style.gridTemplateColumns;
+        if (elSrc.style?.minHeight) elDst.style.minHeight = elSrc.style.minHeight;
+        if (elSrc.hasAttribute('data-section-clip')) {
+            elDst.style.position = 'absolute';
+            elDst.style.inset = '0';
+            elDst.style.width = '100%';
+            elDst.style.height = '100%';
+            elDst.style.minHeight = '0';
+            elDst.style.overflow = computed.overflowY === 'hidden' ? 'hidden' : 'visible';
+        }
+        if (computed.display === 'grid' || computed.display === 'inline-grid') {
+            elDst.style.width = '100%';
+            elDst.style.height = 'auto';
+            if (elSrc.style?.gridTemplateColumns) {
+                elDst.style.gridTemplateColumns = elSrc.style.gridTemplateColumns;
+            }
+        }
+        if (elSrc.hasAttribute('data-report-cell')) {
+            elDst.style.width = elSrc.style?.width || 'auto';
+            elDst.style.height = elSrc.style?.height || 'auto';
+            elDst.style.minWidth = '0';
+            if (elSrc.style?.gridColumn) elDst.style.gridColumn = elSrc.style.gridColumn;
+            if (elSrc.style?.minHeight) elDst.style.minHeight = elSrc.style.minHeight;
+        }
+        if (elSrc.hasAttribute('data-cell-part') || elSrc.hasAttribute('data-field-part')) {
+            elDst.style.width = 'auto';
+            elDst.style.height = 'auto';
+            elDst.style.minWidth = '0';
+        }
+        if (elSrc.hasAttribute('data-sheet-text') || elSrc.getAttribute('data-sheet-role') === 'title') {
+            elDst.style.width = elSrc.tagName === 'DIV' && computed.display === 'block' ? '100%' : 'auto';
+            elDst.style.height = 'auto';
+            elDst.style.maxWidth = elSrc.style?.maxWidth || '100%';
+            if (elSrc.hasAttribute('data-value-rule')) {
+                elDst.style.whiteSpace = 'nowrap';
+            }
+        }
+        const tag = elSrc.tagName;
+        const parentDisplay = elSrc.parentElement ? getComputedStyle(elSrc.parentElement).display : '';
+        const inFlexOrGrid = parentDisplay.includes('flex') || parentDisplay.includes('grid');
+        const isFitWidth = elSrc.classList.contains('w-fit') || elSrc.classList.contains('inline-block');
+        if (tag === 'TABLE') {
+            elDst.style.width = '100%';
+            elDst.style.height = 'auto';
+        } else if (tag === 'THEAD' || tag === 'TBODY' || tag === 'TR') {
+            elDst.style.height = 'auto';
+        } else if (tag === 'TH' || tag === 'TD') {
+            elDst.style.height = 'auto';
+            if (!elSrc.style?.width && !elSrc.classList.contains('w-1/3')) {
+                elDst.style.width = 'auto';
+            }
+        } else if (
+            (tag === 'DIV' || tag === 'P' || tag === 'H4') &&
+            !elSrc.hasAttribute('data-report-page') &&
+            !elSrc.hasAttribute('data-report-page-inner') &&
+            !elSrc.hasAttribute('data-report-section') &&
+            !elSrc.hasAttribute('data-overlay-box') &&
+            !elSrc.hasAttribute('data-sheet-image') &&
+            !elSrc.hasAttribute('data-report-icon') &&
+            !elSrc.hasAttribute('data-cell-part') &&
+            !elSrc.hasAttribute('data-field-part') &&
+            !elSrc.hasAttribute('data-report-cell') &&
+            !elSrc.hasAttribute('data-sheet-text') &&
+            elSrc.getAttribute('data-sheet-role') !== 'title' &&
+            !elSrc.querySelector('[data-overlay-box]') &&
+            !elSrc.classList.contains('report-chart') &&
+            !elSrc.closest('[data-section-type="shape"],[data-section-type="divider"],[data-section-type="spacer"],[data-section-type="image"],[data-overlay-box]')
+        ) {
+            if (!elSrc.style?.height && computed.position !== 'absolute') {
+                elDst.style.height = 'auto';
+            }
+            if (tag === 'DIV' && computed.display === 'block' && !elSrc.style?.width && !inFlexOrGrid && !isFitWidth) {
+                elDst.style.width = '100%';
+            }
+        }
         const srcKids = source.children;
         const dstKids = target.children;
         const n = Math.min(srcKids.length, dstKids.length);

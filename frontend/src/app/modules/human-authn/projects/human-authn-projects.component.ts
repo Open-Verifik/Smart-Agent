@@ -1,3 +1,4 @@
+import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -8,7 +9,14 @@ import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/sl
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
 import { requiresHumanAuthnSubscription } from 'app/core/client-settings/override-conditions';
+import {
+    TeamFilterSelectComponent,
+    extractProjectTeam,
+    type ProjectTeamRef,
+    type TeamDto,
+} from 'app/core/permissions';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
+import { environment } from 'environments/environment';
 import { DateTime } from 'luxon';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
@@ -24,6 +32,7 @@ import { isIncompleteSmartAccessWizard, resumeStepIndex } from 'app/modules/smar
     selector: 'app-human-authn-projects',
     standalone: true,
     imports: [
+        ClipboardModule,
         CommonModule,
         MatButtonModule,
         MatIconModule,
@@ -32,11 +41,13 @@ import { isIncompleteSmartAccessWizard, resumeStepIndex } from 'app/modules/smar
         MatSlideToggleModule,
         RouterLink,
         TranslocoModule,
+        TeamFilterSelectComponent,
     ],
     templateUrl: './human-authn-projects.component.html',
     styleUrls: ['./human-authn-projects.component.scss'],
 })
 export class HumanAuthnProjectsComponent implements OnInit {
+    private _clipboard = inject(Clipboard);
     private _projectsService = inject(HumanAuthnProjectsService);
     private _router = inject(Router);
     private _authGate = inject(AuthRequiredGateService);
@@ -45,6 +56,18 @@ export class HumanAuthnProjectsComponent implements OnInit {
     loading = signal(true);
     error = signal<string | null>(null);
     noActivePlan = signal(false);
+    selectedTeam = signal('');
+    availableTeams = signal<TeamDto[]>([]);
+
+    onTeamFilterChange(teamId: string): void {
+        this.selectedTeam.set(teamId || '');
+        this.loading.set(true);
+        this._loadProjects();
+    }
+
+    teamBadge(project: HumanAuthnProject): ProjectTeamRef | null {
+        return extractProjectTeam(project.team, this.availableTeams());
+    }
 
     ngOnInit(): void {
         this._authGate.runWithAuthOrDialog({
@@ -81,7 +104,8 @@ export class HumanAuthnProjectsComponent implements OnInit {
     }
 
     private _loadProjects(): void {
-        this._projectsService.listProjects().subscribe({
+        const team = this.selectedTeam() || undefined;
+        this._projectsService.listProjects(team).subscribe({
             next: (rows) => {
                 this.projects.set(rows);
                 this.loading.set(false);
@@ -128,8 +152,35 @@ export class HumanAuthnProjectsComponent implements OnInit {
 
     openProject(project: HumanAuthnProject, event?: Event): void {
         event?.stopPropagation();
-        const step = isIncompleteSmartAccessWizard(project, 7) ? resumeStepIndex(project, 7) : 0;
+        if (this.isIncomplete(project)) {
+            const step = resumeStepIndex(project, 7);
+            this._router.navigate(['/human-authn/projects', project._id, 'setup', String(step)]);
+            return;
+        }
+        this._router.navigate(['/human-authn/projects', project._id]);
+    }
+
+    openSetup(project: HumanAuthnProject, step = 0, event?: Event): void {
+        event?.stopPropagation();
         this._router.navigate(['/human-authn/projects', project._id, 'setup', String(step)]);
+    }
+
+    liveEnrollmentUrl(project: HumanAuthnProject): string {
+        const base = (environment.kycBaseUrl ?? '').replace(/\/+$/, '');
+        return `${base}/verify/${project._id}`;
+    }
+
+    openLiveEnrollment(project: HumanAuthnProject, event?: Event): void {
+        event?.stopPropagation();
+        const url = this.liveEnrollmentUrl(project);
+        if (typeof window !== 'undefined') {
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+    }
+
+    copyLiveEnrollmentUrl(project: HumanAuthnProject, event?: Event): void {
+        event?.stopPropagation();
+        this._clipboard.copy(this.liveEnrollmentUrl(project));
     }
 
     isIncomplete(project: HumanAuthnProject): boolean {

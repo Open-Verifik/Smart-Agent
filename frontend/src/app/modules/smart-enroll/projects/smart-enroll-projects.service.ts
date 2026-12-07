@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from 'environments/environment';
-import { Observable, catchError, map, of, switchMap, throwError } from 'rxjs';
+import { Observable, catchError, map, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
 import type { ClientSettingsOverrideSnapshot } from 'app/core/client-settings/override-conditions';
+import { StaffPermissionService } from 'app/core/permissions';
 import { projectHasOnboardingFlow } from './onboarding-flow.util';
 import type {
     AppRegistrationDetail,
@@ -61,19 +62,22 @@ const ONBOARDING_TYPE = 'onboarding';
 const CLIENT_LIST_PARAMS: Record<string, string | string[]> = {
     with: ['projectFlows'],
     sort: '-updatedAt',
+    wherenot_target: 'business',
     populates: ['projectMembers', 'projectMembers.staff', 'client'],
-    select: '_id name client projectFlows branding projectMembers demoMode demoOTP version currentStep lastStep status updatedAt createdAt',
+    select: '_id name target client team visibility projectFlows branding projectMembers demoMode demoOTP version currentStep lastStep status updatedAt createdAt',
 };
 
 const STAFF_LIST_PARAMS: Record<string, string | string[]> = {
     with: ['projectFlows'],
+    wherenot_target: 'business',
     populates: ['projectMembers', 'projectMembers.staff'],
-    select: '_id name client projectFlows branding projectMembers demoMode demoOTP currentStep lastStep status updatedAt createdAt',
+    select: '_id name target client team visibility projectFlows branding projectMembers demoMode demoOTP version currentStep lastStep status updatedAt createdAt',
 };
 
 @Injectable({ providedIn: 'root' })
 export class SmartEnrollProjectsService {
     private _http = inject(HttpClient);
+    private _perm = inject(StaffPermissionService);
 
     private get apiUrl(): string {
         return environment.apiUrl;
@@ -84,65 +88,118 @@ export class SmartEnrollProjectsService {
         return token ? { Authorization: `Bearer ${token}` } : {};
     }
 
-    parseStoredUser(): { staff?: string } | null {
-        const raw = localStorage.getItem('user');
+    parseStoredUser(): { staff?: string; canonicalRole?: string } | null {
+        const raw = localStorage.getItem('verifik_account') || localStorage.getItem('user');
         if (!raw) return null;
         try {
-            return JSON.parse(raw) as { staff?: string };
+            const parsed = JSON.parse(raw) as {
+                _id?: string;
+                staff?: string;
+                isStaff?: boolean;
+                canonicalRole?: string;
+                role?: string;
+            };
+            const staffId = parsed.staff || (parsed.isStaff ? parsed._id : undefined);
+            const canonicalRole =
+                parsed.canonicalRole || (parsed.role === 'administrador' ? 'admin' : parsed.role);
+            return { staff: staffId, canonicalRole };
         } catch {
             return null;
         }
     }
 
+    private _plansCache: { data: unknown[]; expiresAt: number } | null = null;
+    private _plansInFlight$: Observable<{ data: unknown[] }> | null = null;
+    private _settingsCache: { data?: ClientSettingsOverrideSnapshot; expiresAt: number } | null = null;
+    private _settingsInFlight$: Observable<{ data?: ClientSettingsOverrideSnapshot }> | null = null;
+
     /**
      * Active Smart Enroll subscriptions for the current client (non-staff gate).
-     * Mirrors client-panel getClientEnrollPlan query.
+     * Mirrors client-panel getClientEnrollPlan query. Cached for 60s.
      */
-    getActiveSmartEnrollPlans(): Observable<{ data: unknown[] }> {
+    getActiveSmartEnrollPlans(force = false): Observable<{ data: unknown[] }> {
+        if (!force && this._plansCache && Date.now() < this._plansCache.expiresAt) {
+            return of({ data: this._plansCache.data });
+        }
+        if (!force && this._plansInFlight$) {
+            return this._plansInFlight$;
+        }
+
         const params: Record<string, string | string[]> = {
             sort: 'startDate',
             where_status: 'active',
             populates: ['plan'],
         };
-        return this._http
+        const request$ = this._http
             .get<{ data: unknown[] }>(`${this.apiUrl}/v2/client-smart-enroll-plans`, {
                 params,
                 headers: this.authHeaders,
             })
             .pipe(
+                tap((res) => {
+                    this._plansCache = {
+                        data: res?.data ?? [],
+                        expiresAt: Date.now() + 60_000,
+                    };
+                    this._plansInFlight$ = null;
+                }),
                 catchError((err) => {
+                    this._plansInFlight$ = null;
                     console.error('Error loading client smart enroll plans:', err);
                     return throwError(() => err);
-                })
+                }),
+                shareReplay({ bufferSize: 1, refCount: false })
             );
+
+        this._plansInFlight$ = request$;
+        return request$;
     }
 
-    /** Client settings for subscription override checks (JWT-scoped). */
-    getClientSettings(): Observable<{ data?: ClientSettingsOverrideSnapshot }> {
-        return this._http
+    /** Client settings for subscription override checks (JWT-scoped). Cached for 60s. */
+    getClientSettings(force = false): Observable<{ data?: ClientSettingsOverrideSnapshot }> {
+        if (!force && this._settingsCache && Date.now() < this._settingsCache.expiresAt) {
+            return of({ data: this._settingsCache.data });
+        }
+        if (!force && this._settingsInFlight$) {
+            return this._settingsInFlight$;
+        }
+
+        const request$ = this._http
             .get<{ data?: ClientSettingsOverrideSnapshot }>(`${this.apiUrl}/v2/client-settings`, {
                 params: { findOne: 'true' },
                 headers: this.authHeaders,
             })
             .pipe(
+                tap((res) => {
+                    this._settingsCache = {
+                        data: res?.data,
+                        expiresAt: Date.now() + 60_000,
+                    };
+                    this._settingsInFlight$ = null;
+                }),
                 catchError((err) => {
+                    this._settingsInFlight$ = null;
                     console.error('Error loading client settings:', err);
                     return throwError(() => err);
-                })
+                }),
+                shareReplay({ bufferSize: 1, refCount: false })
             );
+
+        this._settingsInFlight$ = request$;
+        return request$;
     }
 
-    listProjects(): Observable<EnrollProject[]> {
+    listProjects(team?: string): Observable<EnrollProject[]> {
         const user = this.parseStoredUser();
-        if (user?.staff) {
+        if (user?.staff && !this._perm.canViewAllTeams() && user.canonicalRole !== 'admin') {
             return this._fetchStaffProjectIds(user.staff).pipe(
                 switchMap((ids) => {
                     if (!ids.length) return of([]);
-                    return this._getProjectsByIds(ids);
+                    return this._getProjectsByIds(ids, team);
                 })
             );
         }
-        return this._getProjectsClient();
+        return this._getProjectsClient(team);
     }
 
     getProject(id: string): Observable<EnrollProject | null> {
@@ -206,12 +263,37 @@ export class SmartEnrollProjectsService {
     }
 
     /**
+     * Build a clean, filesystem-safe PDF filename from the user's full name.
+     * Falls back to `enrollment-<id>.pdf` when no usable name is available.
+     */
+    buildEnrollmentPdfFilename(fullName: string | null | undefined, id: string): string {
+        const fallback = `enrollment-${id}.pdf`;
+        const raw = typeof fullName === 'string' ? fullName.trim() : '';
+        if (!raw) return fallback;
+
+        const normalized = raw
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^A-Za-z0-9\s]+/g, ' ')
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean)
+            .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+            .join('_')
+            .slice(0, 80)
+            .replace(/^_+|_+$/g, '');
+
+        return normalized ? `${normalized}.pdf` : fallback;
+    }
+
+    /**
      * Download the CV-style enrollment summary as a PDF Blob (and the suggested filename).
-     * The backend may set `Content-Disposition: attachment; filename="..."`; we parse it when present.
+     * Parses `Content-Disposition` when exposed by the server and falls back to the user's full name.
      */
     exportAppRegistrationCV(
         id: string,
-        language?: string
+        language?: string,
+        fallbackName?: string | null
     ): Observable<{ blob: Blob; filename: string }> {
         return this._http
             .post(
@@ -229,8 +311,17 @@ export class SmartEnrollProjectsService {
             .pipe(
                 map((res) => {
                     const disposition = res.headers.get('Content-Disposition') || '';
-                    const match = /filename="?([^";]+)"?/i.exec(disposition);
-                    const filename = match?.[1] ?? `enrollment-${id}.pdf`;
+                    const utf8Match = /filename\*=UTF-8''([^;]+)/i.exec(disposition);
+                    const asciiMatch = /filename="?([^";]+)"?/i.exec(disposition);
+                    const headerFilename = utf8Match?.[1]
+                        ? decodeURIComponent(utf8Match[1].trim())
+                        : asciiMatch?.[1]?.trim();
+                    const legacyDefault = `enrollment-${id}.pdf`;
+                    const nameBasedFilename = this.buildEnrollmentPdfFilename(fallbackName, id);
+                    const filename =
+                        headerFilename && headerFilename !== legacyDefault
+                            ? headerFilename
+                            : nameBasedFilename;
                     return { blob: res.body as Blob, filename };
                 }),
                 catchError((err) => {
@@ -580,11 +671,12 @@ export class SmartEnrollProjectsService {
             );
     }
 
-    private _getProjectsByIds(ids: string[]): Observable<EnrollProject[]> {
+    private _getProjectsByIds(ids: string[], team?: string): Observable<EnrollProject[]> {
         const params: Record<string, string | string[]> = {
             ...STAFF_LIST_PARAMS,
             in__id: ids,
         };
+        if (team) params['team'] = team;
         return this._http
             .get<{ data: EnrollProject[] }>(`${this.apiUrl}/v2/projects`, {
                 params,
@@ -599,10 +691,12 @@ export class SmartEnrollProjectsService {
             );
     }
 
-    private _getProjectsClient(): Observable<EnrollProject[]> {
+    private _getProjectsClient(team?: string): Observable<EnrollProject[]> {
+        const params: Record<string, string | string[]> = { ...CLIENT_LIST_PARAMS };
+        if (team) params['team'] = team;
         return this._http
             .get<{ data: EnrollProject[] }>(`${this.apiUrl}/v2/projects`, {
-                params: CLIENT_LIST_PARAMS,
+                params,
                 headers: this.authHeaders,
             })
             .pipe(

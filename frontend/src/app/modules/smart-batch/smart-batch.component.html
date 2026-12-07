@@ -8,9 +8,9 @@
     />
     <div class="flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
         <header
-            class="border-b border-stone-200/90 bg-white/90 px-5 py-6 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90 md:px-8 md:py-8"
+            class="border-b border-stone-200/90 bg-white/90 px-5 py-3 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90 md:px-8"
         >
-            <div class="mx-auto flex w-full max-w-7xl flex-col gap-5">
+            <div class="flex w-full flex-col gap-5">
                 <div
                     class="flex flex-wrap items-center text-xs font-medium leading-none text-stone-500 dark:text-stone-400"
                 >
@@ -21,25 +21,27 @@
                     >
                     <mat-icon class="icon-size-4 mx-2 text-stone-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
                     <a
-                        routerLink="/smart-batch"
+                        routerLink="/smart-reports/builder"
                         class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
-                        >{{ t('visitaGuide.brand') }}</a
+                        >{{ t('nav.smart_reports') }}</a
                     >
                     <mat-icon class="icon-size-4 mx-2 text-stone-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
                     <span class="cursor-default text-stone-600 dark:text-stone-300">{{
-                        t('smartBatchLanding.workspaceTitle')
+                        activeTab() === 'templates' ? t('nav.pdf_templates') : t('nav.smart_batch')
                     }}</span>
                 </div>
 
-                <a
-                    routerLink="/smart-batch"
-                    class="inline-flex w-fit items-center gap-2 text-sm font-medium text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
-                >
-                    <mat-icon class="icon-size-4">arrow_back</mat-icon>
-                    {{ t('smartBatchLanding.backToGuide') }}
-                </a>
+                <div class="flex items-start gap-3">
+                    <a
+                        routerLink="/smart-reports/builder"
+                        class="sb-back-btn"
+                        [attr.aria-label]="t('smartBatchLanding.backToGuide')"
+                        [matTooltip]="t('smartBatchLanding.backToGuide')"
+                    >
+                        <mat-icon>arrow_back</mat-icon>
+                    </a>
 
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                <div class="flex min-w-0 flex-1 flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                     <div class="max-w-2xl">
                         <div class="flex flex-wrap items-center gap-2">
                             <h1 class="text-2xl font-semibold tracking-tight text-stone-950 dark:text-white md:text-3xl">
@@ -54,6 +56,7 @@
                     <div class="flex flex-wrap items-center gap-3">
                         @if (activeTab() === 'configurations') {
                             <button
+                                *hasStaffPermission="'smartReportsBatch.create'"
                                 mat-flat-button
                                 color="primary"
                                 type="button"
@@ -65,71 +68,189 @@
                             </button>
                         }
                         @if (activeTab() === 'templates') {
-                            <button
-                                type="button"
-                                class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-stone-200 px-5 text-sm font-medium text-stone-800 transition hover:bg-stone-50 disabled:opacity-60 dark:border-gray-700 dark:text-stone-100 dark:hover:bg-gray-800"
-                                [disabled]="isImportingTemplate()"
-                                [matTooltip]="t('smartBatchLanding.importTemplateHint')"
-                                (click)="templateImportInput.click()"
-                            >
-                                @if (isImportingTemplate()) {
-                                    <mat-progress-spinner mode="indeterminate" diameter="16"></mat-progress-spinner>
-                                } @else {
-                                    <mat-icon class="!h-4 !w-4 !text-base">upload_file</mat-icon>
-                                }
-                                {{ t(isImportingTemplate() ? 'smartBatchLanding.importingTemplate' : 'smartBatchLanding.importTemplate') }}
-                            </button>
-                            <button
-                                type="button"
-                                class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-stone-200 px-5 text-sm font-medium text-stone-800 transition hover:bg-stone-50 dark:border-gray-700 dark:text-stone-100 dark:hover:bg-gray-800"
-                                (click)="createBlankTemplate()"
-                            >
-                                <mat-icon class="!h-4 !w-4 !text-base">add</mat-icon>
-                                {{ t('smartBatchLanding.createBlankTemplate') }}
-                            </button>
+                            <ng-container *hasStaffPermission="'smartReportsTemplates.create'">
+                                <button
+                                    type="button"
+                                    class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-stone-200 px-5 text-sm font-medium text-stone-800 transition hover:bg-stone-50 disabled:opacity-60 dark:border-gray-700 dark:text-stone-100 dark:hover:bg-gray-800"
+                                    [disabled]="isImportingTemplate()"
+                                    [matTooltip]="t('smartBatchLanding.importTemplateHint')"
+                                    (click)="templateImportInput.click()"
+                                >
+                                    @if (isImportingTemplate()) {
+                                        <mat-progress-spinner mode="indeterminate" diameter="16"></mat-progress-spinner>
+                                    } @else {
+                                        <mat-icon class="!h-4 !w-4 !text-base">upload_file</mat-icon>
+                                    }
+                                    {{ t(isImportingTemplate() ? 'smartBatchLanding.importingTemplate' : 'smartBatchLanding.importTemplate') }}
+                                </button>
+                                <button
+                                    type="button"
+                                    class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-stone-200 px-5 text-sm font-medium text-stone-800 transition hover:bg-stone-50 dark:border-gray-700 dark:text-stone-100 dark:hover:bg-gray-800"
+                                    (click)="createBlankTemplate()"
+                                >
+                                    <mat-icon class="!h-4 !w-4 !text-base">add</mat-icon>
+                                    {{ t('smartBatchLanding.createBlankTemplate') }}
+                                </button>
+                            </ng-container>
                         }
                     </div>
                 </div>
+                </div>
 
-                <div
-                    class="inline-flex w-fit rounded-xl border border-stone-200 bg-white p-1 dark:border-gray-800 dark:bg-gray-900/70"
-                >
-                    <button
-                        type="button"
-                        class="rounded-lg px-4 py-2 text-sm font-medium transition"
-                        [class.bg-stone-950]="activeTab() === 'configurations'"
-                        [class.text-white]="activeTab() === 'configurations'"
-                        [class.dark:bg-white]="activeTab() === 'configurations'"
-                        [class.dark:text-gray-950]="activeTab() === 'configurations'"
-                        [class.text-stone-600]="activeTab() !== 'configurations'"
-                        [class.hover:bg-stone-50]="activeTab() !== 'configurations'"
-                        [class.dark:text-stone-300]="activeTab() !== 'configurations'"
-                        [class.dark:hover:bg-gray-800]="activeTab() !== 'configurations'"
-                        (click)="setActiveTab('configurations')"
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div
+                        class="inline-flex w-fit rounded-xl border border-stone-200 bg-white p-1 dark:border-gray-800 dark:bg-gray-900/70"
                     >
-                        {{ t('smartBatchLanding.configurationsTab') }}
-                    </button>
-                    <button
-                        type="button"
-                        class="rounded-lg px-4 py-2 text-sm font-medium transition"
-                        [class.bg-stone-950]="activeTab() === 'templates'"
-                        [class.text-white]="activeTab() === 'templates'"
-                        [class.dark:bg-white]="activeTab() === 'templates'"
-                        [class.dark:text-gray-950]="activeTab() === 'templates'"
-                        [class.text-stone-600]="activeTab() !== 'templates'"
-                        [class.hover:bg-stone-50]="activeTab() !== 'templates'"
-                        [class.dark:text-stone-300]="activeTab() !== 'templates'"
-                        [class.dark:hover:bg-gray-800]="activeTab() !== 'templates'"
-                        (click)="setActiveTab('templates')"
-                    >
-                        {{ t('smartBatchLanding.reportTemplatesTab') }}
-                    </button>
+                        <button
+                            type="button"
+                            class="rounded-lg px-4 py-2 text-sm font-medium transition"
+                            [class.bg-stone-950]="activeTab() === 'configurations'"
+                            [class.text-white]="activeTab() === 'configurations'"
+                            [class.dark:bg-white]="activeTab() === 'configurations'"
+                            [class.dark:text-gray-950]="activeTab() === 'configurations'"
+                            [class.text-stone-600]="activeTab() !== 'configurations'"
+                            [class.hover:bg-stone-50]="activeTab() !== 'configurations'"
+                            [class.dark:text-stone-300]="activeTab() !== 'configurations'"
+                            [class.dark:hover:bg-gray-800]="activeTab() !== 'configurations'"
+                            (click)="setActiveTab('configurations')"
+                        >
+                            {{ t('smartBatchLanding.configurationsTab') }}
+                        </button>
+                        <button
+                            type="button"
+                            class="rounded-lg px-4 py-2 text-sm font-medium transition"
+                            [class.bg-stone-950]="activeTab() === 'templates'"
+                            [class.text-white]="activeTab() === 'templates'"
+                            [class.dark:bg-white]="activeTab() === 'templates'"
+                            [class.dark:text-gray-950]="activeTab() === 'templates'"
+                            [class.text-stone-600]="activeTab() !== 'templates'"
+                            [class.hover:bg-stone-50]="activeTab() !== 'templates'"
+                            [class.dark:text-stone-300]="activeTab() !== 'templates'"
+                            [class.dark:hover:bg-gray-800]="activeTab() !== 'templates'"
+                            (click)="setActiveTab('templates')"
+                        >
+                            {{ t('smartBatchLanding.reportTemplatesTab') }}
+                        </button>
+                    </div>
+
+                    @if (permService.canViewAllTeams() && teams().length > 0) {
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-medium text-stone-500 dark:text-stone-400">
+                                {{ t('staffRbac.members.subTeamColumn') }}:
+                            </span>
+                            <select
+                                class="h-9 rounded-xl border border-stone-200 bg-white px-3 text-xs font-medium text-stone-800 outline-none focus:border-stone-400 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-100"
+                                [value]="selectedTeamFilter()"
+                                (change)="onTeamFilterChange($any($event.target).value)"
+                            >
+                                <option value="">{{ t('staffRbac.teams.filterAllTeams') }}</option>
+                                @for (tm of teams(); track tm._id) {
+                                    <option [value]="tm._id">{{ tm.name }}</option>
+                                }
+                                <option value="none">{{ t('staffRbac.teams.filterUnassigned') }}</option>
+                            </select>
+                        </div>
+                    }
                 </div>
             </div>
         </header>
 
         <main class="flex flex-auto flex-col px-5 py-8 md:px-8 md:py-10">
             <div class="mx-auto flex w-full max-w-7xl flex-col gap-8">
+                <!-- Self-explanatory 3-step concept strip for first-time visitors -->
+                <section
+                    class="grid grid-cols-1 gap-3 rounded-2xl border border-stone-200/90 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900/70 md:grid-cols-3 md:p-5"
+                >
+                    <button
+                        type="button"
+                        (click)="setActiveTab('configurations')"
+                        class="flex items-start gap-3.5 rounded-xl border p-3.5 text-left transition"
+                        [ngClass]="
+                            activeTab() === 'configurations'
+                                ? 'border-blue-200 bg-blue-50/50 dark:border-blue-900/60 dark:bg-blue-950/20'
+                                : 'border-stone-200/80 bg-stone-50/60 hover:border-stone-300 dark:border-gray-800 dark:bg-gray-950/40'
+                        "
+                    >
+                        <span
+                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-stone-950 text-xs font-bold text-white dark:bg-white dark:text-stone-950"
+                        >
+                            01
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="text-sm font-semibold text-stone-950 dark:text-white">
+                                    {{ t('smartBatchLanding.concept1Title') }}
+                                </p>
+                                <span
+                                    class="shrink-0 whitespace-nowrap rounded-full bg-blue-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-blue-700 dark:bg-blue-950 dark:text-blue-300"
+                                >
+                                    {{ t('smartBatchLanding.concept1Badge') }}
+                                </span>
+                            </div>
+                            <p class="mt-1 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
+                                {{ t('smartBatchLanding.concept1Desc') }}
+                            </p>
+                        </div>
+                    </button>
+
+                    <button
+                        type="button"
+                        (click)="setActiveTab('templates')"
+                        class="flex items-start gap-3.5 rounded-xl border p-3.5 text-left transition"
+                        [ngClass]="
+                            activeTab() === 'templates'
+                                ? 'border-blue-200 bg-blue-50/50 dark:border-blue-900/60 dark:bg-blue-950/20'
+                                : 'border-stone-200/80 bg-stone-50/60 hover:border-stone-300 dark:border-gray-800 dark:bg-gray-950/40'
+                        "
+                    >
+                        <span
+                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-stone-950 text-xs font-bold text-white dark:bg-white dark:text-stone-950"
+                        >
+                            02
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="text-sm font-semibold text-stone-950 dark:text-white">
+                                    {{ t('smartBatchLanding.concept2Title') }}
+                                </p>
+                                <span
+                                    class="shrink-0 whitespace-nowrap rounded-full bg-indigo-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
+                                >
+                                    {{ t('smartBatchLanding.concept2Badge') }}
+                                </span>
+                            </div>
+                            <p class="mt-1 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
+                                {{ t('smartBatchLanding.concept2Desc') }}
+                            </p>
+                        </div>
+                    </button>
+
+                    <div
+                        class="flex items-start gap-3.5 rounded-xl border border-stone-200/80 bg-stone-50/60 p-3.5 dark:border-gray-800 dark:bg-gray-950/40"
+                    >
+                        <span
+                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-stone-950 text-xs font-bold text-white dark:bg-white dark:text-stone-950"
+                        >
+                            03
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="text-sm font-semibold text-stone-950 dark:text-white">
+                                    {{ t('smartBatchLanding.concept3Title') }}
+                                </p>
+                                <span
+                                    class="shrink-0 whitespace-nowrap rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+                                >
+                                    {{ t('smartBatchLanding.concept3Badge') }}
+                                </span>
+                            </div>
+                            <p class="mt-1 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
+                                {{ t('smartBatchLanding.concept3Desc') }}
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
                 @if (activeTab() === 'configurations') {
                     @if (isLoading() || isCloningPreset()) {
                         <div
@@ -144,125 +265,274 @@
                                 }}
                             </p>
                         </div>
-                    } @else if (workspaceConfigs().length === 0) {
-                        <div
-                            class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-stone-200 px-5 py-16 text-center dark:border-gray-800"
-                        >
-                            <div
-                                class="flex h-12 w-12 items-center justify-center rounded-xl bg-stone-100 text-stone-500 dark:bg-gray-800 dark:text-stone-300"
-                            >
-                                <mat-icon>layers</mat-icon>
-                            </div>
-                            <h3 class="mt-4 text-base font-semibold text-stone-950 dark:text-white">
-                                {{ t('smartBatchLanding.noConfigurations') }}
-                            </h3>
-                            <p class="mt-1 max-w-sm text-sm text-stone-500 dark:text-stone-400">
-                                {{ t('smartBatchLanding.noConfigurationsDesc') }}
-                            </p>
-                            <button
-                                type="button"
-                                class="mt-5 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-stone-950 px-4 text-sm font-medium text-white transition hover:bg-stone-800 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200"
-                                (click)="createConfiguration()"
-                            >
-                                {{ t('smartBatchLanding.createFirstConfiguration') }}
-                            </button>
-                        </div>
                     } @else {
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                            <!-- Gradient Dashed "New Configuration" Card (matches /human-authn/projects) -->
+                            <button
+                                type="button"
+                                (click)="createConfiguration()"
+                                class="group flex min-h-[290px] w-full cursor-pointer flex-col justify-between rounded-[22px] border border-dashed border-blue-200 p-6 text-left transition hover:border-blue-300 hover:shadow-md dark:border-blue-900/60 dark:hover:border-blue-700"
+                                style="background: linear-gradient(180deg, rgb(239 246 255) 0%, #ffffff 100%)"
+                            >
+                                <div class="flex flex-col gap-3">
+                                    <div
+                                        class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100/80 text-slate-700 transition group-hover:bg-blue-200/70"
+                                    >
+                                        <mat-icon class="!h-5 !w-5 !text-[20px]">add_circle_outline</mat-icon>
+                                    </div>
+                                    <h3 class="mt-1 text-[17px] font-bold tracking-tight text-slate-900">
+                                        {{ t('smartBatchLanding.newConfigCardTitle') }}
+                                    </h3>
+                                    <p class="text-[13px] leading-relaxed text-slate-600">
+                                        {{ t('smartBatchLanding.newConfigCardBody') }}
+                                    </p>
+                                </div>
+                                <div class="mt-6 flex justify-end">
+                                    <span
+                                        class="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition group-hover:bg-blue-700"
+                                    >
+                                        {{ t('smartBatchLanding.newConfigCardCta') }}
+                                        <span aria-hidden="true">›</span>
+                                    </span>
+                                </div>
+                            </button>
+
                             @for (card of workspaceConfigs(); track card.kind + ':' + card.id) {
+                                @let endpoints = workspaceConfigEndpointLabels(card);
+                                @let linkedTpl = workspaceConfigLinkedTemplate(card);
                                 <article
                                     (click)="openWorkspaceConfig(card)"
-                                    class="group relative cursor-pointer rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm transition hover:border-stone-300 hover:shadow-md dark:border-gray-800 dark:bg-gray-900/70 dark:hover:border-gray-700"
+                                    class="group relative flex cursor-pointer flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm transition hover:border-stone-300 hover:shadow-md dark:border-gray-800 dark:bg-gray-900/70 dark:hover:border-gray-700"
                                 >
-                                    @if (card.kind === 'owned') {
-                                        <div
-                                            class="absolute right-3 top-3 flex gap-1 opacity-0 transition group-hover:opacity-100"
-                                        >
-                                            <button
-                                                type="button"
-                                                mat-icon-button
-                                                (click)="editConfiguration(card.id, $event)"
-                                                [matTooltip]="t('smartBatchLanding.edit')"
+                                    <div>
+                                        @if (card.kind === 'owned') {
+                                            <div
+                                                class="absolute right-3 top-3 flex gap-1 opacity-0 transition group-hover:opacity-100"
                                             >
-                                                <mat-icon class="icon-size-5">edit</mat-icon>
-                                            </button>
-                                            <button
-                                                type="button"
-                                                mat-icon-button
-                                                color="warn"
-                                                (click)="deleteConfiguration(card.id, $event)"
-                                                [matTooltip]="t('smartBatchLanding.delete')"
-                                            >
-                                                <mat-icon class="icon-size-5">delete</mat-icon>
-                                            </button>
-                                        </div>
-                                    }
-
-                                    <div class="flex items-start gap-3">
-                                        <div
-                                            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-xl dark:border-gray-800 dark:bg-gray-950"
-                                        >
-                                            {{ getCountryFlag(workspaceConfigCountry(card)) }}
-                                        </div>
-                                        <div class="min-w-0 pr-16">
-                                            <h3
-                                                class="line-clamp-1 text-base font-semibold text-stone-950 dark:text-white"
-                                            >
-                                                {{ workspaceConfigName(card) }}
-                                            </h3>
-                                            <div class="mt-2 flex flex-wrap gap-2">
-                                                <span
-                                                    class="inline-flex rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-stone-600 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-300"
+                                                <button
+                                                    type="button"
+                                                    mat-icon-button
+                                                    (click)="copyEntityId(card.id, $event)"
+                                                    [matTooltip]="t('staffRbac.common.copy') + ' ID'"
                                                 >
-                                                    {{ workspaceConfigInput(card) | uppercase }} →
-                                                    {{ workspaceConfigOutput(card) | uppercase }}
-                                                </span>
-                                                @if (!workspaceConfigActive(card)) {
-                                                    <span
-                                                        class="inline-flex rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300"
+                                                    <mat-icon class="icon-size-5">content_copy</mat-icon>
+                                                </button>
+                                                @if (canAssignTeams() && teams().length > 0) {
+                                                    <button
+                                                        type="button"
+                                                        mat-icon-button
+                                                        [matMenuTriggerFor]="assignConfigTeamMenu"
+                                                        (click)="$event.stopPropagation()"
+                                                        [matTooltip]="t('staffRbac.teams.assignTeamAction')"
                                                     >
-                                                        {{ t('smartBatchLanding.inactive') }}
-                                                    </span>
+                                                        <mat-icon class="icon-size-5">group_work</mat-icon>
+                                                    </button>
+                                                    <mat-menu #assignConfigTeamMenu="matMenu">
+                                                        @for (tm of teams(); track tm._id) {
+                                                            <button mat-menu-item (click)="assignResourceToTeam('batchConfigurations', card.id, tm._id, $event)">
+                                                                {{ tm.name }}
+                                                            </button>
+                                                        }
+                                                        <button mat-menu-item (click)="assignResourceToTeam('batchConfigurations', card.id, 'unassigned', $event)">
+                                                            {{ t('staffRbac.teams.filterUnassigned') }}
+                                                        </button>
+                                                    </mat-menu>
                                                 }
-                                                <span
-                                                    class="inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wide"
-                                                    [class]="executorBadgeClasses(workspaceConfigExecutor(card))"
+                                                <button
+                                                    type="button"
+                                                    mat-icon-button
+                                                    (click)="editConfiguration(card.id, $event)"
+                                                    [matTooltip]="t('smartBatchLanding.edit')"
                                                 >
-                                                    {{ t(executorBadgeKey(workspaceConfigExecutor(card))) }}
+                                                    <mat-icon class="icon-size-5">edit</mat-icon>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    mat-icon-button
+                                                    color="warn"
+                                                    (click)="deleteConfiguration(card.id, $event)"
+                                                    [matTooltip]="t('smartBatchLanding.delete')"
+                                                >
+                                                    <mat-icon class="icon-size-5">delete</mat-icon>
+                                                </button>
+                                            </div>
+                                        }
+
+                                        <div class="flex items-start gap-3">
+                                            <div
+                                                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-xl dark:border-gray-800 dark:bg-gray-950"
+                                            >
+                                                {{ getCountryFlag(workspaceConfigCountry(card)) }}
+                                            </div>
+                                            <div class="min-w-0 pr-16">
+                                                <h3
+                                                    class="line-clamp-1 text-base font-semibold text-stone-950 dark:text-white"
+                                                >
+                                                    {{ workspaceConfigName(card) }}
+                                                </h3>
+                                                <div class="mt-2 flex flex-wrap gap-1.5">
+                                                    <span
+                                                        class="inline-flex rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-stone-600 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-300"
+                                                    >
+                                                        {{ workspaceConfigInput(card) | uppercase }} →
+                                                        {{ workspaceConfigOutput(card) | uppercase }}
+                                                    </span>
+                                                    @if (!workspaceConfigActive(card)) {
+                                                        <span
+                                                            class="inline-flex rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300"
+                                                        >
+                                                            {{ t('smartBatchLanding.inactive') }}
+                                                        </span>
+                                                    }
+                                                    <span
+                                                        class="inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wide"
+                                                        [class]="executorBadgeClasses(workspaceConfigExecutor(card))"
+                                                    >
+                                                        {{ t(executorBadgeKey(workspaceConfigExecutor(card))) }}
+                                                    </span>
+                                                    @if (card.kind === 'owned' && teamLabel(card.config.team); as cfgTeamName) {
+                                                        <span class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-medium text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                                                            {{ cfgTeamName }}
+                                                        </span>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <p
+                                            class="mt-3 line-clamp-2 text-xs leading-relaxed text-stone-500 dark:text-stone-400"
+                                        >
+                                            {{ workspaceConfigDescription(card) || t('smartBatchLanding.noDescription') }}
+                                        </p>
+
+                                        <!-- Endpoints in this Configuration -->
+                                        <div
+                                            class="mt-4 rounded-xl border border-stone-200/80 bg-stone-50/70 p-3 dark:border-gray-800 dark:bg-gray-950/50"
+                                        >
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span
+                                                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400"
+                                                >
+                                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-blue-600"
+                                                        >hub</mat-icon
+                                                    >
+                                                    {{ t('smartBatchLanding.endpointsInFlow') }}
+                                                </span>
+                                                <span
+                                                    class="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-stone-700 shadow-2xs dark:bg-gray-900 dark:text-stone-200"
+                                                >
+                                                    {{ workspaceConfigSteps(card) }}
+                                                    {{
+                                                        workspaceConfigSteps(card) === 1
+                                                            ? t('smartBatchLanding.endpointSingular')
+                                                            : t('smartBatchLanding.endpointPlural')
+                                                    }}
                                                 </span>
                                             </div>
+
+                                            @if (endpoints.length > 0) {
+                                                <div class="mt-2.5 flex flex-wrap gap-1.5">
+                                                    @for (label of endpoints.slice(0, 3); track $index) {
+                                                        <span
+                                                            class="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-stone-200/90 bg-white px-2.5 py-1 text-xs font-medium text-stone-800 dark:border-gray-800 dark:bg-gray-900 dark:text-stone-200"
+                                                        >
+                                                            <span
+                                                                class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[10px] font-bold text-blue-700 dark:bg-blue-950 dark:text-blue-300"
+                                                            >
+                                                                {{ $index + 1 }}
+                                                            </span>
+                                                            <span class="truncate">{{ label }}</span>
+                                                        </span>
+                                                    }
+                                                    @if (endpoints.length > 3) {
+                                                        <span
+                                                            class="inline-flex items-center rounded-lg border border-stone-200 bg-white px-2 py-1 text-[11px] font-semibold text-stone-600 dark:border-gray-800 dark:bg-gray-900 dark:text-stone-300"
+                                                        >
+                                                            +{{ endpoints.length - 3 }}
+                                                            {{ t('smartBatchLanding.moreEndpoints') }}
+                                                        </span>
+                                                    }
+                                                </div>
+                                            }
                                         </div>
                                     </div>
 
-                                    <p
-                                        class="mt-4 line-clamp-2 min-h-[2.5rem] text-sm leading-relaxed text-stone-500 dark:text-stone-400"
-                                    >
-                                        {{ workspaceConfigDescription(card) || t('smartBatchLanding.noDescription') }}
-                                    </p>
-
-                                    <div
-                                        class="mt-5 grid grid-cols-2 gap-3 border-t border-stone-200/80 pt-4 dark:border-gray-800"
-                                    >
-                                        <div class="rounded-xl border border-stone-200 p-3 dark:border-gray-800">
-                                            <span
-                                                class="text-xs font-medium uppercase tracking-[0.14em] text-stone-400 dark:text-stone-500"
-                                                >{{ t('smartBatchLanding.steps') }}</span
+                                    <!-- Linked Report Template Preview Box -->
+                                    <div class="mt-4 border-t border-stone-200/80 pt-4 dark:border-gray-800">
+                                        @if (linkedTpl) {
+                                            <div
+                                                class="flex items-center justify-between gap-2 pb-2"
                                             >
-                                            <p class="mt-1 text-lg font-semibold text-stone-950 dark:text-white">
-                                                {{ workspaceConfigSteps(card) }}
-                                            </p>
-                                        </div>
-                                        <div class="rounded-xl border border-stone-200 p-3 dark:border-gray-800">
-                                            <span
-                                                class="text-xs font-medium uppercase tracking-[0.14em] text-stone-400 dark:text-stone-500"
-                                                >{{ t('smartBatchLanding.strategy') }}</span
+                                                <span
+                                                    class="inline-flex min-w-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400"
+                                                >
+                                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] shrink-0 text-indigo-600"
+                                                        >description</mat-icon
+                                                    >
+                                                    <span class="truncate">{{ t('smartBatchLanding.linkedReportTemplate') }}</span>
+                                                </span>
+                                                <div class="flex items-center gap-1 shrink-0">
+                                                    <button
+                                                        type="button"
+                                                        (click)="openConfigTemplatePreview(card, $event)"
+                                                        class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-stone-200 bg-white px-2 py-1 text-[11px] font-medium text-stone-700 transition hover:border-stone-300 hover:bg-stone-50 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200"
+                                                    >
+                                                        <mat-icon class="!h-3 !w-3 !text-[12px]">visibility</mat-icon>
+                                                        {{ t('smartBatchLanding.previewReportBtn') }}
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        (click)="openConfigTemplateEditor(card, $event)"
+                                                        class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-stone-200 bg-white px-2 py-1 text-[11px] font-medium text-stone-700 transition hover:border-stone-300 hover:bg-stone-50 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200"
+                                                    >
+                                                        <mat-icon class="!h-3 !w-3 !text-[12px]">edit</mat-icon>
+                                                        {{ t('smartBatchLanding.edit') }}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div
+                                                (click)="openConfigTemplatePreview(card, $event)"
+                                                class="group/tpl relative overflow-hidden rounded-xl border border-stone-200/80 bg-stone-50 transition hover:border-indigo-300 dark:border-gray-800 dark:bg-gray-950"
                                             >
-                                            <p
-                                                class="mt-1 truncate text-sm font-medium capitalize text-stone-950 dark:text-white"
+                                                <report-template-thumb [template]="linkedTpl" icon="description">
+                                                    <div
+                                                        class="absolute inset-0 flex items-center justify-center bg-stone-950/45 opacity-0 transition group-hover/tpl:opacity-100"
+                                                    >
+                                                        <span
+                                                            class="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-stone-900 shadow-sm"
+                                                        >
+                                                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]"
+                                                                >visibility</mat-icon
+                                                            >
+                                                            {{ templateTitle(linkedTpl) }}
+                                                        </span>
+                                                    </div>
+                                                </report-template-thumb>
+                                            </div>
+                                        } @else {
+                                            <div
+                                                class="flex items-center justify-between gap-3 rounded-xl border border-dashed border-stone-200 bg-stone-50/50 px-3.5 py-2.5 dark:border-gray-800 dark:bg-gray-950/30"
                                             >
-                                                {{ workspaceConfigStrategy(card).replace('-', ' ') }}
-                                            </p>
-                                        </div>
+                                                <div class="min-w-0">
+                                                    <p
+                                                        class="text-xs font-medium text-stone-700 dark:text-stone-300"
+                                                    >
+                                                        {{ t('smartBatchLanding.noLinkedReportTitle') }}
+                                                    </p>
+                                                    <p class="truncate text-[11px] text-stone-500 dark:text-stone-400">
+                                                        {{ t('smartBatchLanding.noLinkedReportHint') }}
+                                                    </p>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    (click)="createTemplateForConfig(card, $event)"
+                                                    class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-blue-200 bg-blue-50/80 px-2.5 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/50 dark:text-blue-300"
+                                                >
+                                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">add</mat-icon>
+                                                    {{ t('smartBatchLanding.designPdfReportBtn') }}
+                                                </button>
+                                            </div>
+                                        }
                                     </div>
                                 </article>
                             }
@@ -450,14 +720,25 @@
                                                 </div>
 
                                                 @if (isSystemPresetAvailable(template)) {
-                                                    <button
-                                                        type="button"
-                                                        class="mt-5 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-stone-950 px-4 text-sm font-medium text-white transition hover:bg-stone-800 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200"
-                                                        (click)="useSystemTemplate(template, $event)"
-                                                    >
-                                                        {{ t('smartBatchSystemPresets.useTemplate') }}
-                                                        <mat-icon class="!h-4 !w-4 !text-base">arrow_forward</mat-icon>
-                                                    </button>
+                                                    <div class="mt-5 flex flex-col gap-2">
+                                                        <button
+                                                            type="button"
+                                                            class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-stone-950 px-4 text-sm font-medium text-white transition hover:bg-stone-800 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200"
+                                                            (click)="useSystemTemplate(template, $event)"
+                                                        >
+                                                            {{ t('smartBatchSystemPresets.useTemplate') }}
+                                                            <mat-icon class="!h-4 !w-4 !text-base">arrow_forward</mat-icon>
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 text-sm font-medium text-stone-950 transition hover:border-stone-950 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:hover:border-white"
+                                                            [matTooltip]="t('smartBatchSystemPresets.editCopyHint')"
+                                                            (click)="editSystemTemplateCopy(template, $event)"
+                                                        >
+                                                            <mat-icon class="!h-4 !w-4 !text-base">edit</mat-icon>
+                                                            {{ t('smartBatchSystemPresets.editCopy') }}
+                                                        </button>
+                                                    </div>
                                                 } @else {
                                                     <button
                                                         type="button"
@@ -497,45 +778,85 @@
                             </div>
 
                             <div class="p-5 md:p-6">
-                                @if (clientTemplates().length === 0) {
-                                    <div
-                                        class="flex flex-col items-center justify-center rounded-xl border border-dashed border-stone-200 px-5 py-14 text-center dark:border-gray-800"
+                                <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                                    <!-- Gradient Dashed "New Report Template" Card (matches /human-authn/projects) -->
+                                    <button
+                                        *hasStaffPermission="'smartReportsTemplates.create'"
+                                        type="button"
+                                        (click)="createBlankTemplate()"
+                                        class="group flex min-h-[290px] w-full cursor-pointer flex-col justify-between rounded-[22px] border border-dashed border-blue-200 p-6 text-left transition hover:border-blue-300 hover:shadow-md dark:border-blue-900/60 dark:hover:border-blue-700"
+                                        style="background: linear-gradient(180deg, rgb(239 246 255) 0%, #ffffff 100%)"
                                     >
-                                        <div
-                                            class="flex h-12 w-12 items-center justify-center rounded-xl bg-stone-100 text-stone-500 dark:bg-gray-800 dark:text-stone-300"
-                                        >
-                                            <mat-icon>description</mat-icon>
-                                        </div>
-                                        <p class="mt-4 max-w-sm text-sm text-stone-500 dark:text-stone-400">
-                                            {{ t('smartBatchLanding.createBlankTemplateHint') }}
-                                        </p>
-                                        <button
-                                            type="button"
-                                            class="mt-5 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-stone-950 px-4 text-sm font-medium text-white transition hover:bg-stone-800 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200"
-                                            (click)="createBlankTemplate()"
-                                        >
-                                            <mat-icon class="!h-4 !w-4 !text-base">add</mat-icon>
-                                            {{ t('smartBatchLanding.createBlankTemplate') }}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="mt-2 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium text-stone-700 transition hover:bg-stone-100 disabled:opacity-60 dark:text-stone-200 dark:hover:bg-gray-800"
-                                            [disabled]="isImportingTemplate()"
-                                            (click)="templateImportInput.click()"
-                                        >
-                                            <mat-icon class="!h-4 !w-4 !text-base">upload_file</mat-icon>
-                                            {{ t('smartBatchLanding.importTemplate') }}
-                                        </button>
-                                    </div>
-                                } @else {
-                                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                                        @for (template of clientTemplates(); track template._id) {
-                                            <article
-                                                class="group relative flex h-full cursor-pointer flex-col rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-stone-300 hover:shadow-sm dark:border-gray-800 dark:bg-gray-950/40 dark:hover:border-gray-700"
-                                                (click)="openTemplatePreview(template)"
+                                        <div class="flex flex-col gap-3">
+                                            <div
+                                                class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100/80 text-slate-700 transition group-hover:bg-blue-200/70"
                                             >
-                                                <div class="mb-3 flex items-center justify-end gap-1">
+                                                <mat-icon class="!h-5 !w-5 !text-[20px]">add_circle_outline</mat-icon>
+                                            </div>
+                                            <h3 class="mt-1 text-[17px] font-bold tracking-tight text-slate-900">
+                                                {{ t('smartBatchLanding.newTemplateCardTitle') }}
+                                            </h3>
+                                            <p class="text-[13px] leading-relaxed text-slate-600">
+                                                {{ t('smartBatchLanding.newTemplateCardBody') }}
+                                            </p>
+                                        </div>
+                                        <div class="mt-6 flex justify-end">
+                                            <span
+                                                class="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition group-hover:bg-blue-700"
+                                            >
+                                                {{ t('smartBatchLanding.newTemplateCardCta') }}
+                                                <span aria-hidden="true">›</span>
+                                            </span>
+                                        </div>
+                                    </button>
+
+                                    @for (template of clientTemplates(); track template._id) {
+                                        <article
+                                            class="group relative flex h-full cursor-pointer flex-col rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-stone-300 hover:shadow-sm dark:border-gray-800 dark:bg-gray-950/40 dark:hover:border-gray-700"
+                                            (click)="openTemplatePreview(template)"
+                                        >
+                                            <div class="mb-3 flex items-center justify-between gap-1">
+                                                <div class="flex items-center gap-1.5 min-w-0">
+                                                    @if (teamLabel(template.team); as tplTeamName) {
+                                                        <span class="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-medium text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 truncate">
+                                                            {{ tplTeamName }}
+                                                        </span>
+                                                    }
+                                                </div>
+                                                <div class="flex items-center justify-end gap-1">
+                                                    @if (template._id) {
+                                                        <button
+                                                            type="button"
+                                                            mat-icon-button
+                                                            (click)="copyEntityId(template._id, $event)"
+                                                            [matTooltip]="t('staffRbac.common.copy') + ' Template ID'"
+                                                        >
+                                                            <mat-icon class="icon-size-5">content_copy</mat-icon>
+                                                        </button>
+                                                    }
+                                                    @if (template._id && canAssignTeams() && teams().length > 0) {
+                                                        <button
+                                                            type="button"
+                                                            mat-icon-button
+                                                            [matMenuTriggerFor]="assignTplTeamMenu"
+                                                            (click)="$event.stopPropagation()"
+                                                            [matTooltip]="t('staffRbac.teams.assignTeamAction')"
+                                                        >
+                                                            <mat-icon class="icon-size-5">group_work</mat-icon>
+                                                        </button>
+                                                        <mat-menu #assignTplTeamMenu="matMenu">
+                                                            @for (tm of teams(); track tm._id) {
+                                                                <button mat-menu-item (click)="assignResourceToTeam('smartReportTemplates', template._id, tm._id, $event)">
+                                                                    {{ tm.name }}
+                                                                </button>
+                                                            }
+                                                            <button mat-menu-item (click)="assignResourceToTeam('smartReportTemplates', template._id, 'unassigned', $event)">
+                                                                {{ t('staffRbac.teams.filterUnassigned') }}
+                                                            </button>
+                                                        </mat-menu>
+                                                    }
                                                     <button
+                                                        *hasStaffPermission="'smartReportsTemplates.update'"
                                                         type="button"
                                                         mat-icon-button
                                                         (click)="openTemplateEditor(template, $event)"
@@ -544,6 +865,7 @@
                                                         <mat-icon class="icon-size-5">edit</mat-icon>
                                                     </button>
                                                     <button
+                                                        *hasStaffPermission="'smartReportsTemplates.export'"
                                                         type="button"
                                                         mat-icon-button
                                                         [disabled]="exportingTemplateId() !== null"
@@ -557,6 +879,7 @@
                                                         }
                                                     </button>
                                                     <button
+                                                        *hasStaffPermission="'smartReportsTemplates.delete'"
                                                         type="button"
                                                         mat-icon-button
                                                         color="warn"
@@ -566,117 +889,186 @@
                                                         <mat-icon class="icon-size-5">delete</mat-icon>
                                                     </button>
                                                 </div>
+                                            </div>
 
-                                                <ng-container
-                                                    [ngTemplateOutlet]="templateThumb"
-                                                    [ngTemplateOutletContext]="{
-                                                        template: template,
-                                                        icon: 'description',
-                                                    }"
-                                                ></ng-container>
+                                            <ng-container
+                                                [ngTemplateOutlet]="templateThumb"
+                                                [ngTemplateOutletContext]="{
+                                                    template: template,
+                                                    icon: 'description',
+                                                }"
+                                            ></ng-container>
 
-                                                <h3
-                                                    class="mt-3 flex items-center gap-2 text-base font-semibold text-stone-950 dark:text-white"
-                                                >
+                                            <h3
+                                                class="mt-3 flex items-center gap-2 text-base font-semibold text-stone-950 dark:text-white"
+                                            >
+                                                <span
+                                                    class="h-3 w-3 shrink-0 rounded-full border border-black/10"
+                                                    [style.background]="template.identityColor || '#000000'"
+                                                ></span>
+                                                <span class="line-clamp-1">{{ template.name }}</span>
+                                            </h3>
+                                            <p
+                                                class="mt-3 line-clamp-2 flex-1 text-sm text-stone-500 dark:text-stone-400"
+                                            >
+                                                {{
+                                                    template.description ||
+                                                        t('smartBatchLanding.noDescription')
+                                                }}
+                                            </p>
+                                            <div
+                                                class="mt-5 grid grid-cols-2 gap-3 border-t border-stone-200/80 pt-4 dark:border-gray-800"
+                                            >
+                                                <div class="rounded-xl border border-stone-200 p-3 dark:border-gray-800">
                                                     <span
-                                                        class="h-3 w-3 shrink-0 rounded-full border border-black/10"
-                                                        [style.background]="template.identityColor || '#000000'"
-                                                    ></span>
-                                                    <span class="line-clamp-1">{{ template.name }}</span>
-                                                </h3>
-                                                <p
-                                                    class="mt-3 line-clamp-2 flex-1 text-sm text-stone-500 dark:text-stone-400"
-                                                >
-                                                    {{
-                                                        template.description ||
-                                                            t('smartBatchLanding.noDescription')
-                                                    }}
-                                                </p>
-                                                <div
-                                                    class="mt-5 grid grid-cols-2 gap-3 border-t border-stone-200/80 pt-4 dark:border-gray-800"
-                                                >
-                                                    <div class="rounded-xl border border-stone-200 p-3 dark:border-gray-800">
-                                                        <span
-                                                            class="text-xs font-medium uppercase tracking-[0.14em] text-stone-400"
-                                                            >{{ t('smartBatchLanding.sections') }}</span
-                                                        >
-                                                        <p
-                                                            class="mt-1 text-lg font-semibold text-stone-950 dark:text-white"
-                                                        >
-                                                            {{ template.sections?.length ?? 0 }}
-                                                        </p>
-                                                    </div>
-                                                    <div class="rounded-xl border border-stone-200 p-3 dark:border-gray-800">
-                                                        <span
-                                                            class="text-xs font-medium uppercase tracking-[0.14em] text-stone-400"
-                                                            >{{ t('smartBatchLanding.linkedTo') }}</span
-                                                        >
-                                                        <p
-                                                            class="mt-1 truncate text-sm font-medium text-stone-950 dark:text-white"
-                                                        >
-                                                            @if (template.batchConfiguration) {
-                                                                {{ getConfigName(template.batchConfiguration) }}
-                                                            } @else {
-                                                                {{ t('smartBatchLanding.standalone') }}
-                                                            }
-                                                        </p>
-                                                    </div>
+                                                        class="text-xs font-medium uppercase tracking-[0.14em] text-stone-400"
+                                                        >{{ t('smartBatchLanding.sections') }}</span
+                                                    >
+                                                    <p
+                                                        class="mt-1 text-lg font-semibold text-stone-950 dark:text-white"
+                                                    >
+                                                        {{ template.sections?.length ?? 0 }}
+                                                    </p>
                                                 </div>
+                                                <div class="rounded-xl border border-stone-200 p-3 dark:border-gray-800">
+                                                    <span
+                                                        class="text-xs font-medium uppercase tracking-[0.14em] text-stone-400"
+                                                        >{{ t('smartBatchLanding.linkedTo') }}</span
+                                                    >
+                                                    <p
+                                                        class="mt-1 truncate text-sm font-medium text-stone-950 dark:text-white"
+                                                    >
+                                                        @if (template.batchConfiguration) {
+                                                            {{ getConfigName(template.batchConfiguration) }}
+                                                        } @else {
+                                                            {{ t('smartBatchLanding.standalone') }}
+                                                        }
+                                                    </p>
+                                                </div>
+                                            </div>
 
-                                                <button
-                                                    type="button"
-                                                    class="mt-5 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-stone-950 px-4 text-sm font-medium text-white transition hover:bg-stone-800 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200"
-                                                    (click)="useClientTemplate(template, $event)"
-                                                >
-                                                    {{ t('smartBatchSystemPresets.useTemplate') }}
-                                                    <mat-icon class="!h-4 !w-4 !text-base">arrow_forward</mat-icon>
-                                                </button>
-                                            </article>
-                                        }
-                                    </div>
-                                }
+                                            <button
+                                                type="button"
+                                                class="mt-5 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-stone-950 px-4 text-sm font-medium text-white transition hover:bg-stone-800 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200"
+                                                (click)="useClientTemplate(template, $event)"
+                                            >
+                                                {{ t('smartBatchSystemPresets.useTemplate') }}
+                                                <mat-icon class="!h-4 !w-4 !text-base">arrow_forward</mat-icon>
+                                            </button>
+                                        </article>
+                                    }
+                                </div>
                             </div>
                         </section>
                     }
                 }
+
+                <!-- Related documentation section (matches /human-authn/demos) -->
+                <app-demo-related-docs-section [items]="relatedDocs()" />
             </div>
         </main>
     </div>
 
-    @if (previewTemplate(); as preview) {
-        <div
-            class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/70 p-4"
-            (click)="closeTemplatePreview()"
-        >
-            <div
-                class="flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-gray-950"
-                (click)="$event.stopPropagation()"
-            >
+    <dialog
+        #previewDialog
+        class="sb-preview-dialog rounded-2xl border border-stone-200/80 bg-white shadow-2xl dark:border-gray-800 dark:bg-gray-950"
+        [attr.closedby]="previewRunMode() ? 'none' : 'any'"
+        aria-labelledby="smart-batch-preview-title"
+        (cancel)="onPreviewDialogCancel($event)"
+        (close)="onPreviewDialogClose()"
+        (pointerdown)="onPreviewDialogPointerDown($event)"
+        (pointerup)="onPreviewDialogPointerUp($event)"
+    >
+        @if (previewTemplate(); as preview) {
+            @let target = previewRunTarget();
+            <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
                 <div
-                    class="flex items-start justify-between gap-4 border-b border-stone-200 px-5 py-4 dark:border-gray-800"
+                    class="flex items-center justify-between gap-4 border-b border-stone-200 px-5 py-4 dark:border-gray-800"
                 >
                     <div class="min-w-0">
-                        <p class="text-xs font-medium uppercase tracking-wide text-stone-400">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-400 dark:text-stone-500">
                             {{ t('smartBatchLanding.templatePreviewHint') }}
                         </p>
-                        <h2 class="mt-1 truncate text-lg font-semibold text-stone-950 dark:text-white">
+                        <h1
+                            id="smart-batch-preview-title"
+                            class="mt-0.5 truncate text-lg font-semibold tracking-tight text-stone-950 dark:text-white"
+                        >
                             {{ templateTitle(preview) }}
-                        </h2>
+                        </h1>
                     </div>
-                    <button
-                        type="button"
-                        mat-icon-button
-                        (click)="closeTemplatePreview()"
-                        [attr.aria-label]="t('smartBatchLanding.templatePreviewClose')"
-                    >
-                        <mat-icon>close</mat-icon>
-                    </button>
+                    <div class="flex shrink-0 items-center gap-2">
+                        @if (previewAgentKitContext()) {
+                            <button
+                                type="button"
+                                class="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-950 dark:focus-visible:ring-white"
+                                [ngClass]="
+                                    previewShowAgentKit()
+                                        ? 'border-stone-950 bg-stone-950 text-white dark:border-white dark:bg-white dark:text-stone-950'
+                                        : 'border-stone-200 bg-white text-stone-700 hover:border-stone-400 hover:text-stone-950 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:border-gray-500 dark:hover:text-white'
+                                "
+                                [attr.aria-pressed]="previewShowAgentKit()"
+                                (click)="togglePreviewAgentKit($event)"
+                            >
+                                <mat-icon class="!h-4 !w-4 !text-base">{{ previewShowAgentKit() ? 'visibility' : 'code' }}</mat-icon>
+                                <span>{{ previewShowAgentKit() ? t('smartReportKit.backToPreview') : t('smartReportKit.previewButton') }}</span>
+                            </button>
+                        }
+                        @if (preview.type === 'System' && isSystemPresetAvailable(preview)) {
+                            <button
+                                type="button"
+                                class="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 text-xs font-medium text-stone-700 transition hover:border-stone-400 hover:text-stone-950 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:border-gray-500 dark:hover:text-white"
+                                [disabled]="previewRunMode() !== null"
+                                [title]="t('smartBatchSystemPresets.editCopyHint')"
+                                (click)="editPreviewTemplate(preview, $event)"
+                            >
+                                <mat-icon class="!h-4 !w-4 !text-base">edit</mat-icon>
+                                <span>{{ t('smartBatchSystemPresets.editCopy') }}</span>
+                            </button>
+                        } @else if (preview.type !== 'System' && preview._id) {
+                            <button
+                                type="button"
+                                class="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 text-xs font-medium text-stone-700 transition hover:border-stone-400 hover:text-stone-950 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:border-gray-500 dark:hover:text-white"
+                                [disabled]="previewRunMode() !== null"
+                                (click)="editPreviewTemplate(preview, $event)"
+                            >
+                                <mat-icon class="!h-4 !w-4 !text-base">edit</mat-icon>
+                                <span>{{ t('smartBatchLanding.edit') }}</span>
+                            </button>
+                        }
+                        <button
+                            type="button"
+                            class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-stone-500 transition hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-950 disabled:cursor-not-allowed disabled:opacity-50 dark:text-stone-400 dark:hover:bg-gray-800 dark:hover:text-white dark:focus-visible:ring-white"
+                            [disabled]="previewRunMode() !== null"
+                            (click)="closeTemplatePreview()"
+                            [attr.aria-label]="t('smartBatchLanding.templatePreviewClose')"
+                        >
+                            <mat-icon>close</mat-icon>
+                        </button>
+                    </div>
                 </div>
-                <div class="min-h-[50vh] flex-1 overflow-auto bg-stone-100 p-4 dark:bg-gray-900 sm:p-6">
-                    @if (previewLoading()) {
-                        <div class="flex min-h-[50vh] flex-col items-center justify-center gap-3">
+
+                <div class="min-h-[46vh] flex-1 overflow-auto bg-stone-100 p-4 dark:bg-gray-900 sm:p-6">
+                    @if (previewShowAgentKit() && previewAgentKitContext(); as kitContext) {
+                        <smart-report-agent-kit [context]="kitContext" [compact]="true"></smart-report-agent-kit>
+                    } @else if (previewLoading()) {
+                        <div class="flex min-h-[46vh] flex-col items-center justify-center gap-3">
                             <mat-spinner diameter="36"></mat-spinner>
                             <p class="text-sm text-stone-500">{{ t('smartBatchLanding.templatePreviewLoading') }}</p>
+                        </div>
+                    } @else if (previewHtmlDoc()) {
+                        <iframe
+                            sandbox=""
+                            [attr.title]="templateTitle(preview)"
+                            [srcdoc]="previewHtmlDoc()"
+                            class="h-[68vh] w-full rounded-xl border border-stone-200 bg-white shadow-sm dark:border-gray-800"
+                        ></iframe>
+                    } @else if (preview.reportTheme && preview.thumbnail?.image) {
+                        <div class="flex justify-center">
+                            <img
+                                [src]="preview.thumbnail!.image"
+                                [alt]="templateTitle(preview)"
+                                class="max-h-[68vh] w-auto rounded-xl border border-stone-200 bg-white shadow-sm dark:border-gray-800"
+                            />
                         </div>
                     } @else {
                         <report-preview
@@ -703,6 +1095,7 @@
                             [legendPosition]="preview.legendPosition || 'left'"
                             [showPageNumbers]="preview.showPageNumbers || false"
                             [pageNumberPosition]="preview.pageNumberPosition || 'bottom-center'"
+                            [pageNumberDivider]="preview.pageNumberDivider || false"
                             [watermarkEnabled]="preview.watermark?.enabled || false"
                             [watermarkType]="preview.watermark?.type || 'text'"
                             [watermarkLogoUrl]="preview.watermark?.logo || undefined"
@@ -726,7 +1119,111 @@
                         ></report-preview>
                     }
                 </div>
+
+                @if (target) {
+                    <footer
+                        class="flex flex-col gap-3 border-t border-stone-200 bg-white px-5 py-3.5 dark:border-gray-800 dark:bg-gray-950 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                        <div class="min-w-0 flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
+                            @if (previewRunError(); as runError) {
+                                <span
+                                    role="alert"
+                                    class="inline-flex items-center gap-1.5 font-medium text-red-600 dark:text-red-400"
+                                >
+                                    <mat-icon class="!h-4 !w-4 shrink-0 !text-base">error_outline</mat-icon>
+                                    <span>{{ runError }}</span>
+                                </span>
+                            } @else if (target.kind === 'config' || target.kind === 'systemPreset') {
+                                @if (previewCountry(); as country) {
+                                    <span class="shrink-0 text-sm leading-none" aria-hidden="true">{{
+                                        getCountryFlag(country)
+                                    }}</span>
+                                }
+                                @if (target.stepCount > 0) {
+                                    <span
+                                        class="shrink-0 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 font-medium text-stone-700 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200"
+                                    >
+                                        {{ target.stepCount }}
+                                        {{
+                                            target.stepCount === 1
+                                                ? t('smartBatchLanding.endpointSingular')
+                                                : t('smartBatchLanding.endpointPlural')
+                                        }}
+                                    </span>
+                                }
+                                <span class="truncate">
+                                    @if (target.kind === 'config' && target.configName) {
+                                        {{ target.configName }}
+                                    } @else {
+                                        {{ t('smartBatchLanding.previewReadySummary') }}
+                                    }
+                                </span>
+                            } @else if (target.kind === 'unlinked') {
+                                <mat-icon class="!h-4 !w-4 shrink-0 !text-base text-stone-400">link_off</mat-icon>
+                                <span>{{ t('smartBatchLanding.previewUnlinkedHint') }}</span>
+                            } @else {
+                                <mat-icon class="!h-4 !w-4 shrink-0 !text-base text-stone-400">schedule</mat-icon>
+                                <span>{{ t('smartBatchLanding.comingSoonHint') }}</span>
+                            }
+                        </div>
+
+                        <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                            @if (target.kind === 'config' || target.kind === 'systemPreset') {
+                                <ng-container *hasStaffPermission="'smartReportsBatch.execute'">
+                                    <button
+                                        type="button"
+                                        class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 text-sm font-medium text-stone-800 transition hover:border-stone-500 hover:bg-stone-50 hover:text-stone-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-950 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:border-gray-500 dark:hover:bg-gray-800 dark:hover:text-white dark:focus-visible:ring-white"
+                                        [disabled]="previewRunMode() !== null"
+                                        (click)="runFromPreview('single', $event)"
+                                    >
+                                        @if (previewRunMode() === 'single') {
+                                            <mat-progress-spinner mode="indeterminate" diameter="15"></mat-progress-spinner>
+                                            <span>{{ t('smartBatchLanding.previewPreparingSingle') }}</span>
+                                        } @else {
+                                            <mat-icon class="!h-4 !w-4 !text-base">{{
+                                                getPreviewSingleIcon(preview)
+                                            }}</mat-icon>
+                                            <span>{{ t('smartBatchLanding.previewRunSingle') }}</span>
+                                        }
+                                    </button>
+                                    <button
+                                        type="button"
+                                        autofocus
+                                        class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-stone-950 px-4 text-sm font-medium text-white shadow-xs transition hover:bg-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-950 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200 dark:focus-visible:ring-white dark:focus-visible:ring-offset-gray-950"
+                                        [disabled]="previewRunMode() !== null"
+                                        (click)="runFromPreview('batch', $event)"
+                                    >
+                                        @if (previewRunMode() === 'batch') {
+                                            <mat-progress-spinner mode="indeterminate" diameter="15"></mat-progress-spinner>
+                                            <span>{{ t('smartBatchLanding.previewPreparingBatch') }}</span>
+                                        } @else {
+                                            <mat-icon class="!h-4 !w-4 !text-base">upload_file</mat-icon>
+                                            <span>{{ t('smartBatchLanding.previewRunBatch') }}</span>
+                                            <mat-icon class="!h-4 !w-4 !text-base">arrow_forward</mat-icon>
+                                        }
+                                    </button>
+                                </ng-container>
+                            } @else if (target.kind === 'unlinked' && preview._id) {
+                                <button
+                                    *hasStaffPermission="'smartReportsTemplates.update'"
+                                    type="button"
+                                    class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 text-sm font-medium text-stone-900 transition hover:border-stone-950 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:hover:border-white"
+                                    (click)="editPreviewTemplate(preview, $event)"
+                                >
+                                    <mat-icon class="!h-4 !w-4 !text-base">edit</mat-icon>
+                                    <span>{{ t('smartBatchLanding.previewEditTemplate') }}</span>
+                                </button>
+                            } @else if (target.kind === 'comingSoon') {
+                                <span
+                                    class="inline-flex min-h-9 items-center rounded-xl border border-stone-200 bg-stone-100 px-3.5 text-xs font-medium text-stone-500 dark:border-gray-800 dark:bg-gray-900 dark:text-stone-400"
+                                >
+                                    {{ t('smartBatchLanding.comingSoon') }}
+                                </span>
+                            }
+                        </div>
+                    </footer>
+                }
             </div>
-        </div>
-    }
+        }
+    </dialog>
 </ng-container>

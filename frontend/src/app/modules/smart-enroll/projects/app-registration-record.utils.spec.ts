@@ -2,12 +2,20 @@ import { describe, expect, it } from 'vitest';
 import {
     buildFailedBiometricAttempts,
     buildManualVerificationReasons,
+    calibrateArcFaceCompareThreshold,
     canRerunCompare,
+    compareMinScoreDisplayPercent,
     documentFaceReasonKey,
     documentFailureReasonKey,
+    isDocNoStorage,
+    isDocPurged,
+    isFaceNoStorage,
+    isFacePurged,
     livenessAttemptUsage,
     livenessScoreBand,
     nameVerificationSkip,
+    recordRetentionNotice,
+    resolveCompareMinScoreUnit,
     resolveCompareStatus,
     resolveOtpStepState,
 } from './app-registration-record.utils';
@@ -165,6 +173,48 @@ describe('documentFailureReasonKey', () => {
     });
 });
 
+describe('resolveCompareStatus & exact liveness boundary', () => {
+    it('honors stored passed:false and compare_min_score on historical OpenCV failures', () => {
+        const historicalFailedWithFlag = {
+            documentValidation: { _id: 'dv1' },
+            biometricValidation: { _id: 'bv1' },
+            documentFace: { base64: 'x' },
+            compareFaceVerification: {
+                result: { score: 0.78, compare_min_score: 0.85, passed: false },
+            },
+            projectFlow: { liveness: { compareMinScore: 0.85, minScore: 0.65 } },
+        } as unknown as AppRegistrationDetail;
+
+        expect(resolveCompareStatus(historicalFailedWithFlag)).toBe('failed');
+        expect(canRerunCompare(historicalFailedWithFlag)).toBe(true);
+
+        const historicalFailedByStoredMin = {
+            documentValidation: { _id: 'dv2' },
+            biometricValidation: { _id: 'bv2' },
+            compareFaceVerification: {
+                result: { score: 0.78, compare_min_score: 0.85 },
+            },
+            projectFlow: { liveness: { compareMinScore: 0.85, minScore: 0.65 } },
+        } as unknown as AppRegistrationDetail;
+
+        expect(resolveCompareStatus(historicalFailedByStoredMin)).toBe('failed');
+    });
+
+    it('mirrors backend completeness by flagging livenessScore <= resolvedLivenessMin as livenessFailed', () => {
+        const record = {
+            status: 'NEEDS_MANUAL_VERIFICATION',
+            documentValidation: { _id: 'dv1' },
+            biometricValidation: { _id: 'bv1', livenessScore: 0.65 },
+            person: { livenessScore: 0.65 },
+            compareFaceVerification: { result: { score: 0.75, passed: true } },
+            projectFlow: { steps: { document: 'mandatory', liveness: 'mandatory' }, liveness: { minScore: 0.65, compareMinScore: 0.7 } },
+        } as unknown as AppRegistrationDetail;
+
+        const reasons = buildManualVerificationReasons(record);
+        expect(reasons.some((r) => r.key.endsWith('livenessFailed'))).toBe(true);
+    });
+});
+
 describe('livenessScoreBand', () => {
     it('separates a capture that nearly passed from one that looks like a screen', () => {
         expect(livenessScoreBand(58, 65)).toBe('nearMiss');
@@ -176,3 +226,128 @@ describe('livenessScoreBand', () => {
         expect(livenessScoreBand(58, null)).toBeNull();
     });
 });
+
+describe('retention detection helpers', () => {
+    it('detects face no-storage via stamped retention metadata', () => {
+        const record = {
+            face: { retention: { mode: 'none' } },
+        } as unknown as AppRegistrationDetail;
+
+        expect(isFaceNoStorage(record)).toBe(true);
+        expect(isFacePurged(record)).toBe(false);
+    });
+
+    it('detects face purged via stamped purgedAt date', () => {
+        const record = {
+            face: { retention: { mode: 'fixed_period', purgedAt: '2026-10-23T12:00:00Z' } },
+        } as unknown as AppRegistrationDetail;
+
+        expect(isFacePurged(record)).toBe(true);
+        expect(isFaceNoStorage(record)).toBe(false);
+    });
+
+    it('infers face no-storage when no media was saved and project retention is none', () => {
+        const record = {
+            status: 'COMPLETED',
+            currentStep: 'end',
+            face: { base64: null, url: null },
+            biometricValidation: { status: 'validated' },
+        } as unknown as AppRegistrationDetail;
+
+        const projectRetention = {
+            enabled: true,
+            mode: 'none' as const,
+        };
+
+        expect(isFaceNoStorage(record, projectRetention)).toBe(true);
+    });
+
+    it('detects document no-storage and purge status', () => {
+        const noStorageDoc = {
+            documentValidation: {
+                status: 'validated',
+                retention: { mode: 'none' },
+            },
+        } as unknown as AppRegistrationDetail;
+
+        const purgedDoc = {
+            documentValidation: {
+                status: 'validated',
+                retention: { mode: 'fixed_period', purgedAt: '2026-10-23T12:00:00Z' },
+            },
+        } as unknown as AppRegistrationDetail;
+
+        expect(isDocNoStorage(noStorageDoc)).toBe(true);
+        expect(isDocPurged(noStorageDoc)).toBe(false);
+
+        expect(isDocPurged(purgedDoc)).toBe(true);
+        expect(isDocNoStorage(purgedDoc)).toBe(false);
+    });
+
+    it('builds correct recordRetentionNotice for purged and no-storage records', () => {
+        const purgedRecord = {
+            face: { retention: { purgedAt: '2026-10-23T12:00:00Z' } },
+        } as unknown as AppRegistrationDetail;
+
+        const noticePurged = recordRetentionNotice(purgedRecord);
+        expect(noticePurged?.type).toBe('purged');
+        expect(noticePurged?.icon).toBe('heroicons_outline:trash');
+
+        const noStorageRecord = {
+            face: { retention: { mode: 'none' } },
+        } as unknown as AppRegistrationDetail;
+
+        const noticeNoStorage = recordRetentionNotice(noStorageRecord);
+        expect(noticeNoStorage?.type).toBe('noStorage');
+        expect(noticeNoStorage?.icon).toBe('heroicons_outline:shield-check');
+
+        const normalRecord = {
+            face: { url: 'https://cdn.example.com/selfie.jpg' },
+        } as unknown as AppRegistrationDetail;
+
+        expect(recordRetentionNotice(normalRecord)).toBeNull();
+    });
+});
+
+describe('Normalized compare threshold preservation on flows', () => {
+    it('preserves normalized flow thresholds cleanly across 0.60–0.95 without shrinking', () => {
+        expect(calibrateArcFaceCompareThreshold(0.85)).toBe(0.85);
+        expect(calibrateArcFaceCompareThreshold(0.9)).toBe(0.9);
+        expect(calibrateArcFaceCompareThreshold(0.95)).toBe(0.95);
+        expect(calibrateArcFaceCompareThreshold(0.65)).toBe(0.65);
+        expect(calibrateArcFaceCompareThreshold(null)).toBe(0.75);
+    });
+
+    it('avoids false staleThreshold or faceCompareFailed reasons on 0.85 flows', () => {
+        const record = {
+            status: 'NEEDS_MANUAL_VERIFICATION',
+            projectFlow: flow,
+            compareFaceVerification: {
+                result: { score: 0.88, compare_min_score: 0.85, passed: true },
+            },
+            biometricValidation: { status: 'validated', livenessScore: 0.82 },
+        } as unknown as AppRegistrationDetail;
+
+        expect(resolveCompareMinScoreUnit(record)).toBe(0.85);
+        expect(compareMinScoreDisplayPercent(record)).toBe(85);
+        const reasonKeys = buildManualVerificationReasons(record).map((r) => r.key);
+        expect(reasonKeys).not.toContain('smartEnrollProjects.recordDetail.manualReason.staleThreshold');
+        expect(reasonKeys).not.toContain('smartEnrollProjects.recordDetail.manualReason.faceCompareFailed');
+    });
+
+    it('still flags genuine mismatches and drifted flow thresholds', () => {
+        const record = {
+            status: 'NEEDS_MANUAL_VERIFICATION',
+            projectFlow: { ...flow, liveness: { attemptLimit: 3, compareMinScore: 0.75, minScore: 0.65 } },
+            compareFaceVerification: {
+                result: { score: 0.72, compare_min_score: 0.6 },
+            },
+            biometricValidation: { status: 'validated', livenessScore: 0.82 },
+        } as unknown as AppRegistrationDetail;
+
+        const reasonKeys = buildManualVerificationReasons(record).map((r) => r.key);
+        expect(reasonKeys).toContain('smartEnrollProjects.recordDetail.manualReason.staleThreshold');
+        expect(reasonKeys).toContain('smartEnrollProjects.recordDetail.manualReason.faceCompareFailed');
+    });
+});
+

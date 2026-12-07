@@ -1,9 +1,16 @@
 import { computed, Injectable, signal } from '@angular/core';
 import { AppFeature, BatchConfiguration, SmartBatch, SmartBatchExecutor } from '../smart-batch.service';
 import { ReportHeaderLogo, ReportSection, ReportSheetImage, SmartReportTemplate } from '../smart-report.service';
+import {
+    defaultScoreSettings,
+    defaultThemeTokens,
+    type ReportThemeId,
+    type ReportThemeTokens,
+    type ScoreSettings,
+} from '../report-theme/report-theme.model';
 import { chainProfileForFeature } from '../endpoint-chain.util';
 import { ReportCustomFont } from '../report-fonts.util';
-import { emptyFlowGraph, endpointNodes, flowSeedFields, FlowGraph } from '../endpoint-flow-graph.util';
+import { emptyFlowGraph, endpointNodes, flowOptionalSeedFields, flowSeedFields, hydrateFlowGraph, FlowGraph } from '../endpoint-flow-graph.util';
 import {
     buildInputRow,
     GuideEntity,
@@ -30,8 +37,8 @@ export class VisitaGuideStateService {
     entities = signal<GuideEntity[]>([]);
     countryIsos = signal<string[]>([]);
     mode = signal<GuideMode | null>(null);
-    /** queue = Async (background). browser = Sync (this tab). */
-    executor = signal<SmartBatchExecutor>('queue');
+    /** queue = Async (background). browser = Sync (this tab). New flows start in Sync. */
+    executor = signal<SmartBatchExecutor>('browser');
     inputValues = signal<Record<string, string>>({});
     selectedFeatures = signal<AppFeature[]>([]);
     flowGraph = signal<FlowGraph>(emptyFlowGraph());
@@ -46,10 +53,16 @@ export class VisitaGuideStateService {
     clonedTemplate = signal<SmartReportTemplate | null>(null);
     selectedTemplate = signal<SmartReportTemplate | null>(null);
     templateChoice = signal<GuideTemplateChoice | null>(null);
+    /** `simulated` designs with prepared samples and never calls the Data API. */
+    designSource = signal<'live' | 'simulated' | null>(null);
     includeItems = signal<GuideIncludeItem[]>([]);
     layoutSections = signal<ReportSection[]>([]);
 
     reportTitle = signal('');
+    /** Active cover direction. Freeform templates ignore it until a theme block is on the sheet. */
+    reportTheme = signal<ReportThemeId>('premium_dark');
+    themeTokens = signal<ReportThemeTokens>(defaultThemeTokens('premium_dark'));
+    scoreSettings = signal<ScoreSettings>({ ...defaultScoreSettings(), enabled: false });
     primaryColor = signal('#0f172a');
     identityColor = signal('#000000');
     pageBackgroundColor = signal('#ffffff');
@@ -82,6 +95,7 @@ export class VisitaGuideStateService {
     pageNumberPosition = signal<
         'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'
     >('bottom-center');
+    pageNumberDivider = signal(false);
     pageSize = signal<'A4' | 'Letter' | 'Legal'>('A4');
     orientation = signal<'portrait' | 'landscape'>('portrait');
     pdfEngine = signal<'puppeteer' | 'pdfkit'>('puppeteer');
@@ -101,6 +115,8 @@ export class VisitaGuideStateService {
     step = signal<GuideStepId>('intent');
     /** Opened a saved template in the layout designer from the workspace. */
     editingSavedLayout = signal(false);
+    /** Layout asked for another consult: country, category, then the endpoint flow. */
+    addingConsult = signal(false);
 
     inputFields = computed(() => {
         const features = this.selectedFeatures();
@@ -108,13 +124,18 @@ export class VisitaGuideStateService {
         const profiles = Object.fromEntries(
             features.filter((feature) => feature._id).map((feature) => [feature._id, chainProfileForFeature(feature)])
         );
-        const seed = endpointNodes(graph).length ? flowSeedFields(graph, profiles) : undefined;
-        return inputFieldsFor(this.entities(), this.countryIsos()[0] ?? 'co', features, seed);
+        const hydrated = hydrateFlowGraph(graph, features);
+        const seeds = flowSeedFields(hydrated, profiles);
+        const seed = endpointNodes(hydrated).length || seeds.length ? seeds : undefined;
+        const optional = endpointNodes(hydrated).length ? flowOptionalSeedFields(hydrated, profiles) : undefined;
+        return inputFieldsFor(this.entities(), this.countryIsos()[0] ?? 'co', features, seed, optional);
     });
 
     isMixed = computed(() => this.entities().length > 1);
 
     visibleSteps = computed((): GuideStepId[] => {
+        if (this.addingConsult()) return ['country', 'entity', 'endpoints', 'layout', 'generate'];
+        if (this.designSource() === 'simulated') return ['layout', 'generate'];
         if (this.editingSavedLayout()) return ['layout', 'generate'];
         const intent = this.intent();
         const steps: GuideStepId[] = ['intent'];
@@ -139,6 +160,7 @@ export class VisitaGuideStateService {
     });
 
     applyDeductions(): void {
+        if (this.addingConsult()) return;
         const fromIntent = intentEntity(this.intent());
         if (fromIntent && (this.entities().length !== 1 || this.entities()[0] !== fromIntent)) {
             this.entities.set([fromIntent]);
@@ -170,13 +192,17 @@ export class VisitaGuideStateService {
         const profiles = Object.fromEntries(
             features.filter((feature) => feature._id).map((feature) => [feature._id, chainProfileForFeature(feature)])
         );
-        const seed = endpointNodes(graph).length ? flowSeedFields(graph, profiles) : undefined;
+        const hydrated = hydrateFlowGraph(graph, features);
+        const seeds = flowSeedFields(hydrated, profiles);
+        const seed = endpointNodes(hydrated).length || seeds.length ? seeds : undefined;
+        const optional = endpointNodes(hydrated).length ? flowOptionalSeedFields(hydrated, profiles) : undefined;
         return buildInputRow(
             this.entities(),
             this.countryIsos()[0] ?? 'co',
             this.inputValues(),
             features,
-            seed
+            seed,
+            optional
         );
     }
 
@@ -199,9 +225,14 @@ export class VisitaGuideStateService {
         this.clonedTemplate.set(null);
         this.selectedTemplate.set(null);
         this.templateChoice.set(null);
+        this.designSource.set(null);
+        this.addingConsult.set(false);
         this.includeItems.set([]);
         this.layoutSections.set([]);
         this.reportTitle.set('');
+        this.reportTheme.set('premium_dark');
+        this.themeTokens.set(defaultThemeTokens('premium_dark'));
+        this.scoreSettings.set({ ...defaultScoreSettings(), enabled: false });
         this.primaryColor.set('#0f172a');
         this.identityColor.set('#000000');
         this.pageBackgroundColor.set('#ffffff');
@@ -231,6 +262,7 @@ export class VisitaGuideStateService {
         this.watermarkRotation.set(-15);
         this.showPageNumbers.set(true);
         this.pageNumberPosition.set('bottom-center');
+        this.pageNumberDivider.set(false);
         this.pageSize.set('A4');
         this.orientation.set('portrait');
         this.pdfEngine.set('puppeteer');

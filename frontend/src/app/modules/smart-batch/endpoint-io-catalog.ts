@@ -572,6 +572,42 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
             ]
         }
     },
+    "colombia_api_cedula_barcode": {
+        "inputs": [
+            "backImage",
+            "documentType",
+            "documentNumber",
+            "firstName",
+            "lastName",
+            "gender",
+            "dateOfBirth",
+            "bloodType",
+            "barcodeReadAttempts"
+        ],
+        "outputs": [
+            "verdict",
+            "barcode",
+            "decoded",
+            "attempts",
+            "reason",
+            "matchScores",
+            "disagreements",
+            "documentNumber",
+            "primerNombre",
+            "segundoNombre",
+            "primerApellido",
+            "segundoApellido",
+            "gender",
+            "dateOfBirth",
+            "bloodType",
+            "fullName"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC"
+            ]
+        }
+    },
     "colombia_api_adres": {
         "inputs": [
             "documentType",
@@ -648,7 +684,14 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
         "inputs": [
             "plate"
         ],
-        "outputs": []
+        "outputs": [
+            "plate",
+            "make",
+            "model",
+            "modelYear",
+            "vehicleType",
+            "vin"
+        ]
     },
     "world_api_interpol": {
         "inputs": [
@@ -770,6 +813,68 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
             ]
         }
     },
+    "mexico_api_rfc_lookup": {
+        "inputs": [
+            "documentType",
+            "documentNumber"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "curp",
+            "rfc",
+            "homoclave",
+            "personType",
+            "checkDigitValid",
+            "firstName",
+            "lastName",
+            "fullName",
+            "paternalSurname",
+            "maternalSurname",
+            "dateOfBirth",
+            "gender",
+            "sex",
+            "state",
+            "stateCode",
+            "country",
+            "nationality",
+            "satCompliance"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CURP",
+                "RFC"
+            ]
+        }
+    },
+    "mexico_api_issste_affiliation": {
+        "inputs": [
+            "documentType",
+            "documentNumber",
+            "includePdf"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "curp",
+            "firstName",
+            "lastName",
+            "fullName",
+            "paternalSurname",
+            "maternalSurname",
+            "dateOfBirth",
+            "gender",
+            "sex",
+            "affiliationStatus",
+            "affiliationStatusDescription",
+            "certificate"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CURP"
+            ]
+        }
+    },
     "peru_api_vehicle": {
         "inputs": [
             "plate"
@@ -792,7 +897,93 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
         "inputs": [
             "plate"
         ],
-        "outputs": []
+        "outputs": [
+            "brand",
+            "chasisSerial",
+            "color",
+            "engineSerial",
+            "model",
+            "office",
+            "owners",
+            "plate",
+            "serial",
+            "status",
+            "technicalSheet",
+            "engine",
+            "engineDescription",
+            "fuel",
+            "powerHp",
+            "performance",
+            "cityConsumption",
+            "highwayConsumption",
+            "dimensions",
+            "length",
+            "width",
+            "height",
+            "wheelbase",
+            "curbWeight",
+            "fuelTank",
+            "doors",
+            "occupants",
+            "vin",
+            "year"
+        ]
+    },
+    "peru_api_vehicle_setare_arequipa": {
+        "inputs": [
+            "plate"
+        ],
+        "outputs": [
+            "hasActivePermit",
+            "latestPermit",
+            "permitNumber",
+            "manufactureYear",
+            "plate",
+            "permitType",
+            "companyName",
+            "issueDate",
+            "expirationDate",
+            "status",
+            "permits"
+        ]
+    },
+    "peru_api_vehicle_citv": {
+        "inputs": [
+            "plate"
+        ],
+        "outputs": [
+            "plate",
+            "found",
+            "hasValidCertificate",
+            "latestCertificate",
+            "certificateNumber",
+            "status",
+            "result",
+            "validFrom",
+            "validUntil",
+            "certifyingCompany",
+            "serviceType",
+            "address",
+            "certificates"
+        ]
+    },
+    "peru_api_vehicle_sat_captura": {
+        "inputs": [
+            "plate"
+        ],
+        "outputs": [
+            "plate",
+            "hasCaptureOrder",
+            "message",
+            "reportDate",
+            "orders",
+            "concept",
+            "amount",
+            "status",
+            "period",
+            "documentNumber",
+            "date"
+        ]
     },
     "peru_api_vehicle_soat": {
         "inputs": [
@@ -1177,7 +1368,21 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
             "documentType",
             "documentNumber"
         ],
-        "outputs": [],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "businessName",
+            "conditionTaxpayer",
+            "stateTaxpayer",
+            "address",
+            "simpleaddress",
+            "nameVia",
+            "state",
+            "province",
+            "district",
+            "zoneCode",
+            "zoneType"
+        ],
         "inputEnums": {
             "documentType": [
                 "RUC"
@@ -1441,6 +1646,36 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
             ]
         }
     },
+    "colombia_api_sicaac_cases": {
+        "inputs": [
+            "documentType",
+            "documentNumber"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "mechanism",
+            "hasRecords",
+            "totalCases",
+            "summary",
+            "cases"
+        ]
+    },
+    "colombia_api_sicaac_insolvency": {
+        "inputs": [
+            "documentType",
+            "documentNumber"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "mechanism",
+            "hasRecords",
+            "totalCases",
+            "summary",
+            "cases"
+        ]
+    },
     "colombia_api_judicial_processes": {
         "inputs": [
             "documentType",
@@ -1552,7 +1787,58 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
             "documentType",
             "documentNumber"
         ],
-        "outputs": [],
+        "outputs": [
+            "bloodType",
+            "departmentCode",
+            "documentNumber",
+            "documentType",
+            "firstName",
+            "fullName",
+            "hasLicensesA",
+            "hasLicensesAIV",
+            "hasLicensesB",
+            "hasProcedureInProgress",
+            "hasProcedureInProgressA",
+            "hasProcedureInProgressB",
+            "hasProvisionalPermit",
+            "hasRegulatoryCourses",
+            "hasSexualHarassmentCourse",
+            "lastName",
+            "licenses",
+            "licenseNumber",
+            "correlation",
+            "licenseCategory",
+            "expirationDate",
+            "licenseStatus",
+            "electronicLicense",
+            "restrictions",
+            "issuanceCenter",
+            "issueDate",
+            "maternalLastName",
+            "organDonation",
+            "paternalLastName",
+            "procedures",
+            "procedure",
+            "category",
+            "expeditionDate",
+            "revalidationDate",
+            "status",
+            "restriction1",
+            "restriction2",
+            "proceduresAIV",
+            "proceduresB",
+            "provisionalPermit",
+            "regulatoryCourses",
+            "certificateStatus",
+            "serviceType",
+            "enrollmentDate",
+            "startDate",
+            "endDate",
+            "hours",
+            "sanctions",
+            "sexualHarassmentCourses",
+            "tickets"
+        ],
         "inputEnums": {
             "documentType": [
                 "DNI"
@@ -2103,6 +2389,19 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
             "names",
             "procedure",
             "restrictions"
+        ]
+    },
+    "chile_api_driver_license_block": {
+        "inputs": [
+            "documentNumber"
+        ],
+        "outputs": [
+            "documentNumber",
+            "fullName",
+            "hasBlock",
+            "blockStatusText",
+            "licenseNumber",
+            "block"
         ]
     },
     "api_autodata_manufacturers": {
@@ -4149,6 +4448,7 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
             "documentNumber",
             "documentType",
             "expeditionDate",
+            "date",
             "expeditionPlace",
             "municipio",
             "departamento",
@@ -4636,5 +4936,1318 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
             "licenseNumber"
         ],
         "outputs": []
-    }
+    },
+    "colombia_api_jcc_sanctions": {
+        "inputs": [
+            "documentType",
+            "documentNumber"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "hasSanctions",
+            "totalSanctions",
+            "sanctions"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "CE",
+                "NIT"
+            ]
+        }
+    },
+    "colombia_api_paco_sanctions": {
+        "inputs": [
+            "documentType",
+            "documentNumber"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "contractorName",
+            "hasSanctions",
+            "summary",
+            "contractsCount",
+            "reportPdfUrl"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "CE",
+                "NIT"
+            ]
+        }
+    },
+    "colombia_api_rama_jepms": {
+        "inputs": [
+            "documentType",
+            "documentNumber",
+            "city"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "city",
+            "courtOfEPMS",
+            "filingNumber",
+            "name",
+            "representative",
+            "court",
+            "receiptDate",
+            "year"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "CE"
+            ]
+        }
+    },
+    "colombia_api_adverse_media": {
+        "inputs": [
+            "fullName",
+            "documentType",
+            "documentNumber"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "hasAdverseMedia",
+            "totalArticles",
+            "riskScore",
+            "riskLevel",
+            "articles"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "NIT"
+            ]
+        }
+    },
+    "world_api_cia_world_leaders": {
+        "inputs": [
+            "fullName",
+            "documentType",
+            "documentNumber",
+            "dateOfBirth",
+            "expirationDate"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "firstName",
+            "lastName",
+            "arrayName",
+            "foundInCIAWorldLeaders",
+            "details"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "CE",
+                "PEP",
+                "PPT",
+                "NIT",
+                "CCVE",
+                "CCEC",
+                "DNI",
+                "DNIAR",
+                "DNIHN",
+                "CIC",
+                "CIE",
+                "RUN",
+                "CURP",
+                "CUI",
+                "CCPA",
+                "CI",
+                "CPF",
+                "DUI",
+                "CCUY",
+                "CUIT",
+                "RUCEC",
+                "FME",
+                "RUC",
+                "RUT",
+                "CNPJ"
+            ]
+        }
+    },
+    "world_api_eu_terrorists": {
+        "inputs": [
+            "fullName",
+            "documentType",
+            "documentNumber",
+            "dateOfBirth",
+            "expirationDate"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "firstName",
+            "lastName",
+            "arrayName",
+            "foundInEUTerrorists",
+            "details"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "CE",
+                "PEP",
+                "PPT",
+                "NIT",
+                "CCVE",
+                "CCEC",
+                "DNI",
+                "DNIAR",
+                "DNIHN",
+                "CIC",
+                "CIE",
+                "RUN",
+                "CURP",
+                "CUI",
+                "CCPA",
+                "CI",
+                "CPF",
+                "DUI",
+                "CCUY",
+                "CUIT",
+                "RUCEC",
+                "FME",
+                "RUC",
+                "RUT",
+                "CNPJ"
+            ]
+        }
+    },
+    "world_api_csl": {
+        "inputs": [
+            "fullName",
+            "documentType",
+            "documentNumber",
+            "dateOfBirth",
+            "expirationDate"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "firstName",
+            "lastName",
+            "arrayName",
+            "foundInCSL",
+            "details"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "CE",
+                "PEP",
+                "PPT",
+                "NIT",
+                "CCVE",
+                "CCEC",
+                "DNI",
+                "DNIAR",
+                "DNIHN",
+                "CIC",
+                "CIE",
+                "RUN",
+                "CURP",
+                "CUI",
+                "CCPA",
+                "CI",
+                "CPF",
+                "DUI",
+                "CCUY",
+                "CUIT",
+                "RUCEC",
+                "FME",
+                "RUC",
+                "RUT",
+                "CNPJ"
+            ]
+        }
+    },
+    "world_api_dss_most_wanted": {
+        "inputs": [
+            "fullName",
+            "documentType",
+            "documentNumber",
+            "dateOfBirth",
+            "expirationDate"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "firstName",
+            "lastName",
+            "arrayName",
+            "foundInDSS",
+            "details"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "CE",
+                "PEP",
+                "PPT",
+                "NIT",
+                "CCVE",
+                "CCEC",
+                "DNI",
+                "DNIAR",
+                "DNIHN",
+                "CIC",
+                "CIE",
+                "RUN",
+                "CURP",
+                "CUI",
+                "CCPA",
+                "CI",
+                "CPF",
+                "DUI",
+                "CCUY",
+                "CUIT",
+                "RUCEC",
+                "FME",
+                "RUC",
+                "RUT",
+                "CNPJ"
+            ]
+        }
+    },
+    "world_api_iadb": {
+        "inputs": [
+            "fullName",
+            "documentType",
+            "documentNumber",
+            "dateOfBirth",
+            "expirationDate"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "firstName",
+            "lastName",
+            "arrayName",
+            "foundInIADB",
+            "details"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "CE",
+                "PEP",
+                "PPT",
+                "NIT",
+                "CCVE",
+                "CCEC",
+                "DNI",
+                "DNIAR",
+                "DNIHN",
+                "CIC",
+                "CIE",
+                "RUN",
+                "CURP",
+                "CUI",
+                "CCPA",
+                "CI",
+                "CPF",
+                "DUI",
+                "CCUY",
+                "CUIT",
+                "RUCEC",
+                "FME",
+                "RUC",
+                "RUT",
+                "CNPJ"
+            ]
+        }
+    },
+    "world_api_us_terrorists": {
+        "inputs": [
+            "fullName",
+            "documentType",
+            "documentNumber",
+            "dateOfBirth",
+            "expirationDate"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "firstName",
+            "lastName",
+            "arrayName",
+            "foundInUSTerrorists",
+            "details"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "CE",
+                "PEP",
+                "PPT",
+                "NIT",
+                "CCVE",
+                "CCEC",
+                "DNI",
+                "DNIAR",
+                "DNIHN",
+                "CIC",
+                "CIE",
+                "RUN",
+                "CURP",
+                "CUI",
+                "CCPA",
+                "CI",
+                "CPF",
+                "DUI",
+                "CCUY",
+                "CUIT",
+                "RUCEC",
+                "FME",
+                "RUC",
+                "RUT",
+                "CNPJ"
+            ]
+        }
+    },
+    "world_api_secret_service": {
+        "inputs": [
+            "fullName",
+            "documentType",
+            "documentNumber",
+            "dateOfBirth",
+            "expirationDate"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "firstName",
+            "lastName",
+            "arrayName",
+            "foundInSecretService",
+            "details"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "CE",
+                "PEP",
+                "PPT",
+                "NIT",
+                "CCVE",
+                "CCEC",
+                "DNI",
+                "DNIAR",
+                "DNIHN",
+                "CIC",
+                "CIE",
+                "RUN",
+                "CURP",
+                "CUI",
+                "CCPA",
+                "CI",
+                "CPF",
+                "DUI",
+                "CCUY",
+                "CUIT",
+                "RUCEC",
+                "FME",
+                "RUC",
+                "RUT",
+                "CNPJ"
+            ]
+        }
+    },
+    "world_api_ofsi": {
+        "inputs": [
+            "fullName",
+            "documentType",
+            "documentNumber",
+            "dateOfBirth",
+            "expirationDate"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "firstName",
+            "lastName",
+            "arrayName",
+            "foundInOFSI",
+            "details"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "CE",
+                "PEP",
+                "PPT",
+                "NIT",
+                "CCVE",
+                "CCEC",
+                "DNI",
+                "DNIAR",
+                "DNIHN",
+                "CIC",
+                "CIE",
+                "RUN",
+                "CURP",
+                "CUI",
+                "CCPA",
+                "CI",
+                "CPF",
+                "DUI",
+                "CCUY",
+                "CUIT",
+                "RUCEC",
+                "FME",
+                "RUC",
+                "RUT",
+                "CNPJ"
+            ]
+        }
+    },
+    "world_api_offshore_leaks": {
+        "inputs": [
+            "fullName",
+            "documentType",
+            "documentNumber",
+            "dateOfBirth",
+            "expirationDate"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "firstName",
+            "lastName",
+            "arrayName",
+            "foundInOffshoreLeaks",
+            "details"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "CE",
+                "PEP",
+                "PPT",
+                "NIT",
+                "CCVE",
+                "CCEC",
+                "DNI",
+                "DNIAR",
+                "DNIHN",
+                "CIC",
+                "CIE",
+                "RUN",
+                "CURP",
+                "CUI",
+                "CCPA",
+                "CI",
+                "CPF",
+                "DUI",
+                "CCUY",
+                "CUIT",
+                "RUCEC",
+                "FME",
+                "RUC",
+                "RUT",
+                "CNPJ"
+            ]
+        }
+    },
+    "world_api_eu_fsf": {
+        "inputs": [
+            "fullName",
+            "documentType",
+            "documentNumber",
+            "dateOfBirth",
+            "expirationDate"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "firstName",
+            "lastName",
+            "arrayName",
+            "foundInEUFinancialSanctions",
+            "details"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "CE",
+                "PEP",
+                "PPT",
+                "NIT",
+                "CCVE",
+                "CCEC",
+                "DNI",
+                "DNIAR",
+                "DNIHN",
+                "CIC",
+                "CIE",
+                "RUN",
+                "CURP",
+                "CUI",
+                "CCPA",
+                "CI",
+                "CPF",
+                "DUI",
+                "CCUY",
+                "CUIT",
+                "RUCEC",
+                "FME",
+                "RUC",
+                "RUT",
+                "CNPJ"
+            ]
+        }
+    },
+    "world_api_sec": {
+        "inputs": [
+            "fullName",
+            "documentType",
+            "documentNumber",
+            "dateOfBirth",
+            "expirationDate"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "firstName",
+            "lastName",
+            "arrayName",
+            "foundInSEC",
+            "details"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "CE",
+                "PEP",
+                "PPT",
+                "NIT",
+                "CCVE",
+                "CCEC",
+                "DNI",
+                "DNIAR",
+                "DNIHN",
+                "CIC",
+                "CIE",
+                "RUN",
+                "CURP",
+                "CUI",
+                "CCPA",
+                "CI",
+                "CPF",
+                "DUI",
+                "CCUY",
+                "CUIT",
+                "RUCEC",
+                "FME",
+                "RUC",
+                "RUT",
+                "CNPJ"
+            ]
+        }
+    },
+    "world_api_world_bank": {
+        "inputs": [
+            "fullName",
+            "documentType",
+            "documentNumber",
+            "dateOfBirth",
+            "expirationDate"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "firstName",
+            "lastName",
+            "arrayName",
+            "foundInWorldBank",
+            "details"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "CE",
+                "PEP",
+                "PPT",
+                "NIT",
+                "CCVE",
+                "CCEC",
+                "DNI",
+                "DNIAR",
+                "DNIHN",
+                "CIC",
+                "CIE",
+                "RUN",
+                "CURP",
+                "CUI",
+                "CCPA",
+                "CI",
+                "CPF",
+                "DUI",
+                "CCUY",
+                "CUIT",
+                "RUCEC",
+                "FME",
+                "RUC",
+                "RUT",
+                "CNPJ"
+            ]
+        }
+    },
+    "world_api_health_exclusions": {
+        "inputs": [
+            "fullName",
+            "documentType",
+            "documentNumber",
+            "dateOfBirth",
+            "expirationDate"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "firstName",
+            "lastName",
+            "arrayName",
+            "foundInHealthExclusions",
+            "details"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "CE",
+                "PEP",
+                "PPT",
+                "NIT",
+                "CCVE",
+                "CCEC",
+                "DNI",
+                "DNIAR",
+                "DNIHN",
+                "CIC",
+                "CIE",
+                "RUN",
+                "CURP",
+                "CUI",
+                "CCPA",
+                "CI",
+                "CPF",
+                "DUI",
+                "CCUY",
+                "CUIT",
+                "RUCEC",
+                "FME",
+                "RUC",
+                "RUT",
+                "CNPJ"
+            ]
+        }
+    },
+    "eu_api_vies_vat": {
+        "inputs": [
+            "countryCode",
+            "vatNumber"
+        ],
+        "outputs": [
+            "countryCode",
+            "vatNumber",
+            "isValid",
+            "name",
+            "address",
+            "requestDate"
+        ],
+        "inputEnums": {
+            "countryCode": [
+                "AT",
+                "BE",
+                "BG",
+                "CY",
+                "CZ",
+                "DE",
+                "DK",
+                "EE",
+                "EL",
+                "ES",
+                "FI",
+                "FR",
+                "HR",
+                "HU",
+                "IE",
+                "IT",
+                "LT",
+                "LU",
+                "LV",
+                "MT",
+                "NL",
+                "PL",
+                "PT",
+                "RO",
+                "SE",
+                "SI",
+                "SK"
+            ]
+        }
+    },
+    "france_api_company_sirene": {
+        "inputs": [
+            "documentNumber"
+        ],
+        "outputs": [
+            "siren",
+            "siret",
+            "companyName",
+            "legalForm",
+            "activityCode",
+            "activityDescription",
+            "address",
+            "postalCode",
+            "city",
+            "status",
+            "creationDate"
+        ]
+    },
+    "uk_api_company_lookup": {
+        "inputs": [
+            "companyNumber"
+        ],
+        "outputs": [
+            "companyNumber",
+            "companyName",
+            "companyStatus",
+            "companyType",
+            "jurisdiction",
+            "dateOfCreation",
+            "registeredOfficeAddress",
+            "hasInsolvencyHistory"
+        ]
+    },
+    "spain_api_tax_id_validate": {
+        "inputs": [
+            "documentNumber"
+        ],
+        "outputs": [
+            "documentNumber",
+            "companyName",
+            "documentType",
+            "valid",
+            "status"
+        ]
+    },
+    "world_api_gleif_lei": {
+        "inputs": [
+            "lei"
+        ],
+        "outputs": [
+            "lei",
+            "legalName",
+            "jurisdiction",
+            "legalAddress",
+            "headquartersAddress",
+            "status",
+            "initialRegistrationDate"
+        ]
+    },
+    "usa_api_driver_license_barcode": {
+        "inputs": [
+            "licenseNumber",
+            "state",
+            "backImage",
+            "rawBarcode"
+        ],
+        "outputs": [
+            "verdict",
+            "licenseNumber",
+            "firstName",
+            "lastName",
+            "dateOfBirth",
+            "expirationDate",
+            "state",
+            "country",
+            "iin",
+            "isRealIdCompliant",
+            "aamvaVersion"
+        ]
+    },
+    "usa_api_driver_license_crosscheck": {
+        "inputs": [
+            "licenseNumber",
+            "firstName",
+            "lastName",
+            "dateOfBirth",
+            "state",
+            "backImage",
+            "rawBarcode"
+        ],
+        "outputs": [
+            "verdict",
+            "isAuthentic",
+            "matchScore",
+            "licenseNumber",
+            "firstName",
+            "lastName",
+            "dateOfBirth",
+            "state",
+            "discrepancies"
+        ]
+    },
+    "usa_api_vehicle_recalls": {
+        "inputs": [
+            "vin"
+        ],
+        "outputs": [
+            "vin",
+            "make",
+            "model",
+            "modelYear",
+            "manufacturer",
+            "recallsCount",
+            "hasRecalls",
+            "recalls"
+        ]
+    },
+    "colombia_api_police_rnmc_premium": {
+        "inputs": [
+            "documentType",
+            "documentNumber"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "firstName",
+            "lastName",
+            "arrayName",
+            "date",
+            "legend",
+            "correctiveMeasures",
+            "records"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC"
+            ]
+        }
+    },
+    "ecuador_api_voting_location": {
+        "inputs": [
+            "documentType",
+            "documentNumber"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "firstName",
+            "lastName",
+            "arrayName",
+            "birthDate",
+            "gender",
+            "province",
+            "canton",
+            "parish",
+            "pollingTable",
+            "registryStatus"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CCEC"
+            ]
+        }
+    },
+    "colombia_api_vehicle_valuation_sibga": {
+        "inputs": [
+            "plate",
+            "documentType",
+            "documentNumber",
+            "period"
+        ],
+        "outputs": [
+            "plate",
+            "period",
+            "model",
+            "valuation",
+            "valuesByModel",
+            "matched",
+            "confidence",
+            "needsReview",
+            "reviewReason",
+            "certificateUrl",
+            "runtSource",
+            "source"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "CE",
+                "PA",
+                "NIT"
+            ]
+        }
+    },
+    "colombia_api_rui": {
+        "inputs": [
+            "documentType",
+            "documentNumber"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "nombre",
+            "edad",
+            "sexo",
+            "departamento",
+            "municipio",
+            "codMpio",
+            "grupRui",
+            "grupoIngresos",
+            "nivelRui"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "CE",
+                "TI",
+                "PPT",
+                "PEP",
+                "RC"
+            ]
+        }
+    },
+    "colombia_api_vehicle_owners": {
+        "inputs": [
+            "plate"
+        ],
+        "outputs": [
+            "plate",
+            "brand",
+            "line",
+            "model",
+            "owners"
+        ]
+    },
+    "peru_api_pep": {
+        "inputs": [
+            "fullName",
+            "documentType",
+            "documentNumber"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "isPEP",
+            "includeFormer",
+            "lookbackYears",
+            "matchCount",
+            "matches",
+            "checkedSources",
+            "dateTime"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "DNI",
+                "CE"
+            ]
+        }
+    },
+    "brazil_api_pep": {
+        "inputs": [
+            "fullName",
+            "documentType",
+            "cpf",
+            "documentNumber"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "isPep",
+            "isActivePep",
+            "isFormerPep",
+            "totalMatches",
+            "categories",
+            "includeFormer",
+            "matches",
+            "regulation",
+            "valid",
+            "signature"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CPF"
+            ]
+        }
+    },
+    "brazil_api_medical_professional": {
+        "inputs": [
+            "documentType",
+            "documentNumber",
+            "uf",
+            "cpf",
+            "dateOfBirth",
+            "fullName"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "crm",
+            "uf",
+            "fullName",
+            "firstName",
+            "lastName",
+            "arrayName",
+            "status",
+            "statusCode",
+            "statusDescription",
+            "registrationType",
+            "registrationTypeCode",
+            "isActive",
+            "isHealthWorker",
+            "specialties",
+            "identityValidated",
+            "cpf",
+            "dateOfBirth",
+            "updatedAtDate",
+            "matchMethod",
+            "ambiguous",
+            "licenses",
+            "signature"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CRM"
+            ],
+            "uf": [
+                "AC",
+                "AL",
+                "AM",
+                "AP",
+                "BA",
+                "CE",
+                "DF",
+                "ES",
+                "GO",
+                "MA",
+                "MG",
+                "MS",
+                "MT",
+                "PA",
+                "PB",
+                "PE",
+                "PI",
+                "PR",
+                "RJ",
+                "RN",
+                "RO",
+                "RR",
+                "RS",
+                "SC",
+                "SE",
+                "SP",
+                "TO"
+            ]
+        }
+    },
+    "panama_api_health_worker": {
+        "inputs": [
+            "documentType",
+            "documentNumber",
+            "cedula",
+            "fullName"
+        ],
+        "outputs": [
+            "cedula",
+            "cedulaPadded",
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "position",
+            "professionCategory",
+            "entity",
+            "startDate",
+            "contractStatus",
+            "isHealthWorker",
+            "isActive",
+            "totalRegistrations",
+            "registrations",
+            "checkedSources",
+            "valid",
+            "signature"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CEDULA",
+                "CCPA"
+            ]
+        }
+    },
+    "panama_api_pep": {
+        "inputs": [
+            "documentType",
+            "documentNumber",
+            "cedula",
+            "fullName",
+            "includeFormer"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "isPep",
+            "isActivePep",
+            "isFormerPep",
+            "totalMatches",
+            "categories",
+            "matches",
+            "regulation",
+            "valid",
+            "signature"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CEDULA",
+                "CCPA"
+            ]
+        }
+    },
+    "chile_api_health_worker": {
+        "inputs": [
+            "documentType",
+            "documentNumber",
+            "rut",
+            "fullName"
+        ],
+        "outputs": [
+            "rut",
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "profession",
+            "specialty",
+            "region",
+            "city",
+            "isHealthWorker",
+            "isActive",
+            "totalRegistrations",
+            "registrations",
+            "checkedSources",
+            "valid",
+            "signature"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "RUT"
+            ]
+        }
+    },
+    "chile_api_pep": {
+        "inputs": [
+            "documentType",
+            "documentNumber",
+            "rut",
+            "fullName",
+            "includeFormer"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "isPep",
+            "isActivePep",
+            "isFormerPep",
+            "totalMatches",
+            "categories",
+            "matches",
+            "regulation",
+            "valid",
+            "signature"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "RUT"
+            ]
+        }
+    },
+    "argentina_api_health_worker": {
+        "inputs": [
+            "documentType",
+            "documentNumber",
+            "dni",
+            "fullName",
+            "matricula"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "profession",
+            "specialty",
+            "jurisdiction",
+            "licenseNumber",
+            "isHealthWorker",
+            "isActive",
+            "totalRegistrations",
+            "registrations",
+            "checkedSources",
+            "valid",
+            "signature"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "DNI"
+            ]
+        }
+    },
+    "argentina_api_pep": {
+        "inputs": [
+            "documentType",
+            "documentNumber",
+            "dni",
+            "fullName",
+            "includeFormer"
+        ],
+        "outputs": [
+            "documentType",
+            "documentNumber",
+            "fullName",
+            "isPep",
+            "isActivePep",
+            "isFormerPep",
+            "totalMatches",
+            "categories",
+            "matches",
+            "regulation",
+            "valid",
+            "signature"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "DNI",
+                "CUIT",
+                "CUIL"
+            ]
+        }
+    },
 };

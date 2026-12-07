@@ -1,7 +1,21 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
 import { environment } from 'environments/environment';
-import { map, Observable, tap } from 'rxjs';
+import { catchError, map, Observable, of, shareReplay, tap, throwError } from 'rxjs';
+import type { ReportChartBreakdown, ReportChartKind, ReportChartPalette } from './report-chart.util';
+import { ensureVerificationSample } from './report-theme/report-theme.sample';
+import {
+    FALLBACK_SCORE_PROFILES,
+    parseScoreProfiles,
+    parseThemeStarters,
+    SCORE_PROFILES_PATH,
+    THEME_STARTERS_PATH,
+    verificationRequestFields,
+    type ScoreProfileOption,
+    type ThemeStarterPayload,
+    type VerificationRequestInput,
+} from './report-theme/report-score-api.adapter';
+import type { ReportThemeId, ReportThemePayload, ReportThemeTokens, ScoreSettings, VerificationScoreModel } from './report-theme/report-theme.model';
 import type { ReportCustomFont, ReportFontWeight } from './report-fonts.util';
 import type { ReportValueRule } from './report-value-rules.util';
 
@@ -19,7 +33,13 @@ export type ReportSectionType =
     | 'badge'
     | 'keyValueGrid'
     | 'repeater'
-    | 'reportBlocks';
+    | 'reportBlocks'
+    | 'coverPage'
+    | 'scoreGauge'
+    | 'categoryBreakdown'
+    | 'checkTable'
+    | 'findings'
+    | 'sources';
 
 export const REPORT_SHAPE_KINDS = [
     'rectangle',
@@ -63,6 +83,8 @@ export interface ReportSectionFrame {
     page?: number;
     /** Height the designer dragged a data block to; content can still grow past it. */
     minHeight?: number;
+    /** Title or text box the designer sized by hand. It no longer shrinks to the words. */
+    fixedBox?: boolean;
 }
 
 /** Conditional image swap on a floating sheet image (same fields as layout image blocks). */
@@ -85,6 +107,12 @@ export interface ReportSheetImage extends ReportSheetImageRuleBinding {
     page?: number;
     /** Paint order on the sheet. Higher stays in front. */
     zIndex?: number;
+    /** When set, a click in the PDF jumps to this section. */
+    linkToSectionId?: string;
+    /** When set, a click opens this URL. The visible text stays the layer copy. */
+    linkUrl?: string;
+    /** Designer-only name in the layers list and jump picker. Does not change the PDF anchor. */
+    layerName?: string;
 }
 
 /** Company logo repeated in the header or footer of every page. */
@@ -109,6 +137,8 @@ export interface ReportTextRoleStyle {
     fontFamily?: string;
     textAlign?: 'left' | 'center' | 'right' | 'justify';
     color?: string;
+    /** Autolink color for emails and URLs in this role. Defaults to `#2563eb`. */
+    linkColor?: string;
     /** Letter case applied to the text, see `applyTextCase`. */
     textCase?: 'none' | 'upper' | 'lower' | 'sentence' | 'title';
 }
@@ -159,6 +189,8 @@ export interface ReportSection {
     order: number;
     dataPath?: string;
     label?: string;
+    /** Name shown in the layers panel and jump picker. PDF jumps still use `id`. */
+    layerName?: string;
     staticContent?: string;
     /** Decorative shape when `type` is `shape`. */
     shape?: ReportShapeKind;
@@ -209,6 +241,28 @@ export interface ReportSection {
     /** repeater: `{field}` placeholders resolved against each array item. */
     itemTitle?: string;
     itemTemplate?: string;
+    /** When set, a click on this block in the PDF / preview jumps to that section. */
+    linkToSectionId?: string;
+    /** When set, a click opens this URL. The visible text stays the block copy. */
+    linkUrl?: string;
+    /**
+     * Label + value placement. Omitted keeps the current look: stacked on fields
+     * and grids, side-by-side on cards.
+     */
+    pairLayout?: 'stack' | 'inline';
+    /**
+     * How a stats (or similar) grid paints: the usual label/value table, a pie,
+     * or bars. Omitted keeps the table.
+     */
+    chartKind?: ReportChartKind;
+    /** `color` uses a distinct hue per series; `mono` tints the template primary. */
+    chartPalette?: ReportChartPalette;
+    /** Outcome counts, or one slice per endpoint category. */
+    chartBreakdown?: ReportChartBreakdown;
+    /** Series keys to plot. Omitted uses consultation outcome counts. */
+    chartKeys?: string[];
+    /** Per-series fill; wins over the palette when set. */
+    chartColors?: Record<string, string>;
 
     /** reportBlocks: restrict to specific composed blocks, all when omitted. */
     blockIds?: string[];
@@ -230,6 +284,8 @@ export interface ReportSection {
         color?: string;
         labelColor?: string;
         valueColor?: string;
+        /** Title edits also copy this onto `style`, same as `color`. */
+        linkColor?: string;
         /** Independent typography for the block title. */
         titleStyle?: ReportTextRoleStyle;
         /** Independent typography for parameter labels. */
@@ -241,6 +297,13 @@ export interface ReportSection {
         borderWidth?: number;
         borderColor?: string;
         borderRadius?: number;
+        /** Chrome for HTML tables pasted into a text / title block. */
+        tableBorderColor?: string;
+        tableBorderWidth?: number;
+        tableHeaderBackground?: string;
+        tableHeaderColor?: string;
+        tableCellBackground?: string;
+        tableCellColor?: string;
         rotation?: number;
         /** Paint order on the sheet; higher stays on top when blocks overlap. */
         zIndex?: number;
@@ -249,12 +312,23 @@ export interface ReportSection {
         variantRules?: (ReportSectionCondition & { variant: ReportStyleVariant })[];
     };
     condition?: ReportSectionCondition;
+    /** Theme blocks store an eyebrow and which columns stay visible. */
+    config?: Record<string, unknown>;
 }
 
 export interface BatchConfigurationRef {
     _id?: string;
     id?: string;
     name?: string;
+}
+
+export interface ReportEmailDelivery {
+    sentAt: Date | string;
+    recipients: string[];
+    subject?: string;
+    status: 'sent' | 'failed' | 'delivered' | 'opened' | 'bounced';
+    messageId?: string;
+    errorMessage?: string;
 }
 
 export interface SmartReportTemplate {
@@ -269,12 +343,38 @@ export interface SmartReportTemplate {
     nameKey?: string;
     descriptionKey?: string;
     clonedFromSystemKey?: string;
-    presetSteps?: { appFeatureCode: string; sequence: number }[];
+    presetSteps?: {
+        appFeatureCode: string;
+        sequence: number;
+        parameterDefaults?: Record<string, unknown>;
+        inputFieldMapping?: Record<string, string>;
+        queryMode?: string;
+    }[];
+    /**
+     * 2 when the template was designed in the current editor.
+     * Older saves omit it and keep the coordinates they were given.
+     */
+    layoutVersion?: number;
     batchConfiguration?: string | BatchConfigurationRef;
     client?: string;
+    team?: string | { _id: string; name?: string; color?: string } | null;
 
     // Branding
     logo?: string;
+    /**
+     * One of premium_dark, light_cards, editorial, dashboard.
+     * Omitted on templates that are still built from free shapes.
+     */
+    /** PR 760 theme id. Omitted or null on templates built from free shapes. */
+    reportTheme?: ReportThemeId | ReportThemePayload | null;
+    themeTokens?: ReportThemeTokens;
+    /**
+     * `percent` (default) or `unit`. Mirrors `scoreSettings.format` on the wire
+     * as `scoreScale`. See `report-score-api.adapter.ts`.
+     */
+    scoreScale?: 'percent' | 'unit';
+    /** Builder toggle, profile and scale. Flattened to `score` / `scoreProfile` / `scoreScale` on preview and generate. */
+    scoreSettings?: ScoreSettings;
     primaryColor?: string;
     /** Library swatch only. Does not change report design. Default black. */
     identityColor?: string;
@@ -306,6 +406,8 @@ export interface SmartReportTemplate {
         | 'bottom-left'
         | 'bottom-center'
         | 'bottom-right';
+    /** Hairline above or below the page number. */
+    pageNumberDivider?: boolean;
 
     // Watermark
     watermark?: {
@@ -360,7 +462,7 @@ export interface SmartReportTemplate {
     customFonts?: ReportCustomFont[];
 
     /** Per-layer lock and hide. Keys match the layers panel (`sec:id`, `img:id`, `hdr:id`, overlays). */
-    layoutLayerFlags?: Record<string, { hidden?: boolean; locked?: boolean }>;
+    layoutLayerFlags?: Record<string, { hidden?: boolean; locked?: boolean; name?: string }>;
 
     /** Paint order for watermark, signature, logo and header logos. */
     layoutOverlayZ?: Record<string, number>;
@@ -373,6 +475,32 @@ export interface SmartReportTemplate {
 
     /** Sample data for Helper Data panel and preview (persisted from report viewer) */
     sampleData?: SampleReportData;
+    /**
+     * Endpoint setup for this template. Kept separate from `sections`.
+     * `simulated` uses prepared samples and must not run Data API queries.
+     */
+    endpointDesign?: {
+        source: 'simulated' | 'live';
+        flow?: unknown;
+        endpoints?: Array<{
+            sequence: number;
+            appFeatureCode: string;
+            appFeatureId?: string;
+            name?: string;
+            method?: string;
+            url?: string;
+            parameterDefaults?: Record<string, unknown>;
+            inputFieldMapping?: Record<string, unknown>;
+            dependencies?: unknown[];
+            availability?: 'data' | 'empty' | 'missing';
+            responseOutline?: unknown;
+            simulatedResponse?: unknown;
+        }>;
+    };
+
+    /** Designer sample emails. Batch sends live on each SmartReport instead. */
+    emailHistory?: ReportEmailDelivery[];
+    lastEmailedAt?: string;
 
     /**
      * Cached page-one render, sent only by the list endpoint. Absent when the
@@ -411,13 +539,164 @@ export const templateLayerZ = (template: SmartReportTemplate): Record<string, nu
 const SYSTEM_TEMPLATE_FIELDS = [
     'type',
     'systemKey',
+    'tier',
+    'nameKey',
+    'descriptionKey',
+    'presetSteps',
+] as const;
+
+export const TEMPLATE_WRITE_KEYS = [
+    'name',
+    'description',
+    'type',
+    'systemKey',
     'country',
     'category',
     'tier',
     'nameKey',
     'descriptionKey',
     'presetSteps',
+    'layoutVersion',
+    'batchConfiguration',
+    'logo',
+    'reportTheme',
+    'themeTokens',
+    'scoreScale',
+    'scoreSettings',
+    'primaryColor',
+    'identityColor',
+    'pageBackgroundColor',
+    'header',
+    'footer',
+    'legend',
+    'legendPosition',
+    'termsAndConditions',
+    'termsPosition',
+    'sections',
+    'pageSize',
+    'orientation',
+    'margins',
+    'pdfEngine',
+    'showPageNumbers',
+    'pageNumberPosition',
+    'pageNumberDivider',
+    'watermark',
+    'security',
+    'signature',
+    'logoSettings',
+    'sheetImages',
+    'customFonts',
+    'headerLogos',
+    'bodyTopPadding',
+    'layoutLayerFlags',
+    'layoutOverlayZ',
+    'sampleData',
+    'endpointDesign',
+    'isActive',
 ] as const;
+
+export const SECTION_ALLOWED_KEYS = new Set([
+    'id',
+    'type',
+    'order',
+    'dataPath',
+    'label',
+    'layerName',
+    'staticContent',
+    'columns',
+    'maxColumns',
+    'maxRows',
+    'columnsPerRow',
+    'hiddenKeys',
+    'keyOrder',
+    'showRowLines',
+    'rowLineStyle',
+    'rowLineColor',
+    'rowLineWidth',
+    'rowLineMark',
+    'keyOverrides',
+    'valueRules',
+    'ruleField',
+    'ruleColumnKey',
+    'ruleRulesSectionId',
+    'ruleTableMode',
+    'frame',
+    'itemTitle',
+    'itemTemplate',
+    'linkToSectionId',
+    'linkUrl',
+    'pairLayout',
+    'chartKind',
+    'chartPalette',
+    'chartBreakdown',
+    'chartKeys',
+    'chartColors',
+    'blockIds',
+    'showDisplayRows',
+    'showWhenEmpty',
+    'emptyMessage',
+    'shape',
+    'iconSvg',
+    'iconName',
+    'iconKeepColors',
+    'x',
+    'y',
+    'width',
+    'height',
+    'page',
+    'style',
+    'condition',
+    'customCells',
+    'statusRules',
+    'config',
+    'cellOverrides',
+]);
+
+export const FRAME_ALLOWED_KEYS = new Set([
+    'x',
+    'y',
+    'width',
+    'height',
+    'page',
+    'minHeight',
+    'fixedBox',
+]);
+
+/** Sanitize a section removing transient/runtime-only properties */
+export const sanitizeSectionForApi = (section: Partial<ReportSection>): Partial<ReportSection> => {
+    if (!section || typeof section !== 'object') return section;
+    const sec = { ...section } as Record<string, unknown>;
+
+    for (const key of Object.keys(sec)) {
+        if (!SECTION_ALLOWED_KEYS.has(key)) {
+            delete sec[key];
+        }
+    }
+
+    if (sec['frame'] && typeof sec['frame'] === 'object') {
+        const frame = { ...(sec['frame'] as Record<string, unknown>) };
+        for (const fKey of Object.keys(frame)) {
+            if (!FRAME_ALLOWED_KEYS.has(fKey)) {
+                delete frame[fKey];
+            }
+        }
+        sec['frame'] = frame as unknown as ReportSectionFrame;
+    }
+
+    if (sec['style'] && typeof sec['style'] === 'object') {
+        const style = { ...(sec['style'] as Record<string, unknown>) };
+        delete style['isDragging'];
+        delete style['selected'];
+        delete style['active'];
+        delete style['hovered'];
+        delete style['preview'];
+        delete style['dragging'];
+        delete style['resizing'];
+        sec['style'] = style as unknown as ReportSection['style'];
+    }
+
+    return sec as Partial<ReportSection>;
+};
 
 /** Drop fields the template API rejects on write. */
 export const sanitizeTemplateForApi = (
@@ -435,9 +714,13 @@ export const sanitizeTemplateForApi = (
     delete payload.updatedAt;
     delete payload.clonedFromSystemKey;
     delete payload.__v;
+    delete payload.emailHistory;
+    delete payload.lastEmailedAt;
 
     const batchRef = payload.batchConfiguration;
-    if (batchRef && typeof batchRef === 'object') {
+    if (!batchRef) {
+        delete payload.batchConfiguration;
+    } else if (typeof batchRef === 'object') {
         const id = (batchRef as BatchConfigurationRef)._id ?? (batchRef as BatchConfigurationRef).id;
         if (typeof id === 'string' && id) {
             payload.batchConfiguration = id;
@@ -458,7 +741,112 @@ export const sanitizeTemplateForApi = (
         }
     }
 
+    // Retain only valid top-level write keys
+    const allowedKeys = new Set<string>(TEMPLATE_WRITE_KEYS);
+    for (const key of Object.keys(payload)) {
+        if (!allowedKeys.has(key)) {
+            delete (payload as Record<string, unknown>)[key];
+        }
+    }
+
+    // Sanitize nested sections, header, and footer
+    if (Array.isArray(payload.sections)) {
+        payload.sections = payload.sections.map((s) => sanitizeSectionForApi(s) as ReportSection);
+    }
+    if (payload.header && typeof payload.header === 'object') {
+        payload.header = sanitizeSectionForApi(payload.header) as ReportSection;
+    }
+    if (payload.footer && typeof payload.footer === 'object') {
+        payload.footer = sanitizeSectionForApi(payload.footer) as ReportSection;
+    }
+
     return payload;
+};
+
+/** Extract disallowed field names from a 400/409 backend validation error message */
+export const extractDisallowedFields = (errorOrMessage: unknown): string[] => {
+    let text = '';
+    if (typeof errorOrMessage === 'string') {
+        text = errorOrMessage;
+    } else if (errorOrMessage && typeof errorOrMessage === 'object') {
+        const err = errorOrMessage as Record<string, unknown>;
+        if (typeof err['error'] === 'string') {
+            text = err['error'];
+        } else if (err['error'] && typeof err['error'] === 'object') {
+            const nested = err['error'] as Record<string, unknown>;
+            if (typeof nested['message'] === 'string') {
+                text = nested['message'];
+            }
+        }
+        if (!text && typeof err['message'] === 'string') {
+            text = err['message'];
+        }
+    }
+
+    if (!text || typeof text !== 'string') return [];
+
+    const fields: string[] = [];
+    const regex = /["'\\]*([^"'\s\\]+)["'\\]*\s+is not allowed/gi;
+    let match: RegExpExecArray | null;
+    while ((match = regex.exec(text)) !== null) {
+        if (match[1]) {
+            fields.push(match[1]);
+        }
+    }
+    return Array.from(new Set(fields));
+};
+
+/** Omit a disallowed property path from a payload object */
+export const omitDisallowedPath = (obj: any, path: string): boolean => {
+    if (!obj || typeof obj !== 'object' || !path) return false;
+
+    if (Object.prototype.hasOwnProperty.call(obj, path)) {
+        delete obj[path];
+        return true;
+    }
+
+    const parts = path.replace(/\[(\w+)\]/g, '.$1').split('.');
+    if (parts.length === 1) {
+        if (parts[0] in obj) {
+            delete obj[parts[0]];
+            return true;
+        }
+        let removed = false;
+        if (Array.isArray(obj.sections)) {
+            for (const section of obj.sections) {
+                if (section && typeof section === 'object') {
+                    if (path in section) {
+                        delete section[path];
+                        removed = true;
+                    }
+                    if (section.frame && typeof section.frame === 'object' && path in section.frame) {
+                        delete section.frame[path];
+                        removed = true;
+                    }
+                    if (section.style && typeof section.style === 'object' && path in section.style) {
+                        delete section.style[path];
+                        removed = true;
+                    }
+                }
+            }
+        }
+        return removed;
+    }
+
+    let current: any = obj;
+    for (let i = 0; i < parts.length - 1; i++) {
+        const part = parts[i];
+        if (current == null || typeof current !== 'object') return false;
+        current = current[part];
+    }
+    if (current && typeof current === 'object') {
+        const lastPart = parts[parts.length - 1];
+        if (lastPart in current) {
+            delete current[lastPart];
+            return true;
+        }
+    }
+    return false;
 };
 
 export const cloneReportValue = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
@@ -481,13 +869,7 @@ export interface SmartReport {
     htmlSnapshot?: string;
 
     // Email tracking
-    emailHistory?: {
-        sentAt: Date;
-        recipients: string[];
-        subject: string;
-        status: 'sent' | 'failed' | 'delivered' | 'opened' | 'bounced';
-        messageId?: string;
-    }[];
+    emailHistory?: ReportEmailDelivery[];
 
     generatedAt?: string;
     createdAt?: string;
@@ -543,7 +925,20 @@ export interface SampleReportData {
     /** Pre-composed Colombia vehicle report (optional; built at runtime when omitted). */
     report?: Record<string, any>;
     /** Batch steps so the PDF composer can match each result to its feature, same as Smart Batch. */
-    steps?: { sequence: number; enabled?: boolean; featureCode?: string; appFeature?: { code?: string } }[];
+    steps?: {
+        sequence: number;
+        enabled?: boolean;
+        featureCode?: string;
+        appFeature?: { code?: string; name?: string; nameES?: string };
+    }[];
+    consultedAt?: string;
+    /** Frozen when the sheet first paints the generation date; reused in PDF and email. */
+    generatedAt?: string;
+    /** Verification score block. Synthetic in the builder until a live run supplies one. */
+    verificationScore?: VerificationScoreModel;
+    processedAt?: string;
+    startedAt?: string;
+    createdAt?: string;
 }
 
 @Injectable({
@@ -551,8 +946,12 @@ export interface SampleReportData {
 })
 export class SmartReportService {
     templates = signal<SmartReportTemplate[]>([]);
+    private _themeStarters: Observable<ThemeStarterPayload[]> | null = null;
+    private _scoreProfiles: Observable<ScoreProfileOption[]> | null = null;
     reports = signal<SmartReport[]>([]);
     isLoading = signal(false);
+    /** Drops a template list that started before the latest save. */
+    private _templateListEpoch = 0;
 
     constructor(private _httpClient: HttpClient) {}
 
@@ -560,11 +959,15 @@ export class SmartReportService {
     // TEMPLATE METHODS
     // ============================================
 
-    getTemplates(configId?: string): Observable<SmartReportTemplate[]> {
+    getTemplates(configId?: string, team?: string): Observable<SmartReportTemplate[]> {
         this.isLoading.set(true);
-        let params: Record<string, string> = {};
+        const epoch = ++this._templateListEpoch;
+        const params: Record<string, string> = {};
         if (configId) {
-            params = { batchConfiguration: configId };
+            params['batchConfiguration'] = configId;
+        }
+        if (team) {
+            params['team'] = team;
         }
         return this._httpClient
             .get<{
@@ -574,10 +977,14 @@ export class SmartReportService {
                 map((res) => res.data),
                 tap({
                     next: (templates) => {
+                        if (epoch !== this._templateListEpoch) return;
                         this.templates.set(templates);
                         this.isLoading.set(false);
                     },
-                    error: () => this.isLoading.set(false),
+                    error: () => {
+                        if (epoch !== this._templateListEpoch) return;
+                        this.isLoading.set(false);
+                    },
                 })
             );
     }
@@ -590,33 +997,126 @@ export class SmartReportService {
             .pipe(map((res) => res.data));
     }
 
-    createTemplate(template: Partial<SmartReportTemplate>): Observable<SmartReportTemplate> {
+    /** Prepared sample for one endpoint. Does not execute the Data API. */
+    getSimulatedResponse(
+        code: string,
+        availability: 'data' | 'empty' | 'missing' = 'data',
+        listSize?: number
+    ): Observable<{
+        code: string;
+        found: boolean;
+        name?: string;
+        country?: string;
+        method?: string;
+        url?: string;
+        inputs?: unknown[];
+        availability: 'data' | 'empty' | 'missing';
+        outline?: unknown;
+        sample: unknown;
+    }> {
         return this._httpClient
-            .post<{
+            .get<{
+                data: {
+                    code: string;
+                    found: boolean;
+                    name?: string;
+                    country?: string;
+                    method?: string;
+                    url?: string;
+                    inputs?: unknown[];
+                    availability: 'data' | 'empty' | 'missing';
+                    outline?: unknown;
+                    sample: unknown;
+                };
+            }>(
+                `${environment.apiUrl}/v2/smart-report-templates/simulated-responses/${encodeURIComponent(code)}`,
+                { params: { availability } }
+            )
+            .pipe(map((res) => res.data));
+    }
+
+    createTemplate(template: Partial<SmartReportTemplate>): Observable<SmartReportTemplate> {
+        const payload = sanitizeTemplateForApi(template, 'create');
+        const execute = (body: Partial<SmartReportTemplate>) =>
+            this._httpClient.post<{
                 data: SmartReportTemplate;
-            }>(`${environment.apiUrl}/v2/smart-report-templates`, sanitizeTemplateForApi(template, 'create'))
-            .pipe(
-                map((res) => res.data),
-                tap((newTemplate) => {
-                    this.templates.update((list) => [newTemplate, ...list]);
-                })
-            );
+            }>(`${environment.apiUrl}/v2/smart-report-templates`, body);
+
+        return execute(payload).pipe(
+            catchError((err: any) => {
+                if (err?.status === 400 || err?.status === 409) {
+                    const disallowed = extractDisallowedFields(err);
+                    if (disallowed.length > 0) {
+                        const fallbackPayload = cloneReportValue(payload);
+                        let modified = false;
+                        for (const field of disallowed) {
+                            if (omitDisallowedPath(fallbackPayload, field)) {
+                                modified = true;
+                            }
+                        }
+                        if (modified) {
+                            return execute(fallbackPayload);
+                        }
+                    }
+                }
+                return throwError(() => err);
+            }),
+            map((res) => res.data),
+            tap((newTemplate) => this._adoptTemplate(newTemplate))
+        );
     }
 
     updateTemplate(
         id: string,
         template: Partial<SmartReportTemplate>
     ): Observable<SmartReportTemplate> {
-        return this._httpClient
-            .put<{
+        const payload = sanitizeTemplateForApi(template, 'update');
+        const execute = (body: Partial<SmartReportTemplate>) =>
+            this._httpClient.put<{
                 data: SmartReportTemplate;
-            }>(`${environment.apiUrl}/v2/smart-report-templates/${id}`, sanitizeTemplateForApi(template, 'update'))
-            .pipe(
-                map((res) => res.data),
-                tap((updated) => {
-                    this.templates.update((list) => list.map((t) => (t._id === id ? updated : t)));
-                })
-            );
+            }>(`${environment.apiUrl}/v2/smart-report-templates/${id}`, body);
+
+        return execute(payload).pipe(
+            catchError((err: any) => {
+                if (err?.status === 400 || err?.status === 409) {
+                    const disallowed = extractDisallowedFields(err);
+                    if (disallowed.length > 0) {
+                        const fallbackPayload = cloneReportValue(payload);
+                        let modified = false;
+                        for (const field of disallowed) {
+                            if (omitDisallowedPath(fallbackPayload, field)) {
+                                modified = true;
+                            }
+                        }
+                        if (modified) {
+                            return execute(fallbackPayload);
+                        }
+                    }
+                }
+                return throwError(() => err);
+            }),
+            map((res) => res.data),
+            tap((updated) => this._adoptTemplate({ ...updated, _id: updated._id || id }))
+        );
+    }
+
+    /** Keep a saved template in the list, ahead of any list request still in flight. */
+    retainTemplate(template: SmartReportTemplate): void {
+        this._adoptTemplate(template);
+    }
+
+    private _adoptTemplate(template: SmartReportTemplate): void {
+        this._templateListEpoch += 1;
+        const id = template._id;
+        this.templates.update((list) => {
+            if (!id) return [template, ...list];
+            const index = list.findIndex((item) => item._id === id);
+            if (index < 0) return [template, ...list];
+            const current = list[index];
+            const next = { ...current, ...template, name: template.name?.trim() || current.name };
+            return list.map((item, itemIndex) => (itemIndex === index ? next : item));
+        });
+        this.isLoading.set(false);
     }
 
     deleteTemplate(id: string): Observable<any> {
@@ -654,15 +1154,84 @@ export class SmartReportService {
         sampleData: SampleReportData,
         options?: { preview?: boolean }
     ): Observable<string> {
-        return this._httpClient
-            .post<{
+        const scoreSettings = template.scoreSettings
+            ? { ...template.scoreSettings, format: template.scoreScale ?? template.scoreSettings.format }
+            : null;
+        // The builder stores `scoreSettings`. Preview sends `score`, `scoreProfile`
+        // and `scoreScale` (`percent` by default). See report-score-api.adapter.ts.
+        const clean = sanitizeTemplateForApi(template, 'create') as Record<string, unknown>;
+        delete clean['scoreSettings'];
+        const payload: Record<string, unknown> = {
+            ...clean,
+            ...verificationRequestFields({
+                theme: template.reportTheme,
+                themeTokens: template.themeTokens,
+                scoreSettings,
+                structuredTheme: true,
+            }),
+            sampleData: ensureVerificationSample(sampleData, scoreSettings),
+            ...(options?.preview === false ? { preview: false } : {}),
+        };
+        const execute = (body: Record<string, unknown>) =>
+            this._httpClient.post<{
                 data: { html: string };
-            }>(`${environment.apiUrl}/v2/smart-report-templates/preview-html`, {
-                ...sanitizeTemplateForApi(template, 'create'),
-                sampleData,
-                ...(options?.preview === false ? { preview: false } : {}),
-            })
-            .pipe(map((res) => res.data.html));
+            }>(`${environment.apiUrl}/v2/smart-report-templates/preview-html`, body);
+
+        return execute(payload).pipe(
+            catchError((err: any) => {
+                if (err?.status === 400 || err?.status === 409) {
+                    const disallowed = extractDisallowedFields(err);
+                    if (disallowed.length > 0) {
+                        const fallbackPayload = cloneReportValue(payload);
+                        let modified = false;
+                        for (const field of disallowed) {
+                            if (omitDisallowedPath(fallbackPayload, field)) {
+                                modified = true;
+                            }
+                        }
+                        if (modified) {
+                            return execute(fallbackPayload);
+                        }
+                    }
+                }
+                return throwError(() => err);
+            }),
+            map((res) => res.data.html)
+        );
+    }
+
+    /**
+     * Spanish starters for the four report themes.
+     * `GET /v2/smart-report-templates/theme-starters` (PR 760).
+     * An empty list means the route is not deployed yet; the builder uses its local starter.
+     */
+    getThemeStarters(): Observable<ThemeStarterPayload[]> {
+        if (!this._themeStarters) {
+            this._themeStarters = this._httpClient.get<unknown>(`${environment.apiUrl}${THEME_STARTERS_PATH}`).pipe(
+                map((body) => parseThemeStarters(body)),
+                catchError(() => of([] as ThemeStarterPayload[])),
+                shareReplay(1)
+            );
+        }
+        return this._themeStarters;
+    }
+
+    /**
+     * Profiles for the score dropdown. Falls back to `cabify_driver` when
+     * `GET /v2/smart-report-templates/score-profiles` is missing or empty.
+     */
+    getScoreProfiles(): Observable<ScoreProfileOption[]> {
+        if (!this._scoreProfiles) {
+            this._scoreProfiles = this._httpClient.get<unknown>(`${environment.apiUrl}${SCORE_PROFILES_PATH}`).pipe(
+                map((body) => {
+                    const parsed = parseScoreProfiles(body);
+                    return parsed.length ? parsed : FALLBACK_SCORE_PROFILES;
+                }),
+                catchError(() => of(FALLBACK_SCORE_PROFILES)),
+                shareReplay(1)
+            );
+        }
+        return this._scoreProfiles;
     }
 
     /**
@@ -685,14 +1254,28 @@ export class SmartReportService {
             language?: 'en' | 'es';
             sampleData: SampleReportData;
             printHtml?: string;
-        }
-    ): Observable<{ success: boolean; message: string; messageId?: string; error?: string }> {
+        } & VerificationRequestInput
+    ): Observable<{
+        success: boolean;
+        message: string;
+        messageId?: string;
+        error?: string;
+        delivery?: ReportEmailDelivery;
+    }> {
         return this._httpClient.post<{
             success: boolean;
             message: string;
             messageId?: string;
             error?: string;
-        }>(`${environment.apiUrl}/v2/smart-report-templates/${id}/send-sample`, options);
+            delivery?: ReportEmailDelivery;
+        }>(`${environment.apiUrl}/v2/smart-report-templates/${id}/send-sample`, {
+            recipients: options.recipients,
+            subject: options.subject,
+            language: options.language,
+            printHtml: options.printHtml,
+            sampleData: ensureVerificationSample(options.sampleData, options.scoreSettings),
+            ...verificationRequestFields(options),
+        });
     }
 
     /**
@@ -701,11 +1284,15 @@ export class SmartReportService {
      */
     downloadTemplateSample(
         id: string,
-        body: { sampleData: SampleReportData; printHtml?: string }
+        body: { sampleData: SampleReportData; printHtml?: string } & VerificationRequestInput
     ): Observable<Blob> {
         return this._httpClient.post(
             `${environment.apiUrl}/v2/smart-report-templates/${id}/download-sample`,
-            body,
+            {
+                printHtml: body.printHtml,
+                sampleData: ensureVerificationSample(body.sampleData, body.scoreSettings),
+                ...verificationRequestFields(body),
+            },
             { responseType: 'blob' }
         );
     }
@@ -737,7 +1324,7 @@ export class SmartReportService {
     getReportsByTemplate(templateId: string): Observable<SmartReport[]> {
         return this._httpClient
             .get<{ data: SmartReport[] }>(`${environment.apiUrl}/v2/smart-reports`, {
-                params: { template: templateId, sort: '-createdAt' },
+                params: { template: templateId, sort: '-createdAt', limit: 200 },
             })
             .pipe(map((res) => res.data ?? []));
     }
@@ -765,12 +1352,12 @@ export class SmartReportService {
 
     generateReport(
         id: string,
-        options?: { engine?: 'pdfkit' | 'puppeteer'; rowIndex?: number; printHtml?: string }
+        options?: { engine?: 'pdfkit' | 'puppeteer'; rowIndex?: number; printHtml?: string } & VerificationRequestInput
     ): Observable<{ data: SmartReport; pdf: { buffer: string; size: number } }> {
-        const body: { engine?: string; rowIndex?: number; printHtml?: string } = {};
-        if (options?.engine) body.engine = options.engine;
-        if (options?.rowIndex != null) body.rowIndex = options.rowIndex;
-        if (options?.printHtml) body.printHtml = options.printHtml;
+        const body: Record<string, unknown> = { ...verificationRequestFields(options ?? {}) };
+        if (options?.engine) body['engine'] = options.engine;
+        if (options?.rowIndex != null) body['rowIndex'] = options.rowIndex;
+        if (options?.printHtml) body['printHtml'] = options.printHtml;
         return this._httpClient.post<{
             data: SmartReport;
             pdf: { buffer: string; size: number };
@@ -814,5 +1401,30 @@ export class SmartReportService {
             responseType: 'blob',
             ...(rowIndex != null ? { params: { rowIndex: String(rowIndex) } } : {}),
         });
+    }
+
+    createSignedLink(
+        id: string,
+        options?: { ttlSeconds?: number; rowIndex?: number }
+    ): Observable<{
+        reportId: string;
+        url: string;
+        relativeUrl: string;
+        expiresAt: string;
+        ttlSeconds: number;
+        rowIndex?: number | null;
+    }> {
+        return this._httpClient
+            .post<{
+                data: {
+                    reportId: string;
+                    url: string;
+                    relativeUrl: string;
+                    expiresAt: string;
+                    ttlSeconds: number;
+                    rowIndex?: number | null;
+                };
+            }>(`${environment.apiUrl}/v2/smart-reports/${id}/signed-link`, options ?? {})
+            .pipe(map((res) => res?.data));
     }
 }

@@ -14,11 +14,7 @@
     <ng-container fuseVerticalNavigationContentHeader>
         <!-- Brand (Verifik; not Fuse theme stock logo) -->
         <div class="mb-4 mt-3 flex h-20 items-center justify-center">
-            <img
-                class="w-10"
-                src="https://verifik.co/wp-content/uploads/2024/05/icon_blue-brand.svg"
-                alt="Verifik"
-            />
+            <verifik-seasonal-logo variant="icon" imgClass="w-10" alt="Verifik" />
         </div>
     </ng-container>
 </fuse-vertical-navigation>
@@ -30,7 +26,7 @@
 
     <!-- Header -->
     <div
-        class="bg-card relative z-49 flex h-16 w-full flex-0 items-center px-4 shadow dark:border-b dark:bg-transparent dark:shadow-none md:px-6 print:hidden"
+        class="bg-card relative z-49 flex h-16 w-full flex-0 items-center px-2 shadow dark:border-b dark:bg-transparent dark:shadow-none sm:px-4 md:px-6 print:hidden"
     >
         <!-- Navigation toggle button -->
         <button mat-icon-button (click)="toggleNavigation('mainNavigation')">
@@ -66,7 +62,7 @@
 
     <!-- Footer -->
     <div
-        class="bg-card relative z-49 flex h-14 w-full flex-0 items-center justify-start border-t px-4 dark:bg-transparent md:px-6 print:hidden"
+        class="bg-card relative z-49 flex min-h-14 h-auto w-full flex-0 items-center justify-start border-t px-3 py-2 dark:bg-transparent sm:h-14 sm:px-4 sm:py-0 md:px-6 print:hidden"
     >
         <layout-footer></layout-footer>
     </div>

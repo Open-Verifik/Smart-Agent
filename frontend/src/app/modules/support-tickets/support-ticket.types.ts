@@ -41,10 +41,19 @@ export interface SupportTicket {
     assignee?: string | { _id: string; name?: string };
     number: number;
     status: SupportTicketStatus;
+    priority?: SupportTicketPriority;
     threads: SupportTicketThread[];
     title: string;
     subject?: string;
     api?: string;
+    source?: string;
+    sourceCategory?: string;
+    slaAnchorAt?: string | null;
+    firstResponseDueAt?: string | null;
+    resolutionDueAt?: string | null;
+    firstRespondedAt?: string | null;
+    slaBreached?: boolean;
+    slaContinuous?: boolean;
     createdAt: string;
     updatedAt: string;
 }
@@ -78,6 +87,7 @@ export interface SupportTicketFormData {
     title: string;
     category: SupportTicketCategory;
     priority?: SupportTicketPriority;
+    originApp?: 'dashboard' | 'smart_agent' | 'reports_b2c' | 'inbound_email' | 'mcp' | 'api';
     threads: { message: string; attachments?: string[] }[];
     subject?: string;
     api?: string;

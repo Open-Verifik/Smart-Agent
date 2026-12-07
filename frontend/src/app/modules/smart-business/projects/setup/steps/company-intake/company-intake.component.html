@@ -1,0 +1,212 @@
+<ng-container *transloco="let t">
+    <div [formGroup]="intakeGroup" class="kyb-journey">
+        <div class="kyb-intro">
+            <div class="kyb-intro__icon">
+                <mat-icon>domain</mat-icon>
+            </div>
+            <div>
+                <h2>{{ t('smartBusiness.setup.intake.bannerTitle') }}</h2>
+                <p>{{ t('smartBusiness.setup.intake.bannerSubtitle') }}</p>
+            </div>
+        </div>
+
+        <ol class="kyb-timeline">
+            <!-- Stage 1: Entity Types -->
+            <li class="kyb-stage">
+                <div class="kyb-stage__marker">1</div>
+                <section class="kyb-panel">
+                    <header class="kyb-panel__header">
+                        <div>
+                            <span class="kyb-panel__eyebrow">
+                                {{ t('smartEnrollProjects.setup.documents.journey.stage', { number: 1 }) }}
+                            </span>
+                            <h3>{{ t('smartBusiness.setup.intake.entityTypesTitle') }}</h3>
+                            <p>{{ t('smartBusiness.setup.intake.entityTypesSubtitle') }}</p>
+                        </div>
+                        <span class="kyb-panel__status">
+                            {{ selectedEntityTypesCount }}/{{ entityTypes.length }}
+                        </span>
+                    </header>
+
+                    <div class="choice-grid">
+                        @for (type of entityTypes; track type.code) {
+                            @let selected = isEntityTypeSelected(type.code);
+                            <div
+                                class="choice-card"
+                                [class.choice-card--active]="selected"
+                                (click)="toggleEntityType(type.code)"
+                            >
+                                <div>
+                                    <strong>{{ type.code }}</strong>
+                                    <small>{{ t('smartBusiness.setup.intake.entityTypes.' + type.code) }}</small>
+                                </div>
+                                <mat-checkbox
+                                    [checked]="selected"
+                                    (click)="$event.stopPropagation()"
+                                    (change)="toggleEntityType(type.code, $event.checked)"
+                                ></mat-checkbox>
+                            </div>
+                        }
+                    </div>
+                </section>
+            </li>
+
+            <!-- Stage 2: Company Profile Fields -->
+            <li class="kyb-stage">
+                <div class="kyb-stage__marker">2</div>
+                <section class="kyb-panel">
+                    <header class="kyb-panel__header">
+                        <div>
+                            <span class="kyb-panel__eyebrow">
+                                {{ t('smartEnrollProjects.setup.documents.journey.stage', { number: 2 }) }}
+                            </span>
+                            <h3>{{ t('smartBusiness.setup.intake.fieldsTitle') }}</h3>
+                            <p>{{ t('smartBusiness.setup.intake.fieldsSubtitle') }}</p>
+                        </div>
+                        <span class="kyb-panel__status">
+                            {{ enabledProfileFieldsCount }}/2
+                        </span>
+                    </header>
+
+                    <div class="panel-body">
+                        <div class="setting-row">
+                            <div>
+                                <strong>{{ t('smartBusiness.setup.intake.commercialNameTitle') }}</strong>
+                                <p>{{ t('smartBusiness.setup.intake.commercialNameDesc') }}</p>
+                            </div>
+                            <mat-slide-toggle formControlName="collectCommercialName"></mat-slide-toggle>
+                        </div>
+
+                        <div class="setting-row">
+                            <div>
+                                <strong>{{ t('smartBusiness.setup.intake.addressTitle') }}</strong>
+                                <p>{{ t('smartBusiness.setup.intake.addressDesc') }}</p>
+                            </div>
+                            <mat-slide-toggle formControlName="collectAddress"></mat-slide-toggle>
+                        </div>
+                    </div>
+                </section>
+            </li>
+
+            <!-- Stage 3: Corporate Phone Verification -->
+            <li class="kyb-stage">
+                <div class="kyb-stage__marker">3</div>
+                <section class="kyb-panel">
+                    <header class="kyb-panel__header">
+                        <div>
+                            <span class="kyb-panel__eyebrow">
+                                {{ t('smartEnrollProjects.setup.documents.journey.stage', { number: 3 }) }}
+                            </span>
+                            <h3>{{ t('smartBusiness.setup.intake.phoneTitle') }}</h3>
+                            <p>{{ t('smartBusiness.setup.intake.phoneDesc') }}</p>
+                        </div>
+                        <span class="kyb-panel__status">
+                            {{
+                                intakeGroup.get('collectPhone')?.value
+                                    ? t('smartBusiness.common.required')
+                                    : t('smartEnrollProjects.setup.documents.skip')
+                            }}
+                        </span>
+                    </header>
+
+                    <div class="panel-body">
+                        <div class="setting-row">
+                            <div>
+                                <strong>{{ t('smartBusiness.setup.intake.phoneTitle') }}</strong>
+                                <p>{{ t('smartBusiness.setup.intake.phoneDesc') }}</p>
+                            </div>
+                            <mat-slide-toggle formControlName="collectPhone"></mat-slide-toggle>
+                        </div>
+
+                        @if (intakeGroup.get('collectPhone')?.value) {
+                            <mat-button-toggle-group
+                                formControlName="phoneGateway"
+                                class="requirement-options requirement-options--four requirement-options--flush"
+                                [hideSingleSelectionIndicator]="true"
+                            >
+                                <mat-button-toggle value="both">
+                                    <span class="requirement-option">
+                                        <strong>{{ t('smartBusiness.setup.intake.whatsappAndSms') }}</strong>
+                                        <small>{{ t('smartEnrollProjects.setup.signupForm.phone.both') }}</small>
+                                    </span>
+                                </mat-button-toggle>
+                                <mat-button-toggle value="whatsapp">
+                                    <span class="requirement-option">
+                                        <strong>{{ t('smartBusiness.setup.intake.whatsappOnly') }}</strong>
+                                        <small>{{ t('smartEnrollProjects.setup.signupForm.phone.whatsapp') }}</small>
+                                    </span>
+                                </mat-button-toggle>
+                                <mat-button-toggle value="sms">
+                                    <span class="requirement-option">
+                                        <strong>{{ t('smartBusiness.setup.intake.smsOnly') }}</strong>
+                                        <small>{{ t('smartEnrollProjects.setup.signupForm.phone.sms') }}</small>
+                                    </span>
+                                </mat-button-toggle>
+                                <mat-button-toggle value="none">
+                                    <span class="requirement-option">
+                                        <strong>{{ t('smartBusiness.setup.intake.noOtpCaptureOnly') }}</strong>
+                                        <small>{{ t('smartEnrollProjects.setup.signupForm.phone.none') }}</small>
+                                    </span>
+                                </mat-button-toggle>
+                            </mat-button-toggle-group>
+                        }
+                    </div>
+                </section>
+            </li>
+
+            <!-- Stage 4: Corporate Email Verification -->
+            <li class="kyb-stage">
+                <div class="kyb-stage__marker">4</div>
+                <section class="kyb-panel">
+                    <header class="kyb-panel__header">
+                        <div>
+                            <span class="kyb-panel__eyebrow">
+                                {{ t('smartEnrollProjects.setup.documents.journey.stage', { number: 4 }) }}
+                            </span>
+                            <h3>{{ t('smartBusiness.setup.intake.emailTitle') }}</h3>
+                            <p>{{ t('smartBusiness.setup.intake.emailDesc') }}</p>
+                        </div>
+                        <span class="kyb-panel__status">
+                            {{
+                                intakeGroup.get('collectEmail')?.value
+                                    ? t('smartBusiness.common.required')
+                                    : t('smartEnrollProjects.setup.documents.skip')
+                            }}
+                        </span>
+                    </header>
+
+                    <div class="panel-body">
+                        <div class="setting-row">
+                            <div>
+                                <strong>{{ t('smartBusiness.setup.intake.emailTitle') }}</strong>
+                                <p>{{ t('smartBusiness.setup.intake.emailDesc') }}</p>
+                            </div>
+                            <mat-slide-toggle formControlName="collectEmail"></mat-slide-toggle>
+                        </div>
+
+                        @if (intakeGroup.get('collectEmail')?.value) {
+                            <mat-button-toggle-group
+                                formControlName="emailGateway"
+                                class="requirement-options requirement-options--two requirement-options--flush"
+                                [hideSingleSelectionIndicator]="true"
+                            >
+                                <mat-button-toggle value="mailgun">
+                                    <span class="requirement-option">
+                                        <strong>{{ t('smartBusiness.setup.intake.validateWithOtp') }}</strong>
+                                        <small>{{ t('smartEnrollProjects.setup.signupForm.email.mailgun') }}</small>
+                                    </span>
+                                </mat-button-toggle>
+                                <mat-button-toggle value="none">
+                                    <span class="requirement-option">
+                                        <strong>{{ t('smartBusiness.setup.intake.noOtpCaptureOnly') }}</strong>
+                                        <small>{{ t('smartEnrollProjects.setup.signupForm.email.none') }}</small>
+                                    </span>
+                                </mat-button-toggle>
+                            </mat-button-toggle-group>
+                        }
+                    </div>
+                </section>
+            </li>
+        </ol>
+    </div>
+</ng-container>

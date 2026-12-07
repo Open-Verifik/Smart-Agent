@@ -1,6 +1,6 @@
 import { mergeEnumValues } from '../batch-required-fields.util';
 import { canonicalChainField, seedParamFieldsForFeatures } from '../endpoint-chain.util';
-import { isWorldCountry, normalizeCountryName } from '../smart-batch-country.util';
+import { countryIso2, isWorldCountry, normalizeCountryName } from '../smart-batch-country.util';
 import {
     canonicalParamFilterId,
     collectRequiredParamFields,
@@ -10,7 +10,7 @@ import {
 } from '../endpoint-param-highlight.util';
 import { featureGroup } from '../feature-group.util';
 
-export type GuideIntent = 'report' | 'person' | 'vehicle' | 'company' | 'template' | 'other';
+export type GuideIntent = 'report' | 'person' | 'vehicle' | 'company' | 'template' | 'other' | 'blank';
 export type GuideEntity = 'citizen' | 'vehicle' | 'company';
 export type GuideMode = 'single' | 'batch';
 export type GuideStepId =
@@ -75,6 +75,18 @@ export const countryNameForIso = (iso?: string | null): string => {
     return GUIDE_COUNTRIES.find((country) => country.iso === key)?.name ?? normalizeCountryName(raw);
 };
 
+/** ISO used by the guide (`co`) from a name, ISO, or batch-config country string. */
+export const countryIsoFromHint = (value?: string | null): string => {
+    const raw = (value ?? '').trim();
+    if (!raw) return '';
+    const lower = raw.toLowerCase();
+    const byIso = GUIDE_COUNTRIES.find((country) => country.iso === lower);
+    if (byIso) return byIso.iso;
+    const name = normalizeCountryName(raw).toLowerCase();
+    const byName = GUIDE_COUNTRIES.find((country) => country.name.toLowerCase() === name)?.iso;
+    return byName ?? countryIso2(raw) ?? '';
+};
+
 /** Catalog countries, plus any other country that shows up on a loaded feature. */
 export const guideCountriesFromFeatures = (features: { country?: string }[]): GuideCountryOption[] => {
     const byName = new Map(availableCountries().map((country) => [country.name, country]));
@@ -83,7 +95,7 @@ export const guideCountriesFromFeatures = (features: { country?: string }[]): Gu
         const name = normalizeCountryName(feature.country);
         if (!name || isWorldCountry(name) || byName.has(name)) continue;
         byName.set(name, {
-            iso: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+            iso: countryIso2(name) || name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
             name,
             available: true,
         });
@@ -108,7 +120,7 @@ export const countriesFromEndpointFeatures = (
         byName.set(
             key,
             catalog.get(key) ?? {
-                iso: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+                iso: countryIso2(name) || name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
                 name,
                 available: true,
             }
@@ -152,10 +164,10 @@ export const GUIDE_INTENTS: {
         entity: 'company',
     },
     {
-        id: 'template',
-        icon: 'dashboard_customize',
-        titleKey: 'visitaGuide.intentTemplate',
-        descKey: 'visitaGuide.intentTemplateDesc',
+        id: 'blank',
+        icon: 'note_add',
+        titleKey: 'visitaGuide.intentBlank',
+        descKey: 'visitaGuide.intentBlankDesc',
     },
     {
         id: 'other',
@@ -275,7 +287,8 @@ const toGuideInputField = (
 const inputFieldsFromFeatures = (
     entities: GuideEntity[],
     features: FeatureParamShape[],
-    seedOverride?: string[]
+    seedOverride?: string[],
+    optionalSeeds?: string[]
 ): GuideInputField[] => {
     const mixedCitizenCompany = entities.includes('citizen') && entities.includes('company');
     const usingOverride = seedOverride !== undefined;
@@ -298,6 +311,19 @@ const inputFieldsFromFeatures = (
             options = mergeEnumValues(options, enumsForCanonical(owner, canonical));
         }
         byKey.set(key, { canonical, required: true, options });
+    }
+
+    for (const canonical of optionalSeeds ?? []) {
+        if ([...byKey.values()].some((meta) => meta.canonical === canonical)) continue;
+        const feature = features[0];
+        if (!feature) continue;
+        const key = rowKeyForParam(canonical, feature, mixedCitizenCompany, entities);
+        if (byKey.has(key)) continue;
+        let options: string[] | undefined;
+        for (const owner of features) {
+            options = mergeEnumValues(options, enumsForCanonical(owner, canonical));
+        }
+        byKey.set(key, { canonical, required: false, options });
     }
 
     const fields = [...byKey.entries()]
@@ -358,10 +384,11 @@ export const inputFieldsFor = (
     entities: GuideEntity[],
     iso: string,
     features: FeatureParamShape[] = [],
-    seedOverride?: string[]
+    seedOverride?: string[],
+    optionalSeeds?: string[]
 ): GuideInputField[] => {
+    if (features.length) return inputFieldsFromFeatures(entities, features, seedOverride, optionalSeeds);
     if (iso.toLowerCase() !== 'co') return [];
-    if (features.length) return inputFieldsFromFeatures(entities, features, seedOverride);
     return inputFieldsFromEntities(entities);
 };
 
@@ -370,10 +397,11 @@ export const buildInputRow = (
     iso: string,
     values: Record<string, string>,
     features: FeatureParamShape[] = [],
-    seedOverride?: string[]
+    seedOverride?: string[],
+    optionalSeeds?: string[]
 ): Record<string, string> => {
     const row: Record<string, string> = {};
-    for (const field of inputFieldsFor(entities, iso, features, seedOverride)) {
+    for (const field of inputFieldsFor(entities, iso, features, seedOverride, optionalSeeds)) {
         const value = (values[field.key] ?? '').trim();
         if (!value) continue;
         row[field.key] = value;

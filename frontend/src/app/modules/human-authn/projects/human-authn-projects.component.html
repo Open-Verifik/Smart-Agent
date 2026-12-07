@@ -19,6 +19,14 @@
                 <span class="crumb-here">{{ t('humanAuthnProjects.title') }}</span>
             </div>
 
+            <div class="mb-4 flex flex-wrap items-center justify-end gap-3">
+                <app-team-filter-select
+                    [value]="selectedTeam()"
+                    (valueChange)="onTeamFilterChange($event)"
+                    (teamsLoaded)="availableTeams.set($event)"
+                ></app-team-filter-select>
+            </div>
+
             @if (loading()) {
                 <div class="state-loading">
                     <mat-progress-spinner diameter="40" mode="indeterminate"></mat-progress-spinner>
@@ -112,6 +120,12 @@
                                             @if (project.demoMode) {
                                                 <span class="demo-badge">({{ t('humanAuthnProjects.list.demoMode') }})</span>
                                             }
+                                            @if (teamBadge(project); as tb) {
+                                                <span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                                                    <span class="h-1.5 w-1.5 rounded-full" [style.backgroundColor]="tb.color || '#6366f1'"></span>
+                                                    {{ tb.name }}
+                                                </span>
+                                            }
                                             <mat-slide-toggle
                                                 color="primary"
                                                 [checked]="flowToggleChecked(flow)"
@@ -132,6 +146,15 @@
                                     <mat-icon svgIcon="heroicons_outline:ellipsis-vertical"></mat-icon>
                                 </button>
                                 <mat-menu #projectMenu="matMenu">
+                                    <button mat-menu-item type="button" (click)="openLiveEnrollment(project, $event)">
+                                        {{ t('smartEnrollProjects.list.openLiveEnrollment') }}
+                                    </button>
+                                    <button mat-menu-item type="button" (click)="copyLiveEnrollmentUrl(project, $event)">
+                                        {{ t('smartEnrollProjects.detail.copy') }} URL
+                                    </button>
+                                    <button mat-menu-item type="button" (click)="openSetup(project, 0, $event)">
+                                        {{ t('humanAuthnProjects.list.openSetup') }}
+                                    </button>
                                     <button mat-menu-item type="button" (click)="openProject(project, $event)">
                                         {{ t('humanAuthnProjects.list.menuEdit') }}
                                     </button>
@@ -184,9 +207,9 @@
                             <div class="meta">{{ t('humanAuthnProjects.updated') }}: {{ formatUpdated(project.updatedAt) }}</div>
 
                             <div class="card-actions" (click)="$event.stopPropagation()">
-                                <button type="button" class="btn-live" (click)="openProject(project, $event)">
+                                <button type="button" class="btn-live" (click)="openLiveEnrollment(project, $event)">
                                     <mat-icon class="btn-live-icon" svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
-                                    {{ t('humanAuthnProjects.list.openSetup') }}
+                                    {{ t('smartEnrollProjects.list.openLiveEnrollment') }}
                                 </button>
                                 <div class="card-actions-row">
                                     <button type="button" class="btn-primary" (click)="openProject(project, $event)">

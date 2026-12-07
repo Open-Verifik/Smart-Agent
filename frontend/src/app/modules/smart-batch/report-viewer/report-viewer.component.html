@@ -1,13 +1,15 @@
 <div class="min-h-screen w-full bg-stone-50 dark:bg-gray-950">
     <!-- Header -->
     <div class="sticky top-0 z-10 border-b border-stone-200/90 bg-white/90 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90">
-        <div class="w-full px-4 sm:px-6 lg:px-8 py-4">
+        <div class="w-full px-5 py-3 md:px-8">
             <div class="flex items-center justify-between">
-                <div class="flex items-center gap-4">
+                <div class="flex items-center gap-3">
                     <button
-                        mat-icon-button
+                        type="button"
                         (click)="goBack()"
+                        class="sb-back-btn"
                         [matTooltip]="'smartReport.back' | transloco"
+                        [attr.aria-label]="'smartReport.back' | transloco"
                     >
                         <mat-icon>arrow_back</mat-icon>
                     </button>
@@ -21,10 +23,16 @@
                     </div>
                 </div>
 
-                <button mat-stroked-button (click)="openReportBuilder(true)" class="!rounded-xl">
-                    <mat-icon class="mr-2">design_services</mat-icon>
-                    {{ 'smartReport.createTemplate' | transloco }}
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button mat-stroked-button type="button" (click)="openAgentKitDialog()" class="!rounded-xl">
+                        <mat-icon class="mr-1.5">code</mat-icon>
+                        {{ 'smartReportKit.openBtn' | transloco }}
+                    </button>
+                    <button mat-stroked-button (click)="openReportBuilder(true)" class="!rounded-xl">
+                        <mat-icon class="mr-2">design_services</mat-icon>
+                        {{ 'smartReport.createTemplate' | transloco }}
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -243,6 +251,29 @@
                                         {{ 'smartReport.downloadPdf' | transloco }}
                                     </button>
 
+                                    <div class="flex items-center gap-1.5">
+                                        <select
+                                            [ngModel]="signedLinkTtl()"
+                                            (ngModelChange)="signedLinkTtl.set(+$event)"
+                                            [attr.aria-label]="'staffRbac.signedLink.ttlLabel' | transloco"
+                                            class="h-10 px-2 rounded-xl border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-xs text-stone-700 dark:text-gray-200 shrink-0"
+                                        >
+                                            <option [value]="3600">1h</option>
+                                            <option [value]="21600">6h</option>
+                                            <option [value]="86400">24h</option>
+                                        </select>
+                                        <button
+                                            mat-stroked-button
+                                            type="button"
+                                            (click)="copySignedLink()"
+                                            [disabled]="isCreatingSignedLink() || isGenerating()"
+                                            class="flex-1 !rounded-xl !inline-flex !items-center !justify-center"
+                                        >
+                                            <mat-icon class="mr-1.5 !align-middle !text-[18px]">link</mat-icon>
+                                            {{ 'staffRbac.signedLink.copyBtn' | transloco }}
+                                        </button>
+                                    </div>
+
                                     <button
                                         mat-stroked-button
                                         (click)="sendEmail()"
@@ -400,10 +431,54 @@
                                         }
                                         @if (selectedTemplate() && batch()?.rows?.length) {
                                             <div
-                                                class="relative mx-auto max-w-none border border-stone-200/90 bg-stone-100 shadow-sm dark:border-gray-800 dark:bg-gray-900"
-                                                [style.width.mm]="previewPaperWidthMm()"
+                                                class="relative mx-auto w-full overflow-x-auto border border-stone-200/90 bg-stone-100 shadow-sm dark:border-gray-800 dark:bg-gray-900"
                                             >
-                                                @if (htmlPreviewError()) {
+                                                @if (pdfSafeUrl()) {
+                                                    <div
+                                                        class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-white px-4 py-2.5 dark:border-gray-800 dark:bg-gray-950"
+                                                    >
+                                                        <span
+                                                            class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400"
+                                                        >
+                                                            <mat-icon class="!h-4 !w-4 !text-base">check_circle</mat-icon>
+                                                            {{ 'smartReport.pdfReady' | transloco }}
+                                                        </span>
+                                                        <div class="flex flex-wrap items-center gap-2">
+                                                            <button
+                                                                type="button"
+                                                                (click)="showHtmlPreview()"
+                                                                class="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-medium text-stone-700 transition hover:bg-stone-50 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:bg-gray-800"
+                                                            >
+                                                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">visibility</mat-icon>
+                                                                {{ 'smartReport.backToLivePreview' | transloco }}
+                                                            </button>
+                                                            @if (pdfDataUrl(); as pdfHref) {
+                                                                <a
+                                                                    [href]="pdfHref"
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    class="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-medium text-stone-700 transition hover:bg-stone-50 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:bg-gray-800"
+                                                                >
+                                                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">open_in_new</mat-icon>
+                                                                    {{ 'smartReport.openInNewTab' | transloco }}
+                                                                </a>
+                                                            }
+                                                            <button
+                                                                type="button"
+                                                                (click)="downloadReport()"
+                                                                class="inline-flex items-center gap-1 rounded-lg bg-stone-950 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-stone-800 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200"
+                                                            >
+                                                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">download</mat-icon>
+                                                                {{ 'smartReport.downloadPdf' | transloco }}
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                    <iframe
+                                                        [src]="pdfSafeUrl()"
+                                                        [attr.title]="selectedTemplate()?.name || 'Generated PDF'"
+                                                        class="block h-[76vh] min-h-[640px] w-full border-0 bg-stone-100"
+                                                    ></iframe>
+                                                } @else if (htmlPreviewError()) {
                                                     <div
                                                         class="flex min-h-[480px] flex-col items-center justify-center gap-2 px-4 text-stone-400 dark:text-stone-500"
                                                     >
@@ -423,7 +498,7 @@
                                                         sandbox="allow-same-origin"
                                                         scrolling="no"
                                                         title="Report preview"
-                                                        class="block w-full border-0 bg-white"
+                                                        class="block w-full border-0 bg-stone-100"
                                                         [style.height.px]="htmlPreviewIframeHeightPx() ?? 480"
                                                         (load)="onHtmlPreviewIframeLoad($event)"
                                                     ></iframe>
@@ -435,7 +510,7 @@
                                                         <p class="text-sm">{{ 'smartReport.rendering' | transloco }}</p>
                                                     </div>
                                                 }
-                                                @if (htmlPreviewLoading() && htmlPreviewUrl()) {
+                                                @if (!pdfSafeUrl() && htmlPreviewLoading() && htmlPreviewUrl()) {
                                                     <div
                                                         class="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center bg-white/60 dark:bg-gray-950/60"
                                                     >
@@ -792,11 +867,39 @@
         <button
             type="button"
             class="flex w-full items-center gap-3 px-3 py-2 text-left text-sm text-stone-800 hover:bg-stone-100 dark:text-stone-100 dark:hover:bg-gray-800"
-            (click)="downloadReport()"
+            (click)="closePreviewContextMenu(); downloadReport()"
         >
             <mat-icon class="!text-lg !h-5 !w-5 text-stone-500 dark:text-stone-400">download</mat-icon>
             {{ 'smartReport.downloadPdf' | transloco }}
         </button>
     </div>
 }
+
+<dialog
+    #agentKitDialog
+    class="sr-viewer-kit-dialog rounded-2xl border border-stone-200 bg-white shadow-2xl dark:border-gray-800 dark:bg-gray-950"
+    closedby="any"
+    aria-labelledby="sr-viewer-kit-heading"
+    (pointerdown)="onAgentKitPointerDown($event)"
+    (pointerup)="onAgentKitPointerUp($event)"
+>
+    <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div class="flex items-center justify-between gap-4 border-b border-stone-200 px-5 py-3.5 dark:border-gray-800">
+            <h1 id="sr-viewer-kit-heading" class="text-base font-semibold text-stone-950 dark:text-white">
+                {{ 'smartReportKit.title' | transloco }}
+            </h1>
+            <button
+                type="button"
+                class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-stone-500 transition hover:bg-stone-100 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                (click)="closeAgentKitDialog()"
+                [attr.aria-label]="'smartReport.close' | transloco"
+            >
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+        <div class="overflow-y-auto p-4 sm:p-5">
+            <smart-report-agent-kit [context]="agentKitContext()" [compact]="true"></smart-report-agent-kit>
+        </div>
+    </div>
+</dialog>
 

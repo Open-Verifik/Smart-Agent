@@ -16,11 +16,12 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { FuseConfirmationService } from '@fuse/services/confirmation';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import {
@@ -36,11 +37,11 @@ import {
     endpointNodes as listEndpointNodes,
     fieldsLikelyCompatible,
     flattenFlowGraph,
+    flowSeedFields,
     FLOW_RESULT_ID,
     FLOW_START_ID,
     FlowGraph,
     FlowGraphNode,
-    flowNodeHeight,
     flowNodeWidth,
     incomingEdge,
     incomingEdgeForField,
@@ -48,7 +49,9 @@ import {
     layoutFlowGraph,
     moveFlowNode,
     nodeById,
+    planEndpointLink,
     portCenter,
+    restoreUnfedInputs,
     removeFlowEdge,
     removeFlowNode,
     sameFlowFeatureSet,
@@ -59,9 +62,15 @@ import {
     usedFeatureIds,
     graphFromLinearChain,
     wireColorForIndex,
+    applyQueryMode,
+    nodeQueryInputs,
+    pruneInvalidEndpointWires,
+    queryModeFor,
 } from '../endpoint-flow-graph.util';
-import { canonicalChainField, ChainProfile, chainProfileForFeature } from '../endpoint-chain.util';
+import { canonicalChainField, ChainProfile, chainProfileForFeature, outputFeedingInput } from '../endpoint-chain.util';
+import { QueryMode, queryModesForFeature } from '../query-modes.util';
 import {
+    canonicalParamFilterId,
     featureParamChips,
     FeatureParamChip,
     humanizeParamField,
@@ -71,13 +80,14 @@ import {
     requiredVisibleFields,
 } from '../endpoint-param-highlight.util';
 import { FEATURE_GROUP_ICONS, featureGroup, FeatureGroupId, featureGroupIcon } from '../feature-group.util';
-import { compareFeaturesForSelectedCountry, countryFlagImageUrl, getCountryFlag, isWorldCountry } from '../smart-batch-country.util';
+import { compareFeaturesForSelectedCountry, countryFlagImageUrl, getCountryFlag, isFeatureForCountry, isWorldCountry } from '../smart-batch-country.util';
 import { AppFeature } from '../smart-batch.service';
 import {
     getAppFeatureCatalogCopy,
     resolveAboutOverview,
 } from '../../postman/postman-endpoint-copy.util';
 import { MarkdownPipe } from '../../../shared/pipes/markdown.pipe';
+import { EndpointInfoDialogComponent } from './endpoint-info-dialog.component';
 
 type FlowDrag = { from: 'tray'; feature: AppFeature };
 
@@ -144,12 +154,49 @@ interface EndpointDetailsDialogData {
     chips: { field: string; label: string; required: boolean; enums: string[]; chipClass: string }[];
 }
 
+const START_INPUT_CHOICES = [
+    'documentType',
+    'documentNumber',
+    'fullName',
+    'firstName',
+    'lastName',
+    'plate',
+    'vin',
+    'dateOfBirth',
+    'processNumber',
+];
+
 const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
     { id: 'vehicle', labelKey: 'visitaGuide.entityVehicle' },
     { id: 'citizen', labelKey: 'visitaGuide.entityPerson' },
     { id: 'company', labelKey: 'visitaGuide.entityCompany' },
     { id: 'other', labelKey: 'visitaGuide.intentOther' },
 ];
+
+const arrayAtPath = (node: unknown, path: string): unknown[] | null => {
+    let current: unknown = node;
+    for (const segment of path.split('.')) {
+        if (!current || typeof current !== 'object' || Array.isArray(current)) return null;
+        current = (current as Record<string, unknown>)[segment];
+    }
+    return Array.isArray(current) ? current : null;
+};
+
+const collectArrayPaths = (
+    node: unknown,
+    depth = 0,
+    prefix = '',
+    into: { path: string; items: unknown[] }[] = []
+): { path: string; items: unknown[] }[] => {
+    if (!node || typeof node !== 'object' || Array.isArray(node) || depth > 3) return into;
+    for (const [key, value] of Object.entries(node as Record<string, unknown>)) {
+        if (key.startsWith('_') || key === 'errors' || key === 'stack') continue;
+        const path = prefix ? `${prefix}.${key}` : key;
+        if (Array.isArray(value)) into.push({ path, items: value });
+        else if (value && typeof value === 'object') collectArrayPaths(value, depth + 1, path, into);
+    }
+    return into;
+};
 
 @Component({
     selector: 'endpoint-chain-board',
@@ -169,36 +216,183 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
     ],
     host: { class: 'flex min-h-0 flex-1 flex-col' },
     template: `
-        <div class="relative flex min-h-0 flex-1 flex-col" cdkDropListGroup>
-            <section class="flow-canvas relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-gray-800">
-                <div class="flex shrink-0 items-center gap-2 border-b border-slate-200 px-3 py-2 dark:border-gray-800">
+        <ng-template #flowCoach let-text="text" let-closable="closable">
+            <div class="rounded-[18px] border border-sky-300 bg-white px-3 py-2.5 shadow-[0_10px_24px_rgba(37,99,175,0.14)] dark:border-sky-700 dark:bg-gray-900">
+            <div class="flex items-start gap-2.5">
+                <svg viewBox="0 0 64 64" class="h-9 w-9 shrink-0" aria-hidden="true">
+                    <g fill="#1e40af">
+                        <rect x="29.25" y="1.5" width="5.5" height="9" rx="2.75" />
+                        <rect x="1.5" y="23.25" width="9" height="5.5" rx="2.75" />
+                        <rect x="53.5" y="23.25" width="9" height="5.5" rx="2.75" />
+                        <rect x="8" y="7.5" width="9" height="5.5" rx="2.75" transform="rotate(-42 12.5 10.25)" />
+                        <rect x="47" y="7.5" width="9" height="5.5" rx="2.75" transform="rotate(42 51.5 10.25)" />
+                    </g>
+                    <circle cx="32" cy="27.5" r="13.2" fill="#facc15" stroke="#1e3a8a" stroke-width="3.4" />
+                    <path d="M24.2 19.2c2.4-2.6 5-3.6 7.4-3.4" stroke="#fff6c2" stroke-width="2.3" stroke-linecap="round" />
+                    <ellipse cx="25.4" cy="25.6" rx="1.35" ry="1.7" fill="#fff6c2" transform="rotate(-28 25.4 25.6)" />
+                    <path d="M37.6 19.8c3.2 3.6 4.4 7.4 3.6 12.2" stroke="#eab308" stroke-width="2.3" stroke-linecap="round" />
+                    <path d="M23.6 39.2h16.8c1.1 0 1.8.8 1.8 1.8v11.2c0 4.6-4.1 7.6-10.2 7.6s-10.2-3-10.2-7.6V41c0-1 .7-1.8 1.8-1.8z" fill="#1e3a8a" />
+                    <rect x="25.2" y="41.6" width="13.6" height="3.15" rx="1.2" fill="#7dd3fc" />
+                    <rect x="25.6" y="46.3" width="12.8" height="3.15" rx="1.2" fill="#38bdf8" />
+                    <rect x="26.3" y="51" width="11.4" height="3" rx="1.2" fill="#2563eb" />
+                </svg>
+                <div class="min-w-0 flex-1">
+                    <p class="text-[13px] leading-snug text-slate-800 dark:text-slate-100">{{ text }}</p>
                     <button
                         type="button"
-                        class="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 dark:border-gray-700 dark:bg-gray-900 dark:text-slate-200"
-                        [matTooltip]="(libraryOpen() ? 'visitaGuide.flowHideLibrary' : 'visitaGuide.flowShowLibrary') | transloco"
-                        (click)="toggleLibrary()"
+                        class="pointer-events-auto mt-1.5 inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[12px] font-semibold text-sky-800 hover:bg-sky-100 dark:bg-sky-950 dark:text-sky-100 dark:hover:bg-sky-900"
+                        [attr.aria-label]="(coachDemoOpen() ? 'visitaGuide.flowCoachDemoHide' : 'visitaGuide.flowCoachDemo') | transloco"
+                        [attr.aria-expanded]="coachDemoOpen()"
+                        (pointerdown)="$event.stopPropagation()"
+                        (click)="toggleCoachDemo(); $event.stopPropagation()"
                     >
-                        <mat-icon>{{ libraryOpen() ? 'chevron_left' : 'menu' }}</mat-icon>
-                        {{ 'visitaGuide.flowLibrary' | transloco }}
-                    </button>
-                    <div class="min-w-0 flex-1">
-                        <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ 'visitaGuide.flowCanvas' | transloco }}</p>
-                        <p class="truncate text-[11px] text-slate-500">{{ 'visitaGuide.flowWiresHint' | transloco }}</p>
-                    </div>
-                    <button type="button" mat-icon-button (click)="zoomBy(-0.1)"><mat-icon>remove</mat-icon></button>
-                    <button type="button" mat-icon-button (click)="zoomBy(0.1)"><mat-icon>add</mat-icon></button>
-                    <button type="button" mat-icon-button [matTooltip]="'visitaGuide.flowAutoLayout' | transloco" (click)="autoLayout()"><mat-icon>account_tree</mat-icon></button>
-                    <button
-                        type="button"
-                        class="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 dark:border-gray-700 dark:bg-gray-900 dark:text-slate-200"
-                        [matTooltip]="(configOpen() ? 'visitaGuide.flowHideConfig' : 'visitaGuide.flowShowConfig') | transloco"
-                        (click)="toggleConfig()"
-                    >
-                        {{ 'visitaGuide.flowConfig' | transloco }}
-                        <mat-icon>{{ configOpen() ? 'chevron_right' : 'tune' }}</mat-icon>
+                        <mat-icon class="!h-3.5 !w-3.5 !text-[15px]">{{ coachDemoOpen() ? 'expand_less' : 'play_arrow' }}</mat-icon>
+                        {{ (coachDemoOpen() ? 'visitaGuide.flowCoachDemoHide' : 'visitaGuide.flowCoachDemo') | transloco }}
                     </button>
                 </div>
+                @if (closable) {
+                    <button
+                        type="button"
+                        class="pointer-events-auto -mr-1 -mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-gray-800 dark:hover:text-white"
+                        [attr.aria-label]="'visitaGuide.flowCoachHide' | transloco"
+                        (pointerdown)="$event.stopPropagation()"
+                        (click)="hideFlowCoach(); $event.stopPropagation()"
+                    >
+                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">close</mat-icon>
+                    </button>
+                }
+            </div>
+            @if (coachDemoOpen()) {
+                <div
+                    class="pointer-events-auto relative mt-2 aspect-[96/70] overflow-hidden rounded-xl border border-sky-100 bg-slate-950 dark:border-sky-900"
+                    (pointerdown)="$event.stopPropagation()"
+                    (click)="$event.preventDefault(); $event.stopPropagation()"
+                    (contextmenu)="$event.preventDefault(); $event.stopPropagation()"
+                >
+                    <video
+                        #coachVideo
+                        class="pointer-events-none absolute inset-0 h-full w-full object-contain"
+                        src="/media/flow-coach-add.mp4"
+                        autoplay
+                        muted
+                        loop
+                        playsinline
+                        disablePictureInPicture
+                        tabindex="-1"
+                        [attr.aria-label]="'visitaGuide.flowCoachDemo' | transloco"
+                        (loadeddata)="onCoachDemoReady()"
+                        (playing)="onCoachDemoReady()"
+                        (error)="onCoachDemoReady()"
+                    ></video>
+                    <div class="absolute inset-0 z-10" aria-hidden="true"></div>
+                    @if (coachDemoLoading()) {
+                        <div
+                            class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-slate-950"
+                            role="status"
+                            [attr.aria-label]="'visitaGuide.flowCoachDemoLoading' | transloco"
+                        >
+                            <mat-spinner diameter="32"></mat-spinner>
+                            <span class="text-xs font-medium text-slate-300">{{ 'visitaGuide.flowCoachDemoLoading' | transloco }}</span>
+                        </div>
+                    }
+                </div>
+            }
+            </div>
+        </ng-template>
+        <div class="relative flex min-h-0 flex-1 flex-col" cdkDropListGroup>
+            <section
+                class="flow-canvas relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-sky-100 dark:border-gray-800"
+                (contextmenu)="onCanvasContextMenu($event)"
+            >
                 <div #flowStage class="relative min-h-0 flex-1 overflow-hidden">
+                    <div class="pointer-events-none absolute inset-x-3 top-3 z-30 flex items-start justify-between gap-2">
+                        <div class="pointer-events-auto flex min-h-12 min-w-0 max-w-[70%] items-center overflow-x-auto rounded-2xl border border-white/80 bg-white px-2 shadow-[0_10px_28px_rgba(37,99,175,0.12)] dark:border-gray-700 dark:bg-gray-900">
+                            <ng-content select="[flow-context]"></ng-content>
+                        </div>
+                        <div class="pointer-events-auto relative flex h-12 shrink-0 items-center gap-0.5 rounded-2xl border border-white/80 bg-white px-1.5 shadow-[0_10px_28px_rgba(37,99,175,0.12)] dark:border-gray-700 dark:bg-gray-900">
+                            <ng-content select="[flow-executor]"></ng-content>
+                            <button
+                                #libraryTrigger
+                                type="button"
+                                class="mr-1 inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pl-1 pr-3.5 text-[13px] font-semibold text-slate-800 shadow-sm hover:border-sky-300 hover:bg-sky-50 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:hover:bg-gray-800"
+                                [class.border-sky-400]="libraryOpen()"
+                                [class.bg-sky-50]="libraryOpen()"
+                                [attr.aria-label]="'visitaGuide.flowAddEndpoint' | transloco"
+                                [attr.aria-expanded]="libraryOpen()"
+                                (click)="openLibrary()"
+                            >
+                                <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-600 text-white shadow-[0_4px_10px_rgba(2,132,199,0.35)]">
+                                    <mat-icon class="!h-4 !w-4 !text-[18px] !text-white">add</mat-icon>
+                                </span>
+                                {{ 'visitaGuide.flowAddEndpoint' | transloco }}
+                            </button>
+                            <button type="button" mat-icon-button [matTooltip]="coachTextKey() | transloco">
+                                <mat-icon>info</mat-icon>
+                            </button>
+                            <button
+                                type="button"
+                                mat-icon-button
+                                [matTooltip]="'visitaGuide.flowZoomOut' | transloco"
+                                [attr.aria-label]="'visitaGuide.flowZoomOut' | transloco"
+                                (click)="zoomBy(-0.1)"
+                            >
+                                <mat-icon>remove</mat-icon>
+                            </button>
+                            <button
+                                type="button"
+                                mat-icon-button
+                                [matTooltip]="'visitaGuide.flowZoomIn' | transloco"
+                                [attr.aria-label]="'visitaGuide.flowZoomIn' | transloco"
+                                (click)="zoomBy(0.1)"
+                            >
+                                <mat-icon>add</mat-icon>
+                            </button>
+                            <button type="button" mat-icon-button [matTooltip]="'visitaGuide.flowAutoLayout' | transloco" (click)="autoLayout()"><mat-icon>account_tree</mat-icon></button>
+                            <button
+                                type="button"
+                                class="inline-flex h-9 items-center gap-1 rounded-xl px-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 dark:text-slate-200 dark:hover:bg-gray-800"
+                                [matTooltip]="(configOpen() ? 'visitaGuide.flowHideConfig' : 'visitaGuide.flowShowConfig') | transloco"
+                                (click)="toggleConfig()"
+                            >
+                                <mat-icon class="!h-4 !w-4 !text-base">{{ configOpen() ? 'chevron_right' : 'tune' }}</mat-icon>
+                            </button>
+                        </div>
+                    </div>
+                    <ol
+                        class="pointer-events-none absolute inset-x-3 top-[4.5rem] z-20 flex items-center gap-1 overflow-x-auto rounded-2xl border border-white/80 bg-white/95 px-2 py-1 shadow-[0_8px_22px_rgba(37,99,175,0.1)] dark:border-gray-700 dark:bg-gray-900/95"
+                        [attr.aria-label]="'visitaGuide.flowGuideLabel' | transloco"
+                    >
+                        @for (step of flowGuideSteps; track step.id) {
+                            <li class="flex shrink-0 items-center gap-1">
+                                @if (step.id > 1) {
+                                    <span class="px-0.5 text-slate-300 dark:text-slate-600" aria-hidden="true">›</span>
+                                }
+                                <span
+                                    class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 text-[12px] font-medium"
+                                    [ngClass]="guideStepClass(step.id)"
+                                    [attr.aria-current]="guideStepCurrent(step.id) ? 'step' : null"
+                                >
+                                    <span
+                                        class="inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold"
+                                        [ngClass]="guideStepBadgeClass(step.id)"
+                                    >{{ guideStepDone(step.id) ? '✓' : step.id }}</span>
+                                    {{ step.key | transloco }}
+                                </span>
+                            </li>
+                        }
+                    </ol>
+                    @if (showFlowCoach()) {
+                        <div
+                            class="flow-coach absolute left-4 top-[7.75rem]"
+                            [class.z-20]="!coachDemoOpen()"
+                            [class.z-40]="coachDemoOpen()"
+                            [class.is-demo]="coachDemoOpen()"
+                            [class.is-leaving]="flowCoachLeaving()"
+                            [class.pointer-events-none]="(!resultSources().length && !coachDemoOpen()) || flowCoachLeaving()"
+                        >
+                            <ng-container *ngTemplateOutlet="flowCoach; context: { text: (coachTextKey() | transloco), closable: coachStep() !== 'add' }"></ng-container>
+                        </div>
+                    }
                 <div
                     #viewport
                     class="absolute inset-0 overflow-hidden"
@@ -212,6 +406,14 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
                 >
                     <div class="flow-world absolute left-0 top-0 origin-top-left" [style.transform]="worldTransform()">
                         <svg class="pointer-events-none absolute left-0 top-0 overflow-visible" width="2400" height="1600">
+                            <defs>
+                                <marker id="flow-wire-arrow" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+                                    <path d="M2 1.5 L10.5 6 L2 10.5 Z" fill="#6d86a6" />
+                                </marker>
+                                <marker id="flow-wire-arrow-hot" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+                                    <path d="M2 1.5 L10.5 6 L2 10.5 Z" fill="#2563eb" />
+                                </marker>
+                            </defs>
                             @for (wire of wires(); track wire.id) {
                                 <path
                                     [attr.d]="wire.d"
@@ -227,9 +429,10 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
                                 <path
                                     [attr.d]="wire.d"
                                     fill="none"
-                                    [attr.stroke-width]="selectedWireId() === wire.id ? 4 : 2.5"
+                                    [attr.stroke-width]="selectedWireId() === wire.id ? 2.75 : 2"
                                     class="pointer-events-none"
-                                    [attr.stroke]="selectedWireId() === wire.id ? '#0369a1' : wire.color"
+                                    [attr.stroke]="selectedWireId() === wire.id ? '#2563eb' : '#7f96b3'"
+                                    [attr.marker-end]="selectedWireId() === wire.id ? 'url(#flow-wire-arrow-hot)' : 'url(#flow-wire-arrow)'"
                                 />
                             }
                             @if (previewPath(); as preview) {
@@ -252,7 +455,7 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
                         @for (node of graph().nodes; track node.id) {
                             @if (node.kind !== 'merge') {
                             <div
-                                class="flow-node absolute z-10 cursor-grab rounded-2xl shadow-sm ring-1 select-none active:cursor-grabbing"
+                                class="flow-node absolute z-10 cursor-grab rounded-2xl select-none active:cursor-grabbing"
                                 [style.left.px]="node.x"
                                 [style.top.px]="node.y"
                                 [style.width.px]="nodeWidth(node)"
@@ -262,8 +465,122 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
                                 (pointerdown)="onNodePointerDown($event, node)"
                                 (click)="onNodeClick(node)"
                             >
-                                <div class="flex items-center gap-2 px-3 pt-3">
-                                    <span class="relative inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white text-slate-700 dark:bg-gray-900">
+                                @if (node.kind === 'start' || node.kind === 'endpoint') {
+                                    <button
+                                        type="button"
+                                        class="absolute -right-2 z-20 h-4 w-4 -translate-y-1/2 cursor-crosshair rounded-full border-2 border-sky-500 bg-white shadow"
+                                        [ngClass]="node.kind === 'start' ? 'top-1/2' : 'top-[28px]'"
+                                        [attr.aria-label]="'visitaGuide.flowConnectHandle' | transloco"
+                                        (pointerdown)="onCardLinkDown($event, node)"
+                                    ></button>
+                                }
+                                @if (node.kind === 'endpoint') {
+                                    <span class="pointer-events-none absolute -left-2 top-[28px] z-20 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2 border-sky-500 bg-white shadow"></span>
+                                }
+                                @if (node.kind === 'start') {
+                                    <div class="px-4 pt-4">
+                                        <div class="flex items-start gap-3">
+                                            <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-600">
+                                                <mat-icon>play_arrow</mat-icon>
+                                            </span>
+                                            <div class="min-w-0 flex-1">
+                                                <p class="text-[15px] font-semibold leading-5 text-slate-900 dark:text-white">{{ 'visitaGuide.flowStartCardTitle' | transloco }}</p>
+                                                <div class="mt-0.5 flex h-8 items-start gap-1">
+                                                    <p class="line-clamp-2 flex-1 text-xs leading-4 text-slate-500">{{ 'visitaGuide.flowStartCardHint' | transloco }}</p>
+                                                    <button
+                                                        type="button"
+                                                        class="inline-flex h-4 w-4 shrink-0 items-center justify-center text-slate-400"
+                                                        [matTooltip]="'visitaGuide.flowStartHint' | transloco"
+                                                        (pointerdown)="$event.stopPropagation()"
+                                                        (click)="$event.stopPropagation()"
+                                                    >
+                                                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">info</mat-icon>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="mt-3">
+                                            @for (port of outputPorts(node); track port) {
+                                                <div class="flex h-9 items-center gap-2.5 text-sm text-slate-700 select-none dark:text-slate-200">
+                                                    <mat-icon class="!h-5 !w-5 !text-[20px] text-slate-400">{{ startFieldIcon(port) }}</mat-icon>
+                                                    <span class="min-w-0 flex-1 whitespace-nowrap">{{ fieldLabel(port) }}</span>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="px-4 pb-4 pt-3">
+                                        <button
+                                            type="button"
+                                            class="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-blue-100 text-sm font-medium text-blue-600 hover:bg-blue-200/80 dark:bg-blue-950 dark:text-blue-300 dark:hover:bg-blue-900"
+                                            (pointerdown)="$event.stopPropagation()"
+                                            (click)="openNodeConfig(node.id); $event.stopPropagation()"
+                                        >
+                                            <mat-icon class="!h-4 !w-4 !text-[18px] !text-blue-600 dark:!text-blue-300">edit</mat-icon>
+                                            {{ 'visitaGuide.flowEditData' | transloco }}
+                                        </button>
+                                    </div>
+                                } @else if (node.kind === 'result') {
+                                    <div class="relative px-4 pb-4 pt-4">
+                                        <span
+                                            class="absolute -left-2 top-1/2 z-20 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2 border-sky-500 bg-white shadow"
+                                            aria-hidden="true"
+                                        ></span>
+                                        <div class="flex items-start gap-3">
+                                            <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
+                                                <mat-icon>check</mat-icon>
+                                            </span>
+                                            <div class="min-w-0 flex-1">
+                                                <div class="flex items-center gap-1">
+                                                    <p class="text-[15px] font-semibold leading-5 text-slate-900 dark:text-white">{{ 'visitaGuide.flowResult' | transloco }}</p>
+                                                    <button
+                                                        type="button"
+                                                        class="inline-flex h-4 w-4 shrink-0 items-center justify-center text-slate-400"
+                                                        [matTooltip]="'visitaGuide.flowResultHint' | transloco"
+                                                        (pointerdown)="$event.stopPropagation()"
+                                                        (click)="$event.stopPropagation()"
+                                                    >
+                                                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">info</mat-icon>
+                                                    </button>
+                                                </div>
+                                                <p class="mt-0.5 line-clamp-2 h-8 text-xs leading-4 text-slate-500">{{ 'visitaGuide.flowResultCardHint' | transloco }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="mt-3 space-y-2">
+                                            @for (source of resultSources(); track source.id) {
+                                                <div class="flex h-8 items-center gap-2">
+                                                    <mat-icon class="!h-5 !w-5 shrink-0 !text-[20px] text-slate-300">description</mat-icon>
+                                                    <span
+                                                        class="flex h-7 min-w-0 flex-1 items-center truncate rounded-lg bg-slate-100 px-3 text-xs text-slate-500 dark:bg-gray-800 dark:text-slate-300"
+                                                        [matTooltip]="nodeTitle(source)"
+                                                        matTooltipShowDelay="300"
+                                                    >{{ nodeTitle(source) }}</span>
+                                                    <button
+                                                        type="button"
+                                                        class="flow-result-remove inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-400 transition hover:bg-red-50 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-500 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+                                                        [matTooltip]="'visitaGuide.flowRemoveEndpoint' | transloco"
+                                                        [attr.aria-label]="'visitaGuide.flowRemoveEndpoint' | transloco"
+                                                        (pointerdown)="$event.stopPropagation()"
+                                                        (click)="removeNode(source.id); $event.stopPropagation()"
+                                                    >
+                                                        <mat-icon class="!h-4 !w-4 !text-[16px]" aria-hidden="true">close</mat-icon>
+                                                    </button>
+                                                </div>
+                                            } @empty {
+                                                @for (bar of resultPlaceholders; track bar) {
+                                                    <div class="flex h-8 items-center gap-2.5">
+                                                        <mat-icon class="!h-5 !w-5 !text-[20px] text-slate-300">description</mat-icon>
+                                                        <span class="h-7 flex-1 rounded-lg bg-slate-100 dark:bg-gray-800"></span>
+                                                    </div>
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+                                } @else {
+                                <div class="flex items-center gap-2 px-3 pb-3 pt-3">
+                                    <span
+                                        class="relative inline-flex h-8 w-8 items-center justify-center rounded-xl"
+                                        [ngClass]="node.feature ? iconTone(node.feature) : 'bg-sky-100 text-sky-700'"
+                                    >
                                         <mat-icon>{{ nodeIcon(node) }}</mat-icon>
                                         @if (node.feature) {
                                             @if (flag(node.feature); as flagSrc) {
@@ -282,7 +599,11 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
                                         }
                                     </span>
                                     <div class="min-w-0 flex-1">
-                                        <p class="truncate text-sm font-semibold text-slate-900 dark:text-white">{{ nodeTitle(node) }}</p>
+                                        <p
+                                            class="truncate text-sm font-semibold text-slate-900 dark:text-white"
+                                            [matTooltip]="nodeTitle(node)"
+                                            matTooltipShowDelay="300"
+                                        >{{ nodeTitle(node) }}</p>
                                         @if (node.feature) {
                                             <p class="truncate font-mono text-[10px] text-slate-400">{{ pathLabel(node.feature) }}</p>
                                         }
@@ -291,17 +612,27 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
                                         <button
                                             type="button"
                                             class="text-slate-400 hover:text-sky-600"
+                                            [matTooltip]="'visitaGuide.endpointInfoOpen' | transloco"
+                                            (pointerdown)="$event.stopPropagation()"
+                                            (click)="openFeatureInfo(node.feature); $event.stopPropagation()"
+                                        >
+                                            <mat-icon class="!h-4 !w-4 !text-base">info</mat-icon>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="text-slate-400 hover:text-sky-600"
                                             [matTooltip]="'visitaGuide.flowShowConfig' | transloco"
                                             (pointerdown)="$event.stopPropagation()"
                                             (click)="openNodeConfig(node.id); $event.stopPropagation()"
                                         >
-                                            <mat-icon class="!h-4 !w-4 !text-base">tune</mat-icon>
+                                            <mat-icon class="!h-4 !w-4 !text-base">settings</mat-icon>
                                         </button>
                                         <button type="button" class="text-slate-400 hover:text-red-500" (pointerdown)="$event.stopPropagation()" (click)="removeNode(node.id); $event.stopPropagation()">
                                             <mat-icon class="!h-4 !w-4 !text-base">close</mat-icon>
                                         </button>
                                     }
                                 </div>
+                                @if (node.kind !== 'endpoint' && node.kind !== 'result') {
                                 <div class="mt-2 grid grid-cols-2 gap-x-2 pb-2">
                                     <div>
                                     @for (port of inputPorts(node); track port) {
@@ -313,13 +644,17 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
                                         >
                                             <button
                                                 type="button"
-                                                class="absolute -left-2 z-20 h-4 w-4 cursor-crosshair rounded-full border-2 border-white bg-slate-400 shadow"
+                                                class="absolute -left-2 z-20 h-3.5 w-3.5 cursor-crosshair rounded-full border-2 border-sky-500 bg-white shadow"
                                                 [class.bg-sky-500]="!!boundSource(node.id, port)"
                                                 [class.ring-2]="isHotInput(node, port)"
-                                                [class.ring-sky-400]="isHotInput(node, port)"
+                                                [class.ring-sky-300]="isHotInput(node, port)"
                                                 (pointerdown)="onInputPortDown($event, node, port)"
                                             ></button>
-                                            <span class="min-w-0 flex-1 truncate">{{ portLabel(node, port) }}</span>
+                                            <span
+                                                class="min-w-0 flex-1 truncate"
+                                                [matTooltip]="portLabel(node, port)"
+                                                matTooltipShowDelay="300"
+                                            >{{ portLabel(node, port) }}</span>
                                             @if (canHidePort(node, 'inputs', port)) {
                                                 <button
                                                     type="button"
@@ -328,7 +663,7 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
                                                     (pointerdown)="$event.stopPropagation()"
                                                     (click)="hideVisiblePort(node, 'inputs', port); $event.stopPropagation()"
                                                 >
-                                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">close</mat-icon>
+                                                    <mat-icon class="!h-3 !w-3 !text-[12px]">delete</mat-icon>
                                                 </button>
                                             }
                                         </div>
@@ -377,15 +712,34 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
                                                     (pointerdown)="$event.stopPropagation()"
                                                     (click)="hideVisiblePort(node, 'outputs', port); $event.stopPropagation()"
                                                 >
-                                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">close</mat-icon>
+                                                    <mat-icon class="!h-3 !w-3 !text-[12px]">delete</mat-icon>
                                                 </button>
                                             }
-                                            <span class="min-w-0 truncate">{{ fieldLabel(port) }}</span>
+                                            <span
+                                                class="min-w-0 truncate text-right"
+                                                [matTooltip]="fieldLabel(port)"
+                                                matTooltipShowDelay="300"
+                                            >{{ fieldLabel(port) }}</span>
+                                            @if (node.kind === 'endpoint') {
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    step="1"
+                                                    inputmode="numeric"
+                                                    class="ml-1 w-12 shrink-0 rounded border border-emerald-200 bg-white px-1 py-0.5 text-[10px] text-slate-800 dark:border-emerald-900 dark:bg-gray-950 dark:text-slate-100"
+                                                    [placeholder]="'#'"
+                                                    [title]="arrayIndexHint(node, port)"
+                                                    [value]="pickedArrayIndex(node.id, port) ?? ''"
+                                                    (pointerdown)="$event.stopPropagation()"
+                                                    (change)="pickArrayIndex(node.id, port, $any($event.target).value)"
+                                                />
+                                            }
                                             <button
                                                 type="button"
-                                                class="absolute -right-2 z-20 h-4 w-4 cursor-crosshair rounded-full border-2 border-white bg-emerald-500 shadow"
+                                                class="absolute -right-2 z-20 h-3.5 w-3.5 cursor-crosshair rounded-full border-2 border-sky-500 bg-white shadow"
+                                                [class.bg-sky-500]="hasOutgoing(node.id, port)"
                                                 [class.ring-2]="hasOutgoing(node.id, port)"
-                                                [class.ring-emerald-300]="hasOutgoing(node.id, port)"
+                                                [class.ring-sky-300]="hasOutgoing(node.id, port)"
                                                 (pointerdown)="onOutputPortDown($event, node, port)"
                                             ></button>
                                         </div>
@@ -423,44 +777,72 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
                                     }
                                     </div>
                                 </div>
+                                }
+                                }
                             </div>
                             }
                         }
                     </div>
                 </div>
 
+                    @if (libraryOpen() && libraryCentered()) {
+                        <div
+                            class="flow-library-backdrop absolute inset-0 z-40 bg-slate-950/35 backdrop-blur-[1px] dark:bg-black/50"
+                            aria-hidden="true"
+                            (pointerdown)="$event.stopPropagation()"
+                            (click)="closeLibrary()"
+                        ></div>
+                    }
+
                     <aside
                         #libraryPanel
-                        class="flow-drawer flow-drawer-left absolute z-20 flex w-[min(26rem,46vw)] min-w-[18rem] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white/95 shadow-xl backdrop-blur dark:border-gray-700 dark:bg-gray-900/95"
+                        role="dialog"
+                        aria-labelledby="flow-library-dialog-title"
+                        tabindex="-1"
+                        class="flow-drawer flow-drawer-left absolute z-[45] flex w-[min(48rem,calc(100%-0.75rem))] flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_20px_50px_rgba(15,23,42,0.22)] outline-none dark:border-gray-700 dark:bg-gray-900 dark:shadow-[0_24px_56px_rgba(0,0,0,0.6)] sm:w-[min(48rem,calc(100%-1.5rem))]"
                         [class.is-open]="libraryOpen()"
-                        [class.is-home]="libraryAtHome()"
+                        [class.is-home]="libraryAtHome() && !libraryCentered()"
+                        [class.is-centered]="libraryCentered()"
                         [class.is-dragging]="libraryDragging()"
                         [attr.aria-hidden]="!libraryOpen()"
-                        [style.left.px]="libraryPos().x"
-                        [style.top.px]="libraryPos().y"
-                        [style.height]="libraryHeight()"
+                        [attr.inert]="!libraryOpen() ? '' : null"
+                        [style.left]="libraryCentered() ? '50%' : libraryPos().x + 'px'"
+                        [style.top]="libraryCentered() ? '50%' : libraryPos().y + 'px'"
                     >
                             <div
-                                class="flex shrink-0 cursor-grab items-center gap-2 border-b border-slate-100 px-3 py-2 select-none active:cursor-grabbing dark:border-gray-800"
+                                class="flex shrink-0 cursor-grab items-center gap-2 border-b border-slate-100 bg-white px-3 py-2.5 select-none active:cursor-grabbing dark:border-gray-800 dark:bg-gray-900"
                                 (pointerdown)="onLibraryDragStart($event)"
                                 (pointermove)="onLibraryDragMove($event)"
                                 (pointerup)="onLibraryDragEnd()"
                                 (pointercancel)="onLibraryDragEnd()"
                             >
-                                <mat-icon class="!h-4 !w-4 !text-base text-slate-400">drag_indicator</mat-icon>
-                                <p class="min-w-0 flex-1 text-sm font-semibold text-slate-900 dark:text-white">{{ 'visitaGuide.flowLibrary' | transloco }}</p>
-                                <button type="button" mat-icon-button [matTooltip]="'visitaGuide.flowHideLibrary' | transloco" (click)="libraryOpen.set(false); $event.stopPropagation()" (pointerdown)="$event.stopPropagation()">
-                                    <mat-icon>close</mat-icon>
+                                <mat-icon class="flow-library-header-drag !h-4 !w-4 shrink-0 !text-base text-slate-400" aria-hidden="true">drag_indicator</mat-icon>
+                                <h2 id="flow-library-dialog-title" class="min-w-0 flex-1 text-sm font-semibold text-slate-900 dark:text-white">{{ 'visitaGuide.flowAddEndpoint' | transloco }}</h2>
+                                <button
+                                    type="button"
+                                    class="flow-library-close inline-flex h-9 w-9 min-h-[2.25rem] min-w-[2.25rem] shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-slate-50 text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:border-gray-700 dark:bg-gray-800 dark:text-slate-200 dark:hover:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white"
+                                    [matTooltip]="'visitaGuide.flowHideLibrary' | transloco"
+                                    [attr.aria-label]="'visitaGuide.flowHideLibrary' | transloco"
+                                    (pointerdown)="$event.stopPropagation()"
+                                    (click)="closeLibrary(); $event.stopPropagation()"
+                                >
+                                    <mat-icon class="!h-5 !w-5 !text-[20px]">close</mat-icon>
                                 </button>
                             </div>
                             <div class="shrink-0 space-y-2 border-b border-slate-100 px-3 py-2 dark:border-gray-800">
-                                <input
-                                    type="search"
-                                    class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm outline-none focus:border-sky-500 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
-                                    [placeholder]="'visitaGuide.endpointsSearch' | transloco"
-                                    [value]="query()"
-                                    (input)="queryChange.emit($any($event.target).value)"
-                                />
+                                <label class="flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 dark:border-gray-700 dark:bg-gray-950">
+                                    <mat-icon class="!h-5 !w-5 !text-[20px] text-sky-500">search</mat-icon>
+                                    <input
+                                        type="search"
+                                        class="min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 dark:text-white"
+                                        [attr.aria-label]="'visitaGuide.endpointsSearch' | transloco"
+                                        [placeholder]="searchPlaceholder()"
+                                        [value]="query()"
+                                        (focus)="onSearchFocus()"
+                                        (blur)="onSearchBlur()"
+                                        (input)="queryChange.emit($any($event.target).value)"
+                                    />
+                                </label>
                                 @if (paramFilterFields().length) {
                                     <button
                                         type="button"
@@ -501,40 +883,68 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
                                         }
                                     </mat-menu>
                                 }
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <button type="button" class="inline-flex h-8 items-center rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-semibold text-red-700" (click)="clearFlow()">
-                                        {{ 'visitaGuide.clearEndpoints' | transloco }}
-                                    </button>
-                                    <span class="text-[11px] text-slate-400">{{ selectedCountLabel() }}</span>
-                                </div>
                             </div>
-                            <div class="min-h-0 flex-1 overflow-y-auto p-3">
+                            <div class="flow-library-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain p-2.5 sm:p-3">
                                 @if (loading() && !tray().length) {
                                     <div class="flex flex-col items-center gap-3 py-10">
                                         <mat-spinner diameter="36"></mat-spinner>
                                     </div>
                                 }
-                                @for (group of trayGroups(); track group.id) {
-                                    <p class="sticky top-0 z-[1] mb-1.5 flex items-center gap-1 bg-white/95 px-1 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:bg-gray-900/95">
-                                        <mat-icon class="!h-4 !w-4 !text-base">{{ group.icon }}</mat-icon>
-                                        {{ group.labelKey | transloco }}
-                                    </p>
-                                    <div cdkDropList [cdkDropListData]="group.items" [cdkDropListSortingDisabled]="true" class="mb-4 flex flex-col gap-2">
-                                        @for (feature of group.items; track feature._id) {
-                                            <div
+                                @if (!loading() && !tray().length) {
+                                    <p class="px-1 py-6 text-center text-sm text-slate-400">{{ 'visitaGuide.noEndpoints' | transloco }}</p>
+                                }
+                                @if (countryChoices().length > 1) {
+                                    <div class="mb-3 flex flex-wrap gap-1">
+                                        <button
+                                            type="button"
+                                            class="rounded-full border px-2.5 py-1 text-[11px] font-semibold"
+                                            [class.border-slate-950]="countryFilter() === 'all'"
+                                            [class.bg-slate-950]="countryFilter() === 'all'"
+                                            [class.text-white]="countryFilter() === 'all'"
+                                            [class.border-slate-200]="countryFilter() !== 'all'"
+                                            (click)="countryFilter.set('all')"
+                                        >
+                                            {{ 'visitaGuide.endpointsAllCountries' | transloco }}
+                                        </button>
+                                        @for (country of countryChoices(); track country) {
+                                            <button
+                                                type="button"
+                                                class="rounded-full border px-2.5 py-1 text-[11px] font-semibold"
+                                                [class.border-slate-950]="countryFilter() === country"
+                                                [class.bg-slate-950]="countryFilter() === country"
+                                                [class.text-white]="countryFilter() === country"
+                                                [class.border-slate-200]="countryFilter() !== country"
+                                                (click)="countryFilter.set(country)"
+                                            >
+                                                {{ country }}
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                                <div cdkDropList [cdkDropListData]="trayItems()" [cdkDropListSortingDisabled]="true" class="flex flex-col gap-2.5 sm:gap-3">
+                                    @for (feature of trayItems(); track feature._id) {
+                                             <article
                                                 cdkDrag
+                                                [cdkDragDisabled]="isAdded(feature)"
                                                 [cdkDragData]="trayDrag(feature)"
-                                                class="cursor-grab rounded-xl border bg-white p-3 dark:bg-gray-950"
-                                                [ngClass]="tone(feature)"
-                                                (dblclick)="attachToSelected(feature)"
+                                                [attr.tabindex]="isAdded(feature) ? null : 0"
+                                                class="flow-library-card rounded-2xl border p-3 shadow-sm transition sm:px-3.5"
+                                                [ngClass]="
+                                                    isAdded(feature)
+                                                        ? 'cursor-default border-dashed border-slate-300 bg-slate-50 dark:border-gray-600 dark:bg-gray-950'
+                                                        : 'cursor-pointer border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50/40 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-sky-500/70 dark:hover:bg-sky-950/30'
+                                                "
+                                                (click)="onLibraryCardClick(feature)"
+                                                (keydown.enter)="onLibraryCardClick(feature)"
+                                                (keydown.space)="$event.preventDefault(); onLibraryCardClick(feature)"
                                                 (cdkDragStarted)="onTrayDragStart()"
                                                 (cdkDragEnded)="onTrayDragEnd()"
                                             >
                                                 <div *cdkDragPlaceholder class="h-2"></div>
-                                                <div class="flex items-start gap-2">
-                                                    <mat-icon class="mt-1 !h-4 !w-4 !text-base text-slate-400">drag_indicator</mat-icon>
-                                                    <span class="relative mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-gray-800 dark:text-slate-200">
-                                                        <mat-icon class="!h-5 !w-5 !text-[22px]">{{ icon(feature) }}</mat-icon>
+                                                <div class="flow-library-card-grid">
+                                                    <mat-icon class="flow-library-card-drag mt-2 !h-4 !w-4 !text-base text-slate-300" aria-hidden="true">drag_indicator</mat-icon>
+                                                    <span class="flow-library-card-icon relative mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" [ngClass]="iconTone(feature)">
+                                                        <mat-icon class="!h-5 !w-5 !text-[22px]" aria-hidden="true">{{ icon(feature) }}</mat-icon>
                                                         @if (flag(feature); as flagSrc) {
                                                             <img
                                                                 [src]="flagSrc"
@@ -555,39 +965,107 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
                                                             >
                                                         }
                                                     </span>
-                                                    <div class="min-w-0 flex-1">
-                                                        <p class="text-sm font-medium leading-snug text-slate-900 dark:text-white">{{ name(feature) }}</p>
-                                                        <div class="mt-1.5 flex flex-wrap gap-1">
-                                                            @for (chip of paramChips(feature); track chip.field) {
-                                                                <span class="rounded-full border px-1.5 py-px text-[10px] font-medium" [ngClass]="chipClass(chip.required)">{{ fieldLabel(chip.field) }}</span>
-                                                            }
-                                                        </div>
+                                                    <div class="flow-library-card-head min-w-0">
+                                                        <h3 class="flow-library-card-title text-[15px] font-medium leading-snug text-slate-900 dark:text-white">{{ name(feature) }}</h3>
+                                                        <code class="flow-library-card-path mt-0.5 block font-mono text-[11px] leading-4 text-slate-400">{{ requestLabel(feature) }}</code>
+                                                        @if (countryChoices().length > 1) {
+                                                            <p class="mt-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{{ feature.country }}</p>
+                                                        }
                                                     </div>
-                                                    <button type="button" class="text-slate-400" (mousedown)="$event.stopPropagation()" (click)="attachToSelected(feature); $event.stopPropagation()">
-                                                        <mat-icon>add</mat-icon>
-                                                    </button>
+                                                    <div class="flow-library-card-meta min-w-0">
+                                                        @if (isAdded(feature)) {
+                                                            <span class="inline-flex items-center rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-gray-800 dark:text-slate-300">
+                                                                {{ 'visitaGuide.flowEndpointAdded' | transloco }}
+                                                            </span>
+                                                        }
+                                                        @for (chip of paramChips(feature); track chip.field) {
+                                                            <span class="rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap" [ngClass]="chipClass(chip.required)">{{ fieldLabel(chip.field) }}</span>
+                                                        }
+                                                    </div>
+                                                    <footer class="flow-library-card-actions flex shrink-0 items-center gap-1.5">
+                                                        <button
+                                                            type="button"
+                                                            class="flow-library-card-btn inline-flex h-9 w-9 min-h-[2.25rem] min-w-[2.25rem] items-center justify-center rounded-xl border border-transparent text-slate-400 transition hover:border-slate-200 hover:bg-slate-100 hover:text-sky-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:hover:border-gray-700 dark:hover:bg-gray-800 dark:hover:text-sky-400"
+                                                            [matTooltip]="'visitaGuide.endpointInfoOpen' | transloco"
+                                                            [attr.aria-label]="'visitaGuide.endpointInfoOpen' | transloco"
+                                                            (pointerdown)="$event.stopPropagation()"
+                                                            (mousedown)="$event.stopPropagation()"
+                                                            (click)="openFeatureInfo(feature); $event.stopPropagation()"
+                                                        >
+                                                            <mat-icon class="!h-5 !w-5 !text-[20px]" aria-hidden="true">info</mat-icon>
+                                                        </button>
+                                                        @if (isAdded(feature)) {
+                                                            <button
+                                                                type="button"
+                                                                class="flow-library-card-btn flow-library-card-remove inline-flex h-9 w-9 min-h-[2.25rem] min-w-[2.25rem] items-center justify-center rounded-xl border border-red-200/80 bg-red-50/70 text-red-600 transition hover:border-red-300 hover:bg-red-100 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-400 dark:hover:border-red-700 dark:hover:bg-red-950/80 dark:hover:text-red-300"
+                                                                [matTooltip]="'visitaGuide.flowRemoveEndpoint' | transloco"
+                                                                [attr.aria-label]="'visitaGuide.flowRemoveEndpoint' | transloco"
+                                                                (pointerdown)="$event.stopPropagation()"
+                                                                (mousedown)="$event.stopPropagation()"
+                                                                (click)="removeFeatureFromLibrary(feature); $event.stopPropagation()"
+                                                            >
+                                                                <mat-icon class="!h-5 !w-5 !text-[20px]" aria-hidden="true">close</mat-icon>
+                                                            </button>
+                                                        } @else {
+                                                            <button
+                                                                type="button"
+                                                                class="flow-library-card-btn inline-flex h-9 w-9 min-h-[2.25rem] min-w-[2.25rem] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:border-gray-700 dark:bg-gray-800 dark:text-slate-200 dark:hover:border-sky-500/60 dark:hover:bg-sky-950/60 dark:hover:text-sky-300"
+                                                                [matTooltip]="'visitaGuide.flowAddEndpoint' | transloco"
+                                                                [attr.aria-label]="'visitaGuide.flowAddEndpoint' | transloco"
+                                                                (pointerdown)="$event.stopPropagation()"
+                                                                (mousedown)="$event.stopPropagation()"
+                                                                (click)="addFromLibrary(feature); $event.stopPropagation()"
+                                                            >
+                                                                <mat-icon class="!h-5 !w-5 !text-[20px]" aria-hidden="true">add</mat-icon>
+                                                            </button>
+                                                        }
+                                                    </footer>
                                                 </div>
-                                            </div>
+                                            </article>
                                         }
-                                    </div>
-                                }
+                                </div>
                             </div>
+                            <footer class="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-900">
+                                <span class="min-w-0 truncate text-xs font-medium text-slate-600 dark:text-slate-300">
+                                    @if (endpointNodes().length) {
+                                        {{ endpointNodes().length }} {{ ('visitaGuide.flowLibrary' | transloco).toLowerCase() }}
+                                    } @else {
+                                        {{ 'visitaGuide.pickEndpoints' | transloco }}
+                                    }
+                                </span>
+                                <button
+                                    type="button"
+                                    data-testid="library-continue-btn"
+                                    class="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-slate-950 px-5 text-sm font-semibold text-white transition hover:bg-slate-800 active:bg-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 dark:bg-white dark:text-gray-950 dark:hover:bg-slate-200 dark:active:bg-slate-300 dark:disabled:bg-gray-800 dark:disabled:text-gray-500"
+                                    [disabled]="!endpointNodes().length"
+                                    (click)="continueFromLibrary()"
+                                >
+                                    {{ 'visitaGuide.countryContinue' | transloco }}
+                                    <mat-icon class="!h-4 !w-4 !text-[18px] !text-current" aria-hidden="true">arrow_forward</mat-icon>
+                                </button>
+                            </footer>
                         </aside>
 
                     <aside
-                        class="flow-drawer flow-drawer-right absolute inset-y-2 right-2 z-20 flex w-[min(22rem,40vw)] min-w-[16rem] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white/95 shadow-xl backdrop-blur dark:border-gray-700 dark:bg-gray-900/95"
+                        class="flow-drawer flow-drawer-right absolute bottom-16 right-3 top-16 z-20 flex w-[min(22rem,40vw)] min-w-[16rem] flex-col overflow-hidden rounded-2xl border border-white/80 bg-white shadow-[0_16px_40px_rgba(37,99,175,0.16)] dark:border-gray-700 dark:bg-gray-900"
                         [class.is-open]="configOpen()"
                         [attr.aria-hidden]="!configOpen()"
+                        [attr.inert]="!configOpen() ? '' : null"
                     >
                             <div class="flex shrink-0 items-center gap-2 border-b border-slate-100 px-3 py-2 dark:border-gray-800">
                                 <p class="min-w-0 flex-1 text-sm font-semibold text-slate-900 dark:text-white">{{ 'visitaGuide.flowConfig' | transloco }}</p>
-                                <button type="button" mat-icon-button [matTooltip]="'visitaGuide.flowHideConfig' | transloco" (click)="configOpen.set(false)">
+                                @if (selectedNode()?.feature; as feature) {
+                                    <button type="button" class="rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700 dark:border-gray-700 dark:text-slate-200" (click)="openFeatureInfo(feature)">
+                                        {{ 'visitaGuide.endpointInfoOpen' | transloco }}
+                                    </button>
+                                }
+                                <button type="button" mat-icon-button [matTooltip]="'visitaGuide.flowHideConfig' | transloco" [attr.aria-label]="'visitaGuide.flowHideConfig' | transloco" (click)="configOpen.set(false)">
                                     <mat-icon>close</mat-icon>
                                 </button>
                             </div>
-                            <div class="min-h-0 flex-1 overflow-y-auto p-3">
+                            <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
                                 @if (selectedNode(); as node) {
-                                    <p class="text-sm font-medium text-slate-900 dark:text-white">{{ nodeTitle(node) }}</p>
+                                    <p class="text-sm font-medium text-slate-900 dark:text-white">{{ node.kind === 'start' ? ('visitaGuide.flowStartCardTitle' | transloco) : nodeTitle(node) }}</p>
                                     @if (node.feature) {
                                         <p class="mt-1 font-mono text-[11px] text-slate-500">{{ requestLabel(node.feature) }}</p>
                                         @if (featureDescription(node.feature); as about) {
@@ -596,6 +1074,26 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
                                                 class="endpoint-about mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300"
                                                 [innerHTML]="about | markdown"
                                             ></div>
+                                        }
+                                        @if (queryModes(node).length > 1) {
+                                            <p class="mt-4 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{{ 'visitaGuide.flowQueryMode' | transloco }}</p>
+                                            <p class="mt-1 text-[11px] leading-snug text-slate-500">{{ 'visitaGuide.flowQueryModeHint' | transloco }}</p>
+                                            <div class="mt-2 space-y-1.5">
+                                                @for (mode of queryModes(node); track mode.id) {
+                                                    <button
+                                                        type="button"
+                                                        class="w-full rounded-xl border px-2.5 py-2 text-left"
+                                                        [ngClass]="isQueryModeActive(node, mode) ? 'border-slate-900 bg-slate-50 dark:border-white dark:bg-gray-800' : 'border-slate-200 dark:border-gray-700'"
+                                                        (click)="selectQueryMode(node, mode.id)"
+                                                    >
+                                                        <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{{ 'visitaGuide.flowQueryOption' | transloco: { letter: mode.letter } }}</p>
+                                                        <p class="text-xs font-medium text-slate-900 dark:text-white">{{ modeTitle(mode) }}</p>
+                                                        @for (note of modeNotes(mode); track note) {
+                                                            <p class="mt-0.5 text-[11px] leading-snug text-amber-700 dark:text-amber-300">{{ note }}</p>
+                                                        }
+                                                    </button>
+                                                }
+                                            </div>
                                         }
                                         <p class="mt-4 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{{ 'visitaGuide.flowInputs' | transloco }}</p>
                                         <button
@@ -620,7 +1118,12 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
                                         @for (port of inputPorts(node); track port) {
                                             <div class="mt-2 rounded-xl border border-slate-200 p-2 dark:border-gray-800">
                                                 <div class="flex items-start justify-between gap-2">
-                                                    <p class="text-xs font-medium text-slate-800 dark:text-slate-100">{{ fieldLabel(port) }}</p>
+                                                    <div class="min-w-0">
+                                                        <p class="text-xs font-medium text-slate-800 dark:text-slate-100">{{ fieldLabel(port) }}</p>
+                                                        @if (portCondition(node, port); as note) {
+                                                            <p class="mt-0.5 text-[11px] leading-snug text-amber-700 dark:text-amber-300">{{ note }}</p>
+                                                        }
+                                                    </div>
                                                     @if (canHidePort(node, 'inputs', port)) {
                                                         <button
                                                             type="button"
@@ -628,7 +1131,7 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
                                                             [matTooltip]="'visitaGuide.flowRemoveParam' | transloco"
                                                             (click)="hideVisiblePort(node, 'inputs', port)"
                                                         >
-                                                            <mat-icon class="!h-4 !w-4 !text-base">close</mat-icon>
+                                                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">delete</mat-icon>
                                                         </button>
                                                     }
                                                 </div>
@@ -681,10 +1184,49 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
                                                             [matTooltip]="'visitaGuide.flowRemoveParam' | transloco"
                                                             (click)="hideVisiblePort(node, 'outputs', port)"
                                                         >
-                                                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">close</mat-icon>
+                                                            <mat-icon class="!h-3 !w-3 !text-[12px]">delete</mat-icon>
                                                         </button>
                                                     }
                                                 </span>
+                                            }
+                                        </div>
+                                    } @else if (node.kind === 'start') {
+                                        <p class="mt-1 text-[11px] leading-snug text-slate-500">{{ 'visitaGuide.flowStartInputsHint' | transloco }}</p>
+                                        <button
+                                            type="button"
+                                            class="mt-3 inline-flex items-center rounded-full bg-sky-100 px-2.5 py-1 text-[11px] font-semibold text-sky-800 dark:bg-sky-950 dark:text-sky-200"
+                                            [matMenuTriggerFor]="startInputMenu"
+                                        >
+                                            {{ 'visitaGuide.flowAddStartField' | transloco }}
+                                        </button>
+                                        <mat-menu #startInputMenu="matMenu">
+                                            @for (field of startInputChoices(); track field) {
+                                                <button type="button" mat-menu-item (click)="toggleStartInput(field)">
+                                                    <mat-icon>{{ isStartInputOn(field) ? 'check' : 'add' }}</mat-icon>
+                                                    <span>{{ fieldLabel(field) }}</span>
+                                                </button>
+                                            }
+                                        </mat-menu>
+                                        <div class="mt-3 space-y-1.5">
+                                            @for (port of outputPorts(node); track port) {
+                                                <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-2.5 py-2 dark:border-gray-800">
+                                                    <span class="inline-flex min-w-0 items-center gap-2 text-xs font-medium text-slate-800 dark:text-slate-100">
+                                                        <mat-icon class="!h-4 !w-4 !text-base text-slate-400">{{ startFieldIcon(port) }}</mat-icon>
+                                                        <span class="truncate">{{ fieldLabel(port) }}</span>
+                                                    </span>
+                                                    @if (canRemoveStartInput(port)) {
+                                                        <button
+                                                            type="button"
+                                                            class="text-slate-400 hover:text-red-500"
+                                                            [matTooltip]="'visitaGuide.flowRemoveParam' | transloco"
+                                                            (click)="removeStartInput(port)"
+                                                        >
+                                                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">delete</mat-icon>
+                                                        </button>
+                                                    }
+                                                </div>
+                                            } @empty {
+                                                <p class="text-xs text-slate-400">{{ 'visitaGuide.flowStartInputsEmpty' | transloco }}</p>
                                             }
                                         </div>
                                     } @else {
@@ -696,29 +1238,131 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
                             </div>
                         </aside>
                 </div>
-                <div class="shrink-0 border-t border-slate-200 p-2 dark:border-gray-800">
+                <div class="pointer-events-none absolute bottom-[6.75rem] right-3 z-30">
+                    <div class="pointer-events-auto flex items-center gap-1 rounded-full border border-white/80 bg-white p-1 shadow-[0_12px_28px_rgba(37,99,175,0.16)] dark:border-gray-700 dark:bg-gray-900">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 text-[12px] font-medium text-slate-500 dark:text-slate-300">
+                            <span class="h-3 w-3 rounded-full border-2 border-sky-500 bg-white dark:bg-gray-900"></span>
+                            {{ 'visitaGuide.flowLegendInput' | transloco }}
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 pr-1 text-[12px] font-medium text-slate-500 dark:text-slate-300">
+                            <span class="h-3 w-3 rounded-full bg-sky-600"></span>
+                            {{ 'visitaGuide.flowLegendOutput' | transloco }}
+                        </span>
+                        <button
+                            type="button"
+                            class="inline-flex h-9 items-center gap-2 rounded-full bg-sky-600 px-3.5 text-[13px] font-semibold text-white shadow-[0_8px_18px_rgba(2,132,199,0.35)] hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-40"
+                            [disabled]="!endpointNodes().length"
+                            [matTooltip]="'visitaGuide.flowAutoConnectHint' | transloco"
+                            (click)="connectAutomatically()"
+                        >
+                            <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
+                                <circle cx="5.5" cy="7" r="2" fill="currentColor" />
+                                <circle cx="18.5" cy="7" r="2" fill="currentColor" />
+                                <circle cx="12" cy="17.5" r="2" fill="currentColor" />
+                                <path d="M7.1 8.3 10.6 15.6M16.9 8.3 13.4 15.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                            </svg>
+                            {{ 'visitaGuide.flowLegendAuto' | transloco }}
+                        </button>
+                    </div>
+                </div>
+                <div class="absolute bottom-3 left-3 right-3 z-30 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-[0_12px_32px_rgba(37,99,175,0.14)] dark:border-gray-700 dark:bg-gray-900">
+                    <div class="flex min-w-[12rem] items-center gap-3">
+                        <span
+                            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+                            [class.bg-emerald-500]="flowStatus().ready"
+                            [class.bg-white]="!flowStatus().ready"
+                            [class.border]="!flowStatus().ready"
+                            [class.border-slate-300]="!flowStatus().ready"
+                        >
+                            @if (flowStatus().ready) {
+                                <mat-icon class="!text-white">check</mat-icon>
+                            }
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold text-slate-800 dark:text-white">{{ 'visitaGuide.flowStatusTitle' | transloco }}</p>
+                            <span
+                                class="mt-1 inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                                [class.bg-emerald-50]="flowStatus().ready"
+                                [class.text-emerald-700]="flowStatus().ready"
+                                [class.bg-slate-100]="!flowStatus().ready"
+                                [class.text-slate-500]="!flowStatus().ready"
+                                [class.dark:bg-emerald-950]="flowStatus().ready"
+                                [class.dark:text-emerald-200]="flowStatus().ready"
+                            >
+                                {{ (flowStatus().ready ? 'visitaGuide.flowStatusReady' : 'visitaGuide.flowStatusPending') | transloco }}
+                            </span>
+                        </div>
+                    </div>
+                    <span class="hidden h-10 w-px bg-slate-200 sm:block dark:bg-gray-700"></span>
+                    <div class="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
+                        @for (item of flowStatus().checks; track item.label) {
+                            <span class="inline-flex items-center gap-2 text-[13px] text-slate-700 dark:text-slate-200">
+                                <span
+                                    class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
+                                    [class.bg-emerald-500]="item.ok"
+                                    [class.border]="!item.ok"
+                                    [class.border-slate-300]="!item.ok"
+                                    [class.bg-white]="!item.ok"
+                                    [class.dark:border-gray-600]="!item.ok"
+                                    [class.dark:bg-gray-900]="!item.ok"
+                                >
+                                    @if (item.ok) {
+                                        <mat-icon class="!h-3.5 !w-3.5 !text-[15px] !text-white">check</mat-icon>
+                                    }
+                                </span>
+                                {{ item.label }}
+                            </span>
+                        }
+                    </div>
+                    <span class="hidden h-10 w-px bg-slate-200 lg:block dark:bg-gray-700"></span>
+                    <div class="flex min-w-[14rem] flex-1 items-center gap-3">
+                        <div class="min-w-0 flex-1">
+                            <p class="mb-1 text-xs font-medium text-slate-500">{{ 'visitaGuide.flowStatusProgress' | transloco: { done: flowStatus().configured, total: flowStatus().total } }}</p>
+                            <div class="h-2.5 overflow-hidden rounded-full bg-emerald-100 dark:bg-emerald-950">
+                                <div class="h-full rounded-full bg-emerald-500 transition-all duration-300" [style.width.%]="flowStatus().percent"></div>
+                            </div>
+                        </div>
+                        <span class="text-sm font-bold" [class.text-emerald-500]="flowStatus().percent === 100" [class.text-slate-400]="flowStatus().percent !== 100">{{ flowStatus().percent }}%</span>
+                    </div>
                     <button
                         type="button"
-                        class="inline-flex h-10 w-full items-center justify-center rounded-lg bg-slate-900 text-sm font-medium text-white disabled:opacity-40 dark:bg-white dark:text-gray-950"
+                        class="inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-2xl bg-sky-600 px-5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(37,99,175,0.28)] disabled:opacity-40"
                         [disabled]="!endpointNodes().length"
                         (click)="continueChain.emit()"
                     >
-                        {{ 'visitaGuide.continue' | transloco }}
+                        {{ continueKey() | transloco }}
                     </button>
                 </div>
             </section>
+            @if (canvasContextMenu(); as menu) {
+                <div
+                    class="flow-canvas-menu fixed z-50 min-w-[15rem] overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-[0_16px_40px_rgba(37,99,175,0.18)] dark:border-gray-700 dark:bg-gray-900"
+                    [style.left.px]="menu.x"
+                    [style.top.px]="menu.y"
+                    (contextmenu)="$event.preventDefault()"
+                    (pointerdown)="$event.stopPropagation()"
+                >
+                    <button
+                        type="button"
+                        class="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm font-semibold text-slate-800 hover:bg-sky-50 dark:text-white dark:hover:bg-gray-800"
+                        (click)="openLibraryFromMenu()"
+                    >
+                        <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-600 text-white">
+                            <mat-icon class="!h-4 !w-4 !text-[18px] !text-white">add</mat-icon>
+                        </span>
+                        {{ 'visitaGuide.flowAddEndpoint' | transloco }}
+                    </button>
+                </div>
+            }
         </div>
     `,
     styles: [
         `
             .flow-canvas {
-                background-color: #f8fafc;
-                background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
-                background-size: 18px 18px;
+                background-color: #e7f1fb;
             }
             :host-context(.dark) .flow-canvas {
-                background-color: #030712;
-                background-image: radial-gradient(#1f2937 1px, transparent 1px);
+                background-color: #0b1220;
             }
             .pointer-events-stroke {
                 pointer-events: stroke;
@@ -769,6 +1413,140 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
                 transform: none;
                 transition: none;
             }
+            .flow-drawer-left {
+                container: library-panel / inline-size;
+                height: min(42rem, calc(100% - 0.75rem));
+                max-height: calc(100% - 0.75rem);
+                overscroll-behavior: contain;
+            }
+            @media (min-width: 640px) {
+                .flow-drawer-left {
+                    height: min(42rem, calc(100% - 1.5rem));
+                    max-height: calc(100% - 1.5rem);
+                }
+            }
+            @container library-panel (inline-size < 30rem) {
+                mat-icon.flow-library-header-drag {
+                    display: none !important;
+                }
+            }
+            .flow-library-scroll {
+                --scrollbar-thumb: #64748b;
+                --scrollbar-track: transparent;
+                scrollbar-width: thin;
+                scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+                padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+                scroll-padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+            }
+            @supports not (scrollbar-color: auto) {
+                .flow-library-scroll {
+                    scrollbar-width: auto;
+                }
+                .flow-library-scroll::-webkit-scrollbar {
+                    width: 8px;
+                    height: 8px;
+                }
+                .flow-library-scroll::-webkit-scrollbar-thumb {
+                    background: var(--scrollbar-thumb);
+                    border-radius: 9999px;
+                }
+                .flow-library-scroll::-webkit-scrollbar-track {
+                    background: var(--scrollbar-track);
+                }
+            }
+            .flow-library-card {
+                container: library-card / inline-size;
+            }
+            .flow-library-card-grid {
+                display: grid;
+                grid-template-columns: auto minmax(0, 1fr);
+                grid-template-areas:
+                    'icon head'
+                    'meta meta'
+                    'actions actions';
+                align-items: start;
+                gap: 0.625rem 0.75rem;
+            }
+            mat-icon.flow-library-card-drag {
+                display: none !important;
+            }
+            .flow-library-card-icon {
+                grid-area: icon;
+            }
+            .flow-library-card-head {
+                grid-area: head;
+            }
+            .flow-library-card-title {
+                text-wrap: balance;
+                overflow-wrap: break-word;
+            }
+            .flow-library-card-path {
+                overflow-wrap: anywhere;
+            }
+            .flow-library-card-meta {
+                grid-area: meta;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.375rem;
+            }
+            .flow-library-card-meta:empty {
+                display: none;
+            }
+            .flow-library-card-actions {
+                grid-area: actions;
+                justify-content: flex-end;
+                border-top: 1px solid rgb(226 232 240 / 0.7);
+                padding-top: 0.5rem;
+            }
+            :host-context(.dark) .flow-library-card-actions {
+                border-top-color: rgb(51 65 85 / 0.55);
+            }
+            @container library-card (inline-size >= 28rem) {
+                .flow-library-card-grid {
+                    grid-template-columns: auto auto minmax(0, 1fr) auto;
+                    grid-template-areas:
+                        'drag icon head actions'
+                        'drag icon meta actions';
+                    gap: 0.375rem 0.75rem;
+                }
+                mat-icon.flow-library-card-drag {
+                    display: inline-flex !important;
+                    grid-area: drag;
+                }
+                .flow-library-card-actions {
+                    border-top: 0;
+                    padding-top: 0;
+                    align-self: start;
+                }
+            }
+            @media (pointer: coarse) {
+                mat-icon.flow-library-header-drag,
+                mat-icon.flow-library-card-drag {
+                    display: none !important;
+                }
+                .flow-library-close,
+                .flow-library-card-btn {
+                    min-block-size: 2.75rem;
+                    min-inline-size: 2.75rem;
+                }
+            }
+            .flow-drawer-left.is-centered {
+                transform: translate3d(-50%, -50%, 0) scale(0.96);
+                transition:
+                    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+                    opacity 180ms ease,
+                    visibility 0s linear 280ms;
+            }
+            .flow-drawer-left.is-centered.is-open {
+                pointer-events: auto;
+                opacity: 1;
+                visibility: visible;
+                transform: translate3d(-50%, -50%, 0) scale(1);
+                transition:
+                    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+                    opacity 180ms ease,
+                    visibility 0s;
+            }
             .flow-drawer-left:not(.is-home).is-open,
             .flow-drawer-right.is-open {
                 pointer-events: auto;
@@ -792,8 +1570,20 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
             .flow-drawer.is-dragging {
                 transition: none;
             }
+            .flow-coach {
+                width: min(22rem, calc(100% - 2rem));
+                opacity: 1;
+                transition: opacity 320ms ease, width 220ms ease;
+            }
+            .flow-coach.is-demo {
+                width: min(34rem, calc(100% - 2rem));
+            }
+            .flow-coach.is-leaving {
+                opacity: 0;
+            }
             @media (prefers-reduced-motion: reduce) {
-                .flow-drawer {
+                .flow-drawer,
+                .flow-coach {
                     transition: none;
                 }
             }
@@ -802,6 +1592,8 @@ const TRAY_GROUPS: { id: FeatureGroupId; labelKey: string }[] = [
 })
 export class EndpointChainBoardComponent {
     private _transloco = inject(TranslocoService);
+    private _snack = inject(MatSnackBar);
+    private _dialog = inject(MatDialog);
     private readonly _activeLang = toSignal(this._transloco.langChanges$, {
         initialValue: this._transloco.getActiveLang(),
     });
@@ -809,6 +1601,7 @@ export class EndpointChainBoardComponent {
     private readonly _viewport = viewChild<ElementRef<HTMLElement>>('viewport');
     private readonly _flowStage = viewChild<ElementRef<HTMLElement>>('flowStage');
     private readonly _libraryPanel = viewChild<ElementRef<HTMLElement>>('libraryPanel');
+    private readonly _libraryTrigger = viewChild<ElementRef<HTMLButtonElement>>('libraryTrigger');
 
     features = input<AppFeature[]>([]);
     chain = input<AppFeature[]>([]);
@@ -818,10 +1611,13 @@ export class EndpointChainBoardComponent {
     paramFilterFields = input<string[]>([]);
     activeParamFilters = input<string[]>([]);
     selectedCountries = input<string[]>([]);
+    /** Consult payload keyed by feature id, used to list items of an array output. */
+    stepPayloads = input<Record<string, unknown>>({});
 
     chainChange = output<AppFeature[]>();
     graphChange = output<FlowGraph>();
     continueChain = output<void>();
+    continueKey = input('visitaGuide.continue');
     queryChange = output<string>();
     toggleParamFilter = output<string>();
     clearParamFilters = output<void>();
@@ -833,19 +1629,101 @@ export class EndpointChainBoardComponent {
     graph = signal<FlowGraph>(emptyFlowGraph());
     selectedId = signal<string | null>(FLOW_START_ID);
     selectedWireId = signal<string | null>(null);
-    libraryOpen = signal(true);
+    libraryOpen = signal(false);
+    searchPlaceholder = signal('');
+    private _searchFocused = signal(false);
+    private readonly _searchTypeEffect = effect((onCleanup) => {
+        const playing = this.libraryOpen() && !this.query().trim() && !this._searchFocused();
+        this._activeLang();
+        if (!playing) {
+            untracked(() => this.searchPlaceholder.set(''));
+            return;
+        }
+        const phrases = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+            .map((index) => this._transloco.translate(`visitaGuide.flowSearchType${index}`))
+            .filter((phrase) => phrase && !phrase.startsWith('visitaGuide.flowSearchType'));
+        if (!phrases.length) return;
+        let phraseIndex = 0;
+        let length = 0;
+        let mode: 'type' | 'hold' | 'delete' | 'gap' = 'type';
+        let cursorOn = true;
+        let typeTimer: ReturnType<typeof setTimeout> | null = null;
+        let cursorTimer: ReturnType<typeof setInterval> | null = null;
+        const paint = (): void => {
+            const phrase = phrases[phraseIndex] ?? '';
+            const text = phrase.slice(0, length);
+            this.searchPlaceholder.set(`${text}${cursorOn ? '|' : '\u00A0'}`);
+        };
+        const step = (): void => {
+            const phrase = phrases[phraseIndex] ?? '';
+            if (mode === 'type') {
+                if (length < phrase.length) {
+                    length += 1;
+                    paint();
+                    typeTimer = setTimeout(step, 46);
+                    return;
+                }
+                mode = 'hold';
+                typeTimer = setTimeout(step, 1500);
+                return;
+            }
+            if (mode === 'hold') {
+                mode = 'delete';
+                typeTimer = setTimeout(step, 28);
+                return;
+            }
+            if (mode === 'delete') {
+                if (length > 0) {
+                    length -= 1;
+                    paint();
+                    typeTimer = setTimeout(step, 28);
+                    return;
+                }
+                mode = 'gap';
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                typeTimer = setTimeout(step, 260);
+                return;
+            }
+            mode = 'type';
+            typeTimer = setTimeout(step, 160);
+        };
+        paint();
+        cursorTimer = setInterval(() => {
+            cursorOn = !cursorOn;
+            paint();
+        }, 530);
+        typeTimer = setTimeout(step, 220);
+        onCleanup(() => {
+            if (typeTimer != null) clearTimeout(typeTimer);
+            if (cursorTimer != null) clearInterval(cursorTimer);
+        });
+    });
+    canvasContextMenu = signal<{ x: number; y: number } | null>(null);
+    flowCoachHidden = signal(false);
+    flowCoachLeaving = signal(false);
+    coachDemoOpen = signal(false);
+    coachDemoLoading = signal(false);
+    private readonly _coachVideo = viewChild<ElementRef<HTMLVideoElement>>('coachVideo');
+    private readonly _coachDemoReadyEffect = effect(() => {
+        const video = this._coachVideo()?.nativeElement;
+        if (!video || !this.coachDemoOpen()) return;
+        if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) this.onCoachDemoReady();
+    });
+    private _coachHideTimer: ReturnType<typeof setTimeout> | null = null;
+    libraryCentered = signal(true);
     configOpen = signal(false);
-    libraryPos = signal({ x: 8, y: 8 });
+    libraryPos = signal({ x: 12, y: 68 });
     libraryDragging = signal(false);
     readonly libraryAtHome = computed(() => {
         const pos = this.libraryPos();
-        return Math.abs(pos.x - 8) < 2 && Math.abs(pos.y - 8) < 2;
+        return Math.abs(pos.x - 12) < 2 && Math.abs(pos.y - 68) < 2;
     });
     private _libraryDrag: { px: number; py: number; x: number; y: number } | null = null;
     zoom = signal(1);
     panX = signal(0);
     panY = signal(0);
-    linking = signal<{ from: string; fromPort: string } | null>(null);
+    linking = signal<{ from: string; fromPort: string; fromIndex?: number } | null>(null);
+    private readonly _arrayPick = signal<Record<string, number>>({});
     cursor = signal({ x: 0, y: 0 });
     readonly enumClass = paramEnumChipClass;
     private readonly _dropBuckets = new Map<string, unknown[]>();
@@ -853,6 +1731,7 @@ export class EndpointChainBoardComponent {
     private _moving: { id: string; dx: number; dy: number } | null = null;
     private _panelsBeforeMove: { library: boolean; config: boolean } | null = null;
     private _didMove = false;
+    private _suppressLibraryClickUntil = 0;
 
     dropBucket(id: string): unknown[] {
         let bucket = this._dropBuckets.get(id);
@@ -864,9 +1743,24 @@ export class EndpointChainBoardComponent {
     }
 
     readonly tray = computed(() => {
-        const used = new Set(usedFeatureIds(this.graph()));
-        return this.features().filter((feature) => feature._id && !used.has(feature._id));
+        const selected = this.countryFilter();
+        return this.features().filter((feature) => {
+            if (!feature._id) return false;
+            if (selected === 'all') return true;
+            return isFeatureForCountry(feature.country, selected);
+        });
     });
+
+    readonly countryChoices = computed(() => {
+        const names = new Set<string>();
+        for (const feature of this.features()) {
+            const name = (feature.country || '').trim();
+            if (name && !isWorldCountry(name)) names.add(name);
+        }
+        return [...names].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+    });
+
+    countryFilter = signal('all');
 
     readonly trayGroups = computed(() =>
         TRAY_GROUPS.map((group) => ({
@@ -874,41 +1768,86 @@ export class EndpointChainBoardComponent {
             icon: FEATURE_GROUP_ICONS[group.id],
             items: this.tray()
                 .filter((feature) => featureGroup(feature) === group.id)
-                .sort(compareFeaturesForSelectedCountry),
+                .sort((left, right) => {
+                    const byAdded = Number(this.isAdded(left)) - Number(this.isAdded(right));
+                    if (byAdded !== 0) return byAdded;
+                    const byCountry = (left.country || '').localeCompare(right.country || '', 'es', {
+                        sensitivity: 'base',
+                    });
+                    if (byCountry !== 0) return byCountry;
+                    return compareFeaturesForSelectedCountry(left, right);
+                }),
         })).filter((group) => group.items.length)
     );
 
+    readonly trayItems = computed(() => this.trayGroups().flatMap((group) => group.items));
+
     readonly endpointNodes = computed(() => listEndpointNodes(this.graph()));
+    readonly flowStatus = computed(() => {
+        this._activeLang();
+        const graph = this.graph();
+        const profiles = this.profiles();
+        const endpoints = listEndpointNodes(graph);
+        const total = endpoints.length;
+        const configured = endpoints.filter((node) => this._inputsSatisfied(graph, node)).length;
+        const seeds = flowSeedFields(graph, profiles);
+        const inputsConfigured = total > 0 && (seeds.length > 0 || configured === total);
+        const connectionsOk = total > 0 && configured === total;
+        const paramsComplete = connectionsOk;
+        const sourcesAdded = total > 0;
+        const ready = inputsConfigured && sourcesAdded && connectionsOk && paramsComplete;
+        const sourceLabel =
+            total === 1
+                ? this._transloco.translate('visitaGuide.flowStatusSourceOne')
+                : this._transloco.translate('visitaGuide.flowStatusSourceMany', { count: total });
+        return {
+            total,
+            configured,
+            percent: total ? Math.round((configured / total) * 100) : 0,
+            ready,
+            checks: [
+                { ok: inputsConfigured, label: this._transloco.translate('visitaGuide.flowStatusInputs') },
+                { ok: sourcesAdded, label: sourceLabel },
+                { ok: connectionsOk, label: this._transloco.translate('visitaGuide.flowStatusConnections') },
+                { ok: paramsComplete, label: this._transloco.translate('visitaGuide.flowStatusParams') },
+            ],
+        };
+    });
     readonly selectedNode = computed(() => nodeById(this.graph(), this.selectedId() ?? '') ?? null);
     readonly selectedWire = computed(() => this.wires().find((wire) => wire.id === this.selectedWireId()) ?? null);
     readonly worldTransform = computed(() => `translate(${this.panX()}px, ${this.panY()}px) scale(${this.zoom()})`);
 
     readonly wires = computed(() => {
         const graph = this.graph();
+        const groups = new Map<string, { from: FlowGraphNode; to: FlowGraphNode; id: string; locked: boolean }>();
+        for (const edge of graph.edges) {
+            const from = nodeById(graph, edge.from);
+            const to = nodeById(graph, edge.to);
+            if (!from || !to || from.kind === 'merge' || to.kind === 'merge') continue;
+            const key = `${edge.from}->${edge.to}`;
+            if (!groups.has(key)) {
+                groups.set(key, { from, to, id: edge.id, locked: edge.to === FLOW_RESULT_ID });
+            }
+        }
         let colorIndex = 0;
-        return graph.edges
-            .map((edge) => {
-                const from = nodeById(graph, edge.from);
-                const to = nodeById(graph, edge.to);
-                if (!from || !to || from.kind === 'merge' || to.kind === 'merge') return null;
-                const fromPorts = this.outputPorts(from);
-                const toPorts = this.inputPorts(to);
-                const fromIndex = Math.max(0, fromPorts.indexOf(edge.fromPort));
-                const toIndex = Math.max(0, toPorts.indexOf(edge.toPort));
-                const start = portCenter(from, 'out', fromIndex, 0);
-                const end = portCenter(to, 'in', toIndex, 0);
-                const color = wireColorForIndex(colorIndex);
-                colorIndex += 1;
-                return {
-                    id: edge.id,
-                    d: cubicWire(start, end),
-                    mx: (start.x + end.x) / 2,
-                    my: (start.y + end.y) / 2,
-                    color,
-                    locked: edge.to === FLOW_RESULT_ID,
-                };
-            })
-            .filter((wire): wire is { id: string; d: string; mx: number; my: number; color: string; locked: boolean } => !!wire);
+        return [...groups.values()].map((group) => {
+            const start = this._cardAnchor(group.from, 'out');
+            const end = this._cardAnchor(group.to, 'in');
+            const color = wireColorForIndex(colorIndex);
+            colorIndex += 1;
+            return {
+                id: group.id,
+                d: cubicWire(start, end),
+                mx: (start.x + end.x) / 2,
+                my: (start.y + end.y) / 2,
+                x1: start.x,
+                y1: start.y,
+                x2: end.x,
+                y2: end.y,
+                color,
+                locked: group.locked,
+            };
+        });
     });
 
     readonly previewPath = computed(() => {
@@ -916,9 +1855,27 @@ export class EndpointChainBoardComponent {
         if (!link) return '';
         const from = nodeById(this.graph(), link.from);
         if (!from) return '';
-        const ports = this.outputPorts(from);
-        const start = portCenter(from, 'out', Math.max(0, ports.indexOf(link.fromPort)), 0);
+        const start =
+            link.fromPort === '*'
+                ? this._cardAnchor(from, 'out')
+                : this._portPoint(from, 'out', Math.max(0, this.outputPorts(from).indexOf(link.fromPort)));
         return cubicWire(start, this.cursor());
+    });
+
+    private _coachStepId = '';
+    private readonly _coachStepEffect = effect(() => {
+        const step = this.coachStep();
+        untracked(() => {
+            if (step === this._coachStepId) return;
+            this._coachStepId = step;
+            if (this._coachHideTimer != null) {
+                clearTimeout(this._coachHideTimer);
+                this._coachHideTimer = null;
+            }
+            this.flowCoachLeaving.set(false);
+            this.flowCoachHidden.set(false);
+            this.coachDemoOpen.set(false);
+        });
     });
 
     private readonly _hydrateEffect = effect(() => {
@@ -943,6 +1900,38 @@ export class EndpointChainBoardComponent {
             this.selectNode(incoming[0]?._id ?? FLOW_START_ID, false);
         });
     });
+
+    @HostListener('document:pointerdown', ['$event'])
+    onDocumentPointerDown(event: PointerEvent): void {
+        if (!this.canvasContextMenu()) return;
+        const target = event.target as HTMLElement | null;
+        if (target?.closest('.flow-canvas-menu')) return;
+        this.canvasContextMenu.set(null);
+    }
+
+    @HostListener('document:keydown.escape')
+    closeCanvasContextMenu(): void {
+        if (this.canvasContextMenu()) {
+            this.canvasContextMenu.set(null);
+            return;
+        }
+        if (!this.libraryOpen()) return;
+        if (this._dialog.openDialogs.length > 0) return;
+        if (typeof document !== 'undefined' && document.querySelector('.cdk-overlay-pane .mat-mdc-menu-panel')) return;
+        this.closeLibrary();
+    }
+
+    @HostListener('document:keydown', ['$event'])
+    onZoomShortcut(event: KeyboardEvent): void {
+        if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+        const target = event.target as HTMLElement | null;
+        if (target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+        const zoomIn = event.key === '+' || event.key === '=' || event.code === 'NumpadAdd';
+        const zoomOut = event.key === '-' || event.key === '_' || event.code === 'NumpadSubtract';
+        if (!zoomIn && !zoomOut) return;
+        event.preventDefault();
+        this.zoomBy(zoomIn ? 0.1 : -0.1);
+    }
 
     @HostListener('document:pointermove', ['$event'])
     onPointerMove(event: PointerEvent): void {
@@ -971,9 +1960,17 @@ export class EndpointChainBoardComponent {
         const link = this.linking();
         if (!link) return;
         this.linking.set(null);
-        const target = this._hitInputPort(this._toWorld(event), link.from);
+        const point = this._toWorld(event);
+        if (link.fromPort === '*') {
+            const target = this.graph().nodes.find(
+                (node) => node.id !== link.from && node.kind === 'endpoint' && this._pointInNode(point, node)
+            );
+            if (target) this._connectCards(link.from, target.id);
+            return;
+        }
+        const target = this._hitInputPort(point, link.from);
         if (!target) return;
-        this._connect(link.from, link.fromPort, target.nodeId, target.port);
+        this._connect(link.from, link.fromPort, target.nodeId, target.port, link.fromIndex);
     }
 
     onWheel(event: WheelEvent): void {
@@ -982,24 +1979,64 @@ export class EndpointChainBoardComponent {
         this.zoomBy(event.deltaY > 0 ? -0.08 : 0.08);
     }
 
+    onCanvasContextMenu(event: MouseEvent): void {
+        const target = event.target as HTMLElement | null;
+        if (target?.closest('.flow-drawer, .flow-canvas-menu, button, a, input, textarea, select')) return;
+        event.preventDefault();
+        const width = 248;
+        const height = 52;
+        const x = Math.max(8, Math.min(event.clientX, window.innerWidth - width - 8));
+        const y = Math.max(8, Math.min(event.clientY, window.innerHeight - height - 8));
+        this.canvasContextMenu.set({ x, y });
+    }
+
+    openLibraryFromMenu(): void {
+        this.canvasContextMenu.set(null);
+        this._revealLibrary();
+    }
+
     onViewportPointerDown(event: PointerEvent): void {
+        if (event.button !== 0) return;
         if (event.target !== event.currentTarget && !(event.target as HTMLElement).classList.contains('flow-world')) {
             return;
         }
+        if (this.libraryOpen()) this.closeLibrary();
         this.configOpen.set(false);
         this.selectedWireId.set(null);
         this._panning = { x: event.clientX, y: event.clientY, panX: this.panX(), panY: this.panY() };
     }
 
     onNodePointerDown(event: PointerEvent, node: FlowGraphNode): void {
+        if (event.button !== 0) return;
         if ((event.target as HTMLElement).closest('button')) return;
         event.preventDefault();
         event.stopPropagation();
         const point = this._toWorld(event);
+        if (node.kind !== 'result' && point.x >= node.x + this.nodeWidth(node) - 40) {
+            this._moving = null;
+            this.linking.set({ from: node.id, fromPort: '*' });
+            this.cursor.set(point);
+            this.selectedId.set(node.id);
+            this.selectedWireId.set(null);
+            return;
+        }
         this._didMove = false;
         this._moving = { id: node.id, dx: point.x - node.x, dy: point.y - node.y };
         this._hidePanelsForMove();
         this.selectedWireId.set(null);
+        this.selectedId.set(node.id);
+    }
+
+    onCardLinkDown(event: PointerEvent, node: FlowGraphNode): void {
+        if (event.button !== 0) return;
+        event.stopPropagation();
+        event.preventDefault();
+        this._moving = null;
+        this.libraryOpen.set(false);
+        this.configOpen.set(false);
+        this.selectedWireId.set(null);
+        this.linking.set({ from: node.id, fromPort: '*' });
+        this.cursor.set(this._toWorld(event));
         this.selectedId.set(node.id);
     }
 
@@ -1012,46 +2049,110 @@ export class EndpointChainBoardComponent {
     }
 
     onOutputPortDown(event: PointerEvent, node: FlowGraphNode, port: string): void {
+        if (event.button !== 0) return;
         event.stopPropagation();
         event.preventDefault();
         this._moving = null;
         this.libraryOpen.set(false);
         this.configOpen.set(false);
         this.selectedWireId.set(null);
-        this.linking.set({ from: node.id, fromPort: port });
+        const fromIndex = this.pickedArrayIndex(node.id, port) ?? undefined;
+        this.linking.set({ from: node.id, fromPort: port, fromIndex });
         this.cursor.set(this._toWorld(event));
     }
 
     onInputPortDown(event: PointerEvent, node: FlowGraphNode, port: string): void {
+        if (event.button !== 0) return;
         event.stopPropagation();
         const link = this.linking();
         if (!link) return;
         event.preventDefault();
         this.linking.set(null);
-        this._connect(link.from, link.fromPort, node.id, port);
+        this._connect(link.from, link.fromPort, node.id, port, link.fromIndex);
     }
 
     zoomBy(delta: number): void {
         this.zoom.set(Math.min(1.6, Math.max(0.5, Math.round((this.zoom() + delta) * 100) / 100)));
     }
 
+    connectAutomatically(): void {
+        const endpoints = this.endpointNodes();
+        if (!endpoints.length) return;
+        this._hydrate(endpoints.map((node) => node.feature).filter((feature): feature is AppFeature => Boolean(feature)));
+        let graph = this.graph();
+        for (const node of endpoints) {
+            const current = nodeById(graph, node.id);
+            if (current) graph = this._wireInputsFromStart(graph, current);
+        }
+        this.graph.set(graph);
+        this._emit();
+    }
+
     autoLayout(): void {
         this.graph.set(
-            layoutFlowGraph(this.graph(), (node) =>
-                Math.max(this.inputPorts(node).length, this.outputPorts(node).length, 1)
+            layoutFlowGraph(
+                this.graph(),
+                (node) => Math.max(this.inputPorts(node).length, this.outputPorts(node).length, 1),
+                (node) => ({ width: this.nodeWidth(node), height: this._cardHeight(node) })
             )
         );
         this._emit();
     }
 
     toggleLibrary(): void {
-        const next = !this.libraryOpen();
-        this.libraryOpen.set(next);
-        if (next) this.configOpen.set(false);
+        if (this.libraryOpen()) {
+            this.closeLibrary();
+            return;
+        }
+        this._revealLibrary();
     }
 
-    libraryHeight(): string {
-        return `calc(100% - ${this.libraryPos().y + 8}px)`;
+    openLibrary(): void {
+        if (this.libraryOpen() && this.libraryCentered()) {
+            this.closeLibrary();
+            return;
+        }
+        this._revealLibrary();
+    }
+
+    closeLibrary(): void {
+        if (!this.libraryOpen()) return;
+        const panel = this._libraryPanel()?.nativeElement;
+        const shouldRestoreFocus = Boolean(
+            panel && typeof document !== 'undefined' && document.activeElement && panel.contains(document.activeElement)
+        );
+        this.libraryOpen.set(false);
+        this.onLibraryDragEnd();
+        if (shouldRestoreFocus) {
+            queueMicrotask(() => this._libraryTrigger()?.nativeElement?.focus({ preventScroll: true }));
+        }
+    }
+
+    continueFromLibrary(): void {
+        if (!this.endpointNodes().length) return;
+        this.closeLibrary();
+        this.continueChain.emit();
+    }
+
+    /** Opening the catalog starts from a clean search. */
+    private _revealLibrary(): void {
+        const opening = !this.libraryOpen();
+        this.libraryCentered.set(true);
+        this.libraryOpen.set(true);
+        this.configOpen.set(false);
+        this.coachDemoOpen.set(false);
+        if (opening) this.queryChange.emit('');
+        queueMicrotask(() => this._libraryPanel()?.nativeElement?.focus({ preventScroll: true }));
+    }
+
+    private _libraryOrigin(event: PointerEvent): { x: number; y: number } {
+        if (!this.libraryCentered()) return this.libraryPos();
+        const stage = this._flowStage()?.nativeElement;
+        const panel = (event.currentTarget as HTMLElement | null)?.closest('aside');
+        if (!stage || !panel) return this.libraryPos();
+        const bounds = stage.getBoundingClientRect();
+        const box = panel.getBoundingClientRect();
+        return { x: box.left - bounds.left, y: box.top - bounds.top };
     }
 
     onLibraryDragStart(event: PointerEvent): void {
@@ -1060,7 +2161,9 @@ export class EndpointChainBoardComponent {
         if (target.closest('button, a, input, textarea')) return;
         event.preventDefault();
         event.stopPropagation();
-        const pos = this.libraryPos();
+        const pos = this._libraryOrigin(event);
+        this.libraryCentered.set(false);
+        this.libraryPos.set(pos);
         this._libraryDrag = { px: event.clientX, py: event.clientY, x: pos.x, y: pos.y };
         this.libraryDragging.set(true);
         (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
@@ -1089,6 +2192,14 @@ export class EndpointChainBoardComponent {
         this.libraryDragging.set(false);
     }
 
+    onSearchFocus(): void {
+        this._searchFocused.set(true);
+    }
+
+    onSearchBlur(): void {
+        this._searchFocused.set(false);
+    }
+
     toggleConfig(): void {
         const next = !this.configOpen();
         this.configOpen.set(next);
@@ -1096,11 +2207,16 @@ export class EndpointChainBoardComponent {
     }
 
     onTrayDragStart(): void {
+        this._suppressLibraryClickUntil = Date.now() + 250;
         this._hidePanelsForMove();
     }
 
     onTrayDragEnd(): void {
-        this._restorePanelsAfterMove();
+        this._suppressLibraryClickUntil = Date.now() + 250;
+        const previous = this._panelsBeforeMove;
+        this._panelsBeforeMove = null;
+        if (!previous) return;
+        this.configOpen.set(previous.config);
     }
 
     private _hidePanelsForMove(): void {
@@ -1132,8 +2248,182 @@ export class EndpointChainBoardComponent {
         this.selectNode(id, true);
     }
 
+    startInputChoices(): string[] {
+        return START_INPUT_CHOICES;
+    }
+
+    isStartInputOn(field: string): boolean {
+        const start = nodeById(this.graph(), FLOW_START_ID);
+        if (!start) return false;
+        const canonical = canonicalChainField(field);
+        return this.outputPorts(start).some((port) => canonicalChainField(port) === canonical);
+    }
+
+    canRemoveStartInput(field: string): boolean {
+        const canonical = canonicalChainField(field);
+        const manual = extraPortsFor(this.graph(), FLOW_START_ID, 'outputs').some((port) => canonicalChainField(port) === canonical);
+        return manual && !this._autoStartFields().has(canonical);
+    }
+
+    toggleStartInput(field: string): void {
+        const canonical = canonicalChainField(field);
+        if (this.canRemoveStartInput(canonical)) {
+            this.removeStartInput(canonical);
+            return;
+        }
+        if (this.isStartInputOn(canonical)) return;
+        this.graph.set(addExtraPort(this.graph(), FLOW_START_ID, 'outputs', canonical));
+        this._emit();
+    }
+
+    removeStartInput(field: string): void {
+        const canonical = canonicalChainField(field);
+        if (!this.canRemoveStartInput(canonical)) return;
+        this.graph.set(hidePort(this.graph(), FLOW_START_ID, 'outputs', canonical));
+        this._emit();
+    }
+
+    private _autoStartFields(): Set<string> {
+        const graph = this.graph();
+        const ports = { ...(graph.ports ?? {}) };
+        const start = { ...(ports[FLOW_START_ID] ?? {}) };
+        ports[FLOW_START_ID] = { ...start, outputs: [] };
+        return new Set(flowSeedFields({ ...graph, ports }, this.profiles()).map((field) => canonicalChainField(field)));
+    }
+
+    readonly resultPlaceholders = [0, 1, 2, 3];
+
+    resultSources(): FlowGraphNode[] {
+        return this.graph().nodes.filter((node) => node.kind === 'endpoint');
+    }
+
+    readonly flowGuideSteps = [
+        { id: 1, key: 'visitaGuide.flowGuideStep1' },
+        { id: 2, key: 'visitaGuide.flowGuideStep2' },
+        { id: 3, key: 'visitaGuide.flowGuideStep3' },
+        { id: 4, key: 'visitaGuide.flowGuideStep4' },
+    ] as const;
+
+    flowGuideStep(): 1 | 2 | 3 | 4 {
+        const status = this.flowStatus();
+        const sourcesAdded = status.checks[1]?.ok;
+        const inputsConfigured = status.checks[0]?.ok;
+        if (!sourcesAdded) return 1;
+        if (!inputsConfigured) return 2;
+        if (!status.ready) return 3;
+        return 4;
+    }
+
+    guideStepCurrent(id: number): boolean {
+        return this.flowGuideStep() === id;
+    }
+
+    guideStepDone(id: number): boolean {
+        return this.flowGuideStep() > id;
+    }
+
+    guideStepUpcoming(id: number): boolean {
+        return this.flowGuideStep() < id;
+    }
+
+    guideStepClass(id: number): string {
+        if (this.guideStepCurrent(id)) return 'bg-sky-600 text-white';
+        if (this.guideStepDone(id)) return 'text-emerald-700 dark:text-emerald-300';
+        return 'text-slate-500';
+    }
+
+    guideStepBadgeClass(id: number): string {
+        if (this.guideStepCurrent(id)) return 'bg-white/25';
+        if (this.guideStepDone(id)) return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200';
+        return 'bg-slate-100 text-slate-600 dark:bg-gray-800';
+    }
+
+    coachStep(): 'add' | 'connect' | 'fix' | 'ready' {
+        const total = this.endpointNodes().length;
+        if (!total) return 'add';
+        if (total === 1) return 'connect';
+        return this.flowStatus().ready ? 'ready' : 'fix';
+    }
+
+    coachTextKey(): string {
+        switch (this.coachStep()) {
+            case 'add':
+                return 'visitaGuide.flowCoachAdd';
+            case 'fix':
+                return 'visitaGuide.flowCoachFix';
+            case 'ready':
+                return 'visitaGuide.flowCoachReady';
+            default:
+                return 'visitaGuide.flowWiresHint';
+        }
+    }
+
+    showFlowCoach(): boolean {
+        if (this.coachStep() === 'add') return !this.libraryOpen();
+        return !this.flowCoachHidden();
+    }
+
+    toggleCoachDemo(): void {
+        const open = !this.coachDemoOpen();
+        if (open) this.coachDemoLoading.set(true);
+        this.coachDemoOpen.set(open);
+    }
+
+    onCoachDemoReady(): void {
+        this.coachDemoLoading.set(false);
+    }
+
+    hideFlowCoach(): void {
+        if (this.flowCoachLeaving() || this.flowCoachHidden()) return;
+        this.flowCoachLeaving.set(true);
+        if (this._coachHideTimer != null) clearTimeout(this._coachHideTimer);
+        this._coachHideTimer = setTimeout(() => {
+            this.flowCoachHidden.set(true);
+            this.flowCoachLeaving.set(false);
+            this._coachHideTimer = null;
+        }, 320);
+    }
+
     nodeWidth(node: FlowGraphNode): number {
-        return flowNodeWidth(node);
+        if (node.kind === 'result') return 320;
+        const base = flowNodeWidth(node);
+        if (node.kind !== 'start') return base;
+        const longest = this.outputPorts(node).reduce((max, port) => Math.max(max, this.fieldLabel(port).length), 0);
+        return Math.min(440, Math.max(300, Math.ceil(longest * 8.2 + 96)));
+    }
+
+    startFieldIcon(port: string): string {
+        switch (canonicalParamFilterId(port)) {
+            case 'fullName':
+                return 'person';
+            case 'documentType':
+                return 'description';
+            case 'documentNumber':
+                return 'tag';
+            case 'plate':
+                return 'directions_car';
+            case 'dateOfBirth':
+            case 'fechaExpedicion':
+            case 'expirationDate':
+                return 'calendar_today';
+            case 'vin':
+                return 'pin';
+            default:
+                return /quality/i.test(port) ? 'star' : 'label';
+        }
+    }
+
+    private _portPoint(node: FlowGraphNode, side: 'in' | 'out', index: number): { x: number; y: number } {
+        if (node.kind === 'start' && side === 'out') {
+            const row = 36;
+            return {
+                x: node.x + this.nodeWidth(node),
+                y: node.y + 82 + index * row + row / 2,
+            };
+        }
+        const point = portCenter(node, side, index, 0);
+        if (side === 'out') point.x = node.x + this.nodeWidth(node);
+        return point;
     }
 
     inputPorts(node: FlowGraphNode): string[] {
@@ -1161,6 +2451,8 @@ export class EndpointChainBoardComponent {
     }
 
     allInputChoices(node: FlowGraphNode): string[] {
+        const active = this.activeQueryMode(node);
+        if (active) return this._uniquePorts(active.fields.map((field) => canonicalChainField(field.field)));
         return this._uniquePorts(this.profiles()[node.id]?.inputs ?? []);
     }
 
@@ -1202,6 +2494,8 @@ export class EndpointChainBoardComponent {
     }
 
     private _defaultInputPorts(node: FlowGraphNode): string[] {
+        const plan = nodeQueryInputs(this.graph(), this._nodeWithFeature(node));
+        if (plan) return this._uniquePorts([...plan.required, ...plan.optional]);
         const profile = this.profiles()[node.id];
         const catalog = profile?.inputs ?? [];
         const required = (node.feature ? requiredVisibleFields(node.feature) : [])
@@ -1214,7 +2508,18 @@ export class EndpointChainBoardComponent {
     private _defaultOutputPorts(node: FlowGraphNode): string[] {
         const catalog = this.profiles()[node.id]?.outputs ?? [];
         const seeds = catalog.filter((field) => DEFAULT_CHAIN_PORTS.has(field));
-        return (seeds.length ? seeds : catalog).slice(0, 3);
+        const shown = (seeds.length ? seeds : catalog).slice(0, 3);
+        if (catalog.includes('date') && !shown.includes('date')) shown.push('date');
+        const arrays = catalog.filter(
+            (field) => !shown.includes(field) && (this._arrayFromPayload(node.feature?._id, field) != null || /array/i.test(field))
+        );
+        const known = new Set([...shown, ...arrays]);
+        const live = this._payloadArrayPaths(node.feature?._id).filter((path) => {
+            if (known.has(path)) return false;
+            const leaf = path.split('.').pop() ?? path;
+            return !(known.has(leaf) && this._arrayFromPayload(node.feature?._id, leaf));
+        });
+        return [...shown, ...arrays, ...live];
     }
 
     private _wiredInputPorts(node: FlowGraphNode): string[] {
@@ -1240,6 +2545,97 @@ export class EndpointChainBoardComponent {
         return [...new Set(ports.filter(Boolean))];
     }
 
+    arrayItems(node: FlowGraphNode, port: string): { index: number; label: string }[] {
+        const live = this._arrayFromPayload(node.feature?._id, port);
+        if (!live) return [];
+        return live.slice(0, 40).map((item, index) => ({ index, label: this._arrayItemLabel(item, index) }));
+    }
+
+    pickedArrayIndex(nodeId: string, port: string): number | null {
+        const picked = this._arrayPick()[`${nodeId}::${port}`];
+        if (Number.isInteger(picked)) return picked;
+        const stored = outgoingEdges(this.graph(), nodeId, port).find((edge) => Number.isInteger(edge.fromIndex));
+        return stored?.fromIndex ?? null;
+    }
+
+    pickArrayIndex(nodeId: string, port: string, raw: string): void {
+        const trimmed = raw.trim();
+        const index = trimmed === '' ? null : Number(trimmed);
+        if (index != null && (!Number.isInteger(index) || index < 0)) return;
+        this._arrayPick.update((current) => {
+            const next = { ...current };
+            if (index == null) delete next[`${nodeId}::${port}`];
+            else next[`${nodeId}::${port}`] = index;
+            return next;
+        });
+        const edges = outgoingEdges(this.graph(), nodeId, port);
+        if (!edges.length) return;
+        const fromPath = index == null ? undefined : this._resolvedArrayPath(nodeById(this.graph(), nodeId)?.feature?._id, port);
+        let graph = this.graph();
+        for (const edge of edges) {
+            graph = connectPorts(graph, edge.from, edge.fromPort, edge.to, edge.toPort, index ?? undefined, fromPath);
+        }
+        this.graph.set(graph);
+        this._emit();
+    }
+
+    arrayIndexHint(node: FlowGraphNode, port: string): string {
+        const total = this._arrayFromPayload(node.feature?._id, port)?.length ?? 0;
+        const items = this.arrayItems(node, port);
+        const picked = this.pickedArrayIndex(node.id, port);
+        const preview = items
+            .slice(0, 12)
+            .map((item) => `${item.index} ${item.label}`)
+            .join(' · ');
+        const base = this._transloco.translate('visitaGuide.flowArrayIndexHint');
+        if (!total) return base;
+        const seen = this._transloco.translate('visitaGuide.flowArraySeen', { count: total });
+        const beyond =
+            picked != null && picked >= total ? ` ${this._transloco.translate('visitaGuide.flowArrayMissing')}` : '';
+        return `${base} ${seen}${preview ? ` ${preview}` : ''}${beyond}`;
+    }
+
+    private _arrayFromPayload(featureId: string | undefined, port: string): unknown[] | null {
+        if (!featureId) return null;
+        const payload = this.stepPayloads()[featureId];
+        const direct = arrayAtPath(payload, port);
+        if (direct) return direct;
+        if (port.includes('.')) return null;
+        const nested = collectArrayPaths(payload).find((entry) => entry.path.endsWith(`.${port}`));
+        return nested?.items ?? null;
+    }
+
+    private _payloadArrayPaths(featureId: string | undefined): string[] {
+        if (!featureId) return [];
+        return collectArrayPaths(this.stepPayloads()[featureId])
+            .filter((entry) => entry.items.length > 0)
+            .map((entry) => entry.path);
+    }
+
+    private _resolvedArrayPath(featureId: string | undefined, port: string): string | undefined {
+        if (!featureId) return undefined;
+        const payload = this.stepPayloads()[featureId];
+        if (arrayAtPath(payload, port)) return undefined;
+        const leaf = port.split('.').pop() ?? port;
+        const nested = collectArrayPaths(payload).find((entry) => entry.path.endsWith(`.${leaf}`));
+        return nested?.path;
+    }
+
+    private _arrayItemLabel(item: unknown, index: number): string {
+        if (typeof item === 'string' || typeof item === 'number') {
+            const text = String(item).trim();
+            return text || String(index);
+        }
+        if (item && typeof item === 'object' && !Array.isArray(item)) {
+            const record = item as Record<string, unknown>;
+            for (const key of ['fullName', 'name', 'lastName', 'firstName', 'documentNumber', 'plate', 'value']) {
+                const value = record[key];
+                if (typeof value === 'string' && value.trim()) return value.trim();
+            }
+        }
+        return String(index);
+    }
+
     boundSource(nodeId: string, port: string): string {
         const fixed = this.graph().fixed[nodeId]?.[port];
         if (fixed) return this._transloco.translate('visitaGuide.flowFixedValue') + ' ' + fixed;
@@ -1247,7 +2643,8 @@ export class EndpointChainBoardComponent {
         if (!edge) return '';
         const from = nodeById(this.graph(), edge.from);
         if (!from) return '';
-        return `${this.fieldLabel(edge.fromPort)} · ${this.nodeTitle(from)}`;
+        const item = Number.isInteger(edge.fromIndex) ? ` [${edge.fromIndex}]` : '';
+        return `${this.fieldLabel(edge.fromPort)}${item} · ${this.nodeTitle(from)}`;
     }
 
     hasOutgoing(nodeId: string, port: string): boolean {
@@ -1257,6 +2654,7 @@ export class EndpointChainBoardComponent {
     isHotInput(node: FlowGraphNode, port: string): boolean {
         const link = this.linking();
         if (!link || link.from === node.id) return false;
+        if (link.fromIndex != null) return true;
         return fieldsLikelyCompatible(link.fromPort, port) || link.fromPort === '*' || port === '*';
     }
 
@@ -1266,10 +2664,17 @@ export class EndpointChainBoardComponent {
             if (node.id === nodeId) continue;
             for (const out of this.outputPorts(node)) {
                 if (out === '*' && node.kind === 'endpoint') continue;
+                const items = node.kind === 'endpoint' ? this.arrayItems(node, out).slice(0, 30) : [];
                 options.push({
                     id: `${node.id}::${out}`,
                     label: `${this.nodeTitle(node)} → ${this.fieldLabel(out)}`,
                 });
+                for (const item of items) {
+                    options.push({
+                        id: `${node.id}::${out}::${item.index}`,
+                        label: `${this.nodeTitle(node)} → ${this.fieldLabel(out)} [${item.index}] ${item.label}`,
+                    });
+                }
             }
         }
         void port;
@@ -1292,8 +2697,13 @@ export class EndpointChainBoardComponent {
             this._emit();
             return;
         }
-        const [from, fromPort] = value.split('::');
-        if (from && fromPort) this._connect(from, fromPort, node.id, port);
+        const parts = value.split('::');
+        const from = parts[0];
+        const fromPort = parts[1];
+        const rawIndex = parts.length > 2 ? Number(parts[2]) : undefined;
+        if (from && fromPort) {
+            this._connect(from, fromPort, node.id, port, Number.isInteger(rawIndex) ? rawIndex : undefined);
+        }
     }
 
     enumsFor(node: FlowGraphNode, port: string): string[] {
@@ -1317,16 +2727,94 @@ export class EndpointChainBoardComponent {
         return node.feature ? this.icon(node.feature) : 'hub';
     }
 
-    nodeTone(node: FlowGraphNode): string {
-        if (node.kind === 'start') return 'bg-emerald-50 ring-emerald-200 dark:bg-emerald-950 dark:ring-emerald-800';
-        if (node.kind === 'result') return 'bg-rose-50 ring-rose-200 dark:bg-rose-950 dark:ring-rose-800';
-        return node.feature ? this.tone(node.feature) : 'bg-white';
+    nodeTone(_node: FlowGraphNode): string {
+        return 'border border-slate-200/90 bg-white shadow-[0_10px_28px_rgba(37,99,175,0.10)] dark:border-gray-700 dark:bg-gray-900';
+    }
+
+    iconTone(feature: AppFeature | null | undefined): string {
+        switch (feature ? featureGroup(feature) : 'other') {
+            case 'vehicle':
+                return 'bg-sky-100 text-sky-700';
+            case 'citizen':
+                return 'bg-orange-100 text-orange-700';
+            case 'company':
+                return 'bg-violet-100 text-violet-700';
+            default:
+                return 'bg-emerald-100 text-emerald-700';
+        }
     }
 
     fieldLabel(field: string): string {
         if (field === '*') return this._transloco.translate('visitaGuide.flowFullResponse');
         const key = paramFieldLabelKey(field);
         return this._transloco.translate(key, { field: humanizeParamField(field) });
+    }
+
+    queryModes(node: FlowGraphNode): QueryMode[] {
+        return queryModesForFeature(this._featureOf(node));
+    }
+
+    activeQueryMode(node: FlowGraphNode): QueryMode | null {
+        const modes = this.queryModes(node);
+        if (modes.length < 2) return null;
+        const stored = queryModeFor(this.graph(), node.id);
+        return modes.find((mode) => mode.id === stored) ?? modes[0];
+    }
+
+    isQueryModeActive(node: FlowGraphNode, mode: QueryMode): boolean {
+        return this.activeQueryMode(node)?.id === mode.id;
+    }
+
+    modeTitle(mode: QueryMode): string {
+        const primary = mode.fields.filter((field) => !field.requiredWhen?.values.length);
+        return (primary.length ? primary : mode.fields)
+            .map((field) => this.fieldLabel(canonicalChainField(field.field)))
+            .join(' + ');
+    }
+
+    modeNotes(mode: QueryMode): string[] {
+        return mode.fields
+            .filter((field) => field.requiredWhen?.values.length)
+            .map((field) => this._conditionText(field.requiredWhen!.field, field.requiredWhen!.values));
+    }
+
+    portCondition(node: FlowGraphNode, port: string): string {
+        const field = this.activeQueryMode(node)?.fields.find((item) => canonicalChainField(item.field) === port);
+        if (!field?.requiredWhen?.values.length) return '';
+        return this._conditionText(field.requiredWhen.field, field.requiredWhen.values);
+    }
+
+    selectQueryMode(node: FlowGraphNode, modeId: string): void {
+        const modes = this.queryModes(node);
+        if (!modes.some((mode) => mode.id === modeId)) return;
+        const feature = this._featureOf(node);
+        let graph = applyQueryMode(this.graph(), node.id, modeId, modes);
+        if (feature && graph.nodes.some((item) => item.id === node.id && item.feature && !item.feature.dependencies?.length)) {
+            graph = {
+                ...graph,
+                nodes: graph.nodes.map((item) => (item.id === node.id ? { ...item, feature } : item)),
+            };
+        }
+        this.graph.set(this._rewire(graph, node.id));
+        this._emit();
+    }
+
+    private _conditionText(field: string, values: string[]): string {
+        return this._transloco.translate('visitaGuide.flowQueryWhen', {
+            when: this.fieldLabel(canonicalChainField(field)),
+            values: values.join(', '),
+        });
+    }
+
+    private _featureOf(node: FlowGraphNode): AppFeature | undefined {
+        const current = node.feature;
+        if (!current?._id) return current;
+        return this.features().find((item) => item._id === current._id) ?? current;
+    }
+
+    private _nodeWithFeature(node: FlowGraphNode): FlowGraphNode {
+        const feature = this._featureOf(node);
+        return feature && feature !== node.feature ? { ...node, feature } : node;
     }
 
     isParamFilterActive(field: string): boolean {
@@ -1339,19 +2827,6 @@ export class EndpointChainBoardComponent {
             if (source) return this.nodeTitle(source);
         }
         return this.fieldLabel(port);
-    }
-
-    tone(feature: AppFeature): string {
-        switch (featureGroup(feature)) {
-            case 'vehicle':
-                return 'border-sky-200 bg-sky-50 dark:border-sky-800 dark:bg-sky-950';
-            case 'citizen':
-                return 'border-orange-200 bg-orange-50 dark:border-orange-800 dark:bg-orange-950';
-            case 'company':
-                return 'border-violet-200 bg-violet-50 dark:border-violet-800 dark:bg-violet-950';
-            default:
-                return 'border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950';
-        }
     }
 
     pathLabel(feature: AppFeature): string {
@@ -1374,20 +2849,60 @@ export class EndpointChainBoardComponent {
         this._place(feature, point.x, point.y);
     }
 
+    openFeatureInfo(feature: AppFeature | null | undefined): void {
+        if (!feature) return;
+        this._dialog
+            .open(EndpointInfoDialogComponent, {
+                data: { feature, allowAdd: false },
+                width: '720px',
+                maxWidth: '92vw',
+                maxHeight: '70vh',
+                panelClass: 'endpoint-info-panel',
+                autoFocus: false,
+            });
+    }
+
+    isAdded(feature: AppFeature): boolean {
+        const id = feature._id;
+        return Boolean(id && usedFeatureIds(this.graph()).includes(id));
+    }
+
+    onLibraryCardClick(feature: AppFeature): void {
+        if (Date.now() < this._suppressLibraryClickUntil || this.isAdded(feature)) return;
+        this.addFromLibrary(feature);
+    }
+
+    addFromLibrary(feature: AppFeature): void {
+        if (this.isAdded(feature)) return;
+        this.attachToSelected(feature);
+    }
+
+    removeFeatureFromLibrary(feature: AppFeature): void {
+        const id = feature._id;
+        if (!id) return;
+        const targets = listEndpointNodes(this.graph()).filter((node) => node.feature?._id === id);
+        if (!targets.length) return;
+        let next = this.graph();
+        let clearedSelected = false;
+        const currentSelectedId = this.selectedId();
+        for (const node of targets) {
+            next = removeFlowNode(next, node.id);
+            if (currentSelectedId === node.id) clearedSelected = true;
+        }
+        this.graph.set(next);
+        if (clearedSelected) {
+            this.selectNode(FLOW_START_ID, false);
+            this.configOpen.set(false);
+        }
+        this._emit();
+    }
+
     attachToSelected(feature: AppFeature): void {
         const selected = this.selectedNode();
         const origin = selected && selected.kind === 'endpoint' ? selected : nodeById(this.graph(), FLOW_START_ID);
         const x = (origin?.x ?? 40) + 340;
         const y = (origin?.y ?? 180) + this.endpointNodes().length * 24;
         this._place(feature, x, y);
-    }
-
-    clearFlow(): void {
-        this.graph.set(emptyFlowGraph());
-        this.selectNode(FLOW_START_ID, false);
-        this.libraryOpen.set(true);
-        this.configOpen.set(false);
-        this._emit();
     }
 
     removeNode(id: string): void {
@@ -1406,16 +2921,18 @@ export class EndpointChainBoardComponent {
 
     removeEdge(id: string): void {
         const edge = this.graph().edges.find((item) => item.id === id);
-        if (edge?.to === FLOW_RESULT_ID) return;
-        this.graph.set(removeFlowEdge(this.graph(), id));
+        if (!edge || edge.to === FLOW_RESULT_ID) return;
+        let graph: FlowGraph = {
+            ...this.graph(),
+            edges: this.graph().edges.filter((item) => !(item.from === edge.from && item.to === edge.to)),
+        };
+        const target = nodeById(graph, edge.to);
+        if (target?.kind === 'endpoint' && edge.from !== FLOW_START_ID) {
+            graph = restoreUnfedInputs(graph, target.id, this._requiredInputs(graph, target));
+        }
+        this.graph.set(graph);
         this.selectedWireId.set(null);
         this._emit();
-    }
-
-    selectedCountLabel(): string {
-        return this._transloco.translate('visitaGuide.endpointsSelected', {
-            count: flattenFlowGraph(this.graph()).length,
-        });
     }
 
     paramChips(feature: AppFeature): FeatureParamChip[] {
@@ -1470,17 +2987,120 @@ export class EndpointChainBoardComponent {
     private _place(feature: AppFeature, x: number, y: number): void {
         if (!feature._id || usedFeatureIds(this.graph()).includes(feature._id)) return;
         this._hydrate([feature]);
-        this.graph.set(addEndpointNode(this.graph(), feature, x, y));
+        let graph = addEndpointNode(this.graph(), feature, x, y);
+        const modes = queryModesForFeature(feature);
+        if (modes.length > 1) graph = applyQueryMode(graph, feature._id, modes[0].id, modes);
+        const target = nodeById(graph, feature._id);
+        if (target) graph = this._wireInputsFromStart(graph, target);
+        this.graph.set(graph);
         this.selectNode(feature._id, false);
         this._emit();
     }
 
-    private _connect(from: string, fromPort: string, to: string, toPort: string): void {
+    /** Each input of the endpoint comes from Datos de entrada, including fields the flow did not have yet. */
+    private _wireInputsFromStart(graph: FlowGraph, target: FlowGraphNode): FlowGraph {
+        if (target.kind !== 'endpoint' || !nodeById(graph, FLOW_START_ID)) return graph;
+        return this._requiredInputs(graph, target).reduce(
+            (next, port) => connectPorts(next, FLOW_START_ID, port, target.id, port),
+            graph
+        );
+    }
+
+    private _connectCards(fromId: string, toId: string): void {
+        const from = nodeById(this.graph(), fromId);
+        const to = nodeById(this.graph(), toId);
+        if (!from || !to || to.kind !== 'endpoint' || from.kind === 'result') return;
+        const needed = this._requiredInputs(this.graph(), to);
+        const plan = planEndpointLink(
+            this.graph(),
+            from,
+            to,
+            needed,
+            this.profiles()[from.id],
+            this.profiles()[to.id]
+        );
+        if (from.kind === 'endpoint' && plan.status !== 'full') {
+            this._rejectChain(from, to, plan.status === 'cycle' ? 'cycle' : 'none', plan.pending);
+            return;
+        }
+        if (!plan.wires.length) {
+            if (this._mustReject(this.graph(), to)) this._rejectChain(from, to, 'none', needed);
+            return;
+        }
+        const graph = plan.wires.reduce(
+            (next, wire) => connectPorts(next, wire.from, wire.fromPort, wire.to, wire.toPort),
+            this.graph()
+        );
+        this.graph.set(graph);
+        this._emit();
+        if (from.kind === 'endpoint') this._announceChain(plan.status, plan.pending);
+    }
+
+    private _requiredInputs(graph: FlowGraph, node: FlowGraphNode): string[] {
+        const plan = nodeQueryInputs(graph, node);
+        if (plan) {
+            const fields = plan.required.length ? plan.required : plan.optional;
+            return this._uniquePorts(fields);
+        }
+        return this.profiles()[node.id]?.inputs ?? [];
+    }
+
+    private _inputsSatisfied(graph: FlowGraph, node: FlowGraphNode): boolean {
+        const needed = this._requiredInputs(graph, node);
+        if (!needed.length) return true;
+        return needed.every((field) => {
+            if ((graph.fixed[node.id]?.[field] ?? '').trim()) return true;
+            const edge = incomingEdgeForField(graph, node.id, field);
+            if (!edge || edge.from === node.id) return false;
+            return this._edgeFeeds(graph, node.id, edge.from, field);
+        });
+    }
+
+    private _edgeFeeds(_graph: FlowGraph, _nodeId: string, fromId: string, field: string): boolean {
+        if (fromId === FLOW_START_ID) return true;
+        return outputFeedingInput(this.profiles()[fromId]?.outputs ?? [], field) != null;
+    }
+
+    private _rewire(graph: FlowGraph, nodeId: string): FlowGraph {
+        const target = nodeById(graph, nodeId);
+        if (!target || target.kind !== 'endpoint') return graph;
+        const next: FlowGraph = {
+            ...graph,
+            edges: graph.edges.filter((edge) => !(edge.to === nodeId && edge.toPort !== '*')),
+        };
+        return this._wireInputsFromStart(next, target);
+    }
+
+    private _mustReject(graph: FlowGraph, to: FlowGraphNode): boolean {
+        return to.kind === 'endpoint' && this._requiredInputs(graph, to).length > 0;
+    }
+
+    private _cardHeight(node: FlowGraphNode): number {
+        if (node.kind === 'start') return 155 + this.outputPorts(node).length * 36;
+        if (node.kind === 'result') {
+            const rows = this.resultSources().length || this.resultPlaceholders.length;
+            return 90 + rows * 40;
+        }
+        return 68;
+    }
+
+    private _cardAnchor(node: FlowGraphNode, side: 'in' | 'out'): { x: number; y: number } {
+        return {
+            x: side === 'in' ? node.x : node.x + this.nodeWidth(node),
+            y: node.y + (node.kind === 'endpoint' ? 28 : this._cardHeight(node) / 2),
+        };
+    }
+
+    private _connect(from: string, fromPort: string, to: string, toPort: string, fromIndex?: number): void {
         const apply = (): void => {
-            this.graph.set(connectPorts(this.graph(), from, fromPort, to, toPort));
+            const fromPath =
+                fromIndex == null
+                    ? undefined
+                    : this._resolvedArrayPath(nodeById(this.graph(), from)?.feature?._id, fromPort);
+            this.graph.set(connectPorts(this.graph(), from, fromPort, to, toPort, fromIndex, fromPath));
             this._emit();
         };
-        if (fromPort === '*' || toPort === '*' || fieldsLikelyCompatible(fromPort, toPort)) {
+        if (fromIndex != null || fromPort === '*' || toPort === '*' || fieldsLikelyCompatible(fromPort, toPort)) {
             apply();
             return;
         }
@@ -1518,6 +3138,64 @@ export class EndpointChainBoardComponent {
             changed = true;
         }
         if (changed) this.profiles.set(next);
+        this._dropStaleWires();
+    }
+
+    private _dropStaleWires(): void {
+        const pruned = pruneInvalidEndpointWires(this.graph(), this.profiles());
+        if (!pruned.dropped.length) return;
+        let graph = pruned.graph;
+        for (const edge of pruned.dropped) {
+            const target = nodeById(graph, edge.to);
+            if (target?.kind === 'endpoint') graph = restoreUnfedInputs(graph, target.id, this._requiredInputs(graph, target));
+        }
+        this.graph.set(graph);
+        this._emit();
+        const sample = pruned.dropped[0];
+        const source = nodeById(graph, sample.from);
+        const target = nodeById(graph, sample.to);
+        this._snack.open(
+            this._transloco.translate('visitaGuide.flowLinkStaleBody', {
+                source: source?.feature ? this.name(source.feature) : sample.from,
+                target: target?.feature ? this.name(target.feature) : sample.to,
+                field: this.fieldLabel(sample.field),
+            }),
+            undefined,
+            { duration: 5000 }
+        );
+    }
+
+    private _announceChain(status: 'full' | 'partial' | 'none' | 'cycle', pending: string[]): void {
+        const key = status === 'partial' ? 'visitaGuide.flowLinkPartialBody' : 'visitaGuide.flowLinkReadyBody';
+        this._snack.open(
+            this._transloco.translate(key, { fields: pending.map((field) => this.fieldLabel(field)).join(', ') }),
+            undefined,
+            { duration: 4500 }
+        );
+    }
+
+    private _rejectChain(
+        from: FlowGraphNode,
+        to: FlowGraphNode,
+        status: 'none' | 'cycle',
+        pending: string[]
+    ): void {
+        const source = from.kind === 'start' ? this._transloco.translate('visitaGuide.flowStartCardTitle') : from.feature ? this.name(from.feature) : from.id;
+        const target = to.feature ? this.name(to.feature) : to.id;
+        const key = status === 'cycle' ? 'visitaGuide.flowLinkCycleBody' : 'visitaGuide.flowLinkBlockedBody';
+        this._confirm.open({
+            title: this._transloco.translate('visitaGuide.flowLinkRejectedTitle'),
+            message: this._transloco.translate(key, {
+                source,
+                target,
+                fields: pending.map((item) => this.fieldLabel(item)).join(', '),
+            }),
+            icon: { show: true, name: 'heroicons_outline:exclamation-triangle', color: 'warning' },
+            actions: {
+                confirm: { show: true, label: this._transloco.translate('visitaGuide.flowLinkRejectedOk'), color: 'primary' },
+                cancel: { show: false, label: '' },
+            },
+        });
     }
 
     private _toWorld(event: PointerEvent): { x: number; y: number } {
@@ -1560,13 +3238,12 @@ export class EndpointChainBoardComponent {
 
     private _pointInNode(point: { x: number; y: number }, node: FlowGraphNode): boolean {
         const width = this.nodeWidth(node);
-        const rows = Math.max(this.inputPorts(node).length, this.outputPorts(node).length, 1);
-        const height = flowNodeHeight(node, rows);
+        const height = this._cardHeight(node);
         return (
             point.x >= node.x - 24 &&
             point.x <= node.x + width + 24 &&
-            point.y >= node.y &&
-            point.y <= node.y + height
+            point.y >= node.y - 28 &&
+            point.y <= node.y + height + 28
         );
     }
 }

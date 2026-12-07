@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
     availableCountries,
     buildInputRow,
+    countryIsoFromHint,
     countryNameForIso,
     countriesFromEndpointFeatures,
     guideCountriesFromFeatures,
@@ -104,6 +105,15 @@ describe('countryNameForIso', () => {
     });
 });
 
+describe('countryIsoFromHint', () => {
+    it('accepts an iso, a display name, or a batch country string', () => {
+        expect(countryIsoFromHint('co')).toBe('co');
+        expect(countryIsoFromHint('Colombia')).toBe('co');
+        expect(countryIsoFromHint('COLOMBIA')).toBe('co');
+        expect(countryIsoFromHint('')).toBe('');
+    });
+});
+
 describe('guideCountriesFromFeatures', () => {
     it('includes every catalog country, including Panama', () => {
         const names = availableCountries().map((country) => country.name);
@@ -129,5 +139,25 @@ describe('countriesFromEndpointFeatures', () => {
             { country: 'Panama' },
         ]).map((country) => country.name);
         expect(names).toEqual(['Panama', 'Peru']);
+    });
+
+    it('assigns valid 2-letter ISO codes to dynamic catalog countries including Australia, Belarus, Belgium, and UK', () => {
+        const list = countriesFromEndpointFeatures([
+            { country: 'Australia' },
+            { country: 'Belarus' },
+            { country: 'Belgium' },
+            { country: 'United Kingdom' },
+            { country: 'New Zealand' },
+            { country: 'European Union' },
+            { country: 'Global' },
+        ]);
+        expect(list.map((c) => [c.name, c.iso])).toEqual([
+            ['Australia', 'au'],
+            ['Belarus', 'by'],
+            ['Belgium', 'be'],
+            ['European Union', 'eu'],
+            ['New Zealand', 'nz'],
+            ['United Kingdom', 'gb'],
+        ]);
     });
 });

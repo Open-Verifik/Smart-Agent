@@ -7,7 +7,7 @@ import {
   Output,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import {
   CdkDragDrop,
   DragDropModule,
@@ -36,7 +36,6 @@ import {
   imports: [
     CommonModule,
     RouterLink,
-    RouterLinkActive,
     MatButtonModule,
     MatIconModule,
     MatDividerModule,
@@ -62,6 +61,11 @@ import {
       }
       :host .cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
         transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+      }
+      @media (hover: none) {
+        .postman-folder-more-btn {
+          opacity: 1 !important;
+        }
       }
     `,
   ],
@@ -92,7 +96,7 @@ import {
         <button
           type="button"
           mat-icon-button
-          class="!w-7 !h-7 opacity-0 group-hover/frow:opacity-100 transition-opacity"
+          class="postman-folder-more-btn !w-7 !h-7 opacity-0 group-hover/frow:opacity-100 group-focus-within/frow:opacity-100 transition-opacity"
           [matMenuTriggerFor]="folderActions"
           (click)="$event.stopPropagation()"
         >
@@ -160,38 +164,40 @@ import {
             cdkDrag
             [cdkDragData]="endpoint"
             [cdkDragDisabled]="isEndpointDragDisabled(endpoint)"
-            class="group/row relative flex items-center gap-0 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800"
-            [class.bg-blue-100]="selectedEndpoint?.id === endpoint.id"
-            [class.dark:bg-blue-900]="selectedEndpoint?.id === endpoint.id"
+            class="group/row relative flex items-center gap-0 rounded-md transition-colors hover:bg-slate-200/60 dark:hover:bg-slate-800/70"
+            [ngClass]="
+              selectedEndpoint?.id === endpoint.id
+                ? 'bg-blue-50/90 shadow-[inset_2px_0_0_rgb(37,99,235)] dark:bg-blue-500/15 dark:shadow-[inset_2px_0_0_rgb(96,165,250)]'
+                : ''
+            "
           >
             <button
               *ngIf="!sidebarCollapsed && endpoint.code"
               type="button"
               mat-icon-button
               cdkDragHandle
-              class="!w-7 !h-7 flex-shrink-0 cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+              class="!w-6 !h-6 flex-shrink-0 cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
               [matTooltip]="'postman.sidebar.dragToMove' | transloco"
               matTooltipPosition="right"
               (click)="$event.preventDefault(); $event.stopPropagation()"
             >
-              <mat-icon class="!w-4 !h-4 !text-[18px]">drag_indicator</mat-icon>
+              <mat-icon class="!w-3.5 !h-3.5 !text-[15px]">drag_indicator</mat-icon>
             </button>
             <a
               [routerLink]="['/postman']"
               [queryParams]="endpoint.code ? { code: endpoint.code } : {}"
               queryParamsHandling="merge"
-              routerLinkActive="bg-blue-100 dark:bg-blue-900"
-              [routerLinkActiveOptions]="{ exact: false }"
               (click)="selectEndpoint.emit(endpoint)"
-              class="flex min-w-0 flex-1 items-center px-2 py-1.5 pr-14 text-sm text-left no-underline text-inherit rounded-md"
+              class="flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 pr-14 text-xs text-left no-underline text-inherit rounded-md"
+              [class.font-semibold]="selectedEndpoint?.id === endpoint.id"
             >
             <span
-              class="text-[10px] font-bold rounded px-1 py-0.5 flex-shrink-0 mr-2 w-10 flex items-center justify-center"
+              class="font-mono text-[10px] font-bold rounded border px-1 py-0.5 flex-shrink-0 w-10 flex items-center justify-center"
               [ngClass]="{
-                'bg-green-100 text-green-700': endpoint.method === 'GET',
-                'bg-yellow-100 text-yellow-700': endpoint.method === 'POST',
-                'bg-blue-100 text-blue-700': endpoint.method === 'PUT',
-                'bg-red-100 text-red-700': endpoint.method === 'DELETE',
+                'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/12 dark:text-emerald-400 dark:border-emerald-500/25': endpoint.method === 'GET',
+                'bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-500/12 dark:text-amber-400 dark:border-amber-500/25': endpoint.method === 'POST',
+                'bg-blue-50 text-blue-700 border-blue-200/80 dark:bg-blue-500/12 dark:text-blue-400 dark:border-blue-500/25': endpoint.method === 'PUT' || endpoint.method === 'PATCH',
+                'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-500/12 dark:text-rose-400 dark:border-rose-500/25': endpoint.method === 'DELETE',
               }"
             >
               {{ sidebarCollapsed ? endpoint.method.substring(0, 1) : endpoint.method }}

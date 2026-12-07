@@ -9,8 +9,9 @@ import {
     SmartBatchService,
 } from '../smart-batch.service';
 import { ReportSection, SmartReportService, SmartReportTemplate } from '../smart-report.service';
-import { chainStepFeedTemplates } from '../endpoint-chain.util';
+import { canonicalChainField, chainStepFeedTemplates } from '../endpoint-chain.util';
 import { chainStepFeedTemplatesFromGraph, endpointNodes, FlowGraph } from '../endpoint-flow-graph.util';
+import { allowedQueryFields } from '../query-modes.util';
 import { defaultSystemKey, GuideEntity, GUIDE_COUNTRIES } from './visita-guide.catalog';
 
 export const serializeVisitaFlow = (graph: FlowGraph): FlowGraph => ({
@@ -56,6 +57,19 @@ export interface GuidePipelineResult {
 
 const featureId = (appFeature: string | AppFeature): string =>
     typeof appFeature === 'string' ? appFeature : appFeature._id;
+
+/** Keep parameter defaults inside the query option the flow selected, and apply fixed values. */
+const queryDefaults = (
+    feature: AppFeature,
+    graph: FlowGraph | undefined,
+    base: Record<string, unknown>
+): Record<string, unknown> => {
+    const fixed = (feature._id && graph?.fixed?.[feature._id]) || {};
+    const merged = { ...base, ...fixed };
+    const allowed = allowedQueryFields(feature, graph?.ports?.[feature._id]?.queryMode);
+    if (!allowed) return merged;
+    return Object.fromEntries(Object.entries(merged).filter(([key]) => allowed.has(canonicalChainField(key))));
+};
 
 /** Mongoose Map keys cannot contain `.` or `$`; chain templates belong in parameterDefaults. */
 const sanitizeInputFieldMapping = (mapping: unknown): Record<string, string> => {
@@ -103,7 +117,7 @@ export class VisitaGuidePipelineService {
         iso: string,
         name: string,
         selectedFeatures: AppFeature[] = [],
-        executor: SmartBatchExecutor = 'queue',
+        executor: SmartBatchExecutor = 'browser',
         graph?: FlowGraph,
         existingConfigId?: string | null
     ): Promise<GuidePipelineResult> {
@@ -127,6 +141,10 @@ export class VisitaGuidePipelineService {
             } catch {
                 /* create a new configuration below */
             }
+        }
+
+        if (selectedFeatures.length) {
+            return this._createFromSelectedFeatures(unique, iso, name, selectedFeatures, executor, graph);
         }
 
         if (unique.length === 1) {
@@ -242,6 +260,7 @@ export class VisitaGuidePipelineService {
                     termsPosition: base?.termsPosition,
                     showPageNumbers: base?.showPageNumbers,
                     pageNumberPosition: base?.pageNumberPosition,
+                    pageNumberDivider: base?.pageNumberDivider,
                     pageSize: base?.pageSize ?? 'A4',
                     orientation: base?.orientation ?? 'portrait',
                     pdfEngine: base?.pdfEngine ?? 'puppeteer',
@@ -249,6 +268,7 @@ export class VisitaGuidePipelineService {
                     security: base?.security,
                     signature: base?.signature,
                     logoSettings: base?.logoSettings,
+                    ...(Number(base?.layoutVersion) >= 2 ? { layoutVersion: 2 as const } : {}),
                 })
             );
             await firstValueFrom(
@@ -264,12 +284,50 @@ export class VisitaGuidePipelineService {
         return this._applySelection(mixedResult, selectedFeatures, unique, graph, executor);
     }
 
+    private async _createFromSelectedFeatures(
+        entities: GuideEntity[],
+        iso: string,
+        name: string,
+        selectedFeatures: AppFeature[],
+        executor: SmartBatchExecutor,
+        graph?: FlowGraph
+    ): Promise<GuidePipelineResult> {
+        const country = GUIDE_COUNTRIES.find((item) => item.iso === iso)?.name ?? 'Colombia';
+        const created = await firstValueFrom(
+            this._batch.createConfiguration({
+                name,
+                description: entities.join('+'),
+                country,
+                steps: [],
+                inputFormat: 'csv',
+                outputFormat: 'xlsx',
+                mergeStrategy: 'sequential',
+                executor,
+                isActive: true,
+            })
+        );
+        const configId = created.data._id ?? created.data.id;
+        if (!configId) throw new Error('missing config');
+        const populated = await firstValueFrom(this._batch.getConfiguration(configId));
+        return this._applySelection(
+            {
+                configId,
+                configuration: { ...populated.data, executor },
+                template: null,
+            },
+            selectedFeatures,
+            entities,
+            graph,
+            executor
+        );
+    }
+
     private async _applySelection(
         result: GuidePipelineResult,
         selectedFeatures: AppFeature[],
         entities: GuideEntity[],
         graph?: FlowGraph,
-        executor: SmartBatchExecutor = 'queue'
+        executor: SmartBatchExecutor = 'browser'
     ): Promise<GuidePipelineResult> {
         if (!selectedFeatures.length) {
             const configuration = await this._updateConfiguration(result.configId, {
@@ -303,15 +361,17 @@ export class VisitaGuidePipelineService {
             const entity = this._entityForFeature(feature, entities);
             const mapping = this._mappingFor(entity, mixed, hasCitizen, hasCompany);
             const chained = feedTemplates[index] ?? {};
+            const queryMode = graph?.ports?.[feature._id]?.queryMode?.trim();
             return {
                 appFeature: feature._id,
                 sequence,
                 enabled: true,
-                parameterDefaults: {
+                ...(queryMode ? { queryMode } : {}),
+                parameterDefaults: queryDefaults(feature, graph, {
                     ...(previous?.parameterDefaults ?? {}),
                     ...mapping.parameterDefaults,
                     ...chained,
-                },
+                }),
                 inputFieldMapping: {
                     ...sanitizeInputFieldMapping(previous?.inputFieldMapping),
                     ...mapping.inputFieldMapping,

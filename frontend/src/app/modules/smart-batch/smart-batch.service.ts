@@ -93,10 +93,14 @@ export interface BatchConfiguration {
     };
     scheduleExpression?: string;
     preferredReportTemplate?: string | { _id: string };
+    team?: string | { _id: string; name?: string; color?: string } | null;
+    visibility?: 'team' | 'workspace';
     isActive?: boolean;
     executor?: SmartBatchExecutor;
     /** Visual VISITA chain so the same consultation can be reopened and reused. */
     visitaFlow?: unknown;
+    /** Imported feature codes this environment could not attach. Running the consult reports them. */
+    unavailableFeatureCodes?: string[];
     createdAt?: string;
     updatedAt?: string;
 }
@@ -106,6 +110,8 @@ export interface BatchStep {
     sequence: number;
     enabled: boolean;
     parameterDefaults?: any;
+    /** dependencyGroup selected in the flow. FBI by name is not the same consult as FBI by document. */
+    queryMode?: string;
     inputFieldMapping?: Map<string, string> | any;
     outputFieldsToKeep?: string[];
     maxRetries?: number;
@@ -126,7 +132,10 @@ export interface AppFeature {
     method?: string;
     url?: string;
     country?: string;
+    baseCategory?: string;
     group?: string;
+    /** Hidden from the public catalog. A client sees it only when their account has it enabled. */
+    catalogHidden?: boolean;
     requiredParams?: string[];
     dependencies?: { field: string; required?: boolean; enum?: string[] }[];
     smartBatchSuccessWhen?: SmartBatchSuccessWhenRule[];
@@ -142,16 +151,18 @@ export class SmartBatchService {
 
     constructor(private _httpClient: HttpClient) {}
 
-    getConfigurations(options: { page?: number; perPage?: number } = {}) {
+    getConfigurations(options: { page?: number; perPage?: number; team?: string } = {}) {
         this.isLoading.set(true);
 
         const page = options.page ?? 1;
         const perPage = options.perPage ?? DEFAULT_PER_PAGE;
+        const params: Record<string, string | number> = { page, perPage };
+        if (options.team) params['team'] = options.team;
 
         return this._httpClient
             .get<PaginatedResponse<BatchConfiguration>>(
                 `${environment.apiUrl}/v2/batch-configurations`,
-                { params: { page, perPage } }
+                { params }
             )
             .pipe(
                 tap((response) => {
@@ -175,15 +186,24 @@ export class SmartBatchService {
             .pipe(tap((res) => console.log('Features loaded', res)));
     }
 
-    /** Full feature, including `docs`, which the catalog list omits. */
+    /**
+     * Catalog lookup for template import. Public only: a 401 on the private
+     * fallback would sign the user out.
+     */
+    lookupFeatureForImport(code: string) {
+        const encoded = encodeURIComponent(code);
+        return this._httpClient.get<{ data?: AppFeature | null }>(`${environment.apiUrl}/v2/public/app-features/${encoded}`).pipe(
+            map((response) => response?.data ?? null),
+            catchError(() => of(null))
+        );
+    }
+
+    /** Full feature, including `docs`, which the catalog list omits. Public only: a 401 on the private route signs the user out. */
     getFeatureDetail(codeOrId: string) {
         const encoded = encodeURIComponent(codeOrId);
-        const read = (url: string) =>
-            this._httpClient.get<{ data?: unknown }>(url).pipe(map((response) => response?.data ?? null));
-        return read(`${environment.apiUrl}/v2/public/app-features/${encoded}`).pipe(
-            catchError(() =>
-                read(`${environment.apiUrl}/v2/app-features/${encoded}`).pipe(catchError(() => of(null)))
-            )
+        return this._httpClient.get<{ data?: unknown }>(`${environment.apiUrl}/v2/public/app-features/${encoded}`).pipe(
+            map((response) => response?.data ?? null),
+            catchError(() => of(null))
         );
     }
 

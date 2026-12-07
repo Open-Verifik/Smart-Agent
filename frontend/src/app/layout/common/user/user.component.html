@@ -9,13 +9,13 @@
 } @else {
     <!-- Agent Wallet Card -->
     <button
-        class="flex items-center gap-3 px-3 py-1.5 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm cursor-pointer hover:shadow-md transition-all group"
+        class="flex min-w-0 items-center gap-2 sm:gap-3 px-2 sm:px-3 py-1 sm:py-1.5 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm cursor-pointer hover:shadow-md transition-all group"
         [matMenuTriggerFor]="userActions"
         (menuOpened)="onMenuOpened()"
     >
         <!-- Wallet/User Icon -->
         <div
-            class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/50 transition-colors"
+            class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/50 transition-colors"
         >
             <mat-icon
                 class="text-indigo-600 dark:text-indigo-400 !w-5 !h-5 !text-[20px]"
@@ -24,8 +24,8 @@
         </div>
 
         <!-- Text Info -->
-        <div class="flex flex-col items-start min-w-[100px]">
-            <span class="text-xs font-bold text-slate-800 dark:text-slate-200 leading-tight">
+        <div class="flex min-w-0 flex-col items-start sm:min-w-[100px]">
+            <span class="max-w-[110px] truncate text-xs font-bold text-slate-800 dark:text-slate-200 leading-tight sm:max-w-none">
                 {{ user.name || 'User' }}
             </span>
             <div class="flex items-center gap-1.5 leading-none mt-0.5">
@@ -37,19 +37,23 @@
                 }}</span>
 
                 @if (avaxBalance) {
-                    <div class="h-2 w-px bg-slate-300 dark:bg-slate-600 mx-1"></div>
-                    <span class="text-[10px] font-bold text-slate-700 dark:text-slate-300">{{
-                        avaxBalance | number: '1.0-6'
-                    }}</span>
-                    <span class="text-[9px] font-bold text-red-500 mt-[1px]">AVAX</span>
+                    <span class="hidden sm:inline-flex items-center gap-1.5">
+                        <div class="h-2 w-px bg-slate-300 dark:bg-slate-600 mx-1"></div>
+                        <span class="text-[10px] font-bold text-slate-700 dark:text-slate-300">{{
+                            avaxBalance | number: '1.0-6'
+                        }}</span>
+                        <span class="text-[9px] font-bold text-red-500 mt-[1px]">AVAX</span>
+                    </span>
                 }
 
                 @if (tokenBalance && tokenBalance !== '0.00' && tokenBalance !== '0.0') {
-                    <div class="h-2 w-px bg-slate-300 dark:bg-slate-600 mx-1"></div>
-                    <span class="text-[10px] font-bold text-slate-700 dark:text-slate-300">{{
-                        tokenBalance | number: '1.0-2'
-                    }}</span>
-                    <span class="text-[9px] font-bold text-blue-500 mt-[1px]">VKA</span>
+                    <span class="hidden sm:inline-flex items-center gap-1.5">
+                        <div class="h-2 w-px bg-slate-300 dark:bg-slate-600 mx-1"></div>
+                        <span class="text-[10px] font-bold text-slate-700 dark:text-slate-300">{{
+                            tokenBalance | number: '1.0-2'
+                        }}</span>
+                        <span class="text-[9px] font-bold text-blue-500 mt-[1px]">VKA</span>
+                    </span>
                 }
             </div>
         </div>
@@ -125,13 +129,15 @@
                     <span class="account-menu__meter-value">{{
                         totalCredits | number: '1.2-4'
                     }}</span>
-                    <button
-                        type="button"
-                        class="account-menu__meter-cta"
-                        (click)="navigateTo('/add-credits')"
-                    >
-                        {{ 'userMenu.add' | transloco }}
-                    </button>
+                    @if (canAddCredits) {
+                        <button
+                            type="button"
+                            class="account-menu__meter-cta"
+                            (click)="navigateTo('/add-credits')"
+                        >
+                            {{ 'userMenu.add' | transloco }}
+                        </button>
+                    }
                 </div>
 
                 <div class="account-menu__meter account-menu__meter--plan">
@@ -147,15 +153,40 @@
                     } @else {
                         <span class="account-menu__meter-value">{{ planName || '—' }}</span>
                     }
-                    <button
-                        type="button"
-                        class="account-menu__meter-cta"
-                        (click)="navigateTo('/subscription-plans')"
-                    >
-                        {{ 'userMenu.view' | transloco }}
-                    </button>
+                    @if (canViewPlans) {
+                        <button
+                            type="button"
+                            class="account-menu__meter-cta"
+                            (click)="navigateTo('/subscription-plans')"
+                        >
+                            {{ 'userMenu.view' | transloco }}
+                        </button>
+                    }
                 </div>
 
+                @if (staffTeamBudget; as budget) {
+                    <div class="mx-1 mt-1 rounded-lg border border-stone-200 bg-stone-50/80 px-2.5 py-2 dark:border-gray-800 dark:bg-gray-900/60">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-medium text-stone-700 dark:text-stone-200 truncate">
+                                {{ budget.name }}
+                            </span>
+                            <span class="font-mono text-stone-600 dark:text-stone-300">
+                                {{ budget.used | number: '1.0-2' }} / {{ budget.cap | number: '1.0-2' }}
+                            </span>
+                        </div>
+                        <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-gray-800">
+                            <div
+                                class="h-full rounded-full transition-all"
+                                [class.bg-emerald-500]="budget.percent < 80 && !budget.paused"
+                                [class.bg-amber-500]="budget.percent >= 80 && budget.percent < 100 && !budget.paused"
+                                [class.bg-rose-500]="budget.percent >= 100 || budget.paused"
+                                [style.width.%]="budget.percent"
+                            ></div>
+                        </div>
+                    </div>
+                }
+
+                @if (canViewTeam) {
                 <button
                     type="button"
                     class="account-menu__seats"
@@ -204,11 +235,12 @@
                         }}</span>
                     }
                 </button>
+                }
             </section>
 
             <!-- Shortcuts -->
             <section class="account-menu__shortcuts">
-                @for (shortcut of shortcuts; track shortcut.id) {
+                @for (shortcut of visibleShortcuts; track shortcut.id) {
                     <button
                         type="button"
                         class="account-menu__shortcut"
@@ -232,6 +264,83 @@
             </section>
         }
 
+        <!-- Compact Appearance Controls (Scheme + Quick Layouts + Full Drawer trigger) -->
+        @if (fuseConfig(); as cfg) {
+            <section class="account-menu__appearance" (click)="$event.stopPropagation()">
+                <div class="account-menu__appearance-head">
+                    <span class="account-menu__section-label">{{
+                        'layoutSettings.appearance' | transloco
+                    }}</span>
+                    <button
+                        type="button"
+                        class="account-menu__appearance-more"
+                        (click)="openAppearanceDrawer($event)"
+                    >
+                        <span>{{ 'layoutSettings.moreOptions' | transloco }}</span>
+                        <mat-icon class="!w-3.5 !h-3.5 !text-[14px]" aria-hidden="true"
+                            >chevron_right</mat-icon
+                        >
+                    </button>
+                </div>
+
+                <div
+                    class="account-menu__segmented"
+                    role="group"
+                    [attr.aria-label]="'layoutSettings.sections.scheme' | transloco"
+                >
+                    <button
+                        type="button"
+                        class="account-menu__segment"
+                        [class.account-menu__segment--active]="cfg.scheme === 'auto'"
+                        [attr.aria-pressed]="cfg.scheme === 'auto'"
+                        [matTooltip]="'layoutSettings.scheme.autoTooltip' | transloco"
+                        (click)="setScheme($event, 'auto')"
+                    >
+                        <mat-icon class="!w-3.5 !h-3.5" svgIcon="heroicons_solid:bolt"></mat-icon>
+                        <span>{{ 'layoutSettings.scheme.auto' | transloco }}</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="account-menu__segment"
+                        [class.account-menu__segment--active]="cfg.scheme === 'dark'"
+                        [attr.aria-pressed]="cfg.scheme === 'dark'"
+                        (click)="setScheme($event, 'dark')"
+                    >
+                        <mat-icon class="!w-3.5 !h-3.5" svgIcon="heroicons_solid:moon"></mat-icon>
+                        <span>{{ 'layoutSettings.scheme.dark' | transloco }}</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="account-menu__segment"
+                        [class.account-menu__segment--active]="cfg.scheme === 'light'"
+                        [attr.aria-pressed]="cfg.scheme === 'light'"
+                        (click)="setScheme($event, 'light')"
+                    >
+                        <mat-icon class="!w-3.5 !h-3.5" svgIcon="heroicons_solid:sun"></mat-icon>
+                        <span>{{ 'layoutSettings.scheme.light' | transloco }}</span>
+                    </button>
+                </div>
+
+                <div
+                    class="account-menu__segmented account-menu__segmented--layouts"
+                    role="group"
+                    [attr.aria-label]="'layoutSettings.sections.layout' | transloco"
+                >
+                    @for (layoutId of quickLayouts; track layoutId) {
+                        <button
+                            type="button"
+                            class="account-menu__segment"
+                            [class.account-menu__segment--active]="cfg.layout === layoutId"
+                            [attr.aria-pressed]="cfg.layout === layoutId"
+                            (click)="setLayout($event, layoutId)"
+                        >
+                            <span>{{ 'layoutSettings.layouts.' + layoutId | transloco }}</span>
+                        </button>
+                    }
+                </div>
+            </section>
+        }
+
         <!-- Action rows -->
         @if (hasWeb2Auth) {
             <section class="account-menu__actions">
@@ -243,17 +352,33 @@
                     <span>{{ 'userMenu.settings' | transloco }}</span>
                 </button>
 
-                <button
-                    type="button"
-                    class="account-menu__row"
-                    (click)="navigateTo('/settings/billing-details')"
-                >
-                    <mat-icon
-                        class="icon-size-5"
-                        svgIcon="heroicons_outline:credit-card"
-                    ></mat-icon>
-                    <span>{{ 'userMenu.billing' | transloco }}</span>
-                </button>
+                @if (permissions.isStaff()) {
+                    <button
+                        type="button"
+                        class="account-menu__row"
+                        (click)="navigateTo('/settings/my-access')"
+                    >
+                        <mat-icon
+                            class="icon-size-5"
+                            svgIcon="heroicons_outline:shield-check"
+                        ></mat-icon>
+                        <span>{{ 'settings.panels.my_access' | transloco }}</span>
+                    </button>
+                }
+
+                @if (canViewBilling) {
+                    <button
+                        type="button"
+                        class="account-menu__row"
+                        (click)="navigateTo('/settings/billing-details')"
+                    >
+                        <mat-icon
+                            class="icon-size-5"
+                            svgIcon="heroicons_outline:credit-card"
+                        ></mat-icon>
+                        <span>{{ 'userMenu.billing' | transloco }}</span>
+                    </button>
+                }
             </section>
         }
 
@@ -345,12 +470,12 @@
 
         <!-- Footer: role + sign out -->
         <footer class="account-menu__footer">
-            @if (user?.role) {
+            @if (displayRoleLabel) {
                 <span class="account-menu__role">
                     <span class="account-menu__section-label">{{
                         'userMenu.role' | transloco
                     }}</span>
-                    <span class="account-menu__role-value">{{ user.role }}</span>
+                    <span class="account-menu__role-value">{{ displayRoleLabel }}</span>
                 </span>
             }
 

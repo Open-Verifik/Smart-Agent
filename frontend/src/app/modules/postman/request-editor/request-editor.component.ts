@@ -1,6 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import {
+    Component,
+    ElementRef,
+    HostListener,
+    computed,
+    effect,
+    inject,
+    output,
+    signal,
+    untracked,
+    viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,7 +21,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
-import { MatTabsModule } from '@angular/material/tabs';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoService } from '@jsverse/transloco';
 import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
 import { UserService } from 'app/core/user/user.service';
@@ -37,11 +48,22 @@ import {
     filterVisibleXorDocumentRows,
     getPostmanRequestValidationIssues,
     getPostmanXorParamLayout,
+    getRequiredFieldKeysForXorOption,
+    isParamRequiredInPostmanUi,
     isPostmanRequestValid,
     PostmanParamRowRef,
     PostmanValidationIssue,
+    PostmanXorOptionMode,
 } from '../postman-request-validation';
 import { buildPostmanEffectiveUrl } from '../postman-url.util';
+import { endpointMatchesCountryFilter } from '../postman-catalog.util';
+import {
+    countryNameToIso,
+    formatPostmanCountryDisplayName,
+    postmanCountryFlagUi,
+} from '../postman-country.util';
+import { resolvePostmanCategoryIcon } from '../postman-region.util';
+import { buildSafePostmanCurl } from '../postman-share.util';
 import {
     applyPostmanSandboxParamDefaults,
     getPostmanSandboxConfig,
@@ -100,13 +122,13 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
     imports: [
         CommonModule,
         FormsModule,
-        MatTabsModule,
         MatInputModule,
         MatFormFieldModule,
         MatButtonModule,
         MatIconModule,
         MatProgressSpinnerModule,
         MatSelectModule,
+        MatTooltipModule,
         RouterLink,
         TranslocoPipe,
         AboutEndpointComponent,
@@ -121,74 +143,74 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
             class="flex flex-col h-full min-h-0 overflow-hidden bg-white dark:bg-slate-900"
             *ngIf="endpoint(); else noSelection"
         >
-            <!-- Top Bar: Method & URL & Send -->
-            <div *ngIf="endpoint() as ep" class="flex-shrink-0 px-4 pt-4 pb-2 select-text">
-                <ng-container *ngIf="ep.code; else defaultHeader">
-                    <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mb-1">
-                        <postman-endpoint-label
-                            [country]="ep.country"
-                            [title]="endpointHeaderCopy(ep).title"
-                            [tooltipTitle]="endpointHeaderCopy(ep).fullTitle"
-                            [preformatted]="true"
-                            size="md"
-                            [truncate]="false"
-                        />
-                    </h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">
-                        {{ endpointHeaderCopy(ep).description }}
-                    </p>
-                    @if (demoCtaLink(); as demoLink) {
-                        <div
-                            class="mt-3 flex items-start gap-3 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-slate-700 shadow-sm dark:border-violet-900/60 dark:bg-violet-950/40 dark:text-slate-200"
-                        >
-                            <div
-                                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-violet-600 shadow-sm dark:bg-slate-900 dark:text-violet-400"
-                            >
-                                <mat-icon class="icon-size-4">smart_display</mat-icon>
-                            </div>
-                            <div class="min-w-0 leading-tight">
-                                <div class="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                                    {{ 'postman.demoCta.title' | transloco }}
-                                </div>
-                                <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                                    {{ 'postman.demoCta.subtitle' | transloco }}
-                                </p>
-                                <a
-                                    [routerLink]="demoLink"
-                                    class="mt-1.5 inline-flex items-center gap-1 text-sm font-medium text-violet-700 underline-offset-2 hover:underline dark:text-violet-300"
+            <!-- Compact Editorial Endpoint Header -->
+            <div
+                *ngIf="endpoint() as ep"
+                class="flex-shrink-0 px-3.5 pt-3 pb-2 sm:px-4 sm:pt-3.5 select-text"
+            >
+                <div class="flex flex-wrap items-start justify-between gap-2.5">
+                    <div class="min-w-0 flex-1">
+                        <ng-container *ngIf="ep.code; else defaultHeader">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2
+                                    class="text-sm sm:text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100"
                                 >
-                                    {{ 'postman.demoCta.button' | transloco }}
-                                    <mat-icon class="icon-size-3">arrow_forward</mat-icon>
-                                </a>
+                                    <postman-endpoint-label
+                                        [country]="ep.country"
+                                        [title]="endpointHeaderCopy(ep).title"
+                                        [tooltipTitle]="endpointHeaderCopy(ep).fullTitle"
+                                        [preformatted]="true"
+                                        size="sm"
+                                        [truncate]="false"
+                                    />
+                                </h2>
+                                @if (ep.category) {
+                                    <span
+                                        class="hidden rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-400 sm:inline-flex"
+                                    >
+                                        {{ formatCategoryBadge(ep.category) }}
+                                    </span>
+                                }
                             </div>
-                        </div>
-                    }
-                </ng-container>
-                <ng-template #defaultHeader>
-                    <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mb-1">
-                        {{ ep.label }}
-                    </h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400" *ngIf="ep.description">
-                        {{ ep.description }}
-                    </p>
-                </ng-template>
-
-                @if (priceDisplay(); as pd) {
-                    <div
-                        class="mt-3 inline-flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-700 shadow-sm dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200"
-                    >
-                        <div
-                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-violet-600 shadow-sm dark:bg-slate-900 dark:text-violet-400"
-                        >
-                            <mat-icon class="icon-size-4">sell</mat-icon>
-                        </div>
-                        <div class="min-w-0 leading-tight">
-                            <div
-                                class="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400"
+                            @if (endpointHeaderCopy(ep).description) {
+                                <p
+                                    class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400"
+                                >
+                                    {{ endpointHeaderCopy(ep).description }}
+                                </p>
+                            }
+                        </ng-container>
+                        <ng-template #defaultHeader>
+                            <h2
+                                class="text-sm sm:text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100"
                             >
-                                {{ 'postman.requestEditor.costPerRequest' | transloco }}
-                            </div>
-                            <div class="text-sm font-semibold text-slate-700 dark:text-slate-100">
+                                {{ ep.label }}
+                            </h2>
+                            <p
+                                class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400"
+                                *ngIf="ep.description"
+                            >
+                                {{ ep.description }}
+                            </p>
+                        </ng-template>
+                    </div>
+
+                    <!-- Inline Cost Pill (compact, keeps params above the fold) -->
+                    @if (priceDisplay(); as pd) {
+                        <div
+                            class="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs dark:border-slate-700 dark:bg-slate-800/70"
+                            [matTooltip]="
+                                pd.type === 'creditsRange'
+                                    ? ('postman.dynamicQuery.preRequestHint' | transloco)
+                                    : ('postman.requestEditor.costPerRequest' | transloco)
+                            "
+                        >
+                            <span class="text-slate-500 dark:text-slate-400">
+                                {{ 'postman.requestEditor.costShort' | transloco }}
+                            </span>
+                            <span
+                                class="font-mono font-semibold tabular-nums text-slate-800 dark:text-slate-100"
+                            >
                                 @switch (pd.type) {
                                     @case ('creditsRange') {
                                         {{
@@ -208,72 +230,274 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                         {{ pd.value }} AVAX
                                     }
                                 }
-                            </div>
+                            </span>
                             @if (pd.type === 'creditsRange') {
-                                <div class="mt-1 flex items-start gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                                    <mat-icon class="icon-size-3 mt-0.5 shrink-0">info</mat-icon>
-                                    <span>{{ 'postman.dynamicQuery.preRequestHint' | transloco }}</span>
-                                    <a
-                                        [href]="dynamicQuerySlaUrl"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="ml-1 shrink-0 font-medium text-violet-600 underline-offset-2 hover:underline dark:text-violet-400"
-                                    >
-                                        {{ 'postman.dynamicQuery.slaLink' | transloco }}
-                                    </a>
-                                </div>
+                                <a
+                                    [href]="dynamicQuerySlaUrl"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="ml-0.5 font-medium text-blue-600 underline-offset-2 hover:underline dark:text-blue-400"
+                                    [attr.aria-label]="'postman.dynamicQuery.slaLink' | transloco"
+                                >
+                                    SLA
+                                </a>
                             }
                         </div>
+                    }
+                </div>
+
+                @if (demoCtaLink(); as demoLink) {
+                    <div
+                        class="mt-2 flex items-center justify-between gap-2 rounded-lg border border-blue-200/80 bg-blue-50/70 px-3 py-1.5 text-xs text-slate-700 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-slate-200"
+                    >
+                        <div class="flex min-w-0 items-center gap-2">
+                            <mat-icon
+                                class="!h-4 !w-4 !text-[16px] shrink-0 text-blue-600 dark:text-blue-400"
+                                aria-hidden="true"
+                                >smart_display</mat-icon
+                            >
+                            <span class="truncate font-medium">
+                                {{ 'postman.demoCta.title' | transloco }}
+                            </span>
+                        </div>
+                        <a
+                            [routerLink]="demoLink"
+                            class="inline-flex shrink-0 items-center gap-1 font-semibold text-blue-700 underline-offset-2 hover:underline dark:text-blue-300"
+                        >
+                            {{ 'postman.demoCta.button' | transloco }}
+                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" aria-hidden="true"
+                                >arrow_forward</mat-icon
+                            >
+                        </a>
                     </div>
                 }
             </div>
 
-            <!-- Request Bar -->
-            <div class="flex-shrink-0 p-4 pt-2">
-                <div class="flex flex-col md:flex-row md:items-center gap-2">
-                    <div
-                        class="flex min-w-0 items-center overflow-x-auto rounded-md border border-slate-300 bg-white px-3 py-2 shadow-sm dark:border-slate-600 dark:bg-slate-800 md:flex-1"
+            <!-- Unified Postman Request Bar -->
+            <div class="flex-shrink-0 px-3.5 pb-2.5 sm:px-4">
+                <div
+                    data-tour-target="send"
+                    class="flex items-stretch overflow-hidden rounded-lg border border-slate-200 bg-slate-50/80 transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15 dark:border-slate-700 dark:bg-slate-950/60 dark:focus-within:border-blue-400"
+                >
+                    <span
+                        class="flex shrink-0 items-center border-r border-slate-200 px-3 font-mono text-xs font-bold tracking-wide dark:border-slate-700"
+                        [ngClass]="{
+                            'text-emerald-600 dark:text-emerald-400': endpoint()?.method === 'GET',
+                            'text-amber-600 dark:text-amber-400': endpoint()?.method === 'POST',
+                            'text-blue-600 dark:text-blue-400':
+                                endpoint()?.method === 'PUT' || endpoint()?.method === 'PATCH',
+                            'text-rose-600 dark:text-rose-400': endpoint()?.method === 'DELETE',
+                        }"
                     >
-                        <span class="mr-3 shrink-0 font-bold text-blue-600">{{
-                            endpoint()?.method
-                        }}</span>
-                        <input
-                            type="text"
-                            readonly
-                            [value]="effectiveRequestUrl()"
-                            class="w-full min-w-0 bg-transparent text-sm text-slate-700 outline-none dark:text-slate-200 md:text-base"
-                        />
-                    </div>
-
+                        {{ endpoint()?.method }}
+                    </span>
+                    <input
+                        type="text"
+                        readonly
+                        [value]="effectiveRequestUrl()"
+                        [attr.aria-label]="'postman.responseViewer.url' | transloco"
+                        class="min-w-0 flex-1 bg-transparent px-3 py-2 font-mono text-xs text-slate-800 outline-none dark:text-slate-200 sm:text-[13px]"
+                    />
                     <button
-                        mat-flat-button
-                        color="primary"
-                        class="!w-full shrink-0 md:!w-auto"
-                        (click)="sendRequest()"
-                        [disabled]="isLoading() || !canSendRequest()"
+                        type="button"
+                        (click)="copyEffectiveUrl()"
+                        [matTooltip]="
+                            (copiedUrl()
+                                ? 'postman.requestEditor.copiedUrl'
+                                : 'postman.requestEditor.copyUrl'
+                            ) | transloco
+                        "
+                        [attr.aria-label]="'postman.requestEditor.copyUrl' | transloco"
+                        class="inline-flex shrink-0 items-center justify-center px-2 text-slate-400 transition-colors hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-600 dark:hover:text-slate-200"
                     >
-                        <span *ngIf="!isLoading()">{{
-                            'postman.requestEditor.send' | transloco
-                        }}</span>
-                        <span *ngIf="isLoading()">{{
-                            'postman.requestEditor.sending' | transloco
-                        }}</span>
+                        <mat-icon class="!h-4 !w-4 !text-[16px]" aria-hidden="true">
+                            {{ copiedUrl() ? 'check' : 'content_copy' }}
+                        </mat-icon>
                     </button>
+                    <button
+                        type="button"
+                        [attr.popovertarget]="sharePopoverId"
+                        [matTooltip]="'postman.share.tooltip' | transloco"
+                        [attr.aria-label]="'postman.share.button' | transloco"
+                        class="inline-flex shrink-0 items-center gap-1 border-l border-slate-200 px-2.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-600 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                    >
+                        <mat-icon class="!h-3.5 !w-3.5 !text-[15px]" aria-hidden="true"
+                            >share</mat-icon
+                        >
+                        <span class="hidden sm:inline">{{ 'postman.share.button' | transloco }}</span>
+                    </button>
+                    <button
+                        type="button"
+                        (click)="sendRequest()"
+                        [disabled]="isLoading()"
+                        class="inline-flex shrink-0 items-center gap-1.5 bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-blue-700 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60 dark:bg-blue-500 dark:hover:bg-blue-600"
+                    >
+                        @if (!isLoading()) {
+                            <span>{{ 'postman.requestEditor.send' | transloco }}</span>
+                            <kbd
+                                class="hidden rounded bg-white/15 px-1 py-0.5 font-mono text-[10px] font-normal sm:inline"
+                                aria-hidden="true"
+                                >⌘↵</kbd
+                            >
+                        } @else {
+                            <span>{{ 'postman.requestEditor.sending' | transloco }}</span>
+                        }
+                    </button>
+                </div>
+
+                <!-- Share with Developer Popover -->
+                <div
+                    #sharePopoverEl
+                    [id]="sharePopoverId"
+                    [attr.popover]="'auto'"
+                    class="postman-share-popover"
+                >
+                    <div
+                        class="border-b border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-900 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-100"
+                    >
+                        {{ 'postman.share.title' | transloco }}
+                    </div>
+                    <div class="space-y-1 p-1.5 text-xs">
+                        <button
+                            type="button"
+                            (click)="copyShareLink()"
+                            class="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:hover:bg-slate-800"
+                        >
+                            <mat-icon
+                                class="mt-0.5 !h-4 !w-4 !text-[16px] shrink-0 text-slate-500 dark:text-slate-400"
+                                aria-hidden="true"
+                                >{{ shareCopiedKind() === 'link' ? 'check' : 'link' }}</mat-icon
+                            >
+                            <div class="min-w-0">
+                                <div class="font-semibold text-slate-900 dark:text-slate-100">
+                                    {{
+                                        (shareCopiedKind() === 'link'
+                                            ? 'postman.share.copied'
+                                            : 'postman.share.copyLink'
+                                        ) | transloco
+                                    }}
+                                </div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                                    {{ 'postman.share.copyLinkHint' | transloco }}
+                                </div>
+                            </div>
+                        </button>
+                        <button
+                            type="button"
+                            (click)="copySafeCurl()"
+                            class="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:hover:bg-slate-800"
+                        >
+                            <mat-icon
+                                class="mt-0.5 !h-4 !w-4 !text-[16px] shrink-0 text-slate-500 dark:text-slate-400"
+                                aria-hidden="true"
+                                >{{
+                                    shareCopiedKind() === 'curl' ? 'check' : 'terminal'
+                                }}</mat-icon
+                            >
+                            <div class="min-w-0">
+                                <div class="font-semibold text-slate-900 dark:text-slate-100">
+                                    {{
+                                        (shareCopiedKind() === 'curl'
+                                            ? 'postman.share.copied'
+                                            : 'postman.share.copyCurl'
+                                        ) | transloco
+                                    }}
+                                </div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                                    {{ 'postman.share.copyCurlHint' | transloco }}
+                                </div>
+                            </div>
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <!-- Tabs: About, Params, Headers, Body -->
+            <!-- Modern Accessible Tabs with Anchor-Positioned Sliding Underline -->
             <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
-                <mat-tab-group class="postman-request-tabs min-h-0 flex-1">
-                    <!-- About -->
-                    <mat-tab
-                        [label]="'postman.requestEditor.tabs.about' | transloco"
-                        *ngIf="showAboutTab()"
+                <div
+                    class="postman-req-tablist"
+                    role="tablist"
+                    [attr.focusgroup]="'tablist nomemory'"
+                    [attr.aria-label]="'postman.requestEditor.title' | transloco"
+                    (keydown)="onRequestTabKeydown($event)"
+                >
+                    @if (showAboutTab()) {
+                        <button
+                            type="button"
+                            id="postman-tab-about"
+                            role="tab"
+                            class="postman-req-tab"
+                            [attr.aria-selected]="activeRequestTab() === 'about'"
+                            [attr.tabindex]="activeRequestTab() === 'about' ? 0 : -1"
+                            (click)="activeRequestTab.set('about')"
+                        >
+                            <span>{{ 'postman.requestEditor.tabs.about' | transloco }}</span>
+                        </button>
+                    }
+                    <button
+                        type="button"
+                        id="postman-tab-params"
+                        role="tab"
+                        class="postman-req-tab"
+                        [attr.aria-selected]="activeRequestTab() === 'params'"
+                        [attr.tabindex]="activeRequestTab() === 'params' ? 0 : -1"
+                        (click)="activeRequestTab.set('params')"
                     >
-                        <div class="flex flex-col min-h-0 overflow-hidden">
+                        <span>{{ 'postman.requestEditor.tabs.params' | transloco }}</span>
+                        @if (endpoint()?.params?.length) {
+                            <span
+                                class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                            >
+                                {{ endpoint()?.params?.length }}
+                            </span>
+                        }
+                    </button>
+                    <button
+                        type="button"
+                        id="postman-tab-headers"
+                        role="tab"
+                        class="postman-req-tab"
+                        [attr.aria-selected]="activeRequestTab() === 'headers'"
+                        [attr.tabindex]="activeRequestTab() === 'headers' ? 0 : -1"
+                        (click)="activeRequestTab.set('headers')"
+                    >
+                        <span>{{ 'postman.requestEditor.tabs.headers' | transloco }}</span>
+                        @if (endpoint()?.headers?.length) {
+                            <span
+                                class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                            >
+                                {{ endpoint()?.headers?.length }}
+                            </span>
+                        }
+                    </button>
+                    @if (endpoint()?.method !== 'GET') {
+                        <button
+                            type="button"
+                            id="postman-tab-body"
+                            role="tab"
+                            class="postman-req-tab"
+                            [attr.aria-selected]="activeRequestTab() === 'body'"
+                            [attr.tabindex]="activeRequestTab() === 'body' ? 0 : -1"
+                            (click)="activeRequestTab.set('body')"
+                        >
+                            <span>{{ 'postman.requestEditor.tabs.body' | transloco }}</span>
+                        </button>
+                    }
+                </div>
+
+                <div class="postman-req-panels">
+                    <!-- About Panel -->
+                    @if (showAboutTab()) {
+                        <div
+                            role="tabpanel"
+                            aria-labelledby="postman-tab-about"
+                            class="postman-req-panel"
+                            [attr.hidden]="activeRequestTab() === 'about' ? null : 'until-found'"
+                            (beforematch)="activeRequestTab.set('about')"
+                        >
                             @if (detailLoading() && !endpoint()?.docs) {
                                 <div
-                                    class="postman-pane-scroll flex flex-1 items-center justify-center gap-3 overflow-y-auto p-6 text-sm text-slate-500 dark:text-slate-400"
+                                    class="postman-pane-scroll flex flex-1 items-center justify-center gap-3 p-6 text-sm text-slate-500 dark:text-slate-400"
                                 >
                                     <mat-spinner diameter="24"></mat-spinner>
                                     <span>{{
@@ -281,13 +505,15 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                     }}</span>
                                 </div>
                             } @else if (endpoint()?.docs) {
-                                <postman-about-endpoint
-                                    [docs]="endpoint()?.docs"
-                                    [endpoint]="endpoint()"
-                                ></postman-about-endpoint>
+                                <div class="postman-pane-scroll">
+                                    <postman-about-endpoint
+                                        [docs]="endpoint()?.docs"
+                                        [endpoint]="endpoint()"
+                                    ></postman-about-endpoint>
+                                </div>
                             } @else {
                                 <div
-                                    class="postman-pane-scroll flex-1 overflow-y-auto p-6 bg-slate-50 dark:bg-slate-900/50"
+                                    class="postman-pane-scroll bg-slate-50/50 p-5 dark:bg-slate-950/30"
                                 >
                                     <div
                                         class="prose prose-sm dark:prose-invert max-w-none prose-headings:font-bold prose-a:text-blue-600 prose-img:rounded-xl select-text"
@@ -296,208 +522,288 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                 </div>
                             }
                         </div>
-                    </mat-tab>
+                    }
 
-                    <!-- Params -->
-                    <mat-tab [label]="'postman.requestEditor.tabs.params' | transloco">
-                        <div class="postman-pane-scroll p-4 overflow-y-auto h-full space-y-4 select-text">
-                            @if (showPostmanSandboxProfilePicker()) {
+                    <!-- Params Panel -->
+                    <div
+                        role="tabpanel"
+                        aria-labelledby="postman-tab-params"
+                        class="postman-req-panel"
+                        [attr.hidden]="activeRequestTab() === 'params' ? null : 'until-found'"
+                        (beforematch)="activeRequestTab.set('params')"
+                    >
+                        <div
+                            data-tour-target="params"
+                            class="postman-pane-scroll space-y-3.5 p-3.5 sm:p-4 select-text"
+                        >
+                            @if (showPostmanSandboxProfilePicker() && postmanSandboxProfiles().length) {
+                                <!-- 1-Click Fill Sample Banner for Non-Technical Testers -->
                                 <div
-                                    class="select-text rounded-2xl border border-slate-200/90 bg-white px-4 py-4 shadow-sm dark:border-slate-700/80 dark:bg-slate-900/40"
+                                    class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-2 text-xs dark:border-slate-800 dark:bg-slate-950/60"
                                 >
-                                    <div class="flex items-start gap-3">
-                                        <div
-                                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-500/15 bg-gradient-to-br from-indigo-500/[0.08] to-violet-500/[0.04] text-indigo-600 dark:border-indigo-400/20 dark:from-indigo-400/10 dark:to-violet-400/5 dark:text-indigo-400"
+                                    <div class="min-w-0">
+                                        <span class="font-semibold text-slate-900 dark:text-slate-100">
+                                            {{ 'postman.requestEditor.fillSamplePrompt' | transloco }}
+                                        </span>
+                                        <span class="ml-1 text-slate-500 dark:text-slate-400">
+                                            {{ 'postman.requestEditor.fillSampleHint' | transloco }}
+                                        </span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        (click)="fillFirstSandboxSample()"
+                                        class="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-blue-500/40 dark:bg-blue-500/15 dark:text-blue-300 dark:hover:bg-blue-500/25"
+                                    >
+                                        <mat-icon
+                                            class="!h-3.5 !w-3.5 !text-[15px]"
+                                            aria-hidden="true"
+                                            >auto_fix_high</mat-icon
                                         >
-                                            <mat-icon class="icon-size-5">dataset</mat-icon>
-                                        </div>
-                                        <div class="min-w-0 flex-1 space-y-3">
-                                            <div class="space-y-1">
-                                                <div
-                                                    class="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400"
-                                                >
-                                                    Sandbox
-                                                </div>
-                                                <div
-                                                    class="text-sm font-semibold text-slate-800 dark:text-slate-100"
-                                                >
-                                                    {{
-                                                        postmanSandboxI18nKey('title') | transloco
-                                                    }}
-                                                </div>
-                                                <p
-                                                    class="text-xs leading-relaxed text-slate-500 dark:text-slate-400"
-                                                >
-                                                    {{
-                                                        postmanSandboxI18nKey('description') | transloco
-                                                    }}
-                                                </p>
-                                            </div>
-                                            <div class="space-y-1.5">
-                                                <label
-                                                    class="block text-xs font-medium text-slate-600 dark:text-slate-400"
-                                                    for="postman-sandbox-profile"
-                                                >
-                                                    {{
-                                                        postmanSandboxI18nKey('selectLabel') | transloco
-                                                    }}
-                                                </label>
+                                        <span>{{
+                                            'postman.requestEditor.fillSampleButton' | transloco
+                                        }}</span>
+                                    </button>
+                                </div>
+
+                                <details
+                                    class="postman-disclosure rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 dark:border-slate-800 dark:bg-slate-950/50"
+                                >
+                                    <summary
+                                        class="text-xs font-medium text-slate-800 dark:text-slate-100"
+                                    >
+                                        <mat-icon
+                                            class="postman-disclosure-chev !h-4 !w-4 !text-[16px] shrink-0 text-slate-400"
+                                            aria-hidden="true"
+                                            >expand_more</mat-icon
+                                        >
+                                        <mat-icon
+                                            class="!h-4 !w-4 !text-[16px] shrink-0 text-slate-500 dark:text-slate-400"
+                                            aria-hidden="true"
+                                            >tune</mat-icon
+                                        >
+                                        <span class="truncate font-semibold">
+                                            {{ postmanSandboxI18nKey('title') | transloco }}
+                                        </span>
+                                        <span
+                                            class="ml-auto shrink-0 rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300"
+                                        >
+                                            Sandbox
+                                        </span>
+                                    </summary>
+
+                                    <div
+                                        class="mt-2.5 space-y-2.5 border-t border-slate-200 pt-2.5 dark:border-slate-800"
+                                    >
+                                        <p
+                                            class="text-xs leading-relaxed text-slate-500 dark:text-slate-400"
+                                        >
+                                            {{ postmanSandboxI18nKey('description') | transloco }}
+                                        </p>
+                                        <div class="space-y-1">
+                                            <label
+                                                class="block text-[11px] font-medium text-slate-600 dark:text-slate-400"
+                                                for="postman-sandbox-profile"
+                                            >
+                                                {{
+                                                    postmanSandboxI18nKey('selectLabel') | transloco
+                                                }}
+                                            </label>
+                                            <div class="relative flex h-9 w-full items-center">
                                                 <select
                                                     id="postman-sandbox-profile"
-                                                    class="postman-param-value-select w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/20"
+                                                    class="postman-param-value-select h-full w-full min-w-0 cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 pr-8 text-xs text-slate-700 outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:focus:border-blue-400"
+                                                    style="-webkit-appearance: none; -moz-appearance: none; appearance: none;"
                                                     [ngModel]="sandboxProfilePickerValue()"
                                                     (ngModelChange)="onSandboxProfileSelect($event)"
                                                 >
                                                     <option value="" disabled hidden>
                                                         {{
-                                                            postmanSandboxI18nKey('selectLabel') | transloco
+                                                            postmanSandboxI18nKey('selectLabel')
+                                                                | transloco
                                                         }}
                                                     </option>
                                                     @for (
                                                         profile of postmanSandboxProfiles();
                                                         track trackSandboxProfileKey(profile)
                                                     ) {
-                                                        <option [value]="trackSandboxProfileKey(profile)">
+                                                        <option
+                                                            [value]="
+                                                                trackSandboxProfileKey(profile)
+                                                            "
+                                                        >
                                                             {{ formatSandboxProfileLabel(profile) }}
                                                         </option>
                                                     }
                                                 </select>
-                                            </div>
-                                            @if (selectedSandboxProfile(); as profile) {
-                                                <div
-                                                    class="flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border px-3 py-2 text-xs"
-                                                    [ngClass]="
-                                                        profile.responseType === 'error'
-                                                            ? 'border-rose-200 bg-rose-50/80 dark:border-rose-900/50 dark:bg-rose-950/30'
-                                                            : 'border-slate-100 bg-slate-50/80 dark:border-slate-700/60 dark:bg-slate-800/50'
-                                                    "
+                                                <span
+                                                    class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-slate-400 dark:text-slate-500"
+                                                    aria-hidden="true"
                                                 >
-                                                    @if (profile.responseType === 'error' && profile.expectedStatus) {
-                                                        <span
-                                                            class="rounded-md bg-rose-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-rose-700 dark:bg-rose-900/50 dark:text-rose-300"
-                                                        >
-                                                            HTTP {{ profile.expectedStatus }}
-                                                        </span>
-                                                    }
-                                                    <span
-                                                        class="font-mono font-medium tabular-nums text-slate-700 dark:text-slate-200"
+                                                    <svg
+                                                        class="h-4 w-4"
+                                                        viewBox="0 0 20 20"
+                                                        fill="currentColor"
                                                     >
-                                                        {{ profile.documentNumber }}
-                                                    </span>
-                                                    <span class="text-slate-300 dark:text-slate-600">·</span>
-                                                    @if (showPostmanSandboxProfileMeta() && profile.responseType !== 'error') {
-                                                        <span class="text-slate-500 dark:text-slate-400">
-                                                            {{
-                                                                postmanSandboxI18nKey('profileMeta')
-                                                                    | transloco: {
-                                                                          gender: profile.gender,
-                                                                          birthDate: profile.birthDate,
-                                                                      }
-                                                            }}
-                                                        </span>
-                                                    } @else {
-                                                        <span class="text-slate-500 dark:text-slate-400">{{
-                                                            profile.fullName
-                                                        }}</span>
-                                                    }
-                                                </div>
-                                            }
+                                                        <path
+                                                            fill-rule="evenodd"
+                                                            d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                                                            clip-rule="evenodd"
+                                                        />
+                                                    </svg>
+                                                </span>
+                                            </div>
                                         </div>
+                                        @if (selectedSandboxProfile(); as profile) {
+                                            <div
+                                                class="flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-md border px-2.5 py-1.5 text-xs"
+                                                [ngClass]="
+                                                    profile.responseType === 'error'
+                                                        ? 'border-rose-200 bg-rose-50/80 dark:border-rose-900/50 dark:bg-rose-950/30'
+                                                        : 'border-slate-200 bg-white dark:border-slate-700/60 dark:bg-slate-900/60'
+                                                "
+                                            >
+                                                @if (
+                                                    profile.responseType === 'error' &&
+                                                    profile.expectedStatus
+                                                ) {
+                                                    <span
+                                                        class="rounded bg-rose-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-rose-700 dark:bg-rose-900/50 dark:text-rose-300"
+                                                    >
+                                                        HTTP {{ profile.expectedStatus }}
+                                                    </span>
+                                                }
+                                                <span
+                                                    class="font-mono font-medium tabular-nums text-slate-800 dark:text-slate-200"
+                                                >
+                                                    {{ profile.documentNumber }}
+                                                </span>
+                                                <span class="text-slate-300 dark:text-slate-600"
+                                                    >·</span
+                                                >
+                                                @if (
+                                                    showPostmanSandboxProfileMeta() &&
+                                                    profile.responseType !== 'error'
+                                                ) {
+                                                    <span
+                                                        class="text-slate-500 dark:text-slate-400"
+                                                    >
+                                                        {{
+                                                            postmanSandboxI18nKey('profileMeta')
+                                                                | transloco
+                                                                    : {
+                                                                          gender: profile.gender,
+                                                                          birthDate:
+                                                                              profile.birthDate,
+                                                                      }
+                                                        }}
+                                                    </span>
+                                                } @else {
+                                                    <span
+                                                        class="text-slate-500 dark:text-slate-400"
+                                                        >{{ profile.fullName }}</span
+                                                    >
+                                                }
+                                            </div>
+                                        }
                                     </div>
-                                </div>
+                                </details>
                             }
 
                             @if (showDependencyGuidanceBanner()) {
-                                <div
-                                    class="postman-guidance-note relative select-text overflow-hidden rounded-2xl border border-indigo-100/80 shadow-sm dark:border-indigo-900/40"
+                                <details
+                                    class="postman-disclosure rounded-lg border border-blue-200/80 bg-blue-50/50 px-3 py-2 dark:border-blue-900/50 dark:bg-blue-950/25"
                                 >
-                                    <div
-                                        class="postman-guidance-note__blob postman-guidance-note__blob--tr"
-                                        aria-hidden="true"
-                                    ></div>
-                                    <div
-                                        class="postman-guidance-note__blob postman-guidance-note__blob--bl"
-                                        aria-hidden="true"
-                                    ></div>
-                                    <div class="relative z-10 flex items-start gap-3 p-4">
-                                        <div
-                                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/30"
+                                    <summary
+                                        class="text-xs font-medium text-slate-800 dark:text-slate-200"
+                                    >
+                                        <mat-icon
+                                            class="postman-disclosure-chev !h-4 !w-4 !text-[16px] shrink-0 text-blue-500 dark:text-blue-400"
+                                            aria-hidden="true"
+                                            >expand_more</mat-icon
                                         >
-                                            <mat-icon class="!h-5 !w-5 !text-xl text-white"
-                                                >info</mat-icon
-                                            >
-                                        </div>
-                                        <div class="min-w-0 space-y-1.5">
-                                            <span
-                                                class="inline-flex items-center rounded-full border border-indigo-500/25 bg-indigo-500/[0.08] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:border-indigo-400/30 dark:bg-indigo-400/10 dark:text-indigo-300"
-                                            >
-                                                @if (dependencyGuidanceKind() === 'documentFields') {
-                                                    {{
-                                                        'postman.requestEditor.validation.documentFieldsGuidanceTitle'
-                                                            | transloco
-                                                    }}
-                                                } @else {
-                                                    {{
-                                                        'postman.requestEditor.validation.groupedModesTitle'
-                                                            | transloco
-                                                    }}
-                                                }
-                                            </span>
+                                        <mat-icon
+                                            class="!h-4 !w-4 !text-[16px] shrink-0 text-blue-600 dark:text-blue-400"
+                                            aria-hidden="true"
+                                            >info</mat-icon
+                                        >
+                                        <span class="truncate font-semibold">
+                                            @if (dependencyGuidanceKind() === 'documentFields') {
+                                                {{
+                                                    'postman.requestEditor.validation.documentFieldsGuidanceTitle'
+                                                        | transloco
+                                                }}
+                                            } @else {
+                                                {{
+                                                    'postman.requestEditor.validation.groupedModesTitle'
+                                                        | transloco
+                                                }}
+                                            }
+                                        </span>
+                                    </summary>
+                                    <div
+                                        class="mt-2 space-y-1.5 border-t border-blue-200/60 pt-2 text-xs leading-relaxed text-slate-600 dark:border-blue-900/40 dark:text-slate-300"
+                                    >
+                                        <p>
+                                            @if (dependencyGuidanceKind() === 'documentFields') {
+                                                {{
+                                                    'postman.requestEditor.validation.documentFieldsGuidanceBody'
+                                                        | transloco
+                                                }}
+                                            } @else if (
+                                                dependencyGuidanceKind() === 'mexicoLicenseTriple'
+                                            ) {
+                                                {{
+                                                    'postman.requestEditor.validation.mexicoLicenseModesBody'
+                                                        | transloco
+                                                }}
+                                            } @else if (xorGuidanceHasSerial()) {
+                                                {{
+                                                    'postman.requestEditor.validation.groupedModesBodyWithSerial'
+                                                        | transloco
+                                                }}
+                                            } @else {
+                                                {{
+                                                    'postman.requestEditor.validation.groupedModesBody'
+                                                        | transloco
+                                                }}
+                                            }
+                                        </p>
+                                        @if (endpointHasDateFormatDeps()) {
                                             <p
-                                                class="text-sm leading-relaxed text-gray-600 dark:text-slate-400"
+                                                class="font-medium text-blue-700 dark:text-blue-300"
                                             >
-                                                @if (dependencyGuidanceKind() === 'documentFields') {
-                                                    {{
-                                                        'postman.requestEditor.validation.documentFieldsGuidanceBody'
-                                                            | transloco
-                                                    }}
-                                                } @else if (
-                                                    dependencyGuidanceKind() === 'mexicoLicenseTriple'
-                                                ) {
-                                                    {{
-                                                        'postman.requestEditor.validation.mexicoLicenseModesBody'
-                                                            | transloco
-                                                    }}
-                                                } @else if (xorGuidanceHasSerial()) {
-                                                    {{
-                                                        'postman.requestEditor.validation.groupedModesBodyWithSerial'
-                                                            | transloco
-                                                    }}
-                                                } @else {
-                                                    {{
-                                                        'postman.requestEditor.validation.groupedModesBody'
-                                                            | transloco
-                                                    }}
-                                                }
-                                            </p>
-                                            @if (endpointHasDateFormatDeps()) {
-                                                <p
-                                                    class="text-xs font-medium text-indigo-700/90 dark:text-indigo-200/90"
-                                                >
-                                                    {{
-                                                        'postman.requestEditor.validation.groupedModesDateLine'
-                                                            | transloco: {
+                                                {{
+                                                    'postman.requestEditor.validation.groupedModesDateLine'
+                                                        | transloco
+                                                            : {
                                                                   format: primaryDependencyDateFormat(),
                                                               }
-                                                    }}
-                                                </p>
-                                            }
-                                        </div>
+                                                }}
+                                            </p>
+                                        }
                                     </div>
-                                </div>
+                                </details>
                             }
 
-                            @if (validationUiAfterSendAttempt() && requestValidationIssues().length) {
+                            @if (validationUiAfterSendAttempt() && displayedValidationIssues().length) {
                                 <div
-                                    class="select-text rounded-xl border border-rose-200 bg-rose-50/90 px-4 py-3 text-sm text-rose-950 shadow-sm dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-50"
+                                    #validationSummaryBanner
+                                    role="region"
+                                    aria-labelledby="postman-validation-summary-heading"
+                                    tabindex="-1"
+                                    class="select-text rounded-xl border border-rose-200 bg-rose-50/90 px-4 py-3 text-sm text-rose-950 shadow-sm outline-none dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-50"
                                 >
                                     <div class="flex items-start gap-2">
                                         <mat-icon
                                             class="icon-size-5 flex-shrink-0 text-rose-600 dark:text-rose-300"
+                                            aria-hidden="true"
                                             >error_outline</mat-icon
                                         >
                                         <div class="min-w-0 flex-1">
-                                            <div class="font-semibold mb-1.5">
+                                            <div
+                                                id="postman-validation-summary-heading"
+                                                class="font-semibold mb-1.5"
+                                            >
                                                 {{
                                                     'postman.requestEditor.validation.fixIssuesBeforeSend'
                                                         | transloco
@@ -505,7 +811,7 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                             </div>
                                             <ul class="list-disc space-y-1 pl-4">
                                                 @for (
-                                                    issue of requestValidationIssues();
+                                                    issue of displayedValidationIssues();
                                                     track issue.translationKey + (issue.field || '')
                                                 ) {
                                                     <li>
@@ -522,6 +828,12 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                             }
 
                             @if (postmanXorParamLayout(); as L) {
+                                <p
+                                    class="text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400"
+                                >
+                                    <span class="font-bold text-rose-500 dark:text-rose-400" aria-hidden="true">*</span>
+                                    {{ requiredFieldLegendText() }}
+                                </p>
                                 @switch (L.kind) {
                                     @case ('mexicoLicenseTriple') {
                                         <p
@@ -537,13 +849,24 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                                 class="rounded-2xl border border-slate-200/90 bg-slate-50/50 p-4 dark:border-slate-700 dark:bg-slate-900/40"
                                             >
                                                 <h5
-                                                    class="mb-3 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
+                                                    class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
                                                 >
                                                     {{
                                                         'createBatch.searchModeOptionCurp'
                                                             | transloco
                                                     }}
                                                 </h5>
+                                                <p
+                                                    class="mb-3 text-xs font-medium text-rose-700 dark:text-rose-300"
+                                                >
+                                                    {{
+                                                        'postman.requestEditor.params.xorOptionRequiredSummary'
+                                                            | transloco
+                                                                : {
+                                                                      fields: 'documentType, documentNumber',
+                                                                  }
+                                                    }}
+                                                </p>
                                                 <ng-container
                                                     *ngTemplateOutlet="
                                                         mexicoLicenseParamGroupHeader
@@ -585,13 +908,24 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                                 class="rounded-2xl border border-slate-200/90 bg-slate-50/50 p-4 dark:border-slate-700 dark:bg-slate-900/40"
                                             >
                                                 <h5
-                                                    class="mb-3 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
+                                                    class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
                                                 >
                                                     {{
                                                         'createBatch.searchModeOptionLicenseNumber'
                                                             | transloco
                                                     }}
                                                 </h5>
+                                                <p
+                                                    class="mb-3 text-xs font-medium text-rose-700 dark:text-rose-300"
+                                                >
+                                                    {{
+                                                        'postman.requestEditor.params.xorOptionRequiredSummary'
+                                                            | transloco
+                                                                : {
+                                                                      fields: 'documentType, documentNumber',
+                                                                  }
+                                                    }}
+                                                </p>
                                                 <ng-container
                                                     *ngTemplateOutlet="
                                                         mexicoLicenseParamGroupHeader
@@ -633,13 +967,24 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                                 class="rounded-2xl border border-slate-200/90 bg-slate-50/50 p-4 dark:border-slate-700 dark:bg-slate-900/40"
                                             >
                                                 <h5
-                                                    class="mb-3 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
+                                                    class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
                                                 >
                                                     {{
                                                         'createBatch.searchModeOptionNameMexico'
                                                             | transloco
                                                     }}
                                                 </h5>
+                                                @if (xorOptionRequiredSummary(L.nameRows, 'name'); as requiredFields) {
+                                                    <p
+                                                        class="mb-3 text-xs font-medium text-rose-700 dark:text-rose-300"
+                                                    >
+                                                        {{
+                                                            'postman.requestEditor.params.xorOptionRequiredSummary'
+                                                                | transloco
+                                                                    : { fields: requiredFields }
+                                                        }}
+                                                    </p>
+                                                }
                                                 <ng-container
                                                     *ngTemplateOutlet="
                                                         mexicoLicenseParamGroupHeader
@@ -661,6 +1006,7 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                                                 context: {
                                                                     $implicit: item,
                                                                     xOrOptionRow: true,
+                                                                    xOrOptionMode: 'name',
                                                                     mexicoLicenseMode: 'name',
                                                                 }
                                                             "
@@ -713,15 +1059,26 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                                 class="rounded-2xl border border-slate-200/90 bg-slate-50/50 p-4 dark:border-slate-700 dark:bg-slate-900/40"
                                             >
                                                 <h5
-                                                    class="mb-3 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
+                                                    class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
                                                 >
                                                     {{
                                                         'createBatch.searchModeOptionFullName'
                                                             | transloco
                                                     }}
                                                 </h5>
+                                                @if (xorOptionRequiredSummary(L.nameRows, 'name'); as requiredFields) {
+                                                    <p
+                                                        class="mb-3 text-xs font-medium text-rose-700 dark:text-rose-300"
+                                                    >
+                                                        {{
+                                                            'postman.requestEditor.params.xorOptionRequiredSummary'
+                                                                | transloco
+                                                                    : { fields: requiredFields }
+                                                        }}
+                                                    </p>
+                                                }
                                                 <div
-                                                    class="flex items-center gap-2 mb-2 font-semibold text-xs uppercase text-slate-500"
+                                                    class="postman-param-grid-header mb-2 font-semibold text-xs uppercase text-slate-500"
                                                 >
                                                     <div class="flex-1">
                                                         {{
@@ -751,6 +1108,7 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                                                 context: {
                                                                     $implicit: item,
                                                                     xOrOptionRow: true,
+                                                                    xOrOptionMode: 'name',
                                                                 }
                                                             "
                                                         ></ng-container>
@@ -761,13 +1119,30 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                                 class="rounded-2xl border border-slate-200/90 bg-slate-50/50 p-4 dark:border-slate-700 dark:bg-slate-900/40"
                                             >
                                                 <h5
-                                                    class="mb-3 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
+                                                    class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
                                                 >
                                                     {{
                                                         'createBatch.searchModeOptionDocument'
                                                             | transloco
                                                     }}
                                                 </h5>
+                                                @if (
+                                                    xorOptionRequiredSummary(
+                                                        visibleXorDocumentRows(),
+                                                        'document'
+                                                    );
+                                                    as requiredFields
+                                                ) {
+                                                    <p
+                                                        class="mb-3 text-xs font-medium text-rose-700 dark:text-rose-300"
+                                                    >
+                                                        {{
+                                                            'postman.requestEditor.params.xorOptionRequiredSummary'
+                                                                | transloco
+                                                                    : { fields: requiredFields }
+                                                        }}
+                                                    </p>
+                                                }
                                                 @if (documentTypeConditionalDobValues(); as dobVals) {
                                                     <p
                                                         class="mb-3 text-xs leading-relaxed text-slate-600 dark:text-slate-400"
@@ -779,7 +1154,7 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                                     </p>
                                                 }
                                                 <div
-                                                    class="flex items-center gap-2 mb-2 font-semibold text-xs uppercase text-slate-500"
+                                                    class="postman-param-grid-header mb-2 font-semibold text-xs uppercase text-slate-500"
                                                 >
                                                     <div class="flex-1">
                                                         {{
@@ -812,6 +1187,7 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                                                 context: {
                                                                     $implicit: item,
                                                                     xOrOptionRow: true,
+                                                                    xOrOptionMode: 'document',
                                                                     showXorDocumentTypePlaceholder: true,
                                                                 }
                                                             "
@@ -824,15 +1200,32 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                                     class="rounded-2xl border border-slate-200/90 bg-slate-50/50 p-4 dark:border-slate-700 dark:bg-slate-900/40"
                                                 >
                                                     <h5
-                                                        class="mb-3 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
+                                                        class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
                                                     >
                                                         {{
                                                             'createBatch.searchModeOptionSerial'
                                                                 | transloco
                                                         }}
                                                     </h5>
+                                                    @if (
+                                                        xorOptionRequiredSummary(
+                                                            L.serialRows,
+                                                            'serial'
+                                                        );
+                                                        as requiredFields
+                                                    ) {
+                                                        <p
+                                                            class="mb-3 text-xs font-medium text-rose-700 dark:text-rose-300"
+                                                        >
+                                                            {{
+                                                                'postman.requestEditor.params.xorOptionRequiredSummary'
+                                                                    | transloco
+                                                                        : { fields: requiredFields }
+                                                            }}
+                                                        </p>
+                                                    }
                                                     <div
-                                                        class="flex items-center gap-2 mb-2 font-semibold text-xs uppercase text-slate-500"
+                                                        class="postman-param-grid-header mb-2 font-semibold text-xs uppercase text-slate-500"
                                                     >
                                                         <div class="flex-1">
                                                             {{
@@ -865,6 +1258,7 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                                                     context: {
                                                                         $implicit: item,
                                                                         xOrOptionRow: true,
+                                                                        xOrOptionMode: 'serial',
                                                                     }
                                                                 "
                                                             ></ng-container>
@@ -884,7 +1278,7 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                                     }}
                                                 </h4>
                                                 <div
-                                                    class="flex items-center gap-2 mb-2 font-semibold text-xs uppercase text-slate-500"
+                                                    class="postman-param-grid-header mb-2 font-semibold text-xs uppercase text-slate-500"
                                                 >
                                                     <div class="flex-1">
                                                         {{
@@ -921,7 +1315,7 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                     }
                                     @default {
                                         <div
-                                            class="flex items-center gap-2 mb-2 font-semibold text-xs uppercase text-slate-500"
+                                            class="postman-param-grid-header mb-2 font-semibold text-xs uppercase text-slate-500"
                                         >
                                             <div class="flex-1">
                                                 {{ 'postman.requestEditor.params.key' | transloco }}
@@ -953,7 +1347,7 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                 }
                             }
 
-                            <div class="pt-4 space-y-2">
+                            <div class="pt-3">
                                 <button
                                     mat-stroked-button
                                     (click)="addParam()"
@@ -962,20 +1356,21 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                     <mat-icon class="icon-size-4 mr-1">add</mat-icon>
                                     {{ 'postman.requestEditor.params.addParam' | transloco }}
                                 </button>
-                                <p
-                                    class="text-xs leading-relaxed text-slate-500 dark:text-slate-400"
-                                >
-                                    {{ 'postman.requestEditor.params.requiredFieldLegend' | transloco }}
-                                </p>
                             </div>
                         </div>
-                    </mat-tab>
+                    </div>
 
-                    <!-- Headers -->
-                    <mat-tab [label]="'postman.requestEditor.tabs.headers' | transloco">
-                        <div class="postman-pane-scroll p-4 overflow-y-auto h-full space-y-4">
+                    <!-- Headers Panel -->
+                    <div
+                        role="tabpanel"
+                        aria-labelledby="postman-tab-headers"
+                        class="postman-req-panel"
+                        [attr.hidden]="activeRequestTab() === 'headers' ? null : 'until-found'"
+                        (beforematch)="activeRequestTab.set('headers')"
+                    >
+                        <div class="postman-pane-scroll space-y-3.5 p-3.5 sm:p-4">
                             <div
-                                class="flex items-center gap-2 mb-2 font-semibold text-xs uppercase text-slate-500 tracking-wider"
+                                class="postman-header-grid-header mb-2 font-semibold text-xs uppercase text-slate-500 tracking-wider"
                             >
                                 <div class="flex-1 pl-1">
                                     {{ 'postman.requestEditor.headers.key' | transloco }}
@@ -988,31 +1383,39 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                             </div>
                             <div
                                 *ngFor="let header of endpoint()?.headers; let i = index"
-                                class="flex gap-2 items-center"
+                                class="postman-header-row"
                             >
                                 <input
-                                    class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                                    class="h-10 w-full min-w-0 px-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
                                     [(ngModel)]="header.key"
+                                    [attr.aria-label]="'postman.requestEditor.headers.key' | transloco"
                                     [placeholder]="
                                         'postman.requestEditor.headers.keyPlaceholder' | transloco
                                     "
                                 />
                                 <input
-                                    class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                                    class="h-10 w-full min-w-0 px-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
                                     [(ngModel)]="header.value"
+                                    [attr.aria-label]="'postman.requestEditor.headers.value' | transloco"
                                     [placeholder]="
                                         'postman.requestEditor.headers.valuePlaceholder' | transloco
                                     "
                                 />
                                 <button
                                     mat-icon-button
+                                    type="button"
                                     (click)="removeHeader(i)"
-                                    class="flex-shrink-0 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500"
+                                    [matTooltip]="'postman.requestEditor.headers.removeHeader' | transloco"
+                                    [attr.aria-label]="
+                                        ('postman.requestEditor.headers.removeHeader' | transloco) +
+                                        (header.key ? ' ' + header.key : '')
+                                    "
+                                    class="postman-row-delete-btn flex-shrink-0 !p-0 flex items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-rose-500/10 hover:text-rose-500"
                                 >
-                                    <mat-icon class="icon-size-4">delete</mat-icon>
+                                    <mat-icon class="icon-size-4" aria-hidden="true">delete</mat-icon>
                                 </button>
                             </div>
-                            <div class="pt-4">
+                            <div class="pt-3">
                                 <button
                                     mat-stroked-button
                                     (click)="addHeader()"
@@ -1023,49 +1426,55 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                 </button>
                             </div>
                         </div>
-                    </mat-tab>
+                    </div>
 
-                    <!-- Body -->
-                    <mat-tab
-                        [label]="'postman.requestEditor.tabs.body' | transloco"
-                        *ngIf="endpoint()?.method !== 'GET'"
-                    >
-                        <div class="p-4 h-full flex flex-col gap-2 min-h-0">
-                            <div
-                                class="text-xs font-semibold text-slate-500 uppercase tracking-wider"
-                            >
-                                {{ 'postman.requestEditor.body.jsonBody' | transloco }}
-                            </div>
-                            @if (bodyLevelValidationIssues().length) {
-                                <ul
-                                    class="select-text cursor-default text-xs text-rose-600 dark:text-rose-400 space-y-0.5 list-disc pl-4 flex-shrink-0"
+                    <!-- Body Panel -->
+                    @if (endpoint()?.method !== 'GET') {
+                        <div
+                            role="tabpanel"
+                            aria-labelledby="postman-tab-body"
+                            class="postman-req-panel"
+                            [attr.hidden]="activeRequestTab() === 'body' ? null : 'until-found'"
+                            (beforematch)="activeRequestTab.set('body')"
+                        >
+                            <div class="flex min-h-0 flex-1 flex-col gap-2 p-3.5 sm:p-4">
+                                <div
+                                    class="text-xs font-semibold uppercase tracking-wider text-slate-500"
                                 >
-                                    @for (
-                                        issue of bodyLevelValidationIssues();
-                                        track issue.translationKey + (issue.field || '')
-                                    ) {
-                                        <li>
-                                            {{
-                                                issue.translationKey
-                                                    | transloco: (issue.translationParams || {})
-                                            }}
-                                        </li>
-                                    }
-                                </ul>
-                            }
-                            <textarea
-                                class="flex-1 w-full min-h-[200px] p-4 font-mono text-sm bg-slate-50 border rounded-xl dark:bg-slate-800 dark:border-slate-700 resize-none focus:outline-none transition-all"
-                                [ngClass]="
-                                    bodyLevelValidationIssues().length
-                                        ? 'border-rose-400 ring-2 ring-rose-500/25'
-                                        : 'border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500'
-                                "
-                                [ngModel]="bodyDraft()"
-                                (ngModelChange)="updateBody($event)"
-                            ></textarea>
+                                    {{ 'postman.requestEditor.body.jsonBody' | transloco }}
+                                </div>
+                                @if (bodyLevelValidationIssues().length) {
+                                    <ul
+                                        class="flex-shrink-0 cursor-default select-text list-disc space-y-0.5 pl-4 text-xs text-rose-600 dark:text-rose-400"
+                                    >
+                                        @for (
+                                            issue of bodyLevelValidationIssues();
+                                            track issue.translationKey + (issue.field || '')
+                                        ) {
+                                            <li>
+                                                {{
+                                                    issue.translationKey
+                                                        | transloco
+                                                            : (issue.translationParams || {})
+                                                }}
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                                <textarea
+                                    class="min-h-[200px] w-full flex-1 resize-none rounded-lg border bg-slate-50 p-3.5 font-mono text-xs transition-all focus:outline-none dark:border-slate-700 dark:bg-slate-950/60"
+                                    [ngClass]="
+                                        bodyLevelValidationIssues().length
+                                            ? 'border-rose-400 ring-2 ring-rose-500/25'
+                                            : 'border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'
+                                    "
+                                    [ngModel]="bodyDraft()"
+                                    (ngModelChange)="updateBody($event)"
+                                ></textarea>
+                            </div>
                         </div>
-                    </mat-tab>
-                </mat-tab-group>
+                    }
+                </div>
             </div>
         </div>
 
@@ -1074,29 +1483,41 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
             let-typeValue="typeValue"
             let-descriptionKey="descriptionKey"
         >
-            <div class="flex gap-2 items-center">
+            <div class="postman-param-row">
                 <div
-                    class="flex min-w-0 flex-1 items-center rounded-lg border border-slate-200 bg-slate-100/80 dark:border-slate-600 dark:bg-slate-800/80 opacity-90"
+                    class="flex h-10 w-full min-w-0 items-center rounded-lg border border-slate-200 bg-slate-100/80 dark:border-slate-600 dark:bg-slate-800/80 opacity-90"
                 >
                     <input
-                        class="min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-sm text-slate-600 outline-none dark:text-slate-300"
+                        class="h-full min-w-0 flex-1 border-0 bg-transparent px-3 text-sm text-slate-600 outline-none dark:text-slate-300"
+                        [attr.aria-label]="'postman.requestEditor.params.key' | transloco"
                         [value]="'documentType'"
                         readonly
                     />
+                    <span
+                        class="shrink-0 pr-2.5 text-base font-bold leading-none text-rose-500 dark:text-rose-400"
+                        aria-hidden="true"
+                        >*</span
+                    >
                 </div>
-                <div class="flex flex-1 min-w-0 flex-col gap-1">
+                <div class="flex w-full min-w-0 flex-col gap-1">
                     <input
-                        class="w-full min-w-0 px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg dark:bg-slate-800 dark:border-slate-600 text-sm text-slate-700 dark:text-slate-200"
+                        class="w-full h-10 min-w-0 px-3 bg-slate-100 border border-slate-200 rounded-lg dark:bg-slate-800 dark:border-slate-600 text-sm text-slate-700 dark:text-slate-200"
+                        [attr.aria-label]="'postman.requestEditor.params.value' | transloco"
                         [value]="typeValue"
                         readonly
                     />
                 </div>
-                <p
-                    class="flex-1 min-w-0 px-3 py-2 text-xs text-slate-500 dark:text-slate-400 leading-snug"
-                >
-                    {{ descriptionKey | transloco }}
-                </p>
-                <div class="w-8"></div>
+                <div class="flex min-w-0 flex-col items-start gap-1 pt-0.5">
+                    <span
+                        class="inline-flex shrink-0 items-center rounded-md border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-300"
+                    >
+                        {{ 'postman.requestEditor.validation.badgeRequired' | transloco }}
+                    </span>
+                    <p class="min-w-0 text-xs text-slate-500 dark:text-slate-400 leading-snug">
+                        {{ descriptionKey | transloco }}
+                    </p>
+                </div>
+                <div class="postman-param-row-spacer w-8 shrink-0"></div>
             </div>
         </ng-template>
 
@@ -1106,19 +1527,26 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
             let-value="value"
             let-descriptionKey="descriptionKey"
         >
-            <div class="flex gap-2 items-center">
+            <div class="postman-param-row">
                 <div
-                    class="flex min-w-0 flex-1 items-center rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800"
+                    class="flex h-10 w-full min-w-0 items-center rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800"
                 >
                     <input
-                        class="min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-sm text-slate-900 outline-none dark:text-slate-100"
+                        class="h-full min-w-0 flex-1 border-0 bg-transparent px-3 text-sm text-slate-900 outline-none dark:text-slate-100"
+                        [attr.aria-label]="'postman.requestEditor.params.key' | transloco"
                         [value]="'documentNumber'"
                         readonly
                     />
+                    <span
+                        class="shrink-0 pr-2.5 text-base font-bold leading-none text-rose-500 dark:text-rose-400"
+                        aria-hidden="true"
+                        >*</span
+                    >
                 </div>
-                <div class="flex flex-1 min-w-0 flex-col gap-1">
+                <div class="flex w-full min-w-0 flex-col gap-1">
                     <input
-                        class="w-full min-w-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                        class="w-full h-10 min-w-0 px-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                        [attr.aria-label]="'postman.requestEditor.params.value' | transloco"
                         [ngModel]="value"
                         (ngModelChange)="onMexicoLicenseDocumentNumberChange(mode, $event)"
                         [placeholder]="
@@ -1126,25 +1554,32 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                         "
                     />
                 </div>
-                <p
-                    class="flex-1 min-w-0 px-3 py-2 text-xs text-slate-500 dark:text-slate-400 leading-snug"
-                >
-                    {{ descriptionKey | transloco }}
-                </p>
+                <div class="flex min-w-0 flex-col items-start gap-1 pt-0.5">
+                    <span
+                        class="inline-flex shrink-0 items-center rounded-md border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-300"
+                    >
+                        {{ 'postman.requestEditor.validation.badgeRequired' | transloco }}
+                    </span>
+                    <p class="min-w-0 text-xs text-slate-500 dark:text-slate-400 leading-snug">
+                        {{ descriptionKey | transloco }}
+                    </p>
+                </div>
                 <button
                     mat-icon-button
                     type="button"
                     (click)="clearMexicoLicenseGroup(mode)"
-                    class="flex-shrink-0 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500"
+                    [matTooltip]="'postman.requestEditor.params.removeParam' | transloco"
+                    [attr.aria-label]="('postman.requestEditor.params.removeParam' | transloco) + ' documentNumber'"
+                    class="postman-row-delete-btn flex-shrink-0 !p-0 flex items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-rose-500/10 hover:text-rose-500"
                 >
-                    <mat-icon class="icon-size-4">delete</mat-icon>
+                    <mat-icon class="icon-size-4" aria-hidden="true">delete</mat-icon>
                 </button>
             </div>
         </ng-template>
 
         <ng-template #mexicoLicenseParamGroupHeader>
             <div
-                class="flex items-center gap-2 mb-2 font-semibold text-xs uppercase text-slate-500"
+                class="postman-param-grid-header mb-2 font-semibold text-xs uppercase text-slate-500"
             >
                 <div class="flex-1">
                     {{ 'postman.requestEditor.params.key' | transloco }}
@@ -1163,83 +1598,119 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
             #postmanParamRow
             let-item
             let-xOrOptionRow="xOrOptionRow"
+            let-xOrOptionMode="xOrOptionMode"
             let-showXorDocumentTypePlaceholder="showXorDocumentTypePlaceholder"
             let-mexicoLicenseMode="mexicoLicenseMode"
         >
-            <div class="flex gap-2 items-center">
+            @let isReq = paramShowsRequiredKeyAsterisk(item.param, xOrOptionMode);
+            @let fieldErr = firstIssueVisibleForField(item.param.key);
+            <div class="postman-param-row">
                 <div
-                    class="flex min-w-0 flex-1 items-center rounded-lg border border-slate-200 bg-slate-50 transition-all focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800"
+                    class="flex h-10 w-full min-w-0 items-center rounded-lg border border-slate-200 bg-slate-50 transition-all focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800"
                     [class.opacity-70]="item.param.readonlyKey"
                 >
                     <input
-                        class="min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-sm text-slate-900 outline-none dark:text-slate-100"
+                        class="h-full min-w-0 flex-1 border-0 bg-transparent px-3 text-sm text-slate-900 outline-none dark:text-slate-100"
                         [ngModel]="item.param.key"
                         (ngModelChange)="item.param.key = $event; onRequestInputsChanged()"
+                        [attr.aria-label]="'postman.requestEditor.params.key' | transloco"
                         [placeholder]="'postman.requestEditor.params.keyPlaceholder' | transloco"
                         [attr.readonly]="item.param.readonlyKey ? '' : null"
                     />
-                    @if (paramShowsRequiredKeyAsterisk(item.param)) {
+                    @if (isReq) {
                         <span
-                            class="shrink-0 pr-2.5 text-base font-semibold leading-none text-slate-500 dark:text-slate-400"
-                            [attr.aria-label]="
+                            class="shrink-0 pr-2.5 text-base font-bold leading-none text-rose-500 dark:text-rose-400"
+                            aria-hidden="true"
+                            [matTooltip]="
                                 'postman.requestEditor.validation.badgeRequired' | transloco
                             "
-                            >*</span>
+                            >*</span
+                        >
                     }
                 </div>
-                <div class="flex flex-1 min-w-0 flex-col gap-1">
+                <div class="flex w-full min-w-0 flex-col gap-1.5">
                     @if (item.param.enum?.length) {
-                        <select
-                            class="postman-param-value-select w-full min-w-0 px-3 py-2 pr-8 bg-slate-50 border rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all appearance-none cursor-pointer"
-                            [ngClass]="
-                                firstIssueVisibleForField(item.param.key)
-                                    ? 'border-rose-400 ring-2 ring-rose-500/30'
-                                    : 'border-slate-200'
-                            "
-                            [ngModel]="item.param.value"
-                            (ngModelChange)="
-                                onParamValueChange(
-                                    item,
-                                    coerceParamValue(item.param.key, $event),
-                                    mexicoLicenseMode
-                                )
-                            "
-                        >
-                            @if (
-                                showXorDocumentTypePlaceholder &&
-                                item.param.key === 'documentType'
-                            ) {
-                                <option value="">
-                                    {{
-                                        'postman.requestEditor.params.documentTypePlaceholder'
-                                            | transloco
-                                    }}
-                                </option>
-                            }
-                            @for (opt of paramValueOptions(item.param); track opt) {
-                                <option [value]="opt">{{ paramOptionDisplayLabel(item.param, opt) }}</option>
-                            }
-                        </select>
+                        <div class="relative flex h-10 w-full items-center">
+                            <select
+                                class="postman-param-value-select w-full h-full min-w-0 px-3 pr-8 bg-slate-50 border rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all cursor-pointer"
+                                style="-webkit-appearance: none; -moz-appearance: none; appearance: none;"
+                                [ngClass]="
+                                    fieldErr
+                                        ? 'border-rose-400 ring-2 ring-rose-500/30'
+                                        : 'border-slate-200'
+                                "
+                                [attr.aria-label]="item.param.key || ('postman.requestEditor.params.value' | transloco)"
+                                [attr.aria-required]="isReq && !xOrOptionRow ? 'true' : null"
+                                [attr.aria-invalid]="fieldErr ? 'true' : 'false'"
+                                [attr.aria-describedby]="paramDescribedById(item, xOrOptionMode)"
+                                [ngModel]="item.param.value"
+                                (ngModelChange)="
+                                    onParamValueChange(
+                                        item,
+                                        coerceParamValue(item.param.key, $event),
+                                        mexicoLicenseMode
+                                    )
+                                "
+                            >
+                                @if (
+                                    (showXorDocumentTypePlaceholder &&
+                                        item.param.key === 'documentType') ||
+                                    (xOrOptionRow && item.param.key === 'sexo')
+                                ) {
+                                    <option value="">
+                                        {{
+                                            (item.param.key === 'sexo'
+                                                ? 'postman.requestEditor.params.sexoPlaceholder'
+                                                : 'postman.requestEditor.params.documentTypePlaceholder'
+                                            ) | transloco
+                                        }}
+                                    </option>
+                                }
+                                @for (opt of paramValueOptions(item.param); track opt) {
+                                    <option [value]="opt">{{ paramOptionDisplayLabel(item.param, opt) }}</option>
+                                }
+                            </select>
+                            <span
+                                class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-400 dark:text-slate-500"
+                                aria-hidden="true"
+                            >
+                                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                    <path
+                                        fill-rule="evenodd"
+                                        d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                                        clip-rule="evenodd"
+                                    />
+                                </svg>
+                            </span>
+                        </div>
                     } @else if (isDateParam(item.param)) {
                         <input
                             type="date"
-                            class="postman-param-date-input w-full min-w-0 px-3 py-2 bg-slate-50 border rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                            class="postman-param-date-input w-full h-10 min-w-0 px-3 bg-slate-50 border rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
                             [ngClass]="
-                                firstIssueVisibleForField(item.param.key)
+                                fieldErr
                                     ? 'border-rose-400 ring-2 ring-rose-500/30'
                                     : 'border-slate-200'
                             "
+                            [attr.aria-label]="item.param.key || ('postman.requestEditor.params.value' | transloco)"
+                            [attr.aria-required]="isReq && !xOrOptionRow ? 'true' : null"
+                            [attr.aria-invalid]="fieldErr ? 'true' : 'false'"
+                            [attr.aria-describedby]="paramDescribedById(item, xOrOptionMode)"
                             [ngModel]="paramDatePickerValue(item.param)"
                             (ngModelChange)="onDateParamPickerChange(item.param, $event)"
                         />
                     } @else {
                         <input
-                            class="w-full min-w-0 px-3 py-2 bg-slate-50 border rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                            class="w-full h-10 min-w-0 px-3 bg-slate-50 border rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
                             [ngClass]="
-                                firstIssueVisibleForField(item.param.key)
+                                fieldErr
                                     ? 'border-rose-400 ring-2 ring-rose-500/30'
                                     : 'border-slate-200'
                             "
+                            [attr.aria-label]="item.param.key || ('postman.requestEditor.params.value' | transloco)"
+                            [attr.aria-required]="isReq && !xOrOptionRow ? 'true' : null"
+                            [attr.aria-invalid]="fieldErr ? 'true' : 'false'"
+                            [attr.aria-describedby]="paramDescribedById(item, xOrOptionMode)"
                             [ngModel]="item.param.value"
                             (ngModelChange)="
                                 onParamValueChange(
@@ -1255,7 +1726,8 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                     }
                     @if (item.param.dateFormat) {
                         <p
-                            class="text-[10px] font-medium leading-snug text-slate-500 dark:text-slate-400"
+                            [id]="paramHintId(item, xOrOptionMode)"
+                            class="text-[11px] font-medium leading-snug text-slate-500 dark:text-slate-400"
                         >
                             {{
                                 'postman.requestEditor.validation.dateFormatHint'
@@ -1263,24 +1735,98 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                             }}
                         </p>
                     }
-                    @if (firstIssueVisibleForField(item.param.key); as iss) {
-                        <p class="text-xs text-rose-600 dark:text-rose-400 leading-snug">
-                            {{
-                                iss.translationKey | transloco: (iss.translationParams || {})
-                            }}
+                    @if (fieldErr) {
+                        <p
+                            [id]="paramErrorId(item, xOrOptionMode)"
+                            class="flex items-center gap-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 leading-snug"
+                        >
+                            <span
+                                class="inline-flex shrink-0 items-center text-rose-600 dark:text-rose-400"
+                                role="img"
+                                [attr.aria-label]="
+                                    'postman.requestEditor.validation.errorLabel' | transloco
+                                "
+                            >
+                                <svg
+                                    class="h-3.5 w-3.5"
+                                    viewBox="0 0 20 20"
+                                    fill="currentColor"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        fill-rule="evenodd"
+                                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                                        clip-rule="evenodd"
+                                    />
+                                </svg>
+                            </span>
+                            <span>
+                                @if (
+                                    fieldErr.translationKey ===
+                                    'postman.requestEditor.validation.fieldRequired'
+                                ) {
+                                    {{
+                                        'postman.requestEditor.validation.inlineFieldRequired'
+                                            | transloco
+                                    }}
+                                } @else {
+                                    {{
+                                        fieldErr.translationKey
+                                            | transloco: (fieldErr.translationParams || {})
+                                    }}
+                                }
+                            </span>
                         </p>
                     }
                 </div>
                 @if (item.param.system === 'includeCost') {
                     <p
-                        class="flex-1 min-w-0 px-3 py-2 text-xs text-slate-500 dark:text-slate-400 leading-snug"
+                        class="postman-param-desc-text min-w-0 text-xs text-slate-500 dark:text-slate-400 leading-relaxed"
                     >
                         {{ 'postman.requestEditor.params.includeCostDescription' | transloco }}
                     </p>
+                } @else if (xOrOptionRow || item.param.readonlyKey) {
+                    <div class="flex min-w-0 flex-col items-start gap-1 pt-0.5">
+                        @if (item.param.requiredWhen?.in?.length) {
+                            <span
+                                class="inline-flex shrink-0 items-center rounded-md border border-violet-200 bg-violet-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-800 dark:border-violet-500/40 dark:bg-violet-500/15 dark:text-violet-200"
+                            >
+                                {{
+                                    'postman.requestEditor.validation.badgeConditional' | transloco
+                                }}
+                            </span>
+                        } @else if (isReq) {
+                            <span
+                                class="inline-flex shrink-0 items-center rounded-md border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-300"
+                            >
+                                {{ 'postman.requestEditor.validation.badgeRequired' | transloco }}
+                            </span>
+                        } @else {
+                            <span
+                                class="inline-flex shrink-0 items-center rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400"
+                            >
+                                {{ 'postman.requestEditor.validation.badgeOptional' | transloco }}
+                            </span>
+                        }
+                        <p class="min-w-0 text-xs text-slate-500 dark:text-slate-400 leading-snug">
+                            {{ paramDescriptionText(item.param, xOrOptionMode) }}
+                        </p>
+                    </div>
+                } @else if (isCatalogParam(item.param)) {
+                    @if (paramDescriptionText(item.param, xOrOptionMode); as catalogDesc) {
+                        <p
+                            class="postman-param-desc-text min-w-0 text-xs text-slate-500 dark:text-slate-400 leading-relaxed select-text"
+                        >
+                            {{ catalogDesc }}
+                        </p>
+                    } @else {
+                        <div class="min-w-0" aria-hidden="true"></div>
+                    }
                 } @else {
                     <input
-                        class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                        class="h-10 w-full min-w-0 px-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
                         [(ngModel)]="item.param.description"
+                        [attr.aria-label]="'postman.requestEditor.params.description' | transloco"
                         [placeholder]="
                             'postman.requestEditor.params.descriptionPlaceholder' | transloco
                         "
@@ -1288,19 +1834,205 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                 }
                 <button
                     mat-icon-button
+                    type="button"
                     (click)="onDeleteParamRow(item, xOrOptionRow, mexicoLicenseMode)"
-                    class="flex-shrink-0 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500"
+                    [matTooltip]="'postman.requestEditor.params.removeParam' | transloco"
+                    [attr.aria-label]="
+                        ('postman.requestEditor.params.removeParam' | transloco) +
+                        (item.param.key ? ' ' + item.param.key : '')
+                    "
+                    class="postman-row-delete-btn flex-shrink-0 !p-0 flex items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-rose-500/10 hover:text-rose-500"
                 >
-                    <mat-icon class="icon-size-4">delete</mat-icon>
+                    <mat-icon class="icon-size-4" aria-hidden="true">delete</mat-icon>
                 </button>
             </div>
         </ng-template>
 
         <ng-template #noSelection>
-            <div class="h-full flex flex-col items-center justify-center text-slate-400">
-                <mat-icon class="icon-size-16 mb-4 opacity-50">api</mat-icon>
-                <div class="text-lg font-medium">
-                    {{ 'postman.requestEditor.selectEndpoint' | transloco }}
+            <!-- Quick Start Guided Launcher (replaces blank empty state) -->
+            <div
+                class="flex h-full min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto bg-white p-5 sm:p-8 dark:bg-slate-900"
+            >
+                <div class="w-full max-w-2xl space-y-5">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            @if (selectedCountryName(); as cName) {
+                                @let cFlag = selectedCountryFlagUi();
+                                <div
+                                    class="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300"
+                                >
+                                    @if (cFlag.k === 'img') {
+                                        <img
+                                            [src]="cFlag.src"
+                                            alt=""
+                                            width="14"
+                                            height="14"
+                                            class="h-3.5 w-3.5 rounded-full object-cover ring-1 ring-black/10"
+                                        />
+                                    } @else if (cFlag.k === 'globe') {
+                                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" aria-hidden="true"
+                                            >public</mat-icon
+                                        >
+                                    }
+                                    <span>{{ cName }}</span>
+                                    @if (countryEndpointTotal() > 0) {
+                                        <span class="opacity-50">·</span>
+                                        <span class="tabular-nums">
+                                            {{
+                                                'postman.quickStart.availableCount'
+                                                    | transloco: { count: countryEndpointTotal() }
+                                            }}
+                                        </span>
+                                    }
+                                </div>
+                            }
+                            <h2
+                                class="mt-2.5 text-base font-semibold tracking-tight text-slate-900 sm:text-lg dark:text-slate-100"
+                            >
+                                {{ 'postman.quickStart.title' | transloco }}
+                            </h2>
+                            <p
+                                class="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400"
+                            >
+                                {{
+                                    (isSandboxActive()
+                                        ? 'postman.quickStart.subtitleSandbox'
+                                        : 'postman.quickStart.subtitleLive'
+                                    ) | transloco
+                                }}
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            (click)="startTour.emit()"
+                            class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-400 hover:text-slate-900 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-white"
+                        >
+                            <mat-icon class="!h-4 !w-4 !text-[16px]" aria-hidden="true"
+                                >help_outline</mat-icon
+                            >
+                            <span>{{ 'postman.quickStart.tourButton' | transloco }}</span>
+                        </button>
+                    </div>
+
+                    <!-- 3-Step Visual Summary -->
+                    <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                        <div
+                            class="rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/50"
+                        >
+                            <div
+                                class="font-mono text-[10px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400"
+                            >
+                                {{ 'postman.quickStart.step1Tag' | transloco }}
+                            </div>
+                            <div
+                                class="mt-1 text-xs font-semibold text-slate-900 dark:text-slate-100"
+                            >
+                                {{ 'postman.quickStart.step1Title' | transloco }}
+                            </div>
+                            <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                {{ 'postman.quickStart.step1Body' | transloco }}
+                            </p>
+                        </div>
+                        <div
+                            class="rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/50"
+                        >
+                            <div
+                                class="font-mono text-[10px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400"
+                            >
+                                {{ 'postman.quickStart.step2Tag' | transloco }}
+                            </div>
+                            <div
+                                class="mt-1 text-xs font-semibold text-slate-900 dark:text-slate-100"
+                            >
+                                {{ 'postman.quickStart.step2Title' | transloco }}
+                            </div>
+                            <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                {{ 'postman.quickStart.step2Body' | transloco }}
+                            </p>
+                        </div>
+                        <div
+                            class="rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/50"
+                        >
+                            <div
+                                class="font-mono text-[10px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400"
+                            >
+                                {{ 'postman.quickStart.step3Tag' | transloco }}
+                            </div>
+                            <div
+                                class="mt-1 text-xs font-semibold text-slate-900 dark:text-slate-100"
+                            >
+                                {{ 'postman.quickStart.step3Title' | transloco }}
+                            </div>
+                            <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                {{ 'postman.quickStart.step3Body' | transloco }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Popular Checks Grid -->
+                    @if (quickStartEndpoints().length > 0) {
+                        <div>
+                            <div
+                                class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+                            >
+                                {{
+                                    'postman.quickStart.popularInCountry'
+                                        | transloco: { country: selectedCountryName() }
+                                }}
+                            </div>
+                            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                                @for (ep of quickStartEndpoints(); track ep.id) {
+                                    @let copy = endpointHeaderCopy(ep);
+                                    <button
+                                        type="button"
+                                        (click)="selectQuickEndpoint(ep)"
+                                        class="group flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-left transition-all hover:border-blue-400 hover:shadow-sm active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-slate-800 dark:bg-slate-950/50 dark:hover:border-blue-500"
+                                    >
+                                        <div
+                                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition-colors group-hover:border-blue-200 group-hover:text-blue-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:group-hover:border-blue-500/40 dark:group-hover:text-blue-400"
+                                        >
+                                            <mat-icon
+                                                class="!h-4 !w-4 !text-[18px]"
+                                                aria-hidden="true"
+                                                >{{ quickEndpointIcon(ep) }}</mat-icon
+                                            >
+                                        </div>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span
+                                                    class="truncate text-xs font-semibold text-slate-900 dark:text-slate-100"
+                                                    >{{ copy.title }}</span
+                                                >
+                                                <span
+                                                    class="shrink-0 font-mono text-[10px] font-bold"
+                                                    [ngClass]="{
+                                                        'text-emerald-600 dark:text-emerald-400':
+                                                            ep.method === 'GET',
+                                                        'text-amber-600 dark:text-amber-400':
+                                                            ep.method === 'POST',
+                                                        'text-blue-600 dark:text-blue-400':
+                                                            ep.method === 'PUT' ||
+                                                            ep.method === 'PATCH',
+                                                        'text-rose-600 dark:text-rose-400':
+                                                            ep.method === 'DELETE',
+                                                    }"
+                                                    >{{ ep.method }}</span
+                                                >
+                                            </div>
+                                            @if (copy.description) {
+                                                <p
+                                                    class="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400"
+                                                >
+                                                    {{ copy.description }}
+                                                </p>
+                                            }
+                                        </div>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    }
                 </div>
             </div>
         </ng-template>
@@ -1424,63 +2156,6 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
             </div>
         }
     `,
-    styles: [
-        `
-            ::ng-deep .postman-request-tabs.mat-mdc-tab-group {
-                display: flex;
-                flex: 1 1 0%;
-                flex-direction: column;
-                min-height: 0;
-                height: 100%;
-            }
-            ::ng-deep .postman-request-tabs .mat-mdc-tab-header {
-                flex-shrink: 0;
-            }
-            ::ng-deep .postman-request-tabs .mat-mdc-tab-body-wrapper {
-                flex: 1 1 0%;
-                min-height: 0;
-                overflow-y: auto;
-                overscroll-behavior: contain;
-                scrollbar-width: none;
-                -ms-overflow-style: none;
-            }
-            ::ng-deep .postman-request-tabs .mat-mdc-tab-body-wrapper::-webkit-scrollbar {
-                display: none;
-                width: 0;
-                height: 0;
-            }
-            .postman-pane-scroll {
-                scrollbar-width: none;
-                -ms-overflow-style: none;
-            }
-            .postman-pane-scroll::-webkit-scrollbar {
-                display: none;
-                width: 0;
-                height: 0;
-            }
-            ::ng-deep .postman-request-tabs .mat-mdc-tab-body {
-                display: block;
-            }
-            ::ng-deep .postman-request-tabs .mat-mdc-tab-body-content {
-                overflow: visible;
-            }
-            select.postman-param-value-select {
-                -webkit-appearance: none;
-                -moz-appearance: none;
-                appearance: none;
-                background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2394a3b8'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
-                background-repeat: no-repeat;
-                background-position: right 0.625rem center;
-                background-size: 1rem 1rem;
-            }
-            :host-context(.dark) select.postman-param-value-select {
-                background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2364748b'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
-            }
-            select.postman-param-value-select::-ms-expand {
-                display: none;
-            }
-        `,
-    ],
 })
 export class RequestEditorComponent {
     private _postmanService = inject(PostmanService);
@@ -1527,6 +2202,209 @@ export class RequestEditorComponent {
     readonly bodyDraft = signal<string>('');
 
     private readonly _validationInputsTick = signal(0);
+    private readonly _validationSummaryBanner =
+        viewChild<ElementRef<HTMLElement>>('validationSummaryBanner');
+
+    readonly activeRequestTab = signal<'about' | 'params' | 'headers' | 'body'>('params');
+    readonly copiedUrl = signal(false);
+    readonly sharePopoverId = 'postman-share-dev-popover';
+    readonly shareCopiedKind = signal<'link' | 'curl' | null>(null);
+    readonly sharePopoverEl = viewChild<ElementRef<HTMLElement>>('sharePopoverEl');
+    readonly startTour = output<void>();
+    readonly isSandboxActive = this._accountEnv.isSandboxModeActive;
+    private _lastEndpointTabSyncKey: string | null = null;
+
+    readonly selectedCountryName = computed(() => {
+        this._activeLang();
+        const country = this._postmanService.selectedCountry();
+        if (!country) return '';
+        const worldKey = 'postman.flags.world';
+        const translatedWorld = this.translocoService.translate(worldKey);
+        const worldLabel =
+            translatedWorld && translatedWorld !== worldKey ? translatedWorld : 'Global';
+        return formatPostmanCountryDisplayName(
+            country,
+            this.translocoService.getActiveLang(),
+            worldLabel
+        );
+    });
+
+    readonly selectedCountryFlagUi = computed(() =>
+        postmanCountryFlagUi(this._postmanService.selectedCountry() || '')
+    );
+
+    readonly countryEndpointTotal = computed(() => {
+        const country = this._postmanService.selectedCountry();
+        return this._postmanService
+            .visibleEndpoints()
+            .filter((ep) => endpointMatchesCountryFilter(ep.country, country)).length;
+    });
+
+    readonly quickStartEndpoints = computed(() => {
+        const country = this._postmanService.selectedCountry();
+        const matching = this._postmanService
+            .visibleEndpoints()
+            .filter((ep) => endpointMatchesCountryFilter(ep.country, country));
+        if (!matching.length) return [];
+
+        const picked: ApiEndpoint[] = [];
+        const seenCats = new Set<string>();
+        for (const ep of matching) {
+            const cat = (ep.category || 'other').toLowerCase();
+            if (!seenCats.has(cat)) {
+                seenCats.add(cat);
+                picked.push(ep);
+                if (picked.length >= 4) break;
+            }
+        }
+        if (picked.length < 4) {
+            for (const ep of matching) {
+                if (!picked.some((p) => p.id === ep.id)) {
+                    picked.push(ep);
+                    if (picked.length >= 4) break;
+                }
+            }
+        }
+        return picked;
+    });
+
+    quickEndpointIcon(ep: ApiEndpoint): string {
+        return resolvePostmanCategoryIcon(ep.category);
+    }
+
+    selectQuickEndpoint(ep: ApiEndpoint): void {
+        this._postmanService.selectEndpoint(ep);
+    }
+
+    fillFirstSandboxSample(): void {
+        const profiles = this.postmanSandboxProfiles();
+        if (!profiles.length) return;
+        const preferred = profiles.find((p) => p.responseType !== 'error') ?? profiles[0];
+        this.onSandboxProfileSelect(getPostmanSandboxProfileKey(preferred));
+    }
+
+    copyShareLink(): void {
+        const ep = this.endpoint();
+        if (!ep || typeof window === 'undefined' || !navigator.clipboard) return;
+        const url = new URL('/postman', window.location.origin);
+        const iso = countryNameToIso(ep.country);
+        if (iso) url.searchParams.set('country', iso);
+        if (ep.code) url.searchParams.set('code', ep.code);
+        void navigator.clipboard.writeText(url.toString()).then(() => {
+            this.shareCopiedKind.set('link');
+            setTimeout(() => {
+                this.shareCopiedKind.set(null);
+                this._hideSharePopover();
+            }, 900);
+        });
+    }
+
+    copySafeCurl(): void {
+        const ep = this.endpoint();
+        if (!ep || typeof navigator === 'undefined' || !navigator.clipboard) return;
+        const snippet = buildSafePostmanCurl(ep, this.effectiveRequestUrl(), this.bodyDraft());
+        void navigator.clipboard.writeText(snippet).then(() => {
+            this.shareCopiedKind.set('curl');
+            setTimeout(() => {
+                this.shareCopiedKind.set(null);
+                this._hideSharePopover();
+            }, 900);
+        });
+    }
+
+    private _hideSharePopover(): void {
+        const el = this.sharePopoverEl()?.nativeElement as
+            | (HTMLElement & { hidePopover?: () => void })
+            | undefined;
+        if (el && typeof el.hidePopover === 'function') {
+            try {
+                if (el.matches(':popover-open')) {
+                    el.hidePopover();
+                }
+            } catch {
+                // Ignore
+            }
+        }
+    }
+
+    private readonly _syncTabOnEndpointChange = effect(() => {
+        const ep = this.endpoint();
+        const key = ep?.code || ep?.id || null;
+        if (!ep || key === this._lastEndpointTabSyncKey) return;
+        this._lastEndpointTabSyncKey = key;
+        untracked(() => {
+            if (ep.method !== 'GET' && !(ep.params?.length)) {
+                this.activeRequestTab.set('body');
+            } else {
+                this.activeRequestTab.set('params');
+            }
+        });
+    });
+
+    @HostListener('document:keydown', ['$event'])
+    onSendShortcut(event: KeyboardEvent): void {
+        if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+            if (!this.endpoint() || this.isLoading() || this.showPaymentModal()) return;
+            event.preventDefault();
+            this.sendRequest();
+        }
+    }
+
+    onRequestTabKeydown(event: KeyboardEvent): void {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'Home' && event.key !== 'End') {
+            return;
+        }
+        const order: Array<'about' | 'params' | 'headers' | 'body'> = [];
+        if (this.showAboutTab()) order.push('about');
+        order.push('params', 'headers');
+        if (this.endpoint()?.method !== 'GET') order.push('body');
+        if (!order.length) return;
+
+        const currentIdx = order.indexOf(this.activeRequestTab());
+        let nextIdx = currentIdx < 0 ? 0 : currentIdx;
+        if (event.key === 'ArrowRight') nextIdx = (nextIdx + 1) % order.length;
+        else if (event.key === 'ArrowLeft') nextIdx = (nextIdx - 1 + order.length) % order.length;
+        else if (event.key === 'Home') nextIdx = 0;
+        else if (event.key === 'End') nextIdx = order.length - 1;
+
+        event.preventDefault();
+        const nextTab = order[nextIdx];
+        this.activeRequestTab.set(nextTab);
+        queueMicrotask(() => {
+            document.getElementById(`postman-tab-${nextTab}`)?.focus();
+        });
+    }
+
+    copyEffectiveUrl(): void {
+        const url = this.effectiveRequestUrl();
+        if (!url || typeof navigator === 'undefined' || !navigator.clipboard) return;
+        void navigator.clipboard.writeText(url).then(() => {
+            this.copiedUrl.set(true);
+            setTimeout(() => this.copiedUrl.set(false), 1600);
+        });
+    }
+
+    formatCategoryBadge(category: string): string {
+        if (!category) return '';
+        const activeTranslations =
+            this.translocoService.getTranslation(this.translocoService.getActiveLang()) || {};
+        const categoriesObj = activeTranslations['categories'] as
+            | Record<string, string>
+            | undefined;
+        if (categoriesObj && typeof categoriesObj === 'object') {
+            const match =
+                categoriesObj[category] ||
+                categoriesObj[category.toLowerCase()] ||
+                categoriesObj[category.toUpperCase()];
+            if (typeof match === 'string' && match.trim()) {
+                return match.trim();
+            }
+        }
+        return category
+            .toLowerCase()
+            .replace(/_/g, ' ')
+            .replace(/\b\w/g, (c) => c.toUpperCase());
+    }
 
     /**
      * When true, show the red "Fix issues" banner and per-field validation lines (after an invalid Send attempt).
@@ -1704,6 +2582,18 @@ export class RequestEditorComponent {
         return getPostmanRequestValidationIssues(ep, draft, { lenientEmptyXor: true });
     });
 
+    /** Issues shown in the top summary banner after a failed Send (covers completely blank XOR endpoints). */
+    readonly displayedValidationIssues = computed<PostmanValidationIssue[]>(() => {
+        const issues = this.requestValidationIssues();
+        if (issues.length > 0 || !this.validationUiAfterSendAttempt() || this.canSendRequest()) {
+            return issues;
+        }
+        const fallbackKey = this.xorGuidanceHasSerial()
+            ? 'postman.requestEditor.validation.groupedModesBodyWithSerial'
+            : 'postman.requestEditor.validation.groupedModesBody';
+        return [{ field: '', translationKey: fallbackKey, translationParams: {} }];
+    });
+
     readonly visibleXorDocumentRows = computed(() => {
         this._validationInputsTick();
         const ep = this.endpoint();
@@ -1766,17 +2656,99 @@ export class RequestEditorComponent {
     });
 
     /**
-     * Key column shows a trailing * for required or conditionally required params (replaces inline badges).
+     * Key column shows a trailing * for unconditionally required, conditionally required,
+     * or Option-mode-required params in XOR cards.
      */
-    paramShowsRequiredKeyAsterisk(param: {
-        required?: boolean;
-        requiredWhen?: { in?: string[] };
-    }): boolean {
-        if (param.requiredWhen?.in?.length) {
-            return true;
-        }
+    paramShowsRequiredKeyAsterisk(
+        param: {
+            key?: string;
+            required?: boolean;
+            requiredWhen?: { in?: string[] };
+        },
+        optionMode?: PostmanXorOptionMode | null
+    ): boolean {
+        return isParamRequiredInPostmanUi(this.endpoint(), param, optionMode);
+    }
 
-        return !!param.required;
+    requiredFieldLegendText(): string {
+        return this.translocoService
+            .translate('postman.requestEditor.params.requiredFieldLegend')
+            .replace(/^\*\s*/, '');
+    }
+
+    xorOptionRequiredSummary(
+        rows: readonly PostmanParamRowRef[],
+        optionMode: PostmanXorOptionMode
+    ): string {
+        return getRequiredFieldKeysForXorOption(this.endpoint(), rows, optionMode).join(', ');
+    }
+
+    readonly catalogParamKeys = computed<Set<string>>(() => {
+        const ep = this.endpoint();
+        const keys = new Set<string>();
+        if (!ep) return keys;
+        for (const dep of ep.dependencies ?? []) {
+            if (dep?.field?.trim()) keys.add(dep.field.trim());
+        }
+        for (const locale of Object.values(ep.docs ?? {})) {
+            for (const row of locale?.params ?? []) {
+                if (row?.field?.trim()) keys.add(row.field.trim());
+            }
+        }
+        return keys;
+    });
+
+    isCatalogParam(param: NonNullable<ApiEndpoint['params']>[number]): boolean {
+        if (param.readonlyKey || param.system === 'includeCost') return true;
+        const key = param.key?.trim();
+        return !!key && this.catalogParamKeys().has(key);
+    }
+
+    paramDescriptionText(
+        param: NonNullable<ApiEndpoint['params']>[number],
+        optionMode?: PostmanXorOptionMode | null
+    ): string {
+        if (param.key === 'sexo') {
+            if (optionMode === 'name') {
+                return this.translocoService.translate(
+                    'postman.requestEditor.params.xorSexoNameDescription'
+                );
+            }
+            if (optionMode === 'document') {
+                return this.translocoService.translate(
+                    'postman.requestEditor.params.xorSexoDocumentDescription'
+                );
+            }
+        }
+        return param.description ?? '';
+    }
+
+    paramHintId(
+        item: PostmanParamRowRef,
+        optionMode?: PostmanXorOptionMode | null
+    ): string {
+        return `postman-param-hint-${optionMode || 'flat'}-${item.index}`;
+    }
+
+    paramErrorId(
+        item: PostmanParamRowRef,
+        optionMode?: PostmanXorOptionMode | null
+    ): string {
+        return `postman-param-err-${optionMode || 'flat'}-${item.index}`;
+    }
+
+    paramDescribedById(
+        item: PostmanParamRowRef,
+        optionMode?: PostmanXorOptionMode | null
+    ): string | null {
+        const ids: string[] = [];
+        if (item.param.dateFormat) {
+            ids.push(this.paramHintId(item, optionMode));
+        }
+        if (this.firstIssueVisibleForField(item.param.key)) {
+            ids.push(this.paramErrorId(item, optionMode));
+        }
+        return ids.length ? ids.join(' ') : null;
     }
 
     firstIssueForField(field: string | null | undefined): PostmanValidationIssue | null {
@@ -2239,6 +3211,25 @@ export class RequestEditorComponent {
         // the backend will return 402, which we catch in the effect above.
         if (!this.canSendRequest()) {
             this.validationUiAfterSendAttempt.set(true);
+            if (this.activeRequestTab() === 'about' || this.activeRequestTab() === 'headers') {
+                const ep = this.endpoint();
+                if (
+                    ep?.method !== 'GET' &&
+                    this.bodyLevelValidationIssues().length > 0 &&
+                    !(ep?.params?.length)
+                ) {
+                    this.activeRequestTab.set('body');
+                } else {
+                    this.activeRequestTab.set('params');
+                }
+            }
+            requestAnimationFrame(() => {
+                const banner = this._validationSummaryBanner()?.nativeElement;
+                if (banner) {
+                    banner.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                    banner.focus({ preventScroll: true });
+                }
+            });
             return;
         }
         this._postmanService.sendRequest(this.endpoint()!);

@@ -16,10 +16,15 @@ import {
 export const PERU_V3_IDENTITY_ENDPOINT_CODE = 'peru_identity_lookup_v3';
 export const PERU_SOAT_VEHICLE_ENDPOINT_CODE = 'peru_api_vehicle_soat';
 export const PERU_VEHICLE_ENDPOINT_CODE = 'peru_api_vehicle';
+export const PERU_VEHICLE_V3_ENDPOINT_CODE = 'peru_api_vehicle_v3';
+export const PERU_SETARE_AREQUIPA_ENDPOINT_CODE = 'peru_api_vehicle_setare_arequipa';
+export const PERU_CITV_ENDPOINT_CODE = 'peru_api_vehicle_citv';
+export const PERU_SAT_CAPTURA_ENDPOINT_CODE = 'peru_api_vehicle_sat_captura';
 export const PERU_COMPANY_V3_ENDPOINT_CODE = 'peru_api_company_lookup_v3';
 export const PERU_CE_FOREIGNER_ENDPOINT_CODE = 'peru_api_identity_ce_foreigner_id';
 export const PERU_IDENTITY_EXTRA_V3_ENDPOINT_CODE = 'peru_identity_extra_lookup_v3';
 export const PERU_DRIVER_LICENSE_ENDPOINT_CODE = 'peru_api_driver_license_lookup';
+export const PERU_PEP_ENDPOINT_CODE = 'peru_api_pep';
 
 const PERU_COMPANY_DEMO_RUC = '20605980008';
 const PERU_CE_DEFAULT_DATE_OF_BIRTH = '15/03/1990';
@@ -115,6 +120,30 @@ export const PERU_POSTMAN_SANDBOX_BY_CODE: Record<string, PostmanSandboxEndpoint
         defaultDocumentNumber: SANDBOX_DEFAULT_PLATE,
         showProfileMeta: false,
     },
+    [PERU_VEHICLE_V3_ENDPOINT_CODE]: {
+        profiles: appendVehiclePlateSandboxProfiles(),
+        defaultPlate: SANDBOX_DEFAULT_PLATE,
+        defaultDocumentNumber: SANDBOX_DEFAULT_PLATE,
+        showProfileMeta: false,
+    },
+    [PERU_SETARE_AREQUIPA_ENDPOINT_CODE]: {
+        profiles: appendVehiclePlateSandboxProfiles(),
+        defaultPlate: SANDBOX_DEFAULT_PLATE,
+        defaultDocumentNumber: SANDBOX_DEFAULT_PLATE,
+        showProfileMeta: false,
+    },
+    [PERU_CITV_ENDPOINT_CODE]: {
+        profiles: appendVehiclePlateSandboxProfiles(),
+        defaultPlate: SANDBOX_DEFAULT_PLATE,
+        defaultDocumentNumber: SANDBOX_DEFAULT_PLATE,
+        showProfileMeta: false,
+    },
+    [PERU_SAT_CAPTURA_ENDPOINT_CODE]: {
+        profiles: appendVehiclePlateSandboxProfiles(),
+        defaultPlate: SANDBOX_DEFAULT_PLATE,
+        defaultDocumentNumber: SANDBOX_DEFAULT_PLATE,
+        showProfileMeta: false,
+    },
     [PERU_COMPANY_V3_ENDPOINT_CODE]: {
         profiles: [
             ...PERU_COMPANY_SANDBOX_PROFILES,
@@ -155,6 +184,30 @@ export const PERU_POSTMAN_SANDBOX_BY_CODE: Record<string, PostmanSandboxEndpoint
         defaultDocumentNumber: '10000001',
         documentTypeByCode: {
             [PERU_DRIVER_LICENSE_ENDPOINT_CODE]: 'DNI',
+        },
+        showProfileMeta: false,
+    },
+    [PERU_PEP_ENDPOINT_CODE]: {
+        profiles: appendSandboxResponseProfiles(
+            [
+                {
+                    documentNumber: '06256217',
+                    fullName: 'DINA ERCILIA BOLUARTE ZEGARRA — PEP (Cat. a)',
+                    paramOverrides: {
+                        documentType: 'DNI',
+                        documentNumber: '06256217',
+                        includeFormer: 'true',
+                    },
+                },
+                ...PERU_SANDBOX_PROFILES,
+            ],
+            {
+                conflictProfiles: [SANDBOX_CONFLICT_MISSING_DOCUMENT_NUMBER, PERU_CONFLICT_INVALID_DOCUMENT_TYPE],
+            }
+        ),
+        defaultDocumentNumber: '10000001',
+        documentTypeByCode: {
+            [PERU_PEP_ENDPOINT_CODE]: 'DNI',
         },
         showProfileMeta: false,
     },

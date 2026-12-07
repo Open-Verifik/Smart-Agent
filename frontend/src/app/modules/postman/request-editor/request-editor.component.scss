@@ -1,41 +1,518 @@
-.postman-guidance-note {
-    background: linear-gradient(
-        105deg,
-        rgba(238, 242, 255, 0.95) 0%,
-        rgba(245, 243, 255, 0.98) 45%,
-        rgba(250, 245, 255, 0.96) 100%
-    );
+:host {
+    container: postman-editor / inline-size;
 }
 
-:host-context(.dark) .postman-guidance-note {
-    background: linear-gradient(
-        105deg,
-        rgba(30, 41, 59, 0.92) 0%,
-        rgba(30, 27, 75, 0.55) 50%,
-        rgba(49, 46, 129, 0.35) 100%
-    );
+/* Modern Web Guidance: Anchor-positioned sliding tab underline */
+.postman-req-tablist {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0 1rem;
+    border-bottom: 1px solid rgb(226 232 240);
+    flex-shrink: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
-.postman-guidance-note__blob {
+.postman-req-tablist::-webkit-scrollbar {
+    display: none;
+}
+
+:host-context(.dark) .postman-req-tablist {
+    border-bottom-color: rgb(30 41 59);
+}
+
+.postman-req-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+    padding: 0.55rem 0.75rem;
+    border: 0;
+    background: transparent;
+    color: rgb(100 116 139);
+    font-size: 0.78rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s ease;
+
+    &:hover {
+        color: rgb(15 23 42);
+    }
+
+    &:focus-visible {
+        outline: 2px solid rgb(37 99 235);
+        outline-offset: -2px;
+        border-radius: 0.25rem;
+    }
+
+    &[aria-selected='true'] {
+        color: rgb(15 23 42);
+        font-weight: 600;
+        anchor-name: --postman-active-req-tab;
+    }
+}
+
+:host-context(.dark) .postman-req-tab {
+    color: rgb(148 163 184);
+
+    &:hover,
+    &[aria-selected='true'] {
+        color: rgb(248 250 252);
+    }
+}
+
+.postman-req-tablist::after {
+    content: '';
     position: absolute;
-    border-radius: 50%;
+    position-anchor: --postman-active-req-tab;
+    inset-block-end: 0;
+    inset-inline-start: anchor(left);
+    inset-inline-end: anchor(right);
+    border-block-end: 2px solid rgb(37 99 235);
     pointer-events: none;
-    filter: blur(48px);
-    opacity: 0.32;
 }
 
-.postman-guidance-note__blob--tr {
-    width: 140px;
-    height: 140px;
-    top: -60px;
-    right: -30px;
-    background: radial-gradient(circle, #818cf8 0%, #6366f1 55%, transparent 100%);
+:host-context(.dark) .postman-req-tablist::after {
+    border-block-end-color: rgb(96 165 250);
 }
 
-.postman-guidance-note__blob--bl {
-    width: 110px;
-    height: 110px;
-    bottom: -40px;
-    left: -24px;
-    background: radial-gradient(circle, #c4b5fd 0%, #7c3aed 55%, transparent 100%);
+@media (prefers-reduced-motion: no-preference) {
+    .postman-req-tablist::after {
+        transition: inset 0.18s cubic-bezier(0.2, 0, 0, 1);
+    }
+}
+
+@supports not (position-anchor: --postman-active-req-tab) {
+    .postman-req-tablist::after {
+        content: none;
+    }
+
+    .postman-req-tab[aria-selected='true']::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0 0;
+        border-block-end: 2px solid rgb(37 99 235);
+    }
+
+    :host-context(.dark) .postman-req-tab[aria-selected='true']::after {
+        border-block-end-color: rgb(96 165 250);
+    }
+}
+
+.postman-req-panels {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    flex: 1 1 0%;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.postman-req-panel {
+    grid-area: 1 / 1;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.postman-req-panel:not([hidden]) {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.postman-req-panel[hidden] {
+    z-index: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+/* Native <details> collapsible disclosure for Sandbox & Guidance */
+details.postman-disclosure summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+details.postman-disclosure summary::-webkit-details-marker {
+    display: none;
+}
+
+details.postman-disclosure .postman-disclosure-chev {
+    rotate: -90deg;
+}
+
+details.postman-disclosure[open] > summary .postman-disclosure-chev {
+    rotate: 0deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    details.postman-disclosure .postman-disclosure-chev {
+        transition: rotate 0.16s ease;
+    }
+}
+
+details.postman-disclosure::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+}
+
+details.postman-disclosure:not([open])::details-content {
+    block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    details.postman-disclosure::details-content {
+        transition:
+            block-size 0.22s ease-in-out,
+            content-visibility 0.22s ease-in-out;
+        transition-behavior: allow-discrete;
+    }
+}
+
+.postman-param-grid-header,
+.postman-param-row {
+    display: grid;
+    grid-template-columns:
+        minmax(8.5rem, 0.9fr)
+        minmax(10rem, 1.15fr)
+        minmax(11rem, 1.35fr)
+        2.25rem;
+    align-items: start;
+    gap: 0.5rem;
+}
+
+.postman-param-grid-header {
+    align-items: center;
+}
+
+.postman-header-grid-header,
+.postman-header-row {
+    display: grid;
+    grid-template-columns:
+        minmax(8.5rem, 0.85fr)
+        minmax(10rem, 1.15fr)
+        2.25rem;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.postman-param-row > *,
+.postman-header-row > * {
+    min-inline-size: 0;
+}
+
+.postman-param-row > input,
+.postman-header-row > input {
+    inline-size: 100%;
+}
+
+.postman-param-desc-text {
+    padding-block-start: 0.55rem;
+}
+
+.postman-row-delete-btn.mat-mdc-icon-button {
+    position: relative;
+    justify-self: center;
+    inline-size: 2rem;
+    block-size: 2.5rem;
+    --mdc-icon-button-state-layer-size: 2rem;
+}
+
+@media (pointer: coarse) {
+    .postman-row-delete-btn::after {
+        content: '';
+        position: absolute;
+        inset: -6px;
+    }
+}
+
+/* Compact / split-pane view (`340px..639px`):
+   Keep Key & Value side-by-side on Line 1, move Description + Delete to Line 2. */
+@container postman-editor (inline-size < 640px) {
+    .postman-param-grid-header {
+        display: none;
+    }
+
+    .postman-param-row {
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr) auto;
+        gap: 0.5rem;
+        align-items: start;
+        padding: 0.625rem;
+        border-radius: 0.625rem;
+        border: 1px solid rgb(226 232 240 / 0.9);
+        background: rgb(248 250 252 / 0.65);
+    }
+
+    :host-context(.dark) .postman-param-row {
+        border-color: rgb(51 65 85 / 0.85);
+        background: rgb(15 23 42 / 0.45);
+    }
+
+    .postman-param-row > :nth-child(1) {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .postman-param-row > :nth-child(2) {
+        grid-column: 2 / -1;
+        grid-row: 1;
+    }
+
+    .postman-param-row > :nth-child(3) {
+        grid-column: 1 / 3;
+        grid-row: 2;
+        align-self: center;
+    }
+
+    .postman-param-row > :nth-child(4) {
+        grid-column: 3;
+        grid-row: 2;
+        justify-self: end;
+        align-self: center;
+    }
+
+    .postman-param-row .postman-row-delete-btn.mat-mdc-icon-button {
+        block-size: 2rem;
+    }
+
+    .postman-param-row > .postman-param-row-spacer {
+        display: none;
+    }
+
+    .postman-param-row:has(> .postman-param-row-spacer) > :nth-child(3) {
+        grid-column: 1 / -1;
+    }
+
+    .postman-param-desc-text {
+        padding-block-start: 0;
+    }
+
+    /* Headers have no description column, so Key | Value | Delete stay on one row. */
+    .postman-header-grid-header,
+    .postman-header-row {
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) auto;
+    }
+}
+
+/* Ultra-narrow fallback (`< 340px`, e.g. 320px viewports) */
+@container postman-editor (inline-size < 340px) {
+    .postman-param-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .postman-param-row > :nth-child(1) {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+
+    .postman-param-row > :nth-child(2) {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .postman-param-row > :nth-child(3) {
+        grid-column: 1;
+        grid-row: 3;
+    }
+
+    .postman-param-row > :nth-child(4) {
+        grid-column: 2;
+        grid-row: 3;
+    }
+
+    .postman-header-grid-header {
+        display: none;
+    }
+
+    .postman-header-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        padding: 0.625rem;
+        border-radius: 0.625rem;
+        border: 1px solid rgb(226 232 240 / 0.9);
+        background: rgb(248 250 252 / 0.65);
+    }
+
+    :host-context(.dark) .postman-header-row {
+        border-color: rgb(51 65 85 / 0.85);
+        background: rgb(15 23 42 / 0.45);
+    }
+
+    .postman-header-row > :nth-child(1) {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+
+    .postman-header-row > :nth-child(2) {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .postman-header-row > :nth-child(3) {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: end;
+    }
+}
+
+select.postman-param-value-select {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    background-image: none !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    padding-top: 0.55rem !important;
+    padding-bottom: 0.55rem !important;
+    line-height: 1.125rem !important;
+}
+
+select.postman-param-value-select::picker-icon {
+    display: none !important;
+}
+
+select.postman-param-value-select::-ms-expand {
+    display: none;
+}
+
+.postman-pane-scroll {
+    flex: 1 1 0%;
+    min-height: 0;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    container-type: scroll-state;
+    /* Invisible scrollbar: wheel, trackpad, touch and keyboard scrolling still work. */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+}
+
+.postman-pane-scroll::before,
+.postman-pane-scroll::after {
+    content: '';
+    display: block;
+    position: sticky;
+    block-size: 0.75rem;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.postman-pane-scroll::before {
+    inset-block-start: 0;
+    margin-block-end: -0.75rem;
+    background: radial-gradient(farthest-side at 50% 0, rgb(15 23 42 / 0.16), transparent);
+}
+
+.postman-pane-scroll::after {
+    inset-block-end: 0;
+    margin-block-start: -0.75rem;
+    background: radial-gradient(farthest-side at 50% 100%, rgb(15 23 42 / 0.16), transparent);
+}
+
+/* With the scrollbar hidden the edge shadows are the only scroll cue, so keep them visible on dark surfaces. */
+:host-context(.dark) .postman-pane-scroll::before {
+    background: radial-gradient(farthest-side at 50% 0, rgb(0 0 0 / 0.6), transparent);
+}
+
+:host-context(.dark) .postman-pane-scroll::after {
+    background: radial-gradient(farthest-side at 50% 100%, rgb(0 0 0 / 0.6), transparent);
+}
+
+@container scroll-state(scrollable: block-start) {
+    .postman-pane-scroll::before {
+        opacity: 1;
+    }
+}
+
+@container scroll-state(scrollable: block-end) {
+    .postman-pane-scroll::after {
+        opacity: 1;
+    }
+}
+
+@supports not (container-type: scroll-state) {
+    .postman-pane-scroll::before,
+    .postman-pane-scroll::after {
+        animation: postman-scroll-shadow linear both;
+        animation-timeline: scroll();
+    }
+
+    .postman-pane-scroll::before {
+        animation-range: 0 2rem;
+    }
+
+    .postman-pane-scroll::after {
+        animation-direction: reverse;
+        animation-range: calc(100% - 2rem) 100%;
+    }
+}
+
+@keyframes postman-scroll-shadow {
+    to {
+        opacity: 1;
+    }
+}
+
+[popover].postman-share-popover {
+    width: min(19.5rem, calc(100vw - 1.5rem));
+    padding: 0;
+    border: 1px solid rgb(226 232 240);
+    border-radius: 0.75rem;
+    background: #ffffff;
+    color: rgb(15 23 42);
+    box-shadow:
+        0 16px 36px -8px rgb(15 23 42 / 0.18),
+        0 4px 12px -2px rgb(15 23 42 / 0.08);
+    overflow: hidden;
+}
+
+:host-context(.dark) [popover].postman-share-popover {
+    border-color: rgb(30 41 59);
+    background: rgb(15 23 42);
+    color: rgb(248 250 252);
+    box-shadow:
+        0 20px 44px -8px rgb(0 0 0 / 0.5),
+        0 4px 12px -2px rgb(0 0 0 / 0.35);
+}
+
+@supports (position-area: block-end) {
+    [popover].postman-share-popover {
+        inset: auto;
+        margin: 0.35rem 0 0 0;
+        position-area: block-end span-inline-start;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+}
+
+[popover].postman-share-popover:is(:popover-open, .\\:popover-open) {
+    display: block;
+    animation: postman-share-in 140ms ease-out both;
+}
+
+@keyframes postman-share-in {
+    from {
+        opacity: 0;
+        scale: 0.96;
+    }
 }

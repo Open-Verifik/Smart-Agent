@@ -1,0 +1,178 @@
+<ng-container *transloco="let t">
+    <div [formGroup]="integrationsGroup" class="kyb-journey">
+        <div class="kyb-intro">
+            <div class="kyb-intro__icon">
+                <mat-icon>hub</mat-icon>
+            </div>
+            <div>
+                <h2>{{ t('smartBusiness.setup.integrations.bannerTitle') }}</h2>
+                <p>{{ t('smartBusiness.setup.integrations.bannerSubtitle') }}</p>
+            </div>
+        </div>
+
+        <ol class="kyb-timeline">
+            <!-- Stage 1: Redirect URL -->
+            <li class="kyb-stage">
+                <div class="kyb-stage__marker">1</div>
+                <section class="kyb-panel">
+                    <header class="kyb-panel__header">
+                        <div>
+                            <span class="kyb-panel__eyebrow">
+                                {{ t('smartEnrollProjects.setup.documents.journey.stage', { number: 1 }) }}
+                            </span>
+                            <h3>{{ t('smartEnrollProjects.setup.integrations.redirect.title') }}</h3>
+                            <p>{{ t('smartBusiness.setup.integrations.redirectUrlHint') }}</p>
+                        </div>
+                        <span class="kyb-panel__status">
+                            {{ redirectStatusLabel || t('smartEnrollProjects.setup.integrations.journey.notConfigured') }}
+                        </span>
+                    </header>
+
+                    <div class="panel-body">
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                            <mat-label>{{ t('smartBusiness.setup.integrations.redirectUrlLabel') }}</mat-label>
+                            <input
+                                matInput
+                                type="url"
+                                formControlName="redirectUrl"
+                                [placeholder]="t('smartBusiness.setup.integrations.redirectUrlPlaceholder')"
+                                autocorrect="off"
+                                autocapitalize="none"
+                                spellcheck="false"
+                            />
+                        </mat-form-field>
+
+                        @if (integrationsGroup.get('redirectUrl')?.value) {
+                            <div class="info-note">
+                                <mat-icon>link</mat-icon>
+                                <span
+                                    class="break-all"
+                                    [innerHTML]="
+                                        t('smartEnrollProjects.setup.integrations.redirect.exampleUrl', {
+                                            url: exampleRedirectUrl
+                                        })
+                                    "
+                                ></span>
+                            </div>
+                        }
+                    </div>
+                </section>
+            </li>
+
+            <!-- Stage 2: Webhook -->
+            <li class="kyb-stage">
+                <div class="kyb-stage__marker">2</div>
+                <section class="kyb-panel">
+                    <header class="kyb-panel__header">
+                        <div>
+                            <span class="kyb-panel__eyebrow">
+                                {{ t('smartEnrollProjects.setup.documents.journey.stage', { number: 2 }) }}
+                            </span>
+                            <h3>{{ t('smartEnrollProjects.setup.integrations.webhook.title') }}</h3>
+                            <p>{{ t('smartBusiness.setup.integrations.webhookHint') }}</p>
+                        </div>
+                        <span class="kyb-panel__status">
+                            {{ webhookStatusLabel || t('smartEnrollProjects.setup.integrations.webhook.none') }}
+                        </span>
+                    </header>
+
+                    <div class="panel-body">
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                            <mat-label>{{ t('smartBusiness.setup.integrations.webhookLabel') }}</mat-label>
+                            <input
+                                matInput
+                                type="url"
+                                formControlName="webhook"
+                                [placeholder]="t('smartBusiness.setup.integrations.webhookPlaceholder')"
+                                autocorrect="off"
+                                autocapitalize="none"
+                                spellcheck="false"
+                            />
+                        </mat-form-field>
+                    </div>
+                </section>
+            </li>
+
+            <!-- Stage 3: Access Filters & Database Strategy -->
+            <li class="kyb-stage">
+                <div class="kyb-stage__marker">3</div>
+                <section class="kyb-panel">
+                    <header class="kyb-panel__header">
+                        <div>
+                            <span class="kyb-panel__eyebrow">
+                                {{ t('smartEnrollProjects.setup.documents.journey.stage', { number: 3 }) }}
+                            </span>
+                            <h3>{{ t('smartBusiness.setup.integrations.filteringTitle') }}</h3>
+                            <p>{{ t('smartBusiness.setup.integrations.filteringSubtitle') }}</p>
+                        </div>
+                        <span class="kyb-panel__status">
+                            {{ integrationsGroup.get('source')?.value || 'NONE' }}
+                        </span>
+                    </header>
+
+                    <div class="panel-body">
+                        <div>
+                            <span class="countries-box__label block mb-2">
+                                {{ t('smartBusiness.setup.integrations.validationSourceLabel') }}
+                            </span>
+                            <mat-button-toggle-group
+                                formControlName="source"
+                                class="requirement-options requirement-options--flush"
+                                [hideSingleSelectionIndicator]="true"
+                            >
+                                <mat-button-toggle value="NONE">
+                                    <span class="requirement-option">
+                                        <strong>{{ t('smartEnrollProjects.setup.integrations.source.none') }}</strong>
+                                        <small>{{ t('smartBusiness.setup.integrations.sourceNone') }}</small>
+                                    </span>
+                                </mat-button-toggle>
+                                <mat-button-toggle value="API">
+                                    <span class="requirement-option">
+                                        <strong>{{ t('smartEnrollProjects.setup.integrations.source.api') }}</strong>
+                                        <small>{{ t('smartBusiness.setup.integrations.sourceApi') }}</small>
+                                    </span>
+                                </mat-button-toggle>
+                                <mat-button-toggle value="DATABASE">
+                                    <span class="requirement-option">
+                                        <strong>Database</strong>
+                                        <small>{{ t('smartBusiness.setup.integrations.sourceDatabase') }}</small>
+                                    </span>
+                                </mat-button-toggle>
+                            </mat-button-toggle-group>
+                        </div>
+
+                        <div>
+                            <span class="countries-box__label block mb-2">
+                                {{ t('smartBusiness.setup.integrations.filterStrategyLabel') }}
+                            </span>
+                            <mat-button-toggle-group
+                                formControlName="strategy"
+                                class="requirement-options requirement-options--flush"
+                                [hideSingleSelectionIndicator]="true"
+                            >
+                                <mat-button-toggle value="none">
+                                    <span class="requirement-option">
+                                        <strong>{{ t('smartBusiness.setup.integrations.strategyNone') }}</strong>
+                                        <small>{{ t('smartEnrollProjects.setup.integrations.journey.sourceHelp.none') }}</small>
+                                    </span>
+                                </mat-button-toggle>
+                                <mat-button-toggle value="blacklist">
+                                    <span class="requirement-option">
+                                        <strong>Blocklist</strong>
+                                        <small>{{ t('smartBusiness.setup.integrations.strategyBlacklist') }}</small>
+                                    </span>
+                                </mat-button-toggle>
+                                <mat-button-toggle value="whitelist">
+                                    <span class="requirement-option">
+                                        <strong>Allowlist</strong>
+                                        <small>{{ t('smartBusiness.setup.integrations.strategyWhitelist') }}</small>
+                                    </span>
+                                </mat-button-toggle>
+                            </mat-button-toggle-group>
+                        </div>
+                    </div>
+                </section>
+            </li>
+        </ol>
+    </div>
+</ng-container>

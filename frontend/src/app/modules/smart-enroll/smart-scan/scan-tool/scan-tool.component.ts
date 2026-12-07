@@ -21,8 +21,13 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Subscription } from 'rxjs';
+import {
+    BarcodeValidationPanelComponent,
+    type CedulaBarcodeValidation,
+} from '../../projects/barcode-validation-panel.component';
 import { ImagePreviewDialogComponent } from '../../projects/image-preview-dialog.component';
 import { SmartScanService } from '../smart-scan.service';
 import { ScanToolReviewStepComponent } from './scan-tool-review-step.component';
@@ -54,6 +59,7 @@ const COUNTRY_FLAGS: Record<string, string> = {
     norway: '🇳🇴', denmark: '🇩🇰', finland: '🇫🇮', ireland: '🇮🇪',
     philippines: '🇵🇭', thailand: '🇹🇭', indonesia: '🇮🇩', malaysia: '🇲🇾',
     singapore: '🇸🇬', vietnam: '🇻🇳', taiwan: '🇹🇼', 'hong kong': '🇭🇰',
+    world: '🌐',
 };
 
 @Component({
@@ -72,9 +78,11 @@ const COUNTRY_FLAGS: Record<string, string> = {
         MatChipsModule,
         MatMenuModule,
         MatProgressSpinnerModule,
+        MatSlideToggleModule,
         TranslocoModule,
         ScanToolReviewStepComponent,
         ScanToolSmartCheckResultComponent,
+        BarcodeValidationPanelComponent,
     ],
     templateUrl: './scan-tool.component.html',
     styleUrls: ['./scan-tool.component.scss'],
@@ -126,6 +134,7 @@ export class ScanToolComponent implements OnInit, OnDestroy {
     backFile: File | null = null;
     backUrl: string | null = null;
     requiresBackSide = false;
+    colombianBarcodeValidation = false;
 
     scanResult = this._scanService.scanResult;
     scanLoading = this._scanService.scanLoading;
@@ -145,6 +154,18 @@ export class ScanToolComponent implements OnInit, OnDestroy {
 
     private readonly _flowStepOrder: ScanToolStep[] = ['select', 'preview', 'upload', 'results'];
 
+    get isBusinessMode(): boolean {
+        return this._router.url.startsWith('/smart-business');
+    }
+
+    get scanTarget(): 'business' | 'personal' {
+        return this.isBusinessMode ? 'business' : 'personal';
+    }
+
+    get basePath(): string {
+        return this.isBusinessMode ? '/smart-business/smart-scan' : '/smart-enroll/smart-scan';
+    }
+
     ngOnInit() {
         this._scanService.resetScanState();
         this._scanService.documentTypes.set([]);
@@ -154,13 +175,20 @@ export class ScanToolComponent implements OnInit, OnDestroy {
         this.bindStepToUrl();
         if (this.requestedValidationId) this.loadRequestedValidation(this.requestedValidationId);
         this.loadRecentTypes();
-        this._countriesSub = this._scanService.getDocumentTypeCountries().subscribe({
+        this._countriesSub = this._scanService.getDocumentTypeCountries(this.scanTarget).subscribe({
             next: (countries) => {
                 this.countries = countries;
                 const match = countries.find(
                     (country) => country.toLowerCase() === requestedCountry.toLowerCase()
                 );
-                if (match) this.toggleCountry(match);
+                if (match) {
+                    this.toggleCountry(match);
+                } else if (this.isBusinessMode && countries.length > 0) {
+                    const defaultKybCountry =
+                        countries.find((c) => c.toLowerCase() === 'colombia') || countries[0];
+                    this.toggleCountry(defaultKybCountry);
+                    this.countryPickerOpen = true;
+                }
                 this._cdr.markForCheck();
             },
             error: () => {
@@ -235,14 +263,14 @@ export class ScanToolComponent implements OnInit, OnDestroy {
 
     useMyFields(documentType: DocumentType, event?: Event) {
         event?.stopPropagation();
-        this._router.navigate(['/smart-enroll/smart-scan/document-type/new'], {
+        this._router.navigate([`${this.basePath}/document-type/new`], {
             queryParams: { fork: documentType._id },
         });
     }
 
     private loadRecentTypes() {
         this.recentLoading = true;
-        this._scanService.getRecentDocumentTypes().subscribe({
+        this._scanService.getRecentDocumentTypes(this.scanTarget).subscribe({
             next: (rows) => {
                 this.recentTypes = rows;
                 this.recentLoading = false;
@@ -352,7 +380,9 @@ export class ScanToolComponent implements OnInit, OnDestroy {
         this._scanService.documentTypes.set([]);
         this._cdr.markForCheck();
 
-        this._documentTypesSub = this._scanService.getDocumentTypes(country, this.showMine).subscribe({
+        this._documentTypesSub = this._scanService
+            .getDocumentTypes(country, this.showMine, this.scanTarget)
+            .subscribe({
             next: () => {
                 const types = this._scanService.documentTypes();
                 this.categories = [...new Set(types.map((t) => t.category).filter(Boolean))].sort();
@@ -427,7 +457,7 @@ export class ScanToolComponent implements OnInit, OnDestroy {
 
     editDocumentType(documentType: DocumentType, event?: Event) {
         event?.stopPropagation();
-        this._router.navigate(['/smart-enroll/smart-scan/document-type', documentType._id]);
+        this._router.navigate([`${this.basePath}/document-type`, documentType._id]);
     }
 
     editContextDocumentType() {
@@ -586,7 +616,7 @@ export class ScanToolComponent implements OnInit, OnDestroy {
         const documentType = this.selectedDocType();
         if (!documentType) return;
         if (documentType.client) {
-            this._router.navigate(['/smart-enroll/smart-scan/document-type', documentType._id], {
+            this._router.navigate([`${this.basePath}/document-type`, documentType._id], {
                 queryParams: { step: 'smartCheck' },
             });
             return;
@@ -696,7 +726,11 @@ export class ScanToolComponent implements OnInit, OnDestroy {
         const backImage = this.backFile ? await this.fileToBase64(this.backFile) : undefined;
 
         const templateId = this._scanService.selectedPromptTemplate()?._id;
-        this._scanService.scanDocument(docType.code, image, backImage, templateId).subscribe({
+        const barcodeCheck =
+            this.colombianBarcodeValidation && this.offersColombianBarcodeValidation();
+        this._scanService
+            .scanDocument(docType.code, image, backImage, templateId, barcodeCheck)
+            .subscribe({
             next: () => {
                 this.writeStep('results', true);
                 const cls = this.getClassification();
@@ -718,6 +752,7 @@ export class ScanToolComponent implements OnInit, OnDestroy {
         this.frontUrl = null;
         this.backFile = null;
         this.backUrl = null;
+        this.colombianBarcodeValidation = false;
         this.clearCountrySelection();
         this.lastCountry = '';
         this.lastCategory = '';
@@ -733,19 +768,41 @@ export class ScanToolComponent implements OnInit, OnDestroy {
             this._location.back();
             return;
         }
-        this._router.navigate(['/smart-enroll/smart-scan/list']);
+        this._router.navigate([`${this.basePath}/list`]);
     }
 
     goToList() {
-        this._router.navigate(['/smart-enroll/smart-scan/list']);
+        this._router.navigate([`${this.basePath}/list`]);
     }
 
     getExtractionFields(): Array<{ key: string; value: unknown }> {
         const extraction = this.scanResult()?.OCRExtraction;
         if (!extraction || typeof extraction !== 'object') return [];
         return Object.entries(extraction)
-            .filter(([k]) => k !== 'documentClassification' && k !== 'smartCheck' && !k.startsWith('_'))
+            .filter(
+                ([k]) =>
+                    k !== 'documentClassification' &&
+                    k !== 'barcodeValidation' &&
+                    k !== 'smartCheck' &&
+                    !k.startsWith('_')
+            )
             .map(([key, value]) => ({ key, value }));
+    }
+
+    barcodeValidation(): CedulaBarcodeValidation | null {
+        const extraction = this.scanResult()?.OCRExtraction as {
+            barcodeValidation?: CedulaBarcodeValidation;
+        } | undefined;
+        return extraction?.barcodeValidation ?? null;
+    }
+
+    offersColombianBarcodeValidation(): boolean {
+        const doc = this.selectedDocType();
+        if (!doc) return false;
+        const country = (doc.country || '').trim().toLowerCase();
+        if (country !== 'colombia') return false;
+        const code = (doc.code || '').trim().toUpperCase();
+        return code === 'CC' || code.includes('CEDULA') || code.includes('CÉDULA');
     }
 
     extractionSections(): Array<{ id: string; labelKey: string; fields: Array<{ key: string; value: unknown }> }> {

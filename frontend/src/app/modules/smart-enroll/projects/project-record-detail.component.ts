@@ -1,6 +1,6 @@
 import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -13,8 +13,11 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { DateTime } from 'luxon';
 import { NgxPrintDirective } from 'ngx-print';
-import { finalize, forkJoin, Subscription } from 'rxjs';
+import { catchError, finalize, forkJoin, of, Subscription } from 'rxjs';
 import { environment } from 'environments/environment';
+import { DataRetentionService } from 'app/core/data-retention/data-retention.service';
+import { manualEraseErrorKey } from 'app/core/data-retention/manual-erase.util';
+import { HasStaffPermissionDirective } from 'app/core/permissions';
 import { BarcodeValidationPanelComponent, type CedulaBarcodeValidation } from './barcode-validation-panel.component';
 import { WebhookEventsComponent } from '../../smart-monitor/webhooks/webhook-events.component';
 import { ScanDeleteConfirmDialogComponent } from '../smart-scan/scan-delete-confirm-dialog.component';
@@ -58,7 +61,11 @@ import {
     compareMinScoreDisplayPercent,
     documentFaceReasonKey,
     governmentNameResponse,
+    isDocNoStorage,
+    isDocPurged,
     isDocumentTypeUndetected,
+    isFaceNoStorage,
+    isFacePurged,
     isNameVerificationPerformed,
     livenessAttemptUsage,
     livenessMinScoreDisplayPercent,
@@ -67,6 +74,8 @@ import {
     normalizeUnitScore,
     pickEnrollmentFaceMedia,
     recordFullName,
+    recordRetentionNotice,
+    requiresDocumentRescan,
     resolveCompareStatus,
     resolveLivenessMinScoreUnit,
     resolveOtpStepState,
@@ -78,6 +87,7 @@ import {
     type GovernmentNameResponse,
     type ManualVerificationReason,
     type NameVerificationSkip,
+    type RecordRetentionNotice,
     type StepId,
     type StepState,
 } from './app-registration-record.utils';
@@ -90,6 +100,7 @@ import type {
     ManualReviewLogEntry,
     ResolvableAppRegistrationStatus,
 } from './smart-enroll-projects.types';
+import type { DocumentClassification } from '../smart-scan/smart-scan.types';
 
 /** Name-match metrics for one source, with an explicit "did the lookup run" flag. */
 interface NameMatchColumn {
@@ -230,6 +241,7 @@ const RESUME_DOCUMENT_OCR_EXCLUDE = new Set<string>([
         BarcodeValidationPanelComponent,
         TranslocoModule,
         WebhookEventsComponent,
+        HasStaffPermissionDirective,
     ],
     templateUrl: './project-record-detail.component.html',
     styleUrls: ['./project-record-detail.component.scss'],
@@ -243,6 +255,7 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     private _cdr = inject(ChangeDetectorRef);
     private _dialog = inject(MatDialog);
     private _snackBar = inject(MatSnackBar);
+    private _retention = inject(DataRetentionService);
     private _clipboard = inject(Clipboard);
 
     private readonly _resendForbiddenStatuses = new Set(['COMPLETED_WITHOUT_KYC', 'COMPLETED', 'FAILED']);
@@ -255,6 +268,12 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     /** fieldLabel() runs per row on every change detection pass; keyed by `lang|field`. */
     private _fieldLabelCache = new Map<string, string>();
 
+    @Input() embeddedProjectId = '';
+    @Input() embeddedRecordId = '';
+    @Input() businessRecordId = '';
+    @Input() businessCompanyName = '';
+    @Output() backToBusinessRecord = new EventEmitter<void>();
+
     projectId = '';
     recordId = '';
     loading = signal(true);
@@ -266,21 +285,31 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     activeStep = signal<StepId>('information');
     deleteLoading = signal(false);
     deleteErrorKey = signal<string | null>(null);
+    /** `null` means the flag could not be resolved, so the button stays available. */
+    allowManualDelete = signal<boolean | null>(null);
+    eraseAccessLoading = signal(false);
+    eraseLoading = signal(false);
+    eraseErrorKey = signal<string | null>(null);
     exportLoading = signal(false);
     devView = signal(false);
     nameActionLoading = signal(false);
     compareActionLoading = signal(false);
 
     ngOnInit(): void {
-        this.projectId = this._route.snapshot.paramMap.get('projectId') ?? '';
-        this.recordId = this._route.snapshot.paramMap.get('recordId') ?? '';
+        this.projectId = this.embeddedProjectId || this._route.snapshot.paramMap.get('projectId') || '';
+        this.businessRecordId = this.businessRecordId || this._route.snapshot.paramMap.get('businessRecordId') || '';
+        this.recordId =
+            this.embeddedRecordId ||
+            this._route.snapshot.paramMap.get('appRegistrationId') ||
+            this._route.snapshot.paramMap.get('recordId') ||
+            '';
         if (!this.projectId || !this.recordId) {
-            this._router.navigate(['/smart-enroll/projects']);
+            this._router.navigate([this.businessRecordId ? '/smart-business/projects' : '/smart-enroll/projects']);
             return;
         }
 
         this._sub = forkJoin({
-            project: this._projectsService.getProject(this.projectId),
+            project: this._projectsService.getProject(this.projectId).pipe(catchError(() => of(null))),
             record: this._projectsService.getAppRegistration(this.recordId),
         }).subscribe({
             next: ({ project, record }) => {
@@ -289,7 +318,11 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
                     this.loading.set(false);
                     return;
                 }
-                const recProject = record.project as string | undefined;
+                const recProjectRaw = record.project as unknown;
+                const recProject =
+                    typeof recProjectRaw === 'object' && recProjectRaw !== null && '_id' in recProjectRaw
+                        ? String((recProjectRaw as { _id: unknown })._id)
+                        : (recProjectRaw as string | undefined);
                 if (recProject && recProject !== this.projectId) {
                     this.errorKey.set('smartEnrollProjects.recordDetail.wrongProject');
                     this.loading.set(false);
@@ -298,6 +331,7 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
                 this.project.set(project);
                 this.record.set(record);
                 this._initOcr(record);
+                this.loadEraseAccess();
                 this.loading.set(false);
                 this._cdr.markForCheck();
                 queueMicrotask(() => this._setupScrollSpy());
@@ -315,10 +349,22 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     }
 
     goBack(): void {
+        if (this.backToBusinessRecord.observed) {
+            this.backToBusinessRecord.emit();
+            return;
+        }
+        if (this.businessRecordId) {
+            this._router.navigate(['/smart-business/projects', this.projectId, 'records', this.businessRecordId]);
+            return;
+        }
         this._router.navigate(['/smart-enroll/projects', this.projectId, 'records']);
     }
 
     goProjects(): void {
+        if (this.businessRecordId || this.backToBusinessRecord.observed) {
+            this._router.navigate(['/smart-business/projects']);
+            return;
+        }
         this._router.navigate(['/smart-enroll/projects']);
     }
 
@@ -490,6 +536,69 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
         });
     }
 
+    /**
+     * Login rows are app logins, not app registrations, so they have no erase route.
+     */
+    showManualErase(): boolean {
+        const record = this.record();
+        if (!record) return false;
+        const flow = record.projectFlow as { type?: string } | undefined;
+        return flow?.type !== 'login';
+    }
+
+    /**
+     * Uses the project already loaded on this page, then the cached account setting.
+     */
+    loadEraseAccess(): void {
+        const project = this.project();
+        this.eraseAccessLoading.set(true);
+        this._retention
+            .resolveAllowManualDelete({
+                projectId: this.projectId,
+                projectRetention: project?.dataRetention ?? null,
+                projectRetentionLoaded: project != null,
+            })
+            .pipe(finalize(() => this.eraseAccessLoading.set(false)))
+            .subscribe((allowed) => this.allowManualDelete.set(allowed));
+    }
+
+    /** Asks, then erases stored data for this enrollee and reloads the purged view. */
+    confirmEraseData(): void {
+        const record = this.record();
+        if (!record?._id || this.eraseLoading() || this.eraseAccessLoading() || this.allowManualDelete() === false) return;
+        if (!this.showManualErase()) return;
+
+        this.eraseErrorKey.set(null);
+        this._dialog
+            .open(ScanDeleteConfirmDialogComponent, {
+                width: '440px',
+                data: {
+                    titleKey: 'settings.dataRetention.eraseConfirmTitle',
+                    messageKey: 'settings.dataRetention.eraseConfirmEnrollment',
+                    cancelKey: 'settings.dataRetention.eraseConfirmCancel',
+                    confirmKey: 'settings.dataRetention.eraseConfirmAction',
+                },
+            })
+            .afterClosed()
+            .subscribe((confirmed) => {
+                if (!confirmed || !this.record()?._id) return;
+                const id = this.record()!._id;
+                this.eraseLoading.set(true);
+                this._retention
+                    .eraseAppRegistrationData(id)
+                    .pipe(finalize(() => this.eraseLoading.set(false)))
+                    .subscribe({
+                        next: () => {
+                            this._snackBar.open(this._transloco.translate('settings.dataRetention.eraseSuccess'), undefined, {
+                                duration: 4000,
+                            });
+                            this.reloadRecord(id);
+                        },
+                        error: (err: unknown) => this.showEraseError(err),
+                    });
+            });
+    }
+
     confirmDeleteRecord(): void {
         const r = this.record();
         if (!r?._id || this.deleteLoading()) return;
@@ -528,6 +637,30 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
                         },
                     });
             });
+    }
+
+    private reloadRecord(id: string): void {
+        this._projectsService.getAppRegistration(id).subscribe({
+            next: (record) => {
+                if (!record) return;
+                this.record.set(record);
+                this._initOcr(record);
+                this._cdr.markForCheck();
+            },
+            error: () => {
+                this.eraseErrorKey.set('settings.dataRetention.eraseRefreshFailed');
+                this._snackBar.open(this._transloco.translate('settings.dataRetention.eraseRefreshFailed'), undefined, {
+                    duration: 5000,
+                });
+            },
+        });
+    }
+
+    private showEraseError(err: unknown): void {
+        const key = manualEraseErrorKey(err);
+        if (key === 'settings.dataRetention.eraseDisabled') this.allowManualDelete.set(false);
+        this.eraseErrorKey.set(key);
+        this._snackBar.open(this._transloco.translate(key), undefined, { duration: 5000 });
     }
 
     canResendLink(): boolean {
@@ -625,6 +758,22 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     }
 
     /**
+     * Extract the user's real full name (not email/phone fallback) for PDF export filenames.
+     */
+    private _exportCandidateName(r: AppRegistrationDetail): string | null {
+        const iv = r.informationValidation as Record<string, unknown> | null | undefined;
+        const full = iv?.['fullName'];
+        if (typeof full === 'string' && full.trim()) return full.trim();
+        const parts = [iv?.['firstName'], iv?.['lastName']].filter(
+            (x): x is string => typeof x === 'string' && x.trim().length > 0
+        );
+        if (parts.length) return parts.join(' ');
+        const personName = (r.person as { name?: string } | null | undefined)?.name;
+        if (typeof personName === 'string' && personName.trim()) return personName.trim();
+        return null;
+    }
+
+    /**
      * Request the backend-rendered CV PDF and download it via a temporary blob URL.
      */
     downloadCv(): void {
@@ -633,7 +782,7 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
         this.exportLoading.set(true);
         this._cdr.markForCheck();
         this._projectsService
-            .exportAppRegistrationCV(r._id, this._currentLanguage())
+            .exportAppRegistrationCV(r._id, this._currentLanguage(), this._exportCandidateName(r))
             .pipe(
                 finalize(() => {
                     this.exportLoading.set(false);
@@ -968,6 +1117,30 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
         return '';
     }
 
+    isRecordFaceNoStorage(r: AppRegistrationDetail | null): boolean {
+        return isFaceNoStorage(r, this.project()?.dataRetention);
+    }
+
+    isRecordFacePurged(r: AppRegistrationDetail | null): boolean {
+        return isFacePurged(r);
+    }
+
+    isRecordDocNoStorage(r: AppRegistrationDetail | null): boolean {
+        return isDocNoStorage(r, this.project()?.dataRetention);
+    }
+
+    isRecordDocPurged(r: AppRegistrationDetail | null): boolean {
+        return isDocPurged(r);
+    }
+
+    isRecordRescanRequired(r: AppRegistrationDetail | null): boolean {
+        return requiresDocumentRescan(r);
+    }
+
+    retentionNotice(r: AppRegistrationDetail | null): RecordRetentionNotice | null {
+        return recordRetentionNotice(r, this.project()?.dataRetention);
+    }
+
     showNameMatch(): boolean {
         return showNameVerificationSection(this.project(), this.record());
     }
@@ -1071,6 +1244,18 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
             ?.OCRExtraction;
 
         return extraction?.barcodeValidation || null;
+    }
+
+    documentClassification(): DocumentClassification | null {
+        const extraction = (this.record()?.documentValidation as { OCRExtraction?: { documentClassification?: DocumentClassification } } | null)
+            ?.OCRExtraction;
+
+        return extraction?.documentClassification || null;
+    }
+
+    classificationConfidencePercent(classification: DocumentClassification | null): number {
+        if (!classification || typeof classification.confidence !== 'number') return 0;
+        return Math.round(classification.confidence > 1 ? classification.confidence : classification.confidence * 100);
     }
 
     /** Translated label for a decoded failure reason. */

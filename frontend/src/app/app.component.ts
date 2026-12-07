@@ -4,6 +4,7 @@ import { filter } from 'rxjs/operators';
 import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
 import { AuthService } from 'app/core/auth/auth.service';
 import { AuthUtils } from 'app/core/auth/auth.utils';
+import { isStaffSessionRevoked } from 'app/core/auth/session-rejection';
 import { AuthApiService } from 'app/core/services/auth-api.service';
 import { SessionService } from 'app/core/services/session.service';
 import { UserService } from 'app/core/user/user.service';
@@ -23,11 +24,15 @@ export class AppComponent implements OnInit {
     private _accountEnvironment = inject(AccountEnvironmentService);
     private _router = inject(Router);
     private _onboardingService = inject(OnboardingService);
+    private _urlTokenCaptured = false;
 
     /**
      * Constructor
      */
-    constructor() {}
+    constructor() {
+        // Capture SSO token before guards, resolvers, or child components inspect localStorage.
+        this._captureTokenFromUrl();
+    }
 
     ngOnInit(): void {
         /**
@@ -58,14 +63,25 @@ export class AppComponent implements OnInit {
      * @private
      */
     private _captureTokenFromUrl(): void {
+        if (this._urlTokenCaptured || typeof window === 'undefined') {
+            return;
+        }
+        this._urlTokenCaptured = true;
+
         const path = window.location.pathname || '';
 
-        // Bridge route owns exchange + final JWT flow (see BridgeComponent).
-        if (path.includes('/bridge') || path.includes('/proposal')) {
+        // Bridge and SmartAccess test callback routes handle incoming tokens directly without /v2/auth/project-login.
+        if (
+            path.includes('/bridge') ||
+            path.includes('/proposal') ||
+            path.includes('/smart-access-callback') ||
+            path.includes('/smart-access-preview')
+        ) {
             return;
         }
 
-        const urlParams = new URL(window.location.href).searchParams;
+        const currentUrl = new URL(window.location.href);
+        const urlParams = currentUrl.searchParams;
         const tokenFromUrl = urlParams.get('token');
         const userFromUrl = urlParams.get('user');
         const projectType = (urlParams.get('type') || '').trim();
@@ -102,6 +118,17 @@ export class AppComponent implements OnInit {
                 console.warn('[AppComponent] Failed to decode user data from URL', e);
             }
         }
+
+        // Strip sensitive token/user query parameters while keeping the destination screen path
+        urlParams.delete('token');
+        urlParams.delete('user');
+        const remainingQuery = urlParams.toString();
+        const cleanedUrl = `${currentUrl.pathname}${remainingQuery ? `?${remainingQuery}` : ''}${currentUrl.hash}`;
+        window.history.replaceState(
+            window.history.state,
+            typeof document !== 'undefined' ? document.title : '',
+            cleanedUrl
+        );
     }
 
     /**
@@ -131,6 +158,16 @@ export class AppComponent implements OnInit {
 
         // Valid token exists, attempt to sync state with API
         this._syncUserSession(token);
+    }
+
+    /**
+     * Drops a `staff_session_revoked` boot and opens sign-in.
+     * Does not apply the cached account and does not call token refresh.
+     * @private
+     */
+    private _rejectRevokedSession(): void {
+        this._authService.signOut(true);
+        this._sessionService.handleRevokedSession();
     }
 
     /**
@@ -167,8 +204,8 @@ export class AppComponent implements OnInit {
             },
             error: (err) => {
                 console.error('[AppComponent] Background session sync failed', err);
-                if (err.status === 401 || err.status === 403 || err.status === 404) {
-                    this._purgeExpiredSession();
+                if (isStaffSessionRevoked(err)) {
+                    this._rejectRevokedSession();
                 }
             },
         });
@@ -179,7 +216,7 @@ export class AppComponent implements OnInit {
      * @private
      */
     private _trackOnboardingVisited(url: string): void {
-        if (!this._sessionService.hasValidAuthentication()) {
+        if (!this._sessionService.hasValidAuthentication() || this._onboardingService.areAllTasksCompleted()) {
             return;
         }
 

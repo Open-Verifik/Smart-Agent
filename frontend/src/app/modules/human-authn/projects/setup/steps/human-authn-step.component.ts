@@ -8,9 +8,15 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatSliderModule } from '@angular/material/slider';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslocoModule } from '@jsverse/transloco';
+import {
+    calibrateArcFaceCompareThreshold,
+    DEFAULT_ARCFACE_COMPARE_MIN_SCORE,
+    FACE_COMPARE_THRESHOLD_PRESETS,
+} from 'app/modules/smart-enroll/projects/app-registration-record.utils';
+
+let nextHumanAuthnSliderId = 0;
 
 export const HUMAN_AUTHN_TOLERANCES = ['SOFT', 'REGULAR', 'HARDENED', 'REGULAR_HARD', 'REGULAR_SOFT'] as const;
 export const HUMAN_AUTHN_PUBLIC_DATA_KEYS = ['fullName', 'email', 'phone', 'documentNumber'] as const;
@@ -37,16 +43,18 @@ const PUBLIC_DATA_SOURCES: Record<HumanAuthnPublicDataKey, 'signup' | 'documents
         MatInputModule,
         MatSelectModule,
         MatSlideToggleModule,
-        MatSliderModule,
         TranslocoModule,
     ],
     templateUrl: './human-authn-step.component.html',
-    styleUrl: './human-authn-step.component.scss',
+    styleUrls: ['../../../../../shared/setup-journey/_setup-journey.scss', './human-authn-step.component.scss'],
 })
 export class HumanAuthnModeStepComponent {
     @Input() form!: FormGroup;
 
     readonly tolerances = HUMAN_AUTHN_TOLERANCES;
+    readonly compareThresholdPresets = FACE_COMPARE_THRESHOLD_PRESETS;
+    readonly compareSliderId = `human-authn-compare-min-${nextHumanAuthnSliderId++}`;
+    readonly compareHelpId = `${this.compareSliderId}-help`;
     hideVerifierKey = true;
 
     get humanAuthnGroup(): FormGroup {
@@ -65,8 +73,29 @@ export class HumanAuthnModeStepComponent {
         return this.form.get('projectFlow.steps.document')?.value !== 'skip';
     }
 
+    get compareMinScoreUnitValue(): number {
+        const raw = this.humanAuthnGroup?.get('compareMinScore')?.value;
+        return Math.round(calibrateArcFaceCompareThreshold(raw, DEFAULT_ARCFACE_COMPARE_MIN_SCORE) * 100) / 100;
+    }
+
     get compareMinScoreDisplayValue(): string {
-        return `${Math.floor((this.humanAuthnGroup?.get('compareMinScore')?.value || 0) * 100)}%`;
+        return `${Math.round(this.compareMinScoreUnitValue * 100)}%`;
+    }
+
+    get compareMinScoreProgressPercent(): number {
+        return Math.max(0, Math.min(100, ((this.compareMinScoreUnitValue - 0.6) / 0.35) * 100));
+    }
+
+    isComparePresetActive(presetValue: number): boolean {
+        return Math.abs(this.compareMinScoreUnitValue - presetValue) < 0.005;
+    }
+
+    setCompareMinScorePreset(value: number): void {
+        const ctrl = this.humanAuthnGroup?.get('compareMinScore');
+        if (!ctrl) return;
+        ctrl.setValue(value);
+        ctrl.markAsDirty();
+        ctrl.markAsTouched();
     }
 
     get publicDataOptions(): Array<{ key: HumanAuthnPublicDataKey; available: boolean; source: 'signup' | 'documents' }> {
@@ -95,10 +124,10 @@ export class HumanAuthnModeStepComponent {
         return (this.humanAuthnGroup?.get('publicDataKeys')?.value || []).includes(key);
     }
 
-    onRequireLivenessChange(event: MatSlideToggleChange): void {
-        this.humanAuthnGroup.get('mode')?.setValue(event.checked ? 'active_user' : 'standard');
+    selectAccessMode(active: boolean): void {
+        this.humanAuthnGroup.get('mode')?.setValue(active ? 'active_user' : 'standard');
         this.humanAuthnGroup.get('mode')?.markAsDirty();
-        this.humanAuthnGroup.get('tolerance')?.setValue(event.checked ? 'HARDENED' : 'REGULAR');
+        this.humanAuthnGroup.get('tolerance')?.setValue(active ? 'HARDENED' : 'REGULAR');
         this.humanAuthnGroup.get('tolerance')?.markAsDirty();
     }
 

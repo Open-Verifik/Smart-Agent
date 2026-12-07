@@ -6,11 +6,14 @@ import {
     computed,
     DestroyRef,
     effect,
+    ElementRef,
     HostListener,
     inject,
+    NgZone,
     OnDestroy,
     OnInit,
     signal,
+    viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -33,9 +36,13 @@ import { catchError, debounceTime, distinctUntilChanged, firstValueFrom, map, of
 import { AgGridAngular } from 'ag-grid-angular';
 import { ColDef } from 'ag-grid-community';
 import * as XLSX from 'xlsx';
+import { hasColombiaVehicleReportSteps } from '../colombia-vehicle-report/colombia-vehicle-report.composer';
+import { SmartReportAgentKitComponent } from '../agent-kit/smart-report-agent-kit.component';
+import { SmartReportKitContext } from '../agent-kit/smart-report-kit-builders.util';
+import { extractRequiredFieldsFromConfig } from '../batch-required-fields.util';
 import { ReportBuilderPreviewDataService } from '../report-builder-preview-data.service';
-import { reportPaperSizeMm } from '../report-preview/report-preview.component';
 import { SendSampleModalComponent } from '../report-builder/send-sample-modal/send-sample-modal.component';
+import { applyTextCase, isReportTextCase } from '../report-text-case.util';
 import {
     BatchConfiguration,
     BatchStep,
@@ -123,8 +130,10 @@ const createReportViewerPaginatorIntl = (): MatPaginatorIntl => {
         MatFormFieldModule,
         MatInputModule,
         FormsModule,
+        SmartReportAgentKitComponent,
     ],
     templateUrl: './report-viewer.component.html',
+    styleUrls: ['./report-viewer.component.scss'],
     animations: [fuseAnimations],
 })
 export class ReportViewerComponent implements OnInit, OnDestroy {
@@ -139,9 +148,12 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
     private _transloco = inject(TranslocoService);
     private _cdr = inject(ChangeDetectorRef);
     private _destroyRef = inject(DestroyRef);
+    private _ngZone = inject(NgZone);
     // Route params
     configId = signal<string | null>(null);
     batchId = signal<string | null>(null);
+    agentKitDialogRef = viewChild<ElementRef<HTMLDialogElement>>('agentKitDialog');
+    private _kitPointerDownOutside = false;
 
     /** When set, show and generate report for this row only (from queryParam rowIndex). */
     selectedRowIndex = signal<number | null>(null);
@@ -166,6 +178,7 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
     private _htmlPreviewObjectUrl: string | null = null;
     private readonly _htmlPreviewRequest$ = new Subject<void>();
     private _htmlPreviewLoadSeq = 0;
+    private _htmlPreviewContextAbort: AbortController | null = null;
 
     // Step results layout: ordered list of step blocks (sequence + label)
     stepBlocksOrder = signal<StepBlockDescriptor[]>([]);
@@ -174,6 +187,8 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
     isLoading = signal(false);
     isGenerating = signal(false);
     isSending = signal(false);
+    isCreatingSignedLink = signal(false);
+    signedLinkTtl = signal<number>(3600);
     previewContextMenu = signal<{ x: number; y: number } | null>(null);
 
     /** Results display: PDF preview first, then table / json / excel */
@@ -361,14 +376,17 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
         return all[idx] ?? { inputData: {}, results: {} };
     });
 
-    previewPaperWidthMm = computed(() => {
-        const template = this.selectedTemplate();
-        return reportPaperSizeMm(template?.pageSize, template?.orientation || 'portrait').width;
-    });
-
     goToPreviewPage(index: number): void {
         const max = this.previewDataForAllRows().length - 1;
-        this.previewPageIndex.set(Math.min(Math.max(0, index), max));
+        const next = Math.min(Math.max(0, index), max);
+        if (next !== this.previewPageIndex()) {
+            this._clearGeneratedPdf();
+        }
+        this.previewPageIndex.set(next);
+    }
+
+    showHtmlPreview(): void {
+        this._clearGeneratedPdf();
     }
 
     /** Key `{rowIndex}_{sequence}` while that step JSON copy feedback is visible */
@@ -387,8 +405,10 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
         effect(() => {
             const batchId = this.batchId();
             const b = this.batch();
+            const config = this.configuration();
             this.selectedRowIndex();
-            if (!batchId || !b?.rows?.length) {
+            const steps = config?.steps ?? [];
+            if (!batchId || !b?.rows?.length || !steps.length || !hasColombiaVehicleReportSteps(steps)) {
                 this._composedReportsByRowIndex.set({});
                 return;
             }
@@ -422,7 +442,7 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
                     const template = this.selectedTemplate()!;
                     const sampleData = this._sampleDataForHtmlPreview();
                     return this._reportService
-                        .previewHtml(template, sampleData, { preview: false })
+                        .previewHtml(template, sampleData)
                         .pipe(
                             map((html) => ({ loadSeq, html })),
                             catchError(() => of({ loadSeq, html: null as string | null }))
@@ -445,11 +465,97 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
+        const dialog = this.agentKitDialogRef()?.nativeElement;
+        if (dialog?.open) {
+            dialog.returnValue = '';
+            dialog.close();
+        }
         this._composedReportsLoadSeq += 1;
         this._htmlPreviewLoadSeq += 1;
         this._clearJsonCopyTimer();
         this._clearGeneratedPdf();
         this._releaseHtmlPreviewUrl();
+    }
+
+    agentKitContext = computed<SmartReportKitContext>(() => {
+        const configuration = this.configuration();
+        const selectedTemplate = this.selectedTemplate();
+        const currentBatch = this.batch();
+        const currentReport = this.report();
+        const requiredFields = configuration ? extractRequiredFieldsFromConfig(configuration) : [];
+
+        return {
+            configId: this.configId() || configuration?._id || configuration?.id,
+            configName: configuration?.name || currentBatch?.name,
+            templateId: selectedTemplate?._id,
+            templateName: selectedTemplate?.name,
+            batchId: currentBatch?._id || this.batchId(),
+            reportId: currentReport?._id,
+            rowIndex: this.selectedRowIndex(),
+            webhookUrl: configuration?.notification?.webhookUrl || undefined,
+            requiredInputs: requiredFields.map((requiredField) => ({
+                field: requiredField.field,
+                required: requiredField.required,
+                enumValues: requiredField.enumValues,
+            })),
+        };
+    });
+
+    openAgentKitDialog(): void {
+        const dialog = this.agentKitDialogRef()?.nativeElement;
+        if (!dialog || dialog.open) return;
+        dialog.returnValue = '';
+        if (typeof dialog.showModal === 'function') {
+            dialog.showModal();
+        }
+    }
+
+    closeAgentKitDialog(): void {
+        const dialog = this.agentKitDialogRef()?.nativeElement;
+        if (dialog?.open) {
+            dialog.returnValue = '';
+            dialog.close();
+        }
+    }
+
+    onAgentKitPointerDown(event: PointerEvent): void {
+        if (typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype) {
+            this._kitPointerDownOutside = false;
+            return;
+        }
+        const dialog = this.agentKitDialogRef()?.nativeElement;
+        if (!dialog) {
+            this._kitPointerDownOutside = false;
+            return;
+        }
+        const boundingRect = dialog.getBoundingClientRect();
+        this._kitPointerDownOutside =
+            event.clientX < boundingRect.left ||
+            event.clientX > boundingRect.right ||
+            event.clientY < boundingRect.top ||
+            event.clientY > boundingRect.bottom;
+    }
+
+    onAgentKitPointerUp(event: PointerEvent): void {
+        if (typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype) {
+            this._kitPointerDownOutside = false;
+            return;
+        }
+        const dialog = this.agentKitDialogRef()?.nativeElement;
+        if (!dialog || !this._kitPointerDownOutside) {
+            this._kitPointerDownOutside = false;
+            return;
+        }
+        const boundingRect = dialog.getBoundingClientRect();
+        const isOutsideDialog =
+            event.clientX < boundingRect.left ||
+            event.clientX > boundingRect.right ||
+            event.clientY < boundingRect.top ||
+            event.clientY > boundingRect.bottom;
+        this._kitPointerDownOutside = false;
+        if (isOutsideDialog && dialog.open) {
+            dialog.close();
+        }
     }
 
     refreshHtmlPreview(): void {
@@ -481,14 +587,19 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
 
     private _setHtmlPreviewDocument(html: string): void {
         this._releaseHtmlPreviewUrl();
-        const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-        this._htmlPreviewObjectUrl = url;
-        this.htmlPreviewUrl.set(this._sanitizer.bypassSecurityTrustResourceUrl(url));
+        const safeHtml = html
+            .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+            .replace(/<script\b[^>]*\/?>/gi, '')
+            .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+        const previewObjectUrl = URL.createObjectURL(new Blob([safeHtml], { type: 'text/html' }));
+        this._htmlPreviewObjectUrl = previewObjectUrl;
+        this.htmlPreviewUrl.set(this._sanitizer.bypassSecurityTrustResourceUrl(previewObjectUrl));
         this.htmlPreviewError.set(null);
         this.htmlPreviewIframeHeightPx.set(null);
     }
 
     private _releaseHtmlPreviewUrl(): void {
+        this._unbindHtmlPreviewContextMenu();
         if (this._htmlPreviewObjectUrl) {
             URL.revokeObjectURL(this._htmlPreviewObjectUrl);
             this._htmlPreviewObjectUrl = null;
@@ -500,9 +611,55 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
     onHtmlPreviewIframeLoad(event: Event): void {
         const iframe = event.target as HTMLIFrameElement | null;
         if (!iframe) return;
+        this._applyIframeTextCase(iframe);
+        this._bindHtmlPreviewContextMenu(iframe);
         this._syncHtmlPreviewIframeHeight(iframe);
         window.setTimeout(() => this._syncHtmlPreviewIframeHeight(iframe), 150);
         window.setTimeout(() => this._syncHtmlPreviewIframeHeight(iframe), 600);
+    }
+
+    private _applyIframeTextCase(iframe: HTMLIFrameElement): void {
+        try {
+            const doc = iframe.contentDocument;
+            if (!doc) return;
+            doc.querySelectorAll<HTMLElement>('[style*="--text-case"]').forEach((host) => {
+                const mode = host.style.getPropertyValue('--text-case').trim();
+                if (!isReportTextCase(mode) || (mode !== 'sentence' && mode !== 'title')) return;
+                const walker = doc.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+                for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                    if (node.parentElement?.closest('[style*="--text-case"]') !== host) continue;
+                    if (node.nodeValue) {
+                        node.nodeValue = applyTextCase(node.nodeValue, mode);
+                    }
+                }
+            });
+        } catch {
+            /* ignore cross-origin access */
+        }
+    }
+
+    private _bindHtmlPreviewContextMenu(iframe: HTMLIFrameElement): void {
+        this._htmlPreviewContextAbort?.abort();
+        const doc = iframe.contentDocument;
+        if (!doc) return;
+        const abort = new AbortController();
+        this._htmlPreviewContextAbort = abort;
+        const onContextMenu = (event: MouseEvent) => {
+            event.preventDefault();
+            event.stopPropagation();
+            const rect = iframe.getBoundingClientRect();
+            this._ngZone.run(() =>
+                this._openPreviewContextMenu(rect.left + event.clientX, rect.top + event.clientY)
+            );
+        };
+        const onClick = () => this._ngZone.run(() => this.closePreviewContextMenu());
+        doc.addEventListener('contextmenu', onContextMenu, { signal: abort.signal });
+        doc.addEventListener('click', onClick, { signal: abort.signal });
+    }
+
+    private _unbindHtmlPreviewContextMenu(): void {
+        this._htmlPreviewContextAbort?.abort();
+        this._htmlPreviewContextAbort = null;
     }
 
     private _syncHtmlPreviewIframeHeight(iframe: HTMLIFrameElement): void {
@@ -511,11 +668,20 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
             if (!doc) return;
             const root = doc.documentElement;
             const body = doc.body;
+            const sheets = doc.querySelectorAll('.report-paper, .report-page');
+            let sheetBottom = 0;
+            sheets.forEach((sheet) => {
+                const rect = sheet.getBoundingClientRect();
+                const scrollTop = doc.scrollingElement?.scrollTop ?? body?.scrollTop ?? 0;
+                sheetBottom = Math.max(sheetBottom, rect.bottom + scrollTop);
+            });
+            const paddingBottom = body ? Number.parseFloat(doc.defaultView?.getComputedStyle(body).paddingBottom || '0') : 0;
             const height = Math.max(
                 root?.scrollHeight ?? 0,
                 root?.offsetHeight ?? 0,
                 body?.scrollHeight ?? 0,
-                body?.offsetHeight ?? 0
+                body?.offsetHeight ?? 0,
+                Math.ceil(sheetBottom + paddingBottom)
             );
             if (height > 0) this.htmlPreviewIframeHeightPx.set(height);
         } catch {
@@ -533,7 +699,11 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
                     : undefined,
             appFeature:
                 typeof step.appFeature === 'object' && step.appFeature != null
-                    ? { code: step.appFeature.code }
+                    ? {
+                          code: step.appFeature.code,
+                          ...(step.appFeature.name ? { name: step.appFeature.name } : {}),
+                          ...(step.appFeature.nameES ? { nameES: step.appFeature.nameES } : {}),
+                      }
                     : undefined,
         }));
     }
@@ -816,16 +986,37 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
             this._reportService.getTemplates(configId || undefined).subscribe({
                 next: (templates) => {
                     this.templates.set(templates);
-                    if (templates.length > 0) {
-                        const preferredId = config
+                    if (templates.length > 0 || this._route.snapshot.queryParamMap.get('templateId')) {
+                        const fromConfig = config
                             ? typeof config.preferredReportTemplate === 'string'
                                 ? config.preferredReportTemplate
                                 : config.preferredReportTemplate?._id
                             : null;
+                        const preferredId = this._route.snapshot.queryParamMap.get('templateId') || fromConfig;
                         const preferred = preferredId
                             ? templates.find((t) => t._id === preferredId)
                             : null;
-                        this.selectedTemplate.set(preferred ?? templates[0]);
+                        if (preferred) {
+                            this.selectedTemplate.set(preferred);
+                        } else if (preferredId) {
+                            this._reportService.getTemplate(preferredId).subscribe({
+                                next: (full) => {
+                                    if (!full?._id) {
+                                        if (templates[0]) this.selectedTemplate.set(templates[0]);
+                                        return;
+                                    }
+                                    this.templates.update((list) =>
+                                        list.some((item) => item._id === full._id) ? list : [full, ...list]
+                                    );
+                                    this.selectedTemplate.set(full);
+                                },
+                                error: () => {
+                                    if (templates[0]) this.selectedTemplate.set(templates[0]);
+                                },
+                            });
+                        } else if (templates[0]) {
+                            this.selectedTemplate.set(templates[0]);
+                        }
                     }
                     this.isLoading.set(false);
                 },
@@ -1095,9 +1286,10 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
 
     private _keepGeneratedPdf(blob: Blob): void {
         this._clearGeneratedPdf();
-        const url = URL.createObjectURL(blob);
-        this.pdfDataUrl.set(url);
-        this.pdfSafeUrl.set(this._sanitizer.bypassSecurityTrustResourceUrl(url));
+        const normalizedPdfBlob = new Blob([blob], { type: 'application/pdf' });
+        const pdfObjectUrl = URL.createObjectURL(normalizedPdfBlob);
+        this.pdfDataUrl.set(pdfObjectUrl);
+        this.pdfSafeUrl.set(this._sanitizer.bypassSecurityTrustResourceUrl(pdfObjectUrl));
     }
 
     private _pdfEngine(): 'pdfkit' | 'puppeteer' {
@@ -1153,6 +1345,9 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
                 this._reportService.generateReport(report._id!, {
                     engine: this._pdfEngine(),
                     ...(rowIndex != null ? { rowIndex } : {}),
+                    theme: this.selectedTemplate()?.reportTheme,
+                    themeTokens: this.selectedTemplate()?.themeTokens,
+                    scoreSettings: this.selectedTemplate()?.scoreSettings,
                 })
             );
             this.report.set(result.data);
@@ -1170,6 +1365,9 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
         const blob = await firstValueFrom(
             this._reportService.downloadTemplateSample(templateId, {
                 sampleData: this._sampleDataForCurrentRow(),
+                theme: this.selectedTemplate()?.reportTheme,
+                themeTokens: this.selectedTemplate()?.themeTokens,
+                scoreSettings: this.selectedTemplate()?.scoreSettings,
             })
         );
         const pdfBlob = (await this._isPdfBlob(blob)) ? blob : await this._blobFromJsonBytes(blob);
@@ -1337,14 +1535,60 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
         void this._generateReport(template._id, batchId, { download: true });
     }
 
+    async copySignedLink(): Promise<void> {
+        if (this.isCreatingSignedLink()) return;
+        const template = this.selectedTemplate();
+        const batchId = this.batchId();
+        if (!template?._id || !batchId) {
+            this._snack.open(
+                this._transloco.translate('smartReport.pleaseSelectTemplate'),
+                this._snackCloseLabel(),
+                { duration: 3000 }
+            );
+            return;
+        }
+
+        this.isCreatingSignedLink.set(true);
+        try {
+            const report = this.report()?._id ? this.report()! : await this._ensureReport(template._id, batchId);
+            const rowIndex = this._currentPreviewRowIndex();
+            const res = await firstValueFrom(
+                this._reportService.createSignedLink(report._id!, {
+                    ttlSeconds: this.signedLinkTtl(),
+                    ...(rowIndex != null ? { rowIndex } : {}),
+                })
+            );
+            if (res?.url && navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(res.url);
+            }
+            this._snack.open(
+                this._transloco.translate('staffRbac.signedLink.copiedToast'),
+                this._snackCloseLabel(),
+                { duration: 3500 }
+            );
+        } catch {
+            this._snack.open(
+                this._transloco.translate('staffRbac.signedLink.errorToast'),
+                this._snackCloseLabel(),
+                { duration: 3500 }
+            );
+        } finally {
+            this.isCreatingSignedLink.set(false);
+        }
+    }
+
     onPreviewContextMenu(event: MouseEvent): void {
         event.preventDefault();
         event.stopPropagation();
+        this._openPreviewContextMenu(event.clientX, event.clientY);
+    }
+
+    private _openPreviewContextMenu(clientX: number, clientY: number): void {
         const menuWidth = 220;
         const menuHeight = 48;
         this.previewContextMenu.set({
-            x: Math.min(event.clientX, window.innerWidth - menuWidth),
-            y: Math.min(event.clientY, window.innerHeight - menuHeight),
+            x: Math.min(clientX, window.innerWidth - menuWidth),
+            y: Math.min(clientY, window.innerHeight - menuHeight),
         });
     }
 
@@ -1549,14 +1793,13 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
         const batchId = b?._id ?? this.batchId();
         const templateId = createNew ? null : this.selectedTemplate()?._id;
 
-        this._router.navigate(['/smart-batch'], {
+        this._router.navigate(['/smart-batch', 'guide', 'layout'], {
             queryParams: {
-                step: 'layout',
                 intent: 'template',
                 configId,
                 ...(batchId ? { batchId } : {}),
                 ...(templateId
-                    ? { templateId }
+                    ? { templateId, templateChoice: 'mine' }
                     : { templateChoice: 'scratch' }),
             },
             ...navigationExtras,

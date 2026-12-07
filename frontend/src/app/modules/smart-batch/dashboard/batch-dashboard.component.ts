@@ -8,9 +8,13 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { HasStaffPermissionDirective, StaffPermissionService } from 'app/core/permissions';
 import { WebhookEventsComponent } from '../../smart-monitor/webhooks/webhook-events.component';
 import { WebhooksService } from '../../smart-monitor/webhooks/webhooks.service';
+import { SmartReportAgentKitComponent } from '../agent-kit/smart-report-agent-kit.component';
+import { SmartReportKitContext } from '../agent-kit/smart-report-kit-builders.util';
 import { BatchExecutorControlComponent } from '../batch-executor-control.component';
+import { extractRequiredFieldsFromConfig } from '../batch-required-fields.util';
 import {
     BatchConfiguration,
     DEFAULT_PER_PAGE,
@@ -37,6 +41,8 @@ import { inferBatchCategory, SmartBatchInputModeService } from '../smart-batch-i
         MatSnackBarModule,
         WebhookEventsComponent,
         BatchExecutorControlComponent,
+        SmartReportAgentKitComponent,
+        HasStaffPermissionDirective,
     ],
     templateUrl: './batch-dashboard.component.html',
     encapsulation: ViewEncapsulation.None,
@@ -49,6 +55,9 @@ export class BatchDashboardComponent implements OnInit {
     private _webhooksService = inject(WebhooksService);
     private _transloco = inject(TranslocoService);
     private _snackBar = inject(MatSnackBar);
+    readonly permService = inject(StaffPermissionService);
+
+    readonly canViewResults = computed(() => this.permService.can('smartReportsResults', 'read'));
 
     configId = signal<string | null>(null);
     configuration = signal<BatchConfiguration | null>(null);
@@ -72,6 +81,7 @@ export class BatchDashboardComponent implements OnInit {
     // Panel visibility
     showStepsPanel = signal(false);
     showCostPanel = signal(false);
+    showAgentKitPanel = signal(false);
     webhookId = signal<string | null>(null);
     webhookName = signal('');
     webhookUrl = computed(() => this.configuration()?.notification?.webhookUrl || '');
@@ -113,6 +123,32 @@ export class BatchDashboardComponent implements OnInit {
         return this.stepsDetails().reduce((sum, step) => sum + step.price, 0);
     });
 
+    agentKitContext = computed<SmartReportKitContext>(() => {
+        const configuration = this.configuration();
+        const preferredTemplate = configuration?.preferredReportTemplate;
+        const templateId =
+            typeof preferredTemplate === 'string'
+                ? preferredTemplate
+                : (preferredTemplate as { _id?: string } | undefined)?._id;
+        const requiredFields = configuration ? extractRequiredFieldsFromConfig(configuration) : [];
+
+        return {
+            configId: this.configId() || configuration?._id || configuration?.id,
+            configName: configuration?.name,
+            templateId,
+            webhookUrl: this.webhookUrl() || undefined,
+            requiredInputs: requiredFields.map((requiredField) => ({
+                field: requiredField.field,
+                required: requiredField.required,
+                enumValues: requiredField.enumValues,
+            })),
+        };
+    });
+
+    toggleAgentKitPanel() {
+        this.showAgentKitPanel.update((isVisible) => !isVisible);
+    }
+
     toggleStepsPanel() {
         this.showStepsPanel.update((v) => !v);
         if (this.showStepsPanel()) {
@@ -145,11 +181,25 @@ export class BatchDashboardComponent implements OnInit {
             next: (res) => {
                 this.configuration.set(res.data);
                 this.resolveWebhook(res.data);
+                if (!this.canViewResults()) {
+                    this.isLoading.set(false);
+                }
             },
-            error: () => {
+            error: (err) => {
+                if (err?.status === 404) {
+                    this._router.navigate(['/access-restricted'], { queryParams: { reason: 'not_found' } });
+                    return;
+                }
                 this._router.navigate(['/smart-batch/workspace']);
             },
         });
+
+        if (!this.canViewResults()) {
+            this.batches.set([]);
+            this.stats.set(null);
+            this.isLoadingBatches.set(false);
+            return;
+        }
 
         this.loadBatches(1);
 
@@ -159,6 +209,16 @@ export class BatchDashboardComponent implements OnInit {
                 this.stats.set(res.data);
             },
         });
+    }
+
+    copyId(value?: string | null): void {
+        if (!value || typeof navigator === 'undefined' || !navigator.clipboard) return;
+        void navigator.clipboard.writeText(value);
+        this._snackBar.open(
+            `${this._transloco.translate('staffRbac.common.copy') || 'Copied'}: ${value}`,
+            undefined,
+            { duration: 2500 }
+        );
     }
 
     private resolveWebhook(config?: BatchConfiguration | null): void {

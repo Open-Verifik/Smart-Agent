@@ -4,17 +4,50 @@ import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { DateTime } from 'luxon';
 import { Subscription } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import { ProjectFlowOtpEmailEditorComponent } from 'app/core/project-flow-otp-email/project-flow-otp-email-editor.component';
-import { documentFailureReasonKey, livenessFailureReasonKey } from '../app-registration-record.utils';
-import { isIncompleteSmartAccessWizard, resumeStepIndex } from 'app/modules/smart-access/projects/setup/smart-access-setup-draft.util';
+import { DataRetentionService } from 'app/core/data-retention/data-retention.service';
+import { RetentionPolicyFormComponent } from 'app/core/data-retention/retention-policy-form.component';
+import type { RetentionPolicy } from 'app/core/data-retention/retention.model';
+import {
+    buildProjectRetentionOverride,
+    defaultRetentionPolicy,
+    faceImagesHeldUntilHold,
+    getRetentionModeLabel,
+    policyFromStored,
+} from 'app/core/data-retention/retention.util';
+import {
+    calibrateArcFaceCompareThreshold,
+    documentFailureReasonKey,
+    livenessFailureReasonKey,
+    thresholdScoreBarClass,
+} from '../app-registration-record.utils';
+import {
+    flowStatusTranslationKey,
+    isIncompleteSmartAccessWizard,
+    isNumericStepValue,
+    resumeStepIndex,
+} from 'app/modules/smart-access/projects/setup/smart-access-setup-draft.util';
 import { SmartEnrollProjectsService } from '../smart-enroll-projects.service';
+import {
+    enrollmentSegment,
+    readEnrollmentClient,
+    readVerifyStyle,
+    VERIFY_STYLE_LABELS,
+} from '../enrollment-client.util';
+import { environment } from 'environments/environment';
 import type {
     AppRegistrationFunnel,
     EnrollClientRef,
@@ -91,10 +124,17 @@ interface SwatchEntry {
         RouterModule,
         ClipboardModule,
         MatButtonModule,
+        MatFormFieldModule,
         MatIconModule,
+        MatInputModule,
         MatProgressSpinnerModule,
+        MatSelectModule,
+        MatSlideToggleModule,
+        MatSnackBarModule,
+        MatTooltipModule,
         TranslocoModule,
         ProjectFlowOtpEmailEditorComponent,
+        RetentionPolicyFormComponent,
     ],
     templateUrl: './project-detail.component.html',
 })
@@ -102,8 +142,10 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
     private _projectsService = inject(SmartEnrollProjectsService);
+    private _retention = inject(DataRetentionService);
     private _clipboard = inject(Clipboard);
     private _transloco = inject(TranslocoService);
+    private _snackBar = inject(MatSnackBar);
 
     private _sectionSub?: Subscription;
 
@@ -113,6 +155,36 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
     errorKey = signal<string | null>(null);
     section = signal<string | null>(null);
     showOtpEmailEditor = signal(false);
+
+    editingRetention = signal(false);
+    savingRetention = signal(false);
+    retentionOverrideEnabled = signal(false);
+    retentionPolicy = signal<RetentionPolicy>(defaultRetentionPolicy());
+
+    /** Saved project override, or the account default when this project does not override it. */
+    effectivePolicy = computed(() => policyFromStored(this.project()?.dataRetention) ?? defaultRetentionPolicy());
+
+    /** True when the project stores its own retention object. */
+    effectiveRetentionIsOverride = computed(() => policyFromStored(this.project()?.dataRetention) != null);
+
+    effectiveDocMode = computed(() => this.effectivePolicy().types.documentImages.mode);
+    effectiveFaceMode = computed(() => this.effectivePolicy().types.faceImages.mode);
+    effectiveOcrMode = computed(() => this.effectivePolicy().types.ocrExtraction.mode);
+    effectiveLivenessMode = computed(() => this.effectivePolicy().types.documentLiveness.mode);
+    effectiveWebhookHoldHours = computed(() => this.effectivePolicy().webhookHoldHours);
+    effectiveAllowManualDelete = computed(() => this.effectivePolicy().allowManualDelete);
+    effectiveFaceHeldUntilHold = computed(() => faceImagesHeldUntilHold(this.effectivePolicy()));
+
+    effectiveIsCustomized = computed(() => {
+        const policy = this.effectivePolicy();
+        return (
+            this.effectiveDocMode() !== policy.mode ||
+            this.effectiveFaceMode() !== policy.mode ||
+            this.effectiveOcrMode() !== policy.mode ||
+            this.effectiveLivenessMode() !== policy.mode
+        );
+    });
+
     /** Null until the aggregation returns, or when it fails; the card simply does not render. */
     funnel = signal<AppRegistrationFunnel | null>(null);
 
@@ -123,6 +195,25 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
         if (!onboardingFlows.length) return null;
         const active = onboardingFlows.find((f) => f.status && f.status !== 'draft');
         return active ?? onboardingFlows[0];
+    });
+
+    isV2 = computed(() => readEnrollmentClient(this.flow()) === 'v2');
+
+    verifyStyleLabel = computed(() => {
+        const style = readVerifyStyle(this.flow());
+        if (!style) return null;
+        const labels = VERIFY_STYLE_LABELS[style];
+        if (!labels) return style.toUpperCase();
+        const lang = (this._transloco?.getActiveLang() || 'es').toLowerCase();
+        return lang.startsWith('es') ? labels.es : labels.en;
+    });
+
+    liveEnrollmentUrl = computed(() => {
+        const p = this.project();
+        if (!p?._id) return '';
+        const base = (environment.kycBaseUrl ?? '').replace(/\/+$/, '');
+        const segment = enrollmentSegment(readEnrollmentClient(this.flow()));
+        return `${base}/${segment}/${p._id}`;
     });
 
     target = computed<'personal' | 'business'>(() => {
@@ -281,22 +372,24 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
 
         if (isV3) {
             const liveness = (f?.liveness ?? {}) as Record<string, unknown>;
+            const rawCompareMin = liveness['compareMinScore'] as number | undefined;
             return {
                 kycType: (liveness['kycType'] as 'traditional' | 'zero_knowledge') ?? 'traditional',
                 attemptLimit: (liveness['attemptLimit'] as number) ?? 3,
                 minScore: pct(liveness['minScore'] as number | undefined),
-                compareMinScore: pct(liveness['compareMinScore'] as number | undefined),
+                compareMinScore: rawCompareMin != null ? pct(calibrateArcFaceCompareThreshold(rawCompareMin)) : 0,
                 searchMinScore: pct(liveness['searchMinScore'] as number | undefined),
                 searchMode: (liveness['searchMode'] as string) ?? 'FAST',
             };
         } else {
             const livenessV2 = ((f?.onboardingSettings as any)?.['liveness'] ?? {}) as Record<string, unknown>;
             const docV2 = ((f?.onboardingSettings as any)?.['document'] ?? {}) as Record<string, unknown>;
+            const rawCompareMin = docV2['compareMinScore'] as number | undefined;
             return {
                 kycType: 'traditional' as const,
                 attemptLimit: (livenessV2['maxAttempts'] as number) ?? 3,
                 minScore: pct(livenessV2['livenessMinScore'] as number | undefined),
-                compareMinScore: pct(docV2['compareMinScore'] as number | undefined),
+                compareMinScore: rawCompareMin != null ? pct(calibrateArcFaceCompareThreshold(rawCompareMin)) : 0,
                 searchMinScore: pct(livenessV2['searchMinScore'] as number | undefined),
                 searchMode: (livenessV2['searchMode'] as string) ?? 'FAST',
             };
@@ -362,6 +455,12 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
             .pipe(map((q) => q.get('section')))
             .subscribe((s) => this.section.set(s));
 
+        this._loadProject(id);
+    }
+
+    private _loadProject(id: string): void {
+        this.loading.set(true);
+        this.errorKey.set(null);
         this._projectsService.getProjectFunnel(id).subscribe((funnel) => this.funnel.set(funnel));
 
         this._projectsService.getProject(id).subscribe({
@@ -424,6 +523,14 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
     /** Translated label for a liveness failure reason bucket. */
     livenessFailureLabelKey(reason: string): string {
         return `smartEnrollProjects.recordDetail.biometricReason.${livenessFailureReasonKey(reason)}`;
+    }
+
+    flowStatusKey(): string {
+        return flowStatusTranslationKey(this.flow()?.status, 'smartEnrollProjects.list');
+    }
+
+    isNumericStep(step: string): boolean {
+        return isNumericStepValue(step);
     }
 
     /** Percentage of all registrations, for the label beside the count. */
@@ -491,9 +598,7 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
 
     /** Tailwind class for the colored bar in the liveness card. */
     scoreBarClass(percent: number): string {
-        if (percent >= 85) return 'bg-emerald-500';
-        if (percent >= 70) return 'bg-amber-500';
-        return 'bg-rose-500';
+        return thresholdScoreBarClass(percent);
     }
 
     /**
@@ -512,6 +617,19 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
             world_api_europol: 'Europol',
             world_api_ofac: 'OFAC',
             world_api_onu: 'ONU',
+            world_api_csl: 'CSL',
+            world_api_dss_most_wanted: 'DSS Most Wanted',
+            world_api_us_terrorists: 'US Terrorist Exclusion',
+            world_api_secret_service: 'Secret Service',
+            world_api_sec: 'SEC Sanctions',
+            world_api_health_exclusions: 'HHS Health Exclusions',
+            world_api_cia_world_leaders: 'World Leaders (PEP)',
+            world_api_eu_terrorists: 'EU Terrorists',
+            world_api_eu_fsf: 'EU Financial Sanctions (FSF)',
+            world_api_ofsi: 'UK OFSI Sanctions',
+            world_api_world_bank: 'World Bank Debarred',
+            world_api_iadb: 'IADB Sanctions',
+            world_api_offshore_leaks: 'Offshore Leaks',
             colombia_api_inpec: this._transloco.translate(
                 'smartEnrollProjects.setup.documents.screening.checks.colombia.inpec.title'
             ),
@@ -523,6 +641,30 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
             ),
             colombia_special_api_police_identity_lookup: this._transloco.translate(
                 'smartEnrollProjects.setup.documents.screening.checks.colombia.police.title'
+            ),
+            colombia_api_jcc_sanctions: this._transloco.translate(
+                'smartEnrollProjects.setup.documents.screening.checks.colombia.jccSanctions.title'
+            ),
+            colombia_api_paco_sanctions: this._transloco.translate(
+                'smartEnrollProjects.setup.documents.screening.checks.colombia.pacoSanctions.title'
+            ),
+            colombia_api_rama_jepms: this._transloco.translate(
+                'smartEnrollProjects.setup.documents.screening.checks.colombia.ramaJepms.title'
+            ),
+            colombia_api_adverse_media: this._transloco.translate(
+                'smartEnrollProjects.setup.documents.screening.checks.colombia.adverseMedia.title'
+            ),
+            colombia_api_sicaac_cases: this._transloco.translate(
+                'smartEnrollProjects.setup.documents.screening.checks.colombia.sicaacCases.title'
+            ),
+            colombia_api_sicaac_insolvency: this._transloco.translate(
+                'smartEnrollProjects.setup.documents.screening.checks.colombia.sicaacInsolvency.title'
+            ),
+            peru_api_pep: this._transloco.translate(
+                'smartEnrollProjects.setup.documents.screening.checks.peru.pep.title'
+            ),
+            brazil_api_pep: this._transloco.translate(
+                'smartEnrollProjects.setup.documents.screening.checks.brazil.pep.title'
             ),
         };
         return map[value] ?? value;
@@ -553,4 +695,71 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
             buttonTextColor: b.buttonTextColor,
         };
     });
+
+    /** Opens the override editor from the saved project policy. */
+    startEditingRetention(): void {
+        const saved = policyFromStored(this.project()?.dataRetention);
+        this.retentionOverrideEnabled.set(saved != null);
+        this.retentionPolicy.set(saved ?? defaultRetentionPolicy());
+        this.editingRetention.set(true);
+    }
+
+    /** Closes the editor without writing. */
+    cancelEditingRetention(): void {
+        this.editingRetention.set(false);
+    }
+
+    /** Stores the shared form's latest policy. */
+    onRetentionPolicyChange(policy: RetentionPolicy): void {
+        this.retentionPolicy.set(policy);
+    }
+
+    /** Label for a retention mode. Empty means the account default. */
+    getRetentionModeLabel(mode?: string | null): string {
+        return getRetentionModeLabel(this._transloco.translate.bind(this._transloco), mode);
+    }
+
+    /**
+     * Saves the project override, or clears it.
+     * The body includes only enforced types and a 24–72 hour webhook hold.
+     */
+    saveRetention(): void {
+        const id = this.project()?._id;
+        if (!id || this.savingRetention()) return;
+
+        this.savingRetention.set(true);
+        const payload = this.retentionOverrideEnabled() ? buildProjectRetentionOverride(this.retentionPolicy()) : null;
+
+        this._projectsService.updateProject(id, { dataRetention: payload }).subscribe({
+            next: (res) => {
+                this.savingRetention.set(false);
+                this.editingRetention.set(false);
+                this._retention.forgetProjectRetention(id);
+                this._applySavedProject(id, res?.data);
+                this._snackBar.open(this._transloco.translate('smartEnrollProjects.detail.retention.savedSuccess'), undefined, {
+                    duration: 3000,
+                });
+            },
+            error: () => {
+                this.savingRetention.set(false);
+                this._snackBar.open(this._transloco.translate('smartEnrollProjects.detail.retention.saveError'), undefined, {
+                    duration: 4000,
+                });
+            },
+        });
+    }
+
+    /** Keeps project flows if the update response omits them, then reloads. */
+    private _applySavedProject(id: string, data: EnrollProject | undefined): void {
+        if (data) {
+            const currentFlows = this.project()?.projectFlows;
+            this.project.set({
+                ...data,
+                projectFlows: data.projectFlows?.length ? data.projectFlows : currentFlows,
+            });
+        }
+        this._projectsService.getProject(id).subscribe((project) => {
+            if (project) this.project.set(project);
+        });
+    }
 }

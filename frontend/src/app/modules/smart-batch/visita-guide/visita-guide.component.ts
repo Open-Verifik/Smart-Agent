@@ -8,14 +8,23 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { FuseConfirmationService } from '@fuse/services/confirmation';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ConnectedPosition, OverlayModule } from '@angular/cdk/overlay';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { HasStaffPermissionDirective } from 'app/core/permissions';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
-import { catchError, firstValueFrom, interval, of, Subscription } from 'rxjs';
+import {
+    buildDuplicateTemplateName,
+    canDeleteReportTemplate,
+    computeFallbackMenuPosition,
+} from './template-actions.util';
+import { catchError, firstValueFrom, interval, of, Subscription, take } from 'rxjs';
+import { endpointsNotInAccountCodes } from '../account-endpoint-access.util';
 import { BatchBrowserRunnerService } from '../batch-browser-runner.service';
 import { ReportBuilderPreviewDataService } from '../report-builder-preview-data.service';
+import { DesktopRecommendedService } from '../report-builder/desktop-recommended-dialog/desktop-recommended.service';
 import { SignaturePadDialogComponent } from '../report-builder/signature-pad-dialog/signature-pad-dialog.component';
 import { ReportIconPickerDialogComponent, ReportIconPickerResult } from '../report-icon-picker-dialog.component';
 import { ReportEmojiPickerData, ReportEmojiPickerDialogComponent } from '../report-emoji-picker-dialog.component';
@@ -28,9 +37,8 @@ import {
     ReportValueRulesDialogResult,
 } from '../report-value-rules-dialog.component';
 import { resolveRuleImageSource, shapeRuleTestSamples } from '../report-shape-rules.util';
-import { sanitizeValueRules } from '../report-value-rules.util';
+import { ReportValueRule, sanitizeValueRules } from '../report-value-rules.util';
 import { imageAspectRatio, scalableImageSrc } from '../report-image.util';
-import { ReportBuilderAddConsultDialogComponent } from '../report-builder/report-builder-add-consult-dialog.component';
 import { SendSampleModalComponent } from '../report-builder/send-sample-modal/send-sample-modal.component';
 import { LayoutTextDialogComponent, LayoutTextDialogData } from '../report-builder/layout-text-dialog/layout-text-dialog.component';
 import { HEADER_LOGO_DEFAULT_HEIGHT, HEADER_LOGO_DEFAULT_WIDTH, HEADER_LOGO_MAX_HEIGHT, HEADER_LOGO_MIN_HEIGHT, fitHeaderLogoSize } from '../header-logos.util';
@@ -42,18 +50,53 @@ import {
     ReportPreviewComponent,
     reportPaperSizePx,
 } from '../report-preview/report-preview.component';
+import { ReportThemePanelComponent } from '../report-theme/report-theme-panel.component';
+import type { ThemeInlineEdit } from '../report-theme/report-theme-block.component';
+import { ungroupThemeSections } from '../report-theme/report-theme-ungroup.util';
+import { mergeThemeFonts } from '../report-theme/report-theme.fonts';
+import {
+    defaultScoreSettings,
+    defaultThemeTokens,
+    extractReportThemeConfig,
+    isReportThemeId,
+    normalizeReportThemeId,
+    normalizeScoreSettings,
+    readThemeBlockConfig,
+    themeBlockKindFromType,
+    toBackendReportThemePayload,
+    type ReportThemeId,
+    type ReportThemePayload,
+    type ReportThemeTokens,
+    type ScoreSettings,
+    type ThemeBlockConfig,
+    type ThemeBlockKind,
+} from '../report-theme/report-theme.model';
+import { FALLBACK_SCORE_PROFILES, resolveScoreProfileId, type ScoreProfileOption } from '../report-theme/report-score-api.adapter';
+import { ensureVerificationSample } from '../report-theme/report-theme.sample';
+import { frameForAddedBlock, starterSections, themeBlockSection, withStarterFrames } from '../report-theme/report-theme.starters';
+import { ReportTemplateThumbComponent } from '../report-template-thumb.component';
 import { ColorHexFieldComponent } from '../color-hex-field.component';
+import {
+    hasPastedTable,
+    insertHtmlAtPlainSelection,
+    pasteTablesFromClipboard,
+    REPORT_TABLE_CHROME,
+    withTableChromeDefaults,
+} from '../report-paste-table.util';
+import { LAYOUT_JUMP_URL_VALUE, sanitizeReportLinkUrl } from '../report-jump.util';
 import { EndpointChainBoardComponent } from './endpoint-chain-board.component';
 import {
     endpointNodes,
     flattenFlowGraph,
+    FLOW_RESULT_ID,
     FlowGraph,
     graphFromLinearChain,
     hydrateFlowGraph,
+    removeFlowNode,
     parseFlowGraph,
     usedFeatureIds,
 } from '../endpoint-flow-graph.util';
-import { getBatchSkippedStepsFromInput } from '../batch-required-fields.util';
+import { getBatchSkippedStepsFromInput, getPresetStepCount, prepareStepsForRun } from '../batch-required-fields.util';
 import { compareFeaturesForSelectedCountry, countryFlagImageUrl, filterFeaturesForCountries, filterFeaturesForCountry, getCountryFlag, isWorldCountry } from '../smart-batch-country.util';
 import {
     collectRequiredParamFields,
@@ -76,16 +119,18 @@ import {
     REPORT_UI_Z_TOOLBAR,
 } from '../report-design-z-index.constants';
 import { AppFeature, BatchConfiguration, SmartBatch, SmartBatchService } from '../smart-batch.service';
-import { ReportCellPart, ReportHeaderLogo, ReportKeyOverride, ReportRowLineStyle, ReportSection, ReportSectionFrame, ReportShapeKind, ReportSheetImage, ReportTextRole, ReportTextRoleStyle, SampleReportData, SmartReport, SmartReportService, SmartReportTemplate, cloneReportValue } from '../smart-report.service';
+import { EndpointInfoDialogComponent } from './endpoint-info-dialog.component';
+import { ReportCellPart, ReportHeaderLogo, ReportKeyOverride, ReportRowLineStyle, ReportSection, ReportSectionFrame, ReportShapeKind, ReportSheetImage, ReportTextRole, ReportTextRoleStyle, SampleReportData, SmartReport, SmartReportService, SmartReportTemplate, cloneReportValue, templateLayerZ } from '../smart-report.service';
 import {
     applyVisibleKeyReorder,
     collectLayoutSheetItems,
     collectObjectTables,
-    designedTableColumns,
+    extractedTableColumns,
     isAutoOmittedParamKey,
     formatReportCellValue,
     layoutTableRulesKey,
     tableColumnPath,
+    tableDataName,
     isHiddenParamKey,
     layoutParamGroups,
     mergeLayoutKeyOrder,
@@ -97,11 +142,19 @@ import {
     valueAtDataPath,
     joinReportDataPath,
     humanizeParamKey,
+    displayParamLabel,
     type LayoutParamGroup,
     type LayoutSheetItem,
 } from '../report-param-entries.util';
+import {
+    cloneLayoutSectionDynamic,
+    itemHasNestedLayoutKeys,
+    layoutItemSectionFromBlock,
+    stripFixedOverrideValue,
+} from '../report-layout-copy.util';
 import { availableFontWeights, boldFontWeight, customFontStack, discoverGoogleFontWeights, discoverStylesheetWeights, fontNeedsWeightProbe, fontWeightCatalog, fontWeightStep, nearestFontWeight, registerReportFonts, regularFontWeight, REPORT_FONT_STACKS, REPORT_TEXT_ALIGNS, ReportCustomFont, ReportFontWeightStep, ReportTextAlign, sanitizeCustomFonts, storedFontWeight, weightFromFontName } from '../report-fonts.util';
 import { ReportFontDialogComponent, ReportFontDialogData, ReportFontDialogResult } from '../report-font-dialog.component';
+import { REPORT_LINK_COLOR } from '../report-autolink.util';
 import { materializeSectionTypography, resolveTextRole } from '../report-text-role.util';
 import { REPORT_TEXT_CASES, ReportTextCase } from '../report-text-case.util';
 import {
@@ -113,12 +166,19 @@ import {
     ROW_LINE_WIDTH_MAX,
     ROW_LINE_WIDTH_MIN,
 } from '../report-row-line.util';
-import { getStepDisplayFields } from '../step-result-presenters/registry';
+import { buildGuideResultFields, type GuideResultField } from './visita-guide-result-fields.util';
 import { htmlMatchesPrintMarkers, uniquePrintMarkers } from '../report-print-html.util';
+import { REPORT_DATE_STAMP_PATHS, ReportDateStampKind } from '../report-date-stamp.util';
+import {
+    buildConsultStats,
+} from '../report-consult-stats.util';
 import { batchStepFeatureId, orderedBatchSteps } from '../batch-config-steps.util';
 import {
     buildStepSequenceMap,
     ensureResultSlots,
+    isEmptyConsultPayload,
+    mergeConsultResults,
+    mergeConsultSample,
     pathUsesResultSequence,
     purgeResultSequence,
     removeReportSectionsForSequence,
@@ -146,15 +206,33 @@ import {
     writeScratchDraft,
 } from './visita-guide-scratch-draft';
 import {
+    bindingFromSample,
+    clearSimulatedSession,
+    featureForBinding,
+    flowForSimulatedFeatures,
+    nextSimulatedSequence,
+    readSimulatedSession,
+    previewHasObjectList,
+    previewWithListSize,
+    sampleHasObjectList,
+    SIMULATED_LIST_SIZES,
+    SimulatedAvailability,
+    SimulatedEndpointBinding,
+    simulatedResults,
+    TemplateEndpointDesign,
+    writeSimulatedSession,
+} from './simulated-design';
+import {
     clearFlowDraft,
     readFlowDraft,
     readStoredFlow,
     writeFlowDraft,
     writeStoredFlow,
 } from './visita-guide-flow-draft';
-import { parseGuideUrl, serializeGuideUrl } from './visita-guide-url';
+import { guideStepPath, isGuideStep, parseGuideUrl, serializeGuideUrl } from './visita-guide-url';
 import {
     availableCountries,
+    countryIsoFromHint,
     countryNameForIso,
     countriesFromEndpointFeatures,
     GUIDE_ENTITIES,
@@ -234,6 +312,7 @@ type LayoutDesignSnapshot = {
         | 'bottom-left'
         | 'bottom-center'
         | 'bottom-right';
+    pageNumberDivider?: boolean;
     pageSize: 'A4' | 'Letter' | 'Legal';
     orientation: 'portrait' | 'landscape';
     pdfEngine: 'puppeteer' | 'pdfkit';
@@ -246,26 +325,50 @@ type LayoutDesignSnapshot = {
     signatureWidth: number;
     signatureHeight: number;
     signaturePage?: number;
+    reportTheme?: ReportThemeId | ReportThemePayload;
+    scoreScale?: 'percent' | 'unit';
+    themeTokens?: ReportThemeTokens;
+    scoreSettings?: ScoreSettings;
     layoutOverlayZ?: Record<string, number>;
-    layoutLayerFlags?: Record<string, { hidden?: boolean; locked?: boolean }>;
+    layoutLayerFlags?: Record<string, { hidden?: boolean; locked?: boolean; name?: string }>;
 };
 
 type LayoutLayerKind = 'section' | 'image' | 'watermark' | 'signature' | 'logo' | 'header';
 
-type LayoutLayerItem = {
+export type LayoutLayerItem = {
     id: string;
     kind: LayoutLayerKind;
     label: string;
+    editValue: string;
     icon: string;
     z: number;
+    page: number;
+    typeBadge: string;
 };
 
-const isEmptyResultPayload = (payload: unknown): boolean => {
-    if (payload == null) return true;
-    if (Array.isArray(payload)) return payload.length === 0;
-    if (typeof payload !== 'object') return false;
-    return Object.keys(payload as object).length === 0;
+export type LayoutLayerRow = LayoutLayerItem;
+
+const LAYER_NAME_MAX = 80;
+
+const clipLayerLabel = (value: string): string => {
+    const text = value.trim();
+    if (!text) return '';
+    return text.length > 42 ? `${text.slice(0, 42)}…` : text;
 };
+
+const stripLayerMarkup = (value: string): string =>
+    value.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+
+type ConsultFlowPhase = 'waiting' | 'running' | 'next' | 'ok' | 'failed' | 'skipped';
+
+interface ConsultFlowItem {
+    sequence: number;
+    label: string;
+    code?: string;
+    phase: ConsultFlowPhase;
+    error: string | null;
+}
 
 type GuideResultCard = {
     sequence: number;
@@ -275,8 +378,101 @@ type GuideResultCard = {
     error: string | null;
     skipMessage: string | null;
     status: 'ok' | 'failed' | 'skipped' | 'empty';
-    fields: { label: string; value: unknown }[];
+    fields: GuideResultField[];
 };
+
+const SMART_FIELD_LABELS: Record<string, string> = {
+    foundInFbi: 'FBI',
+    foundInDea: 'DEA',
+    foundInOnu: 'ONU',
+    foundInOfac: 'OFAC',
+    foundInInterpol: 'Interpol',
+    details: 'Detalles',
+    legend: 'Leyenda',
+    records: 'Registros',
+    code: 'Código',
+    message: 'Mensaje',
+    observations: 'Observaciones',
+    notes: 'Notas',
+    status: 'Estado',
+    score: 'Puntaje',
+    valid: 'Válido',
+    validity: 'Vigencia',
+    department: 'Departamento',
+    municipality: 'Municipio',
+    city: 'Ciudad',
+    address: 'Dirección',
+    phone: 'Teléfono',
+    email: 'Correo electrónico',
+    birthDate: 'Fecha de nacimiento',
+    expeditionDate: 'Fecha de expedición',
+    expirationDate: 'Fecha de vencimiento',
+    issueDate: 'Fecha de emisión',
+    createdAt: 'Fecha de creación',
+    updatedAt: 'Fecha de actualización',
+    queryDate: 'Fecha de consulta',
+    consultDate: 'Fecha de consulta',
+    documentType: 'Tipo de documento',
+    documentNumber: 'Número de documento',
+    fullName: 'Nombre completo',
+    firstName: 'Primer nombre',
+    secondName: 'Segundo nombre',
+    lastName: 'Primer apellido',
+    firstSurname: 'Primer apellido',
+    secondSurname: 'Segundo apellido',
+    consultedSubject: 'Sujeto consultado',
+    hasSanctions: 'Sanciones',
+    hasInabilities: 'Inhabilidades',
+    hasCriminalRecord: 'Antecedentes penales',
+    hasDisciplinaryRecord: 'Antecedentes disciplinarios',
+    hasFiscalRecord: 'Responsabilidad fiscal',
+    hasInterpolRedNotice: 'Circular roja Interpol',
+    pep: 'Persona expuesta políticamente (PEP)',
+    isPep: 'Persona expuesta políticamente (PEP)',
+};
+
+const SMART_DEFAULT_VALUE_RULES: ReportValueRule[] = [
+    {
+        id: 'rule-sin-hallazgos',
+        operator: 'contains',
+        value: 'Sin hallazgos',
+        color: '#16a34a',
+        backgroundColor: '#dcfce7',
+        badge: 'check',
+        text: 'Sin hallazgos',
+        bold: true,
+    },
+    {
+        id: 'rule-no-requerido',
+        operator: 'contains',
+        value: 'NO ES REQUERIDO',
+        color: '#16a34a',
+        backgroundColor: '#dcfce7',
+        badge: 'check',
+        text: 'Sin requerimientos',
+        bold: true,
+    },
+    {
+        id: 'rule-sin-registros',
+        operator: 'contains',
+        value: 'No se encontraron registros',
+        color: '#475569',
+        backgroundColor: '#f1f5f9',
+        badge: 'dot',
+        text: 'Sin registros',
+        bold: true,
+    },
+    {
+        id: 'rule-con-hallazgos',
+        operator: 'contains',
+        value: 'Con hallazgos',
+        color: '#dc2626',
+        backgroundColor: '#fee2e2',
+        badge: 'warning',
+        text: 'Con hallazgos',
+        bold: true,
+    },
+];
 
 @Component({
     selector: 'visita-guide',
@@ -293,11 +489,15 @@ type GuideResultCard = {
         MatTooltipModule,
         OverlayModule,
         TranslocoModule,
+        HasStaffPermissionDirective,
         ReportPreviewComponent,
+        ReportThemePanelComponent,
+        ReportTemplateThumbComponent,
         ColorHexFieldComponent,
         EndpointChainBoardComponent,
     ],
     templateUrl: './visita-guide.component.html',
+    styleUrls: ['./visita-guide.component.scss'],
     styles: [
         `
             .layout-format-more {
@@ -335,8 +535,12 @@ type GuideResultCard = {
                 gap: 2px;
                 min-width: 3.5rem;
                 height: 3.25rem;
+                min-height: 3.25rem;
+                max-height: 3.25rem;
                 padding: 0 0.375rem;
                 flex-shrink: 0;
+                overflow: hidden;
+                box-sizing: border-box;
                 border-radius: 0.625rem;
                 color: rgb(41 37 36);
                 transition: background-color 120ms ease;
@@ -345,16 +549,29 @@ type GuideResultCard = {
             .layout-tool.is-active {
                 background: rgb(245 245 244);
             }
-            .layout-tool svg {
+            .layout-tool > svg {
                 width: 1.5rem;
                 height: 1.5rem;
+                flex: 0 0 1.5rem;
+                display: block;
             }
             .layout-tool-label {
+                display: inline-flex;
+                align-items: center;
+                gap: 1px;
+                height: 12px;
+                max-height: 12px;
                 font-size: 10.5px;
                 font-weight: 500;
-                line-height: 1;
+                line-height: 12px;
                 white-space: nowrap;
                 color: rgb(87 83 78);
+            }
+            .layout-tool-caret {
+                width: 10px;
+                height: 10px;
+                flex: 0 0 10px;
+                display: block;
             }
             :host-context(.dark) .layout-tool {
                 color: rgb(245 245 244);
@@ -386,14 +603,19 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     private _route = inject(ActivatedRoute);
     private _authGate = inject(AuthRequiredGateService);
     private _transloco = inject(TranslocoService);
+    private _reportLang = toSignal(this._transloco.langChanges$, { initialValue: this._transloco.getActiveLang() });
     private readonly _activeLang = toSignal(this._transloco.langChanges$, {
         initialValue: this._transloco.getActiveLang(),
     });
     private _snack = inject(MatSnackBar);
     private _browserRunner = inject(BatchBrowserRunnerService);
     private _previewBridge = inject(ReportBuilderPreviewDataService);
+    private _desktopHint = inject(DesktopRecommendedService);
     private _dialog = inject(MatDialog);
+    private _confirm = inject(FuseConfirmationService);
     private _destroyRef = inject(DestroyRef);
+    private _layoutLeaveConfirmed = false;
+    private _layoutLeavePrompt: Promise<boolean> | null = null;
     private _host = inject(ElementRef<HTMLElement>);
     private _cdr = inject(ChangeDetectorRef);
     @ViewChildren(ReportPreviewComponent) private _previews!: QueryList<ReportPreviewComponent>;
@@ -404,6 +626,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     @ViewChild('layoutEditorScroll') private _layoutEditorScroll?: ElementRef<HTMLElement>;
     @ViewChild('layoutDocumentViewport') private _layoutDocumentViewport?: ElementRef<HTMLElement>;
     @ViewChild('layoutContextMenuEl') private _layoutContextMenuEl?: ElementRef<HTMLElement>;
+    @ViewChild('layoutContextMoreBtn') private _layoutContextMoreBtn?: ElementRef<HTMLElement>;
+    @ViewChild('layoutContextMorePanel') private _layoutContextMorePanel?: ElementRef<HTMLElement>;
     @ViewChild('layoutFormatBarEl') private _layoutFormatBarEl?: ElementRef<HTMLElement>;
     @ViewChild('countrySearchInput') private _countrySearchInput?: ElementRef<HTMLInputElement>;
 
@@ -412,7 +636,29 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     readonly countries = availableCountries();
 
     step = this._state.step;
+    addingConsult = this._state.addingConsult;
+    /** Endpoint chain opened from the report designer; continuing returns there. */
+    editingEndpointsFromLayout = signal(false);
+    /** Screens the user actually left, so Back follows that path. */
+    private _stepTrail: GuideStepId[] = [];
+    /** Set when País is opened from a later screen and must return there. */
+    private _countryReturn: GuideStepId | null = null;
+    private _consultFlowSnapshot: {
+        features: AppFeature[];
+        graph: FlowGraph;
+        countries: string[];
+        entities: GuideEntity[];
+    } | null = null;
     isWorking = signal(false);
+    /** Endpoint the browser runner is calling right now. */
+    consultActiveSequence = signal<number | null>(null);
+    /** `running` only after the cost screen is accepted. */
+    consultGate = signal<'idle' | 'running' | 'stopped'>('idle');
+    private _consultStop = false;
+    /** Batch created by the consult that is on screen. Back and Stop only cancel this one. */
+    private _consultRunBatchId: string | null = null;
+    private _leavingConsult = false;
+    private readonly consultLive = signal<Record<number, { ok: boolean; error: string | null }>>({});
     isGenerating = signal(false);
     retryingSequences = signal<number[]>([]);
     isRetryingAnyResult = computed(() => this.retryingSequences().length > 0);
@@ -433,9 +679,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         const configId = this._state.configId();
         const batchId = this._state.batchId();
         const templateChoice = this.templateChoice();
+        const designSource = this.designSource();
         const templateId = templateChoice === 'scratch' ? null : this.selectedTemplate()?._id ?? null;
         const features = this.selectedFeatures().map((feature) => feature._id).filter(Boolean);
-        untracked(() => this._writeGuideUrl({
+        const fromLayout = this.editingEndpointsFromLayout();
+        untracked(() => {
+            void designSource;
+            this._writeGuideUrl({
             step,
             intent,
             countries,
@@ -446,19 +696,27 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             templateId,
             templateChoice,
             features,
-        }));
+            fromLayout,
+        });
+        });
     });
     private readonly _flowDraftEffect = effect(() => {
         const graph = this._state.flowGraph();
         const inputValues = this._state.inputValues();
         const features = this._state.selectedFeatures();
+        const executor = this._state.executor();
         untracked(() => {
             if (!this._guideUrlReady) return;
             if (!endpointNodes(graph).length) {
                 if (!features.length && !this._pendingFeatureIds.length) clearFlowDraft();
                 return;
             }
-            writeFlowDraft({ graph, inputValues, configId: this._state.configId() });
+            writeFlowDraft({
+                graph,
+                inputValues,
+                configId: this._state.configId(),
+                executor: executor === 'browser' ? 'browser' : 'queue',
+            });
         });
     });
 
@@ -475,10 +733,37 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     includeItems = this._state.includeItems;
     layoutSections = this._state.layoutSections;
     templateChoice = this._state.templateChoice;
+    designSource = this._state.designSource;
+    simulatedBindings = signal<SimulatedEndpointBinding[]>([]);
+    simulatedBannerOpen = signal(true);
+    readonly simulatedAvailabilities: SimulatedAvailability[] = ['data', 'empty', 'missing'];
+    readonly simulatedListSizes = SIMULATED_LIST_SIZES;
+    readonly sampleProbeSizes = [1, 10] as const;
+    readonly sampleProbeSize = signal<number | null>(null);
+    private readonly _simulatedDraftEffect = effect(() => {
+        const source = this.designSource();
+        const endpoints = this.simulatedBindings();
+        const flow = this._state.flowGraph();
+        untracked(() => {
+            if (source !== 'simulated') return;
+            writeSimulatedSession({ endpoints, flow });
+        });
+    });
     selectedTemplate = this._state.selectedTemplate;
     clonedTemplate = this._state.clonedTemplate;
+    @ViewChild('deleteTemplateDialog') private _deleteTemplateDialog?: ElementRef<HTMLDialogElement>;
+    readonly isDeletingTemplate = signal(false);
+    readonly isDuplicatingTemplate = signal(false);
+    readonly pendingDeleteTemplate = signal<{ template: SmartReportTemplate; source: 'studio' | 'list' } | null>(null);
+    readonly canDeleteSelectedTemplate = computed(() => canDeleteReportTemplate(this.selectedTemplate()));
+    private _dialogPressedOutside = false;
+    private _pendingKeyboardEnterMenu = new WeakSet<HTMLElement>();
     reportTitle = this._state.reportTitle;
     primaryColor = this._state.primaryColor;
+    reportTheme = this._state.reportTheme;
+    themeTokens = this._state.themeTokens;
+    scoreSettings = this._state.scoreSettings;
+    scoreProfiles = signal<ScoreProfileOption[]>(FALLBACK_SCORE_PROFILES);
     identityColor = this._state.identityColor;
     pageBackgroundColor = this._state.pageBackgroundColor;
     logoDataUrl = this._state.logoDataUrl;
@@ -513,6 +798,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     watermarkRotation = this._state.watermarkRotation;
     showPageNumbers = this._state.showPageNumbers;
     pageNumberPosition = this._state.pageNumberPosition;
+    pageNumberDivider = this._state.pageNumberDivider;
     pageSize = this._state.pageSize;
     orientation = this._state.orientation;
     pdfEngine = this._state.pdfEngine;
@@ -554,6 +840,18 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     isMixed = this._state.isMixed;
     selectedFeatures = this._state.selectedFeatures;
     flowGraph = this._state.flowGraph;
+    /** Latest consult payload per endpoint, so an array output can offer its items. */
+    flowStepPayloads = computed(() => {
+        const row = this.batch()?.rows?.[0];
+        const results = (row?.results ?? {}) as Record<string, unknown>;
+        const payloads: Record<string, unknown> = {};
+        for (const step of this.configuration()?.steps ?? []) {
+            const id = batchStepFeatureId(step);
+            if (!id) continue;
+            payloads[id] = results[step.sequence] ?? results[String(step.sequence)];
+        }
+        return payloads;
+    });
     endpointSearchQuery = this._state.endpointSearchQuery;
     requiredParamFilters = this._state.requiredParamFilters;
 
@@ -561,8 +859,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     isLoadingFeatures = signal(false);
     featuresError = signal<string | null>(null);
     countrySearchQuery = signal('');
-    countrySort = signal<'sources' | 'alpha'>('sources');
     selectedLayoutSectionId = signal<string | null>(null);
+    /** Copied block, image, or field. Paste in the menu creates the copy. */
+    private readonly _layoutClipboard = signal<{
+        sections: ReportSection[];
+        images: ReportSheetImage[];
+        item: { section: ReportSection; key: string } | null;
+    } | null>(null);
     /** Every block in the current group. The primary id is the one the format bar edits. */
     selectedLayoutSectionIds = signal<string[]>([]);
     private readonly _syncLayoutGroup = effect(() => {
@@ -580,6 +883,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     layoutFormatAnchor = signal<{ x: number; y: number; opensUp: boolean; room: number } | null>(null);
     layoutFormatExpanded = signal(false);
     layoutShapesOpen = signal(false);
+    layoutDatesOpen = signal(false);
     /** Marquee tool: drag a rectangle to choose several elements, then move them together. */
     layoutMarqueeActive = signal(false);
     /** Below the button, or above it when the viewport has no room underneath. */
@@ -594,8 +898,16 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
     toggleLayoutShapesMenu(event: Event): void {
         event.stopPropagation();
+        this.layoutDatesOpen.set(false);
         this.layoutShapesOpen.update((open) => !open);
     }
+
+    toggleLayoutDatesMenu(event: Event): void {
+        event.stopPropagation();
+        this.layoutShapesOpen.set(false);
+        this.layoutDatesOpen.update((open) => !open);
+    }
+
     readonly layoutFormatAligns: ReportTextAlign[] = ['left', 'center', 'right'];
     selectedLayoutOverlay = signal<ReportOverlayId | null>(null);
     /** Images, stamps and logos chosen together with the blocks. */
@@ -611,7 +923,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     /** Paint order for stamps and logos. Blocks and sheet images keep theirs on the model. */
     layoutOverlayZ = signal<Record<string, number>>({});
     /** Hide and lock are stored on the template so preview, PDF and email match the sheet. */
-    layoutLayerFlags = signal<Record<string, { hidden?: boolean; locked?: boolean }>>({});
+    layoutLayerFlags = signal<Record<string, { hidden?: boolean; locked?: boolean; name?: string }>>({});
+    renamingLayoutLayerId = signal<string | null>(null);
     /** Locked layer the pointer is locating on the sheet. A click keeps it after the pointer leaves. */
     peekedLayoutLayerId = signal<string | null>(null);
     private pinnedLockedLayerId = signal<string | null>(null);
@@ -658,6 +971,9 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     private _layoutEditorHideCount = 0;
     documentZoom = signal(1);
     documentHover = signal<'paper' | 'page' | null>(null);
+    layoutLayersPanelOpen = signal<boolean>(false);
+    layoutLayersPageFilter = signal<'current' | 'all'>('current');
+    activeLayoutPage = signal<number>(1);
     private _documentViewportAbort: AbortController | null = null;
     private readonly _documentViewportEffect = effect(() => {
         this.step();
@@ -706,6 +1022,11 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     private _layoutRevealToken = 0;
     private _followCellPart = false;
     private _followCellPartTimer: ReturnType<typeof setTimeout> | null = null;
+    layoutContextMenuMore = signal(false);
+    layoutContextMoreX = signal(0);
+    layoutContextMoreY = signal(0);
+    layoutContextMoreMaxHeight = signal(360);
+    private _contextMoreCloseTimer: ReturnType<typeof setTimeout> | null = null;
     layoutContextMenu = signal<{
         x: number;
         y: number;
@@ -730,6 +1051,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     private _layoutSavedFingerprint = '';
     private readonly _layoutHistoryEffect = effect(() => {
         const inStudio = this.step() === 'layout' || this.step() === 'generate';
+        const choice = this.templateChoice();
         const snapshot = inStudio ? this._layoutDesignSnapshot() : null;
         untracked(() => {
             if (!inStudio || !snapshot) {
@@ -737,7 +1059,9 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 return;
             }
             if (this.step() === 'layout') this._queueLayoutHistory(snapshot);
-            if (!this._layoutHistoryApplying) this._persistLayoutDraft(snapshot);
+            if (!this._layoutHistoryApplying && choice === 'scratch') {
+                this._persistLayoutDraft(snapshot);
+            }
         });
     });
     private readonly _customFontsEffect = effect(() => registerReportFonts(this.customFonts()));
@@ -764,6 +1088,41 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         });
     });
     hoveredEndpoint = signal<AppFeature | null>(null);
+    activeConsultSequence = signal<number | null>(null);
+    private _consultScrollObserver: IntersectionObserver | null = null;
+    /** Scroll sync ignores the observer until this time, so a card click is not overridden mid-scroll. */
+    private _consultHoldUntil = 0;
+    private _consultHoldMaxUntil = 0;
+    private _consultHoldListening = false;
+    private _consultHoldTimer: ReturnType<typeof setTimeout> | null = null;
+    private _consultRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+    private _consultCommitTimer: ReturnType<typeof setTimeout> | null = null;
+    private _consultLastSelectedId: string | null = null;
+    private readonly _onConsultHoldScroll = (): void => {
+        const now = performance.now();
+        this._consultHoldUntil = Math.min(this._consultHoldMaxUntil, now + 300);
+    };
+    private readonly _syncActiveConsultEffect = effect(() => {
+        const inStudioPrepare = this.step() === 'layout' && this.reportStudioStep() === 'prepare';
+        this.layoutSections();
+        const selectedId = this.selectedLayoutSectionId();
+        untracked(() => {
+            if (!inStudioPrepare) {
+                this._consultLastSelectedId = null;
+                this._disconnectConsultScrollObserver();
+                return;
+            }
+            // Only a new selection moves the highlight. Layout edits re-arm the observer without
+            // flipping the active card back to the selected block.
+            if (selectedId && selectedId !== this._consultLastSelectedId) {
+                const selected = this.layoutSections().find((item) => item.id === selectedId) ?? null;
+                const seq = selected ? this._consultSequenceForSection(selected) : null;
+                if (seq != null) this.activeConsultSequence.set(seq);
+            }
+            this._consultLastSelectedId = selectedId;
+            this._scheduleConsultObserverRefresh();
+        });
+    });
     endpointHoverVisible = signal(false);
     endpointHoverLeft = signal(0);
     endpointHoverTop = signal(0);
@@ -789,14 +1148,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
     allowsMultiEntity = computed(() => this.intent() === 'report' || this.intent() === 'template');
 
-    stepIndex = computed(() => Math.max(0, this.visibleSteps().indexOf(this.step())));
-    stepCount = computed(() => Math.max(this.visibleSteps().length, 1));
     currentTitleKey = computed(() => STEP_TITLE_KEYS[this.step()]);
-    canGoBack = computed(
-        () =>
-            this._state.editingSavedLayout() ||
-            (this.step() !== 'intent' && this.step() !== 'consult')
-    );
+    canGoBack = computed(() => this._state.editingSavedLayout() || this.step() !== 'intent');
     hasCountries = computed(() => this.countryIsos().length > 0);
     countryNames = computed(() =>
         this.countryIsos().map((iso) => countryNameForIso(iso)).filter(Boolean)
@@ -814,11 +1167,28 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             .map((iso) => getCountryFlag(countryNameForIso(iso) || iso))
             .join(' ')
     );
+    countryFlagBadges = computed(() =>
+        this.countryIsos()
+            .slice(0, 3)
+            .map((iso) => {
+                const name = countryNameForIso(iso) || iso;
+                return {
+                    iso,
+                    name,
+                    src: countryFlagImageUrl(name) || countryFlagImageUrl(iso),
+                    emoji: getCountryFlag(name),
+                };
+            })
+    );
 
     countryFilteredFeatures = computed(() => {
+        const catalog = this.availableFeatures().filter(isSmartBatchCatalogFeature);
         const selected = this.countryNames();
-        if (!selected.length) return [];
-        return filterFeaturesForCountries(this.availableFeatures(), selected).filter(isSmartBatchCatalogFeature);
+        if (this.designSource() === 'simulated' && !selected.length) return catalog;
+        const countries = selected.length
+            ? selected
+            : [countryNameForIso(this.layoutConsultCountry()) || 'Colombia'];
+        return filterFeaturesForCountries(catalog, countries);
     });
 
     countryTiles = computed(() => {
@@ -831,14 +1201,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             }))
             .filter((country) => country.count > 0)
             .filter((country) => !query || country.name.toLowerCase().includes(query))
-            .sort((left, right) => {
-                if (this.countrySort() === 'alpha') {
-                    return left.name.localeCompare(right.name, undefined, { sensitivity: 'base' });
-                }
-                const bySources = right.count - left.count;
-                if (bySources !== 0) return bySources;
-                return left.name.localeCompare(right.name, undefined, { sensitivity: 'base' });
-            });
+            .sort((left, right) => left.name.localeCompare(right.name, undefined, { sensitivity: 'base' }));
     });
 
     private readonly _prepareCountryStep = effect(() => {
@@ -850,13 +1213,12 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     });
 
     visibleEndpointFeatures = computed(() => {
-        const selected = new Set(this.entities());
+        const entities = this.entities();
         const query = this.endpointSearchQuery().trim().toLowerCase();
         const paramFilters = this.requiredParamFilters();
         return this.countryFilteredFeatures().filter((feature) => {
             const group = featureGroup(feature);
-            if (group !== 'other' && !selected.has(group)) return false;
-            if (group === 'other' && selected.size) return false;
+            if (entities.length && group !== 'other' && !entities.includes(group as GuideEntity)) return false;
             if (!matchesRequiredParamFilters(feature, paramFilters)) return false;
             if (!query) return true;
             const blob = `${this.featureDisplayName(feature)} ${feature.name ?? ''} ${feature.code ?? ''} ${feature.url ?? ''} ${feature.description ?? ''}`.toLowerCase();
@@ -864,16 +1226,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         });
     });
 
-    availableRequiredParamFilters = computed(() => {
-        const selected = new Set(this.entities());
-        const catalog = this.countryFilteredFeatures().filter((feature) => {
-            const group = featureGroup(feature);
-            if (group !== 'other' && !selected.has(group)) return false;
-            if (group === 'other' && selected.size) return false;
-            return true;
-        });
-        return collectRequiredParamFields(catalog);
-    });
+    availableRequiredParamFilters = computed(() => collectRequiredParamFields(this.countryFilteredFeatures()));
 
     groupedEndpointFeatures = computed(() => {
         const buckets: { id: FeatureGroupId; items: AppFeature[] }[] = [
@@ -923,8 +1276,61 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         return Boolean(category && this.entities().includes(category));
     }
 
+    isExplainerStep = computed(() =>
+        ['intent', 'entity', 'country', 'mode', 'input', 'include', 'template', 'customize'].includes(this.step())
+    );
+
+    templateCardTitle(template: SmartReportTemplate): string {
+        if (template.type !== 'System' && template.name?.trim()) return template.name.trim();
+        if (template.nameKey) return this._transloco.translate(template.nameKey);
+        return template.name;
+    }
+
+    templateCardDescription(template: SmartReportTemplate): string {
+        if (template.descriptionKey) return this._transloco.translate(template.descriptionKey);
+        return template.description || this._transloco.translate('smartBatchLanding.noDescription');
+    }
+
+    templateStepCount(template: SmartReportTemplate): number {
+        return getPresetStepCount(template);
+    }
+
+    templateCategoryIcon(category?: string): string {
+        const map: Record<string, string> = {
+            citizen: 'person',
+            company: 'business',
+            vehicle: 'directions_car',
+        };
+        return map[category ?? ''] ?? 'description';
+    }
+
+    templateTierLabel(tier?: string): string {
+        if (tier === 'comprehensive') return this._transloco.translate('smartBatchSystemPresets.comprehensive');
+        return this._transloco.translate('smartBatchSystemPresets.essential');
+    }
+
+    templateCategoryLabel(category?: string): string {
+        const map: Record<string, string> = {
+            citizen: this._transloco.translate('smartBatchSystemPresets.citizen'),
+            company: this._transloco.translate('smartBatchSystemPresets.company'),
+            vehicle: this._transloco.translate('smartBatchSystemPresets.vehicle'),
+        };
+        return map[category ?? ''] ?? category ?? '';
+    }
+
+    templateCountryFlag(country?: string): string {
+        return getCountryFlag(country);
+    }
+
+    templateConfigLabel(template: SmartReportTemplate): string {
+        const ref = template.batchConfiguration;
+        if (ref && typeof ref === 'object' && ref.name) return ref.name;
+        return this._transloco.translate('smartBatchLanding.standalone');
+    }
+
     isWideStep = computed(
         () =>
+            this.isExplainerStep() ||
             this.step() === 'layout' ||
             this.step() === 'template' ||
             this.step() === 'generate' ||
@@ -933,6 +1339,25 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     isLayoutStep = computed(() => this.step() === 'layout');
     isReportStudio = computed(() => this.step() === 'layout' || this.step() === 'generate');
     isEndpointsStep = computed(() => this.step() === 'endpoints');
+
+    explainerEyebrowKey = computed(() => `visitaGuide.explainer.eyebrow_${this.step()}`);
+    explainerSubtitleKey = computed(() => `visitaGuide.explainer.subtitle_${this.step()}`);
+    explainerLeftTitleKey = computed(() => `visitaGuide.explainer.leftTitle_${this.step()}`);
+    explainerLeftHelpKey = computed(() => `visitaGuide.explainer.leftHelp_${this.step()}`);
+
+    explainerIntentTitleKey = computed(() => {
+        const current = this.intent();
+        const found = GUIDE_INTENTS.find((item) => item.id === current);
+        if (found) return found.titleKey;
+        return 'visitaGuide.explainer.intentPending';
+    });
+
+    explainerIntentBodyKey = computed(() => {
+        const current = this.intent();
+        const found = GUIDE_INTENTS.find((item) => item.id === current);
+        if (found) return found.descKey;
+        return 'visitaGuide.explainer.intentPendingBody';
+    });
     readonly reportStudioSteps = [
         { key: 'prepare' as const, labelKey: 'smartReport.stepPrepare' },
         { key: 'preview' as const, labelKey: 'smartReport.stepPreview' },
@@ -943,23 +1368,44 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     isLoadingDeliveries = signal(false);
     deliveries = signal<SmartReport[]>([]);
     reportStudioTemplateId = computed(() => this.selectedTemplate()?._id ?? null);
-    deliveryHistory = computed(() =>
-        this.deliveries()
-            .flatMap((report) =>
-                (report.emailHistory ?? []).map((entry) => ({
-                    ...entry,
-                    reportName: report.name || '',
-                    reportStatus: report.status,
-                }))
-            )
-            .sort((a, b) => new Date(b.sentAt).getTime() - new Date(a.sentAt).getTime())
-    );
-    isFillViewportStep = computed(() => this.step() === 'country' || this.step() === 'endpoints');
+    reportStudioConfigId = computed(() => this._state.configId());
+
+    copyStudioId(label: string, value: string | null | undefined): void {
+        if (!value || typeof navigator === 'undefined' || !navigator.clipboard) return;
+        void navigator.clipboard.writeText(value);
+        this._snack.open(`${label}: ${value}`, undefined, { duration: 2500 });
+    }
+    deliveryHistory = computed(() => {
+        const fromReports = this.deliveries().flatMap((report) =>
+            (report.emailHistory ?? []).map((entry) => ({
+                ...entry,
+                recipients: entry.recipients ?? [],
+                reportName: report.name || '',
+                reportStatus: report.status,
+            }))
+        );
+        const fromTemplate = (this.selectedTemplate()?.emailHistory ?? []).map((entry) => ({
+            ...entry,
+            recipients: entry.recipients ?? [],
+            reportName: this.selectedTemplate()?.name || '',
+            reportStatus: entry.status,
+        }));
+        return [...fromReports, ...fromTemplate].sort(
+            (a, b) => new Date(b.sentAt).getTime() - new Date(a.sentAt).getTime()
+        );
+    });
+    isFillViewportStep = computed(() => this.step() === 'endpoints');
 
     selectedLayoutSection = computed(() => {
         const id = this.selectedLayoutSectionId();
         if (!id) return null;
         return this.layoutSections().find((section) => section.id === id) ?? null;
+    });
+
+    selectedThemeConfig = computed((): ThemeBlockConfig | null => {
+        const section = this.selectedLayoutSection();
+        if (!section || !themeBlockKindFromType(section.type)) return null;
+        return readThemeBlockConfig(section.config);
     });
 
     previewTemplate = computed((): SmartReportTemplate | null => {
@@ -980,13 +1426,16 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             logo: this.logoDataUrl(),
             pageSize: this.pageSize(),
             orientation: this.orientation(),
+            layoutVersion: 2,
         };
         return {
             ...base,
             name: this.reportTitle() || base.name,
             primaryColor: this.primaryColor() || base.primaryColor,
             identityColor: this.identityColor() || base.identityColor || '#000000',
-            pageBackgroundColor: this.pageBackgroundColor() || '#ffffff',
+            pageBackgroundColor: this._themedLayout()
+                ? this.themeTokens().page || this.pageBackgroundColor() || '#ffffff'
+                : this.pageBackgroundColor() || '#ffffff',
             pageSize: this.pageSize(),
             orientation: this.orientation(),
             pdfEngine: this.pdfEngine(),
@@ -999,9 +1448,10 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             termsPosition: this.termsPosition(),
             showPageNumbers: this.showPageNumbers(),
             pageNumberPosition: this.pageNumberPosition(),
+            pageNumberDivider: this.pageNumberDivider(),
             watermark: this._watermarkPayload(),
             logoSettings: {
-                enabled: this.headerLogos().length ? false : Boolean(this.logoDataUrl()),
+                enabled: this.headerLogos().length ? false : Boolean(this.logoDataUrl() || base.logo),
                 x: this.logoX(),
                 y: this.logoY(),
                 width: this.logoWidth(),
@@ -1016,6 +1466,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             layoutOverlayZ: { ...this.layoutOverlayZ() },
             bodyTopPadding: base.bodyTopPadding ?? 0,
             sampleData: this.previewData(),
+            reportTheme: this._themedLayout()
+                ? toBackendReportThemePayload(this.reportTheme(), this.themeTokens(), this.scoreSettings())
+                : null,
+            scoreScale: this.scoreSettings().format,
+            themeTokens: this._themedLayout() ? this.themeTokens() : undefined,
+            scoreSettings: this.scoreSettings(),
+            ...(this._themedLayout() ? { layoutVersion: 2 as const } : {}),
             sections: useLayout ? layout : this._sectionsForPreview(base),
         };
     });
@@ -1024,48 +1481,200 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     overlayLogoEnabled = computed(() => !this.headerLogos().length && Boolean(this.logoDataUrl()));
 
     previewRecordIndex = signal(0);
+    /** Generation date shown on the sheet; saved and reused so email/PDF do not jump to "now". */
+    reportGeneratedAt = signal(new Date().toISOString());
     /** Vehicle (or other) sample handed in when opening the designer from outside Smart Batch. */
     externalPreview = signal<SampleReportData | null>(null);
+    /** Last non-empty consult payloads, kept across empty re-fetches until the user drops a step. */
+    retainedConsult = signal<SampleReportData | null>(null);
+    private _retainedTemplateId: string | null = null;
 
-    previewRecords = computed(() => {
-        const batch = this.batch();
-        const rows = batch?.rows ?? [];
-        const steps = this.configuration()?.steps;
-        const batchName = batch?.name || this.reportTitle() || '';
-        if (rows.length) {
-            return rows.map((row) => ({
-                batchName,
-                rowIndex: row.rowIndex,
-                ...buildRowDataForResolution(row, {
-                    steps,
-                    batchName,
-                    errors: row.errors,
-                }),
-            }));
-        }
-        const external = this.externalPreview();
-        if (external) return [external];
+    previewRecords = computed((): SampleReportData[] => {
+        const fallbackSteps = () => {
+            const cfgSteps = this.configuration()?.steps ?? [];
+            if (cfgSteps.length) {
+                return cfgSteps
+                    .filter((s) => s.enabled !== false)
+                    .map((s) => {
+                        const feat = typeof s.appFeature === 'object' ? s.appFeature : null;
+                        return {
+                            sequence: s.sequence,
+                            enabled: s.enabled !== false,
+                            featureCode: feat?.code,
+                            appFeature: feat?.code ? { code: feat.code } : undefined,
+                            name: feat?.nameES || feat?.name || feat?.code,
+                        };
+                    });
+            }
+            const preset = this.selectedTemplate()?.presetSteps ?? [];
+            if (preset.length) {
+                return preset.map((s) => ({
+                    sequence: s.sequence,
+                    enabled: true,
+                    featureCode: s.appFeatureCode,
+                    appFeature: { code: s.appFeatureCode },
+                }));
+            }
+            return undefined;
+        };
 
-        const sample = this.selectedTemplate()?.sampleData;
-        if (sample) {
+        if (this.designSource() === 'simulated') {
+            const batch = this.batch();
+            const row = batch?.rows?.[0];
+            const keptSample = this.selectedTemplate()?.sampleData as SampleReportData | undefined;
             return [
-                {
-                    batchName: sample.batchName || this.reportTitle() || '',
-                    rowIndex: sample.rowIndex ?? 0,
-                    inputData: sample.inputData ?? {},
-                    results: sample.results ?? {},
-                    errors: sample.errors,
-                    report: sample.report,
-                },
+                this._withConsultStats({
+                    batchName: this.reportTitle() || '',
+                    rowIndex: 0,
+                    inputData: (row?.inputData ?? {}) as Record<string, unknown>,
+                    results: (row?.results ?? {}) as Record<string, unknown>,
+                    errors: row?.errors,
+                    steps: keptSample?.steps?.length ? keptSample.steps : fallbackSteps(),
+                    scoreProfile: (keptSample as Record<string, any> | undefined)?.['scoreProfile'],
+                    reportId: (keptSample as Record<string, any> | undefined)?.['reportId'],
+                    generatedAt: this.reportGeneratedAt(),
+                } as SampleReportData),
             ];
         }
-        return [{ inputData: {}, results: {}, rowIndex: 0 }];
+        const batch = this.batch();
+        const rows = batch?.rows ?? [];
+        const steps = this._consultStatsSteps();
+        const batchName = batch?.name || this.reportTitle() || '';
+        const kept = mergeConsultSample(
+            this.selectedTemplate()?.sampleData as SampleReportData | undefined,
+            this.retainedConsult()
+        ) as SampleReportData & { scoreProfile?: string; reportId?: string };
+        const effectiveSteps = kept.steps?.length ? kept.steps : fallbackSteps();
+        if (rows.length) {
+            return rows.map((row) => {
+                const live = {
+                    batchName,
+                    rowIndex: row.rowIndex,
+                    ...buildRowDataForResolution(row, {
+                        steps: this.configuration()?.steps,
+                        batchName,
+                        errors: row.errors,
+                    }),
+                    steps: effectiveSteps,
+                    consultStats: buildConsultStats(row, { steps }),
+                    consultedAt: row.processedAt || batch?.startedAt || batch?.createdAt,
+                    generatedAt: this.reportGeneratedAt(),
+                } as SampleReportData;
+                const merged = mergeConsultSample(kept, live);
+                return this._withConsultStats({
+                    ...merged,
+                    steps: merged.steps?.length ? merged.steps : effectiveSteps,
+                    batchName: String(merged.batchName || batchName),
+                    generatedAt: this.reportGeneratedAt(),
+                });
+            });
+        }
+        const external = this.externalPreview();
+        if (external) {
+            const merged = mergeConsultSample(kept, external);
+            return [
+                this._withConsultStats({
+                    ...merged,
+                    steps: merged.steps?.length ? merged.steps : effectiveSteps,
+                    consultedAt: merged.consultedAt || merged.processedAt || batch?.startedAt || batch?.createdAt,
+                    generatedAt: merged.generatedAt || this.reportGeneratedAt(),
+                }),
+            ];
+        }
+
+        if (kept.inputData || kept.results) {
+            return [
+                this._withConsultStats({
+                    batchName: kept.batchName || this.reportTitle() || '',
+                    rowIndex: kept.rowIndex ?? 0,
+                    inputData: kept.inputData ?? {},
+                    results: kept.results ?? {},
+                    errors: kept.errors,
+                    report: kept.report,
+                    steps: effectiveSteps,
+                    scoreProfile: kept.scoreProfile,
+                    reportId: kept.reportId,
+                    consultedAt: kept.consultedAt || kept.processedAt || batch?.startedAt || batch?.createdAt,
+                    generatedAt: kept.generatedAt || this.reportGeneratedAt(),
+                } as SampleReportData),
+            ];
+        }
+        return [
+            this._withConsultStats({
+                inputData: {},
+                results: {},
+                rowIndex: 0,
+                consultedAt: batch?.startedAt || batch?.createdAt,
+                generatedAt: this.reportGeneratedAt(),
+            }),
+        ];
     });
 
-    previewData = computed(() => {
+    private readonly _syncGeneratedAtFromTemplate = effect(() => {
+        const saved = this.selectedTemplate()?.sampleData?.generatedAt;
+        const external = this.externalPreview()?.generatedAt;
+        const next = saved || external;
+        if (!next) return;
+        untracked(() => {
+            if (this.reportGeneratedAt() !== next) this.reportGeneratedAt.set(String(next));
+        });
+    });
+
+    private readonly _retainLiveConsult = effect(() => {
+        const batch = this.batch();
+        const row = batch?.rows?.[0];
+        const external = this.externalPreview();
+        untracked(() => {
+            if (row) {
+                this.retainedConsult.set(
+                    mergeConsultSample(this.retainedConsult(), {
+                        batchName: batch?.name,
+                        rowIndex: row.rowIndex,
+                        inputData: (row.inputData ?? {}) as Record<string, unknown>,
+                        results: (row.results ?? {}) as Record<string, unknown>,
+                        errors: row.errors,
+                        consultedAt: row.processedAt || batch?.startedAt || batch?.createdAt,
+                        generatedAt: this.reportGeneratedAt(),
+                    })
+                );
+                return;
+            }
+            if (external) {
+                this.retainedConsult.set(mergeConsultSample(this.retainedConsult(), external));
+            }
+        });
+    });
+
+    private readonly _seedRetainedFromTemplate = effect(() => {
+        const template = this.selectedTemplate();
+        const id = template?._id ?? null;
+        untracked(() => {
+            if (!id || id === this._retainedTemplateId) return;
+            const previousId = this._retainedTemplateId;
+            this._retainedTemplateId = id;
+            const sample = template.sampleData;
+            if (previousId && previousId !== id) {
+                this.retainedConsult.set(sample ? cloneReportValue(sample) : null);
+                return;
+            }
+            this.retainedConsult.set(mergeConsultSample(sample, this.retainedConsult()));
+        });
+    });
+
+    previewData = computed((): SampleReportData => {
         const all = this.previewRecords();
         const idx = Math.min(Math.max(0, this.previewRecordIndex()), Math.max(0, all.length - 1));
-        return all[idx] ?? { inputData: {}, results: {}, rowIndex: 0 };
+        const base = all[idx] ?? { inputData: {}, results: {}, rowIndex: 0 };
+        const language = this._activeReportLang();
+        return ensureVerificationSample(base, this.scoreSettings(), language);
+    });
+
+    sampleHasTables = computed(() => previewHasObjectList(this.previewData()));
+
+    printPreviewData = computed((): SampleReportData => {
+        const data = this.previewData();
+        const size = this.sampleProbeSize();
+        return size ? previewWithListSize(data, size) : data;
     });
 
     goToPreviewRecord(index: number): void {
@@ -1079,7 +1688,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         const row =
             rows.find((item) => item.rowIndex === this.previewData().rowIndex) ?? rows[0];
         if (!config || !row) return [];
-        const results = (row.results ?? {}) as Record<string | number, unknown>;
+        const results =
+            this.designSource() === 'simulated'
+                ? ((row.results ?? {}) as Record<string | number, unknown>)
+                : mergeConsultResults(
+                      this.retainedConsult()?.results as Record<string | number, unknown> | undefined,
+                      (row.results ?? {}) as Record<string | number, unknown>
+                  );
         const skipped = getBatchSkippedStepsFromInput(row.inputData as Record<string, unknown>);
         return [...(config.steps ?? [])]
             .filter((step) => step.enabled !== false)
@@ -1101,14 +1716,23 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 const payload = results[step.sequence] ?? results[String(step.sequence)];
                 const error = row.errors?.find((item) => Number(item.step) === Number(step.sequence));
                 const skip = skipped.find((item) => Number(item.sequence) === Number(step.sequence));
-                const hasData = !isEmptyResultPayload(payload);
+                const hasData = !isEmptyConsultPayload(payload);
                 const fields = hasData
-                    ? getStepDisplayFields({ featureCode: code }, payload).slice(0, 8)
+                    ? buildGuideResultFields(
+                          { featureCode: code },
+                          payload,
+                          this._transloco.getActiveLang(),
+                          12
+                      )
                     : [];
                 let status: 'ok' | 'failed' | 'skipped' | 'empty' = 'empty';
                 if (skip) status = 'skipped';
                 else if (error) status = 'failed';
                 else if (hasData) status = 'ok';
+                const simulated = this.simulatedBindings().find((item) => item.sequence === step.sequence);
+                if (this.designSource() === 'simulated' && simulated && simulated.availability !== 'data') {
+                    status = 'empty';
+                }
                 return {
                     sequence: step.sequence,
                     label: name,
@@ -1123,6 +1747,161 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 };
             });
     });
+
+    consultFlow = computed((): ConsultFlowItem[] => {
+        const plan = this._consultPlan();
+        const row = (this.batch()?.rows ?? [])[0];
+        const results = (row?.results ?? {}) as Record<string, unknown>;
+        const errors = row?.errors ?? [];
+        const skipped = row ? getBatchSkippedStepsFromInput(row.inputData as Record<string, unknown>) : [];
+        const live = this.consultLive();
+        const active = this.consultActiveSequence();
+        const started = Boolean(row) || active != null;
+
+        const items: ConsultFlowItem[] = plan.map((item) => {
+            const payload = results[item.sequence] ?? results[String(item.sequence)];
+            const error = errors.find((entry) => Number(entry.step) === item.sequence);
+            const skip = skipped.find((entry) => Number(entry.sequence) === item.sequence);
+            const local = live[item.sequence];
+            let phase: ConsultFlowPhase = 'waiting';
+            let message: string | null = null;
+            if (skip) {
+                phase = 'skipped';
+                message = `${skip.value} (${skip.field})`;
+            } else if (error) {
+                phase = 'failed';
+                message = error.message;
+            } else if (local && !local.ok) {
+                phase = 'failed';
+                message = local.error;
+            } else if (payload != null || local?.ok) {
+                phase = 'ok';
+            } else if (active === item.sequence) {
+                phase = 'running';
+            }
+            return { ...item, phase, error: message };
+        });
+
+        if (started && this.consultGate() === 'running' && this.isWorking() && !items.some((item) => item.phase === 'running')) {
+            const waiting = items.find((item) => item.phase === 'waiting');
+            if (waiting) waiting.phase = 'running';
+        }
+        const runningAt = items.findIndex((item) => item.phase === 'running');
+        const upcoming =
+            runningAt >= 0
+                ? items.slice(runningAt + 1).find((item) => item.phase === 'waiting')
+                : items.find((item) => item.phase === 'waiting');
+        if (upcoming) upcoming.phase = runningAt >= 0 || !started ? 'next' : upcoming.phase;
+        return items;
+    });
+
+    consultProgress = computed(() => {
+        const items = this.consultFlow();
+        const done = items.filter((item) => item.phase === 'ok' || item.phase === 'failed' || item.phase === 'skipped').length;
+        const total = items.length;
+        return { done, total, percent: total ? Math.round((done / total) * 100) : 0 };
+    });
+
+    /** What this run will charge, one line per endpoint, before any lookup starts. */
+    consultCost = computed(() => {
+        this._activeLang();
+        const ordered = flattenFlowGraph(this.flowGraph());
+        const features = (ordered.length ? ordered : this.selectedFeatures()).map((feature) => this._featureWithPrice(feature));
+        const items = features.map((feature, index) => ({
+            sequence: index + 1,
+            label: this.featureDisplayName(feature),
+            code: feature.code,
+            credits: this._featureCredits(feature),
+        }));
+        const priced = items.filter((item) => item.credits != null);
+        const total = priced.reduce((sum, item) => sum + (item.credits ?? 0), 0);
+        return {
+            items,
+            total: Number(total.toFixed(5)),
+            complete: items.length > 0 && priced.length === items.length,
+        };
+    });
+
+    consultPhaseKey(phase: ConsultFlowPhase): string {
+        switch (phase) {
+            case 'running':
+                return 'visitaGuide.consultNow';
+            case 'next':
+                return 'visitaGuide.consultNext';
+            case 'ok':
+                return 'visitaGuide.consultDone';
+            case 'failed':
+                return 'visitaGuide.consultStatusFailed';
+            case 'skipped':
+                return 'visitaGuide.consultSkipped';
+            default:
+                return 'visitaGuide.consultWaiting';
+        }
+    }
+
+    consultDotClass(phase: ConsultFlowPhase): string {
+        switch (phase) {
+            case 'running':
+                return 'bg-sky-600 text-white shadow-[0_0_0_4px_rgba(2,132,199,0.18)]';
+            case 'next':
+                return 'border border-sky-400 bg-white text-sky-700';
+            case 'ok':
+                return 'bg-emerald-500 text-white';
+            case 'failed':
+                return 'bg-red-500 text-white';
+            case 'skipped':
+                return 'bg-amber-400 text-white';
+            default:
+                return 'border border-stone-200 bg-stone-50 text-stone-400';
+        }
+    }
+
+    consultCardClass(phase: ConsultFlowPhase): string {
+        switch (phase) {
+            case 'running':
+                return 'border-sky-300 bg-sky-50 dark:border-sky-800 dark:bg-sky-950/40';
+            case 'next':
+                return 'border-sky-200 bg-white dark:border-sky-900 dark:bg-gray-900';
+            case 'ok':
+                return 'border-emerald-200 bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950/30';
+            case 'failed':
+                return 'border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/30';
+            case 'skipped':
+                return 'border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30';
+            default:
+                return 'border-stone-200 bg-white dark:border-gray-800 dark:bg-gray-900/50';
+        }
+    }
+
+    private _consultPlan(): { sequence: number; label: string; code?: string }[] {
+        const steps = [...(this.configuration()?.steps ?? [])]
+            .filter((step) => step.enabled !== false)
+            .sort((a, b) => a.sequence - b.sequence);
+        if (steps.length) {
+            return steps.map((step) => {
+                const feature = step.appFeature as AppFeature | string;
+                const selected =
+                    typeof feature === 'string'
+                        ? this.selectedFeatures().find((item) => item._id === feature)
+                        : null;
+                const code = typeof feature === 'object' ? feature.code : selected?.code;
+                const label =
+                    typeof feature === 'object'
+                        ? this.featureDisplayName(feature)
+                        : selected
+                          ? this.featureDisplayName(selected)
+                          : `Paso ${step.sequence}`;
+                return { sequence: step.sequence, label, code };
+            });
+        }
+        const ordered = flattenFlowGraph(this.flowGraph());
+        const features = ordered.length ? ordered : this.selectedFeatures();
+        return features.map((feature, index) => ({
+            sequence: index + 1,
+            label: this.featureDisplayName(feature),
+            code: feature.code,
+        }));
+    }
 
     layoutSourceCards = computed((): GuideResultCard[] => {
         const fromResults = this.resultCards();
@@ -1188,6 +1967,17 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 this._state.applyDeductions();
                 this.ensureFeaturesLoaded();
                 this._reports.getTemplates().subscribe();
+                this._reports
+                    .getScoreProfiles()
+                    .pipe(take(1))
+                    .subscribe((profiles) => {
+                        this.scoreProfiles.set(profiles);
+                        const current = this.scoreSettings();
+                        const profile = resolveScoreProfileId(current.profile, profiles);
+                        if (profile !== current.profile) {
+                            this._state.scoreSettings.set({ ...current, profile });
+                        }
+                    });
                 this._resumeFromUrl();
             },
             panelClass: 'auth-required-dialog',
@@ -1195,27 +1985,87 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     constructor() {
+        this._applyStepFromUrl();
         effect(() => {
             const onLayout = this.step() === 'layout';
             untracked(() => document.body.classList.toggle(REPORT_DESIGN_BODY_CLASS, onLayout));
         });
+
+        // The template designer is too cramped on small screens: keep a fixed notice over it
+        // until the window is large enough (or the user leaves).
+        effect(() => {
+            const onLayout = this.step() === 'layout';
+            untracked(() => this._desktopHint.sync(onLayout, () => this._leaveDesignerOnSmallScreen()));
+        });
+    }
+
+    /** Paint the screen the URL names before auth finishes, so a reload cannot show a leftover step. */
+    private _applyStepFromUrl(): void {
+        const path = this._router.url.split('?')[0].replace(/\/$/, '');
+        const onGuide =
+            path === '/smart-batch' ||
+            path.startsWith('/smart-batch/guide/') ||
+            path === '/smart-reports' ||
+            path === '/smart-reports/builder' ||
+            path.startsWith('/smart-reports/builder/');
+        if (!onGuide) return;
+
+        const pathStep = this._route.snapshot.paramMap.get('step');
+        const queryStep =
+            this._route.snapshot.queryParamMap.get('step') ?? this._route.snapshot.queryParamMap.get('resume');
+        const raw = pathStep || queryStep;
+        const mapped = raw === 'preview' || raw === 'customize' || raw === 'include' ? 'layout' : raw;
+        if (isGuideStep(mapped)) {
+            if (mapped !== 'layout' && mapped !== 'generate') this._state.editingSavedLayout.set(false);
+            this._state.step.set(mapped);
+            return;
+        }
+        this._state.editingSavedLayout.set(false);
+        this._state.step.set('intent');
+    }
+
+    /** "Go back" from the small-screen notice: leave the designer instead of stepping inside it. */
+    private _leaveDesignerOnSmallScreen(): void {
+        const target = this._router.url.startsWith('/smart-reports') ? '/smart-reports/templates' : '/smart-batch/workspace';
+        void this.canLeaveGuide(target).then((allowed) => {
+            if (!allowed) return;
+            this._state.editingSavedLayout.set(false);
+            if (target === '/smart-reports/templates') {
+                void this._router.navigate(['/smart-reports', 'templates']);
+                return;
+            }
+            void this._router.navigate(['/smart-batch', 'workspace'], { queryParams: { tab: 'templates' } });
+        });
     }
 
     ngOnDestroy(): void {
+        this._desktopHint.release();
         this._alive = false;
         document.body.classList.remove(REPORT_DESIGN_BODY_CLASS);
         if (this._endpointHoverHide) clearTimeout(this._endpointHoverHide);
         if (this._endpointHoverShow) clearTimeout(this._endpointHoverShow);
         if (this._layoutHistoryTimer) clearTimeout(this._layoutHistoryTimer);
         if (this._layoutFocusTimer) clearTimeout(this._layoutFocusTimer);
+        if (this._contextMoreCloseTimer) clearTimeout(this._contextMoreCloseTimer);
         this._documentViewportAbort?.abort();
+        this._disconnectConsultScrollObserver();
+        this._stopConsultHoldListening();
         this._stopFormatBarLoop();
         this._stopPoll();
         this._browserRunner.stop();
         this._syncLayoutEditorPortal(false);
+        const deleteDialog = this._deleteTemplateDialog?.nativeElement;
+        if (deleteDialog?.open) {
+            deleteDialog.returnValue = '';
+            deleteDialog.close();
+        }
     }
 
     selectIntent(intent: GuideIntent): void {
+        if (intent === 'blank') {
+            this.startBlankTemplate();
+            return;
+        }
         if (intent === 'template') {
             this._state.intent.set('template');
             this._state.wantsReport.set(true);
@@ -1224,8 +2074,12 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             return;
         }
         if (intent === 'other') {
+            this._clearStepTrail();
             this._state.resetAll();
-            void this._router.navigate(['/smart-batch', 'workspace']);
+            const target = this._router.url.startsWith('/smart-reports')
+                ? ['/smart-reports', 'batch']
+                : ['/smart-batch', 'workspace'];
+            void this._router.navigate(target);
             return;
         }
         this._state.intent.set(intent);
@@ -1235,6 +2089,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     toggleEntity(entity: GuideEntity): void {
+        if (this._state.addingConsult()) {
+            const current = this.entities();
+            this._state.entities.set(
+                current.includes(entity) ? current.filter((item) => item !== entity) : [...current, entity]
+            );
+            return;
+        }
         if (!this.allowsMultiEntity()) {
             this._state.entities.set([entity]);
             this._state.selectedFeatures.set([]);
@@ -1268,7 +2129,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     toggleCountry(iso: string): void {
         const current = this.countryIsos();
         const next = current.includes(iso) ? current.filter((item) => item !== iso) : [...current, iso];
-        if (next.join(',') !== current.join(',')) {
+        if (next.join(',') !== current.join(',') && !this._state.addingConsult()) {
             this._state.selectedFeatures.set([]);
             this._state.requiredParamFilters.set([]);
             this._state.endpointSearchQuery.set('');
@@ -1279,15 +2140,19 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     selectAllVisibleCountries(): void {
         const next = this.countryTiles().map((country) => country.iso);
         this._state.countryIsos.set(next);
-        this._state.selectedFeatures.set([]);
-        this._state.requiredParamFilters.set([]);
-        this._state.endpointSearchQuery.set('');
+        if (!this._state.addingConsult()) {
+            this._state.selectedFeatures.set([]);
+            this._state.requiredParamFilters.set([]);
+            this._state.endpointSearchQuery.set('');
+        }
     }
 
     clearCountrySelection(): void {
         this._state.countryIsos.set([]);
-        this._state.selectedFeatures.set([]);
-        this._state.requiredParamFilters.set([]);
+        if (!this._state.addingConsult()) {
+            this._state.selectedFeatures.set([]);
+            this._state.requiredParamFilters.set([]);
+        }
     }
 
     confirmCountries(): void {
@@ -1298,13 +2163,16 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             return;
         }
         this.countrySearchQuery.set('');
+        if (this._returnToCountryOrigin()) return;
         this.goNext();
     }
 
     openCountryStep(): void {
-        if (!this.visibleSteps().includes('country')) return;
+        const from = this.step();
+        if (from === 'country') return;
+        this._countryReturn = from;
         this.countrySearchQuery.set('');
-        this.step.set('country');
+        this._goTo('country', from);
     }
 
     onCountrySearchKeydown(event: KeyboardEvent): void {
@@ -1338,15 +2206,33 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     selectGuideExecutor(executor: 'queue' | 'browser'): void {
-        this._state.executor.set(executor);
-    }
-
-    guideExecutorCardClass(selected: boolean): string {
-        const base = 'flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition';
-        if (selected) {
-            return `${base} border-stone-950 bg-stone-950 text-white dark:border-white dark:bg-white/10`;
+        const next = executor === 'browser' ? 'browser' : 'queue';
+        if (this._state.executor() === next) return;
+        this._state.executor.set(next);
+        const graph = this._state.flowGraph();
+        const configId = this._state.configId();
+        if (endpointNodes(graph).length) {
+            writeFlowDraft({
+                graph,
+                inputValues: this._state.inputValues(),
+                configId,
+                executor: next,
+            });
         }
-        return `${base} border-stone-200 bg-white text-stone-950 hover:border-stone-950 dark:border-gray-800 dark:bg-gray-900/70 dark:text-white dark:hover:border-white`;
+        if (!configId) return;
+        this._state.configuration.update((config) => (config ? { ...config, executor: next } : config));
+        this._batch.updateConfiguration(configId, { executor: next }).subscribe({
+            next: (res) => {
+                const saved = res?.data?.executor;
+                if (saved !== 'queue' && saved !== 'browser') return;
+                this._state.configuration.update((config) =>
+                    config ? { ...config, ...res.data, executor: saved } : config
+                );
+            },
+            error: () => {
+                /* The choice stays on the flow and is sent again with the next save. */
+            },
+        });
     }
 
     goNext(): void {
@@ -1354,8 +2240,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             return;
         }
         this._state.applyDeductions();
+        const from = this.step();
         const steps = this.visibleSteps();
-        const current = steps.indexOf(this.step());
+        const current = steps.indexOf(from);
+        if (current < 0) {
+            this._returnToCountryOrigin();
+            return;
+        }
         const next = steps[current + 1];
         if (!next) return;
 
@@ -1381,8 +2272,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         }
 
         if (next === 'consult') {
-            this.step.set('consult');
+            this._goTo('consult', from);
             void this.runConsult();
+            return;
+        }
+
+        if (this.step() === 'results' && (this.intent() === 'report' || this.intent() === 'template')) {
+            this.continueToReport();
             return;
         }
 
@@ -1390,7 +2286,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             this._state.wantsReport.set(true);
             this._state.applyDeductions();
             this._refreshTemplates();
-            this.step.set('template');
+            this._goTo('template', from);
             return;
         }
 
@@ -1409,7 +2305,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         if (next === 'template') this._refreshTemplates();
         if (next === 'layout') this.enterLayout();
         if (next === 'include') this.ensureIncludeItems();
-        this.step.set(next);
+        this._goTo(next, from);
         if (next === 'layout') this.reportStudioStep.set('prepare');
         if (next === 'generate') this.reportStudioStep.set('preview');
     }
@@ -1442,6 +2338,32 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 this.deliveries.set(reports);
                 this.isLoadingDeliveries.set(false);
             });
+        this._reports
+            .getTemplate(id)
+            .pipe(catchError(() => of(null)), takeUntilDestroyed(this._destroyRef))
+            .subscribe((template) => {
+                if (!template?._id) return;
+                this.selectedTemplate.update((current) =>
+                    current && current._id === template._id
+                        ? { ...current, emailHistory: template.emailHistory ?? [] }
+                        : current
+                );
+            });
+    }
+
+    private _prependTemplateDelivery(delivery: {
+        sentAt: Date | string;
+        recipients: string[];
+        subject?: string;
+        status: 'sent' | 'failed' | 'delivered' | 'opened' | 'bounced';
+        messageId?: string;
+        errorMessage?: string;
+    }): void {
+        this.selectedTemplate.update((current) => {
+            if (!current) return current;
+            const next = [delivery, ...(current.emailHistory ?? [])].slice(0, 200);
+            return { ...current, emailHistory: next, lastEmailedAt: String(delivery.sentAt) };
+        });
     }
 
     deliveryStatusClasses(status: string): string {
@@ -1484,14 +2406,21 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                     return;
                 }
                 void (async () => {
-                    const printHtml = await this._printHtmlForCurrentRecord();
+                    const saved = await this._persistWorkingTemplate();
+                    const templateId = saved?._id || id;
+                    if (!templateId) {
+                        this.isSendingSample.set(false);
+                        return;
+                    }
+                    const printHtml = this._themedLayout() ? undefined : await this._printHtmlForCurrentRecord();
                     this._reports
-                        .sendTemplateSample(id, {
+                        .sendTemplateSample(templateId, {
                             recipients: result.recipients,
                             subject: result.subject,
                             language: lang,
                             sampleData: this.previewData(),
                             ...(printHtml ? { printHtml } : {}),
+                            ...this._verificationRequest(),
                         })
                     .subscribe({
                         next: (res) => {
@@ -1505,6 +2434,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                                 { duration: 3500 }
                             );
                             this.isSendingSample.set(false);
+                            if (res.delivery) this._prependTemplateDelivery(res.delivery);
                             this._loadReportDeliveries();
                         },
                         error: () => {
@@ -1518,45 +2448,166 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                     });
                 })();
             };
+            if (this.reportStudioTemplateId()) {
+                performSend();
+                return;
+            }
             void this.saveLayoutTemplate().then((saved) => {
                 if (saved) performSend();
             });
         });
     }
 
-    goBack(): void {
+    private _pushTrail(from: GuideStepId): void {
+        if (!from || this._stepTrail[this._stepTrail.length - 1] === from) return;
+        this._stepTrail.push(from);
+        if (this._stepTrail.length > 40) this._stepTrail.shift();
+    }
+
+    private _goTo(target: GuideStepId, from: GuideStepId = this.step()): void {
+        if (target === from) return;
+        this._pushTrail(from);
+        this.step.set(target);
+    }
+
+    private _clearStepTrail(): void {
+        this._stepTrail = [];
+        this._countryReturn = null;
+    }
+
+    /** Drop the detour that started by leaving `step`, including that screen. */
+    private _dropTrailFrom(step: GuideStepId): void {
+        const index = this._stepTrail.lastIndexOf(step);
+        if (index >= 0) this._stepTrail.splice(index);
+    }
+
+    /** País was opened from another screen: continue and back both return there. */
+    private _returnToCountryOrigin(): boolean {
+        const back = this._countryReturn;
+        if (!back || back === 'country') return false;
+        this._countryReturn = null;
+        if (this._stepTrail[this._stepTrail.length - 1] === back) this._stepTrail.pop();
+        this.step.set(back);
+        return true;
+    }
+
+    private _landFromTrail(target: GuideStepId): GuideStepId {
+        return target === 'consult' ? (this.mode() === 'batch' ? 'mode' : 'input') : target;
+    }
+
+    async goBack(): Promise<void> {
         if (!this.canGoBack()) return;
-        if (this.isReportStudio() && this.reportStudioStep() !== 'prepare') {
-            this.goToReportStudioStep(this.reportStudioStep() === 'deliver' ? 'preview' : 'prepare');
+        if (this.step() === 'consult') {
+            if (this._leavingConsult) return;
+            this._leavingConsult = true;
+            try {
+                await this._abandonConsult();
+            } finally {
+                this._leavingConsult = false;
+            }
+        }
+        if (
+            this.step() === 'generate' &&
+            this.reportStudioStep() === 'preview' &&
+            this._reportBackToTemplate
+        ) {
+            this._reportBackToTemplate = false;
+            if (!(await this.canLeaveGuide(guideStepPath('template')))) return;
+            while (this._stepTrail.length && this._stepTrail[this._stepTrail.length - 1] !== 'template') {
+                this._stepTrail.pop();
+            }
+            if (this._stepTrail[this._stepTrail.length - 1] === 'template') this._stepTrail.pop();
+            this.step.set('template');
             return;
         }
-        if (this._state.editingSavedLayout() && this.step() === 'layout') {
+        if (this.isReportStudio() && this.reportStudioStep() !== 'prepare') {
+            const studio = this.reportStudioStep() === 'deliver' ? 'preview' : 'prepare';
+            this.goToReportStudioStep(studio);
+            if (studio === 'prepare' && this._stepTrail[this._stepTrail.length - 1] === 'layout') {
+                this._stepTrail.pop();
+            }
+            return;
+        }
+
+        while (this._stepTrail[this._stepTrail.length - 1] === this.step()) this._stepTrail.pop();
+        const remembered = this._stepTrail.pop();
+        if (remembered) {
+            if (this.step() === 'country') this._countryReturn = null;
+            if (this.step() === 'input' && remembered !== 'endpoints') this.consultThenReturnToLayout.set(false);
+            if (this._state.addingConsult() && (remembered === 'layout' || remembered === 'generate')) {
+                this._cancelConsultFlow();
+                return;
+            }
+            const landing = this._landFromTrail(remembered);
+            if (this.step() === 'layout' || this.step() === 'generate') {
+                if (!(await this.canLeaveGuide(guideStepPath(landing)))) {
+                    this._stepTrail.push(remembered);
+                    return;
+                }
+            }
+            this.step.set(landing);
+            return;
+        }
+
+        if (this._state.addingConsult() && this.step() === 'country') {
+            this._cancelConsultFlow();
+            return;
+        }
+        if (this.consultThenReturnToLayout() && this.step() === 'input') {
+            this.consultThenReturnToLayout.set(false);
+            this.enterLayout();
+            this.step.set('layout');
+            return;
+        }
+        if (
+            (this._state.editingSavedLayout() || this.designSource() === 'simulated') &&
+            !this._state.addingConsult() &&
+            this.step() === 'layout'
+        ) {
             const configId = this._state.configId();
             const batchId = this._state.batchId();
+            const nextUrl =
+                configId && batchId
+                    ? `/smart-batch/${configId}/batch/${batchId}/report`
+                    : '/smart-batch/workspace';
+            if (!(await this.canLeaveGuide(nextUrl))) return;
             this._state.editingSavedLayout.set(false);
             if (configId && batchId) {
                 void this._router.navigate(['/smart-batch', configId, 'batch', batchId, 'report']);
                 return;
             }
-            void this._router.navigate(['/smart-batch', 'workspace'], {
+            const leaveTarget = this._router.url.startsWith('/smart-reports')
+                ? ['/smart-reports', 'templates']
+                : ['/smart-batch', 'workspace'];
+            if (leaveTarget[0] === '/smart-reports') {
+                void this._router.navigate(leaveTarget);
+                return;
+            }
+            void this._router.navigate(leaveTarget, {
                 queryParams: { tab: 'templates' },
             });
             return;
         }
         const steps = this.visibleSteps();
         const current = steps.indexOf(this.step());
-        const previous = steps[Math.max(0, current - 1)];
-        this.step.set(previous === 'consult' ? (this.mode() === 'batch' ? 'mode' : 'input') : previous);
+        if (current <= 0) return;
+        const previous = steps[current - 1];
+        const nextStep = previous === 'consult' ? (this.mode() === 'batch' ? 'mode' : 'input') : previous;
+        if (!nextStep || nextStep === this.step()) return;
+        if (this.step() === 'layout' || this.step() === 'generate') {
+            if (!(await this.canLeaveGuide(guideStepPath(nextStep)))) return;
+        }
+        this.step.set(nextStep);
     }
 
     startOver(): void {
-        void this._startOver();
+        void this.canLeaveGuide('/smart-batch').then((allowed) => {
+            if (allowed) void this._startOver();
+        });
     }
 
     private async _startOver(): Promise<void> {
-        if (this.isReportStudio()) {
-            await this._persistGuideToSmartBatch();
-        }
+        this._clearStepTrail();
         this._stopPoll();
         this._browserRunner.stop();
         this._pendingFeatureIds = [];
@@ -1569,13 +2620,262 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
     continueToReport(): void {
         if (this.isRetryingAnyResult()) return;
+        const from = this.step();
         this._state.wantsReport.set(true);
         this._state.applyDeductions();
+        if (this.intent() === 'report' || this.intent() === 'template') {
+            this._pushTrail(from);
+            this._openConsultedEndpointsInDesigner();
+            return;
+        }
         this._refreshTemplates();
-        this.step.set('template');
+        this._goTo('template', from);
+    }
+
+    /** A new report design opens with the template title and the first consulta already on the sheet. */
+    private _openConsultedEndpointsInDesigner(): void {
+        this._state.templateChoice.set('scratch');
+        this._state.selectedTemplate.set(null);
+        this._resetLayoutBranding();
+        this.ensureIncludeItems();
+        this.layoutSections.set([]);
+        this._seedOpeningSheet();
+        this._preferCompactFormatBar();
+        writeScratchDraft(this._layoutDesignSnapshot());
+        this.enterLayout();
+        this._markLayoutClean();
+        this.step.set('layout');
+    }
+
+    private async _finishEndpointsAndReturnToLayout(): Promise<void> {
+        const ordered = flattenFlowGraph(this.flowGraph());
+        if (ordered.length) this._state.selectedFeatures.set(ordered);
+        if (this.designSource() === 'simulated') {
+            if (!this.selectedFeatures().length) {
+                this._snack.open(this._transloco.translate('visitaGuide.pickEndpoints'), undefined, { duration: 2500 });
+                return;
+            }
+            try {
+                await this._syncSimulatedBindingsFromSelection();
+                this._commitConsultFlow();
+                this._dropTrailFrom('layout');
+                this._seedOpeningSheet();
+                this.enterLayout();
+                if (!this._layoutSavedFingerprint) this._markLayoutClean();
+                this.step.set('layout');
+                this._snack.open(this._transloco.translate('visitaGuide.layoutFlowApplied'), undefined, {
+                    duration: 2500,
+                });
+            } catch {
+                this.editingEndpointsFromLayout.set(true);
+                this._state.addingConsult.set(true);
+                this._snack.open(this._transloco.translate('visitaGuide.simulatedSampleFailed'), undefined, {
+                    duration: 4000,
+                });
+            }
+            return;
+        }
+        if (!this.selectedFeatures().length) {
+            this._snack.open(this._transloco.translate('visitaGuide.pickEndpoints'), undefined, { duration: 2500 });
+            return;
+        }
+        const consultChanged = this._layoutFlowNeedsConsult();
+        try {
+            await this._ensureLinkedConfiguration();
+            this.ensureIncludeItems();
+            if (consultChanged && this.mode() !== 'batch') {
+                this._beginLayoutReturnConsult();
+                return;
+            }
+            this._commitConsultFlow();
+            this._dropTrailFrom('layout');
+            this._seedOpeningSheet();
+            writeScratchDraft(this._layoutDesignSnapshot());
+            this.enterLayout();
+            if (!this._layoutSavedFingerprint) this._markLayoutClean();
+            this.step.set('layout');
+            this._snack.open(this._transloco.translate('visitaGuide.layoutFlowApplied'), undefined, { duration: 2500 });
+        } catch (error) {
+            console.error('[VisitaGuide] could not return endpoint flow to the layout', error);
+            this.editingEndpointsFromLayout.set(true);
+            this._state.addingConsult.set(true);
+            this._snack.open(this._transloco.translate('visitaGuide.layoutConsultAddFailed'), undefined, {
+                duration: 5000,
+            });
+        }
+    }
+
+    /** Inputs for a lookup that was added on the designer and has not been consulted yet. */
+    loadLayoutConsultData(): void {
+        if (this.mode() !== 'single') return;
+        this._openLayoutConsultInput();
+    }
+
+    submitLayoutConsult(): void {
+        if (!this._hasRequiredInputs()) {
+            this._snack.open(this._transloco.translate('visitaGuide.inputRequired'), undefined, { duration: 2500 });
+            return;
+        }
+        this._goTo('consult');
+        void this.runConsult();
+    }
+
+    /** Consult the endpoints added from the design, then come back to the sheet. */
+    private _beginLayoutReturnConsult(): void {
+        this.consultThenReturnToLayout.set(true);
+        this._state.consultError.set(null);
+        if (!this._hasRequiredInputs()) {
+            if (this.step() !== 'input') this._goTo('input');
+            return;
+        }
+        if (this.step() !== 'consult') this._goTo('consult');
+        void this.runConsult();
+    }
+
+    private _openLayoutConsultInput(): void {
+        this.consultThenReturnToLayout.set(true);
+        this._state.consultError.set(null);
+        this._goTo('input');
+    }
+
+    /**
+     * True when the canvas is no longer the flow that was on the design:
+     * a new endpoint, a removed one, another wire, or another query mode.
+     * Moving a card does not count.
+     */
+    private _layoutFlowNeedsConsult(): boolean {
+        this.flowGraph();
+        const current = this._flowConsultSignature(this.flowGraph());
+        const baseline = this._consultFlowSnapshot?.graph ?? this._savedFlowBaseline();
+        const changed = baseline
+            ? current !== this._flowConsultSignature(baseline)
+            : this._endpointIdsDifferFromConfiguration();
+        return changed || this._flowHasUnconsultedEndpoint();
+    }
+
+    private _endpointIdsDifferFromConfiguration(): boolean {
+        const previous = this._configurationFeatureIds();
+        const ids = endpointNodes(this.flowGraph())
+            .map((node) => node.feature?._id)
+            .filter((id): id is string => Boolean(id));
+        return ids.some((id) => !previous.has(id)) || ids.length !== previous.size;
+    }
+
+    /** An endpoint is on the canvas and this batch never ran it. */
+    private _flowHasUnconsultedEndpoint(): boolean {
+        const row = this.batch()?.rows?.[0];
+        if (!row) return false;
+        const results = (row.results ?? {}) as Record<string | number, unknown>;
+        const steps = orderedBatchSteps(this.configuration()?.steps);
+        const attempted = new Set<string>();
+        for (const step of steps) {
+            const id = batchStepFeatureId(step);
+            if (!id) continue;
+            const hasResult = results[step.sequence] != null || results[String(step.sequence)] != null;
+            if (hasResult) attempted.add(id);
+        }
+        for (const error of row.errors ?? []) {
+            const step = steps.find((item) => item.sequence === Number(error.step));
+            const id = batchStepFeatureId(step);
+            if (id) attempted.add(id);
+        }
+        return endpointNodes(this.flowGraph()).some((node) => {
+            const id = node.feature?._id;
+            return Boolean(id) && !attempted.has(id);
+        });
+    }
+
+    /** Last flow stored on the configuration, before this editing session. */
+    private _savedFlowBaseline(): FlowGraph | null {
+        const saved = parseFlowGraph(this.configuration()?.visitaFlow);
+        return saved && endpointNodes(saved).length ? saved : null;
+    }
+
+    private _flowConsultSignature(graph: FlowGraph): string {
+        const nodes = endpointNodes(graph)
+            .map((node) => node.id)
+            .sort();
+        const edges = graph.edges
+            .filter((edge) => edge.to !== FLOW_RESULT_ID && edge.from !== FLOW_RESULT_ID)
+            .map((edge) =>
+                [edge.from, edge.fromPort, edge.to, edge.toPort, edge.fromIndex ?? '', edge.fromPath ?? ''].join('\u001f')
+            )
+            .sort();
+        const ports = Object.keys(graph.ports ?? {})
+            .sort()
+            .map((id) => {
+                const port = graph.ports?.[id];
+                return [
+                    id,
+                    port?.queryMode ?? '',
+                    [...(port?.inputs ?? [])].sort().join(','),
+                    [...(port?.outputs ?? [])].sort().join(','),
+                    [...(port?.hiddenInputs ?? [])].sort().join(','),
+                    [...(port?.hiddenOutputs ?? [])].sort().join(','),
+                ].join('\u001f');
+            });
+        const fixed = Object.keys(graph.fixed ?? {})
+            .sort()
+            .map((id) => `${id}\u001f${JSON.stringify(graph.fixed?.[id] ?? {})}`);
+        return JSON.stringify({ nodes, edges, ports, fixed });
+    }
+
+    private _cloneFlowGraph(graph: FlowGraph): FlowGraph {
+        return {
+            nodes: graph.nodes.map((node) => ({
+                ...node,
+                feature: node.feature ? { ...node.feature } : undefined,
+            })),
+            edges: graph.edges.map((edge) => ({ ...edge })),
+            fixed: Object.fromEntries(Object.entries(graph.fixed ?? {}).map(([id, values]) => [id, { ...values }])),
+            ports: Object.fromEntries(
+                Object.entries(graph.ports ?? {}).map(([id, port]) => [
+                    id,
+                    {
+                        ...port,
+                        inputs: port.inputs ? [...port.inputs] : undefined,
+                        outputs: port.outputs ? [...port.outputs] : undefined,
+                        hiddenInputs: port.hiddenInputs ? [...port.hiddenInputs] : undefined,
+                        hiddenOutputs: port.hiddenOutputs ? [...port.hiddenOutputs] : undefined,
+                    },
+                ])
+            ),
+        };
+    }
+
+    private _takeConsultSnapshot(): void {
+        const graph = this.flowGraph();
+        const features = flattenFlowGraph(graph);
+        this._consultFlowSnapshot = {
+            features: features.length ? features : [...this.selectedFeatures()],
+            graph: this._cloneFlowGraph(graph),
+            countries: [...this.countryIsos()],
+            entities: [...this.entities()],
+        };
+    }
+
+    private _configurationFeatureIds(): Set<string> {
+        const ids = (this.configuration()?.steps ?? [])
+            .filter((step) => step.enabled !== false)
+            .map((step) => batchStepFeatureId(step))
+            .filter((id): id is string => Boolean(id));
+        return new Set(ids);
+    }
+
+    private _returnToLayoutAfterConsult(): void {
+        this.consultThenReturnToLayout.set(false);
+        this._commitConsultFlow();
+        this.ensureIncludeItems();
+        this._dropTrailFrom('layout');
+        this._seedOpeningSheet();
+        writeScratchDraft(this._layoutDesignSnapshot());
+        this.enterLayout();
+        if (!this._layoutSavedFingerprint) this._markLayoutClean();
+        this.step.set('layout');
     }
 
     enterLayout(): void {
+        this._layoutLeaveConfirmed = false;
         this.ensureIncludeItems();
         this.reportStudioStep.set('prepare');
         if (!this.reportTitle()) {
@@ -1630,16 +2930,23 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             this.redoLayout();
             return;
         }
-        if (key === 'd') {
-            if (!this.selectedLayoutCellKey() && this.selectedLayoutCellPart() === 'title') return;
+        if (key === 'c' || key === 'd') {
+            if (this._selectedTitleIsHeadingOnly()) return;
             if (this.selectedLayoutCellKey()) {
                 event.preventDefault();
                 this.copySelectedLayoutItem();
                 return;
             }
-            if (!this.canCopySelectedLayout()) return;
+            if (!this.canCopySelectedLayout() && this.selectedLayoutCount() < 2 && !this.selectedLayoutOverlay()) return;
             event.preventDefault();
-            this.copySelectedLayoutSection();
+            if (this.selectedLayoutCount() > 1 || this.selectedLayoutOverlay()) this.copySelectedLayoutItems();
+            else this.copySelectedLayoutSection();
+            return;
+        }
+        if (key === 'v') {
+            if (!this.canPasteLayout()) return;
+            event.preventDefault();
+            this.pasteLayoutClipboard();
         }
     }
 
@@ -1785,6 +3092,9 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
     onLayoutSectionClick = (section: ReportSection, source?: { additive?: boolean }): void => {
         if (isReportPageAnchor(section) || this.isLayoutLayerLocked(`sec:${section.id}`)) return;
+        if (section.frame?.page != null) {
+            this.activeLayoutPage.set((section.frame.page ?? 0) + 1);
+        }
         this._clearLockedLayerPeek();
         const grouped =
             !source?.additive &&
@@ -1829,10 +3139,9 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         if ((event.kind === 'cellLabel' || event.kind === 'cellValue') && event.key) {
             this.selectedLayoutCellKey.set(event.key.split('#')[0]);
             this.selectedLayoutCellPart.set(event.kind === 'cellLabel' ? 'label' : 'value');
-            this._writeLayoutKeyOverride(
-                event.key,
-                event.kind === 'cellLabel' ? { label: event.value } : { value: event.value }
-            );
+            if (event.kind === 'cellLabel') {
+                this._writeLayoutKeyOverride(event.key, { label: event.value });
+            }
             this._focusLayoutEditor(section, event.kind === 'cellLabel' ? 'label' : 'value');
             return;
         }
@@ -1883,6 +3192,26 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                     ? { ...section, style: { ...(section.style ?? {}), rotation: event.rotation } }
                     : section
             )
+        );
+    }
+
+    /** Resizing a title or text block stores the new letter size. */
+    onLayoutSectionFontSize(event: { id: string; fontSize: number }): void {
+        if (this.isLayoutLayerLocked(`sec:${event.id}`)) return;
+        const fontSize = Math.max(8, Math.min(72, Math.round(event.fontSize)));
+        this.layoutSections.update((list) =>
+            list.map((section) => {
+                if (section.id !== event.id) return section;
+                const style = section.style ?? {};
+                return {
+                    ...section,
+                    style: {
+                        ...style,
+                        fontSize,
+                        titleStyle: { ...(style.titleStyle ?? {}), fontSize },
+                    },
+                };
+            })
         );
     }
 
@@ -1941,81 +3270,150 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         return 40;
     }
 
-    /** Front of the sheet first: the top row covers the ones below it. */
-    layoutLayers(): LayoutLayerItem[] {
+    private readonly _layoutLayersComputed = computed<LayoutLayerItem[]>(() => {
         const layers: LayoutLayerItem[] = [];
         for (const section of this.layoutSections()) {
             if (isReportPageAnchor(section)) continue;
+            const badge =
+                section.type === 'table' || section.type === 'dataTable'
+                    ? 'Table'
+                    : section.type === 'keyValueGrid'
+                      ? 'Fields'
+                      : section.type === 'header'
+                        ? 'Title'
+                        : section.type === 'text'
+                          ? 'Text'
+                          : section.type === 'divider'
+                            ? 'Line'
+                            : section.type === 'shape'
+                              ? section.shape === 'icon'
+                                  ? 'Icon'
+                                  : 'Shape'
+                              : section.type === 'image'
+                                ? 'Image'
+                                : 'Block';
             layers.push({
                 id: `sec:${section.id}`,
                 kind: 'section',
                 label: this._layoutSectionLayerLabel(section),
+                editValue: this._layoutSectionLayerEditValue(section),
                 icon: this._layoutSectionLayerIcon(section),
                 z: this._stackZ(section),
+                page: (section.frame?.page ?? 0) + 1,
+                typeBadge: badge,
             });
         }
         this.sheetImages().forEach((image, index) => {
+            const fallback = `${this._transloco.translate('visitaGuide.layoutLayerImage')} ${index + 1}`;
+            const named = (image.layerName || '').trim();
             layers.push({
                 id: `img:${image.id}`,
                 kind: 'image',
-                label: `${this._transloco.translate('visitaGuide.layoutLayerImage')} ${index + 1}`,
+                label: clipLayerLabel(named || fallback),
+                editValue: named || fallback,
                 icon: 'image',
                 z: Number(image.zIndex) > 0 ? Number(image.zIndex) : 48 + index,
+                page: (image.page ?? 0) + 1,
+                typeBadge: 'Image',
             });
         });
         if (this.watermarkEnabled()) {
+            const fallback = this._transloco.translate('visitaGuide.layoutLayerWatermark');
             layers.push({
                 id: 'watermark',
                 kind: 'watermark',
-                label: this._transloco.translate('visitaGuide.layoutLayerWatermark'),
+                ...this._overlayLayerNames('watermark', fallback),
                 icon: 'branding_watermark',
                 z: this._overlayLayerZ('watermark', 700),
+                page: 1,
+                typeBadge: 'Watermark',
             });
         }
         if (this.signatureEnabled() && this.signatureImage()) {
+            const fallback = this._transloco.translate('visitaGuide.layoutLayerSignature');
             layers.push({
                 id: 'signature',
                 kind: 'signature',
-                label: this._transloco.translate('visitaGuide.layoutLayerSignature'),
+                ...this._overlayLayerNames('signature', fallback),
                 icon: 'draw',
                 z: this._overlayLayerZ('signature', 180),
+                page: this.signaturePage() ?? 1,
+                typeBadge: 'Signature',
             });
         }
         if (this.logoDataUrl() && !this.headerLogos().length) {
+            const fallback = this._transloco.translate('visitaGuide.layoutLayerLogo');
             layers.push({
                 id: 'logo',
                 kind: 'logo',
-                label: this._transloco.translate('visitaGuide.layoutLayerLogo'),
+                ...this._overlayLayerNames('logo', fallback),
                 icon: 'business',
                 z: this._overlayLayerZ('logo', 90),
+                page: 1,
+                typeBadge: 'Logo',
             });
         }
         this.headerLogos().forEach((logo, index) => {
+            const fallback = this._transloco.translate(
+                logo.band === 'footer' ? 'visitaGuide.layoutLayerFooterLogo' : 'visitaGuide.layoutLayerHeaderLogo'
+            );
+            const id = `hdr:${logo.id}`;
             layers.push({
-                id: `hdr:${logo.id}`,
+                id,
                 kind: 'header',
-                label: this._transloco.translate(logo.band === 'footer' ? 'visitaGuide.layoutLayerFooterLogo' : 'visitaGuide.layoutLayerHeaderLogo'),
+                ...this._overlayLayerNames(id, fallback),
                 icon: 'business',
-                z: this._overlayLayerZ(`hdr:${logo.id}`, 220 + index),
+                z: this._overlayLayerZ(id, 220 + index),
+                page: 1,
+                typeBadge: 'Logo',
             });
         });
         return layers.sort((left, right) => right.z - left.z || left.label.localeCompare(right.label));
+    });
+
+    private readonly _layoutLayerZMapComputed = computed<Record<string, number>>(() =>
+        Object.fromEntries(this._layoutLayersComputed().map((layer) => [layer.id, layer.z]))
+    );
+
+    private readonly _layoutHiddenLayerIdsComputed = computed<string[]>(() =>
+        Object.entries(this.layoutLayerFlags())
+            .filter(([, flags]) => flags.hidden)
+            .map(([id]) => id)
+    );
+
+    private readonly _layoutLockedLayerIdsComputed = computed<string[]>(() =>
+        Object.entries(this.layoutLayerFlags())
+            .filter(([, flags]) => flags.locked)
+            .map(([id]) => id)
+    );
+
+    readonly filteredLayoutLayers = computed<LayoutLayerItem[]>(() => {
+        const layers = this._layoutLayersComputed();
+        if (this.layoutLayersPageFilter() === 'all') return layers;
+        const page = this.activeLayoutPage();
+        const onPage = layers.filter((layer) => layer.page === page);
+        return onPage.length ? onPage : layers;
+    });
+
+    /** Front of the sheet first: the top row covers the ones below it. */
+    layoutLayers(): LayoutLayerItem[] {
+        return this._layoutLayersComputed();
     }
 
     layoutLayerZMap(): Record<string, number> {
-        return Object.fromEntries(this.layoutLayers().map((layer) => [layer.id, layer.z]));
+        return this._layoutLayerZMapComputed();
     }
 
     layoutHiddenLayerIds(): string[] {
-        return Object.entries(this.layoutLayerFlags())
-            .filter(([, flags]) => flags.hidden)
-            .map(([id]) => id);
+        return this._layoutHiddenLayerIdsComputed();
     }
 
     layoutLockedLayerIds(): string[] {
-        return Object.entries(this.layoutLayerFlags())
-            .filter(([, flags]) => flags.locked)
-            .map(([id]) => id);
+        return this._layoutLockedLayerIdsComputed();
+    }
+
+    toggleLayoutLayersPanel(): void {
+        this.layoutLayersPanelOpen.update((v) => !v);
     }
 
     isLayoutLayerHidden(id: string): boolean {
@@ -2096,6 +3494,9 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     selectLayoutLayer(layer: LayoutLayerItem, event?: Event): void {
+        if (layer.page) {
+            this.activeLayoutPage.set(layer.page);
+        }
         if (this.isLayoutLayerLocked(layer.id)) {
             this._pinLockedLayer(layer);
             return;
@@ -2131,15 +3532,29 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         return ids.size;
     }
 
-    /** Lock every block, image, stamp and logo in the current selection. */
-    lockSelectedLayoutItems(event?: Event): void {
-        event?.stopPropagation();
+    private selectedLayoutLayerIds(): string[] {
         const ids = [
             ...this.selectedLayoutSectionIds().map((id) => `sec:${id}`),
             ...this.selectedLayoutOverlayIds(),
         ];
         const primary = this.selectedLayoutLayerId();
         if (primary && !ids.includes(primary)) ids.push(primary);
+        return ids;
+    }
+
+    selectedLayoutAllLocked(): boolean {
+        const ids = this.selectedLayoutLayerIds();
+        return ids.length > 0 && ids.every((id) => this.isLayoutLayerLocked(id));
+    }
+
+    selectedLayoutHasLocked(): boolean {
+        return this.selectedLayoutLayerIds().some((id) => this.isLayoutLayerLocked(id));
+    }
+
+    /** Lock every block, image, stamp and logo in the current selection. */
+    lockSelectedLayoutItems(event?: Event): void {
+        event?.stopPropagation();
+        const ids = this.selectedLayoutLayerIds();
         if (!ids.length) return;
         this.layoutLayerFlags.update((flags) => {
             const next = { ...flags };
@@ -2149,6 +3564,23 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             return next;
         });
         this.clearLayoutSelection();
+    }
+
+    /** Unlock every locked block, image, stamp and logo in the current selection. */
+    unlockSelectedLayoutItems(event?: Event): void {
+        event?.stopPropagation();
+        const ids = this.selectedLayoutLayerIds().filter((id) => this.isLayoutLayerLocked(id));
+        if (!ids.length) return;
+        this.layoutLayerFlags.update((flags) => {
+            const next = { ...flags };
+            for (const id of ids) {
+                const current = { ...(next[id] ?? {}), locked: false };
+                if (!current.hidden && !current.locked && !current.name) delete next[id];
+                else next[id] = current;
+            }
+            return next;
+        });
+        this._clearLockedLayerPeek();
     }
 
     /** Remove every unlocked block, image, stamp and logo in the current selection. */
@@ -2179,6 +3611,81 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             else if (id.startsWith('hdr:')) this.removeHeaderLogo(id.slice(4));
         }
         this.clearLayoutSelection();
+    }
+
+    isRenamingLayoutLayer(id: string): boolean {
+        return this.renamingLayoutLayerId() === id;
+    }
+
+    startRenameLayoutLayer(layer: LayoutLayerItem, event?: Event): void {
+        event?.preventDefault();
+        event?.stopPropagation();
+        if (this.isLayoutLayerLocked(layer.id)) return;
+        this.renamingLayoutLayerId.set(layer.id);
+        requestAnimationFrame(() => {
+            const field = this._host.nativeElement.querySelector(
+                `[data-layer-rename="${CSS.escape(layer.id)}"]`
+            ) as HTMLInputElement | null;
+            field?.focus();
+            field?.select();
+        });
+    }
+
+    commitRenameLayoutLayer(layer: LayoutLayerItem, event: Event): void {
+        if (this.renamingLayoutLayerId() !== layer.id) return;
+        event.preventDefault();
+        const value = (event.target as HTMLInputElement).value;
+        this.renamingLayoutLayerId.set(null);
+        this._setLayoutLayerName(layer, value);
+    }
+
+    cancelRenameLayoutLayer(event?: Event): void {
+        event?.preventDefault();
+        event?.stopPropagation();
+        this.renamingLayoutLayerId.set(null);
+    }
+
+    private _setLayoutLayerName(layer: LayoutLayerItem, raw: string): void {
+        const value = raw.replace(/\s+/g, ' ').trim().slice(0, LAYER_NAME_MAX);
+        if (layer.kind === 'section') {
+            const id = layer.id.slice(4);
+            this.layoutSections.update((list) =>
+                list.map((section) =>
+                    section.id === id ? { ...section, layerName: value || undefined } : section
+                )
+            );
+            return;
+        }
+        if (layer.kind === 'image') {
+            this._patchSheetImage(layer.id.slice(4), { layerName: value || undefined });
+            return;
+        }
+        this.layoutLayerFlags.update((flags) => {
+            const current = flags[layer.id] ?? {};
+            const next = { ...current, name: value || undefined };
+            if (!next.hidden && !next.locked && !next.name) {
+                const rest = { ...flags };
+                delete rest[layer.id];
+                return rest;
+            }
+            return { ...flags, [layer.id]: next };
+        });
+    }
+
+    private _overlayLayerNames(id: string, fallback: string): { label: string; editValue: string } {
+        const named = (this.layoutLayerFlags()[id]?.name || '').trim();
+        return {
+            label: clipLayerLabel(named || fallback),
+            editValue: named || fallback,
+        };
+    }
+
+    copyLayoutLayer(layer: LayoutLayerItem, event?: Event): void {
+        event?.stopPropagation();
+        if (layer.kind !== 'section' || this.isLayoutLayerLocked(layer.id)) return;
+        const source = this.layoutSections().find((section) => `sec:${section.id}` === layer.id);
+        if (!source) return;
+        this._rememberLayoutCopy({ sections: [cloneLayoutSectionDynamic(source)], images: [], item: null });
     }
 
     toggleLayoutLayerLocked(id: string, event?: Event): void {
@@ -2247,14 +3754,33 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     private _layoutSectionLayerLabel(section: ReportSection): string {
-        const label = (section.label || section.staticContent || '').trim();
-        if (label) return label.length > 42 ? `${label.slice(0, 42)}…` : label;
+        return clipLayerLabel(this._layoutSectionLayerEditValue(section));
+    }
+
+    private _layoutSectionLayerEditValue(section: ReportSection): string {
+        const named = (section.layerName || '').trim();
+        if (named) return named;
+        const fromCopy = stripLayerMarkup(section.label || '');
+        if (fromCopy) return fromCopy;
+        const fromBody = stripLayerMarkup(section.staticContent || '');
+        if (fromBody) return fromBody;
         if (section.type === 'header') return this._transloco.translate('visitaGuide.layoutAddTitle');
         if (section.type === 'text') return this._transloco.translate('visitaGuide.layoutAddText');
         if (section.type === 'divider') return this._transloco.translate('visitaGuide.layoutAddDivider');
         if (section.type === 'shape') return this._transloco.translate('visitaGuide.layoutShapes');
         if (section.type === 'image') return this._transloco.translate('visitaGuide.layoutLayerImage');
+        if (themeBlockKindFromType(section.type)) {
+            return this._transloco.translate('reportTheme.block.' + section.type);
+        }
         return section.type;
+    }
+
+    private _copiedLayerName(name?: string): string | undefined {
+        const current = (name || '').trim();
+        if (!current) return undefined;
+        const suffix = ` ${this._transloco.translate('visitaGuide.layoutLayerCopySuffix')}`;
+        const next = current.endsWith(suffix) ? current : `${current}${suffix}`;
+        return next.slice(0, LAYER_NAME_MAX);
     }
 
     private _layoutSectionLayerIcon(section: ReportSection): string {
@@ -2364,8 +3890,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
     onLayoutBoxSelection(event: { sectionIds: string[]; overlayIds: ReportOverlayId[] }): void {
         this._clearLockedLayerPeek();
-        const sections = event.sectionIds.filter((id) => !this.isLayoutLayerLocked(`sec:${id}`));
-        const overlays = event.overlayIds.filter((id) => !this.isLayoutLayerLocked(id));
+        const sections = event.sectionIds.filter((id) => !this.isLayoutLayerHidden(`sec:${id}`));
+        const overlays = event.overlayIds.filter((id) => !this.isLayoutLayerHidden(id));
         this.selectedLayoutCellKey.set(null);
         this.selectedLayoutCellPart.set('cell');
         if (!sections.length && !overlays.length) {
@@ -2623,6 +4149,39 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         for (const role of this._formatRoles()) this.setLayoutRoleUnderline(role, next);
     }
 
+    layoutFormatLinkPickerHex(): string {
+        const color = this.layoutRoleLinkColor(this._formatRoles()[0]);
+        const hex = color.startsWith('#') ? color : `#${color}`;
+        return hex.length >= 7 ? hex.slice(0, 7) : REPORT_LINK_COLOR;
+    }
+
+    onLayoutFormatLinkPicker(event: Event): void {
+        this.setLayoutFormatLinkColor((event.target as HTMLInputElement).value);
+    }
+
+    layoutFormatFontFamily(): string {
+        return this.layoutRoleFontFamily(this._formatRoles()[0]);
+    }
+
+    setLayoutFormatFontFamily(value: string): void {
+        for (const role of this._formatRoles()) this.setLayoutRoleFontFamily(role, value);
+    }
+
+    layoutFormatColorHex(): string {
+        const color = this.layoutRoleColor(this._formatRoles()[0]) || '#111827';
+        const hex = color.startsWith('#') ? color : `#${color}`;
+        return hex.length >= 7 ? hex.slice(0, 7) : '#111827';
+    }
+
+    onLayoutFormatColorPicker(event: Event): void {
+        const value = (event.target as HTMLInputElement).value;
+        for (const role of this._formatRoles()) this.setLayoutRoleColor(role, value);
+    }
+
+    setLayoutFormatLinkColor(value: string): void {
+        for (const role of this._formatRoles()) this.setLayoutRoleLinkColor(role, value);
+    }
+
     readonly textCases = REPORT_TEXT_CASES;
     layoutTextCaseOpen = signal(false);
 
@@ -2856,14 +4415,14 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     onLayoutPaperContextMenu(event: { x: number; y: number }): void {
-        this._openLayoutContextMenu(event.x, event.y, {});
+        this._openLayoutContextMenu(event.x, event.y, this._layoutContextFromSelection());
     }
 
     onLayoutCanvasContextMenu(event: MouseEvent): void {
         const target = event.target as HTMLElement | null;
         if (target?.closest('report-preview') || target?.closest('.visita-layout-context-menu')) return;
         event.preventDefault();
-        this._openLayoutContextMenu(event.clientX, event.clientY, {});
+        this._openLayoutContextMenu(event.clientX, event.clientY, this._layoutContextFromSelection());
     }
 
     canInsertLayoutImage(): boolean {
@@ -2890,6 +4449,18 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this._pendingContentPoint = this._pointFromContextMenu();
         this.closeLayoutContextMenu();
         this.addTextBlock();
+    }
+
+    insertLayoutDateFromMenu(kind: ReportDateStampKind): void {
+        this._pendingContentPoint = this._pointFromContextMenu();
+        this.closeLayoutContextMenu();
+        this.addDateStampBlock(kind);
+    }
+
+    insertLayoutTocFromMenu(): void {
+        this._pendingContentPoint = this._pointFromContextMenu();
+        this.closeLayoutContextMenu();
+        this.addTableOfContents();
     }
 
     insertLayoutDividerFromMenu(): void {
@@ -2929,7 +4500,11 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     canCopyLayoutContextTarget(): boolean {
-        return Boolean(this._layoutContextSection());
+        const menu = this.layoutContextMenu();
+        if (menu?.cellKey) return true;
+        const section = this._layoutContextSection() ?? this.selectedLayoutSection();
+        if (section && !this.isLayoutLayerLocked(`sec:${section.id}`)) return true;
+        return Boolean(this.layoutContextSheetImage() || this.selectedSheetImage());
     }
 
     canCopySelectedLayout(): boolean {
@@ -2938,17 +4513,80 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
     copyLayoutContextTarget(): void {
         const menu = this.layoutContextMenu();
-        const source = this._layoutContextSection();
-        if (!source) {
-            this.closeLayoutContextMenu();
-            return;
-        }
-        if (menu?.cellKey) {
-            this._placeLayoutItem(source, menu.cellKey, { extract: false });
-        } else {
-            this._duplicateLayoutSection(source);
+        const source = this._layoutContextSection() ?? this.selectedLayoutSection();
+        const image = this.layoutContextSheetImage() ?? this.selectedSheetImage();
+        if (source && menu?.cellKey) {
+            this._rememberLayoutCopy({
+                sections: [],
+                images: [],
+                item: { section: cloneLayoutSectionDynamic(source), key: menu.cellKey },
+            });
+        } else if (source && !this.isLayoutLayerLocked(`sec:${source.id}`)) {
+            this._rememberLayoutCopy({ sections: [cloneLayoutSectionDynamic(source)], images: [], item: null });
+        } else if (image) {
+            this._rememberLayoutCopy({
+                sections: [],
+                images: [JSON.parse(JSON.stringify(image)) as ReportSheetImage],
+                item: null,
+            });
         }
         this.closeLayoutContextMenu();
+    }
+
+    canPasteLayout(): boolean {
+        const clip = this._layoutClipboard();
+        if (!clip) return false;
+        return clip.sections.length > 0 || clip.images.length > 0 || clip.item != null;
+    }
+
+    /** Puts the copied block on the sheet, at the menu point when there is one. */
+    pasteLayoutClipboard(): void {
+        const clip = this._layoutClipboard();
+        if (!clip) return;
+        const point = this._pointFromContextMenu();
+        this.closeLayoutContextMenu();
+        if (clip.item) {
+            this._placeLayoutItem(clip.item.section, clip.item.key, { extract: false, point });
+            return;
+        }
+        const origin = clip.sections[0]?.frame ?? null;
+        const imageOrigin = clip.images[0];
+        const baseX = origin?.x ?? imageOrigin?.x ?? 0;
+        const baseY = origin?.y ?? imageOrigin?.y ?? 0;
+        const basePage = origin?.page ?? imageOrigin?.page ?? 0;
+        for (const source of clip.sections) {
+            const frame = source.frame;
+            this._duplicateLayoutSection(
+                source,
+                point
+                    ? {
+                          x: point.x + ((frame?.x ?? 0) - baseX),
+                          y: point.y + ((frame?.y ?? 0) - baseY),
+                          page: point.page + ((frame?.page ?? 0) - basePage),
+                      }
+                    : null
+            );
+        }
+        for (const image of clip.images) {
+            this._duplicateSheetImage(
+                image,
+                point
+                    ? {
+                          x: point.x + ((image.x ?? 0) - baseX),
+                          y: point.y + ((image.y ?? 0) - baseY),
+                          page: point.page + ((image.page ?? 0) - basePage),
+                      }
+                    : null
+            );
+        }
+    }
+
+    private _rememberLayoutCopy(clip: {
+        sections: ReportSection[];
+        images: ReportSheetImage[];
+        item: { section: ReportSection; key: string } | null;
+    }): void {
+        this._layoutClipboard.set(clip);
     }
 
     extractLayoutContextItem(): void {
@@ -2966,7 +4604,11 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         const source = this.selectedLayoutSection();
         const key = this.selectedLayoutCellKey();
         if (!source || !key) return;
-        this._placeLayoutItem(source, key, { extract: false });
+        this._rememberLayoutCopy({
+            sections: [],
+            images: [],
+            item: { section: cloneLayoutSectionDynamic(source), key },
+        });
     }
 
     extractSelectedLayoutItem(): void {
@@ -3000,7 +4642,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         const isTable =
             collectLayoutSheetItems(valueAtDataPath(this.previewData(), source.dataPath), { hiddenKeys: [] }).find(
                 (item) => item.key === key
-            )?.kind === 'table';
+            )?.kind === 'table' || itemHasNestedLayoutKeys(source.keyOverrides, key);
         const origin = source.frame;
         const point = options.point;
         const lastField = [...this.layoutSections()]
@@ -3029,40 +4671,24 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 : stacked
         );
         const topZ = this._topLayoutZ();
-        const field: ReportSection = {
+        const field = layoutItemSectionFromBlock(source, key, {
             id: `item-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-            type: isTable ? 'dataTable' : 'field',
-            ...(isTable ? { maxRows: 200 } : {}),
-            order: this.layoutSections().length,
-            label,
             dataPath,
-            showRowLines: override?.showRowLine ?? source.showRowLines,
-            rowLineStyle: override?.rowLineStyle ?? source.rowLineStyle,
-            rowLineColor: override?.rowLineColor ?? source.rowLineColor,
-            rowLineWidth: override?.rowLineWidth ?? source.rowLineWidth,
-            rowLineMark: override?.rowLineMark ?? source.rowLineMark,
-            style: {
-                zIndex: clampReportSheetZ(topZ + 1),
-                backgroundColor: override?.backgroundColor ?? source.style?.backgroundColor,
-                borderWidth: override?.borderWidth ?? source.style?.borderWidth,
-                borderColor: override?.borderColor ?? source.style?.borderColor,
-                borderRadius: override?.borderRadius ?? source.style?.borderRadius,
-                fontFamily: source.style?.fontFamily,
-                fontSize: source.style?.fontSize,
-                color: source.style?.color,
-                labelColor: source.style?.labelColor,
-                valueColor: source.style?.valueColor,
-                labelStyle: {
-                    ...(source.style?.labelStyle ?? {}),
-                    ...(override?.labelStyle ?? {}),
-                },
-                valueStyle: {
-                    ...(source.style?.valueStyle ?? {}),
-                    ...(override?.valueStyle ?? {}),
-                },
-            },
-        };
+            isTable,
+            label,
+            zIndex: clampReportSheetZ(topZ + 1),
+        });
+        field.order = this.layoutSections().length;
         field.frame = frame;
+        if (isTable) {
+            const extracted = extractedTableColumns(valueAtDataPath(this.previewData(), source.dataPath), key, {
+                keyOrder: source.keyOrder,
+                hiddenKeys: source.hiddenKeys,
+                keyOverrides: source.keyOverrides,
+            });
+            if (extracted.columns.length) field.columns = extracted.columns;
+            if (extracted.hiddenKeys.length) field.hiddenKeys = extracted.hiddenKeys;
+        }
         this.layoutSections.update((list) => {
             const next = list.map((section) => {
                 if (!options.extract || section.id !== source.id) return section;
@@ -3099,11 +4725,12 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 if (section.id !== target.id) return section;
                 const keyOverrides = { ...(section.keyOverrides ?? {}) };
                 if (override) {
-                    keyOverrides[destKey] = { ...override };
+                    const rest = stripFixedOverrideValue(override);
+                    if (Object.keys(rest).length) keyOverrides[destKey] = rest;
                 }
                 for (const [storedKey, value] of Object.entries(source.keyOverrides ?? {})) {
                     const nextKey = remapLayoutOverrideKey(storedKey, key, destKey);
-                    if (nextKey !== storedKey) keyOverrides[nextKey] = value;
+                    if (nextKey !== storedKey) keyOverrides[nextKey] = stripFixedOverrideValue(value);
                 }
                 const visible = collectLayoutSheetItems(valueAtDataPath(this.previewData(), section.dataPath), {
                     hiddenKeys: setHiddenParamKey(section.hiddenKeys, destKey, true),
@@ -3138,17 +4765,63 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         const items = collectLayoutSheetItems(valueAtDataPath(this.previewData(), source.dataPath), {
             hiddenKeys: [],
         });
-        return items.find((item) => item.key === key)?.label || humanizeParamKey(key);
+        const found = items.find((item) => item.key === key);
+        return displayParamLabel(key, found?.label);
     }
 
     copySelectedLayoutSection(): void {
         const source = this.selectedLayoutSection();
-        if (!source) return;
-        this._duplicateLayoutSection(source);
+        if (!source || this.isLayoutLayerLocked(`sec:${source.id}`)) return;
+        this._rememberLayoutCopy({ sections: [cloneLayoutSectionDynamic(source)], images: [], item: null });
     }
 
-    private _duplicateLayoutSection(source: ReportSection): void {
-        const copy = JSON.parse(JSON.stringify(source)) as ReportSection;
+    copySelectedLayoutItems(event?: Event): void {
+        event?.stopPropagation();
+        const sectionIds = new Set(this.selectedLayoutSectionIds());
+        const primarySection = this.selectedLayoutSectionId();
+        if (primarySection) sectionIds.add(primarySection);
+        const sections = this.layoutSections().filter(
+            (section) => sectionIds.has(section.id) && !this.isLayoutLayerLocked(`sec:${section.id}`)
+        );
+        const overlayIds = new Set(this.selectedLayoutOverlayIds());
+        const primaryOverlay = this.selectedLayoutOverlay();
+        if (primaryOverlay) overlayIds.add(primaryOverlay);
+        const images: ReportSheetImage[] = [];
+        for (const id of overlayIds) {
+            if (!id.startsWith('img:') || this.isLayoutLayerLocked(id)) continue;
+            const image = this.sheetImages().find((item) => item.id === id.slice(4));
+            if (image) images.push(JSON.parse(JSON.stringify(image)) as ReportSheetImage);
+        }
+        if (!sections.length && !images.length) return;
+        this._rememberLayoutCopy({
+            sections: sections.map((section) => cloneLayoutSectionDynamic(section)),
+            images,
+            item: null,
+        });
+    }
+
+    private _duplicateSheetImage(
+        source: ReportSheetImage,
+        at?: { x: number; y: number; page: number } | null
+    ): void {
+        if (!this.canInsertLayoutImage()) return;
+        const copy = JSON.parse(JSON.stringify(source)) as ReportSheetImage;
+        copy.id = `img-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        copy.layerName = this._copiedLayerName(copy.layerName);
+        copy.x = at ? at.x : (copy.x ?? 0) + 16;
+        copy.y = at ? at.y : (copy.y ?? 0) + 16;
+        if (at) copy.page = at.page;
+        copy.zIndex = clampReportSheetZ(this._topLayoutZ() + 1);
+        this._state.sheetImages.update((list) => [...list, copy]);
+        this.selectedLayoutOverlay.set(`img:${copy.id}`);
+        this.selectedLayoutOverlayIds.set([`img:${copy.id}`]);
+    }
+
+    private _duplicateLayoutSection(
+        source: ReportSection,
+        at?: { x: number; y: number; page: number } | null
+    ): void {
+        const copy = cloneLayoutSectionDynamic(source);
         const prefix =
             source.type === 'header'
                 ? 'titulo'
@@ -3160,12 +4833,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                       ? 'forma'
                       : 'bloque';
         copy.id = `${prefix}-copia-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        copy.layerName = this._copiedLayerName(copy.layerName);
         if (copy.frame) {
-            copy.frame = this._fitFrameOnSheet({
-                ...copy.frame,
-                x: (copy.frame.x ?? 0) + 16,
-                y: (copy.frame.y ?? 0) + 16,
-            });
+            copy.frame = this._fitFrameOnSheet(
+                at
+                    ? { ...copy.frame, x: at.x, y: at.y, page: at.page }
+                    : { ...copy.frame, x: (copy.frame.x ?? 0) + 16, y: (copy.frame.y ?? 0) + 16 }
+            );
         }
         const topZ = this._topLayoutZ();
         copy.style = { ...(copy.style ?? {}), zIndex: clampReportSheetZ(topZ + 1) };
@@ -3246,7 +4920,39 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     closeLayoutContextMenu(): void {
+        if (this._contextMoreCloseTimer) clearTimeout(this._contextMoreCloseTimer);
+        this._contextMoreCloseTimer = null;
         this.layoutContextMenu.set(null);
+        this.layoutContextMenuMore.set(false);
+    }
+
+    openLayoutContextMenuMore(event?: Event): void {
+        event?.stopPropagation();
+        if (this._contextMoreCloseTimer) clearTimeout(this._contextMoreCloseTimer);
+        this._contextMoreCloseTimer = null;
+        const trigger = this._layoutContextMoreBtn?.nativeElement.getBoundingClientRect();
+        if (trigger) {
+            this.layoutContextMoreX.set(trigger.right + 4);
+            this.layoutContextMoreY.set(trigger.top);
+        }
+        this.layoutContextMenuMore.set(true);
+        queueMicrotask(() =>
+            requestAnimationFrame(() => {
+                this._placeLayoutContextMore();
+                requestAnimationFrame(() => this._placeLayoutContextMore());
+            })
+        );
+    }
+
+    scheduleCloseLayoutContextMenuMore(): void {
+        if (this._contextMoreCloseTimer) clearTimeout(this._contextMoreCloseTimer);
+        this._contextMoreCloseTimer = setTimeout(() => {
+            this._contextMoreCloseTimer = null;
+            const panel = this._layoutContextMorePanel?.nativeElement;
+            const active = document.activeElement;
+            if (panel && active instanceof Node && panel.contains(active)) return;
+            this.layoutContextMenuMore.set(false);
+        }, 180);
     }
 
     deleteSelectedLayoutTarget(): void {
@@ -3276,7 +4982,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             return;
         }
         if (this.selectedLayoutSection()) {
-            if (!this.selectedLayoutCellKey() && this.selectedLayoutCellPart() === 'title') return;
+            if (this._selectedTitleIsHeadingOnly()) return;
             this.removeSelectedLayoutSection();
         }
     }
@@ -3331,13 +5037,19 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
     @HostListener('document:keydown.escape')
     onDocumentEscape(): void {
+        if (this.templateBrowse()) {
+            this.closeTemplateBrowse();
+            return;
+        }
         this.closeLayoutContextMenu();
     }
 
     @HostListener('window:beforeunload', ['$event'])
     onBeforeUnload(event: BeforeUnloadEvent): void {
         if (!this.isReportStudio()) return;
-        this._persistLayoutDraft(this._layoutDesignSnapshot());
+        if (this.templateChoice() === 'scratch') {
+            this._persistLayoutDraft(this._layoutDesignSnapshot());
+        }
         if (!this._layoutLooksUnsaved()) return;
         event.preventDefault();
         event.returnValue = this._transloco.translate('visitaGuide.layoutUnsavedLeave');
@@ -3375,6 +5087,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             watermarkRotation: this.watermarkRotation(),
             showPageNumbers: this.showPageNumbers(),
             pageNumberPosition: this.pageNumberPosition(),
+            pageNumberDivider: this.pageNumberDivider(),
             pageSize: this.pageSize(),
             orientation: this.orientation(),
             pdfEngine: this.pdfEngine(),
@@ -3387,6 +5100,10 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             signatureWidth: this.signatureWidth(),
             signatureHeight: this.signatureHeight(),
             signaturePage: this.signaturePage(),
+            reportTheme: this.reportTheme(),
+            scoreScale: this.scoreSettings().format,
+            themeTokens: this.themeTokens(),
+            scoreSettings: this.scoreSettings(),
             layoutOverlayZ: { ...this.layoutOverlayZ() },
             layoutLayerFlags: cloneReportValue(this.layoutLayerFlags()),
         };
@@ -3481,6 +5198,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this._state.watermarkRotation.set(snapshot.watermarkRotation);
         this._state.showPageNumbers.set(snapshot.showPageNumbers);
         this._state.pageNumberPosition.set(snapshot.pageNumberPosition ?? 'bottom-center');
+        this._state.pageNumberDivider.set(snapshot.pageNumberDivider === true);
         this._state.pageSize.set(snapshot.pageSize ?? 'A4');
         this._state.orientation.set(snapshot.orientation ?? 'portrait');
         this._state.pdfEngine.set(snapshot.pdfEngine ?? 'puppeteer');
@@ -3493,6 +5211,22 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this._state.signatureWidth.set(snapshot.signatureWidth ?? 160);
         this._state.signatureHeight.set(snapshot.signatureHeight ?? 64);
         this._state.signaturePage.set(snapshot.signaturePage ?? 0);
+        const parsedTheme = extractReportThemeConfig(
+            snapshot.reportTheme,
+            snapshot.themeTokens,
+            snapshot.scoreSettings,
+            snapshot.scoreScale
+        );
+        if (parsedTheme.themeId) {
+            this._state.reportTheme.set(parsedTheme.themeId);
+            this._state.themeTokens.set(parsedTheme.tokens);
+        } else if (snapshot.themeTokens) {
+            this._state.themeTokens.set({ ...defaultThemeTokens(this.reportTheme()), ...snapshot.themeTokens });
+        }
+        if (snapshot.scoreSettings) this._state.scoreSettings.set(parsedTheme.scoreSettings);
+        else if (snapshot.scoreScale === 'unit' || snapshot.scoreScale === 'percent') {
+            this._state.scoreSettings.update((current) => ({ ...current, format: snapshot.scoreScale! }));
+        }
         this.layoutOverlayZ.set({ ...(snapshot.layoutOverlayZ ?? {}) });
         this.layoutLayerFlags.set(cloneReportValue(snapshot.layoutLayerFlags ?? {}));
         this._signatureAnchored = true;
@@ -3530,14 +5264,95 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         return current !== this._layoutSavedFingerprint;
     }
 
+    canLeaveGuide(nextUrl = ''): Promise<boolean> {
+        if (this._layoutLeaveConfirmed) return Promise.resolve(true);
+        if (!this._shouldPromptLayoutLeave()) return Promise.resolve(true);
+        if (this._nextUrlKeepsLayoutSession(nextUrl)) return Promise.resolve(true);
+        if (this._layoutLeavePrompt) return this._layoutLeavePrompt;
+        this._layoutLeavePrompt = this._confirmDiscardLayout().finally(() => {
+            this._layoutLeavePrompt = null;
+        });
+        return this._layoutLeavePrompt;
+    }
+
+    private _shouldPromptLayoutLeave(): boolean {
+        return this.isReportStudio() && this._layoutLooksUnsaved();
+    }
+
+    private _nextUrlKeepsLayoutSession(nextUrl: string): boolean {
+        if (!nextUrl) return false;
+        const path = nextUrl.split('?')[0].replace(/\/$/, '');
+        if (
+            path.endsWith('/guide/layout') ||
+            path.endsWith('/guide/generate') ||
+            path.endsWith('/guide/preview') ||
+            path.endsWith('/guide/customize') ||
+            path.endsWith('/guide/include')
+        ) {
+            return true;
+        }
+        if (
+            this.editingEndpointsFromLayout() &&
+            (path.endsWith('/guide/country') || path.endsWith('/guide/entity') || path.endsWith('/guide/endpoints'))
+        ) {
+            return true;
+        }
+        if (
+            this.consultThenReturnToLayout() &&
+            (path.endsWith('/guide/input') || path.endsWith('/guide/consult') || path.endsWith('/guide/results'))
+        ) {
+            return true;
+        }
+        return false;
+    }
+
+    private async _confirmDiscardLayout(): Promise<boolean> {
+        const result = await firstValueFrom(
+            this._confirm
+                .open({
+                    title: this._transloco.translate('visitaGuide.layoutUnsavedTitle'),
+                    message: this._transloco.translate('visitaGuide.layoutUnsavedMessage'),
+                    icon: { show: true, name: 'heroicons_outline:exclamation-triangle', color: 'warn' },
+                    dismissible: true,
+                    actions: {
+                        confirm: {
+                            show: true,
+                            label: this._transloco.translate('visitaGuide.layoutUnsavedDiscard'),
+                            color: 'warn',
+                        },
+                        cancel: {
+                            show: true,
+                            label: this._transloco.translate('visitaGuide.layoutUnsavedStay'),
+                        },
+                    },
+                })
+                .afterClosed()
+        );
+        const leave = result === 'confirmed';
+        if (leave) this._layoutLeaveConfirmed = true;
+        return leave;
+    }
+
     private _restoreLayoutDraftIfAny(): boolean {
+        const choice = this.templateChoice();
+        if (choice !== 'scratch') return false;
         const draft = readScratchDraft();
         const templateId = this.selectedTemplate()?._id ?? null;
-        const choice = this.templateChoice();
         if (!draftMatchesSession(draft, templateId, choice)) return false;
         this._applyLayoutSnapshot(JSON.stringify(draft));
-        this._markLayoutClean();
         return true;
+    }
+
+    private _layoutContextFromSelection(): {
+        sectionId?: string;
+        overlay?: ReportOverlayId;
+        cellKey?: string;
+    } {
+        const overlay = this.selectedLayoutOverlay();
+        if (overlay) return { overlay };
+        const sectionId = this.selectedLayoutSectionId() ?? undefined;
+        const cellKey = this.selectedLayoutCellKey() ?? undefined;
+        return { sectionId, cellKey: cellKey || undefined };
     }
 
     private _openLayoutContextMenu(
@@ -3545,6 +5360,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         y: number,
         target: { sectionId?: string; overlay?: ReportOverlayId; cellKey?: string }
     ): void {
+        this.layoutContextMenuMore.set(false);
         this.layoutContextMenu.set({
             x,
             y,
@@ -3580,6 +5396,32 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this.layoutContextMenu.set({ ...menu, x: nextX, y: nextY, maxHeight });
     }
 
+    private _placeLayoutContextMore(): void {
+        const trigger = this._layoutContextMoreBtn?.nativeElement;
+        const panel = this._layoutContextMorePanel?.nativeElement;
+        if (!trigger || !panel) return;
+        if (panel.parentElement !== document.body) document.body.appendChild(panel);
+        const pad = 8;
+        const gap = 4;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const maxHeight = Math.max(160, vh - pad * 2);
+        panel.style.maxHeight = `${maxHeight}px`;
+        const triggerRect = trigger.getBoundingClientRect();
+        const rect = panel.getBoundingClientRect();
+        const width = rect.width || 216;
+        const height = Math.min(rect.height || maxHeight, maxHeight);
+        let x = triggerRect.right + gap;
+        if (x + width > vw - pad) x = triggerRect.left - gap - width;
+        let y = triggerRect.top;
+        if (y + height > vh - pad) y = vh - pad - height;
+        x = Math.min(Math.max(pad, x), Math.max(pad, vw - width - pad));
+        y = Math.min(Math.max(pad, y), Math.max(pad, vh - height - pad));
+        this.layoutContextMoreMaxHeight.set(maxHeight);
+        this.layoutContextMoreX.set(x);
+        this.layoutContextMoreY.set(y);
+    }
+
     layoutEditorTitleKey(): string {
         const kind = this.layoutEditorKind();
         if (kind === 'block') return 'visitaGuide.layoutPanelBlock';
@@ -3602,29 +5444,114 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     onLayoutCanvasDrop(event: CdkDragDrop<unknown>): void {
-        const payload = event.item.data as GuideResultCard | ReportSection | undefined;
+        const payload = event.item.data as GuideResultCard | ReportSection | { kind?: string } | undefined;
         if (!payload) return;
         if ('sequence' in payload && typeof payload.sequence === 'number' && 'status' in payload) {
-            this.addCardToLayout(payload);
+            this.addCardToLayout(payload as GuideResultCard, this._dropClientPoint(event));
         }
     }
 
-    addCardToLayout(card: GuideResultCard): void {
+    private _dropClientPoint(event: CdkDragDrop<unknown>): { x: number; y: number } | null {
+        const native = event.event;
+        if (native && 'changedTouches' in native) {
+            const touch = native.changedTouches[0] ?? native.touches[0];
+            if (touch) return { x: touch.clientX, y: touch.clientY };
+        }
+        if (native && 'clientX' in native && Number.isFinite(native.clientX)) {
+            return { x: native.clientX, y: native.clientY };
+        }
+        if (Number.isFinite(event.dropPoint?.x) && Number.isFinite(event.dropPoint?.y)) {
+            return { x: event.dropPoint.x, y: event.dropPoint.y };
+        }
+        return null;
+    }
+
+    openLayoutConsultInfo(card: GuideResultCard): void {
+        const feature =
+            this.availableFeatures().find((item) => item.code === card.code) ||
+            this.selectedFeatures().find((item) => item.code === card.code) ||
+            ({
+                _id: card.code || card.label,
+                code: card.code || '',
+                name: card.label,
+            } as AppFeature);
+        this._dialog.open(EndpointInfoDialogComponent, {
+            data: { feature, allowAdd: false },
+            width: '720px',
+            maxWidth: '92vw',
+            maxHeight: '70vh',
+            panelClass: 'endpoint-info-panel',
+            autoFocus: false,
+        });
+    }
+
+    private _nextConsultCardFrame(height = 420): ReportSectionFrame {
+        const box = this._layoutContentBox();
+        const gap = 24;
+        const previewSlot = this._layoutEditorPreview?.nextAvailableBlockSlot(height, gap);
+        if (previewSlot) {
+            return {
+                page: previewSlot.page,
+                x: box.x,
+                y: previewSlot.y,
+                width: box.width,
+                height,
+            };
+        }
+        const paper = reportPaperSizePx(this.pageSize(), this.orientation());
+        const limit = Math.max(160, Math.round(paper.height - 80));
+        const blocks = this.layoutSections().filter((section) => !isReportPageAnchor(section));
+        if (!blocks.length) {
+            return { page: 0, x: box.x, y: 32, width: box.width, height };
+        }
+        let maxPage = 0;
+        let maxBottom = 32 - gap;
+        for (const section of blocks) {
+            const page = Math.max(0, section.frame?.page ?? 0);
+            const y = Number(section.frame?.y) || 0;
+            const h = Math.max(24, Number(section.frame?.height) || 24);
+            const bottom = y + h;
+            if (page > maxPage) {
+                maxPage = page;
+                maxBottom = bottom;
+            } else if (page === maxPage && bottom > maxBottom) {
+                maxBottom = bottom;
+            }
+        }
+        const nextY = Math.round(maxBottom + gap);
+        if (nextY + Math.min(height, 220) <= limit) {
+            return { page: maxPage, x: box.x, y: nextY, width: box.width, height };
+        }
+        return { page: maxPage + 1, x: box.x, y: 32, width: box.width, height };
+    }
+
+    addCardToLayout(card: GuideResultCard, at?: { x: number; y: number } | null): void {
+        if (this.isCardOnLayout(card.sequence)) {
+            this._snack.open(this._transloco.translate('visitaGuide.layoutAlreadyAdded'), undefined, { duration: 2500 });
+            return;
+        }
+        const width = 620;
+        const height = 420;
+        const frame = at
+            ? (this._layoutEditorPreview?.frameAtPointer(at.x, at.y, width, height) ?? this._centerFrame(width, height))
+            : this._nextConsultCardFrame(height);
         const section: ReportSection = {
             ...this._sectionFromCard(card),
             order: this.layoutSections().length,
-            frame: this._centerFrame(620, 420),
+            frame,
         };
         this.layoutSections.update((list) => this._bringSectionsToFront([...list, section], [section.id]));
         this.selectedLayoutSectionId.set(section.id);
         this._focusLayoutEditor(section, 'block');
-        if (section.frame) this._showFrameOnSheet(section.frame);
+        if (section.frame && !at) this._showFrameOnSheet(section.frame);
     }
 
-    isAddingLayoutConsult = signal(false);
+    /** After a new endpoint is added from the designer, collect inputs, consult, then return to the sheet. */
+    consultThenReturnToLayout = signal(false);
     isRemovingLayoutConsult = signal(false);
 
     canRemoveLayoutConsult(): boolean {
+        if (this.designSource() === 'simulated') return this.selectedFeatures().length > 0;
         const steps = orderedBatchSteps(this.configuration()?.steps);
         if (steps.length) return steps.length > 1;
         return this.selectedFeatures().length > 1;
@@ -3635,60 +5562,298 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         return this.configuration()?.country ?? this.countryIsos()[0] ?? 'co';
     }
 
-    /** Pick another Verifik endpoint; it is appended to Smart Batch and appears under «Tus consultas». */
-    openLayoutAddConsultDialog(): void {
-        const excludeFeatureIds = this.selectedFeatures()
-            .map((feature) => feature._id)
-            .filter((id): id is string => Boolean(id));
-
-        this._dialog
-            .open(ReportBuilderAddConsultDialogComponent, {
-                width: '480px',
-                maxWidth: '95vw',
-                data: { country: this.layoutConsultCountry(), excludeFeatureIds },
-            })
-            .afterClosed()
-            .subscribe((feature) => {
-                if (!feature?._id) return;
-                void this._addConsultFromLayout(feature);
-            });
+    dismissSimulatedBanner(): void {
+        this.simulatedBannerOpen.set(false);
     }
 
-    /** Full endpoint picker step, for chaining or advanced mappings. */
-    goToEndpointsFromLayout(): void {
-        this.step.set('endpoints');
+    simulatedAvailability(sequence: number): SimulatedAvailability {
+        return this.simulatedBindings().find((item) => item.sequence === sequence)?.availability ?? 'data';
     }
 
-    private async _addConsultFromLayout(feature: AppFeature): Promise<void> {
-        if (this.selectedFeatures().some((item) => item._id === feature._id)) return;
+    simulatedListSize(sequence: number): number | null {
+        return this.simulatedBindings().find((item) => item.sequence === sequence)?.listSize ?? null;
+    }
 
-        this.isAddingLayoutConsult.set(true);
+    simulatedSampleHasList(sequence: number): boolean {
+        const binding = this.simulatedBindings().find((item) => item.sequence === sequence);
+        if (!binding) return false;
+        return Boolean(binding.listSize) || sampleHasObjectList(binding.simulatedResponse);
+    }
 
-        const previousFeatures = this.selectedFeatures();
-        const previousGraph = this._state.flowGraph();
+    /** Open the designer with prepared samples. No Data API call and no credits. */
+    startBlankTemplate(options?: { restore?: boolean }): void {
+        const origin = this.step();
+        if (!options?.restore) clearSimulatedSession();
+        this._state.resetAll();
+        clearFlowDraft();
+        this._state.designSource.set('simulated');
+        this._state.intent.set('blank');
+        this._state.wantsReport.set(true);
+        this._state.mode.set('single');
+        this._state.templateChoice.set('scratch');
+        this._state.reportTitle.set(this._transloco.translate('visitaGuide.blankTemplateName'));
+        this._resetLayoutBranding();
+        this._state.reportTitle.set(this._transloco.translate('visitaGuide.blankTemplateName'));
+        this.layoutSections.set([]);
+        this.simulatedBindings.set([]);
+        if (options?.restore) {
+            const draft = readSimulatedSession();
+            if (draft?.endpoints?.length) {
+                this.simulatedBindings.set(draft.endpoints);
+                if (draft.flow) this._state.flowGraph.set(draft.flow);
+                this._applySimulatedSession(Boolean(draft.flow && endpointNodes(draft.flow).length));
+            }
+        }
+        this._seedOpeningSheet();
+        this.selectedLayoutSectionId.set(this.layoutSections()[0]?.id ?? null);
+        this._preferCompactFormatBar();
+        this.enterLayout();
+        if (!options?.restore || !this._layoutSavedFingerprint) this._markLayoutClean();
+        if (!options?.restore && origin !== 'layout') this._pushTrail(origin);
+        this.step.set('layout');
+        void this.ensureFeaturesLoaded();
+    }
 
-        try {
-            const next = [...previousFeatures, feature];
-            this._state.selectedFeatures.set(next);
-            this._state.flowGraph.set(graphFromLinearChain(next));
-            await this._ensureLinkedConfiguration();
-            this.ensureIncludeItems();
-            this._snack.open(
-                this._transloco.translate('visitaGuide.layoutConsultAdded', {
-                    name: this.featureDisplayName(feature),
-                }),
-                undefined,
-                { duration: 4000 }
+    private _applySimulatedSession(keepFlow = false): void {
+        const bindings = this.simulatedBindings();
+        const features = bindings.map((binding) => featureForBinding(binding, this.availableFeatures()));
+        this._state.selectedFeatures.set(features);
+        this._state.flowGraph.set(flowForSimulatedFeatures(features, this._state.flowGraph(), keepFlow));
+        this._state.configuration.set({
+            name: this.reportTitle() || 'Diseño simulado',
+            country: this.countryIsos()[0] || 'world',
+            steps: bindings.map((binding) => ({
+                appFeature: featureForBinding(binding, this.availableFeatures()),
+                sequence: binding.sequence,
+                enabled: true,
+                parameterDefaults: binding.parameterDefaults ?? {},
+                inputFieldMapping: binding.inputFieldMapping ?? {},
+            })),
+            inputFormat: 'jsonl',
+            outputFormat: 'jsonl',
+            mergeStrategy: 'sequential',
+            executor: 'browser',
+        });
+        const results = simulatedResults(bindings);
+        this._state.batch.set({
+            batchConfiguration: '',
+            client: '',
+            name: this.reportTitle() || 'Plantilla de ejemplo',
+            status: 'completed',
+            executor: 'browser',
+            rows: [{ rowIndex: 0, inputData: {}, status: 'completed', results, errors: [] }],
+            totalRows: 1,
+            completedRows: 1,
+            failedRows: 0,
+        });
+        this.ensureIncludeItems();
+    }
+
+    private async _syncSimulatedBindingsFromSelection(): Promise<void> {
+        const features = this.selectedFeatures();
+        const previous = this.simulatedBindings();
+        const stillThere = (binding: SimulatedEndpointBinding) =>
+            features.some(
+                (feature) =>
+                    (feature._id && feature._id === binding.appFeatureId) ||
+                    (feature.code && binding.appFeatureCode && feature.code === binding.appFeatureCode)
             );
-        } catch (error) {
-            console.error('[VisitaGuide] could not add consult from layout', error);
-            this._state.selectedFeatures.set(previousFeatures);
-            this._state.flowGraph.set(previousGraph);
-            this._snack.open(this._transloco.translate('visitaGuide.layoutConsultAddFailed'), undefined, {
-                duration: 5000,
+        for (const removed of previous.filter((binding) => !stillThere(binding))) {
+            this.layoutSections.update((list) => removeReportSectionsForSequence(list, removed.sequence));
+        }
+        const next = previous.filter(stillThere);
+        for (const feature of features) {
+            if (next.some((binding) => binding.appFeatureCode === feature.code || binding.appFeatureId === feature._id)) {
+                continue;
+            }
+            const detail = await firstValueFrom(this._reports.getSimulatedResponse(feature.code, 'data'));
+            next.push(bindingFromSample(feature, nextSimulatedSequence(next), detail, 'data'));
+        }
+        this.simulatedBindings.set(next);
+        this._applySimulatedSession(true);
+    }
+
+    async setSimulatedAvailability(sequence: number, availability: SimulatedAvailability): Promise<void> {
+        const current = this.simulatedBindings().find((item) => item.sequence === sequence);
+        if (!current || current.availability === availability || !current.appFeatureCode) return;
+        try {
+            const detail = await firstValueFrom(
+                this._reports.getSimulatedResponse(
+                    current.appFeatureCode,
+                    availability,
+                    availability === 'data' ? current.listSize : undefined
+                )
+            );
+            this.simulatedBindings.update((list) =>
+                list.map((item) =>
+                    item.sequence === sequence
+                        ? {
+                              ...item,
+                              availability,
+                              simulatedResponse: detail.sample,
+                              responseOutline: detail.outline ?? item.responseOutline,
+                          }
+                        : item
+                )
+            );
+            this._applySimulatedSession(true);
+        } catch {
+            this._snack.open(this._transloco.translate('visitaGuide.simulatedSampleFailed'), undefined, {
+                duration: 4000,
             });
-        } finally {
-            this.isAddingLayoutConsult.set(false);
+        }
+    }
+
+    /** Repeat the prepared lists so a PDF can be tested with 5, 10, or 20 rows. Does not call the Data API. */
+    async setSimulatedListSize(sequence: number, listSize: number | null): Promise<void> {
+        const current = this.simulatedBindings().find((item) => item.sequence === sequence);
+        if (!current?.appFeatureCode) return;
+        const nextSize = listSize ?? undefined;
+        if ((current.listSize ?? undefined) === nextSize && current.availability === 'data') return;
+        try {
+            const detail = await firstValueFrom(
+                this._reports.getSimulatedResponse(current.appFeatureCode, 'data', nextSize)
+            );
+            this.simulatedBindings.update((list) =>
+                list.map((item) =>
+                    item.sequence === sequence
+                        ? {
+                              ...item,
+                              availability: 'data' as const,
+                              listSize: nextSize,
+                              simulatedResponse: detail.sample,
+                              responseOutline: detail.outline ?? item.responseOutline,
+                          }
+                        : item
+                )
+            );
+            this._applySimulatedSession(true);
+        } catch {
+            this._snack.open(this._transloco.translate('visitaGuide.simulatedSampleFailed'), undefined, {
+                duration: 4000,
+            });
+        }
+    }
+
+    private _endpointDesignForSave(): TemplateEndpointDesign | undefined {
+        if (this.designSource() === 'simulated') {
+            return {
+                source: 'simulated',
+                flow: this._state.flowGraph(),
+                endpoints: this.simulatedBindings(),
+            };
+        }
+        const steps = orderedBatchSteps(this.configuration()?.steps);
+        const endpoints = steps
+            .map((step) => {
+                const feature =
+                    typeof step.appFeature === 'object'
+                        ? step.appFeature
+                        : this.selectedFeatures().find((item) => item._id === step.appFeature);
+                if (!feature?.code) return null;
+                const mapping = step.inputFieldMapping;
+                const inputFieldMapping =
+                    mapping instanceof Map
+                        ? Object.fromEntries(mapping.entries())
+                        : mapping && typeof mapping === 'object'
+                          ? { ...mapping }
+                          : {};
+                return {
+                    sequence: step.sequence,
+                    appFeatureCode: feature.code,
+                    appFeatureId: feature._id,
+                    name: feature.name,
+                    method: feature.method,
+                    url: feature.url || feature.endpoint,
+                    parameterDefaults: { ...(step.parameterDefaults ?? {}) },
+                    inputFieldMapping,
+                    dependencies: feature.dependencies ?? [],
+                    availability: 'data' as const,
+                };
+            })
+            .filter((item): item is NonNullable<typeof item> => Boolean(item));
+        const existing = this.selectedTemplate()?.endpointDesign as TemplateEndpointDesign | undefined;
+        if (!endpoints.length && existing?.endpoints?.length) return existing;
+        if (!endpoints.length && !endpointNodes(this._state.flowGraph()).length) return existing;
+        return {
+            source: 'live',
+            flow: endpointNodes(this._state.flowGraph()).length ? this._state.flowGraph() : null,
+            endpoints,
+        };
+    }
+
+    private _restoreSimulatedDesign(design: SmartReportTemplate['endpointDesign']): void {
+        const endpoints = (design?.endpoints ?? []).map((item) => ({
+            ...item,
+            availability: item.availability ?? 'data',
+        })) as SimulatedEndpointBinding[];
+        this.simulatedBindings.set(endpoints);
+        const flow = design?.flow as FlowGraph | undefined;
+        if (flow) this._state.flowGraph.set(flow);
+        this._state.designSource.set('simulated');
+        this._applySimulatedSession(Boolean(flow && endpointNodes(flow).length));
+    }
+
+    /** Country, then category, then the endpoint flow. One path writes the graph. */
+    openLayoutAddConsultDialog(): void {
+        this._takeConsultSnapshot();
+        this.editingEndpointsFromLayout.set(true);
+        this._state.addingConsult.set(true);
+        this._persistLayoutDraft(this._layoutDesignSnapshot());
+        void this.ensureFeaturesLoaded();
+        this._state.countryIsos.set([]);
+        this._state.entities.set([]);
+        this.countrySearchQuery.set('');
+        this._countryReturn = null;
+        this._goTo('country');
+    }
+
+    private _commitConsultFlow(): void {
+        this._consultFlowSnapshot = null;
+        this.consultThenReturnToLayout.set(false);
+        this.editingEndpointsFromLayout.set(false);
+        this._state.addingConsult.set(false);
+    }
+
+    private _cancelConsultFlow(): void {
+        const snapshot = this._consultFlowSnapshot;
+        this._consultFlowSnapshot = null;
+        if (snapshot) {
+            this._state.selectedFeatures.set(snapshot.features);
+            this._state.flowGraph.set(snapshot.graph);
+            this._state.countryIsos.set(snapshot.countries);
+            this._state.entities.set(snapshot.entities);
+        }
+        this.consultThenReturnToLayout.set(false);
+        this.editingEndpointsFromLayout.set(false);
+        this._state.addingConsult.set(false);
+        this.enterLayout();
+        this.step.set('layout');
+    }
+
+    /** Country + entity the catalog needs. Adding a consult from the sheet can skip those screens. */
+    private _ensureEndpointCatalogContext(): void {
+        if (!this.countryIsos().length) {
+            const iso =
+                countryIsoFromHint(this.configuration()?.country) ||
+                countryIsoFromHint(this.selectedFeatures()[0]?.country) ||
+                countryIsoFromHint(this.layoutConsultCountry()) ||
+                'co';
+            this._state.countryIsos.set([iso]);
+        }
+        if (!this.entities().length) {
+            const fromFeatures = this.selectedFeatures()
+                .map((feature) => featureGroup(feature))
+                .filter((group): group is GuideEntity => group === 'citizen' || group === 'vehicle' || group === 'company');
+            this._state.entities.set(fromFeatures.length ? [...new Set(fromFeatures)] : ['citizen']);
+        }
+        const config = this.configuration();
+        if (!this.selectedFeatures().length && config) {
+            const populated = featuresFromConfiguration(config);
+            if (populated.length) this._state.selectedFeatures.set(populated);
+        }
+        if (!endpointNodes(this._state.flowGraph()).length && this.selectedFeatures().length) {
+            this._state.flowGraph.set(graphFromLinearChain(this.selectedFeatures()));
         }
     }
 
@@ -3704,31 +5869,56 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             return;
         }
 
-        const featureId = this._featureIdForStepSequence(card.sequence);
-        const feature = this.selectedFeatures().find((item) => item._id === featureId);
-        if (!featureId || !feature) return;
-
-        const removedSequence = card.sequence;
+        const sequence = Number(card.sequence);
+        const feature = this._featureForLayoutCard(card);
+        const featureId = feature?._id || this._featureIdForStepSequence(sequence);
+        const removedName = feature ? this.featureDisplayName(feature) : card.label;
         const previousFeatures = this.selectedFeatures();
         const previousGraph = this._state.flowGraph();
+        const previousConfig = this.configuration();
+        const previousBindings = this.simulatedBindings();
+        const previousSections = this.layoutSections();
+        const previousBatch = this.batch();
+        const previousRetained = this.retainedConsult();
+        const previousExternal = this.externalPreview();
+        const previousTemplate = this.selectedTemplate();
 
         this.isRemovingLayoutConsult.set(true);
 
         try {
-            this.layoutSections.update((list) => removeReportSectionsForSequence(list, removedSequence));
-            this._clearSheetImageRulesForSequence(removedSequence);
+            this.layoutSections.update((list) => removeReportSectionsForSequence(list, sequence));
+            this._clearSheetImageRulesForSequence(sequence);
+            this._state.selectedFeatures.set(
+                previousFeatures.filter((item) => {
+                    if (featureId && item._id === featureId) return false;
+                    return !(card.code && item.code === card.code && !featureId);
+                })
+            );
+            this._state.flowGraph.set(this._graphWithoutConsult(previousGraph, featureId, card.code));
+            if (previousConfig) {
+                this._state.configuration.set({
+                    ...previousConfig,
+                    steps: (previousConfig.steps ?? []).filter((item) => Number(item.sequence) !== sequence),
+                });
+            }
+            this.simulatedBindings.set(
+                previousBindings.filter((item) => {
+                    if (Number(item.sequence) === sequence) return false;
+                    if (featureId && item.appFeatureId === featureId) return false;
+                    return !(card.code && item.appFeatureCode === card.code && !featureId);
+                })
+            );
+            this._forgetConsultResults(sequence);
 
-            const next = previousFeatures.filter((item) => item._id !== featureId);
-            this._state.selectedFeatures.set(next);
-            this._state.flowGraph.set(graphFromLinearChain(next));
-
-            await this._ensureLinkedConfiguration();
+            if (this.designSource() === 'simulated') {
+                this._applySimulatedSession(true);
+            } else {
+                await this._persistConsultRemoval();
+            }
             this.ensureIncludeItems();
 
             this._snack.open(
-                this._transloco.translate('visitaGuide.layoutConsultRemoved', {
-                    name: this.featureDisplayName(feature),
-                }),
+                this._transloco.translate('visitaGuide.layoutConsultRemoved', { name: removedName }),
                 undefined,
                 { duration: 4000 }
             );
@@ -3736,12 +5926,114 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             console.error('[VisitaGuide] could not remove consult from layout', error);
             this._state.selectedFeatures.set(previousFeatures);
             this._state.flowGraph.set(previousGraph);
+            this._state.configuration.set(previousConfig);
+            this.simulatedBindings.set(previousBindings);
+            this.layoutSections.set(previousSections);
+            this._state.batch.set(previousBatch);
+            this.retainedConsult.set(previousRetained);
+            this.externalPreview.set(previousExternal);
+            this._state.selectedTemplate.set(previousTemplate);
             this._snack.open(this._transloco.translate('visitaGuide.layoutConsultRemoveFailed'), undefined, {
                 duration: 5000,
             });
         } finally {
             this.isRemovingLayoutConsult.set(false);
         }
+    }
+
+    /** The endpoint behind a sidebar card, even when the saved selection no longer lists it. */
+    private _featureForLayoutCard(card: GuideResultCard): AppFeature | undefined {
+        const step = (this.configuration()?.steps ?? []).find((item) => Number(item.sequence) === Number(card.sequence));
+        const featureId = batchStepFeatureId(step);
+        const selected = this.selectedFeatures();
+        const fromSelection =
+            (featureId ? selected.find((item) => item._id === featureId) : undefined) ||
+            (card.code ? selected.find((item) => item.code === card.code) : undefined);
+        if (fromSelection) return fromSelection;
+        if (step && typeof step.appFeature === 'object' && step.appFeature) return step.appFeature;
+        const binding = this.simulatedBindings().find((item) => Number(item.sequence) === Number(card.sequence));
+        return binding ? featureForBinding(binding, this.availableFeatures()) : undefined;
+    }
+
+    private _graphWithoutConsult(graph: FlowGraph, featureId: string | undefined, code: string | undefined): FlowGraph {
+        let next = featureId ? removeFlowNode(graph, featureId) : graph;
+        const stray = endpointNodes(next).find(
+            (node) => (featureId && (node.id === featureId || node.feature?._id === featureId)) || (code && node.feature?.code === code)
+        );
+        return stray ? removeFlowNode(next, stray.id) : next;
+    }
+
+    private _forgetConsultResults(sequence: number): void {
+        const drop = (results: Record<string | number, unknown> | undefined) => purgeResultSequence(results, sequence);
+        const batch = this._state.batch();
+        if (batch?.rows?.length) {
+            this._state.batch.set({
+                ...batch,
+                rows: batch.rows.map((row) => ({
+                    ...row,
+                    results: drop(row.results as Record<string | number, unknown>) as typeof row.results,
+                })),
+            });
+        }
+        const external = this.externalPreview();
+        if (external?.results) {
+            this.externalPreview.set({
+                ...external,
+                results: drop(external.results as Record<string | number, unknown>),
+            });
+        }
+        const retained = this.retainedConsult();
+        if (retained?.results) {
+            this.retainedConsult.set({
+                ...retained,
+                results: drop(retained.results as Record<string | number, unknown>),
+            });
+        }
+        const template = this.selectedTemplate();
+        const sample = template?.sampleData;
+        if (sample?.results) {
+            this._state.selectedTemplate.set({
+                ...template!,
+                sampleData: {
+                    ...sample,
+                    results: drop(sample.results as Record<string | number, unknown>),
+                },
+            });
+        }
+    }
+
+    /** Save the shorter step list. A later reload must not put the consult back. */
+    private async _persistConsultRemoval(): Promise<void> {
+        const steps = orderedBatchSteps(this.configuration()?.steps);
+        const features = steps.flatMap((step) => {
+            if (typeof step.appFeature === 'object' && step.appFeature?._id) return [step.appFeature];
+            const id = batchStepFeatureId(step);
+            const found = id ? this.selectedFeatures().find((item) => item._id === id) : undefined;
+            return found ? [found] : [];
+        });
+        if (features.length) {
+            this._state.selectedFeatures.set(features);
+            await this._ensureLinkedConfiguration();
+            return;
+        }
+
+        const configId = this._state.configId();
+        if (!configId) return;
+        const graph = this._state.flowGraph();
+        const patch: Partial<BatchConfiguration> = {
+            steps,
+            executor: this.executor() === 'browser' ? 'browser' : 'queue',
+        };
+        if (endpointNodes(graph).length) patch.visitaFlow = serializeVisitaFlow(graph);
+        let updated;
+        try {
+            updated = await firstValueFrom(this._batch.updateConfiguration(configId, patch));
+        } catch {
+            const { visitaFlow: _ignored, ...rest } = patch;
+            updated = await firstValueFrom(this._batch.updateConfiguration(configId, rest));
+        }
+        this._state.configuration.set(updated.data);
+        if (endpointNodes(graph).length) writeStoredFlow(configId, graph);
     }
 
     private _featureIdForStepSequence(sequence: number): string | undefined {
@@ -3767,14 +6059,25 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
     addAllCardsToLayout(): void {
         const fresh: ReportSection[] = [];
+        const cardHeight = 420;
+        const gap = 24;
+        const paper = reportPaperSizePx(this.pageSize(), this.orientation());
+        const limit = Math.max(160, Math.round(paper.height - 80));
+        let cursor = this._nextConsultCardFrame(cardHeight);
         for (const card of this.layoutSourceCards()) {
-            const path = `results.${card.sequence}`;
-            if (this.layoutSections().some((section) => section.dataPath === path)) continue;
+            if (this.isCardOnLayout(card.sequence)) continue;
+            const frame: ReportSectionFrame = { ...cursor };
             fresh.push({
                 ...this._sectionFromCard(card),
                 order: this.layoutSections().length + fresh.length,
-                frame: this._centerFrame(620, 420),
+                frame,
             });
+            const nextY = frame.y + cardHeight + gap;
+            if (nextY + Math.min(cardHeight, 220) <= limit) {
+                cursor = { ...frame, y: nextY };
+            } else {
+                cursor = { ...frame, page: (frame.page ?? 0) + 1, y: 32 };
+            }
         }
         if (!fresh.length) return;
         this.layoutSections.update((list) =>
@@ -3789,13 +6092,347 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         if (top.frame) this._showFrameOnSheet(top.frame);
     }
 
-    /** New reports start with one consult block; the rest are added by hand. */
+    /** A blank sheet starts with the template title centered at the top and the first consulta under it. */
     seedDefaultLayout(): void {
-        if (this.layoutSections().length) return;
-        const card = this.layoutSourceCards()[0];
-        if (!card) return;
-        this.addCardToLayout(card);
+        if (this.layoutSections().some((section) => !isReportPageAnchor(section))) return;
+        const sections = this._openingLayoutSections();
+        if (!sections.length) return;
+        this.layoutSections.set(sections);
+        this.selectedLayoutSectionIds.set([sections[0].id]);
+        this.selectedLayoutSectionId.set(sections[0].id);
     }
+
+    /** Fill an empty sheet, or place the first consulta under a title-only sheet. */
+    private _seedOpeningSheet(): void {
+        if (!this.layoutSections().some((section) => !isReportPageAnchor(section))) {
+            this.seedDefaultLayout();
+            return;
+        }
+        this._ensureFirstConsultaBelowTitle();
+    }
+
+    private _defaultLayoutTitle(): string {
+        const title = (this.reportTitle() || pipelineName(this.entities())).trim();
+        return title || this._transloco.translate('visitaGuide.blankTemplateName');
+    }
+
+    private _layoutContentBox(): { x: number; width: number } {
+        const paper = reportPaperSizePx(this.pageSize(), this.orientation());
+        const margin = 32;
+        return {
+            x: margin,
+            width: Math.max(280, Math.round(paper.width - margin * 2)),
+        };
+    }
+
+    private _openingLayoutSections(): ReportSection[] {
+        const title = this._defaultLayoutTitle();
+        const box = this._layoutContentBox();
+        const titleHeight = 48;
+        const gap = 16;
+        const stamp = Date.now();
+        const sections: ReportSection[] = [
+            {
+                id: `titulo-${stamp}`,
+                type: 'header',
+                order: 0,
+                label: title,
+                staticContent: title,
+                style: { fontSize: 22, fontWeight: 'bold', textAlign: 'center', color: this.primaryColor() },
+                frame: { page: 0, x: box.x, y: box.x, width: box.width, height: titleHeight },
+            },
+        ];
+        const card = this.layoutSourceCards()[0];
+        if (!card) return sections;
+        sections.push({
+            ...this._sectionFromCard(card),
+            order: 1,
+            frame: {
+                page: 0,
+                x: box.x,
+                y: box.x + titleHeight + gap,
+                width: box.width,
+                height: 420,
+            },
+        });
+        return sections;
+    }
+
+    /** The first consulta sits under the title when the sheet has no other blocks yet. */
+    private _ensureFirstConsultaBelowTitle(): void {
+        const card = this.layoutSourceCards()[0];
+        if (!card || this.isCardOnLayout(card.sequence)) return;
+        const blocks = this.layoutSections().filter((section) => !isReportPageAnchor(section));
+        if (blocks.some((section) => section.type !== 'header')) return;
+        const box = this._layoutContentBox();
+        const lowest = blocks.reduce((bottom, section) => {
+            const y = (section.frame?.y ?? box.x) + (section.frame?.height ?? 48);
+            return Math.max(bottom, y);
+        }, box.x);
+        const section: ReportSection = {
+            ...this._sectionFromCard(card),
+            order: this.layoutSections().length,
+            frame: {
+                page: blocks[0]?.frame?.page ?? 0,
+                x: box.x,
+                y: lowest + 16,
+                width: box.width,
+                height: 420,
+            },
+        };
+        this.layoutSections.update((list) =>
+            this._bringSectionsToFront([...list, section], [section.id])
+        );
+    }
+
+    /** True when the sheet contains a themed block, so preview/generate send the theme. */
+    private _themedLayout(): boolean {
+        if (this.layoutSections().some((section) => themeBlockKindFromType(section.type) != null || (section.type as string) === 'themeBlock')) {
+            return true;
+        }
+        return normalizeReportThemeId(this.selectedTemplate()?.reportTheme) != null && this.layoutSections().length === 0;
+    }
+
+    private _activeReportLang(): 'en' | 'es' {
+        return this._reportLang() === 'es' ? 'es' : 'en';
+    }
+
+    private _verificationRequest(): {
+        theme: ReportThemeId | ReportThemePayload | null;
+        themeTokens: ReportThemeTokens | null;
+        scoreSettings: ScoreSettings;
+        structuredTheme?: boolean;
+    } {
+        const themed = this._themedLayout();
+        return {
+            theme: themed ? toBackendReportThemePayload(this.reportTheme(), this.themeTokens(), this.scoreSettings()) : null,
+            themeTokens: themed ? this.themeTokens() : null,
+            scoreSettings: this.scoreSettings(),
+            structuredTheme: themed,
+        };
+    }
+
+    /**
+     * Apply a theme's colors and fonts. `replaceLayout` drops the current sheet
+     * in for that theme's starter (cover, score, categories, findings, checks, sources).
+     */
+    applyReportTheme(theme: ReportThemeId, replaceLayout = false): void {
+        const tokens = defaultThemeTokens(theme);
+        this._state.reportTheme.set(theme);
+        this._state.themeTokens.set(tokens);
+        this._state.pageBackgroundColor.set(tokens.page);
+        this._state.primaryColor.set(tokens.accent);
+        this._state.customFonts.set(mergeThemeFonts(this.customFonts(), tokens));
+        if (!this.reportTitle()) {
+            this._state.reportTitle.set(this._transloco.translate('reportTheme.sample.titleDriver'));
+        }
+        if (!replaceLayout) return;
+        this._state.scoreSettings.set(defaultScoreSettings());
+        const local = starterSections(theme);
+        this._installStarter(local);
+        const epoch = ++this._starterEpoch;
+        this._reports
+            .getThemeStarters()
+            .pipe(take(1))
+            .subscribe((starters) => {
+                if (epoch !== this._starterEpoch || this.reportTheme() !== theme) return;
+                const remote = starters.find((item) => item.reportTheme === theme);
+                if (!remote?.sections.length || !this._layoutStillStarter(local)) return;
+                this._installStarter(this._sectionsFromRemoteStarter(remote.sections, theme));
+            });
+    }
+
+    private _starterEpoch = 0;
+
+    private _installStarter(sections: ReportSection[]): void {
+        this.layoutSections.set(sections);
+        this._state.showPageNumbers.set(false);
+        this.selectedLayoutSectionId.set(sections[0]?.id ?? null);
+        this.selectedLayoutSectionIds.set(sections[0] ? [sections[0].id] : []);
+        this._preferCompactFormatBar();
+    }
+
+    private _layoutStillStarter(local: ReportSection[]): boolean {
+        const current = this.layoutSections();
+        if (current.length !== local.length) return false;
+        return current.every((section, index) => section.id === local[index]?.id && section.type === local[index]?.type);
+    }
+
+    private _sectionsFromRemoteStarter(sections: { id?: string; type?: string; order?: number }[], theme: ReportThemeId): ReportSection[] {
+        const mapped = sections.map((section, index) => ({
+            ...(section as ReportSection),
+            id: section.id || `theme-remote-${index}`,
+            type: (section.type || 'text') as ReportSection['type'],
+            order: section.order ?? index,
+        }));
+        return withStarterFrames(mapped, theme);
+    }
+
+    onThemeTokens(tokens: ReportThemeTokens): void {
+        this._state.themeTokens.set(tokens);
+        this._state.primaryColor.set(tokens.accent);
+        if (tokens.page) {
+            this._state.pageBackgroundColor.set(tokens.page);
+        }
+        this._state.customFonts.set(mergeThemeFonts(this.customFonts(), tokens));
+    }
+
+    onScoreSettings(settings: ScoreSettings): void {
+        this._state.scoreSettings.set(normalizeScoreSettings(settings));
+    }
+
+    onThemeLogoRejected(): void {
+        this._snack.open(this._transloco.translate('reportTheme.logoTooLarge'), undefined, { duration: 3000 });
+    }
+
+    addThemeBlock(kind: ThemeBlockKind): void {
+        const frame = frameForAddedBlock(
+            kind,
+            this.layoutSections().map((section) => section.frame ?? {})
+        );
+        const section = {
+            ...themeBlockSection(kind, frame),
+            id: `theme-${kind}-${Date.now()}`,
+            order: this.layoutSections().length,
+        };
+        this._placeLayoutSection(section);
+        this.selectedLayoutSectionId.set(section.id);
+        this.selectedLayoutSectionIds.set([section.id]);
+        this._focusLayoutEditor(section, 'block');
+    }
+
+    onThemeBlockConfig(config: ThemeBlockConfig): void {
+        const id = this.selectedLayoutSectionId();
+        if (!id) return;
+        this.layoutSections.update((list) =>
+            list.map((section) =>
+                section.id === id
+                    ? {
+                          ...section,
+                          config: {
+                              showWeights: config.showWeights !== false,
+                              showDeductions: config.showDeductions !== false,
+                              showFields: config.showFields !== false,
+                              ...(config.eyebrow?.trim() ? { eyebrow: config.eyebrow.trim() } : {}),
+                          },
+                      }
+                    : section
+            )
+        );
+    }
+
+    hasThemeBlocks = computed(() =>
+        this.layoutSections().some((section) => themeBlockKindFromType(section.type) != null)
+    );
+
+    selectedLayoutIsThemeBlock = computed(() => {
+        const section = this.selectedLayoutSection();
+        return section ? themeBlockKindFromType(section.type) != null : false;
+    });
+
+    selectedThemeBlockKind = computed((): ThemeBlockKind | null => {
+        const section = this.selectedLayoutSection();
+        return section ? themeBlockKindFromType(section.type) : null;
+    });
+
+    selectedThemeCardBgHex = computed((): string => {
+        const bg = this.selectedLayoutSection()?.style?.backgroundColor;
+        if (bg && /^#[0-9a-f]{3,8}$/i.test(bg)) return bg;
+        return this.themeTokens().surface || '#101b2d';
+    });
+
+    onThemeCardBgPicker(event: Event): void {
+        const value = (event.target as HTMLInputElement | null)?.value;
+        const id = this.selectedLayoutSectionId();
+        if (!value || !id) return;
+        this._pushLayoutUndo();
+        this.layoutSections.update((list) =>
+            list.map((section) =>
+                section.id === id
+                    ? { ...section, style: { ...(section.style ?? {}), backgroundColor: value } }
+                    : section
+            )
+        );
+    }
+
+    toggleSelectedThemeConfigFlag(flag: 'showWeights' | 'showDeductions' | 'showFields'): void {
+        const cfg = this.selectedThemeConfig();
+        if (!cfg) return;
+        this._pushLayoutUndo();
+        this.onThemeBlockConfig({ ...cfg, [flag]: cfg[flag] === false });
+    }
+
+    toggleSelectedThemeVerifiedBadge(): void {
+        const tokens = this.themeTokens();
+        this.onThemeTokens({ ...tokens, showVerifiedBadge: tokens.showVerifiedBadge === false });
+    }
+
+    onThemeInlineEdit(edit: ThemeInlineEdit): void {
+        if (edit.field === 'blockEyebrow') {
+            this._pushLayoutUndo();
+            this.layoutSections.update((list) =>
+                list.map((section) => {
+                    if (section.id !== edit.sectionId) return section;
+                    const cfg = readThemeBlockConfig(section.config);
+                    return {
+                        ...section,
+                        config: {
+                            showWeights: cfg.showWeights !== false,
+                            showDeductions: cfg.showDeductions !== false,
+                            showFields: cfg.showFields !== false,
+                            ...(edit.value ? { eyebrow: edit.value } : {}),
+                        },
+                    };
+                })
+            );
+            return;
+        }
+        const tokens = this.themeTokens();
+        if (edit.field === 'logoText') {
+            this.onThemeTokens({ ...tokens, logoText: edit.value || 'verifik' });
+        } else if (edit.field === 'eyebrow') {
+            this.onThemeTokens({ ...tokens, eyebrow: edit.value });
+        } else if (edit.field === 'coverTitle') {
+            this.onThemeTokens({ ...tokens, coverTitle: edit.value });
+        } else if (edit.field === 'legalNote') {
+            this.onThemeTokens({ ...tokens, legalNote: edit.value });
+        } else if (edit.field === 'headline') {
+            const decision = this.previewData().verificationScore?.decision ?? 'approve';
+            if (decision === 'reject') {
+                this.onThemeTokens({ ...tokens, headlineReject: edit.value });
+            } else if (decision === 'review') {
+                this.onThemeTokens({ ...tokens, headlineReview: edit.value });
+            } else {
+                this.onThemeTokens({ ...tokens, headlineApprove: edit.value });
+            }
+        }
+    }
+
+    ungroupThemedLayout(): void {
+        if (!this.hasThemeBlocks()) return;
+        this._pushLayoutUndo();
+        const tokens = this.themeTokens();
+        const score = this.previewData().verificationScore;
+        const nextSections = ungroupThemeSections(
+            this.layoutSections(),
+            this.reportTheme(),
+            tokens,
+            score,
+            this.scoreSettings().format,
+            this._activeReportLang()
+        );
+        this._state.pageBackgroundColor.set(tokens.page || '#07111f');
+        this.layoutSections.set(nextSections);
+        this.selectedLayoutSectionId.set(nextSections[0]?.id ?? null);
+        this.selectedLayoutSectionIds.set(nextSections[0] ? [nextSections[0].id] : []);
+        this._preferCompactFormatBar();
+        const msg =
+            this._activeReportLang() === 'en'
+                ? 'Ungrouped into free-form blocks — every text, card, and table is now independently editable (Ctrl+Z to undo).'
+                : 'Plantilla desagrupada a diseño libre — ahora puedes editar cada texto, tarjeta y tabla por separado (Ctrl+Z para deshacer).';
+        this._snack.open(msg, undefined, { duration: 4500 });
+    }
+
 
     useVisitaLayout(): void {
         const sections = this.clonedTemplate()?.sections ?? [];
@@ -3805,20 +6442,208 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             this.seedDefaultLayout();
             this.selectedLayoutSectionId.set(this.layoutSections()[0]?.id ?? null);
             this._preferCompactFormatBar();
+            this._markLayoutClean();
             return;
         }
         this.layoutSections.set(cloneReportValue(sections).map((section, index) => ({ ...section, order: index })));
         this._state.templateChoice.set('visita');
         this.selectedLayoutSectionId.set(this.layoutSections()[0]?.id ?? null);
         this._preferCompactFormatBar();
+        this._markLayoutClean();
     }
 
     isCardOnLayout(sequence: number): boolean {
-        return this.layoutSections().some((section) => section.dataPath === `results.${sequence}`);
+        const root = `results.${sequence}`;
+        return this.layoutSections().some((section) => {
+            const path = (section.dataPath ?? '').trim();
+            return path === root || path.startsWith(`${root}.`) || path.startsWith(`${root}[`);
+        });
+    }
+
+    private _consultSequenceForSection(section: ReportSection): number | null {
+        const path = (section.dataPath ?? '').trim();
+        const match = /^results\.(\d+)(?:$|\.|\[)/.exec(path);
+        if (!match) return null;
+        const parsed = Number(match[1]);
+        return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    /** Returns the first section representing `sequence` on the sheet, ordered by earliest page & vertical position. */
+    sectionForCard(sequence: number): ReportSection | null {
+        const root = `results.${sequence}`;
+        const matches = this.layoutSections().filter((section) => {
+            const path = (section.dataPath ?? '').trim();
+            return path === root || path.startsWith(`${root}.`) || path.startsWith(`${root}[`);
+        });
+        if (!matches.length) return null;
+        return [...matches].sort((a, b) => {
+            const pageA = this._layoutEditorPreview?.firstPageForSection(a.id) ?? a.frame?.page ?? 0;
+            const pageB = this._layoutEditorPreview?.firstPageForSection(b.id) ?? b.frame?.page ?? 0;
+            if (pageA !== pageB) return pageA - pageB;
+            const yA = a.frame?.y ?? 0;
+            const yB = b.frame?.y ?? 0;
+            if (yA !== yB) return yA - yB;
+            return (a.order ?? 0) - (b.order ?? 0);
+        })[0];
+    }
+
+    cardFirstPage(sequence: number): number | null {
+        const section = this.sectionForCard(sequence);
+        if (!section) return null;
+        const pageIndex = this._layoutEditorPreview?.firstPageForSection(section.id) ?? section.frame?.page ?? 0;
+        return pageIndex + 1;
+    }
+
+    isConsultCardActive(sequence: number): boolean {
+        return this.activeConsultSequence() === sequence;
+    }
+
+    navigateToConsultCard(card: GuideResultCard): void {
+        const section = this.sectionForCard(card.sequence);
+        if (!section) {
+            this.addCardToLayout(card);
+            this.activeConsultSequence.set(card.sequence);
+            return;
+        }
+        const firstPage = this._layoutEditorPreview?.firstPageForSection(section.id) ?? section.frame?.page ?? 0;
+        this._holdConsultScrollSync();
+        this.activeConsultSequence.set(card.sequence);
+        this.activeLayoutPage.set(firstPage + 1);
+        this.selectedLayoutSectionId.set(section.id);
+        this.selectedLayoutSectionIds.set([section.id]);
+        const target =
+            this._layoutEditorPreview?.sectionHost(section.id, firstPage) ??
+            this._layoutEditorPreview?.pageHost(firstPage);
+        if (!target) return;
+        const reducedMotion =
+            typeof window !== 'undefined' &&
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
+    }
+
+    private _disconnectConsultScrollObserver(): void {
+        if (this._consultRefreshTimer) clearTimeout(this._consultRefreshTimer);
+        if (this._consultCommitTimer) clearTimeout(this._consultCommitTimer);
+        this._consultRefreshTimer = null;
+        this._consultCommitTimer = null;
+        this._consultScrollObserver?.disconnect();
+        this._consultScrollObserver = null;
+    }
+
+    /**
+     * After a card click the page scrolls smoothly past every other block. Without a hold the
+     * observer would highlight each of them in turn and finally drop the card that was clicked.
+     */
+    private _holdConsultScrollSync(): void {
+        const now = performance.now();
+        this._consultHoldUntil = now + 900;
+        this._consultHoldMaxUntil = now + 3000;
+        if (this._consultCommitTimer) clearTimeout(this._consultCommitTimer);
+        this._consultCommitTimer = null;
+        if (!this._consultHoldListening) {
+            this._consultHoldListening = true;
+            document.addEventListener('scroll', this._onConsultHoldScroll, { capture: true, passive: true });
+        }
+        const release = (): void => {
+            this._consultHoldTimer = null;
+            if (performance.now() < this._consultHoldUntil) {
+                this._consultHoldTimer = setTimeout(release, Math.max(30, this._consultHoldUntil - performance.now()));
+                return;
+            }
+            this._consultHoldUntil = 0;
+            this._stopConsultHoldListening();
+        };
+        if (this._consultHoldTimer) clearTimeout(this._consultHoldTimer);
+        this._consultHoldTimer = setTimeout(release, 920);
+    }
+
+    private _stopConsultHoldListening(): void {
+        if (this._consultHoldTimer) clearTimeout(this._consultHoldTimer);
+        this._consultHoldTimer = null;
+        if (!this._consultHoldListening) return;
+        this._consultHoldListening = false;
+        document.removeEventListener('scroll', this._onConsultHoldScroll, true);
+    }
+
+    private _scheduleConsultObserverRefresh(): void {
+        if (this._consultRefreshTimer) clearTimeout(this._consultRefreshTimer);
+        this._consultRefreshTimer = setTimeout(() => {
+            this._consultRefreshTimer = null;
+            requestAnimationFrame(() => this._refreshConsultScrollObserver());
+        }, 150);
+    }
+
+    private _commitConsultSequence(seq: number): void {
+        if (this._consultCommitTimer) clearTimeout(this._consultCommitTimer);
+        this._consultCommitTimer = setTimeout(() => {
+            this._consultCommitTimer = null;
+            if (performance.now() < this._consultHoldUntil) return;
+            if (this.activeConsultSequence() !== seq) this.activeConsultSequence.set(seq);
+        }, 120);
+    }
+
+    private _refreshConsultScrollObserver(): void {
+        this._consultScrollObserver?.disconnect();
+        this._consultScrollObserver = null;
+        if (!this._alive || typeof IntersectionObserver === 'undefined') return;
+        if (this.step() !== 'layout' || this.reportStudioStep() !== 'prepare') return;
+        const sections = this.layoutSections();
+        if (!sections.length) return;
+        const seqBySectionId = new Map<string, number>();
+        for (const section of sections) {
+            const seq = this._consultSequenceForSection(section);
+            if (seq != null) seqBySectionId.set(section.id, seq);
+        }
+        if (!seqBySectionId.size) return;
+
+        const targets: HTMLElement[] = [];
+        for (const sectionId of seqBySectionId.keys()) {
+            const firstPage = this._layoutEditorPreview?.firstPageForSection(sectionId) ?? 0;
+            const host = this._layoutEditorPreview?.sectionHost(sectionId, firstPage);
+            if (host) targets.push(host);
+        }
+        if (!targets.length) return;
+
+        const visible = new Set<Element>();
+        // A new observer reports every target once. That first report is the current scroll
+        // position, not a user scroll, so it must not replace the card the user just picked.
+        let primed = false;
+        this._consultScrollObserver = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    if (entry.isIntersecting) visible.add(entry.target);
+                    else visible.delete(entry.target);
+                }
+                const initial = !primed;
+                primed = true;
+                if (performance.now() < this._consultHoldUntil) return;
+                if (initial && this.activeConsultSequence() != null) return;
+                if (!visible.size) return;
+                let topEl: Element | null = null;
+                let bestTop = Infinity;
+                for (const el of visible) {
+                    const dist = Math.abs(el.getBoundingClientRect().top - 96);
+                    if (dist < bestTop) {
+                        bestTop = dist;
+                        topEl = el;
+                    }
+                }
+                const sectionId = topEl?.getAttribute('data-section-id') ?? '';
+                const seq = seqBySectionId.get(sectionId);
+                if (seq != null && this.activeConsultSequence() !== seq) this._commitConsultSequence(seq);
+            },
+            { rootMargin: '-15% 0px -65% 0px', threshold: [0, 0.25] }
+        );
+        for (const el of targets) this._consultScrollObserver.observe(el);
     }
 
     setLayoutTitle(value: string): void {
-        this._state.reportTitle.set(value);
+        const previous = this.reportTitle();
+        const next = value.slice(0, 150);
+        if (next === previous) return;
+        this._state.reportTitle.set(next);
+        this._applyTemplateNameToTitle(next, previous);
     }
 
     setLayoutPrimaryColor(value: string): void {
@@ -3946,6 +6771,10 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
     setShowPageNumbers(enabled: boolean): void {
         this._state.showPageNumbers.set(enabled);
+    }
+
+    setPageNumberDivider(enabled: boolean): void {
+        this._state.pageNumberDivider.set(enabled);
     }
 
     pageNumberAlign(): 'left' | 'center' | 'right' {
@@ -4194,7 +7023,10 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     onDocumentViewportMove(event: MouseEvent): void {
-        this.documentHover.set(this._eventOverPaper(event) ? 'paper' : 'page');
+        const next: 'paper' | 'page' = this._eventOverPaper(event) ? 'paper' : 'page';
+        if (this.documentHover() !== next) {
+            this.documentHover.set(next);
+        }
     }
 
     onDocumentViewportLeave(): void {
@@ -4263,6 +7095,24 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             },
             { passive: false, capture: true, signal: abort.signal }
         );
+
+        this._zone.runOutsideAngular(() => {
+            document.addEventListener(
+                'pointermove',
+                (event) => {
+                    if (this.step() !== 'layout') return;
+                    const target = event.target;
+                    if (!(target instanceof Element)) return;
+                    const viewport = target.closest('[data-document-viewport]');
+                    if (!viewport) return;
+                    const next: 'paper' | 'page' = target.closest('[data-report-page]') ? 'paper' : 'page';
+                    if (this.documentHover() !== next) {
+                        this._zone.run(() => this.documentHover.set(next));
+                    }
+                },
+                { passive: true, capture: true, signal: abort.signal }
+            );
+        });
     }
 
     addPageSheet(afterPage?: number): void {
@@ -4300,25 +7150,63 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this.addPageSheet(page);
     }
 
+    canRemoveLayoutContextPage(): boolean {
+        return this._canRemoveLayoutPage(this._pointFromContextMenu()?.page);
+    }
+
+    removeLayoutPageFromMenu(): void {
+        const page = this._pointFromContextMenu()?.page;
+        this.closeLayoutContextMenu();
+        if (page == null) return;
+        this._removeLayoutPage(page);
+    }
+
     canRemoveLastPageSheet(): boolean {
         const last = this._layoutPageCount() - 1;
-        return last > 0 && !this._pageHasLayoutContent(last);
+        return this._canRemoveLayoutPage(last) && !this._pageHasLayoutContent(last);
     }
 
     removeLastPageSheet(): void {
         if (!this.canRemoveLastPageSheet()) return;
-        const last = this._layoutPageCount() - 1;
+        this.closeLayoutContextMenu();
+        this._removeLayoutPage(this._layoutPageCount() - 1);
+    }
+
+    private _canRemoveLayoutPage(pageIndex: number | null | undefined): boolean {
+        const count = this._layoutPageCount();
+        return count > 1 && pageIndex != null && pageIndex >= 0 && pageIndex < count;
+    }
+
+    private _removeLayoutPage(pageIndex: number): void {
+        if (!this._canRemoveLayoutPage(pageIndex)) return;
         this.layoutSections.update((list) =>
             list
-                .filter((section) => (section.frame?.page ?? 0) !== last)
+                .filter((section) => (section.frame?.page ?? 0) !== pageIndex)
+                .map((section) => {
+                    const page = section.frame?.page ?? 0;
+                    if (!section.frame || page < pageIndex) return section;
+                    return { ...section, frame: { ...section.frame, page: page - 1 } };
+                })
                 .map((section, order) => ({ ...section, order }))
         );
-        this._state.sheetImages.update((list) => list.filter((image) => (image.page ?? 0) !== last));
-        if (this._pendingContentPoint?.page === last) this._pendingContentPoint = null;
-        if (this._pendingSheetImagePoint?.page === last) this._pendingSheetImagePoint = null;
+        this._state.sheetImages.update((list) =>
+            list
+                .filter((image) => (image.page ?? 0) !== pageIndex)
+                .map((image) => {
+                    const page = image.page ?? 0;
+                    return page > pageIndex ? { ...image, page: page - 1 } : image;
+                })
+        );
+        const shiftPending = (point: { x: number; y: number; page: number } | null) => {
+            if (!point) return null;
+            if (point.page === pageIndex) return null;
+            if (point.page > pageIndex) return { ...point, page: point.page - 1 };
+            return point;
+        };
+        this._pendingContentPoint = shiftPending(this._pendingContentPoint);
+        this._pendingSheetImagePoint = shiftPending(this._pendingSheetImagePoint);
         this.clearLayoutSelection();
         this.layoutEditorKind.set('page');
-        this.closeLayoutContextMenu();
     }
 
     private _pageHasLayoutContent(pageIndex: number): boolean {
@@ -4338,7 +7226,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     addTitleBlock(): void {
-        const title = this.reportTitle() || pipelineName(this.entities());
+        const title = this._transloco.translate('visitaGuide.layoutTitlePlaceholder');
         const section: ReportSection = {
             id: `titulo-${Date.now()}`,
             type: 'header',
@@ -4372,6 +7260,61 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         setTimeout(() => this._layoutEditorPreview?.beginInlineEdit(section.id));
     }
 
+    addDateStampBlock(kind: ReportDateStampKind): void {
+        const labelKey =
+            kind === 'consultedAt' ? 'visitaGuide.layoutDateConsultedLabel' : 'visitaGuide.layoutDateGeneratedLabel';
+        const section: ReportSection = {
+            id: `fecha-${kind}-${Date.now()}`,
+            type: 'field',
+            order: this.layoutSections().length,
+            label: this._transloco.translate(labelKey),
+            dataPath: REPORT_DATE_STAMP_PATHS[kind],
+            pairLayout: 'inline',
+            style: { fontSize: 12, textAlign: 'left' },
+            frame: this._consumePendingContentFrame(48, 300),
+        };
+        this._placeLayoutSection(section);
+        this.selectedLayoutSectionId.set(section.id);
+        this.selectedLayoutSectionIds.set([section.id]);
+        this._focusLayoutEditor(section, 'block');
+    }
+
+    addTableOfContents(): void {
+        const targets = this.layoutJumpTargets(null).filter((item) => this._isTocJumpTarget(item.section));
+        const rows = Math.max(1, targets.length);
+        const origin = this._consumePendingContentFrame(26 * (rows + 1), 280);
+        const stamp = Date.now();
+        const heading: ReportSection = {
+            id: `indice-titulo-${stamp}`,
+            type: 'text',
+            order: this.layoutSections().length,
+            label: this._transloco.translate('visitaGuide.layoutAddToc'),
+            staticContent: this._transloco.translate('visitaGuide.layoutTocTitle'),
+            style: { fontSize: 16, fontWeight: 'bold', textAlign: 'left' },
+            frame: { ...origin, height: 28 },
+        };
+        const items: ReportSection[] = targets.map((target, index) => ({
+            id: `indice-${target.id}-${stamp}-${index}`,
+            type: 'text',
+            order: this.layoutSections().length + index + 1,
+            label: target.label,
+            staticContent: target.label,
+            linkToSectionId: target.id,
+            style: { fontSize: 12, textAlign: 'left', color: '#2563eb' },
+            frame: {
+                ...origin,
+                y: origin.y + 28 + index * 26,
+                height: 24,
+            },
+        }));
+        const created = items.length ? [heading, ...items] : [heading];
+        this.layoutSections.update((list) => this._bringSectionsToFront([...list, ...created], created.map((item) => item.id)));
+        const first = created[1] ?? created[0];
+        this.selectedLayoutSectionId.set(first.id);
+        this.selectedLayoutSectionIds.set(created.map((item) => item.id));
+        this._focusLayoutEditor(first, 'block');
+    }
+
     addDividerBlock(): void {
         const section: ReportSection = {
             id: `linea-${Date.now()}`,
@@ -4394,7 +7337,10 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             label: this._transloco.translate(tool.labelKey),
             shape: kind,
             staticContent: kind,
-            style: { color: this.primaryColor() },
+            style:
+                kind === 'line'
+                    ? { color: '#000000' }
+                    : { color: 'none', borderWidth: 1, borderColor: '#000000' },
             frame: this._consumePendingContentFrame(tool.height, tool.width),
             ...(kind === 'line' ? { rowLineWidth: 1, rowLineStyle: 'solid' as const } : {}),
         };
@@ -4528,6 +7474,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                           shape: kind,
                           staticContent: kind,
                           label: tool ? this._transloco.translate(tool.labelKey) : section.label,
+                          style: this._styleForShapeKind(kind, section),
                           ...(kind === 'line' && section.rowLineWidth == null ? { rowLineWidth: 1 } : {}),
                           ...(kind === 'line' && !section.rowLineStyle ? { rowLineStyle: 'solid' as const } : {}),
                       }
@@ -4536,29 +7483,153 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         );
     }
 
+    /** A real paint color. `none` and `transparent` are an empty silhouette. */
+    private _shapePaintColor(color: string | null | undefined): string | null {
+        if (!color || color === 'none' || color === 'transparent') return null;
+        return color;
+    }
+
+    /**
+     * Closed shapes stay an outline when they had no fill. A line keeps a visible
+     * stroke, taken from the border when the shape was only a silhouette.
+     */
+    private _styleForShapeKind(kind: ReportShapeKind, section: ReportSection): ReportSection['style'] {
+        const previous = section.shape || section.staticContent;
+        const style = { ...(section.style ?? {}) };
+        if (kind === 'line' && previous !== 'line' && !this._shapePaintColor(style.color)) {
+            style.color = style.borderColor || '#000000';
+        } else if (kind !== 'line' && kind !== 'icon' && previous === 'line') {
+            const lineColor = this._shapePaintColor(style.color) || '#000000';
+            style.color = 'none';
+            style.borderWidth =
+                style.borderWidth && style.borderWidth > 0
+                    ? style.borderWidth
+                    : Math.max(1, Math.round(Number(section.rowLineWidth) || 1));
+            style.borderColor = style.borderColor || lineColor;
+        }
+        return style;
+    }
+
+    selectedLayoutHasShapeFill(): boolean {
+        const section = this.selectedLayoutSection();
+        if (!section || section.type !== 'shape') return false;
+        const kind = section.shape || section.staticContent;
+        if (kind === 'line' || kind === 'icon') return false;
+        return Boolean(this._shapePaintColor(section.style?.color));
+    }
+
+    selectedLayoutShapeSwatch(): string {
+        return this._shapePaintColor(this.selectedLayoutSection()?.style?.color) || 'transparent';
+    }
+
+    setSelectedLayoutShapeFillEnabled(enabled: boolean): void {
+        if (!enabled) {
+            this._patchSelectedLayoutStyle({ color: 'none' });
+            return;
+        }
+        const current = this._shapePaintColor(this.selectedLayoutSection()?.style?.color);
+        this._patchSelectedLayoutStyle({ color: current || this.primaryColor() });
+    }
+
     setSelectedLayoutLabel(value: string): void {
         const id = this.selectedLayoutSectionId();
         if (!id) return;
+        const current = this.layoutSections().find((section) => section.id === id);
         this.layoutSections.update((list) =>
-            list.map((section) =>
-                section.id === id
-                    ? {
-                          ...section,
-                          label: value,
-                          staticContent:
-                              section.type === 'header' || section.type === 'text' ? value : section.staticContent,
-                      }
-                    : section
-            )
+            list.map((section) => {
+                if (section.id !== id) return section;
+                const writesBody = section.type === 'header' || section.type === 'text';
+                const next = {
+                    ...section,
+                    label: value,
+                    staticContent: writesBody ? value : section.staticContent,
+                };
+                if (writesBody && hasPastedTable(value)) next.style = withTableChromeDefaults(section.style);
+                return next;
+            })
         );
+        if (current) this._rememberTitleFromSection(current, value);
     }
 
     setSelectedLayoutBody(value: string): void {
         const id = this.selectedLayoutSectionId();
         if (!id) return;
+        const current = this.layoutSections().find((section) => section.id === id);
         this.layoutSections.update((list) =>
-            list.map((section) => (section.id === id ? { ...section, staticContent: value } : section))
+            list.map((section) => {
+                if (section.id !== id) return section;
+                const next = { ...section, staticContent: value };
+                if (hasPastedTable(value)) next.style = withTableChromeDefaults(section.style);
+                return next;
+            })
         );
+        if (current) this._rememberTitleFromSection(current, value);
+    }
+
+    selectedLayoutHasPastedTable(): boolean {
+        return hasPastedTable(this.selectedLayoutSection()?.staticContent);
+    }
+
+    selectedTableBorderColor(): string {
+        return this.selectedLayoutSection()?.style?.tableBorderColor || REPORT_TABLE_CHROME.borderColor;
+    }
+
+    selectedTableBorderWidth(): number {
+        const width = Number(this.selectedLayoutSection()?.style?.tableBorderWidth);
+        return Number.isFinite(width) ? Math.max(0, Math.min(8, Math.round(width))) : REPORT_TABLE_CHROME.borderWidth;
+    }
+
+    selectedTableHeaderBackground(): string {
+        return this.selectedLayoutSection()?.style?.tableHeaderBackground || REPORT_TABLE_CHROME.headerBackground;
+    }
+
+    selectedTableHeaderColor(): string {
+        return this.selectedLayoutSection()?.style?.tableHeaderColor || REPORT_TABLE_CHROME.headerColor;
+    }
+
+    selectedTableCellBackground(): string {
+        return this.selectedLayoutSection()?.style?.tableCellBackground || REPORT_TABLE_CHROME.cellBackground;
+    }
+
+    selectedTableCellColor(): string {
+        return this.selectedLayoutSection()?.style?.tableCellColor || REPORT_TABLE_CHROME.cellColor;
+    }
+
+    setSelectedTableBorderColor(value: string): void {
+        this._patchSelectedLayoutStyle({ tableBorderColor: value });
+    }
+
+    setSelectedTableBorderWidth(value: number): void {
+        this._patchSelectedLayoutStyle({ tableBorderWidth: Math.max(0, Math.min(8, Math.round(value))) });
+    }
+
+    setSelectedTableHeaderBackground(value: string): void {
+        this._patchSelectedLayoutStyle({ tableHeaderBackground: value });
+    }
+
+    setSelectedTableHeaderColor(value: string): void {
+        this._patchSelectedLayoutStyle({ tableHeaderColor: value });
+    }
+
+    setSelectedTableCellBackground(value: string): void {
+        this._patchSelectedLayoutStyle({ tableCellBackground: value });
+    }
+
+    setSelectedTableCellColor(value: string): void {
+        this._patchSelectedLayoutStyle({ tableCellColor: value });
+    }
+
+    onSelectedLayoutBodyPaste(event: ClipboardEvent): void {
+        const html = event.clipboardData?.getData('text/html') || '';
+        const plain = event.clipboardData?.getData('text/plain') || '';
+        const fragment = pasteTablesFromClipboard(html, plain);
+        if (!fragment) return;
+        event.preventDefault();
+        const field = event.target as HTMLTextAreaElement;
+        const current = field.value || '';
+        const start = field.selectionStart ?? current.length;
+        const end = field.selectionEnd ?? start;
+        this.setSelectedLayoutBody(insertHtmlAtPlainSelection(current, start, end, fragment));
     }
 
     setSelectedLayoutColor(value: string): void {
@@ -4571,6 +7642,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     selectedLayoutShowsFormatBar(): boolean {
+        if (this.selectedLayoutHasLocked()) return true;
         if (this._selectionIsLocked()) return false;
         if (this.selectedLayoutUsesCompactOverlayBar()) return true;
         const section = this.selectedLayoutSection();
@@ -4709,9 +7781,9 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     layoutShapePickerHex(): string {
-        const color = this.selectedLayoutSection()?.style?.color || this.primaryColor();
+        const color = this._shapePaintColor(this.selectedLayoutSection()?.style?.color) || '#000000';
         const hex = color.startsWith('#') ? color : `#${color}`;
-        return hex.length >= 7 ? hex.slice(0, 7) : '#111827';
+        return hex.length >= 7 ? hex.slice(0, 7) : '#000000';
     }
 
     onLayoutShapeFillPicker(event: Event): void {
@@ -4823,10 +7895,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     layoutRoleTitleKey(role: ReportTextRole): string {
-        if (this._selectionIsTableText()) {
-            if (role === 'label') return 'visitaGuide.layoutTableHeaders';
-            if (role === 'value') return 'visitaGuide.layoutTableItems';
-        }
+        if (this._selectionIsTableText() && role === 'label') return 'visitaGuide.layoutTableHeaders';
         if (role === 'label') return 'visitaGuide.layoutTextLabels';
         if (role === 'value') return 'visitaGuide.layoutTextValues';
         const type = this.selectedLayoutSection()?.type;
@@ -4921,6 +7990,14 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
     layoutRoleColor(role: ReportTextRole): string {
         return this._layoutRole(role).color;
+    }
+
+    layoutRoleLinkColor(role: ReportTextRole): string {
+        return this._layoutRole(role).linkColor;
+    }
+
+    setLayoutRoleLinkColor(role: ReportTextRole, value: string): void {
+        for (const item of this._rolesSharingEdit(role)) this._patchSelectedLayoutRole(item, { linkColor: value });
     }
 
     setLayoutRoleFontFamily(role: ReportTextRole, value: string): void {
@@ -5110,7 +8187,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this._patchSelectedLayout({
             keyOverrides: {
                 ...(section.keyOverrides ?? {}),
-                [key]: { ...current, ...patch },
+                [key]: stripFixedOverrideValue({ ...current, ...patch }),
             },
         });
     }
@@ -5139,14 +8216,23 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     selectedLayoutCellTitle(): string {
         const key = this._selectedLayoutRulesKey();
         if (!key) return '';
-        const override = this.selectedLayoutSection()?.keyOverrides?.[key]?.label;
         const section = this.selectedLayoutSection();
+        const override = section?.keyOverrides?.[key]?.label;
+        if (typeof override === 'string') return override;
         if (section?.type === 'dataTable') {
             const column = this.selectedDataTableColumns().find((item) => item.key === key);
             if (column) return column.label;
         }
         const option = this.layoutParamOptions().find((item) => item.key === key);
-        return override || option?.label || humanizeParamKey(key);
+        const plain = option?.label || humanizeParamKey(key);
+        const columns = this.selectedLayoutTableColumns();
+        if (columns.length && !columns.some((column) => column.key === key)) {
+            const name = tableDataName(key) || (section?.label || '').trim() || plain;
+            return name
+                ? this._transloco.translate('smartReport.sheetTableOf', { name })
+                : this._transloco.translate('smartReport.sheetTable');
+        }
+        return plain;
     }
 
     selectedCellRuleCount(): number {
@@ -5318,7 +8404,15 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     private _patchSheetImage(id: string, patch: Partial<ReportSheetImage>): void {
-        this._state.sheetImages.update((list) => list.map((item) => (item.id === id ? { ...item, ...patch } : item)));
+        this._state.sheetImages.update((list) =>
+            list.map((item) => {
+                if (item.id !== id) return item;
+                const next = { ...item, ...patch };
+                if (typeof patch.x === 'number') next.x = patch.x;
+                if (typeof patch.y === 'number') next.y = patch.y;
+                return next;
+            })
+        );
     }
 
     private _ruleFieldSelectValue(binding: {
@@ -5493,18 +8587,6 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         const custom = this.selectedLayoutCellOverride()?.backgroundColor;
         if (custom) return custom;
         return this.selectedLayoutCellIsTable() ? '#fffbeb' : '#fafaf9';
-    }
-
-    selectedLayoutTableBadge(): boolean {
-        return this.selectedLayoutCellOverride()?.showTableBadge !== false;
-    }
-
-    setSelectedLayoutTableBadge(visible: boolean): void {
-        if (visible) {
-            this._patchSelectedKeyOverride({}, ['showTableBadge']);
-            return;
-        }
-        this._patchSelectedKeyOverride({ showTableBadge: false });
     }
 
     selectedLayoutCellHasBorder(): boolean {
@@ -5724,12 +8806,39 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         return type === 'keyValueGrid' || type === 'table' || type === 'card' || type === 'field' || type === 'dataTable';
     }
 
-    /** Whole-block chrome (not a cell, not the title alone). */
+    selectedLayoutHasPairLayout(): boolean {
+        const type = this.selectedLayoutSection()?.type;
+        return type === 'field' || type === 'keyValueGrid' || type === 'card';
+    }
+
+    selectedLayoutPairLayout(): 'stack' | 'inline' {
+        const section = this.selectedLayoutSection();
+        if (!section) return 'stack';
+        if (section.pairLayout === 'inline') return 'inline';
+        if (section.pairLayout === 'stack') return 'stack';
+        return section.type === 'card' ? 'inline' : 'stack';
+    }
+
+    setSelectedLayoutPairLayout(layout: 'stack' | 'inline'): void {
+        this._patchSelectedLayout({ pairLayout: layout });
+    }
+
+    /** Whole-block chrome. A title block is the object; a heading inside a data block is not. */
     selectedLayoutEditsWholeBlock(): boolean {
+        const section = this.selectedLayoutSection();
+        if (!section || this.selectedLayoutCellKey()) return false;
+        if (section.type === 'header') return true;
+        return this.selectedLayoutCellPart() !== 'title';
+    }
+
+    /** Title text inside a data block. A header block is the title itself and can be removed. */
+    private _selectedTitleIsHeadingOnly(): boolean {
+        const section = this.selectedLayoutSection();
         return (
-            Boolean(this.selectedLayoutSection()) &&
+            Boolean(section) &&
+            section?.type !== 'header' &&
             !this.selectedLayoutCellKey() &&
-            this.selectedLayoutCellPart() !== 'title'
+            this.selectedLayoutCellPart() === 'title'
         );
     }
 
@@ -5870,12 +8979,15 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         const section = this.selectedLayoutSection();
         if (section?.type !== 'dataTable') return [];
         const hidden = new Set(section.hiddenKeys ?? []);
-        const source = section.columns?.length
-            ? section.columns.map((column) => ({
-                  key: column.key,
-                  label: column.label || humanizeParamKey(column.key),
-              }))
-            : this._derivedDataTableColumns(section);
+        const saved = (section.columns ?? []).filter((column) => column?.key);
+        const seen = new Set<string>();
+        const source: { key: string; label: string }[] = [];
+        for (const column of [...saved, ...this._derivedDataTableColumns(section)]) {
+            if (!column?.key || seen.has(column.key)) continue;
+            if (isAutoOmittedParamKey(column.key) && !saved.some((item) => item.key === column.key)) continue;
+            seen.add(column.key);
+            source.push({ key: column.key, label: column.label || humanizeParamKey(column.key) });
+        }
         return source.map((column) => ({ ...column, visible: !hidden.has(column.key) }));
     }
 
@@ -5908,7 +9020,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             }
         }
         const hidden = new Set(section.hiddenKeys ?? []);
-        const visible = keys.filter((key) => !hidden.has(key)).slice(0, section.maxColumns || 6);
+        const visible = keys.filter((key) => !hidden.has(key));
         const concealed = keys.filter((key) => hidden.has(key));
         return [...visible, ...concealed].map((key) => ({ key, label: humanizeParamKey(key) }));
     }
@@ -6036,6 +9148,12 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             padding: style.padding,
             borderWidth: style.borderWidth,
             borderColor: style.borderColor,
+            tableBorderColor: style.tableBorderColor,
+            tableBorderWidth: style.tableBorderWidth,
+            tableHeaderBackground: style.tableHeaderBackground,
+            tableHeaderColor: style.tableHeaderColor,
+            tableCellBackground: style.tableCellBackground,
+            tableCellColor: style.tableCellColor,
             borderRadius: style.borderRadius,
             rotation: style.rotation,
             zIndex: style.zIndex,
@@ -6060,6 +9178,150 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this.layoutEditorKind.set(null);
     }
 
+    private _pushLayoutUndo(): void {
+        this._flushLayoutHistory();
+        this._queueLayoutHistory(this._layoutDesignSnapshot());
+        this._flushLayoutHistory();
+    }
+
+    selectedLayoutDataSection(): ReportSection | null {
+        const s = this.selectedLayoutSection();
+        return s && (s.type === 'keyValueGrid' || s.type === 'dataTable') ? s : null;
+    }
+
+    smartFormatSection(sectionId?: string): void {
+        const targetId = sectionId || this.selectedLayoutSectionId();
+        if (!targetId) {
+            this.smartFormatAllSections();
+            return;
+        }
+
+        const section = this.layoutSections().find((s) => s.id === targetId);
+        if (!section || (section.type !== 'keyValueGrid' && section.type !== 'dataTable')) {
+            this._snack.open('Selecciona un bloque de datos para formatear', undefined, { duration: 2500 });
+            return;
+        }
+
+        this._pushLayoutUndo();
+        this._applySmartFormatToSection(section.id);
+        this._snack.open('Formato inteligente aplicado al bloque', undefined, { duration: 2500 });
+    }
+
+    smartFormatAllSections(): void {
+        const dataSections = this.layoutSections().filter(
+            (s) => s.type === 'keyValueGrid' || s.type === 'dataTable'
+        );
+        if (!dataSections.length) {
+            this._snack.open('No hay bloques de datos para formatear', undefined, { duration: 2500 });
+            return;
+        }
+
+        this._pushLayoutUndo();
+        for (const s of dataSections) {
+            this._applySmartFormatToSection(s.id);
+        }
+        this._snack.open(`Formato inteligente aplicado a ${dataSections.length} bloques`, undefined, {
+            duration: 2500,
+        });
+    }
+
+    smartFormatSelectedSection(): void {
+        const dataSection = this.selectedLayoutDataSection();
+        if (dataSection) {
+            this.smartFormatSection(dataSection.id);
+        } else {
+            this.smartFormatAllSections();
+        }
+    }
+
+    private _applySmartFormatToSection(sectionId: string): void {
+        const section = this.layoutSections().find((s) => s.id === sectionId);
+        if (!section || !section.dataPath) return;
+
+        const data = valueAtDataPath(this.previewData(), section.dataPath);
+        const discovered = collectLayoutSheetItems(data, { hiddenKeys: [] });
+        const itemKeys = new Set(discovered.map((d) => d.key));
+
+        const keyOverrides: Record<string, any> = { ...(section.keyOverrides ?? {}) };
+
+        // 1. Always hide arrayName (raw array dump)
+        if (itemKeys.has('arrayName') || keyOverrides['arrayName']) {
+            keyOverrides['arrayName'] = { ...(keyOverrides['arrayName'] ?? {}), hidden: true };
+        }
+
+        // 2. Redundant identity echo keys
+        const identityKeys = [
+            'fullName',
+            'firstName',
+            'lastName',
+            'firstSurname',
+            'secondSurname',
+            'documentNumber',
+            'documentType',
+            'consultedSubject',
+        ];
+        const isLookupResult = section.dataPath.startsWith('results.');
+        if (isLookupResult) {
+            const nonIdentityVisibleItems = discovered.filter(
+                (item) => item.key !== 'arrayName' && !identityKeys.includes(item.key)
+            );
+            if (nonIdentityVisibleItems.length > 0) {
+                // Section has other fields/tables: hide redundant identity echoes
+                for (const k of identityKeys) {
+                    if (itemKeys.has(k)) {
+                        keyOverrides[k] = { ...(keyOverrides[k] ?? {}), hidden: true };
+                    }
+                }
+            } else {
+                // All fields were identity: keep fullName, documentType, documentNumber visible
+                for (const k of ['arrayName', 'firstName', 'lastName', 'firstSurname', 'secondSurname', 'consultedSubject']) {
+                    if (itemKeys.has(k)) {
+                        keyOverrides[k] = { ...(keyOverrides[k] ?? {}), hidden: true };
+                    }
+                }
+            }
+        }
+
+        // 3. Labels and colSpan for long text
+        const longTextKeys = new Set(['legend', 'details', 'message', 'observations', 'notes']);
+        const gridCols = Number(section.columnsPerRow) || 2;
+
+        for (const item of discovered) {
+            const k = item.key;
+            const existing = keyOverrides[k] ?? {};
+            const nextOverride = { ...existing };
+
+            // Localized label if not set
+            if (!nextOverride.label) {
+                const localized = SMART_FIELD_LABELS[k] || humanizeParamField(k);
+                if (localized) {
+                    nextOverride.label = localized;
+                }
+            }
+
+            // ColSpan for long text or length > 65
+            const valStr = item.kind === 'field' && item.entry?.value != null ? String(item.entry.value).trim() : '';
+            if (longTextKeys.has(k.toLowerCase()) || valStr.length > 65) {
+                if (!nextOverride.colSpan || nextOverride.colSpan < gridCols) {
+                    nextOverride.colSpan = gridCols;
+                }
+            }
+
+            keyOverrides[k] = nextOverride;
+        }
+
+        // 4. Clean semantic status rules if section doesn't have custom rules
+        let valueRules = section.valueRules;
+        if (!valueRules || !valueRules.length) {
+            valueRules = SMART_DEFAULT_VALUE_RULES;
+        }
+
+        this._patchLayoutSectionById(section.id, () => ({
+            keyOverrides,
+            valueRules,
+        }));
+    }
+
     async saveLayoutTemplate(): Promise<boolean> {
         this.isSavingLayout.set(true);
         try {
@@ -6070,9 +9332,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             });
             this._refreshTemplates();
             return true;
-        } catch {
-            this._snack.open(this._transloco.translate('visitaGuide.layoutSaveFailed'), undefined, {
-                duration: 3500,
+        } catch (err: unknown) {
+            console.error('Failed to save layout template:', err);
+            const detail = this._extractSaveErrorMessage(err);
+            const fallback = this._transloco.translate('visitaGuide.layoutSaveFailed');
+            const alert = detail ? `${fallback}: ${detail}` : fallback;
+            this._snack.open(alert, undefined, {
+                duration: 4500,
             });
             return false;
         } finally {
@@ -6080,21 +9346,265 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         }
     }
 
-    private async _persistGuideToSmartBatch(): Promise<boolean> {
-        try {
-            await this._ensureLinkedConfiguration();
-            const template = await this._persistWorkingTemplate();
-            if (!template && this.isReportStudio()) return false;
-            await this._syncConfigurationExtras(template?._id ?? null);
-            this._markLayoutClean();
-            this._persistLayoutDraft(this._layoutDesignSnapshot());
-            return true;
-        } catch {
-            return false;
+    onActionMenuTriggerClick(event: Event, menuElement: HTMLElement): void {
+        event.stopPropagation();
+        if (typeof HTMLButtonElement !== 'undefined' && 'commandForElement' in HTMLButtonElement.prototype) {
+            return;
+        }
+        if (typeof menuElement.togglePopover === 'function') {
+            menuElement.togglePopover();
         }
     }
 
+    onActionMenuTriggerKeydown(event: KeyboardEvent, menuElement: HTMLElement, triggerElement: HTMLElement): void {
+        if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            event.stopPropagation();
+            const isOpen = this._isPopoverOpen(menuElement);
+            if (isOpen) {
+                this._focusFirstMenuItem(menuElement);
+            } else {
+                this._pendingKeyboardEnterMenu.add(menuElement);
+                triggerElement.click();
+            }
+            return;
+        }
+        if (event.key === 'Enter' || event.key === ' ') {
+            this._pendingKeyboardEnterMenu.add(menuElement);
+        }
+    }
+
+    onActionMenuToggle(event: Event, triggerElement: HTMLElement, menuElement: HTMLElement): void {
+        const toggleEvent = event as Event & { newState?: string };
+        const open = toggleEvent.newState ? toggleEvent.newState === 'open' : this._isPopoverOpen(menuElement);
+        triggerElement.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (!open) return;
+
+        const group = menuElement.querySelector<HTMLElement>('[focusgroup~="menu"]');
+        if (group && typeof HTMLElement !== 'undefined' && !('focusGroup' in HTMLElement.prototype)) {
+            group.setAttribute('role', 'menu');
+            group.querySelectorAll<HTMLButtonElement>('button:not([role])').forEach((item) => {
+                item.setAttribute('role', 'menuitem');
+            });
+        }
+
+        if (typeof CSS === 'undefined' || !CSS.supports('position-area: block-end')) {
+            const menuPosition = computeFallbackMenuPosition(
+                triggerElement.getBoundingClientRect(),
+                menuElement.getBoundingClientRect(),
+                { width: window.innerWidth, height: window.innerHeight }
+            );
+            menuElement.style.left = `${menuPosition.left}px`;
+            menuElement.style.top = `${menuPosition.top}px`;
+        }
+
+        if (this._pendingKeyboardEnterMenu.delete(menuElement)) {
+            this._focusFirstMenuItem(menuElement);
+        }
+    }
+
+    onActionMenuKeydown(event: KeyboardEvent, menuElement: HTMLElement, triggerElement: HTMLElement): void {
+        if (event.key === 'Tab') {
+            this.closeActionMenu(menuElement);
+            return;
+        }
+        if (event.key === 'Escape') {
+            event.stopPropagation();
+            this.closeActionMenu(menuElement);
+            triggerElement.focus();
+            return;
+        }
+        if (typeof HTMLElement !== 'undefined' && 'focusGroup' in HTMLElement.prototype) return;
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+
+        const items = this._enabledMenuItems(menuElement);
+        if (!items.length) return;
+        const current = items.indexOf(document.activeElement as HTMLButtonElement);
+        const next =
+            event.key === 'Home'
+                ? 0
+                : event.key === 'End'
+                  ? items.length - 1
+                  : current < 0
+                    ? 0
+                    : (current + (event.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length;
+        event.preventDefault();
+        event.stopPropagation();
+        items[next].focus({ preventScroll: true });
+    }
+
+    closeActionMenu(menuElement?: HTMLElement | null): void {
+        if (!menuElement) return;
+        if (this._isPopoverOpen(menuElement) && typeof menuElement.hidePopover === 'function') {
+            menuElement.hidePopover();
+        }
+    }
+
+    async duplicateLayoutTemplate(menuElement?: HTMLElement): Promise<void> {
+        this.closeActionMenu(menuElement);
+        if (this.isSavingLayout() || this.isDuplicatingTemplate() || this.isDeletingTemplate()) return;
+        this.isDuplicatingTemplate.set(true);
+        try {
+            const copyName = buildDuplicateTemplateName(
+                this.reportTitle() || this.selectedTemplate()?.name,
+                this._transloco.translate('visitaGuide.templateCopyWord'),
+                this._transloco.translate('visitaGuide.defaultReportTitle')
+            );
+            await this._ensureLinkedConfiguration();
+            const created = await this._persistWorkingTemplate({ forceCreate: true, nameOverride: copyName });
+            if (!created?._id) throw new Error('template');
+            this.reportTitle.set(created.name || copyName);
+            this._markLayoutClean();
+            this._persistLayoutDraft(this._layoutDesignSnapshot());
+            this._refreshTemplates();
+            void this._router.navigate([], {
+                relativeTo: this._route,
+                queryParams: { templateId: created._id, templateChoice: 'mine' },
+                queryParamsHandling: 'merge',
+                replaceUrl: true,
+            });
+            this._snack.open(this._transloco.translate('visitaGuide.templateDuplicated'), undefined, {
+                duration: 2800,
+            });
+        } catch (error: unknown) {
+            console.error('Failed to duplicate template:', error);
+            const detail = this._extractSaveErrorMessage(error);
+            const fallback = this._transloco.translate('visitaGuide.templateDuplicateFailed');
+            this._snack.open(detail ? `${fallback}: ${detail}` : fallback, undefined, { duration: 4500 });
+        } finally {
+            this.isDuplicatingTemplate.set(false);
+        }
+    }
+
+    requestDeleteTemplate(
+        template: SmartReportTemplate | null | undefined,
+        source: 'studio' | 'list',
+        event?: Event,
+        menuElement?: HTMLElement
+    ): void {
+        event?.stopPropagation();
+        this.closeActionMenu(menuElement);
+        if (!canDeleteReportTemplate(template) || this.isDeletingTemplate()) return;
+        this.pendingDeleteTemplate.set({ template: template!, source });
+        const dialog = this._deleteTemplateDialog?.nativeElement;
+        if (dialog && !dialog.open) {
+            dialog.returnValue = '';
+            dialog.showModal();
+        }
+    }
+
+    onDeleteDialogPointerDown(event: PointerEvent, dialog: HTMLDialogElement): void {
+        if (typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype) return;
+        this._dialogPressedOutside = this._isOutsideRect(event, dialog);
+    }
+
+    onDeleteDialogPointerUp(event: PointerEvent, dialog: HTMLDialogElement): void {
+        if (typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype) return;
+        if (this._dialogPressedOutside && this._isOutsideRect(event, dialog)) {
+            dialog.close('');
+        }
+        this._dialogPressedOutside = false;
+    }
+
+    onDeleteDialogClose(dialog: HTMLDialogElement): void {
+        const action = dialog.returnValue;
+        dialog.returnValue = '';
+        const pending = this.pendingDeleteTemplate();
+        if (action !== 'delete' || !pending?.template?._id) {
+            this.pendingDeleteTemplate.set(null);
+            return;
+        }
+        void this._executeDeleteTemplate(pending.template, pending.source);
+    }
+
+    private async _executeDeleteTemplate(template: SmartReportTemplate, source: 'studio' | 'list'): Promise<void> {
+        const templateId = template._id;
+        if (!templateId || this.isDeletingTemplate()) return;
+        this.isDeletingTemplate.set(true);
+        try {
+            await firstValueFrom(this._reports.deleteTemplate(templateId));
+            if (this.selectedTemplate()?._id === templateId) {
+                this._state.selectedTemplate.set(null);
+            }
+            if (this.clonedTemplate()?._id === templateId) {
+                this._state.clonedTemplate.set(null);
+            }
+            this._refreshTemplates();
+            this._snack.open(this._transloco.translate('visitaGuide.templateDeleted'), undefined, {
+                duration: 3000,
+            });
+            if (source === 'studio') {
+                this._layoutLeaveConfirmed = true;
+                clearScratchDraft();
+                this._markLayoutClean();
+                const target = this._router.url.startsWith('/smart-reports')
+                    ? ['/smart-reports', 'templates']
+                    : ['/smart-batch', 'templates'];
+                void this._router.navigate(target, { replaceUrl: true });
+            }
+        } catch (error: unknown) {
+            console.error('Failed to delete template:', error);
+            const detail = this._extractSaveErrorMessage(error);
+            const fallback = this._transloco.translate('visitaGuide.templateDeleteFailed');
+            this._snack.open(detail ? `${fallback}: ${detail}` : fallback, undefined, { duration: 4500 });
+        } finally {
+            this.isDeletingTemplate.set(false);
+            this.pendingDeleteTemplate.set(null);
+        }
+    }
+
+    private _isPopoverOpen(popoverElement: HTMLElement): boolean {
+        try {
+            return popoverElement.matches(':popover-open') || popoverElement.classList.contains(':popover-open');
+        } catch {
+            return popoverElement.classList.contains(':popover-open');
+        }
+    }
+
+    private _enabledMenuItems(menuElement: HTMLElement): HTMLButtonElement[] {
+        const group = menuElement.querySelector<HTMLElement>('[focusgroup~="menu"]');
+        if (!group) return [];
+        return Array.from(group.querySelectorAll<HTMLButtonElement>('button')).filter(
+            (item) => !item.disabled && item.getAttribute('aria-disabled') !== 'true'
+        );
+    }
+
+    private _focusFirstMenuItem(menuElement: HTMLElement): void {
+        const firstItem = this._enabledMenuItems(menuElement)[0];
+        firstItem?.focus({ preventScroll: true });
+    }
+
+    private _isOutsideRect(event: PointerEvent, targetElement: HTMLElement): boolean {
+        const boundingRect = targetElement.getBoundingClientRect();
+        return (
+            event.clientX < boundingRect.left ||
+            event.clientX > boundingRect.right ||
+            event.clientY < boundingRect.top ||
+            event.clientY > boundingRect.bottom
+        );
+    }
+
+    private _extractSaveErrorMessage(err: unknown): string | null {
+        if (!err) return null;
+        if (typeof err === 'string') return err;
+        const e = err as { error?: { message?: string; error?: string }; message?: string };
+        const msg = e.error?.message || e.error?.error || e.message;
+        if (msg && msg !== 'template') return msg;
+        return null;
+    }
+
+    private async _persistGuideToSmartBatch(): Promise<boolean> {
+        await this._ensureLinkedConfiguration();
+        const template = await this._persistWorkingTemplate();
+        if (!template && this.isReportStudio()) return false;
+        await this._syncConfigurationExtras(template?._id ?? null);
+        this._markLayoutClean();
+        this._persistLayoutDraft(this._layoutDesignSnapshot());
+        return true;
+    }
+
     private async _ensureLinkedConfiguration(): Promise<void> {
+        if (this.designSource() === 'simulated') return;
         const features = this.selectedFeatures();
         const existing = this._state.configId();
         if (!existing && !features.length) return;
@@ -6152,7 +9662,6 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                     })),
                 })),
             });
-            return;
         }
 
         const external = this.externalPreview();
@@ -6161,7 +9670,6 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 ...external,
                 results: transform(external.results as Record<string | number, unknown>),
             });
-            return;
         }
 
         const template = this.selectedTemplate();
@@ -6173,6 +9681,14 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                     ...sample,
                     results: transform(sample.results as Record<string | number, unknown>),
                 },
+            });
+        }
+
+        const retained = this.retainedConsult();
+        if (retained?.results) {
+            this.retainedConsult.set({
+                ...retained,
+                results: transform(retained.results as Record<string | number, unknown>),
             });
         }
     }
@@ -6221,36 +9737,11 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 }).map((item) => item.key);
                 if (!discovered.length) return section;
                 const keyOrder = mergeLayoutKeyOrder(section.keyOrder, discovered);
-                let hiddenKeys = section.hiddenKeys;
-                for (const table of collectObjectTables(value, {
-                    hideColumns: false,
-                    keyOrder: section.keyOrder,
-                    hiddenKeys: section.hiddenKeys,
-                    keyOverrides: section.keyOverrides,
-                })) {
-                    const available = table.columns.map((column) => column.key);
-                    const designed = designedTableColumns(table.key, available, {
-                        keyOrder: section.keyOrder,
-                        keyOverrides: section.keyOverrides,
-                    });
-                    if (!designed?.length) continue;
-                    for (const column of available) {
-                        if (designed.includes(column) && !isAutoOmittedParamKey(column)) continue;
-                        hiddenKeys = setHiddenParamKey(hiddenKeys, tableColumnPath(table.key, column), false);
-                    }
-                }
                 const prev = section.keyOrder ?? [];
-                const hiddenSame =
-                    (hiddenKeys ?? []).length === (section.hiddenKeys ?? []).length &&
-                    (hiddenKeys ?? []).every((key, index) => key === (section.hiddenKeys ?? [])[index]);
-                if (
-                    prev.length === keyOrder.length &&
-                    prev.every((key, index) => key === keyOrder[index]) &&
-                    hiddenSame
-                ) {
+                if (prev.length === keyOrder.length && prev.every((key, index) => key === keyOrder[index])) {
                     return section;
                 }
-                return { ...section, keyOrder, hiddenKeys };
+                return { ...section, keyOrder };
             })
         );
     }
@@ -6401,6 +9892,71 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this._afterTemplatePicked();
     }
 
+    templateBrowse = signal<SmartReportTemplate | null>(null);
+    templateBrowseLoading = signal(false);
+    private _templateBrowseGen = 0;
+
+    openTemplateBrowse(template: SmartReportTemplate, event: Event): void {
+        event.stopPropagation();
+        event.preventDefault();
+        const gen = ++this._templateBrowseGen;
+        this.templateBrowse.set(template);
+        this.templateBrowseLoading.set(true);
+        const id = template._id;
+        if (!id) {
+            this.templateBrowseLoading.set(false);
+            return;
+        }
+        this._reports.getTemplate(id).subscribe({
+            next: (full) => {
+                if (gen !== this._templateBrowseGen) return;
+                this.templateBrowse.set(full ?? template);
+                this.templateBrowseLoading.set(false);
+            },
+            error: () => {
+                if (gen !== this._templateBrowseGen) return;
+                this.templateBrowseLoading.set(false);
+            },
+        });
+    }
+
+    closeTemplateBrowse(): void {
+        this._templateBrowseGen += 1;
+        this.templateBrowse.set(null);
+        this.templateBrowseLoading.set(false);
+    }
+
+    useBrowsedTemplate(): void {
+        const template = this.templateBrowse();
+        if (!template) return;
+        const system = String(template.type ?? '').toLowerCase() === 'system';
+        this.closeTemplateBrowse();
+        if (system) this.pickSystemTemplate(template);
+        else this.pickMyTemplate(template);
+    }
+
+    browsePreviewData(template: SmartReportTemplate): SampleReportData {
+        const sample = template.sampleData ?? {};
+        return {
+            batchName: sample.batchName || template.name || '',
+            rowIndex: sample.rowIndex ?? 0,
+            inputData: sample.inputData ?? {},
+            results: sample.results ?? {},
+            errors: sample.errors,
+            report: sample.report,
+        };
+    }
+
+    browseLayerZ(template: SmartReportTemplate): Record<string, number> {
+        return templateLayerZ(template);
+    }
+
+    browseHiddenLayerIds(template: SmartReportTemplate): string[] {
+        return Object.entries(template.layoutLayerFlags ?? {})
+            .filter(([, flags]) => flags?.hidden)
+            .map(([id]) => id);
+    }
+
     pickSystemTemplate(template: SmartReportTemplate): void {
         this._applyPickedTemplate(template, 'visita');
         this._afterTemplatePicked();
@@ -6427,7 +9983,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this._preferCompactFormatBar();
         writeScratchDraft(this._layoutDesignSnapshot());
         this.enterLayout();
-        this.step.set('layout');
+        this._markLayoutClean();
+        this._goTo('layout');
     }
 
     isTemplateSelected(template: SmartReportTemplate): boolean {
@@ -6441,7 +9998,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             return;
         }
         this.enterLayout();
-        this.step.set('layout');
+        this._goTo('layout');
     }
 
     openMoldEditor(): void {
@@ -6460,7 +10017,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this._state.sheetImages.update((list) =>
             list.map((item) =>
                 item.id === image.id
-                    ? { ...item, ...image, src: scalableImageSrc(image.src ?? item.src) }
+                    ? {
+                          ...item,
+                          ...image,
+                          x: typeof image.x === 'number' ? image.x : item.x,
+                          y: typeof image.y === 'number' ? image.y : item.y,
+                          src: scalableImageSrc(image.src ?? item.src),
+                      }
                     : item
             )
         );
@@ -6506,6 +10069,133 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     clearSheetImage(id: string): void {
         this._state.sheetImages.update((list) => list.filter((item) => item.id !== id));
         if (this.selectedLayoutOverlay() === `img:${id}`) this.selectedLayoutOverlay.set(null);
+    }
+
+    readonly layoutJumpUrlValue = LAYOUT_JUMP_URL_VALUE;
+
+    canSetLayoutJump(): boolean {
+        return Boolean(this.selectedLayoutSection() || this.selectedSheetImage());
+    }
+
+    layoutJumpTargets(excludeId?: string | null): { id: string; label: string; section: ReportSection }[] {
+        const skip = excludeId ?? this.selectedLayoutSectionId();
+        return this.layoutSections()
+            .filter((section) => !isReportPageAnchor(section) && section.id !== skip)
+            .map((section) => ({
+                id: section.id,
+                label: this._layoutSectionLayerLabel(section),
+                section,
+            }));
+    }
+
+    selectedLayoutJumpTarget(): string {
+        const item = this.selectedSheetImage() || this.selectedLayoutSection();
+        if (item && item.linkUrl != null && !item.linkToSectionId) return LAYOUT_JUMP_URL_VALUE;
+        return item?.linkToSectionId || '';
+    }
+
+    setSelectedLayoutJumpTarget(sectionId: string): void {
+        this._applyLayoutJump(this.selectedSheetImage() || this.selectedLayoutSection(), sectionId, 'selected');
+    }
+
+    selectedLayoutLinkUrl(): string {
+        return this.selectedSheetImage()?.linkUrl || this.selectedLayoutSection()?.linkUrl || '';
+    }
+
+    setSelectedLayoutLinkUrl(value: string): void {
+        this._applyLayoutLinkUrl(this.selectedSheetImage() || this.selectedLayoutSection(), value, 'selected');
+    }
+
+    toggleSelectedLayoutLinkUrl(): void {
+        if (this.selectedLayoutJumpTarget() === LAYOUT_JUMP_URL_VALUE) {
+            this.setSelectedLayoutJumpTarget('');
+            return;
+        }
+        this.setSelectedLayoutJumpTarget(LAYOUT_JUMP_URL_VALUE);
+    }
+
+    contextLayoutJumpTarget(): string {
+        const item = this.layoutContextSheetImage() || this.layoutContextSection();
+        if (item && item.linkUrl != null && !item.linkToSectionId) return LAYOUT_JUMP_URL_VALUE;
+        return item?.linkToSectionId || '';
+    }
+
+    setContextLayoutJumpTarget(sectionId: string): void {
+        this._applyLayoutJump(this.layoutContextSheetImage() || this.layoutContextSection(), sectionId, 'context');
+    }
+
+    contextLayoutLinkUrl(): string {
+        return this.layoutContextSheetImage()?.linkUrl || this.layoutContextSection()?.linkUrl || '';
+    }
+
+    setContextLayoutLinkUrl(value: string): void {
+        this._applyLayoutLinkUrl(this.layoutContextSheetImage() || this.layoutContextSection(), value, 'context');
+    }
+
+    toggleContextLayoutLinkUrl(): void {
+        if (this.contextLayoutJumpTarget() === LAYOUT_JUMP_URL_VALUE) {
+            this.setContextLayoutJumpTarget('');
+            return;
+        }
+        this.setContextLayoutJumpTarget(LAYOUT_JUMP_URL_VALUE);
+    }
+
+    private _applyLayoutJump(
+        item: ReportSection | ReportSheetImage | null | undefined,
+        sectionId: string,
+        origin: 'selected' | 'context'
+    ): void {
+        if (!item) return;
+        if (sectionId === LAYOUT_JUMP_URL_VALUE) {
+            this._writeLayoutLink(item, { linkToSectionId: undefined, linkUrl: item.linkUrl || '' }, origin);
+            return;
+        }
+        this._writeLayoutLink(
+            item,
+            { linkToSectionId: sectionId || undefined, linkUrl: undefined },
+            origin
+        );
+    }
+
+    private _applyLayoutLinkUrl(
+        item: ReportSection | ReportSheetImage | null | undefined,
+        value: string,
+        origin: 'selected' | 'context'
+    ): void {
+        if (!item) return;
+        const trimmed = value.trim();
+        if (/^(javascript|data):/i.test(trimmed)) {
+            this._writeLayoutLink(item, { linkToSectionId: undefined, linkUrl: '' }, origin);
+            return;
+        }
+        const linkUrl = sanitizeReportLinkUrl(trimmed) || trimmed;
+        this._writeLayoutLink(item, { linkToSectionId: undefined, linkUrl }, origin);
+    }
+
+    private _writeLayoutLink(
+        item: ReportSection | ReportSheetImage,
+        patch: { linkToSectionId?: string; linkUrl?: string },
+        origin: 'selected' | 'context'
+    ): void {
+        const image =
+            origin === 'context' ? this.layoutContextSheetImage() : this.selectedSheetImage();
+        if (image && image.id === item.id) {
+            this._patchSheetImage(image.id, patch);
+            return;
+        }
+        if (origin === 'selected') {
+            this._patchSelectedLayout(patch);
+            return;
+        }
+        this.layoutSections.update((list) =>
+            list.map((section) => (section.id === item.id ? { ...section, ...patch } : section))
+        );
+    }
+
+    private _isTocJumpTarget(section: ReportSection): boolean {
+        if (section.linkToSectionId || section.linkUrl) return false;
+        if (section.type === 'divider' || section.type === 'spacer' || section.type === 'shape') return false;
+        return true;
     }
 
     selectedSheetImage(): ReportSheetImage | null {
@@ -6618,7 +10308,14 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 height: logo.height || HEADER_LOGO_DEFAULT_HEIGHT,
             }));
         }
-        if (!template.logo || template.logoSettings?.enabled) return [];
+        if (
+            !template.logo ||
+            template.logoSettings?.enabled ||
+            template.logoSettings?.x !== undefined ||
+            template.logoSettings?.y !== undefined
+        ) {
+            return [];
+        }
         return [
             {
                 id: 'company-logo',
@@ -6639,15 +10336,24 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         return this.inputValues()[key] ?? '';
     }
 
-    async generatePdf(_printHtmlOverride?: string | null): Promise<void> {
+    async generatePdf(_printHtmlOverride?: string | null, listSize?: number | null): Promise<void> {
         this.isGenerating.set(true);
         try {
             const template = await this._persistWorkingTemplate();
             if (!template?._id) throw new Error('template');
+            this._markLayoutClean();
             const engine = this.pdfEngine() === 'pdfkit' ? 'pdfkit' : 'puppeteer';
             const batchId = this._state.batchId();
             const rowIndex = Number(this.previewData()['rowIndex']);
-            const printHtml = _printHtmlOverride ?? (await this._printHtmlForCurrentRecord());
+            const probed = Boolean(listSize);
+            const isThemed = this._themedLayout();
+            const printHtml = isThemed
+                ? undefined
+                : probed
+                  ? await this._printHtmlForListProbe(Number(listSize))
+                  : (_printHtmlOverride ?? (await this._printHtmlForCurrentRecord()));
+            const sampleData = probed ? this.printPreviewData() : this.previewData();
+            const fileName = `${this.fileBaseName()}${probed ? `-tabla-${listSize}` : ''}.pdf`;
             if (batchId) {
                 const report = await firstValueFrom(
                     this._reports.createReport({
@@ -6661,12 +10367,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                         engine,
                         ...(Number.isFinite(rowIndex) ? { rowIndex } : {}),
                         ...(printHtml ? { printHtml } : {}),
+                        ...this._verificationRequest(),
                     })
                 );
                 if (!result.pdf?.buffer) throw new Error('pdf');
                 const dataUrl = `data:application/pdf;base64,${result.pdf.buffer}`;
                 this._state.pdfDataUrl.set(dataUrl);
-                this.downloadDataUrl(dataUrl, `${this.fileBaseName()}.pdf`);
+                this.downloadDataUrl(dataUrl, fileName);
                 this._snack.open(this._transloco.translate('visitaGuide.pdfReady'), undefined, {
                     duration: 3000,
                 });
@@ -6674,13 +10381,14 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             }
             const blob = await firstValueFrom(
                 this._reports.downloadTemplateSample(template._id, {
-                    sampleData: this.previewData(),
+                    sampleData,
                     ...(printHtml ? { printHtml } : {}),
+                    ...this._verificationRequest(),
                 })
             );
             const url = URL.createObjectURL(blob);
             this._state.pdfDataUrl.set(url);
-            this.downloadDataUrl(url, `${this.fileBaseName()}.pdf`);
+            this.downloadDataUrl(url, fileName);
             this._snack.open(this._transloco.translate('visitaGuide.pdfReady'), undefined, {
                 duration: 3000,
             });
@@ -6689,8 +10397,25 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 duration: 4000,
             });
         } finally {
+            this.sampleProbeSize.set(null);
             this.isGenerating.set(false);
         }
+    }
+
+    private async _printHtmlForListProbe(listSize: number): Promise<string | undefined> {
+        const capture = (): string | null =>
+            this._previews?.toArray().find((item) => item.printCapture())?.exportPrintHtml() ?? null;
+        this._cdr.detectChanges();
+        const before = capture();
+        this.sampleProbeSize.set(listSize);
+        let latest: string | null = null;
+        for (let attempt = 0; attempt < 16; attempt += 1) {
+            await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+            this._cdr.detectChanges();
+            latest = capture();
+            if (latest?.includes('<html') && latest !== before) return latest;
+        }
+        return latest ?? before ?? undefined;
     }
 
     private async _printHtmlForCurrentRecord(): Promise<string | undefined> {
@@ -6806,6 +10531,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     async retryResultCard(card: GuideResultCard): Promise<void> {
+        if (this.designSource() === 'simulated') return;
         const batch = this.batch();
         const config = this.configuration();
         const batchId = batch?._id;
@@ -6828,7 +10554,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
             await this._browserRunner.retryRowSteps(
                 batch,
-                config.steps ?? [],
+                prepareStepsForRun(config.steps ?? [], config),
                 0,
                 [card.sequence],
                 (next) => this._state.batch.set(next)
@@ -6853,6 +10579,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         return keys[status];
     }
 
+    layoutConsultTooltip(card: { label: string; code?: string }): string {
+        const name = card.label.trim();
+        const code = card.code?.trim() || '';
+        if (code && code !== name) return `${name} — ${code}`;
+        return name;
+    }
+
     includeCardStatus(sequence: number): 'ok' | 'failed' | 'skipped' | 'empty' | null {
         return this.resultCards().find((card) => card.sequence === sequence)?.status ?? null;
     }
@@ -6866,7 +10599,19 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         });
     }
 
+    flowContinueKey(): string {
+        if (this.editingEndpointsFromLayout() && this._layoutFlowNeedsConsult()) {
+            return 'visitaGuide.layoutConsultAndReturn';
+        }
+        if (this.editingEndpointsFromLayout()) return 'visitaGuide.layoutReturnFromFlow';
+        return 'visitaGuide.executeQuery';
+    }
+
     confirmEndpoints(): void {
+        if (this.editingEndpointsFromLayout() || (this.consultThenReturnToLayout() && this.step() === 'endpoints')) {
+            void this._finishEndpointsAndReturnToLayout();
+            return;
+        }
         this.goNext();
     }
 
@@ -6895,12 +10640,26 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     private async _continueAfterEndpoints(next: GuideStepId): Promise<void> {
+        if (this.designSource() === 'simulated') {
+            try {
+                await this._syncSimulatedBindingsFromSelection();
+            } catch {
+                this._snack.open(this._transloco.translate('visitaGuide.simulatedSampleFailed'), undefined, {
+                    duration: 4000,
+                });
+            }
+            const target = next === 'input' || next === 'consult' || next === 'mode' ? 'layout' : next;
+            if (target === 'layout') this._dropTrailFrom('layout');
+            if (target === 'layout') this.step.set('layout');
+            else this._goTo(target);
+            return;
+        }
         try {
             await this._persistEndpointFlowToSmartBatch();
         } catch {
             /* consult can still create the configuration */
         }
-        this.step.set(next);
+        this._goTo(next);
     }
 
     selectedEndpointsLabel(): string {
@@ -6916,6 +10675,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             return;
         }
         this._state.selectedFeatures.set([...current, feature]);
+        this._notePremiumEndpoints(this._premiumNames([feature]));
     }
 
     removeFeatureFromCart(feature: AppFeature): void {
@@ -6935,6 +10695,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         const index = Math.min(Math.max(0, event.currentIndex), list.length);
         list.splice(index, 0, feature);
         this._state.selectedFeatures.set(list);
+        this._notePremiumEndpoints(this._premiumNames([feature]));
     }
 
     dropEndpointOnCatalog(event: CdkDragDrop<AppFeature[]>): void {
@@ -7162,16 +10923,87 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         return [...rest, ...includedItems.flatMap((item) => bySeq.get(item.sequence) ?? [])];
     }
 
-    private async _persistWorkingTemplate(): Promise<SmartReportTemplate | null> {
+    private _consultStatsSteps(): {
+        sequence: number;
+        enabled?: boolean;
+        featureCode?: string;
+        appFeature?: { code?: string; name?: string; url?: string; description?: string; baseCategory?: string };
+    }[] {
+        const configured = [...(this.configuration()?.steps ?? [])].filter((step) => step.enabled !== false);
+        if (configured.length) {
+            return configured.map((step) => {
+                const feature =
+                    typeof step.appFeature === 'object' && step.appFeature
+                        ? step.appFeature
+                        : this.selectedFeatures().find((item) => item._id === String(step.appFeature));
+                return {
+                    sequence: step.sequence,
+                    enabled: step.enabled,
+                    featureCode: feature?.code,
+                    appFeature: feature,
+                };
+            });
+        }
+        return this.selectedFeatures().map((feature, index) => ({
+            sequence: index + 1,
+            enabled: true,
+            featureCode: feature.code,
+            appFeature: feature,
+        }));
+    }
+
+    private _withConsultStats(record: SampleReportData): SampleReportData {
+        return {
+            ...record,
+            consultStats: buildConsultStats(
+                {
+                    results: (record.results as Record<string | number, unknown>) ?? {},
+                    errors: record.errors ?? [],
+                    inputData: record.inputData ?? {},
+                },
+                { steps: this._consultStatsSteps() }
+            ),
+        } as SampleReportData;
+    }
+
+    /** Persist consult payloads on the template sample, not on the layout. */
+    private _sampleDataForPersist(_draft: SmartReportTemplate): SampleReportData {
+        if (this.designSource() === 'simulated') {
+            return this.previewData();
+        }
+        const stored = this.selectedTemplate()?.sampleData;
+        const live = this.previewData() as SampleReportData;
+        const base = mergeConsultSample(
+            mergeConsultSample(stored, this.retainedConsult()),
+            live
+        );
+        const next: SampleReportData = {
+            ...cloneReportValue(base),
+            batchName: this.reportTitle().trim() || base.batchName,
+            consultedAt: live.consultedAt || base.consultedAt,
+            generatedAt: this.reportGeneratedAt() || live.generatedAt || base.generatedAt,
+        };
+        this.retainedConsult.set(next);
+        return next;
+    }
+
+    private async _persistWorkingTemplate(options?: {
+        forceCreate?: boolean;
+        nameOverride?: string;
+    }): Promise<SmartReportTemplate | null> {
         const draft = this.previewTemplate();
         if (!draft) return null;
         const configId = this._state.configId();
+        const name = ((options?.nameOverride ?? this.reportTitle()).trim() || draft.name || '').slice(0, 150);
+        if (name && !options?.forceCreate) this._applyTemplateNameToTitle(name, this.reportTitle());
         const payload: Partial<SmartReportTemplate> = {
-            name: (this.reportTitle() || draft.name || '').slice(0, 150),
+            name,
             description: draft.description,
             primaryColor: this.primaryColor() || draft.primaryColor,
             identityColor: this.identityColor() || draft.identityColor || '#000000',
-            pageBackgroundColor: this.pageBackgroundColor() || '#ffffff',
+            pageBackgroundColor: this._themedLayout()
+                ? this.themeTokens().page || this.pageBackgroundColor() || '#ffffff'
+                : this.pageBackgroundColor() || '#ffffff',
             logo: this.headerLogos().length ? '' : this.logoDataUrl() || draft.logo || '',
             header: draft.header,
             footer: draft.footer,
@@ -7181,9 +11013,10 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             termsPosition: this.termsPosition(),
             showPageNumbers: this.showPageNumbers(),
             pageNumberPosition: this.pageNumberPosition(),
+            pageNumberDivider: this.pageNumberDivider(),
             watermark: this._watermarkPayload(),
             logoSettings: {
-                enabled: this.headerLogos().length ? false : Boolean(this.logoDataUrl()),
+                enabled: this.headerLogos().length ? false : Boolean(this.logoDataUrl() || draft.logo),
                 x: this.logoX(),
                 y: this.logoY(),
                 width: this.logoWidth(),
@@ -7206,17 +11039,35 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             pdfEngine: this.pdfEngine(),
             security: this._securityPayload(),
             signature: this._signaturePayload(),
-            sampleData: this.previewData(),
-            batchConfiguration: configId ?? draft.batchConfiguration,
+            sampleData: this._sampleDataForPersist(draft),
+            reportTheme: this._themedLayout()
+                ? toBackendReportThemePayload(this.reportTheme(), this.themeTokens(), this.scoreSettings())
+                : draft.reportTheme
+                  ? null
+                  : undefined,
+            scoreScale: this.scoreSettings().format,
+            themeTokens: this._themedLayout() ? this.themeTokens() : undefined,
+            scoreSettings: this.scoreSettings(),
+            endpointDesign: this._endpointDesignForSave(),
+            batchConfiguration:
+                this.designSource() === 'simulated' ? undefined : (configId ?? draft.batchConfiguration),
             category: this.entities().length === 1 ? this.entities()[0] : draft.category,
+            ...(this._themedLayout() || Number(draft.layoutVersion) >= 2 ? { layoutVersion: 2 as const } : {}),
         };
 
         const isSystemTemplate = draft.type === 'System';
-        if (draft._id && !isSystemTemplate) {
+        if (draft._id && !isSystemTemplate && !options?.forceCreate) {
             const updated = await firstValueFrom(this._reports.updateTemplate(draft._id, payload));
-            this._state.selectedTemplate.set(updated);
+            const saved = {
+                ...updated,
+                name: name || updated.name,
+                sampleData: updated.sampleData ?? payload.sampleData,
+                ...(Number(payload.layoutVersion) >= 2 ? { layoutVersion: 2 as const } : {}),
+            };
+            this._reports.retainTemplate(saved);
+            this._state.selectedTemplate.set(saved);
             clearScratchDraft();
-            return updated;
+            return saved;
         }
 
         const created = await firstValueFrom(
@@ -7226,18 +11077,94 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 country: this.countryNames()[0] || draft.country,
             })
         );
-        this._state.selectedTemplate.set(created);
-        if (created?._id) clearScratchDraft();
-        this._state.clonedTemplate.set(created);
+        const saved = {
+            ...created,
+            name: name || created.name,
+            sampleData: created.sampleData ?? payload.sampleData,
+            ...(Number(payload.layoutVersion) >= 2 ? { layoutVersion: 2 as const } : {}),
+        };
+        this._reports.retainTemplate(saved);
+        this._state.selectedTemplate.set(saved);
+        if (saved?._id) clearScratchDraft();
+        this._state.clonedTemplate.set(saved);
         this._state.templateChoice.set('mine');
-        return created;
+        return saved;
+    }
+
+    /** The sheet title that represents the template name. */
+    private _templateTitleSection(title = this.reportTitle()): ReportSection | undefined {
+        const headers = this.layoutSections().filter(
+            (section) => section.type === 'header' && !isReportPageAnchor(section)
+        );
+        const seeded = headers.find((section) => section.id?.startsWith('titulo-'));
+        if (seeded) return seeded;
+        const needle = title.trim();
+        if (!needle) return undefined;
+        return headers.find((section) => (section.staticContent || section.label || '').trim() === needle);
+    }
+
+    private _applyTemplateNameToTitle(name: string, previous = this.reportTitle()): void {
+        const block = this._templateTitleSection(previous);
+        if (!block?.id) return;
+        const shown = (block.staticContent || block.label || '').trim();
+        const prior = previous.trim();
+        if (!block.id.startsWith('titulo-') && shown && shown !== prior && shown !== name.trim()) return;
+        if (shown === name) return;
+        this.layoutSections.update((list) =>
+            list.map((section) =>
+                section.id === block.id ? { ...section, label: name, staticContent: name } : section
+            )
+        );
+    }
+
+    private _rememberTitleFromSection(section: ReportSection, value: string): void {
+        const title = this._templateTitleSection();
+        if (!title || section.id !== title.id) return;
+        const plain = value
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .slice(0, 150);
+        if (!plain || plain === this.reportTitle()) return;
+        this._state.reportTitle.set(plain);
     }
 
     private _refreshTemplates(): void {
         this._reports.getTemplates().subscribe();
     }
 
+    private _premiumNames(features: AppFeature[]): string[] {
+        return features.filter((feature) => feature.catalogHidden).map((feature) => feature.name || feature.code);
+    }
+
+    private _premiumNamesInTemplate(template: SmartReportTemplate): string[] {
+        const catalog = this.availableFeatures();
+        if (!catalog.length) return [];
+        const byCode = new Map(catalog.filter((feature) => feature.code).map((feature) => [feature.code, feature]));
+        const names: string[] = [];
+        for (const step of template.presetSteps ?? []) {
+            const code = step.appFeatureCode;
+            if (!code) continue;
+            const feature = byCode.get(code);
+            if (feature?.catalogHidden) {
+                names.push(feature.name || code);
+                continue;
+            }
+            if (!feature) names.push(code);
+        }
+        return names;
+    }
+
+    private _notePremiumEndpoints(names: string[]): void {
+        const unique = [...new Set(names.map((name) => name.trim()).filter(Boolean))];
+        if (!unique.length) return;
+        this._snack.open(this._transloco.translate('visitaGuide.premiumEndpointNote', { names: unique.join(', ') }), undefined, {
+            duration: 8000,
+        });
+    }
+
     private _applyPickedTemplate(template: SmartReportTemplate, choice: GuideTemplateChoice): void {
+        this._notePremiumEndpoints(this._premiumNamesInTemplate(template));
         clearScratchDraft();
         this._state.templateChoice.set(choice);
         this._state.selectedTemplate.set(template);
@@ -7250,14 +11177,52 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this.selectedLayoutSectionId.set(this.layoutSections()[0]?.id ?? null);
         this._preferCompactFormatBar();
         this.enterLayout();
+        this._markLayoutClean();
+    }
+
+    /** Use returns to the template list. Edit returns to the design canvas. */
+    private _reportBackToTemplate = false;
+
+    editPickedTemplate(template: SmartReportTemplate, event: Event): void {
+        event.stopPropagation();
+        const system = String(template.type ?? '').toLowerCase() === 'system';
+        this._reportBackToTemplate = false;
+        this._applyPickedTemplate(template, system ? 'visita' : 'mine');
+        this._openReportFromTemplate();
     }
 
     private _afterTemplatePicked(): void {
+        this._reportBackToTemplate = true;
+        this._openReportFromTemplate();
+    }
+
+    /** Opens Generar Reporte for this consult, with the chosen template already selected. */
+    private async _openReportFromTemplate(): Promise<void> {
         if (this.mode() === 'batch') {
             void this._finishBatchTemplatePick();
             return;
         }
-        this.goNext();
+        const template = this.selectedTemplate();
+        const configId = this._state.configId();
+        const batchId = this._state.batchId();
+        if (!template?._id || !configId || !batchId) {
+            this._snack.open(this._transloco.translate('visitaGuide.pickTemplate'), undefined, {
+                duration: 2500,
+            });
+            return;
+        }
+        const nextUrl = `/smart-batch/${configId}/batch/${batchId}/report`;
+        if (!(await this.canLeaveGuide(nextUrl))) return;
+        try {
+            await firstValueFrom(
+                this._batch.updateConfiguration(configId, { preferredReportTemplate: template._id })
+            );
+        } catch {
+            // The report screen still receives the template in the address.
+        }
+        void this._router.navigate(['/smart-batch', configId, 'batch', batchId, 'report'], {
+            queryParams: { templateId: template._id },
+        });
     }
 
     private async _finishBatchTemplatePick(): Promise<void> {
@@ -7332,6 +11297,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this._state.watermarkRotation.set(-15);
         this._state.showPageNumbers.set(true);
         this._state.pageNumberPosition.set('bottom-center');
+        this._state.pageNumberDivider.set(false);
         this._state.pageSize.set('A4');
         this._state.orientation.set('portrait');
         this._state.pdfEngine.set('puppeteer');
@@ -7385,16 +11351,38 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
     private hydrateCustomize(template: SmartReportTemplate, force = false): void {
         if (force || !this.reportTitle()) this._state.reportTitle.set(template.name);
-        if (force || template.primaryColor) this._state.primaryColor.set(template.primaryColor || '#0f172a');
+        const parsedTheme = extractReportThemeConfig(
+            template.reportTheme,
+            template.themeTokens,
+            template.scoreSettings,
+            template.scoreScale
+        );
+        if (parsedTheme.themeId) {
+            this._state.reportTheme.set(parsedTheme.themeId);
+            this._state.themeTokens.set(parsedTheme.tokens);
+            this._state.primaryColor.set(parsedTheme.tokens.accent);
+            this._state.pageBackgroundColor.set(parsedTheme.tokens.page);
+        }
+        if (parsedTheme.themeId || template.scoreSettings || template.scoreScale) {
+            this._state.scoreSettings.set(parsedTheme.scoreSettings);
+        } else if (force) {
+            this._state.scoreSettings.set({ ...defaultScoreSettings(), enabled: false });
+        }
+        if (!parsedTheme.themeId && (force || template.primaryColor)) {
+            this._state.primaryColor.set(template.primaryColor || '#0f172a');
+        }
         if (force || template.identityColor) this._state.identityColor.set(template.identityColor || '#000000');
-        if (force || template.pageBackgroundColor) {
+        if (!parsedTheme.themeId && (force || template.pageBackgroundColor)) {
             this._state.pageBackgroundColor.set(template.pageBackgroundColor || '#ffffff');
         }
         if (force || template.logo) this._state.logoDataUrl.set(template.logo || null);
         const headerLogos = this._headerLogosFromTemplate(template);
         this._state.headerLogos.set(headerLogos);
         this._state.sheetImages.set(cloneReportValue(Array.isArray(template.sheetImages) ? template.sheetImages : []));
-        this._state.customFonts.set(sanitizeCustomFonts(template.customFonts));
+        const baseFonts = sanitizeCustomFonts(template.customFonts);
+        this._state.customFonts.set(
+            parsedTheme.themeId ? mergeThemeFonts(baseFonts, parsedTheme.tokens) : baseFonts
+        );
         if (force || template.layoutLayerFlags) {
             this.layoutLayerFlags.set(cloneReportValue(template.layoutLayerFlags ?? {}));
         }
@@ -7416,6 +11404,9 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         }
         if (force || template.pageNumberPosition) {
             this._state.pageNumberPosition.set(template.pageNumberPosition ?? 'bottom-center');
+        }
+        if (force || typeof template.pageNumberDivider === 'boolean') {
+            this._state.pageNumberDivider.set(template.pageNumberDivider === true);
         }
         if (force || template.pageSize) {
             this._state.pageSize.set(template.pageSize ?? 'A4');
@@ -7532,11 +11523,31 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     private async runConsult(): Promise<void> {
-        this.isWorking.set(true);
+        if (this.designSource() === 'simulated') {
+            this.isWorking.set(false);
+            this._dropTrailFrom('layout');
+            this.step.set('layout');
+            return;
+        }
+        this.isWorking.set(false);
+        this.consultGate.set('idle');
+        this._consultStop = false;
+        this._consultRunBatchId = null;
+        this.consultActiveSequence.set(null);
+        this.consultLive.set({});
         this._state.consultError.set(null);
+    }
+
+    /** Start the lookups after the cost screen. */
+    async confirmAndRunConsult(): Promise<void> {
+        if (this.consultGate() !== 'idle' || this.isWorking() || this.step() !== 'consult') return;
+
+        this.consultGate.set('running');
+        this.isWorking.set(true);
 
         try {
             await this._persistEndpointFlowToSmartBatch();
+            if (!this._alive || this._consultStop) return;
             const resolved = await this._pipeline.resolve(
                 this.entities(),
                 this.countryIsos()[0] ?? 'co',
@@ -7546,7 +11557,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 this._state.flowGraph(),
                 this._state.configId()
             );
-            if (!this._alive) return;
+            if (!this._alive || this._consultStop) return;
 
             this._applyStepSequenceTransition(this._state.configuration()?.steps, resolved.configuration?.steps);
             this._state.configId.set(resolved.configId);
@@ -7558,6 +11569,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             }
 
             if (this.mode() === 'batch') {
+                if (this._consultStop) return;
                 this.isWorking.set(false);
                 if (
                     this.intent() === 'report' ||
@@ -7586,18 +11598,85 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             );
             const batchId = created.data._id;
             if (!batchId) throw new Error('missing batch');
+            this._consultRunBatchId = batchId;
             this._state.batchId.set(batchId);
             this._state.batch.set(created.data);
 
+            if (!this._alive || this._consultStop || this.step() !== 'consult') {
+                this._consultRunBatchId = null;
+                void this._cancelConsultBatch(batchId);
+                return;
+            }
             const started = await firstValueFrom(this._batch.startSmartBatch(batchId));
             this._state.batch.set(started.data);
-            if (!this._alive) return;
+            if (!this._alive || this._consultStop || this.step() !== 'consult') {
+                this._consultRunBatchId = null;
+                void this._cancelConsultBatch(batchId);
+                return;
+            }
             this.maybeStartBrowserRunner(started.data, resolved.configuration);
             this._startPoll(batchId);
-        } catch {
+        } catch (error) {
+            if (this._consultStop || this.step() !== 'consult') return;
             this.isWorking.set(false);
-            this._state.consultError.set(this._transloco.translate('visitaGuide.consultFailed'));
-            this.step.set(this.mode() === 'batch' ? 'mode' : 'input');
+            const missingEndpoints = endpointsNotInAccountCodes(error);
+            this._state.consultError.set(
+                missingEndpoints
+                    ? this._transloco.translate('visitaGuide.endpointsNotInAccount', { codes: missingEndpoints })
+                    : this._transloco.translate('visitaGuide.consultFailed')
+            );
+            await this.goBack();
+        }
+    }
+
+    consultCostLabel(credits: number | null): string {
+        if (credits == null || !Number.isFinite(credits)) {
+            return this._transloco.translate('visitaGuide.consultCostUnknown');
+        }
+        const cost = credits.toLocaleString(undefined, { maximumFractionDigits: 4 });
+        return this._transloco.translate('visitaGuide.endpointInfoCredits', { cost });
+    }
+
+    private _featureWithPrice(feature: AppFeature): AppFeature {
+        const live = this.availableFeatures().find((item) => item._id === feature._id);
+        if (!live) return feature;
+        const current = this._featureCredits(feature);
+        const listed = this._featureCredits(live);
+        return current == null && listed != null ? live : feature;
+    }
+
+    private _featureCredits(feature: AppFeature | null | undefined): number | null {
+        if (!feature) return null;
+        const priced = feature as AppFeature & { price?: number; smartCheckPrice?: number };
+        const price = Number(priced.price ?? priced.smartCheckPrice);
+        return Number.isFinite(price) ? price : null;
+    }
+
+    async stopConsult(): Promise<void> {
+        await this._abandonConsult();
+    }
+
+    /** Leave the consult without touching a batch from an earlier run. */
+    private async _abandonConsult(): Promise<void> {
+        const batchId = this._consultRunBatchId;
+        this._consultStop = true;
+        this._consultRunBatchId = null;
+        this._browserRunner.stop();
+        this._stopPoll();
+        this.consultActiveSequence.set(null);
+        this.isWorking.set(false);
+        if (this.consultGate() === 'running') this.consultGate.set('stopped');
+        if (!batchId) return;
+        const cancelled = await this._cancelConsultBatch(batchId);
+        if (cancelled && this._state.batchId() === batchId) this._state.batch.set(cancelled);
+    }
+
+    private async _cancelConsultBatch(batchId: string): Promise<SmartBatch | null> {
+        try {
+            const res = await firstValueFrom(this._batch.cancelSmartBatch(batchId));
+            return res.data;
+        } catch {
+            return null;
         }
     }
 
@@ -7606,9 +11685,19 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         if (executor !== 'browser') return;
         void this._browserRunner.runBatch(
             batch,
-            config.steps ?? [],
+            prepareStepsForRun(config.steps ?? [], config),
             (next) => this._state.batch.set(next),
-            () => this._state.consultError.set(this._transloco.translate('visitaGuide.consultFailed'))
+            () => this._state.consultError.set(this._transloco.translate('visitaGuide.consultFailed')),
+            {
+                onStepStart: ({ step }) => this.consultActiveSequence.set(step.sequence),
+                onStepComplete: ({ step, ok, message }) => {
+                    this.consultLive.update((current) => ({
+                        ...current,
+                        [step.sequence]: { ok, error: ok ? null : message ?? null },
+                    }));
+                    this.consultActiveSequence.set(null);
+                },
+            }
         );
     }
 
@@ -7617,13 +11706,29 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         const tick = () => {
             this._batch.getSmartBatch(batchId).subscribe({
                 next: (res) => {
+                    if (this.step() !== 'consult') {
+                        this._stopPoll();
+                        return;
+                    }
                     this._state.batch.set(res.data);
                     const status = res.data.status;
-                    if (status === 'completed' || status === 'failed' || status === 'cancelled') {
+                    if (status === 'cancelled' || this._consultStop) {
+                        this._stopPoll();
+                        this.isWorking.set(false);
+                        this.consultActiveSequence.set(null);
+                        this.consultGate.set('stopped');
+                        return;
+                    }
+                    if (status === 'completed' || status === 'failed') {
+                        this._consultRunBatchId = null;
                         this._stopPoll();
                         this.isWorking.set(false);
                         this.retryingSequences.set([]);
                         this.ensureIncludeItems();
+                        if (this.consultThenReturnToLayout()) {
+                            this._returnToLayoutAfterConsult();
+                            return;
+                        }
                         this.step.set('results');
                     }
                 },
@@ -7645,16 +11750,37 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
         if (pendingPreview) this.externalPreview.set(pendingPreview);
 
+        const pathStepRaw = this._route.snapshot.paramMap.get('step');
+        if (pathStepRaw && !isGuideStep(pathStepRaw)) {
+            this._state.step.set('intent');
+            this._guideUrlReady = true;
+            void this._router.navigate(['/smart-batch'], { replaceUrl: true });
+            return;
+        }
+
         const parsed = parseGuideUrl(this._route.snapshot.queryParamMap);
+        // The path is the screen. A bare `/smart-batch` is always the start, even if a previous
+        // visit left another step in memory. Old `?step=` links still open that screen.
+        const step = (pathStepRaw && isGuideStep(pathStepRaw) ? pathStepRaw : null) ?? parsed.step;
         this._pendingFeatureIds = parsed.features;
+
+        if (
+            this._route.snapshot.queryParamMap.get('design') === 'simulated' &&
+            !(parsed.templateId && parsed.templateChoice !== 'scratch')
+        ) {
+            this.startBlankTemplate({ restore: true });
+            this._guideUrlReady = true;
+            return;
+        }
 
         if (
             parsed.templateChoice !== 'scratch' &&
             parsed.templateId &&
-            (parsed.step === 'layout' || parsed.step === 'generate' || parsed.step === null)
+            (step === 'layout' || step === 'generate')
         ) {
-            this._openSavedTemplateInLayout(parsed.templateId, parsed.configId, parsed.step ?? 'layout');
+            this._state.step.set(step);
             this._guideUrlReady = true;
+            this._openSavedTemplateInLayout(parsed.templateId, parsed.configId, step);
             return;
         }
 
@@ -7665,7 +11791,14 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         if (parsed.countries.length) this._state.countryIsos.set(parsed.countries);
         if (parsed.entities.length) this._state.entities.set(parsed.entities);
         if (parsed.mode) this._state.mode.set(parsed.mode);
+        if (parsed.fromLayout) {
+            this.editingEndpointsFromLayout.set(true);
+            this._state.addingConsult.set(true);
+        }
         this._state.applyDeductions();
+        if ((parsed.fromLayout || step === 'endpoints') && step !== 'country' && step !== 'entity') {
+            this._ensureEndpointCatalogContext();
+        }
 
         if (parsed.configId) {
             this._state.configId.set(parsed.configId);
@@ -7681,27 +11814,43 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                     if (this.templateChoice() === 'scratch') {
                         this.ensureIncludeItems();
                         this.seedDefaultLayout();
+                        if (!draftIsScratch(readScratchDraft()) && !this._layoutSavedFingerprint) {
+                            this._markLayoutClean();
+                        }
                     }
                 },
             });
         }
 
-        if (parsed.templateChoice === 'scratch') {
+        if (parsed.templateChoice === 'scratch' && (step === 'layout' || step === 'generate')) {
             if (parsed.configId) this._state.editingSavedLayout.set(true);
             this._state.intent.set('template');
             this._state.wantsReport.set(true);
             this._resumeScratchTemplate();
         }
 
-        if (parsed.step && this.visibleSteps().includes(parsed.step)) {
-            if (parsed.step === 'layout' && parsed.templateChoice !== 'scratch') this.enterLayout();
-            if (parsed.step === 'include') this.ensureIncludeItems();
-            if (parsed.step === 'template') this._refreshTemplates();
-            this._state.step.set(parsed.step);
-            if (parsed.step === 'layout' || parsed.step === 'generate') {
+        if (step !== 'layout' && step !== 'generate') {
+            this._state.editingSavedLayout.set(false);
+        }
+
+        if (!step || step === 'intent') {
+            this._state.step.set('intent');
+        } else if (
+            step === 'layout' ||
+            step === 'generate' ||
+            (parsed.fromLayout && step === 'endpoints') ||
+            this.visibleSteps().includes(step)
+        ) {
+            if (step === 'layout' && parsed.templateChoice !== 'scratch') this.enterLayout();
+            if (step === 'include') this.ensureIncludeItems();
+            if (step === 'template') this._refreshTemplates();
+            this._state.step.set(step);
+            if (step === 'layout' || step === 'generate') {
                 this._restoreLayoutDraftIfAny();
-                if (parsed.step === 'generate') this.reportStudioStep.set('preview');
+                if (step === 'generate') this.reportStudioStep.set('preview');
             }
+        } else {
+            this._state.step.set('intent');
         }
 
         this._applyPendingFeatureIds();
@@ -7715,7 +11864,6 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         const draft = readScratchDraft();
         if (draftIsScratch(draft)) {
             this._applyLayoutSnapshot(JSON.stringify(draft));
-            this._markLayoutClean();
         } else {
             this._resetLayoutBranding();
             this.layoutSections.set([]);
@@ -7724,6 +11872,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this.selectedLayoutSectionId.set(this.layoutSections()[0]?.id ?? null);
         this._preferCompactFormatBar();
         this.enterLayout();
+        if (!draftIsScratch(draft)) this._markLayoutClean();
     }
 
     private _applyPendingFeatureIds(): void {
@@ -7760,44 +11909,83 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             this._pendingFeatureIds = ids;
             this._applyPendingFeatureIds();
         }
+        this._applySavedFlowExecutor();
     }
 
     private _restoreConsultationFlow(features: AppFeature[]): void {
+        if (this._consultFlowSnapshot) return;
         const catalog = this.availableFeatures().length ? this.availableFeatures() : features;
         if (this._pendingVisitaFlow) {
             this._state.flowGraph.set(hydrateFlowGraph(this._pendingVisitaFlow, catalog));
             this._pendingVisitaFlow = null;
             const ordered = flattenFlowGraph(this._state.flowGraph());
             if (ordered.length) this._state.selectedFeatures.set(ordered);
-            return;
-        }
-        const draft = readFlowDraft();
-        const draftIds = draft ? usedFeatureIds(draft.graph) : [];
-        const ids = new Set(features.map((feature) => feature._id).filter(Boolean));
-        const draftMatches = draftIds.length === ids.size && draftIds.every((id) => ids.has(id));
-        if (draft && draftMatches) {
-            const graph = hydrateFlowGraph(draft.graph, catalog);
-            this._state.flowGraph.set(graph);
-            this._state.selectedFeatures.set(flattenFlowGraph(graph));
-            if (draft.inputValues && Object.keys(draft.inputValues).length) {
-                this._state.inputValues.set(draft.inputValues);
+        } else {
+            const draft = readFlowDraft();
+            const draftIds = draft ? usedFeatureIds(draft.graph) : [];
+            const ids = new Set(features.map((feature) => feature._id).filter(Boolean));
+            const draftMatches = draftIds.length === ids.size && draftIds.every((id) => ids.has(id));
+            if (draft && draftMatches) {
+                const graph = hydrateFlowGraph(draft.graph, catalog);
+                this._state.flowGraph.set(graph);
+                this._state.selectedFeatures.set(flattenFlowGraph(graph));
+                if (draft.inputValues && Object.keys(draft.inputValues).length) {
+                    this._state.inputValues.set(draft.inputValues);
+                }
+                if (draft.executor) this._state.executor.set(draft.executor);
+            } else if (!endpointNodes(this._state.flowGraph()).length && features.length) {
+                this._state.flowGraph.set(graphFromLinearChain(features));
             }
+        }
+        if (this.editingEndpointsFromLayout() && !this._consultFlowSnapshot) this._takeConsultSnapshot();
+        this._applySavedFlowExecutor();
+    }
+
+    /** The Async/Sync choice travels with the flow, including after a reload. */
+    private _applySavedFlowExecutor(): void {
+        const draft = readFlowDraft();
+        if (!draft?.executor) return;
+        const configId = this._state.configId();
+        if (configId) {
+            if (draft.configId !== configId) return;
+        } else if (draft.configId) {
             return;
         }
-        if (!endpointNodes(this._state.flowGraph()).length && features.length) {
-            this._state.flowGraph.set(graphFromLinearChain(features));
-        }
+        this._state.executor.set(draft.executor);
     }
 
     private _writeGuideUrl(state: ReturnType<typeof parseGuideUrl>): void {
         if (!this._guideUrlReady) return;
-        const path = this._router.url.split('?')[0];
-        if (path !== '/smart-batch' && path !== '/smart-batch/') return;
-        void this._router.navigate([], {
-            relativeTo: this._route,
-            queryParams: serializeGuideUrl(state),
-            replaceUrl: true,
-        });
+        const path = this._router.url.split('?')[0].replace(/\/$/, '');
+        const onGuide =
+            path === '/smart-batch' ||
+            path.startsWith('/smart-batch/guide/') ||
+            path === '/smart-reports' ||
+            path === '/smart-reports/builder' ||
+            path.startsWith('/smart-reports/builder/');
+        if (!onGuide) return;
+
+        const target = guideStepPath(state.step, this._router.url);
+        // The step is the path. Query params only keep choices this screen has already reached.
+        const query = serializeGuideUrl(state);
+        query.step = null;
+        query.design = this.designSource() === 'simulated' ? 'simulated' : null;
+        if (this._guideUrlMatches(target, query)) return;
+
+        void this._router.navigate([target], { queryParams: query, replaceUrl: true });
+    }
+
+    /** True when the address bar already shows this guide screen, so we don't navigate in a loop. */
+    private _guideUrlMatches(target: string, query: Record<string, string | null>): boolean {
+        const path = this._router.url.split('?')[0].replace(/\/$/, '');
+        if (path !== target) return false;
+
+        const current = this._route.snapshot.queryParamMap;
+        const keys = new Set([...current.keys, ...Object.keys(query)]);
+        for (const key of keys) {
+            if ((query[key] || null) !== (current.get(key) || null)) return false;
+        }
+        return true;
     }
 
     private _openSavedTemplateInLayout(
@@ -7827,7 +12015,9 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                     (typeof template.batchConfiguration === 'string'
                         ? template.batchConfiguration
                         : template.batchConfiguration?._id ?? null);
-                if (linkedConfig) {
+                if (template.endpointDesign?.source === 'simulated') {
+                    this._restoreSimulatedDesign(template.endpointDesign);
+                } else if (linkedConfig) {
                     this._state.configId.set(linkedConfig);
                     this._batch.getConfiguration(linkedConfig).subscribe({
                         next: (res) => this._hydrateFromConfiguration(res.data),
@@ -7835,15 +12025,24 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 }
 
                 this.hydrateCustomize(template, true);
-                if (!this._restoreLayoutDraftIfAny()) {
-                    this.layoutSections.set(
-                        cloneReportValue(template.sections ?? []).map((section, index) => ({ ...section, order: index }))
-                    );
-                    this._markLayoutClean();
-                }
+                const themeId = normalizeReportThemeId(template.reportTheme);
+                const rawSections = cloneReportValue(template.sections ?? []).map((section, index) => ({
+                    ...section,
+                    order: index,
+                }));
+                const hydratedSections = themeId
+                    ? rawSections.length
+                        ? withStarterFrames(
+                              rawSections.filter((s) => (s.type as string) !== 'sourceCards'),
+                              themeId
+                          )
+                        : starterSections(themeId)
+                    : rawSections;
+                this.layoutSections.set(hydratedSections);
                 this.selectedLayoutSectionId.set(this.layoutSections()[0]?.id ?? null);
                 this._preferCompactFormatBar();
                 this.enterLayout();
+                this._markLayoutClean();
                 this._state.step.set(step === 'generate' ? 'generate' : 'layout');
                 if (step === 'generate') this.reportStudioStep.set('preview');
             },

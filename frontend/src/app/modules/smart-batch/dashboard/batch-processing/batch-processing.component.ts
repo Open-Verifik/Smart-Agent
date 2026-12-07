@@ -20,7 +20,7 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom, Subject } from 'rxjs';
 import * as XLSX from 'xlsx';
 import { escapeCsvRow, getBatchInputCsvHeaders, inputDataValueForCsvCell } from '../../batch-input-csv.util';
-import { getBatchSkippedStepsFromInput } from '../../batch-required-fields.util';
+import { getBatchSkippedStepsFromInput, prepareStepsForRun } from '../../batch-required-fields.util';
 import {
     AppFeature,
     BatchConfiguration,
@@ -35,6 +35,7 @@ import {
 import { getStepDisplayFields } from '../../step-result-presenters/registry';
 import { inferBatchCategory, SmartBatchInputModeService } from '../../smart-batch-input-mode.service';
 import { BatchExecutorControlComponent } from '../../batch-executor-control.component';
+import { endpointsNotInAccountCodes } from '../../account-endpoint-access.util';
 import { BatchBrowserRunnerService } from '../../batch-browser-runner.service';
 
 type RowFilter = 'all' | 'pending' | 'completed' | 'failed' | 'partial';
@@ -543,7 +544,7 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
         if (!pending.length) return;
         void this._browserRunner.runBatch(
             batch,
-            this.configSteps(),
+            prepareStepsForRun(this.configSteps(), this.configuration()),
             (next) => this.batch.set(next),
             (err) => this._reportFailure('batchProcessing.runInTabFailed', err)
         );
@@ -661,7 +662,7 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
         try {
             const res = await firstValueFrom(this._smartBatchService.startSmartBatch(batchId));
             this.batch.set(res.data);
-            this._notify(this.isBrowserSync() ? 'batchProcessing.runInTab' : 'batchProcessing.runQueued');
+            this._warnRunMode();
             this._maybeStartBrowserRunner();
             this._schedulePoll(true);
         } catch (err) {
@@ -917,6 +918,28 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
     // Dialogs & notifications
     // -------------------------------------------------------------------------
 
+    private _warnRunMode(): void {
+        const sync = this.isBrowserSync();
+        this._confirm.open({
+            title: this._transloco.translate(
+                sync ? 'createBatchConfig.runModeSyncWarningTitle' : 'createBatchConfig.runModeAsyncWarningTitle'
+            ),
+            message: this._transloco.translate(
+                sync ? 'createBatchConfig.runModeSyncWarningBody' : 'createBatchConfig.runModeAsyncWarningBody'
+            ),
+            icon: {
+                show: true,
+                name: sync ? 'heroicons_outline:exclamation-triangle' : 'heroicons_outline:information-circle',
+                color: sync ? 'warning' : 'info',
+            },
+            actions: {
+                confirm: { show: true, label: this._transloco.translate('createBatchConfig.runModeWarningOk') },
+                cancel: { show: false },
+            },
+            dismissible: true,
+        });
+    }
+
     private async _askConfirmation(options: {
         titleKey: string;
         messageKey: string;
@@ -947,8 +970,25 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
         );
     }
 
+    rowErrorMessage(error: { message?: string; code?: string }): string {
+        const codes = endpointsNotInAccountCodes(error.message || '');
+        if (codes || error.code === 'endpoints_not_in_account') {
+            return this._transloco.translate('batchProcessing.endpointsNotInAccount', { codes: codes || '' });
+        }
+        return error.message || '';
+    }
+
     private _reportFailure(key: string, error: unknown): void {
         console.error(key, error);
+        const missingEndpoints = endpointsNotInAccountCodes(error);
+        if (missingEndpoints) {
+            this._snack.open(
+                this._transloco.translate('batchProcessing.endpointsNotInAccount', { codes: missingEndpoints }),
+                this._transloco.translate('batchProcessing.failedExportDismiss'),
+                { duration: 7000 }
+            );
+            return;
+        }
         const body = (error as { error?: { message?: string; code?: string } })?.error;
         const detail = body?.message || body?.code;
 

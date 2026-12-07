@@ -33,6 +33,8 @@ import { SmartAccessLeaveDialogComponent, type SmartAccessLeaveAction } from 'ap
 import { draftProjectName, type WizardProgress } from 'app/modules/smart-access/projects/setup/smart-access-setup-draft.util';
 
 import { environment } from 'environments/environment';
+import { calibrateSliderCompareThreshold } from '../app-registration-record.utils';
+import { enrollmentBlockers, enrollmentSegment, readEnrollmentClient, savedVerifyStyle } from '../enrollment-client.util';
 import {
     ADDRESS_PATTERN,
     CITY_NAME_PATTERN,
@@ -50,7 +52,6 @@ import { SetupBasicSetupComponent } from './steps/basic-setup/basic-setup.compon
 import { SetupDocumentsComponent } from './steps/documents/documents.component';
 import { SetupIntegrationsComponent } from './steps/integrations/integrations.component';
 import { SetupLivenessComponent } from './steps/liveness/liveness.component';
-import { SetupRepresentativesComponent } from './steps/representatives/representatives.component';
 import { SetupSignUpFormComponent } from './steps/sign-up-form/sign-up-form.component';
 import { SetupStepStubComponent } from './steps/setup-step-stub.component';
 import { SetupUserInterfaceComponent } from './steps/user-interface/user-interface.component';
@@ -115,7 +116,6 @@ const V3_SIGNUP_FORM_KEYS_BUSINESS = [
         SetupSignUpFormComponent,
         SetupDocumentsComponent,
         SetupLivenessComponent,
-        SetupRepresentativesComponent,
         SetupIntegrationsComponent,
         SetupUserInterfaceComponent,
         SmartEnrollPreviewComponent,
@@ -175,7 +175,6 @@ export class SetupHostComponent implements OnInit, OnDestroy {
     }
 
     get steps(): string[] {
-        if (this.form?.get('target')?.value === 'business') return this._setup.businessSteps;
         return this._setup.personalSteps;
     }
 
@@ -234,19 +233,12 @@ export class SetupHostComponent implements OnInit, OnDestroy {
         this._updateFormValidationKeys(project?.target || 'personal');
         this._initFormChangeSubscriptions();
 
-        const targetValue = this.form.get('target')?.value;
-        const currentBusinessVerificationStepValue = this.form.get('projectFlow.steps.businessVerification')?.value;
         const currentDocumentStepValue = this.form.get('projectFlow.steps.document')?.value;
         const currentLivenessStepValue = this.form.get('projectFlow.steps.liveness')?.value;
         const currentIntegrationsSourceValue = this.form.get('projectFlow.integrations.source')?.value;
-        const currentLegalRepresentativeStepValue = this.form.get('projectFlow.steps.legalRepresentative')?.value;
 
-        const documentBusinessStepValue = targetValue === 'business' ? currentBusinessVerificationStepValue : currentDocumentStepValue;
-
-        this._toggleBusinessControls(currentBusinessVerificationStepValue);
-        this._toggleDocumentControls(documentBusinessStepValue);
+        this._toggleDocumentControls(currentDocumentStepValue);
         this._toggleIntegrationsControls(currentIntegrationsSourceValue);
-        this._toggleLegalRepresentativeControls(currentLegalRepresentativeStepValue);
         this._toggleLivenessControls(currentLivenessStepValue);
 
         if (this.form.get('version')?.value !== 3 || this.form.get('projectFlow.version')?.value !== 3) {
@@ -386,7 +378,18 @@ export class SetupHostComponent implements OnInit, OnDestroy {
         return Array.from(out);
     }
 
+    private _savedEnrollmentClient = '';
+    private _savedFlowOrder = '';
+
     private _initProjectFlowForm(target: string, currentData: any): FormGroup {
+        const isNewPersonal = !currentData?._id && target !== 'business';
+        const initialVerifyStyle =
+            savedVerifyStyle(currentData?.onboardingSettings?.verifyStyle || currentData?.verifyStyle) ||
+            (isNewPersonal ? 'a' : '');
+        const initialEnrollmentClient =
+            currentData?.onboardingSettings?.enrollmentClient === 'v2' || Boolean(initialVerifyStyle) ? 'v2' : '';
+        this._savedEnrollmentClient = initialEnrollmentClient;
+        this._savedFlowOrder = currentData?.onboardingSettings?.flowOrder === 'consent_first' ? 'consent_first' : '';
         const rawBizStyle = currentData?.signUpForm?.businessBasicInfoStyle;
         const businessBasicInfoStyleNormalized: 'name' | 'name_number' =
             rawBizStyle === 'name_number'
@@ -401,6 +404,11 @@ export class SetupHostComponent implements OnInit, OnDestroy {
             target: [target, [Validators.required]],
             type: ['onboarding', [Validators.required]],
             version: [currentData?.version ?? 3, [Validators.required]],
+            onboardingSettings: this._formBuilder.group({
+                enrollmentClient: [initialEnrollmentClient],
+                verifyStyle: [initialVerifyStyle],
+                flowOrder: [currentData?.onboardingSettings?.flowOrder === 'consent_first' ? 'consent_first' : ''],
+            }),
             business: this._formBuilder.group(
                 {
                     attemptLimit: [currentData?.business?.attemptLimit || 3, [Validators.required, Validators.min(1), Validators.max(5)]],
@@ -440,8 +448,11 @@ export class SetupHostComponent implements OnInit, OnDestroy {
             liveness: this._formBuilder.group({
                 attemptLimit: [currentData?.liveness?.attemptLimit || 3, [Validators.required, Validators.min(1), Validators.max(5)]],
                 minScore: [currentData?.liveness?.minScore || 0.65, [Validators.min(0.52), Validators.max(0.9)]],
-                compareMinScore: [currentData?.liveness?.compareMinScore || 0.85, [Validators.min(0.65), Validators.max(0.95)]],
-                searchMinScore: [currentData?.liveness?.searchMinScore || 0.85, [Validators.min(0.81), Validators.max(0.95)]],
+                compareMinScore: [
+                    calibrateSliderCompareThreshold(currentData?.liveness?.compareMinScore),
+                    [Validators.min(0.6), Validators.max(0.95)],
+                ],
+                searchMinScore: [currentData?.liveness?.searchMinScore || 0.85, [Validators.min(0.7), Validators.max(1)]],
                 searchMode: [currentData?.liveness?.searchMode || 'FAST'],
                 kycType: ['traditional'],
             }),
@@ -495,8 +506,14 @@ export class SetupHostComponent implements OnInit, OnDestroy {
                         [Validators.required, Validators.min(1), Validators.max(5)],
                     ],
                     minScore: [currentData?.liveness?.minScore || 0.65, [Validators.min(0.52), Validators.max(0.9)]],
-                    compareMinScore: [currentData?.representatives?.liveness?.compareMinScore || 0.85, [Validators.min(0.65), Validators.max(0.95)]],
-                    searchMinScore: [currentData?.representatives?.liveness?.searchMinScore || 0.85, [Validators.min(0.81), Validators.max(0.95)]],
+                    compareMinScore: [
+                        calibrateSliderCompareThreshold(currentData?.representatives?.liveness?.compareMinScore),
+                        [Validators.min(0.6), Validators.max(0.95)],
+                    ],
+                    searchMinScore: [
+                        currentData?.representatives?.liveness?.searchMinScore || 0.85,
+                        [Validators.min(0.7), Validators.max(1)],
+                    ],
                     searchMode: [currentData?.representatives?.liveness?.searchMode || 'FAST'],
                     kycType: ['traditional'],
                 }),
@@ -540,6 +557,27 @@ export class SetupHostComponent implements OnInit, OnDestroy {
         return null;
     };
 
+    private _enrollmentClientPayload(projectFlowData: any): any {
+        if (!projectFlowData) return projectFlowData;
+
+        const style = savedVerifyStyle(projectFlowData.onboardingSettings?.verifyStyle);
+        const selected = projectFlowData.onboardingSettings?.enrollmentClient === 'v2' || Boolean(style) ? 'v2' : '';
+        const rest = { ...projectFlowData };
+
+        delete rest.onboardingSettings;
+
+        const settings: Record<string, string> = {};
+
+        if (selected === 'v2') settings.enrollmentClient = 'v2';
+        else if (this._savedEnrollmentClient === 'v2') settings.enrollmentClient = 'legacy';
+        if (style) settings.verifyStyle = style;
+        if (projectFlowData.onboardingSettings?.flowOrder === 'consent_first') settings.flowOrder = 'consent_first';
+        else if (projectFlowData.onboardingSettings?.flowOrder === '' && this._savedFlowOrder === 'consent_first') settings.flowOrder = 'contact_first';
+        if (!Object.keys(settings).length) return rest;
+
+        return { ...rest, onboardingSettings: settings };
+    }
+
     private _pickV3SignUpFormPayload(
         signUpForm: Record<string, unknown> | null | undefined,
         target: string
@@ -560,7 +598,8 @@ export class SetupHostComponent implements OnInit, OnDestroy {
      */
     private _prepareProjectFlowData(data: any): Project<SmartEnrollProjectFlow> {
         const { dataProtection, branding, projectFlow: projectFlowData, ...restProject } = data;
-        const { steps, business, documents, liveness, signUpForm, representatives, integrations, ...restProjectFlow } = projectFlowData;
+        const { steps, business, documents, liveness, signUpForm, representatives, integrations, ...restProjectFlow } =
+            this._enrollmentClientPayload(projectFlowData);
 
         const formData: any = restProject;
 
@@ -570,39 +609,31 @@ export class SetupHostComponent implements OnInit, OnDestroy {
         }
 
         if (this.stepIndex === 1) {
-            const target = (data.target || projectFlowData?.target || 'personal') as string;
-            const signUpFormV3 = this._pickV3SignUpFormPayload(signUpForm, target);
+            const signUpFormV3 = this._pickV3SignUpFormPayload(signUpForm, 'personal');
             formData.projectFlow = { ...restProjectFlow, signUpForm: signUpFormV3 };
         } else if (this.stepIndex === 2) {
             formData.projectFlow = { ...restProjectFlow, steps };
-            if (data.projectFlow.target === 'business') {
-                formData.projectFlow.business = !steps.businessVerification ? {} : business;
-            } else {
-                formData.projectFlow.documents = steps.document === 'skip' ? {} : documents;
-            }
+            formData.projectFlow.documents = steps.document === 'skip' ? {} : documents;
         } else if (this.stepIndex === 3) {
             formData.projectFlow = { ...restProjectFlow, steps };
-            if (data.projectFlow.target === 'business') {
-                formData.projectFlow.representatives = steps.legalRepresentative === 'skip' ? undefined : representatives;
-            } else {
-                const livenessFormGroup = this.form.get('projectFlow.liveness') as FormGroup;
-                const livenessRawValue = livenessFormGroup?.getRawValue ? livenessFormGroup.getRawValue() : liveness;
+            const livenessFormGroup = this.form.get('projectFlow.liveness') as FormGroup;
+            const livenessRawValue = livenessFormGroup?.getRawValue ? livenessFormGroup.getRawValue() : liveness;
 
-                if (steps.liveness === 'skip') {
-                    formData.projectFlow.liveness = {
-                        kycType: 'traditional',
-                    };
-                } else {
-                    formData.projectFlow.liveness = {
-                        ...livenessRawValue,
-                        kycType: 'traditional',
-                    };
-                }
+            if (steps.liveness === 'skip') {
+                formData.projectFlow.liveness = {
+                    kycType: 'traditional',
+                };
+            } else {
+                formData.projectFlow.liveness = {
+                    ...livenessRawValue,
+                    kycType: 'traditional',
+                };
             }
         } else if (this.stepIndex === 4) {
             formData.projectFlow = { ...restProjectFlow, integrations };
         } else if (this.stepIndex === 5) {
             formData.branding = branding;
+            if (restProjectFlow.onboardingSettings) formData.projectFlow = { ...restProjectFlow, onboardingSettings: restProjectFlow.onboardingSettings };
         }
 
         return formData;
@@ -759,8 +790,8 @@ export class SetupHostComponent implements OnInit, OnDestroy {
             'information.showTermsAndConditions': [],
             'liveness.attemptLimit': [Validators.required],
             'liveness.minScore': [Validators.required, Validators.min(0.52), Validators.max(0.9)],
-            'liveness.compareMinScore': [Validators.required, Validators.min(0.65), Validators.max(0.95)],
-            'liveness.searchMinScore': [Validators.required, Validators.min(0.81), Validators.max(0.95)],
+            'liveness.compareMinScore': [Validators.required, Validators.min(0.6), Validators.max(0.95)],
+            'liveness.searchMinScore': [Validators.required, Validators.min(0.7), Validators.max(1)],
             'liveness.searchMode': [Validators.required],
         };
         Object.keys(map).forEach((key) => {
@@ -805,8 +836,8 @@ export class SetupHostComponent implements OnInit, OnDestroy {
         const map: Record<string, any[]> = {
             attemptLimit: [Validators.required],
             minScore: [Validators.required, Validators.min(0.52), Validators.max(0.9)],
-            compareMinScore: [Validators.required, Validators.min(0.65), Validators.max(0.95)],
-            searchMinScore: [Validators.required, Validators.min(0.81), Validators.max(0.95)],
+            compareMinScore: [Validators.required, Validators.min(0.6), Validators.max(0.95)],
+            searchMinScore: [Validators.required, Validators.min(0.7), Validators.max(1)],
             searchMode: [Validators.required],
         };
         Object.keys(map).forEach((key) => {
@@ -868,10 +899,8 @@ export class SetupHostComponent implements OnInit, OnDestroy {
         }
     }
 
-    private _updateFormValidationKeys(target: string): void {
-        if (target === 'business') this.formKeys = this._setup.businessTargetFormKeys;
-        else if (target === 'personal') this.formKeys = this._setup.personalTargetFormKeys;
-        else this.formKeys = this._setup.defaultFormKeys;
+    private _updateFormValidationKeys(_target?: string): void {
+        this.formKeys = this._setup.personalTargetFormKeys;
     }
 
     // ---------------------------------------------------------------------------
@@ -948,13 +977,8 @@ export class SetupHostComponent implements OnInit, OnDestroy {
         if (!this.isFormValidForStep(this.stepIndex)) return;
 
         if (this.stepIndex === 2) {
-            const target = this.form.get('target')?.value;
-            const documentStepValue =
-                target === 'business'
-                    ? this.form.get('projectFlow.steps.businessVerification')?.value
-                    : this.form.get('projectFlow.steps.document')?.value;
-
-            const isDocumentSkipped = target === 'business' ? !documentStepValue : documentStepValue === 'skip';
+            const documentStepValue = this.form.get('projectFlow.steps.document')?.value;
+            const isDocumentSkipped = documentStepValue === 'skip';
             if (isDocumentSkipped) {
                 this._showDocumentVerificationConfirmationBeforeNext();
                 return;
@@ -1006,7 +1030,10 @@ export class SetupHostComponent implements OnInit, OnDestroy {
             (environment as any).production && (environment as any).kycBaseUrl
                 ? (environment as any).kycBaseUrl
                 : (environment as any).sandBoxKYCBaseUrl || (environment as any).kycBaseUrl || `${origin}`;
-        const url = `${baseUrl}/sign-up/${this.projectId}`;
+        const rawFlow = this.form.get('projectFlow')?.getRawValue?.() || this.form.get('projectFlow')?.value;
+        const client = readEnrollmentClient(rawFlow);
+        const segment = enrollmentSegment(client);
+        const url = `${baseUrl}/${segment}/${this.projectId}`;
         window.open(url, '_blank');
     }
 
@@ -1058,8 +1085,8 @@ export class SetupHostComponent implements OnInit, OnDestroy {
     }
 
     /** Allow the host template to read the current target without poking the form group. */
-    get currentTarget(): 'personal' | 'business' {
-        return (this.form?.get('target')?.value as 'personal' | 'business') || 'personal';
+    get currentTarget(): 'personal' {
+        return 'personal';
     }
 
     /** FormGroup for the sign-up form step (mirrors the sub-tree the child expects). */
@@ -1067,15 +1094,14 @@ export class SetupHostComponent implements OnInit, OnDestroy {
         return this.form.get('projectFlow.signUpForm') as FormGroup;
     }
 
-    /** FormGroup for the documents step (personal target → documents, business → business). */
+    /** FormGroup for the documents step (personal target → documents). */
     documentsFormGroup(): FormGroup {
-        const path = this.currentTarget === 'business' ? 'projectFlow.business' : 'projectFlow.documents';
-        return this.form.get(path) as FormGroup;
+        return this.form.get('projectFlow.documents') as FormGroup;
     }
 
     /** Step control name passed to the documents step. */
-    documentsStepFormControlName(): 'document' | 'businessVerification' {
-        return this.currentTarget === 'business' ? 'businessVerification' : 'document';
+    documentsStepFormControlName(): 'document' {
+        return 'document';
     }
 
     /** FormGroup for the liveness step (only used by personal target on step 3). */
@@ -1090,10 +1116,7 @@ export class SetupHostComponent implements OnInit, OnDestroy {
 
     /** Preview views to render for the current step (empty array hides the pane). */
     previewViews(): PreviewView[] {
-        const map = this.currentTarget === 'business'
-            ? this._setup.businessPreviewViews
-            : this._setup.personalPreviewViews;
-        return map[this.stepIndex] ?? [];
+        return this._setup.personalPreviewViews[this.stepIndex] ?? [];
     }
 
     private _showDocumentVerificationConfirmationBeforeNext(): void {

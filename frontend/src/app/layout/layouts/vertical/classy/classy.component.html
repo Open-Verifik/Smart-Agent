@@ -19,14 +19,11 @@
                 <div
                     class="classy-layout-nav__brand flex w-full shrink-0 justify-start"
                 >
-                    <img
-                        class="h-10 w-auto max-w-full shrink-0 object-contain object-left dark:hidden"
+                    <verifik-seasonal-logo
+                        variant="wordmark"
                         src="/images/logo/logo_verifik_brand.svg"
-                        alt="Verifik"
-                    />
-                    <img
-                        class="hidden h-10 w-auto max-w-full shrink-0 object-contain object-left dark:flex"
-                        src="/images/logo/logo_verifik_brand_on_dark.svg"
+                        darkSrc="/images/logo/logo_verifik_brand_on_dark.svg"
+                        imgClass="h-10 w-auto max-w-full shrink-0 object-contain object-left"
                         alt="Verifik"
                     />
                 </div>
@@ -112,7 +109,7 @@
     <sandbox-notice-strip></sandbox-notice-strip>
 
     <!-- Content -->
-    <div class="flex min-h-0 min-w-0 flex-auto flex-col overflow-hidden">
+    <div class="relative flex min-h-0 min-w-0 flex-auto flex-col overflow-hidden">
         <!-- *ngIf="true" hack is required here for router-outlet to work correctly.
              Otherwise, layout changes won't be registered and the view won't be updated! -->
         @if (true) {
