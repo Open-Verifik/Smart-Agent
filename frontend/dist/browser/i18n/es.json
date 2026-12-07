@@ -7210,14 +7210,16 @@
                 "xorSexoNameDescription": "Obligatorio para búsqueda por nombre completo (FEMENINO o MASCULINO; se acepta M/F).",
                 "xorSexoDocumentDescription": "Obligatorio para búsqueda por documento (FEMENINO o MASCULINO; se acepta M/F).",
                 "xorOptionRequiredSummary": "Obligatorios en esta opción: {{fields}}",
-                "requiredInOptionSuffix": "Obligatorio al usar esta opción."
+                "requiredInOptionSuffix": "Obligatorio al usar esta opción.",
+                "removeParam": "Eliminar parámetro"
             },
             "headers": {
                 "key": "Clave",
                 "value": "Valor",
                 "addHeader": "Agregar Encabezado",
                 "keyPlaceholder": "Clave",
-                "valuePlaceholder": "Valor"
+                "valuePlaceholder": "Valor",
+                "removeHeader": "Eliminar encabezado"
             },
             "body": {
                 "jsonBody": "Cuerpo JSON"

@@ -1386,25 +1386,33 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                                 class="postman-header-row"
                             >
                                 <input
-                                    class="flex-1 h-10 min-w-0 px-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                                    class="h-10 w-full min-w-0 px-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
                                     [(ngModel)]="header.key"
+                                    [attr.aria-label]="'postman.requestEditor.headers.key' | transloco"
                                     [placeholder]="
                                         'postman.requestEditor.headers.keyPlaceholder' | transloco
                                     "
                                 />
                                 <input
-                                    class="flex-1 h-10 min-w-0 px-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                                    class="h-10 w-full min-w-0 px-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
                                     [(ngModel)]="header.value"
+                                    [attr.aria-label]="'postman.requestEditor.headers.value' | transloco"
                                     [placeholder]="
                                         'postman.requestEditor.headers.valuePlaceholder' | transloco
                                     "
                                 />
                                 <button
                                     mat-icon-button
+                                    type="button"
                                     (click)="removeHeader(i)"
-                                    class="flex-shrink-0 !w-8 !h-10 !p-0 flex items-center justify-center text-slate-400 hover:text-red-500"
+                                    [matTooltip]="'postman.requestEditor.headers.removeHeader' | transloco"
+                                    [attr.aria-label]="
+                                        ('postman.requestEditor.headers.removeHeader' | transloco) +
+                                        (header.key ? ' ' + header.key : '')
+                                    "
+                                    class="postman-row-delete-btn flex-shrink-0 !p-0 flex items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-rose-500/10 hover:text-rose-500"
                                 >
-                                    <mat-icon class="icon-size-4">delete</mat-icon>
+                                    <mat-icon class="icon-size-4" aria-hidden="true">delete</mat-icon>
                                 </button>
                             </div>
                             <div class="pt-3">
@@ -1477,10 +1485,11 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
         >
             <div class="postman-param-row">
                 <div
-                    class="flex h-10 min-w-0 flex-1 items-center rounded-lg border border-slate-200 bg-slate-100/80 dark:border-slate-600 dark:bg-slate-800/80 opacity-90"
+                    class="flex h-10 w-full min-w-0 items-center rounded-lg border border-slate-200 bg-slate-100/80 dark:border-slate-600 dark:bg-slate-800/80 opacity-90"
                 >
                     <input
                         class="h-full min-w-0 flex-1 border-0 bg-transparent px-3 text-sm text-slate-600 outline-none dark:text-slate-300"
+                        [attr.aria-label]="'postman.requestEditor.params.key' | transloco"
                         [value]="'documentType'"
                         readonly
                     />
@@ -1490,14 +1499,15 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                         >*</span
                     >
                 </div>
-                <div class="flex flex-1 min-w-0 flex-col gap-1">
+                <div class="flex w-full min-w-0 flex-col gap-1">
                     <input
                         class="w-full h-10 min-w-0 px-3 bg-slate-100 border border-slate-200 rounded-lg dark:bg-slate-800 dark:border-slate-600 text-sm text-slate-700 dark:text-slate-200"
+                        [attr.aria-label]="'postman.requestEditor.params.value' | transloco"
                         [value]="typeValue"
                         readonly
                     />
                 </div>
-                <div class="flex flex-1 min-w-0 flex-col items-start gap-1 pt-0.5">
+                <div class="flex min-w-0 flex-col items-start gap-1 pt-0.5">
                     <span
                         class="inline-flex shrink-0 items-center rounded-md border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-300"
                     >
@@ -1507,7 +1517,7 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                         {{ descriptionKey | transloco }}
                     </p>
                 </div>
-                <div class="w-8 shrink-0"></div>
+                <div class="postman-param-row-spacer w-8 shrink-0"></div>
             </div>
         </ng-template>
 
@@ -1519,10 +1529,11 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
         >
             <div class="postman-param-row">
                 <div
-                    class="flex h-10 min-w-0 flex-1 items-center rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800"
+                    class="flex h-10 w-full min-w-0 items-center rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800"
                 >
                     <input
                         class="h-full min-w-0 flex-1 border-0 bg-transparent px-3 text-sm text-slate-900 outline-none dark:text-slate-100"
+                        [attr.aria-label]="'postman.requestEditor.params.key' | transloco"
                         [value]="'documentNumber'"
                         readonly
                     />
@@ -1532,9 +1543,10 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                         >*</span
                     >
                 </div>
-                <div class="flex flex-1 min-w-0 flex-col gap-1">
+                <div class="flex w-full min-w-0 flex-col gap-1">
                     <input
                         class="w-full h-10 min-w-0 px-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                        [attr.aria-label]="'postman.requestEditor.params.value' | transloco"
                         [ngModel]="value"
                         (ngModelChange)="onMexicoLicenseDocumentNumberChange(mode, $event)"
                         [placeholder]="
@@ -1542,7 +1554,7 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                         "
                     />
                 </div>
-                <div class="flex flex-1 min-w-0 flex-col items-start gap-1 pt-0.5">
+                <div class="flex min-w-0 flex-col items-start gap-1 pt-0.5">
                     <span
                         class="inline-flex shrink-0 items-center rounded-md border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-300"
                     >
@@ -1556,9 +1568,11 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                     mat-icon-button
                     type="button"
                     (click)="clearMexicoLicenseGroup(mode)"
-                    class="flex-shrink-0 !w-8 !h-10 !p-0 flex items-center justify-center text-slate-400 hover:text-red-500"
+                    [matTooltip]="'postman.requestEditor.params.removeParam' | transloco"
+                    [attr.aria-label]="('postman.requestEditor.params.removeParam' | transloco) + ' documentNumber'"
+                    class="postman-row-delete-btn flex-shrink-0 !p-0 flex items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-rose-500/10 hover:text-rose-500"
                 >
-                    <mat-icon class="icon-size-4">delete</mat-icon>
+                    <mat-icon class="icon-size-4" aria-hidden="true">delete</mat-icon>
                 </button>
             </div>
         </ng-template>
@@ -1592,13 +1606,14 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
             @let fieldErr = firstIssueVisibleForField(item.param.key);
             <div class="postman-param-row">
                 <div
-                    class="flex h-10 min-w-0 flex-1 items-center rounded-lg border border-slate-200 bg-slate-50 transition-all focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800"
+                    class="flex h-10 w-full min-w-0 items-center rounded-lg border border-slate-200 bg-slate-50 transition-all focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800"
                     [class.opacity-70]="item.param.readonlyKey"
                 >
                     <input
                         class="h-full min-w-0 flex-1 border-0 bg-transparent px-3 text-sm text-slate-900 outline-none dark:text-slate-100"
                         [ngModel]="item.param.key"
                         (ngModelChange)="item.param.key = $event; onRequestInputsChanged()"
+                        [attr.aria-label]="'postman.requestEditor.params.key' | transloco"
                         [placeholder]="'postman.requestEditor.params.keyPlaceholder' | transloco"
                         [attr.readonly]="item.param.readonlyKey ? '' : null"
                     />
@@ -1613,7 +1628,7 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                         >
                     }
                 </div>
-                <div class="flex flex-1 min-w-0 flex-col gap-1.5">
+                <div class="flex w-full min-w-0 flex-col gap-1.5">
                     @if (item.param.enum?.length) {
                         <div class="relative flex h-10 w-full items-center">
                             <select
@@ -1766,12 +1781,12 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                 </div>
                 @if (item.param.system === 'includeCost') {
                     <p
-                        class="flex-1 min-w-0 pt-2 text-xs text-slate-500 dark:text-slate-400 leading-snug"
+                        class="postman-param-desc-text min-w-0 text-xs text-slate-500 dark:text-slate-400 leading-relaxed"
                     >
                         {{ 'postman.requestEditor.params.includeCostDescription' | transloco }}
                     </p>
                 } @else if (xOrOptionRow || item.param.readonlyKey) {
-                    <div class="flex flex-1 min-w-0 flex-col items-start gap-1 pt-0.5">
+                    <div class="flex min-w-0 flex-col items-start gap-1 pt-0.5">
                         @if (item.param.requiredWhen?.in?.length) {
                             <span
                                 class="inline-flex shrink-0 items-center rounded-md border border-violet-200 bg-violet-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-800 dark:border-violet-500/40 dark:bg-violet-500/15 dark:text-violet-200"
@@ -1797,10 +1812,21 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                             {{ paramDescriptionText(item.param, xOrOptionMode) }}
                         </p>
                     </div>
+                } @else if (isCatalogParam(item.param)) {
+                    @if (paramDescriptionText(item.param, xOrOptionMode); as catalogDesc) {
+                        <p
+                            class="postman-param-desc-text min-w-0 text-xs text-slate-500 dark:text-slate-400 leading-relaxed select-text"
+                        >
+                            {{ catalogDesc }}
+                        </p>
+                    } @else {
+                        <div class="min-w-0" aria-hidden="true"></div>
+                    }
                 } @else {
                     <input
-                        class="flex-1 h-10 min-w-0 px-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                        class="h-10 w-full min-w-0 px-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-800 dark:border-slate-700 text-sm placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
                         [(ngModel)]="item.param.description"
+                        [attr.aria-label]="'postman.requestEditor.params.description' | transloco"
                         [placeholder]="
                             'postman.requestEditor.params.descriptionPlaceholder' | transloco
                         "
@@ -1808,10 +1834,16 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                 }
                 <button
                     mat-icon-button
+                    type="button"
                     (click)="onDeleteParamRow(item, xOrOptionRow, mexicoLicenseMode)"
-                    class="flex-shrink-0 !w-8 !h-10 !p-0 flex items-center justify-center text-slate-400 hover:text-red-500"
+                    [matTooltip]="'postman.requestEditor.params.removeParam' | transloco"
+                    [attr.aria-label]="
+                        ('postman.requestEditor.params.removeParam' | transloco) +
+                        (item.param.key ? ' ' + item.param.key : '')
+                    "
+                    class="postman-row-delete-btn flex-shrink-0 !p-0 flex items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-rose-500/10 hover:text-rose-500"
                 >
-                    <mat-icon class="icon-size-4">delete</mat-icon>
+                    <mat-icon class="icon-size-4" aria-hidden="true">delete</mat-icon>
                 </button>
             </div>
         </ng-template>
@@ -2649,6 +2681,27 @@ export class RequestEditorComponent {
         optionMode: PostmanXorOptionMode
     ): string {
         return getRequiredFieldKeysForXorOption(this.endpoint(), rows, optionMode).join(', ');
+    }
+
+    readonly catalogParamKeys = computed<Set<string>>(() => {
+        const ep = this.endpoint();
+        const keys = new Set<string>();
+        if (!ep) return keys;
+        for (const dep of ep.dependencies ?? []) {
+            if (dep?.field?.trim()) keys.add(dep.field.trim());
+        }
+        for (const locale of Object.values(ep.docs ?? {})) {
+            for (const row of locale?.params ?? []) {
+                if (row?.field?.trim()) keys.add(row.field.trim());
+            }
+        }
+        return keys;
+    });
+
+    isCatalogParam(param: NonNullable<ApiEndpoint['params']>[number]): boolean {
+        if (param.readonlyKey || param.system === 'includeCost') return true;
+        const key = param.key?.trim();
+        return !!key && this.catalogParamKeys().has(key);
     }
 
     paramDescriptionText(

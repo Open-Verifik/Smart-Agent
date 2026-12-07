@@ -6927,14 +6927,16 @@
                 "xorSexoNameDescription": "Obrigatório para busca por nome completo (FEMENINO ou MASCULINO; aceita M/F).",
                 "xorSexoDocumentDescription": "Obrigatório para busca por documento (FEMENINO ou MASCULINO; aceita M/F).",
                 "xorOptionRequiredSummary": "Obrigatórios nesta opção: {{fields}}",
-                "requiredInOptionSuffix": "Obrigatório ao usar esta opção."
+                "requiredInOptionSuffix": "Obrigatório ao usar esta opção.",
+                "removeParam": "Remover parâmetro"
             },
             "headers": {
                 "key": "Chave",
                 "value": "Valor",
                 "addHeader": "Adicionar Cabeçalho",
                 "keyPlaceholder": "Chave",
-                "valuePlaceholder": "Valor"
+                "valuePlaceholder": "Valor",
+                "removeHeader": "Remover cabeçalho"
             },
             "body": {
                 "jsonBody": "Corpo JSON"
