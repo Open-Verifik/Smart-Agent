@@ -105,23 +105,25 @@
 
 .postman-req-panels {
     display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     flex: 1 1 0%;
-    min-height: 0;
-    overflow: hidden;
-}
-
-.postman-req-panel {
-    grid-area: 1 / 1;
-    display: flex;
-    flex-direction: column;
     min-height: 0;
     min-width: 0;
     overflow: hidden;
 }
 
-.postman-req-panel[hidden] {
-    visibility: hidden;
-    pointer-events: none;
+.postman-req-panel {
+    grid-area: 1 / 1;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.postman-req-panel:not([hidden]) {
+    display: flex;
+    flex-direction: column;
 }
 
 /* Native <details> collapsible disclosure for Sandbox & Guidance */
@@ -261,6 +263,7 @@ select.postman-param-value-select::-ms-expand {
 .postman-pane-scroll {
     flex: 1 1 0%;
     min-height: 0;
+    height: 100%;
     overflow-y: auto;
     overscroll-behavior: contain;
     container-type: scroll-state;
@@ -299,6 +302,29 @@ select.postman-param-value-select::-ms-expand {
 
 @container scroll-state(scrollable: block-end) {
     .postman-pane-scroll::after {
+        opacity: 1;
+    }
+}
+
+@supports not (container-type: scroll-state) {
+    .postman-pane-scroll::before,
+    .postman-pane-scroll::after {
+        animation: postman-scroll-shadow linear both;
+        animation-timeline: scroll();
+    }
+
+    .postman-pane-scroll::before {
+        animation-range: 0 2rem;
+    }
+
+    .postman-pane-scroll::after {
+        animation-direction: reverse;
+        animation-range: calc(100% - 2rem) 100%;
+    }
+}
+
+@keyframes postman-scroll-shadow {
+    to {
         opacity: 1;
     }
 }
