@@ -154,7 +154,7 @@
                 ></app-cost-centers>
 
                 <app-company-verification
-                    *ngIf="selectedPanel === 'company_verification'"
+                    *ngIf="selectedPanel === 'company_verification' && accountEnv.kybOnboardingEnabled()"
                 ></app-company-verification>
 
                 <app-workspace-settings
