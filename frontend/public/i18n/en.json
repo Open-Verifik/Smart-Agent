@@ -2243,7 +2243,7 @@
                 "subscribe_smart_access": "Subscribe to free Smart Access & create first project",
                 "subscribe_smart_enroll": "Subscribe to free Smart Enroll & create first project",
                 "add_billing_details": "Add billing details",
-                "complete_kyc": "Complete the KYC identity verification"
+                "complete_kyc": "Verify identity (KYC)"
             },
             "completeTask": "Complete task",
             "explanations": {
@@ -2293,7 +2293,7 @@
                 },
                 "complete_kyc": {
                     "description": "Verify your developer identity to comply with security requirements and activate production mode.",
-                    "requirement": "Click 'Verify identity' on the top banner or complete the KYC identity verification form to unlock real API access."
+                    "requirement": "Click 'Verify identity (KYC)' on the top banner or complete identity verification to unlock real API access."
                 }
             },
             "taskReward": "+$1.00 USD",
@@ -2321,7 +2321,7 @@
                 "sectionApiReference": "Technical API Reference",
                 "close": "Close",
                 "goToTask": "Go to Task",
-                "verifyIdentity": "Verify Identity",
+                "verifyIdentity": "Verify identity (KYC)",
                 "helpTooltip": "Read more about this task"
             }
         },
@@ -2426,6 +2426,7 @@
             "title": "Verify your company to switch to Production.",
             "body": "To use Production, we need to review your company information for our regulators and partners. Free credits unlock when you buy credits or subscribe to a paid plan.",
             "cta": "Start company verification",
+            "kycCta": "Verify identity (KYC)",
             "pendingTitle": "Your company verification is under review.",
             "pendingBody": "We're reviewing your company information. Production unlocks when verification is complete. Free credits unlock when you buy credits or subscribe to a paid plan.",
             "step1": "Provide company information",
@@ -3156,7 +3157,7 @@
             "pendingText": "Your verification is under manual review. We'll notify you when it's complete.",
             "creditTitle": "Unlock your free credits",
             "creditText": "Make your first credit recharge or choose a paid plan.",
-            "cta": "Verify identity",
+            "cta": "Verify identity (KYC)",
             "pendingCta": "Review pending",
             "rechargeCta": "Recharge credits"
         },

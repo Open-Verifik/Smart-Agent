@@ -160,6 +160,32 @@
                             >
                                 <div class="support-prose" [appSafeHtml]="msg.html"></div>
 
+                                @if (msg.livePlans && msg.livePlans.length > 0) {
+                                    <div class="mt-2.5 space-y-1.5 border-t border-slate-200/80 pt-2 dark:border-slate-700/80">
+                                        @for (plan of msg.livePlans.slice(0, 4); track plan.code) {
+                                            <button
+                                                type="button"
+                                                class="support-endpoint-row w-full text-left transition hover:border-indigo-300 dark:hover:border-indigo-700"
+                                                (click)="navigateToQuickAction(plan.route)"
+                                            >
+                                                <div class="min-w-0 flex-1">
+                                                    <div class="truncate text-[11px] font-semibold text-slate-900 dark:text-slate-100">
+                                                        {{ plan.name }}
+                                                    </div>
+                                                    @if (plan.highlights.length > 0) {
+                                                        <div class="truncate text-[10px] text-slate-500 dark:text-slate-400">
+                                                            {{ plan.highlights[0] }}
+                                                        </div>
+                                                    }
+                                                </div>
+                                                <span class="support-price-pill">
+                                                    {{ formatUsd(plan.priceUsd) }}/{{ plan.intervalLabel }}
+                                                </span>
+                                            </button>
+                                        }
+                                    </div>
+                                }
+
                                 @if (msg.liveEndpoints && msg.liveEndpoints.length > 0) {
                                     <div class="mt-2.5 space-y-1.5 border-t border-slate-200/80 pt-2 dark:border-slate-700/80">
                                         @for (ep of msg.liveEndpoints; track ep.code) {
@@ -315,13 +341,50 @@
                                         type="button"
                                         class="support-topic-pill"
                                         [class.support-topic-pill--active]="newTicketCategory() === topic.id"
-                                        (click)="newTicketCategory.set(topic.id)"
+                                        (click)="selectNewTicketCategory(topic.id)"
                                     >
                                         {{ topic.labelKey | transloco }}
                                     </button>
                                 }
                             </div>
                         </div>
+
+                        @if (showNewTicketApiPicker()) {
+                            <div data-testid="support-ticket-api-picker-section">
+                                <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                    {{ 'supportTickets.quickChat.createDialog.api.label' | transloco }}
+                                    @if (newTicketCategory() === 'smartCheck') {
+                                        <span class="text-rose-500">*</span>
+                                    }
+                                </label>
+                                <app-support-ticket-api-picker
+                                    [compact]="true"
+                                    [hideLabel]="true"
+                                    [required]="newTicketCategory() === 'smartCheck'"
+                                    [value]="newTicketApi()"
+                                    (valueChange)="onNewTicketApiChange($event)"
+                                ></app-support-ticket-api-picker>
+                                @if (newTicketCategory() === 'smartCheck' && !newTicketApi()) {
+                                    <p class="mt-1 text-[11px] text-amber-700 dark:text-amber-300">
+                                        {{ 'supportTickets.quickChat.newTicket.apiRequired' | transloco }}
+                                    </p>
+                                }
+                            </div>
+
+                            <div>
+                                <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                    {{ 'supportTickets.quickChat.newTicket.ticketSubject' | transloco }}
+                                </label>
+                                <input
+                                    type="text"
+                                    class="support-text-input"
+                                    [ngModel]="newTicketSubject()"
+                                    (ngModelChange)="newTicketSubject.set($event)"
+                                    [placeholder]="'supportTickets.quickChat.newTicket.ticketSubject' | transloco"
+                                    data-testid="support-ticket-specific-subject-input"
+                                />
+                            </div>
+                        }
 
                         <div>
                             <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
@@ -427,6 +490,22 @@
                             {{ ticket.status }}
                         </span>
                     </div>
+
+                    @let activeApiLabel = apiDisplayLabelForTicket(ticket);
+                    @let activeSubject = ticketRowSubject(ticket);
+                    @if (activeApiLabel || activeSubject) {
+                        <div class="flex flex-wrap items-center gap-1.5 border-b border-slate-200 bg-slate-50/80 px-3 py-1.5 text-[11px] dark:border-slate-800 dark:bg-slate-900/60">
+                            @if (activeApiLabel) {
+                                <span class="inline-flex max-w-full items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 font-medium text-indigo-700 ring-1 ring-inset ring-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:ring-indigo-800/60">
+                                    <mat-icon class="icon-size-3 shrink-0" svgIcon="heroicons_outline:code-bracket"></mat-icon>
+                                    <span class="truncate">{{ activeApiLabel }}</span>
+                                </span>
+                            }
+                            @if (activeSubject) {
+                                <span class="truncate text-slate-600 dark:text-slate-300">{{ activeSubject }}</span>
+                            }
+                        </div>
+                    }
 
                     <!-- SLA & Urgent Escalation Bar -->
                     @if (isTicketOpen(ticket)) {
@@ -641,9 +720,23 @@
                                     <div class="mt-1 truncate text-left text-xs font-semibold text-slate-900 dark:text-slate-100">
                                         {{ ticket.title }}
                                     </div>
-                                    <div class="mt-1 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                                        <span class="capitalize">{{ ticket.category }}</span>
-                                        <span>{{ ticket.updatedAt | date: 'shortDate' }}</span>
+                                    @let rowSubject = ticketRowSubject(ticket);
+                                    @if (rowSubject) {
+                                        <div class="mt-0.5 truncate text-left text-[11px] text-slate-600 dark:text-slate-300">
+                                            {{ rowSubject }}
+                                        </div>
+                                    }
+                                    @let rowApi = apiDisplayLabelForTicket(ticket);
+                                    <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                        <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+                                            <span>{{ ('supportTickets.quickChat.categories.' + ticket.category) | transloco }}</span>
+                                            @if (rowApi) {
+                                                <span class="max-w-[190px] truncate rounded bg-indigo-50 px-1.5 py-px text-[10px] font-medium text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                                                    {{ rowApi }}
+                                                </span>
+                                            }
+                                        </div>
+                                        <span class="shrink-0">{{ ticket.updatedAt | date: 'shortDate' }}</span>
                                     </div>
                                 </button>
                             }
@@ -664,10 +757,10 @@
                         (ngModelChange)="kbSearch.set($event); loadKnowledgeBase()"
                         [placeholder]="'supportHub.help.searchPlaceholder' | transloco"
                     />
-                    <div class="mt-2 flex flex-wrap gap-1.5">
+                    <div class="mt-2 flex gap-1.5 overflow-x-auto pb-0.5">
                         <button
                             type="button"
-                            class="support-filter-pill"
+                            class="support-filter-pill shrink-0"
                             [class.support-filter-pill--active]="kbSelectedCategory() === 'all'"
                             (click)="selectKbCategory('all')"
                         >
@@ -676,7 +769,7 @@
                         @for (cat of kbCategories(); track cat.id) {
                             <button
                                 type="button"
-                                class="support-filter-pill"
+                                class="support-filter-pill shrink-0"
                                 [class.support-filter-pill--active]="kbSelectedCategory() === cat.id"
                                 (click)="selectKbCategory(cat.id)"
                             >
