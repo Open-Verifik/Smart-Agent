@@ -76,7 +76,8 @@ const _readPinnedCountries = (): string[] => {
     template: `
         <div
             data-postman-root
-            class="flex h-full min-h-0 flex-1 w-full min-w-0 overflow-hidden bg-white select-none font-sans text-slate-900 dark:bg-slate-900 dark:text-slate-100"
+            class="flex h-full min-h-0 flex-1 w-full min-w-0 overflow-hidden bg-white font-sans text-slate-900 dark:bg-slate-900 dark:text-slate-100"
+            [class.select-none]="isDragging"
         >
             @if (isDragging) {
                 <div
