@@ -6876,7 +6876,17 @@
             "emptyFolderDropHint": "Solte os endpoints aqui",
             "cancel": "Cancelar",
             "save": "Salvar",
-            "layoutLoadError": "Não foi possível carregar o layout salvo; mostrando apenas o catálogo."
+            "layoutLoadError": "Não foi possível carregar o layout salvo; mostrando apenas o catálogo.",
+            "tabCategories": "Categorias",
+            "tabFolders": "Minhas pastas",
+            "filterByCategory": "Filtrar por categoria",
+            "allCategories": "Todas",
+            "expandAll": "Expandir todas as categorias",
+            "collapseAll": "Recolher todas as categorias",
+            "emptyFoldersTitle": "Nenhuma pasta ainda",
+            "emptyFoldersBody": "Crie uma pasta para organizar seus endpoints frequentes ou fixe APIs em Categorias para acesso rápido.",
+            "browseCategories": "Ver categorias",
+            "noFolderResults": "Nenhuma pasta ou endpoint salvo correspondente"
         },
         "requestEditor": {
             "title": "Solicitação",
@@ -6976,7 +6986,13 @@
                 "description": "No modo Sandbox, estes valores de teste retornam respostas previsíveis. Escolha um perfil para preencher os parâmetros da requisição automaticamente.",
                 "selectLabel": "Perfil de teste",
                 "profileMeta": "{{gender}} · {{birthDate}}"
-            }
+            },
+            "costShort": "Custo",
+            "copyUrl": "Copiar URL",
+            "copiedUrl": "Copiado",
+            "fillSamplePrompt": "Não sabe o que preencher?",
+            "fillSampleHint": "Carregue um teste Sandbox gratuito em um clique.",
+            "fillSampleButton": "Preencher exemplo"
         },
         "responseViewer": {
             "title": "Resposta",
@@ -7024,7 +7040,9 @@
             "errorTechnicalDetails": "Detalhes técnicos",
             "endpointOutOfServiceTitle": "Fonte temporariamente indisponível",
             "endpointOutOfServiceBody": "A fonte oficial apresenta uma interrupção temporária e não conseguiu concluir esta solicitação no momento. Tente novamente em instantes ou use o modo Sandbox para testes.",
-            "retryRequest": "Tentar a solicitação novamente"
+            "retryRequest": "Tentar a solicitação novamente",
+            "printReportTooltip": "Imprimir ou salvar relatório em PDF",
+            "noResponseHint": "Preencha os campos (ou clique em Preencher exemplo) e clique em Enviar."
         },
         "dynamicQuery": {
             "priceRange": "De {{standard}} · até {{premium}} créditos",
@@ -7041,6 +7059,91 @@
             "keys": "chaves",
             "null": "nulo",
             "emptyObject": "{}"
+        },
+        "regions": {
+            "all": "Todos",
+            "global": "Global",
+            "latam": "América Latina",
+            "northAmerica": "América do Norte",
+            "europe": "Europa",
+            "apac": "Ásia e Pacífico",
+            "mea": "Oriente Médio e África",
+            "filterAria": "Filtrar países por região"
+        },
+        "atlas": {
+            "pinHint": "Fixe mercados frequentes no acesso rápido"
+        },
+        "workbench": {
+            "openTabs": "Endpoints abertos",
+            "closeTab": "Fechar aba",
+            "sandbox": "Sandbox",
+            "production": "Produção",
+            "sandboxTooltip": "Ambiente Sandbox ativo (dados de teste)",
+            "productionTooltip": "Ambiente de produção ativo"
+        },
+        "tour": {
+            "guideButton": "Guia",
+            "triggerTooltip": "Faça um tour interativo de 30 segundos",
+            "stepCounter": "Etapa {{current}} de {{total}}",
+            "close": "Fechar guia",
+            "skip": "Pular",
+            "back": "Voltar",
+            "next": "Próximo",
+            "done": "Concluir",
+            "step1Title": "1. Escolha um país ou Global",
+            "step1Body": "Selecione o mercado que deseja verificar. Clique no cartão do país (ou pressione ⌘K) para filtrar por região ou use seus atalhos fixados.",
+            "step1Tip": "Dica: Fixe seus mercados frequentes no Atlas para alternar em um clique.",
+            "step2Title": "2. Filtre por categoria ou pastas",
+            "step2Body": "Use os filtros de categoria ou salve endpoints frequentes em Minhas pastas.",
+            "step2Tip": "Dica: Passe o mouse em qualquer endpoint para fixar ou mover para uma pasta.",
+            "step3Title": "3. Preencha os dados — ou use Exemplo",
+            "step3Body": "Informe o documento ou placa abaixo. Clique em Preencher exemplo para carregar um caso de teste Sandbox em um clique.",
+            "step3Tip": "Dica: Você não precisa editar a aba Headers para consultas comuns.",
+            "step4Title": "4. Execute com segurança e compartilhe",
+            "step4Body": "Clique em Enviar (ou ⌘↵). Use Compartilhar para copiar um link direto ou cURL seguro (sem token) para sua equipe técnica.",
+            "step4Tip": "Dica: Créditos usa seu saldo Verifik. x402 é pagamento opcional via carteira cripto.",
+            "step5Title": "5. Leia a Tabela ou imprima em PDF",
+            "step5Body": "Use a visualização em Tabela para um relatório limpo sem JSON bruto, ou clique em Imprimir para exportar PDF.",
+            "step5Tip": "Você pode rever este guia a qualquer momento no botão Guia."
+        },
+        "help": {
+            "sandboxTitle": "Modo Sandbox ativo",
+            "sandboxBody": "Você está testando com dados fictícios gratuitos. Nenhum crédito será cobrado. Altere para Produção nas Configurações quando estiver pronto.",
+            "productionTitle": "Modo Produção ao vivo",
+            "productionBody": "As consultas usam registros reais e debitam créditos (ou x402) conforme o custo exibido.",
+            "billingTitle": "Como funciona a cobrança",
+            "recommended": "Recomendado",
+            "creditsShortTooltip": "Usar saldo de créditos da conta Verifik (recomendado)",
+            "x402ShortTooltip": "Pagar por consulta com carteira cripto (x402)",
+            "creditsBody": "Debita automaticamente do seu saldo Verifik. Gratuito no modo Sandbox.",
+            "x402Body": "Modo Web3 opcional: pague por consulta diretamente de uma carteira conectada."
+        },
+        "share": {
+            "button": "Compartilhar",
+            "tooltip": "Copiar link ou cURL para seu desenvolvedor",
+            "title": "Compartilhar com desenvolvedor",
+            "copyLink": "Copiar link direto",
+            "copyLinkHint": "Abre exatamente este país e endpoint",
+            "copyCurl": "Copiar cURL (seguro)",
+            "copyCurlHint": "Inclui seus parâmetros; token de API ocultado",
+            "copied": "Copiado"
+        },
+        "quickStart": {
+            "availableCount": "{{count}} verificações disponíveis",
+            "title": "Execute sua primeira verificação",
+            "subtitleSandbox": "Escolha uma consulta abaixo ou à esquerda. O modo Sandbox está ativo—teste gratuitamente com dados de exemplo.",
+            "subtitleLive": "Escolha uma consulta abaixo ou navegue por país e categoria à esquerda.",
+            "tourButton": "Tour de 30 s",
+            "step1Tag": "Etapa 1",
+            "step1Title": "Escolha uma consulta",
+            "step1Body": "Filtre por país e categoria à esquerda.",
+            "step2Tag": "Etapa 2",
+            "step2Title": "Preencha ou teste",
+            "step2Body": "Digite um documento ou clique em Preencher exemplo.",
+            "step3Tag": "Etapa 3",
+            "step3Title": "Leia e exporte PDF",
+            "step3Body": "Veja a Tabela legível, imprima PDF ou compartilhe.",
+            "popularInCountry": "Consultas populares em {{country}}"
         }
     },
     "proofCard": {
