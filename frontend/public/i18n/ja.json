@@ -2981,6 +2981,17 @@
             "avg": "平均",
             "max": "最大",
             "aria_label": "{{name}}の応答時間スパークライン、最小{{min}}ms、平均{{avg}}ms、最大{{max}}ms"
+        },
+        "pagination": {
+            "showing": "{{total}}件中 {{start}}–{{end}}件を表示",
+            "per_page": "{{count}}件 / ページ",
+            "previous": "前へ",
+            "next": "次へ",
+            "checked_progress": "{{checked}} / {{total}} 件確認済み",
+            "checking": "確認中…",
+            "scan_all": "すべてスキャン",
+            "stop_scan": "停止",
+            "scan_issues_hint": "{{total}}件中{{checked}}件のエンドポイントを確認済みです。残りをスキャンしてすべての障害を確認できます。"
         }
     },
     "smartMonitor": {

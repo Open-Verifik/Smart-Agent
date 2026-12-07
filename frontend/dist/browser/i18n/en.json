@@ -3284,6 +3284,17 @@
             "avg": "Avg",
             "max": "Max",
             "aria_label": "Response time sparkline for {{name}}, min {{min}} ms, avg {{avg}} ms, max {{max}} ms"
+        },
+        "pagination": {
+            "showing": "Showing {{start}}–{{end}} of {{total}}",
+            "per_page": "{{count}} per page",
+            "previous": "Previous",
+            "next": "Next",
+            "checked_progress": "{{checked}} / {{total}} checked",
+            "checking": "Checking…",
+            "scan_all": "Scan all",
+            "stop_scan": "Stop scan",
+            "scan_issues_hint": "Checked {{checked}} of {{total}} endpoints so far. Scan remaining endpoints to find all active issues."
         }
     },
     "smartMonitor": {

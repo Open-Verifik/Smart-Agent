@@ -2981,6 +2981,17 @@
             "avg": "Moy",
             "max": "Max",
             "aria_label": "Courbe de latence pour {{name}}, min {{min}} ms, moy {{avg}} ms, max {{max}} ms"
+        },
+        "pagination": {
+            "showing": "Affichage de {{start}} à {{end}} sur {{total}}",
+            "per_page": "{{count}} par page",
+            "previous": "Précédent",
+            "next": "Suivant",
+            "checked_progress": "{{checked}} / {{total}} vérifiés",
+            "checking": "Vérification…",
+            "scan_all": "Tout analyser",
+            "stop_scan": "Arrêter",
+            "scan_issues_hint": "{{checked}} endpoints sur {{total}} vérifiés pour l'instant. Analysez les autres pour détecter tous les incidents."
         }
     },
     "smartMonitor": {

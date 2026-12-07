@@ -2981,6 +2981,17 @@
             "avg": "평균",
             "max": "최대",
             "aria_label": "{{name}} 응답 시간 추이, 최소 {{min}}ms, 평균 {{avg}}ms, 최대 {{max}}ms"
+        },
+        "pagination": {
+            "showing": "총 {{total}}개 중 {{start}}–{{end}} 표시",
+            "per_page": "페이지당 {{count}}개",
+            "previous": "이전",
+            "next": "다음",
+            "checked_progress": "{{checked}} / {{total}} 확인됨",
+            "checking": "확인 중…",
+            "scan_all": "전체 스캔",
+            "stop_scan": "중지",
+            "scan_issues_hint": "지금까지 {{total}}개 중 {{checked}}개 엔드포인트를 확인했습니다. 나머지 엔드포인트를 스캔해 모든 이상을 확인하세요."
         }
     },
     "smartMonitor": {

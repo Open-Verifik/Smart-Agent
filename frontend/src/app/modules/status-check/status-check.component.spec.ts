@@ -180,5 +180,83 @@ describe('StatusCheckComponent', () => {
 
         expect(component.categoryLabel('identity')).toBe('Identity Verification');
         expect(component.categoryLabel('custom_type')).toBe('Custom Type');
+        expect(component.countryDisplayLabel('world')).toBe('World');
+        expect(component.countryDisplayLabel('Global')).toBe('Global');
+    });
+
+    it('lazy-loads only the visible page of endpoints and reuses cached results when paginating', () => {
+        const manyFeatures = Array.from({ length: 25 }, (_, i) => ({
+            _id: `f-${i}`,
+            code: `api_endpoint_${i}`,
+            name: `Endpoint ${i}`,
+            country: i % 2 === 0 ? 'Colombia' : 'Mexico',
+            baseCategory: 'identity',
+            group: 'apiRequest',
+            url: `/v2/endpoint/${i}`,
+        }));
+
+        statusServiceMock.getAppFeatures.mockReturnValueOnce(of({ data: manyFeatures }));
+        statusServiceMock.getStatusRecord.mockClear();
+
+        component.ngOnInit();
+
+        // Only page 1 (18 endpoints) is requested initially instead of all 25
+        expect(component.loading).toBe(false);
+        expect(component.dataSource).toHaveLength(25);
+        expect(component.pagedData).toHaveLength(18);
+        expect(component.totalPages).toBe(2);
+        expect(component.hydratedCount).toBe(18);
+        expect(statusServiceMock.getStatusRecord).toHaveBeenCalledTimes(18);
+
+        // Moving to page 2 fetches only the remaining 7 endpoints
+        component.goToPage(2);
+        expect(component.currentPage).toBe(2);
+        expect(component.pagedData).toHaveLength(7);
+        expect(component.hydratedCount).toBe(25);
+        expect(statusServiceMock.getStatusRecord).toHaveBeenCalledTimes(25);
+
+        // Revisiting page 1 uses in-memory cache (zero extra HTTP calls)
+        component.goToPage(1);
+        expect(component.currentPage).toBe(1);
+        expect(statusServiceMock.getStatusRecord).toHaveBeenCalledTimes(25);
+    });
+
+    it('deduplicates sameCodeData requests across VIN/Plate pairs and supports scanAllStatuses', () => {
+        const featuresWithPair = [
+            ...featuresFixture,
+            {
+                _id: 'f-vin',
+                code: 'colombia_api_vehicle_complete_by_vin',
+                name: 'Vehicle by VIN',
+                country: 'Colombia',
+                baseCategory: 'vehicle',
+                group: 'apiRequest',
+                url: '/v2/co/vin',
+            },
+            {
+                _id: 'f-plate',
+                code: 'colombia_api_vehicle_complete_by_plate',
+                name: 'Vehicle by Plate',
+                country: 'Colombia',
+                baseCategory: 'vehicle',
+                group: 'apiRequest',
+                url: '/v2/co/plate',
+            },
+        ];
+
+        statusServiceMock.getAppFeatures.mockReturnValueOnce(of({ data: featuresWithPair }));
+        statusServiceMock.getStatusRecord.mockClear();
+        component.setPageSize(2);
+        component.ngOnInit();
+
+        // Page 1 shows 2 endpoints -> only 2 requests on init
+        expect(component.hydratedCount).toBe(2);
+        expect(statusServiceMock.getStatusRecord).toHaveBeenCalledTimes(2);
+
+        // Scan all remaining endpoints -> VIN & Plate share 1 HTTP call (so +2 calls, not +3!)
+        component.scanAllStatuses();
+        expect(component.hydratedCount).toBe(5);
+        expect(component.scanningAll).toBe(false);
+        expect(statusServiceMock.getStatusRecord).toHaveBeenCalledTimes(4);
     });
 });

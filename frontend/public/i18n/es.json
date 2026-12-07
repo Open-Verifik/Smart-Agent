@@ -3284,6 +3284,17 @@
             "avg": "Prom",
             "max": "Máx",
             "aria_label": "Gráfico de latencia para {{name}}, mínimo {{min}} ms, promedio {{avg}} ms, máximo {{max}} ms"
+        },
+        "pagination": {
+            "showing": "Mostrando {{start}}–{{end}} de {{total}}",
+            "per_page": "{{count}} por página",
+            "previous": "Anterior",
+            "next": "Siguiente",
+            "checked_progress": "{{checked}} / {{total}} verificados",
+            "checking": "Verificando…",
+            "scan_all": "Escanear todos",
+            "stop_scan": "Detener",
+            "scan_issues_hint": "Se han verificado {{checked}} de {{total}} endpoints. Escanea los restantes para detectar todas las incidencias."
         }
     },
     "smartMonitor": {

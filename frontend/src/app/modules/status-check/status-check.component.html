@@ -52,10 +52,30 @@
                             {{ t('network.overview.subtitle', { count: overviewSummary.total }) }}
                         </p>
                     </div>
-                    @if (!loading && overviewSummary.unmeasured > 0) {
-                        <span class="inline-flex items-center rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-[11px] font-medium text-stone-600 dark:border-gray-800 dark:bg-gray-800/70 dark:text-gray-300 whitespace-nowrap shrink-0 tabular-nums">
-                            {{ t('network.overview.unmeasured_note', { count: overviewSummary.unmeasured }) }}
-                        </span>
+                    @if (!loading && dataSource.length > 0) {
+                        <div class="flex flex-wrap items-center gap-1.5 shrink-0 max-w-full">
+                            <span class="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-[11px] font-medium text-stone-600 dark:border-gray-800 dark:bg-gray-800/70 dark:text-gray-300 whitespace-nowrap tabular-nums">
+                                {{ t('network.pagination.checked_progress', { checked: hydratedCount, total: dataSource.length }) }}
+                            </span>
+                            @if (hydratedCount < dataSource.length && !scanningAll) {
+                                <button
+                                    type="button"
+                                    (click)="scanAllStatuses()"
+                                    class="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-500/15 dark:text-indigo-300 whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500"
+                                >
+                                    {{ t('network.pagination.scan_all') }}
+                                </button>
+                            } @else if (scanningAll) {
+                                <button
+                                    type="button"
+                                    (click)="stopScanAll()"
+                                    class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-700 hover:bg-amber-500/15 dark:text-amber-300 whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500"
+                                >
+                                    <span class="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse shrink-0" aria-hidden="true"></span>
+                                    {{ t('network.pagination.stop_scan') }}
+                                </button>
+                            }
+                        </div>
                     }
                 </div>
 
@@ -296,50 +316,79 @@
 
             <!-- Row 2: Country Filter Chips + Compact Legend -->
             <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pt-2.5 border-t border-stone-100 dark:border-gray-800/80">
-                <!-- Country Pills -->
-                <div class="sc-country-scroll flex items-center gap-1.5 overflow-x-auto pb-1 min-w-0" role="group" aria-label="Country filter">
-                    <button
-                        type="button"
-                        (click)="toggleCountry(null)"
-                        [attr.aria-pressed]="!selectedCountry"
-                        class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors"
-                        [ngClass]="
-                            !selectedCountry
-                                ? 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300'
-                                : 'border-stone-200 bg-stone-50 text-stone-600 hover:border-stone-300 dark:border-gray-800 dark:bg-gray-800/40 dark:text-gray-300'
-                        "
-                    >
-                        <span>{{ t('network.filters.all_markets') }}</span>
-                    </button>
-
-                    @for (country of countries; track country.name) {
-                        @let ui = countryFlagUi(country.name);
+                <!-- Country Pills with subtle scroll navigation -->
+                <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                    @if (countries.length > 6) {
                         <button
                             type="button"
-                            (click)="toggleCountry(country.name)"
-                            [attr.aria-pressed]="selectedCountry === country.name"
-                            class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors"
+                            (click)="scrollCountries(-220)"
+                            aria-label="Scroll markets left"
+                            class="hidden sm:inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-stone-200 bg-stone-50 text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:border-gray-800 dark:bg-gray-800/60 dark:text-gray-400 dark:hover:text-white"
+                        >
+                            <mat-icon class="!h-4 !w-4 text-[16px]" aria-hidden="true">chevron_left</mat-icon>
+                        </button>
+                    }
+
+                    <div
+                        #countryStrip
+                        class="sc-country-scroll flex items-center gap-1.5 overflow-x-auto pb-1 min-w-0 flex-1"
+                        role="group"
+                        aria-label="Country filter"
+                    >
+                        <button
+                            type="button"
+                            (click)="toggleCountry(null)"
+                            [attr.aria-pressed]="!selectedCountry"
+                            class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors"
                             [ngClass]="
-                                selectedCountry === country.name
+                                !selectedCountry
                                     ? 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300'
                                     : 'border-stone-200 bg-stone-50 text-stone-600 hover:border-stone-300 dark:border-gray-800 dark:bg-gray-800/40 dark:text-gray-300'
                             "
                         >
-                            @if (ui.k === 'globe') {
-                                <mat-icon class="!h-3.5 !w-3.5 text-[14px] text-indigo-500 shrink-0" aria-hidden="true">public</mat-icon>
-                            } @else if (ui.k === 'img') {
-                                <img
-                                    [src]="ui.src"
-                                    [alt]="country.name"
-                                    width="16"
-                                    height="12"
-                                    class="h-3 w-4 rounded-[2px] object-cover shrink-0"
-                                />
-                            } @else {
-                                <span class="text-[10px] font-bold uppercase text-stone-500 dark:text-gray-400">{{ ui.text }}</span>
-                            }
-                            <span>{{ country.name }}</span>
-                            <span class="text-[10px] tabular-nums text-stone-400 dark:text-gray-500">{{ country.count }}</span>
+                            <span>{{ t('network.filters.all_markets') }}</span>
+                        </button>
+
+                        @for (country of countries; track country.name) {
+                            @let ui = countryFlagUi(country.name);
+                            <button
+                                type="button"
+                                (click)="toggleCountry(country.name)"
+                                [attr.aria-pressed]="selectedCountry === country.name"
+                                class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors"
+                                [ngClass]="
+                                    selectedCountry === country.name
+                                        ? 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300'
+                                        : 'border-stone-200 bg-stone-50 text-stone-600 hover:border-stone-300 dark:border-gray-800 dark:bg-gray-800/40 dark:text-gray-300'
+                                "
+                            >
+                                @if (ui.k === 'globe') {
+                                    <mat-icon class="!h-3.5 !w-3.5 text-[14px] text-indigo-500 shrink-0" aria-hidden="true">public</mat-icon>
+                                } @else if (ui.k === 'img') {
+                                    <img
+                                        [src]="ui.src"
+                                        [alt]="countryDisplayLabel(country.name)"
+                                        width="16"
+                                        height="12"
+                                        class="h-3 w-4 rounded-[2px] object-cover shrink-0"
+                                    />
+                                } @else {
+                                    <span class="text-[10px] font-bold uppercase text-stone-500 dark:text-gray-400">{{ ui.text }}</span>
+                                }
+                                <span>{{ countryDisplayLabel(country.name) }}</span>
+                                <span class="text-[10px] tabular-nums text-stone-400 dark:text-gray-500">{{ country.count }}</span>
+                            </button>
+                        }
+                    </div>
+
+                    @if (countries.length > 6) {
+                        <button
+                            type="button"
+                            (click)="scrollCountries(220)"
+                            aria-label="Scroll markets right"
+                            class="hidden sm:inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-stone-200 bg-stone-50 text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:border-gray-800 dark:bg-gray-800/60 dark:text-gray-400 dark:hover:text-white"
+                        >
+                            <mat-icon class="!h-4 !w-4 text-[16px]" aria-hidden="true">chevron_right</mat-icon>
                         </button>
                     }
                 </div>
@@ -387,21 +436,62 @@
                     {{ t('network.no_services') }}
                 </h3>
                 <p class="mt-1 text-sm text-stone-500 dark:text-gray-400">
-                    {{ t('network.no_services_desc') }}
+                    @if (healthFilter === 'issues' && hydratedCount < dataSource.length) {
+                        {{ t('network.pagination.scan_issues_hint', { checked: hydratedCount, total: dataSource.length }) }}
+                    } @else {
+                        {{ t('network.no_services_desc') }}
+                    }
                 </p>
-                @if (hasActiveFilters()) {
-                    <button
-                        type="button"
-                        (click)="clearFilters()"
-                        class="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
-                    >
-                        {{ t('network.filters.clear') }}
-                    </button>
-                }
+                <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+                    @if (healthFilter === 'issues' && hydratedCount < dataSource.length && !scanningAll) {
+                        <button
+                            type="button"
+                            (click)="scanAllStatuses()"
+                            class="inline-flex items-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-500/15 dark:text-indigo-300"
+                        >
+                            {{ t('network.pagination.scan_all') }}
+                        </button>
+                    }
+                    @if (hasActiveFilters()) {
+                        <button
+                            type="button"
+                            (click)="clearFilters()"
+                            class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+                        >
+                            {{ t('network.filters.clear') }}
+                        </button>
+                    }
+                </div>
             </div>
         } @else {
+            @if (healthFilter === 'issues' && hydratedCount < dataSource.length) {
+                <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/25 bg-amber-500/5 px-4 py-3 text-xs text-stone-700 dark:text-gray-200">
+                    <span>
+                        {{ t('network.pagination.scan_issues_hint', { checked: hydratedCount, total: dataSource.length }) }}
+                    </span>
+                    @if (!scanningAll) {
+                        <button
+                            type="button"
+                            (click)="scanAllStatuses()"
+                            class="inline-flex items-center rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 font-semibold text-indigo-700 hover:bg-indigo-500/15 dark:text-indigo-300 whitespace-nowrap"
+                        >
+                            {{ t('network.pagination.scan_all') }}
+                        </button>
+                    } @else {
+                        <button
+                            type="button"
+                            (click)="stopScanAll()"
+                            class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1 font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap"
+                        >
+                            <span class="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" aria-hidden="true"></span>
+                            {{ t('network.pagination.stop_scan') }}
+                        </button>
+                    }
+                </div>
+            }
+
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                @for (item of filteredData; track item.subject.method.code; let idx = $index) {
+                @for (item of pagedData; track item.subject.method.code; let idx = $index) {
                     @let lane = currentLane(item);
                     @let ui = countryFlagUi(item.subject.method.country || '');
                     <article
@@ -507,27 +597,34 @@
 
                             <!-- Status Pill + Category + Message -->
                             <div class="mt-3 flex flex-wrap items-center gap-2 min-w-0">
-                                <span
-                                    class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap shrink-0"
-                                    [ngClass]="{
-                                        'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300': lane === 'up',
-                                        'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300': lane === 'degraded',
-                                        'border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-300': lane === 'down',
-                                        'border-stone-200 bg-stone-100 text-stone-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300': lane === 'unmeasured' || lane === 'awaiting'
-                                    }"
-                                >
+                                @if (item.subject.statusLoading && !item.subject.statusLoaded) {
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-2 py-0.5 text-[11px] font-medium text-stone-500 whitespace-nowrap shrink-0 dark:border-gray-800 dark:bg-gray-800/70 dark:text-gray-400">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-indigo-500 animate-pulse shrink-0" aria-hidden="true"></span>
+                                        {{ t('network.pagination.checking') }}
+                                    </span>
+                                } @else {
                                     <span
-                                        class="h-1.5 w-1.5 rounded-full shrink-0"
-                                        aria-hidden="true"
+                                        class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap shrink-0"
                                         [ngClass]="{
-                                            'bg-emerald-500': lane === 'up',
-                                            'bg-amber-500': lane === 'degraded',
-                                            'bg-rose-500': lane === 'down',
-                                            'bg-stone-400 dark:bg-gray-500': lane === 'unmeasured' || lane === 'awaiting'
+                                            'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300': lane === 'up',
+                                            'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300': lane === 'degraded',
+                                            'border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-300': lane === 'down',
+                                            'border-stone-200 bg-stone-100 text-stone-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300': lane === 'unmeasured' || lane === 'awaiting'
                                         }"
-                                    ></span>
-                                    {{ laneLabel(latestPoint(item)?.status) }}
-                                </span>
+                                    >
+                                        <span
+                                            class="h-1.5 w-1.5 rounded-full shrink-0"
+                                            aria-hidden="true"
+                                            [ngClass]="{
+                                                'bg-emerald-500': lane === 'up',
+                                                'bg-amber-500': lane === 'degraded',
+                                                'bg-rose-500': lane === 'down',
+                                                'bg-stone-400 dark:bg-gray-500': lane === 'unmeasured' || lane === 'awaiting'
+                                            }"
+                                        ></span>
+                                        {{ laneLabel(latestPoint(item)?.status) }}
+                                    </span>
+                                }
 
                                 @if (item.subject.method.baseCategory) {
                                     <span class="inline-flex items-center rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 text-[10px] font-medium text-stone-600 truncate max-w-full dark:border-gray-800 dark:bg-gray-800/50 dark:text-gray-300">
@@ -536,14 +633,26 @@
                                 }
                             </div>
 
-                            <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-stone-500 dark:text-gray-400">
-                                {{ publicMessageFor(item) }}
-                            </p>
+                            @if (item.subject.statusLoading && !item.subject.statusLoaded) {
+                                <div class="mt-2.5 h-3.5 w-4/5 animate-pulse rounded bg-stone-100 dark:bg-gray-800" aria-hidden="true"></div>
+                            } @else {
+                                <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-stone-500 dark:text-gray-400">
+                                    {{ publicMessageFor(item) }}
+                                </p>
+                            }
                         </div>
 
                         <!-- Chart Section: 50-Tick Bar History OR Pure SVG Sparkline -->
                         <div class="mt-4 pt-3 border-t border-stone-100 dark:border-gray-800/80">
-                            @if (!item.subject.showGraph) {
+                            @if (item.subject.statusLoading && !item.subject.statusLoaded) {
+                                <div class="animate-pulse space-y-2" aria-hidden="true">
+                                    <div class="flex justify-between">
+                                        <div class="h-3 w-20 rounded bg-stone-100 dark:bg-gray-800"></div>
+                                        <div class="h-3 w-16 rounded bg-stone-100 dark:bg-gray-800"></div>
+                                    </div>
+                                    <div class="h-7 w-full rounded bg-stone-100 dark:bg-gray-800/80"></div>
+                                </div>
+                            } @else if (!item.subject.showGraph) {
                                 <div class="mb-1.5 flex items-center justify-between gap-2 text-[11px] text-stone-400 dark:text-gray-500">
                                     <span class="truncate font-medium">{{ t('network.uptime_history') }}</span>
                                     <span class="shrink-0 tabular-nums">
@@ -633,7 +742,9 @@
                             <!-- Card Footer: Uptime % + Last Latency + Last Checked -->
                             <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between gap-2 min-w-0 dark:border-gray-800/80">
                                 <div class="flex items-baseline gap-1.5 min-w-0">
-                                    @if (item.subject.percentage !== null) {
+                                    @if (item.subject.statusLoading && !item.subject.statusLoaded) {
+                                        <span class="h-3.5 w-20 animate-pulse rounded bg-stone-100 dark:bg-gray-800" aria-hidden="true"></span>
+                                    } @else if (item.subject.percentage !== null) {
                                         <span
                                             class="text-sm font-bold tabular-nums shrink-0"
                                             [ngClass]="{
@@ -671,6 +782,81 @@
                     </article>
                 }
             </div>
+
+            <!-- Pagination Footer -->
+            @if (filteredData.length > 0) {
+                <div class="rounded-2xl border border-stone-200 bg-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 dark:border-gray-800 dark:bg-gray-900">
+                    <div class="flex flex-wrap items-center gap-3 text-xs text-stone-500 dark:text-gray-400">
+                        <span class="tabular-nums font-medium">
+                            {{ t('network.pagination.showing', { start: displayStart, end: displayEnd, total: filteredData.length }) }}
+                        </span>
+                        <div class="relative inline-flex items-center">
+                            <label for="status-page-size-select" class="sr-only">Items per page</label>
+                            <select
+                                id="status-page-size-select"
+                                [ngModel]="pageSize"
+                                (ngModelChange)="setPageSize($event)"
+                                style="-webkit-appearance: none; -moz-appearance: none; appearance: none; background-image: none;"
+                                class="sc-select rounded-lg border border-stone-200 bg-stone-50 py-1 pl-2.5 pr-7 text-xs font-medium text-stone-700 focus:border-indigo-500 focus:outline-none dark:border-gray-800 dark:bg-gray-800/60 dark:text-gray-200"
+                            >
+                                @for (sizeOpt of pageSizeOptions; track sizeOpt) {
+                                    <option [value]="sizeOpt">{{ t('network.pagination.per_page', { count: sizeOpt }) }}</option>
+                                }
+                            </select>
+                            <mat-icon
+                                class="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 !h-3.5 !w-3.5 text-[14px] text-stone-400 dark:text-gray-500"
+                                aria-hidden="true"
+                            >
+                                expand_more
+                            </mat-icon>
+                        </div>
+                    </div>
+
+                    @if (totalPages > 1) {
+                        <nav class="flex flex-wrap items-center gap-1" aria-label="Pagination">
+                            <button
+                                type="button"
+                                (click)="prevPage()"
+                                [disabled]="currentPage <= 1"
+                                class="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100 disabled:pointer-events-none disabled:opacity-45 dark:border-gray-800 dark:bg-gray-800/60 dark:text-gray-200 dark:hover:bg-gray-800"
+                            >
+                                <mat-icon class="!h-3.5 !w-3.5 text-[14px]" aria-hidden="true">chevron_left</mat-icon>
+                                <span>{{ t('network.pagination.previous') }}</span>
+                            </button>
+
+                            @for (pageEntry of pageNumbers; track $index) {
+                                @if (pageEntry === 'ellipsis') {
+                                    <span class="px-1.5 text-xs text-stone-400 dark:text-gray-500" aria-hidden="true">…</span>
+                                } @else {
+                                    <button
+                                        type="button"
+                                        (click)="goToPage(pageEntry)"
+                                        [attr.aria-current]="pageEntry === currentPage ? 'page' : null"
+                                        class="min-w-[2rem] rounded-lg border px-2 py-1.5 text-xs font-semibold tabular-nums transition-colors"
+                                        [ngClass]="
+                                            pageEntry === currentPage
+                                                ? 'border-indigo-600 bg-indigo-600 text-white'
+                                                : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 dark:border-gray-800 dark:bg-gray-800/60 dark:text-gray-200 dark:hover:bg-gray-800'
+                                        "
+                                    >
+                                        {{ pageEntry }}
+                                    </button>
+                                }
+                            }
+
+                            <button
+                                type="button"
+                                (click)="nextPage()"
+                                [disabled]="currentPage >= totalPages"
+                                class="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100 disabled:pointer-events-none disabled:opacity-45 dark:border-gray-800 dark:bg-gray-800/60 dark:text-gray-200 dark:hover:bg-gray-800"
+                            >
+                                <span>{{ t('network.pagination.next') }}</span>
+                                <mat-icon class="!h-3.5 !w-3.5 text-[14px]" aria-hidden="true">chevron_right</mat-icon>
+                            </button>
+                        </nav>
+                    }
+                </div>
+            }
         }
     </div>
 </div>

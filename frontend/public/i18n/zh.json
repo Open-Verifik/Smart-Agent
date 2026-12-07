@@ -2981,6 +2981,17 @@
             "avg": "平均",
             "max": "最大",
             "aria_label": "{{name}} 响应时间趋势，最小 {{min}} ms，平均 {{avg}} ms，最大 {{max}} ms"
+        },
+        "pagination": {
+            "showing": "显示第 {{start}}–{{end}} 项，共 {{total}} 项",
+            "per_page": "每页 {{count}} 项",
+            "previous": "上一页",
+            "next": "下一页",
+            "checked_progress": "已检测 {{checked}} / {{total}}",
+            "checking": "检测中…",
+            "scan_all": "扫描全部",
+            "stop_scan": "停止扫描",
+            "scan_issues_hint": "目前已检测 {{checked}} / {{total}} 个接口，可扫描其余接口以发现全部异常。"
         }
     },
     "smartMonitor": {

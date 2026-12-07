@@ -2981,6 +2981,17 @@
             "avg": "Méd",
             "max": "Máx",
             "aria_label": "Gráfico de latência de {{name}}, mín {{min}} ms, méd {{avg}} ms, máx {{max}} ms"
+        },
+        "pagination": {
+            "showing": "Exibindo {{start}}–{{end}} de {{total}}",
+            "per_page": "{{count}} por página",
+            "previous": "Anterior",
+            "next": "Próxima",
+            "checked_progress": "{{checked}} / {{total}} verificados",
+            "checking": "Verificando…",
+            "scan_all": "Verificar todos",
+            "stop_scan": "Parar",
+            "scan_issues_hint": "{{checked}} de {{total}} endpoints verificados até agora. Verifique os restantes para encontrar todos os incidentes."
         }
     },
     "smartMonitor": {
