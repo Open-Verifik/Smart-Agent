@@ -43,6 +43,8 @@ import { ResponseViewerComponent } from './response-viewer/response-viewer.compo
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { PostmanTourComponent, PostmanTourStep } from './postman-tour/postman-tour.component';
 import { PostmanWorkbenchBarComponent } from './workbench-bar/postman-workbench-bar.component';
+import { SeasonalThemeService } from 'app/core/appearance/seasonal-theme.service';
+import { VerifikSnowfallComponent } from 'app/shared/components/snowfall/snowfall.component';
 
 const PINNED_COUNTRIES_KEY = 'postman.pinnedCountries';
 const MAX_OPEN_TABS = 6;
@@ -71,14 +73,18 @@ const _readPinnedCountries = (): string[] => {
         CountryAtlasPopoverComponent,
         PostmanTourComponent,
         PostmanWorkbenchBarComponent,
+        VerifikSnowfallComponent,
         TranslocoPipe,
     ],
     template: `
         <div
             data-postman-root
-            class="flex h-full min-h-0 flex-1 w-full min-w-0 overflow-hidden bg-white font-sans text-slate-900 dark:bg-slate-900 dark:text-slate-100"
+            class="relative flex h-full min-h-0 flex-1 w-full min-w-0 overflow-hidden bg-white font-sans text-slate-900 dark:bg-slate-900 dark:text-slate-100"
             [class.select-none]="isDragging"
         >
+            @if (seasonalTheme.isHolidaySeason()) {
+                <verifik-snowfall class="z-30" [density]="62" />
+            }
             @if (isDragging) {
                 <div
                     class="fixed inset-0 z-[9999] select-none"
@@ -394,6 +400,7 @@ export class PostmanComponent {
     private _fuseMediaWatcherService = inject(FuseMediaWatcherService);
     private _ngZone = inject(NgZone);
     private _destroyRef = inject(DestroyRef);
+    readonly seasonalTheme = inject(SeasonalThemeService);
 
     readonly countryAtlas = viewChild<CountryAtlasPopoverComponent>('countryAtlas');
     readonly postmanTour = viewChild<PostmanTourComponent>('postmanTour');
