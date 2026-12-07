@@ -20,6 +20,8 @@ export interface QuickChatOpenRequest {
     ticketId?: string;
     prefillQuery?: string;
     category?: SupportTicketCategory;
+    api?: string;
+    subject?: string;
     startNewTicket?: boolean;
 }
 

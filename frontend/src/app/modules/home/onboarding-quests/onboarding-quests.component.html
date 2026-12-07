@@ -144,7 +144,7 @@
                             <mat-spinner class="quest-row__spinner" diameter="18"></mat-spinner>
                         } @else if (task.taskId === 'complete_kyc') {
                             <button type="button" class="quest-row__cta" (click)="onStartKyc()">
-                                {{ 'home.onboarding.completeTask' | transloco }}
+                                {{ 'home.onboarding.explanationModal.verifyIdentity' | transloco }}
                             </button>
                         } @else {
                             <a class="quest-row__cta" [routerLink]="taskLink()(task.taskId)">

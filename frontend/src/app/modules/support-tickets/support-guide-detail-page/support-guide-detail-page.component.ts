@@ -1,6 +1,15 @@
 import { NgClass } from '@angular/common';
 import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import {
+    Component,
+    DestroyRef,
+    ElementRef,
+    OnDestroy,
+    OnInit,
+    computed,
+    inject,
+    signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -14,8 +23,15 @@ import {
     SupportInteractiveApi,
     SupportKbArticle,
     SupportLiveEndpoint,
+    SupportLivePlan,
     SupportRagService,
 } from '../support-rag.service';
+
+export interface GuideTocSection {
+    id: string;
+    labelKey?: string;
+    fallbackLabel: string;
+}
 
 export type SnippetLanguage = 'curl' | 'javascript' | 'python';
 
@@ -133,8 +149,9 @@ interface LiveCallResult {
         SafeHtmlDirective,
     ],
     templateUrl: './support-guide-detail-page.component.html',
+    styleUrl: './support-guide-detail-page.component.scss',
 })
-export class SupportGuideDetailPageComponent implements OnInit {
+export class SupportGuideDetailPageComponent implements OnInit, OnDestroy {
     private readonly _destroyRef = inject(DestroyRef);
     private readonly _route = inject(ActivatedRoute);
     private readonly _router = inject(Router);
@@ -142,13 +159,40 @@ export class SupportGuideDetailPageComponent implements OnInit {
     private readonly _ragApi = inject(SupportRagService);
     private readonly _quickChat = inject(QuickChatService);
     private readonly _http = inject(HttpClient);
+    private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+    private _scrollSpyCleanup: (() => void) | null = null;
 
     readonly loading = signal(true);
     readonly notFound = signal(false);
     readonly article = signal<SupportKbArticle | null>(null);
     readonly categoryLabel = signal('');
     readonly liveEndpoints = signal<SupportLiveEndpoint[]>([]);
+    readonly livePlans = signal<SupportLivePlan[]>([]);
     readonly relatedArticles = signal<SupportKbArticle[]>([]);
+    readonly activeSectionId = signal<string>('overview');
+
+    readonly tocSections = computed<GuideTocSection[]>(() => {
+        const g = this.article();
+        if (!g) return [];
+        const list: GuideTocSection[] = [{ id: 'overview', fallbackLabel: 'Overview' }];
+        if (this.livePlans().length > 0) {
+            list.push({ id: 'live-plans', fallbackLabel: 'Active Plans & Live Pricing' });
+        }
+        if (g.comparisonTable?.rows?.length) {
+            list.push({ id: 'comparison', fallbackLabel: g.comparisonTable.caption || 'Comparison' });
+        }
+        if (g.steps?.length) {
+            list.push({ id: 'steps', labelKey: 'supportHub.guideDetail.stepByStep', fallbackLabel: 'Step-by-step' });
+        }
+        if (this.liveEndpoints().length > 0) {
+            list.push({ id: 'endpoints', labelKey: 'supportHub.guideDetail.liveEndpointsTitle', fallbackLabel: 'Live Endpoints' });
+        }
+        if (g.proTips?.length) {
+            list.push({ id: 'notes', labelKey: 'supportHub.guideDetail.proTips', fallbackLabel: 'Key Notes' });
+        }
+        return list;
+    });
 
     // Interactive API Call Builder state
     readonly paramValues = signal<Record<string, string>>({});
@@ -187,6 +231,27 @@ export class SupportGuideDetailPageComponent implements OnInit {
                     this._loadArticle(articleId);
                 }
             });
+    }
+
+    ngOnDestroy(): void {
+        this._scrollSpyCleanup?.();
+        this._scrollSpyCleanup = null;
+    }
+
+    scrollToSection(sectionId: string, event?: Event): void {
+        event?.preventDefault();
+        this.activeSectionId.set(sectionId);
+        const target = this._host.nativeElement.querySelector<HTMLElement>(`#${sectionId}`);
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            target.focus({ preventScroll: true });
+        }
+    }
+
+    formatUsd(amount: number | undefined): string {
+        const n = Number(amount ?? 0);
+        if (!Number.isFinite(n)) return '$0';
+        return Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`;
     }
 
     backToGuides(): void {
@@ -325,7 +390,9 @@ export class SupportGuideDetailPageComponent implements OnInit {
                     this.article.set(res.article);
                     this.categoryLabel.set(res.categoryLabel || res.article.category);
                     this.liveEndpoints.set(res.liveEndpoints || []);
+                    this.livePlans.set(res.livePlans || []);
                     this.relatedArticles.set(res.relatedArticles || []);
+                    this.activeSectionId.set('overview');
 
                     // Seed default parameter values for interactive call helper
                     const defaults: Record<string, string> = {};
@@ -334,11 +401,34 @@ export class SupportGuideDetailPageComponent implements OnInit {
                     }
                     this.paramValues.set(defaults);
                     this.loading.set(false);
+                    setTimeout(() => this._bindScrollSpy(), 0);
                 },
                 error: () => {
                     this.notFound.set(true);
                     this.loading.set(false);
                 },
             });
+    }
+
+    private _bindScrollSpy(): void {
+        this._scrollSpyCleanup?.();
+        this._scrollSpyCleanup = null;
+
+        const root = this._host.nativeElement;
+        const sections = Array.from(root.querySelectorAll<HTMLElement>('article section[id], article header[id]'));
+        if (!sections.length || typeof IntersectionObserver === 'undefined') return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const visible = entries.find((e) => e.isIntersecting);
+                if (visible?.target?.id) {
+                    this.activeSectionId.set(visible.target.id);
+                }
+            },
+            { rootMargin: '-18% 0px -65% 0px', threshold: 0 }
+        );
+
+        for (const section of sections) observer.observe(section);
+        this._scrollSpyCleanup = (): void => observer.disconnect();
     }
 }

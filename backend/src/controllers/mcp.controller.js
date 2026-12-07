@@ -11,6 +11,7 @@ const config = require("../config");
 const toolsManifest = require("../config/tools-manifest.json");
 const smartReportsMcp = require("../config/smart-reports-mcp-tools.json");
 const teamRbacMcp = require("../config/team-rbac-mcp-tools.json");
+const vehicleReportsMcp = require("../config/vehicle-reports-mcp-tools.json");
 const { extractClientBearerToken } = require("../config/smart-report-auth-policy");
 
 const PROTOCOL_VERSION = "2025-03-26";
@@ -36,7 +37,11 @@ const RESERVED_ID_LITERALS = new Set([
 const buildToolRegistry = () => {
 	const registry = new Map();
 
-	for (const tool of [...(smartReportsMcp.tools || []), ...(teamRbacMcp.tools || [])]) {
+	for (const tool of [
+		...(smartReportsMcp.tools || []),
+		...(teamRbacMcp.tools || []),
+		...(vehicleReportsMcp.tools || []),
+	]) {
 		registry.set(tool.name, {
 			name: tool.name,
 			description: tool.description,
@@ -119,6 +124,11 @@ const validateToolPayloadBounds = (toolName, payload) => {
 	if (toolName === "smart_report_send_email") {
 		if (Array.isArray(payload.recipients) && payload.recipients.length > MAX_EMAIL_RECIPIENTS) {
 			throw new Error(`recipients cannot exceed ${MAX_EMAIL_RECIPIENTS} addresses`);
+		}
+	}
+	if (toolName === "vehicle_report_generate") {
+		if (payload.webhookUrl && !String(payload.webhookUrl).startsWith("https://")) {
+			throw new Error("webhookUrl must use https://");
 		}
 	}
 };
@@ -266,7 +276,9 @@ const handleToolCall = async ({ ctx, requestId, params, registry, httpClient }) 
 	const isPdfDownload = tool.name === "smart_report_download_pdf";
 	const includeBase64 = Boolean(payload.includeBase64);
 	if (isPdfDownload) delete payload.includeBase64;
-	if (tool.name === "smart_report_run") payload.createdByChannel = "mcp";
+	if (tool.name === "smart_report_run" || tool.name === "vehicle_report_generate") {
+		payload.createdByChannel = "mcp";
+	}
 
 	const upstreamBase = (config.verifik?.apiUrl || "https://api.verifik.co").replace(/\/$/, "");
 	const upstreamUrl = `${upstreamBase}${resolvedPath}`;
