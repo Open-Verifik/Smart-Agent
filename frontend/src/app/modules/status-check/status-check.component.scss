@@ -1,7 +1,96 @@
-/* Component styles */
-.status-tick {
-    @apply w-1.5 h-6 rounded-sm transition-all duration-200;
+.sc-overview-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-items: stretch;
 }
-.status-tick:hover {
-    @apply scale-125;
+
+.sc-sla-slot:not(:has(> app-availability-card > section)) {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .sc-overview-grid:has(> .sc-sla-slot > app-availability-card > section) {
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+}
+
+.sc-kpi-wrap {
+    container-type: inline-size;
+    container-name: sc-kpi;
+}
+
+.sc-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+@container sc-kpi (inline-size >= 700px) {
+    .sc-kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.sc-kpi-value {
+    font-size: clamp(1.125rem, 3.6cqi, 1.5rem);
+    line-height: 1.15;
+}
+
+.sc-country-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(120, 113, 108, 0.35) transparent;
+
+    &::-webkit-scrollbar {
+        height: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: rgba(120, 113, 108, 0.35);
+        border-radius: 9999px;
+    }
+
+    button {
+        outline-offset: -2px;
+    }
+}
+
+.sc-tick {
+    flex: 1 1 0%;
+    min-width: 0;
+    height: 1.75rem;
+    border-radius: 2px;
+    border: 0;
+    padding: 0;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        transform: scaleY(1.15);
+    }
+
+    &:focus-visible {
+        outline: 2px solid #6366f1;
+        outline-offset: 1px;
+    }
+}
+
+select.sc-select {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    background-image: none !important;
+
+    &::picker-icon {
+        display: none !important;
+    }
+
+    &::-ms-expand {
+        display: none;
+    }
 }

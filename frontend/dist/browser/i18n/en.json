@@ -3258,6 +3258,43 @@
             "error_delete": "Error deleting subscription",
             "filter_subscribed": "Subscribed only",
             "filter_subscribed_tooltip": "Show only APIs where you enabled alerts"
+        },
+        "overview": {
+            "breadcrumb": "SmartMonitor",
+            "title": "Live Service Health",
+            "subtitle": "Real-time availability across {{count}} active identity and registry endpoints.",
+            "global_operational": "{{pct}}% Operational",
+            "operational": "Operational",
+            "issues": "Degraded / Down",
+            "subscribed": "Subscribed",
+            "median_latency": "Median Latency",
+            "sla_badge": "Target {{target}}% SLA",
+            "unmeasured_note": "{{count}} limited or awaiting"
+        },
+        "filters": {
+            "all": "All",
+            "issues": "Issues",
+            "subscribed": "Subscribed",
+            "all_categories": "All Categories",
+            "all_markets": "All Markets",
+            "clear": "Clear filters"
+        },
+        "sparkline": {
+            "min": "Min",
+            "avg": "Avg",
+            "max": "Max",
+            "aria_label": "Response time sparkline for {{name}}, min {{min}} ms, avg {{avg}} ms, max {{max}} ms"
+        },
+        "pagination": {
+            "showing": "Showing {{start}}–{{end}} of {{total}}",
+            "per_page": "{{count}} per page",
+            "previous": "Previous",
+            "next": "Next",
+            "checked_progress": "{{checked}} / {{total}} checked",
+            "checking": "Checking…",
+            "scan_all": "Scan all",
+            "stop_scan": "Stop scan",
+            "scan_issues_hint": "Checked {{checked}} of {{total}} endpoints so far. Scan remaining endpoints to find all active issues."
         }
     },
     "smartMonitor": {
