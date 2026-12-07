@@ -13905,5 +13905,11 @@
             "needHumanHelp": "チケットを作成",
             "notFoundTitle": "ガイドが見つかりません"
         }
+    },
+    "seasonal": {
+        "holidayBadge": "ウィンターリリース · ハッピーホリデー",
+        "snowToggle": "雪エフェクト",
+        "snowOn": "ON",
+        "snowOff": "OFF"
     }
 }
