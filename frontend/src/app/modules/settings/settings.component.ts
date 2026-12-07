@@ -3,9 +3,11 @@ import {
     ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
+    effect,
     inject,
     OnDestroy,
     OnInit,
+    untracked,
     ViewEncapsulation,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -17,6 +19,11 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FuseMediaWatcherService } from '@fuse/services/media-watcher';
 import { TranslocoModule } from '@jsverse/transloco';
+import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
+import {
+    settingsPanelIdForSlug,
+    shouldDeferCompanyVerificationDeepLink,
+} from 'app/core/account/company-verification-link';
 import { StaffPermissionService } from 'app/core/permissions/staff-permission.service';
 import { StaffAction, StaffResource } from 'app/core/permissions/staff-permission.types';
 import { Subject, takeUntil } from 'rxjs';
@@ -88,6 +95,7 @@ interface SettingsSection {
 export class SettingsComponent implements OnInit, OnDestroy {
     private _unsubscribeAll = new Subject<void>();
     readonly permService = inject(StaffPermissionService);
+    readonly accountEnv = inject(AccountEnvironmentService);
 
     drawerMode: 'over' | 'side' = 'side';
     drawerOpened = true;
@@ -226,6 +234,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         my_access: 'my-access',
         security: 'security',
         notifications: 'notifications',
+        // KYB-only. Hidden accounts never navigate here; the alias falls back to general.
         company_verification: 'company-verification',
         general: 'general',
         team: 'team',
@@ -243,6 +252,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         'my-access': 'my_access',
         security: 'security',
         notifications: 'notifications',
+        // Resolved through settingsPanelIdForSlug: general when the panel is hidden.
         'company-verification': 'company_verification',
         general: 'general',
         team: 'team',
@@ -262,6 +272,23 @@ export class SettingsComponent implements OnInit, OnDestroy {
         private _router: Router
     ) {
         this._loadUserData();
+        // my-kyb arrives after the route. Re-apply a company-verification deep link
+        // once the flag is known so KYB accounts still open this panel.
+        effect(() => {
+            const visible = this.accountEnv.kybOnboardingEnabled();
+            const pending = this._companyVerificationDecisionPending();
+            const slug = this._route.snapshot.params['panel'];
+            untracked(() => {
+                this._cdr.markForCheck();
+                if (slug !== 'company-verification') {
+                    return;
+                }
+                if (!visible && pending) {
+                    return;
+                }
+                this._applyRouteSlug(slug);
+            });
+        });
     }
 
     ngOnInit(): void {
@@ -280,6 +307,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
             .map((section) => {
                 const panels: SettingsPanel[] = [];
                 for (const panel of section.panels) {
+                    if (
+                        panel.id === 'company_verification' &&
+                        !this.accountEnv.kybOnboardingEnabled()
+                    ) {
+                        continue;
+                    }
+
                     if (panel.staffOnly && !isStaff) {
                         continue;
                     }
@@ -319,6 +353,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }
 
     selectPanel(panelId: string): void {
+        if (panelId === 'company_verification' && !this.accountEnv.kybOnboardingEnabled()) {
+            if (!this._companyVerificationDecisionPending()) {
+                void this._router.navigate(['/settings', 'general']);
+            }
+            return;
+        }
+
         const panel = this._findPanel(panelId);
         if (panel?.disabled) return;
 
@@ -387,31 +428,61 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
     private _observeRouteChanges(): void {
         this._route.params.pipe(takeUntil(this._unsubscribeAll)).subscribe((params) => {
-            const slug = params['panel'];
-            if (!slug) return;
+            this._applyRouteSlug(params['panel']);
+        });
+    }
 
-            const panelId = this._slugToPanel[slug] || slug;
-            const panel = this._findPanel(panelId);
-            if (panel && !panel.disabled) {
-                if (
-                    panel.permission &&
-                    this.permService.isStaff() &&
-                    !this.permService.can(panel.permission.resource, panel.permission.action ?? 'read')
-                ) {
-                    void this._router.navigate(['/access-restricted'], {
-                        queryParams: {
-                            resource: panel.permission.resource,
-                            action: panel.permission.action ?? 'read',
-                            from: `/settings/${slug}`,
-                        },
-                        replaceUrl: true,
-                    });
-                    return;
-                }
-                this._onPanelChanged(panelId);
-            } else {
-                this._router.navigate(['/settings', 'profile'], { replaceUrl: true });
+    /**
+     * `company-verification` opens the KYB panel only when `kybOnboardingEnabled()` is true.
+     * Otherwise the deep link is replaced with the workspace general panel.
+     * The alias waits until my-kyb settles so an enabled account is not sent to general early.
+     */
+    private _applyRouteSlug(slug: string | undefined): void {
+        if (!slug) return;
+
+        const visible = this.accountEnv.kybOnboardingEnabled();
+        if (slug === 'company-verification' && !visible && this._companyVerificationDecisionPending()) {
+            return;
+        }
+
+        const panelId = settingsPanelIdForSlug(slug, this._slugToPanel, visible);
+        if (slug === 'company-verification' && panelId === 'general') {
+            void this._router.navigate(['/settings', 'general'], { replaceUrl: true });
+            return;
+        }
+
+        const panel = this._findPanel(panelId);
+        if (panel && !panel.disabled) {
+            if (
+                panel.permission &&
+                this.permService.isStaff() &&
+                !this.permService.can(panel.permission.resource, panel.permission.action ?? 'read')
+            ) {
+                void this._router.navigate(['/access-restricted'], {
+                    queryParams: {
+                        resource: panel.permission.resource,
+                        action: panel.permission.action ?? 'read',
+                        from: `/settings/${slug}`,
+                    },
+                    replaceUrl: true,
+                });
+                return;
             }
+            if (this.selectedPanel !== panelId) {
+                this._onPanelChanged(panelId);
+            }
+        } else {
+            this._router.navigate(['/settings', 'profile'], { replaceUrl: true });
+        }
+    }
+
+    private _companyVerificationDecisionPending(): boolean {
+        return shouldDeferCompanyVerificationDeepLink({
+            kybOnboardingEnabled: this.accountEnv.kybOnboardingEnabled(),
+            kybStatusKnown: this.accountEnv.kybStatus() !== null,
+            kybStatusLoading: this.accountEnv.kybStatusLoading(),
+            isAuthenticated: this.accountEnv.isAuthenticated(),
+            sessionHydrated: this.accountEnv.sessionHydrated(),
         });
     }
 
