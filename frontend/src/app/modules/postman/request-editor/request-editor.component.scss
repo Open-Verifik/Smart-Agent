@@ -275,7 +275,15 @@ select.postman-param-value-select::-ms-expand {
     overflow-y: auto;
     overscroll-behavior: contain;
     container-type: scroll-state;
-    scrollbar-width: thin;
+    /* Invisible scrollbar: wheel, trackpad, touch and keyboard scrolling still work. */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
 }
 
 .postman-pane-scroll::before,
@@ -293,13 +301,22 @@ select.postman-param-value-select::-ms-expand {
 .postman-pane-scroll::before {
     inset-block-start: 0;
     margin-block-end: -0.75rem;
-    background: radial-gradient(farthest-side at 50% 0, rgb(15 23 42 / 0.1), transparent);
+    background: radial-gradient(farthest-side at 50% 0, rgb(15 23 42 / 0.16), transparent);
 }
 
 .postman-pane-scroll::after {
     inset-block-end: 0;
     margin-block-start: -0.75rem;
-    background: radial-gradient(farthest-side at 50% 100%, rgb(15 23 42 / 0.1), transparent);
+    background: radial-gradient(farthest-side at 50% 100%, rgb(15 23 42 / 0.16), transparent);
+}
+
+/* With the scrollbar hidden the edge shadows are the only scroll cue, so keep them visible on dark surfaces. */
+:host-context(.dark) .postman-pane-scroll::before {
+    background: radial-gradient(farthest-side at 50% 0, rgb(0 0 0 / 0.6), transparent);
+}
+
+:host-context(.dark) .postman-pane-scroll::after {
+    background: radial-gradient(farthest-side at 50% 100%, rgb(0 0 0 / 0.6), transparent);
 }
 
 @container scroll-state(scrollable: block-start) {
