@@ -120,9 +120,9 @@ import { isClientVisibleBatchDependencyField } from '../../smart-batch/smart-bat
                                 tabindex="0"
                                 role="region"
                                 [attr.aria-label]="'postman.requestEditor.about.parameters' | transloco"
-                                class="overflow-x-auto max-w-full rounded-xl border border-slate-200 dark:border-slate-700"
+                                class="about-params-region overflow-x-auto max-w-full rounded-xl border border-slate-200 dark:border-slate-700"
                             >
-                                <table class="w-full text-left text-sm">
+                                <table class="about-params-table w-full text-left text-sm">
                                     <thead
                                         class="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800/60 dark:text-slate-400"
                                     >
@@ -159,17 +159,29 @@ import { isClientVisibleBatchDependencyField } from '../../smart-batch/smart-bat
                                     <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                                         @for (row of paramsRows(); track row.field) {
                                             <tr class="align-top">
-                                                <td class="px-3 py-2 font-mono text-slate-700 dark:text-slate-200">
+                                                <th
+                                                    scope="row"
+                                                    class="px-3 py-2 font-mono font-medium text-slate-800 dark:text-slate-100"
+                                                >
                                                     {{ row.field }}
-                                                </td>
-                                                <td class="px-3 py-2 text-slate-600 dark:text-slate-300">
+                                                </th>
+                                                <td
+                                                    class="px-3 py-2 text-slate-600 dark:text-slate-300"
+                                                    [attr.data-label]="'postman.requestEditor.about.paramsColumns.type' | transloco"
+                                                >
                                                     {{ row.type || '—' }}
                                                 </td>
-                                                <td class="px-3 py-2 text-slate-600 dark:text-slate-300">
+                                                <td
+                                                    class="px-3 py-2 text-slate-600 dark:text-slate-300"
+                                                    [attr.data-label]="'postman.requestEditor.about.paramsColumns.required' | transloco"
+                                                >
                                                     {{ (row.required ? 'postman.requestEditor.about.yes' : 'postman.requestEditor.about.no') | transloco }}
                                                 </td>
                                                 @if (showConditionalColumn()) {
-                                                    <td class="px-3 py-2 text-slate-600 dark:text-slate-300 text-sm">
+                                                    <td
+                                                        class="px-3 py-2 text-slate-600 dark:text-slate-300 text-sm"
+                                                        [attr.data-label]="'postman.requestEditor.about.paramsColumns.conditional' | transloco"
+                                                    >
                                                         @if (row.conditionalHint) {
                                                             {{ row.conditionalHint }}
                                                         } @else {
@@ -178,12 +190,18 @@ import { isClientVisibleBatchDependencyField } from '../../smart-batch/smart-bat
                                                     </td>
                                                 }
                                                 @if (showDateFormatColumn()) {
-                                                    <td class="px-3 py-2 text-slate-600 dark:text-slate-300 font-mono text-xs">
+                                                    <td
+                                                        class="px-3 py-2 text-slate-600 dark:text-slate-300 font-mono text-xs"
+                                                        [attr.data-label]="'postman.requestEditor.about.paramsColumns.dateFormat' | transloco"
+                                                    >
                                                         {{ row.dateFormat || '—' }}
                                                     </td>
                                                 }
                                                 @if (showAllowedColumn()) {
-                                                    <td class="px-3 py-2">
+                                                    <td
+                                                        class="about-params-allowed px-3 py-2"
+                                                        [attr.data-label]="'postman.requestEditor.about.paramsColumns.allowed' | transloco"
+                                                    >
                                                         @if (row.allowed?.length) {
                                                             <div class="flex flex-wrap gap-1">
                                                                 @for (allowed of row.allowed; track allowed) {
@@ -198,7 +216,10 @@ import { isClientVisibleBatchDependencyField } from '../../smart-batch/smart-bat
                                                         }
                                                     </td>
                                                 }
-                                                <td class="px-3 py-2 text-slate-600 dark:text-slate-300">
+                                                <td
+                                                    class="about-params-description px-3 py-2 text-slate-600 dark:text-slate-300"
+                                                    [attr.data-label]="'postman.requestEditor.about.paramsColumns.description' | transloco"
+                                                >
                                                     {{ row.description || '—' }}
                                                 </td>
                                             </tr>
@@ -332,6 +353,74 @@ import { isClientVisibleBatchDependencyField } from '../../smart-batch/smart-bat
                 color: rgb(226 232 240);
                 border-radius: 0.5rem;
                 margin: 0;
+            }
+
+            /* Parameters table: sizes itself to the About pane, not the viewport. */
+            .about-params-region {
+                container: about-params / inline-size;
+            }
+
+            /* Wide pane: keep the table, but stop value chips and descriptions collapsing
+               into one-word-per-line columns. */
+            @container about-params (width >= 600px) {
+                .about-params-table .about-params-allowed {
+                    min-inline-size: 14rem;
+                }
+
+                .about-params-table .about-params-description {
+                    min-inline-size: 16rem;
+                }
+            }
+
+            /* Narrow pane (the usual split view): one stacked card per parameter,
+               each value labelled so it still reads as "Type: String". */
+            @container about-params (width < 600px) {
+                .about-params-table,
+                .about-params-table thead,
+                .about-params-table tbody,
+                .about-params-table tr,
+                .about-params-table th,
+                .about-params-table td {
+                    display: block;
+                }
+
+                .about-params-table thead {
+                    display: none;
+                }
+
+                .about-params-table tbody tr {
+                    padding: 0.75rem 0.875rem;
+                }
+
+                .about-params-table tbody th {
+                    padding: 0 0 0.375rem;
+                    font-size: 0.8125rem;
+                    overflow-wrap: anywhere;
+                }
+
+                .about-params-table td {
+                    display: grid;
+                    grid-template-columns: 6.5rem minmax(0, 1fr);
+                    gap: 0.75rem;
+                    align-items: baseline;
+                    padding: 0.2rem 0;
+                    min-inline-size: 0;
+                    overflow-wrap: anywhere;
+                }
+
+                .about-params-table td::before {
+                    content: attr(data-label);
+                    font-family: ui-sans-serif, system-ui, sans-serif;
+                    font-size: 0.6875rem;
+                    font-weight: 600;
+                    letter-spacing: 0.04em;
+                    text-transform: uppercase;
+                    color: rgb(100 116 139);
+                }
+            }
+
+            :host-context(.dark) .about-params-table td::before {
+                color: rgb(148 163 184);
             }
         `,
     ],
