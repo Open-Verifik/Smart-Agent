@@ -1,32 +1,25 @@
 import { CommonModule } from '@angular/common';
 import {
-    AfterViewInit,
     ChangeDetectorRef,
     Component,
+    ElementRef,
     inject,
     OnDestroy,
     OnInit,
+    ViewChild,
 } from '@angular/core';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatOptionModule } from '@angular/material/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import ApexCharts from 'apexcharts';
 import { DateTime } from 'luxon';
-import { catchError, forkJoin, Observable, of, Subject, takeUntil } from 'rxjs';
+import { catchError, finalize, from, mergeMap, Observable, of, Subject, takeUntil, tap } from 'rxjs';
 import { postmanCountryFlagUi, PostmanCountryFlagUi } from '../postman/postman-country.util';
 import { AvailabilityCardComponent } from './availability-card/availability-card.component';
 import { StatusCheckService } from './status-check.service';
 import {
-    AWAITING,
     HISTORY_POINTS,
     adminChartPoints,
     cardStatus,
@@ -35,6 +28,18 @@ import {
     measuredCount,
     uptimePercentage,
 } from './status-lane.util';
+import {
+    buildStatusLatencySparkline,
+    StatusOverviewSummary,
+    summarizeStatusOverview,
+} from './status-overview.util';
+import {
+    DEFAULT_STATUS_PAGE_SIZE,
+    PageWindowItem,
+    STATUS_PAGE_SIZE_OPTIONS,
+    buildStatusPageWindow,
+    paginateStatusItems,
+} from './status-pagination.util';
 
 @Component({
     selector: 'status-check',
@@ -42,40 +47,55 @@ import {
     imports: [
         CommonModule,
         TranslocoModule,
-        MatProgressSpinnerModule,
         MatButtonModule,
         MatIconModule,
-        MatFormFieldModule,
-        MatInputModule,
         FormsModule,
-        ReactiveFormsModule,
-        MatSlideToggleModule,
         MatTooltipModule,
-        MatSelectModule,
-        MatOptionModule,
         MatDialogModule,
         AvailabilityCardComponent,
     ],
     templateUrl: './status-check.component.html',
     styleUrls: ['./status-check.component.scss'],
 })
-export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
+export class StatusCheckComponent implements OnInit, OnDestroy {
     private _statusCheckService = inject(StatusCheckService);
     private _cdr = inject(ChangeDetectorRef);
     private _translocoService = inject(TranslocoService);
     private _dialog = inject(MatDialog);
 
+    @ViewChild('countryStrip') private _countryStrip?: ElementRef<HTMLElement>;
+
     private _unsubscribeAll: Subject<any> = new Subject<any>();
+    private _pageHydrateCancel$ = new Subject<void>();
+    private _scanAllCancel$ = new Subject<void>();
 
     public dataSource: any[] = [];
     public filteredData: any[] = [];
+    public pagedData: any[] = [];
     public loading: boolean = false;
+
+    // Pagination & Lazy Status Loading
+    public currentPage: number = 1;
+    public pageSize: number = DEFAULT_STATUS_PAGE_SIZE;
+    public readonly pageSizeOptions = STATUS_PAGE_SIZE_OPTIONS;
+    public totalPages: number = 1;
+    public displayStart: number = 0;
+    public displayEnd: number = 0;
+    public pageNumbers: PageWindowItem[] = [];
+    public hydratedCount: number = 0;
+    public scanningAll: boolean = false;
+
+    private _statusCache = new Map<string, any[]>();
+    private readonly _pageHydrateConcurrency = 6;
+    private readonly _scanAllConcurrency = 4;
 
     // Search & Filters
     public searchInput: string = '';
     public selectedCountry: string | null = null;
     public selectedCategory: string | null = null;
     public showOnlySubscribed: boolean = false;
+    public healthFilter: 'all' | 'issues' | 'subscribed' = 'all';
+    public overviewSummary: StatusOverviewSummary = summarizeStatusOverview([]);
 
     // Filter Options
     public countries: any[] = [];
@@ -89,10 +109,6 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
         'colombia_api_vehicle_complete_by_vin',
         'colombia_api_vehicle_complete_by_plate',
     ];
-    private sameData: any[] = [];
-
-    // Track active charts to destroy them
-    private activeCharts: Map<string, ApexCharts> = new Map();
 
     private _subscriptions: any[] = [];
 
@@ -109,17 +125,13 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
         });
     }
 
-    ngAfterViewInit(): void {
-        // Logic for charts usually handled on demand when toggling view
-    }
-
     ngOnDestroy(): void {
+        this._pageHydrateCancel$.next();
+        this._pageHydrateCancel$.complete();
+        this._scanAllCancel$.next();
+        this._scanAllCancel$.complete();
         this._unsubscribeAll.next(null);
         this._unsubscribeAll.complete();
-
-        // Destroy all charts
-        this.activeCharts.forEach((chart) => chart.destroy());
-        this.activeCharts.clear();
     }
 
     getFeatures(): void {
@@ -179,7 +191,7 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
             });
     }
 
-    private updateSubscriptionInfo(): void {
+    private syncSubscriptionsToDataSource(): void {
         if (!this.dataSource.length || !this._subscriptions.length) return;
 
         this.dataSource.forEach((item) => {
@@ -189,8 +201,14 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
             item.subject.isSubscribed = !!found;
             item.subject.subscription = found || null;
         });
+    }
 
-        this.applyFilters();
+    private updateSubscriptionInfo(): void {
+        if (!this.dataSource.length || !this._subscriptions.length) return;
+
+        this.syncSubscriptionsToDataSource();
+        this.applyFilters(this.healthFilter === 'subscribed');
+        this.refreshOverviewSummary();
         this._cdr.markForCheck();
     }
 
@@ -249,82 +267,220 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     getUptimes(): void {
-        const promises = this.generatePromises(this.featureCodes);
+        this._pageHydrateCancel$.next();
+        this._scanAllCancel$.next();
+        this.scanningAll = false;
+        this._statusCache.clear();
 
-        const methodMap = promises.map((p) => p.method);
-        const obsList = promises.map((p) => p.promise);
-
-        if (obsList.length === 0) {
+        if (this.featureCodes.length === 0) {
+            this.dataSource = [];
+            this.filteredData = [];
+            this.pagedData = [];
+            this.hydratedCount = 0;
             this.loading = false;
+            this.refreshOverviewSummary();
+            this._cdr.markForCheck();
             return;
         }
 
-        this.dataSource = [];
-        this.sameData = [];
-
-        forkJoin(obsList)
-            .pipe(takeUntil(this._unsubscribeAll))
-            .subscribe({
-                next: (results) => {
-                    for (let index = 0; index < results.length; index++) {
-                        const resultData = results[index]?.data || [];
-                        const method = methodMap[index];
-
-                        if (this.sameCodeData.includes(method.code)) {
-                            if (!this.sameData.length) {
-                                this.sameData = resultData;
-                            }
-                            this.processStatusRecord([...this.sameData], method);
-                            continue;
-                        }
-
-                        this.processStatusRecord(resultData, method);
-                    }
-
-                    /** Unmeasured endpoints sort last: they are not 100%, they are unknown. */
-                    this.dataSource.sort((a, b) => {
-                        const left = a.subject.percentage;
-                        const right = b.subject.percentage;
-
-                        if (left === null && right === null) return 0;
-                        if (left === null) return 1;
-                        if (right === null) return -1;
-
-                        return right - left;
-                    });
-
-                    this.applyFilters();
-                    this.loading = false;
-                    this._cdr.markForCheck();
-                },
-                error: (err) => {
-                    this.loading = false;
-                    this._cdr.markForCheck();
-                },
-                complete: () => {
-                    this.updateSubscriptionInfo();
-                },
-            });
+        this.dataSource = this.featureCodes.map((method) => this.createPendingRecord(method));
+        this.syncSubscriptionsToDataSource();
+        this.currentPage = 1;
+        this.hydratedCount = 0;
+        this.loading = false;
+        this.refreshOverviewSummary();
+        this.applyFilters(true);
+        this._cdr.markForCheck();
     }
 
-    generatePromises(features: any[]): Array<{ method: any; promise: Observable<any> }> {
-        const promises = [];
-        for (const method of features) {
-            const payload = {
-                where_code: method.code,
+    private cacheKeyFor(code: string): string {
+        return this.sameCodeData.includes(code) ? '__vehicle_complete__' : code;
+    }
+
+    private createPendingRecord(method: any): any {
+        const points = adminChartPoints([], HISTORY_POINTS);
+        return {
+            data: points,
+            subject: {
+                method,
+                showGraph: false,
+                statusLoaded: false,
+                statusLoading: false,
+                percentage: null,
+                measuredPoints: 0,
+                firstDate: null,
+                lastDate: null,
+                lastResponseTime: null,
+                currentStatus: cardStatus(null),
+                sparkline: buildStatusLatencySparkline(points, 260, 56),
+                publicMessage: null,
+                isSubscribed: false,
+                subscription: null,
+            },
+        };
+    }
+
+    private applyRecordsToItem(item: any, listStatusRecord: any[]): void {
+        const points = adminChartPoints(listStatusRecord, HISTORY_POINTS);
+        const latest = latestChartPoint(points);
+
+        item.data = points;
+        item.subject.percentage = uptimePercentage(points);
+        item.subject.measuredPoints = measuredCount(points);
+        item.subject.firstDate = points.find((point) => point.createdAt)?.createdAt ?? null;
+        item.subject.lastDate = latest?.createdAt ?? null;
+        item.subject.lastResponseTime = latest?.responseTime ?? null;
+        item.subject.currentStatus = cardStatus(latest);
+        item.subject.sparkline = buildStatusLatencySparkline(points, 260, 56);
+        item.subject.publicMessage = latest?.publicMessage || null;
+        item.subject.statusLoaded = true;
+        item.subject.statusLoading = false;
+    }
+
+    private applyRecordsForCacheKey(cacheKey: string, rows: any[]): void {
+        this._statusCache.set(cacheKey, rows);
+
+        for (const item of this.dataSource) {
+            if (this.cacheKeyFor(item.subject.method.code) === cacheKey) {
+                this.applyRecordsToItem(item, rows);
+            }
+        }
+
+        this.refreshOverviewSummary();
+
+        if (this.healthFilter === 'issues') {
+            this.applyFilters(false);
+        }
+    }
+
+    private clearLoadingForCacheKey(cacheKey: string): void {
+        for (const item of this.dataSource) {
+            if (this.cacheKeyFor(item.subject.method.code) === cacheKey) {
+                item.subject.statusLoading = false;
+            }
+        }
+    }
+
+    private fetchStatusRecordForKey(cacheKey: string, code: string): Observable<any> {
+        return this._statusCheckService
+            .getStatusRecord({
+                where_code: code,
                 page: 1,
                 perPage: HISTORY_POINTS,
                 sort: '-createdAt',
-            };
+            })
+            .pipe(
+                catchError(() => of({ data: [] })),
+                tap((res) => {
+                    this.applyRecordsForCacheKey(cacheKey, res?.data || []);
+                }),
+                finalize(() => {
+                    this.clearLoadingForCacheKey(cacheKey);
+                    this._cdr.markForCheck();
+                })
+            );
+    }
 
-            promises.push({
-                method: method,
-                promise: this._statusCheckService
-                    .getStatusRecord(payload)
-                    .pipe(catchError(() => of({ data: [] }))),
-            });
+    private hydrateVisiblePage(): void {
+        this._pageHydrateCancel$.next();
+
+        const requests: Array<{ cacheKey: string; code: string }> = [];
+        const queuedKeys = new Set<string>();
+
+        for (const item of this.pagedData) {
+            const code = item.subject.method.code;
+            const cacheKey = this.cacheKeyFor(code);
+
+            if (this._statusCache.has(cacheKey)) {
+                if (!item.subject.statusLoaded) {
+                    this.applyRecordsToItem(item, this._statusCache.get(cacheKey) || []);
+                }
+                continue;
+            }
+
+            item.subject.statusLoading = true;
+            if (!queuedKeys.has(cacheKey)) {
+                queuedKeys.add(cacheKey);
+                requests.push({ cacheKey, code });
+            }
         }
-        return promises;
+
+        if (requests.length === 0) {
+            this._cdr.markForCheck();
+            return;
+        }
+
+        from(requests)
+            .pipe(
+                mergeMap(
+                    (req) => this.fetchStatusRecordForKey(req.cacheKey, req.code),
+                    this._pageHydrateConcurrency
+                ),
+                takeUntil(this._pageHydrateCancel$),
+                takeUntil(this._unsubscribeAll)
+            )
+            .subscribe();
+    }
+
+    scanAllStatuses(): void {
+        if (this.scanningAll) return;
+
+        this._scanAllCancel$.next();
+
+        const requests: Array<{ cacheKey: string; code: string }> = [];
+        const queuedKeys = new Set<string>();
+
+        for (const item of this.dataSource) {
+            const code = item.subject.method.code;
+            const cacheKey = this.cacheKeyFor(code);
+
+            if (this._statusCache.has(cacheKey)) {
+                if (!item.subject.statusLoaded) {
+                    this.applyRecordsToItem(item, this._statusCache.get(cacheKey) || []);
+                }
+                continue;
+            }
+
+            if (!queuedKeys.has(cacheKey)) {
+                queuedKeys.add(cacheKey);
+                requests.push({ cacheKey, code });
+            }
+        }
+
+        if (requests.length === 0) {
+            this.scanningAll = false;
+            this.refreshOverviewSummary();
+            this._cdr.markForCheck();
+            return;
+        }
+
+        this.scanningAll = true;
+        this._cdr.markForCheck();
+
+        from(requests)
+            .pipe(
+                mergeMap((req) => {
+                    for (const item of this.dataSource) {
+                        if (this.cacheKeyFor(item.subject.method.code) === req.cacheKey) {
+                            item.subject.statusLoading = true;
+                        }
+                    }
+                    return this.fetchStatusRecordForKey(req.cacheKey, req.code);
+                }, this._scanAllConcurrency),
+                takeUntil(this._scanAllCancel$),
+                takeUntil(this._unsubscribeAll),
+                finalize(() => {
+                    this.scanningAll = false;
+                    this._cdr.markForCheck();
+                })
+            )
+            .subscribe();
+    }
+
+    stopScanAll(): void {
+        this._scanAllCancel$.next();
+        this.scanningAll = false;
+        this._cdr.markForCheck();
     }
 
     // Status lanes, so the template can colour a bar by what it means
@@ -409,107 +565,20 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     processStatusRecord(listStatusRecord: any[], method: any): void {
-        const points = adminChartPoints(listStatusRecord, HISTORY_POINTS);
-        const latest = latestChartPoint(points);
-
-        const record = {
-            data: points,
-            subject: {
-                method: method,
-                showGraph: false,
-                /**
-                 * Only the down lane is downtime, the unmeasured lane is left out of the
-                 * denominator, and nothing measurable yields null rather than 100.
-                 */
-                percentage: uptimePercentage(points),
-                measuredPoints: measuredCount(points),
-                firstDate: points.find((point) => point.createdAt)?.createdAt,
-                lastDate: latest?.createdAt,
-                currentStatus: cardStatus(latest),
-                publicMessage: latest?.publicMessage || null,
-                isSubscribed: false,
-                subscription: null,
-            },
-        };
-
+        const record = this.createPendingRecord(method);
+        this.applyRecordsToItem(record, listStatusRecord);
         this.dataSource.push(record);
     }
 
-    async toggleView(item: any, mode: 'uptime' | 'graph'): Promise<void> {
-        const id = item.subject.method.code;
-
-        // Cleanup existing chart if any
-        if (this.activeCharts.has(id)) {
-            this.activeCharts.get(id).destroy();
-            this.activeCharts.delete(id);
+    toggleView(item: any, mode: 'uptime' | 'graph'): void {
+        if (mode === 'graph' && !item.subject.sparkline) {
+            item.subject.sparkline = buildStatusLatencySparkline(item.data, 260, 56);
         }
-
-        if (mode === 'uptime') {
-            item.subject.showGraph = false;
-        } else {
-            item.subject.showGraph = true;
-            this._cdr.detectChanges(); // Update view to create the container for chart
-
-            // Wait a tick for DOM to update
-            setTimeout(() => {
-                const chartDiv = document.getElementById(`chart-${id}`);
-                if (chartDiv) {
-                    const options = this.getGraphOptions(item.data);
-                    const chart = new ApexCharts(chartDiv, options);
-                    chart.render();
-                    this.activeCharts.set(id, chart);
-                }
-            }, 0);
-        }
+        item.subject.showGraph = mode === 'graph';
     }
 
-    getGraphOptions(data: any[]): any {
-        const responseTimes = data.map((d) => d.responseTime || 0);
-        return {
-            series: [
-                {
-                    name: this._translocoService.translate('network.latency_unit'),
-                    data: responseTimes,
-                },
-            ],
-            chart: {
-                type: 'line',
-                height: 80,
-                sparkline: {
-                    enabled: true,
-                },
-                animations: {
-                    enabled: false,
-                },
-            },
-            stroke: {
-                curve: 'smooth',
-                width: 2,
-            },
-            colors: ['#4f46e5'],
-            tooltip: {
-                fixed: {
-                    enabled: false,
-                },
-                x: {
-                    show: false,
-                },
-                y: {
-                    title: {
-                        formatter: function (seriesName) {
-                            return '';
-                        },
-                    },
-                },
-                marker: {
-                    show: false,
-                },
-            },
-        };
-    }
-
-    // Unified Filter
-    applyFilters(): void {
+    // Unified Filter + Pagination Slice
+    applyFilters(hydrate: boolean = true): void {
         let data = [...this.dataSource];
 
         // Search
@@ -551,17 +620,117 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
             }
         }
 
-        // Subscribed only
-        if (this.showOnlySubscribed) {
+        // Health lane / Subscribed filter
+        if (this.healthFilter === 'issues') {
+            data = data.filter((item) => {
+                if (!item.subject?.statusLoaded) return false;
+                const lane = this.currentLane(item);
+                return lane === 'degraded' || lane === 'down';
+            });
+        } else if (this.healthFilter === 'subscribed' || this.showOnlySubscribed) {
             data = data.filter((item) => item.subject?.isSubscribed);
         }
 
         this.filteredData = data;
+
+        const slice = paginateStatusItems(this.filteredData, this.currentPage, this.pageSize);
+        this.currentPage = slice.page;
+        this.totalPages = slice.totalPages;
+        this.displayStart = slice.displayStart;
+        this.displayEnd = slice.displayEnd;
+        this.pagedData = slice.items;
+        this.pageNumbers = buildStatusPageWindow(this.currentPage, this.totalPages);
+
+        if (hydrate) {
+            this.hydrateVisiblePage();
+        }
+    }
+
+    goToPage(page: number | 'ellipsis'): void {
+        if (typeof page !== 'number') return;
+        const clamped = Math.min(Math.max(1, page), this.totalPages);
+        if (clamped === this.currentPage) return;
+
+        this.currentPage = clamped;
+        this.applyFilters(true);
+    }
+
+    prevPage(): void {
+        if (this.currentPage > 1) {
+            this.goToPage(this.currentPage - 1);
+        }
+    }
+
+    nextPage(): void {
+        if (this.currentPage < this.totalPages) {
+            this.goToPage(this.currentPage + 1);
+        }
+    }
+
+    setPageSize(size: number | string): void {
+        const numeric = Number(size);
+        if (!Number.isFinite(numeric) || numeric <= 0) return;
+
+        this.pageSize = numeric;
+        this.currentPage = 1;
+        this.applyFilters(true);
+    }
+
+    scrollCountries(delta: number): void {
+        this._countryStrip?.nativeElement?.scrollBy({ left: delta, behavior: 'smooth' });
+    }
+
+    countryDisplayLabel(country: string): string {
+        if (!country) return '';
+        return country.toLowerCase() === 'world' ? 'World' : country;
+    }
+
+    setHealthFilter(mode: 'all' | 'issues' | 'subscribed'): void {
+        this.healthFilter = mode;
+        this.showOnlySubscribed = mode === 'subscribed';
+        this.currentPage = 1;
+        this.applyFilters(true);
     }
 
     toggleSubscribedFilter(): void {
-        this.showOnlySubscribed = !this.showOnlySubscribed;
-        this.applyFilters();
+        this.setHealthFilter(this.healthFilter === 'subscribed' ? 'all' : 'subscribed');
+    }
+
+    clearFilters(): void {
+        this.searchInput = '';
+        this.selectedCountry = null;
+        this.selectedCategory = null;
+        this.healthFilter = 'all';
+        this.showOnlySubscribed = false;
+        this.currentPage = 1;
+        this.applyFilters(true);
+    }
+
+    hasActiveFilters(): boolean {
+        return !!(
+            this.searchInput ||
+            this.selectedCountry ||
+            this.selectedCategory ||
+            this.healthFilter !== 'all'
+        );
+    }
+
+    private refreshOverviewSummary(): void {
+        const hydrated = this.dataSource.filter((item) => item.subject?.statusLoaded);
+        const summary = summarizeStatusOverview(
+            hydrated.map((item) => ({
+                lane: laneOf(this.latestPoint(item)?.status),
+                lastResponseTime: item.subject?.lastResponseTime ?? null,
+                subscribed: false,
+            }))
+        );
+
+        this.hydratedCount = hydrated.length;
+        this.overviewSummary = {
+            ...summary,
+            total: this.dataSource.length,
+            subscribed: this.dataSource.filter((item) => item.subject?.isSubscribed).length,
+        };
     }
 
     openDialog(item: any): void {
@@ -585,6 +754,7 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
                         item.subject.subscription = null;
                     }
                     this.applyFilters();
+                    this.refreshOverviewSummary();
                     this._cdr.markForCheck();
                 }
             });
@@ -593,21 +763,42 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
 
     filterData(query: string): void {
         this.searchInput = query;
-        this.applyFilters();
+        this.currentPage = 1;
+        this.applyFilters(true);
     }
 
-    toggleCountry(country: string): void {
-        if (this.selectedCountry === country) {
+    toggleCountry(country: string | null): void {
+        if (!country || this.selectedCountry === country) {
             this.selectedCountry = null;
         } else {
             this.selectedCountry = country;
         }
-        this.applyFilters();
+        this.currentPage = 1;
+        this.applyFilters(true);
     }
 
-    setCategory(category: string): void {
-        this.selectedCategory = category;
-        this.applyFilters();
+    setCategory(category: string | null): void {
+        this.selectedCategory = category || null;
+        this.currentPage = 1;
+        this.applyFilters(true);
+    }
+
+    categoryLabel(category: string): string {
+        if (!category) return '';
+        const key = `categories.${category}`;
+        const translated = this._translocoService.translate(key);
+        if (translated && translated !== key) {
+            return translated;
+        }
+        return category.replace(/_/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+    }
+
+    laneColor(item: any): string {
+        const lane = this.currentLane(item);
+        if (lane === 'up') return '#10b981';
+        if (lane === 'degraded') return '#f59e0b';
+        if (lane === 'down') return '#ef4444';
+        return '#6366f1';
     }
 
     formatDate(dateStr: string): string {
