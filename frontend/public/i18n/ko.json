@@ -6877,7 +6877,17 @@
             "emptyFolderDropHint": "여기에 엔드포인트를 놓으세요",
             "cancel": "취소",
             "save": "저장",
-            "layoutLoadError": "저장된 레이아웃을 불러오지 못했습니다. 카탈로그만 표시합니다."
+            "layoutLoadError": "저장된 레이아웃을 불러오지 못했습니다. 카탈로그만 표시합니다.",
+            "tabCategories": "카테고리",
+            "tabFolders": "내 폴더",
+            "filterByCategory": "카테고리 필터",
+            "allCategories": "전체",
+            "expandAll": "모든 카테고리 펼치기",
+            "collapseAll": "모든 카테고리 접기",
+            "emptyFoldersTitle": "아직 폴더가 없습니다",
+            "emptyFoldersBody": "자주 사용하는 엔드포인트를 정리할 폴더를 만들거나 카테고리에서 API를 고정해 보세요.",
+            "browseCategories": "카테고리 보기",
+            "noFolderResults": "일치하는 폴더나 저장된 엔드포인트가 없습니다"
         },
         "requestEditor": {
             "title": "요청",
@@ -6977,7 +6987,13 @@
                 "description": "Sandbox 모드에서 이 테스트 값은 예측 가능한 응답을 반환합니다. 프로필을 선택하면 요청 매개변수가 자동으로 채워집니다.",
                 "selectLabel": "테스트 프로필",
                 "profileMeta": "{{gender}} · {{birthDate}}"
-            }
+            },
+            "costShort": "비용",
+            "copyUrl": "URL 복사",
+            "copiedUrl": "복사됨",
+            "fillSamplePrompt": "무엇을 입력할지 모르겠나요?",
+            "fillSampleHint": "한 번의 클릭으로 무료 샌드박스 테스트 값을 채워보세요.",
+            "fillSampleButton": "샘플 채우기"
         },
         "responseViewer": {
             "title": "응답",
@@ -7025,7 +7041,9 @@
             "errorTechnicalDetails": "기술 세부 정보",
             "endpointOutOfServiceTitle": "출처를 일시적으로 사용할 수 없습니다",
             "endpointOutOfServiceBody": "공식 출처에 일시적인 장애가 발생하여 현재 요청을 완료할 수 없습니다. 잠시 후 다시 시도하거나 테스트를 위해 샌드박스 모드를 사용하세요.",
-            "retryRequest": "요청 다시 시도"
+            "retryRequest": "요청 다시 시도",
+            "printReportTooltip": "PDF 리포트 인쇄 또는 저장",
+            "noResponseHint": "필드를 입력(또는 샘플 채우기)한 뒤 Send를 누르면 결과가 여기에 표시됩니다."
         },
         "dynamicQuery": {
             "priceRange": "{{standard}}부터 · 최대 {{premium}} 크레딧",
@@ -7042,6 +7060,91 @@
             "keys": "키",
             "null": "null",
             "emptyObject": "{}"
+        },
+        "regions": {
+            "all": "전체",
+            "global": "글로벌",
+            "latam": "라틴 아메리카",
+            "northAmerica": "북미",
+            "europe": "유럽",
+            "apac": "아시아 태평양",
+            "mea": "중동 및 아프리카",
+            "filterAria": "지역별 국가 필터"
+        },
+        "atlas": {
+            "pinHint": "자주 사용하는 국가를 빠른 바에 고정하세요"
+        },
+        "workbench": {
+            "openTabs": "열린 엔드포인트",
+            "closeTab": "탭 닫기",
+            "sandbox": "샌드박스",
+            "production": "프로덕션",
+            "sandboxTooltip": "샌드박스 테스트 환경 활성화됨",
+            "productionTooltip": "실시간 프로덕션 환경 활성화됨"
+        },
+        "tour": {
+            "guideButton": "가이드",
+            "triggerTooltip": "30초 인터랙티브 둘러보기 시작",
+            "stepCounter": "{{total}}단계 중 {{current}}단계",
+            "close": "가이드 닫기",
+            "skip": "건너뛰기",
+            "back": "이전",
+            "next": "다음",
+            "done": "완료",
+            "step1Title": "1. 국가 또는 글로벌 선택",
+            "step1Body": "검증할 국가를 선택하세요. 국가 카드를 클릭(또는 ⌘K)하여 지역별로 탐색하거나 고정된 국가로 빠르게 전환할 수 있습니다.",
+            "step1Tip": "팁: 자주 쓰는 국가는 고정해 두면 한 번에 전환됩니다.",
+            "step2Title": "2. 카테고리 필터 또는 내 폴더",
+            "step2Body": "카테고리 필터로 원하는 조회를 찾거나 자주 쓰는 API를 내 폴더에 정리하세요.",
+            "step2Tip": "팁: 엔드포인트에 마우스를 올리면 고정하거나 폴더로 이동할 수 있습니다.",
+            "step3Title": "3. 값 입력 또는 샘플 자동 채우기",
+            "step3Body": "신분증 번호나 차량 번호를 입력하세요. 형식을 모르겠다면 샘플 채우기를 클릭해 무료 샌드박스 테스트 데이터를 불러오세요.",
+            "step3Tip": "팁: 일반 조회에서는 Headers 탭을 수정할 필요가 없습니다.",
+            "step4Title": "4. 안전하게 실행하고 개발자와 공유",
+            "step4Body": "Send(또는 ⌘↵)를 눌러 실행하세요. 공유 메뉴에서 링크나 토큰이 제거된 안전한 cURL을 복사해 개발자에게 전달할 수 있습니다.",
+            "step4Tip": "팁: CREDITS는 Verifik 잔액을 사용하며 x402는 선택형 지갑 결제입니다.",
+            "step5Title": "5. 표로 결과 확인 및 PDF 출력",
+            "step5Body": "Table 보기에서 읽기 쉬운 리포트를 확인하거나 Print로 PDF를 저장하세요.",
+            "step5Tip": "상단 가이드 버튼에서 언제든 다시 볼 수 있습니다."
+        },
+        "help": {
+            "sandboxTitle": "샌드박스 테스트 모드 켜짐",
+            "sandboxBody": "무료 샘플 데이터로 테스트 중입니다. Send를 눌러도 크레딧이 차감되지 않습니다. 실제 조회를 하려면 설정에서 프로덕션으로 전환하세요.",
+            "productionTitle": "프로덕션 모드 활성",
+            "productionBody": "실제 기관 데이터를 조회하며 표시된 비용만큼 크레딧(또는 x402)이 차감됩니다.",
+            "billingTitle": "결제 방식 안내",
+            "recommended": "권장",
+            "creditsShortTooltip": "Verifik 계정 크레딧 사용 (권장)",
+            "x402ShortTooltip": "암호화폐 지갑으로 건별 결제 (x402)",
+            "creditsBody": "Verifik 계정 잔액에서 자동 차감됩니다. 샌드박스 모드에서는 무료입니다.",
+            "x402Body": "선택형 Web3 결제: 크레딧 충전 없이 연결된 지갑에서 호출당 결제합니다."
+        },
+        "share": {
+            "button": "공유",
+            "tooltip": "개발자에게 링크 또는 cURL 공유",
+            "title": "개발자와 공유",
+            "copyLink": "공유 링크 복사",
+            "copyLinkHint": "현재 국가와 엔드포인트로 바로 열림",
+            "copyCurl": "안전한 cURL 복사",
+            "copyCurlHint": "입력값 포함, API 토큰은 자동 마스킹됨",
+            "copied": "복사됨"
+        },
+        "quickStart": {
+            "availableCount": "{{count}}개 조회 사용 가능",
+            "title": "첫 번째 검증을 실행해 보세요",
+            "subtitleSandbox": "아래 또는 왼쪽에서 항목을 선택하세요. 샌드박스 모드이므로 무료 샘플 데이터로 자유롭게 테스트할 수 있습니다.",
+            "subtitleLive": "아래에서 인기 조회를 선택하거나 왼쪽에서 국가·카테고리별로 찾아보세요.",
+            "tourButton": "30초 가이드",
+            "step1Tag": "1단계",
+            "step1Title": "항목 선택",
+            "step1Body": "왼쪽에서 국가와 카테고리를 선택하세요.",
+            "step2Tag": "2단계",
+            "step2Title": "입력 또는 샘플 사용",
+            "step2Body": "값을 입력하거나 샘플 채우기를 클릭하세요.",
+            "step3Tag": "3단계",
+            "step3Title": "리포트 확인 및 출력",
+            "step3Body": "표로 읽거나 PDF 출력·공유가 가능합니다.",
+            "popularInCountry": "{{country}} 인기 조회"
         }
     },
     "proofCard": {
