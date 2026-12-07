@@ -24,10 +24,19 @@ import {
 } from 'app/layout/common/quick-chat/quick-chat.service';
 import { filter } from 'rxjs';
 import { SafeHtmlDirective, formatSupportMarkdown } from '../safe-html.directive';
+import { SupportTicketApiPickerComponent } from '../api-picker/support-ticket-api-picker.component';
+import {
+    resolveSmartCheckApiDisplayLabel,
+    resolveSupportTicketEndpointPrefill,
+    SUPPORT_TICKET_TOPIC_OPTIONS,
+    ticketCategoryUsesApiPicker,
+    ticketSubjectSubtitle,
+} from '../support-ticket-smartcheck-api-display';
 import {
     SupportKbArticle,
     SupportKbCategory,
     SupportLiveEndpoint,
+    SupportLivePlan,
     SupportQuickAction,
     SupportRagService,
     parseSmartAgentRouteContext,
@@ -47,6 +56,7 @@ export interface AskChatMessage {
     createdAt: Date;
     citations?: SupportKbArticle[];
     liveEndpoints?: SupportLiveEndpoint[];
+    livePlans?: SupportLivePlan[];
     quickActions?: SupportQuickAction[];
     suggestedCategory?: SupportTicketCategory;
     suggestTicketEscalation?: boolean;
@@ -65,6 +75,7 @@ export interface AskChatMessage {
         MatProgressSpinnerModule,
         TranslocoModule,
         SafeHtmlDirective,
+        SupportTicketApiPickerComponent,
     ],
     templateUrl: './floating-support-widget.component.html',
     styleUrls: ['./floating-support-widget.component.scss'],
@@ -125,6 +136,8 @@ export class FloatingSupportWidgetComponent implements OnInit {
     // Inline Chat-First Ticket Composer (no blocking MatDialog!)
     readonly composingTicket = signal(false);
     readonly newTicketCategory = signal<SupportTicketCategory>('other');
+    readonly newTicketApi = signal('');
+    readonly newTicketSubject = signal('');
     readonly newTicketTitle = signal('');
     readonly newTicketMessage = signal('');
     readonly newTicketUrgent = signal(false);
@@ -132,6 +145,8 @@ export class FloatingSupportWidgetComponent implements OnInit {
     readonly newTicketUploading = signal(false);
     readonly newTicketBusy = signal(false);
     readonly newTicketError = signal<string | null>(null);
+
+    readonly showNewTicketApiPicker = computed(() => ticketCategoryUsesApiPicker(this.newTicketCategory()));
 
     // Tab 3: Help & KB
     readonly kbCategories = signal<SupportKbCategory[]>([]);
@@ -143,14 +158,7 @@ export class FloatingSupportWidgetComponent implements OnInit {
     readonly copiedEmail = signal(false);
     readonly supportEmail = 'support@mg.verifik.co';
 
-    readonly topicOptions: { id: SupportTicketCategory; labelKey: string }[] = [
-        { id: 'smartCheck', labelKey: 'supportHub.topics.smartCheck' },
-        { id: 'billing', labelKey: 'supportHub.topics.billing' },
-        { id: 'integration', labelKey: 'supportHub.topics.integration' },
-        { id: 'smartEnroll', labelKey: 'supportHub.topics.smartEnroll' },
-        { id: 'smartAccess', labelKey: 'supportHub.topics.smartAccess' },
-        { id: 'other', labelKey: 'supportHub.topics.other' },
-    ];
+    readonly topicOptions = SUPPORT_TICKET_TOPIC_OPTIONS;
 
     readonly filteredTickets = computed(() => {
         const list = this.tickets();
@@ -164,7 +172,9 @@ export class FloatingSupportWidgetComponent implements OnInit {
             return (
                 String(t.number).includes(q) ||
                 (t.title || '').toLowerCase().includes(q) ||
-                (t.category || '').toLowerCase().includes(q)
+                (t.subject || '').toLowerCase().includes(q) ||
+                (t.category || '').toLowerCase().includes(q) ||
+                this.apiDisplayLabelForTicket(t).toLowerCase().includes(q)
             );
         });
     });
@@ -339,6 +349,7 @@ export class FloatingSupportWidgetComponent implements OnInit {
                         createdAt: new Date(),
                         citations: res.citations || [],
                         liveEndpoints: res.liveEndpoints || [],
+                        livePlans: res.livePlans || [],
                         quickActions: res.quickActions || [],
                         suggestedCategory: res.suggestedCategory,
                         suggestTicketEscalation: res.suggestTicketEscalation,
@@ -368,10 +379,16 @@ export class FloatingSupportWidgetComponent implements OnInit {
     handoffChatToTicket(fromMsg?: AskChatMessage): void {
         const messages = this.askMessages();
         const lastUser = [...messages].reverse().find((m) => m.role === 'user');
-        const suggestedCat =
-            fromMsg?.suggestedCategory || this.routeContext().ticketCategory || 'other';
+        const matchedApi = resolveSupportTicketEndpointPrefill(fromMsg?.liveEndpoints);
+        const suggestedCat: SupportTicketCategory = matchedApi
+            ? fromMsg?.suggestedCategory === 'integration'
+                ? 'integration'
+                : 'smartCheck'
+            : fromMsg?.suggestedCategory || this.routeContext().ticketCategory || 'other';
 
         this.newTicketCategory.set(suggestedCat);
+        this.newTicketApi.set(ticketCategoryUsesApiPicker(suggestedCat) ? matchedApi : '');
+        this.newTicketSubject.set('');
         this.newTicketTitle.set((lastUser?.text || '').slice(0, 90));
         this.newTicketMessage.set(
             lastUser
@@ -416,14 +433,43 @@ export class FloatingSupportWidgetComponent implements OnInit {
     }
 
     startInlineTicketComposer(): void {
+        const defaultCategory = this.routeContext().ticketCategory || 'other';
         this.selectedTicket.set(null);
         this.composingTicket.set(true);
-        this.newTicketCategory.set(this.routeContext().ticketCategory || 'other');
+        this.newTicketCategory.set(defaultCategory);
+        this.newTicketApi.set('');
+        this.newTicketSubject.set('');
         this.newTicketTitle.set('');
         this.newTicketMessage.set('');
         this.newTicketUrgent.set(false);
         this.newTicketAttachments.set([]);
         this.newTicketError.set(null);
+    }
+
+    selectNewTicketCategory(cat: SupportTicketCategory): void {
+        this.newTicketCategory.set(cat);
+        if (!ticketCategoryUsesApiPicker(cat)) {
+            this.newTicketApi.set('');
+            this.newTicketSubject.set('');
+        }
+        this.newTicketError.set(null);
+    }
+
+    onNewTicketApiChange(api: string | null): void {
+        this.newTicketApi.set((api || '').trim());
+        if (this.newTicketApi()) {
+            this.newTicketError.set(null);
+        }
+    }
+
+    apiDisplayLabelForTicket(ticket: SupportTicket | null): string {
+        const lang = this._transloco.getActiveLang();
+        const tr = this._transloco.getTranslation(lang) as unknown as Record<string, unknown>;
+        return resolveSmartCheckApiDisplayLabel(tr, ticket?.api);
+    }
+
+    ticketRowSubject(ticket: SupportTicket | null): string | null {
+        return ticketSubjectSubtitle(ticket);
     }
 
     cancelInlineTicketComposer(): void {
@@ -474,9 +520,19 @@ export class FloatingSupportWidgetComponent implements OnInit {
         const rawMessage = this.newTicketMessage().trim();
         if (!rawMessage || this.newTicketBusy()) return;
 
+        const category = this.newTicketCategory();
+        const selectedApi = this.newTicketApi().trim();
+        if (category === 'smartCheck' && !selectedApi) {
+            this.newTicketError.set(
+                this._transloco.translate('supportTickets.quickChat.newTicket.apiRequired')
+            );
+            return;
+        }
+
         const derivedTitle =
             this.newTicketTitle().trim() ||
             rawMessage.split('\n')[0].trim().slice(0, 80);
+        const trimmedSubject = this.newTicketSubject().trim();
 
         this.newTicketBusy.set(true);
         this.newTicketError.set(null);
@@ -496,9 +552,11 @@ export class FloatingSupportWidgetComponent implements OnInit {
         this._ticketsApi
             .createSupportTicket({
                 title: derivedTitle,
-                category: this.newTicketCategory(),
+                category,
                 priority: this.newTicketUrgent() ? 'critical' : 'normal',
                 originApp: 'smart_agent',
+                ...(ticketCategoryUsesApiPicker(category) && selectedApi ? { api: selectedApi } : {}),
+                ...(ticketCategoryUsesApiPicker(category) && trimmedSubject ? { subject: trimmedSubject } : {}),
                 threads: [
                     {
                         message: safeParagraphs || `<p>${rawMessage}</p>`,
@@ -511,6 +569,8 @@ export class FloatingSupportWidgetComponent implements OnInit {
                 next: (res) => {
                     this.newTicketBusy.set(false);
                     this.composingTicket.set(false);
+                    this.newTicketApi.set('');
+                    this.newTicketSubject.set('');
                     this.newTicketTitle.set('');
                     this.newTicketMessage.set('');
                     this.newTicketUrgent.set(false);
@@ -685,6 +745,12 @@ export class FloatingSupportWidgetComponent implements OnInit {
         return formatSupportMarkdown(body);
     }
 
+    formatUsd(amount: number | undefined): string {
+        const n = Number(amount ?? 0);
+        if (!Number.isFinite(n)) return '$0';
+        return Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`;
+    }
+
     async copySupportEmail(): Promise<void> {
         try {
             await navigator.clipboard.writeText(this.supportEmail);
@@ -709,7 +775,11 @@ export class FloatingSupportWidgetComponent implements OnInit {
         if (req?.startNewTicket) {
             this.activeTab.set('tickets');
             this.startInlineTicketComposer();
-            if (req.category) this.newTicketCategory.set(req.category);
+            if (req.category) this.selectNewTicketCategory(req.category);
+            if (req.api) {
+                this.newTicketApi.set(resolveSupportTicketEndpointPrefill(null, req.api));
+            }
+            if (req.subject) this.newTicketSubject.set(req.subject);
             return;
         }
 
