@@ -6694,7 +6694,17 @@
             "emptyFolderDropHint": "ここにエンドポイントをドロップ",
             "cancel": "キャンセル",
             "save": "保存",
-            "layoutLoadError": "保存されたレイアウトを読み込めませんでした。カタログのみ表示します。"
+            "layoutLoadError": "保存されたレイアウトを読み込めませんでした。カタログのみ表示します。",
+            "tabCategories": "カテゴリ",
+            "tabFolders": "マイフォルダ",
+            "filterByCategory": "カテゴリで絞り込む",
+            "allCategories": "すべて",
+            "expandAll": "すべて展開",
+            "collapseAll": "すべて折りたたむ",
+            "emptyFoldersTitle": "フォルダがまだありません",
+            "emptyFoldersBody": "よく使うエンドポイントを整理するフォルダを作成するか、カテゴリからAPIをピン留めしてください。",
+            "browseCategories": "カテゴリを見る",
+            "noFolderResults": "一致するフォルダまたは保存済みエンドポイントがありません"
         },
         "requestEditor": {
             "title": "リクエスト",
@@ -6794,7 +6804,13 @@
                 "description": "Sandboxモードでは、これらのテスト値は予測可能なレスポンスを返します。プロフィールを選択すると、リクエストパラメータが自動入力されます。",
                 "selectLabel": "テストプロフィール",
                 "profileMeta": "{{gender}} · {{birthDate}}"
-            }
+            },
+            "costShort": "コスト",
+            "copyUrl": "URLをコピー",
+            "copiedUrl": "コピーしました",
+            "fillSamplePrompt": "何を入力すればよいか迷ったら？",
+            "fillSampleHint": "ワンクリックで無料のサンドボックステスト値を入力します。",
+            "fillSampleButton": "サンプル入力"
         },
         "responseViewer": {
             "title": "レスポンス",
@@ -6842,7 +6858,9 @@
             "errorTechnicalDetails": "技術詳細",
             "endpointOutOfServiceTitle": "ソースは一時的に利用できません",
             "endpointOutOfServiceBody": "公式ソースで一時的な障害が発生しているため、現在このリクエストを完了できませんでした。しばらくしてから再試行するか、テストにはサンドボックスモードをご利用ください。",
-            "retryRequest": "リクエストを再試行"
+            "retryRequest": "リクエストを再試行",
+            "printReportTooltip": "レポートを印刷またはPDF保存",
+            "noResponseHint": "値を入力（またはサンプル入力）して送信を押すと結果が表示されます。"
         },
         "dynamicQuery": {
             "priceRange": "{{standard}} から · 最大 {{premium}} クレジット",
@@ -6859,6 +6877,91 @@
             "keys": "キー",
             "null": "null",
             "emptyObject": "{}"
+        },
+        "regions": {
+            "all": "すべて",
+            "global": "グローバル",
+            "latam": "ラテンアメリカ",
+            "northAmerica": "北米",
+            "europe": "ヨーロッパ",
+            "apac": "アジア太平洋",
+            "mea": "中東・アフリカ",
+            "filterAria": "地域別に国を絞り込む"
+        },
+        "atlas": {
+            "pinHint": "よく使う国をクイックドックにピン留めできます"
+        },
+        "workbench": {
+            "openTabs": "開いているエンドポイント",
+            "closeTab": "タブを閉じる",
+            "sandbox": "サンドボックス",
+            "production": "本番環境",
+            "sandboxTooltip": "サンドボックス環境が有効です（テストデータ）",
+            "productionTooltip": "本番環境が有効です"
+        },
+        "tour": {
+            "guideButton": "ガイド",
+            "triggerTooltip": "30秒インタラクティブガイドを開始",
+            "stepCounter": "ステップ {{current}} / {{total}}",
+            "close": "ガイドを閉じる",
+            "skip": "スキップ",
+            "back": "戻る",
+            "next": "次へ",
+            "done": "完了",
+            "step1Title": "1. 国またはグローバルを選択",
+            "step1Body": "検証したい市場を選びます。国カードをクリック（または ⌘K）して地域別に探すか、ピン留めから切り替えます。",
+            "step1Tip": "ヒント：よく使う国をピン留めするとワンクリックで切り替えられます。",
+            "step2Title": "2. カテゴリ絞り込み・マイフォルダ",
+            "step2Body": "カテゴリフィルターで目的の検証を探したり、よく使うAPIをマイフォルダに整理できます。",
+            "step2Tip": "ヒント：エンドポイントにカーソルを合わせるとピン留めやフォルダ移動ができます。",
+            "step3Title": "3. 値を入力、またはサンプルを自動入力",
+            "step3Body": "IDやナンバーを入力します。形式が分からない場合は「サンプル入力」で無料のサンドボックステスト値を読み込めます。",
+            "step3Tip": "ヒント：通常利用では Headers タブを編集する必要はありません。",
+            "step4Title": "4. 安全に実行して開発者へ共有",
+            "step4Body": "送信（または ⌘↵）で実行します。「共有」からリンクやトークンを伏せた安全なcURLを開発者に渡せます。",
+            "step4Tip": "ヒント：CREDITSはVerifik残高、x402は任意のウォレット払いです。",
+            "step5Title": "5. テーブル表示で閲覧・PDF印刷",
+            "step5Body": "Table表示で見やすいレポートを確認し、印刷ボタンからPDF保存できます。",
+            "step5Tip": "上部のガイドボタンからいつでも再表示できます。"
+        },
+        "help": {
+            "sandboxTitle": "サンドボックスモード有効",
+            "sandboxBody": "無料のサンプルデータでテスト中です。送信してもクレジットは消費されません。本番データを使う場合は設定で本番環境に切り替えてください。",
+            "productionTitle": "本番環境モード",
+            "productionBody": "実際のレジストリへ照会し、表示コストに応じてクレジット（またはx402）を消費します。",
+            "billingTitle": "課金方式について",
+            "recommended": "推奨",
+            "creditsShortTooltip": "Verifikアカウント残高を使用（推奨）",
+            "x402ShortTooltip": "ウォレットから都度払い（x402）",
+            "creditsBody": "Verifik残高から自動で引き落とされます。サンドボックス中は無料です。",
+            "x402Body": "任意のWeb3方式：接続ウォレットからリクエストごとに直接支払います。"
+        },
+        "share": {
+            "button": "共有",
+            "tooltip": "開発者へリンクやcURLを共有",
+            "title": "開発者と共有",
+            "copyLink": "共有リンクをコピー",
+            "copyLinkHint": "この国とエンドポイントを直接開きます",
+            "copyCurl": "安全なcURLをコピー",
+            "copyCurlHint": "入力値を含み、APIトークンは伏せられます",
+            "copied": "コピーしました"
+        },
+        "quickStart": {
+            "availableCount": "{{count}}件の検証が利用可能",
+            "title": "最初の検証を実行しましょう",
+            "subtitleSandbox": "下または左側から項目を選んでください。サンドボックス中のためサンプルデータで無料テストできます。",
+            "subtitleLive": "下から人気項目を選ぶか、左側の国・カテゴリから探してください。",
+            "tourButton": "30秒ガイドを見る",
+            "step1Tag": "ステップ 1",
+            "step1Title": "項目を選択",
+            "step1Body": "左側で国とカテゴリを絞り込みます。",
+            "step2Tag": "ステップ 2",
+            "step2Title": "入力またはサンプル",
+            "step2Body": "IDを入力するかサンプル入力をクリックします。",
+            "step3Tag": "ステップ 3",
+            "step3Title": "閲覧・PDF出力",
+            "step3Body": "Tableで閲覧、PDF印刷、開発者へ共有できます。",
+            "popularInCountry": "{{country}}のよく使われる検証"
         }
     },
     "proofCard": {
