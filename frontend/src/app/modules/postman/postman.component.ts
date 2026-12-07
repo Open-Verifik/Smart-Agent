@@ -318,10 +318,10 @@ const _readPinnedCountries = (): string[] => {
     styles: [
         `
             :host {
+                position: absolute;
+                inset: 0;
                 display: flex;
-                flex: 1 1 auto;
-                width: 100%;
-                height: 100%;
+                flex-direction: column;
                 min-width: 0;
                 min-height: 0;
                 overflow: hidden;
