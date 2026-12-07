@@ -160,7 +160,7 @@ function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
           <div class="h-7 w-7 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 dark:border-slate-700 dark:border-t-blue-400"></div>
         </div>
 
-        <div *ngIf="response(); else noResponse" class="flex h-full flex-col overflow-hidden">
+        <div *ngIf="response(); else noResponse" class="flex min-h-0 flex-1 flex-col overflow-hidden">
           <div
             *ngIf="dynamicQueryBilling() as billingInfo"
             class="mb-3 rounded-lg border border-amber-200/90 bg-amber-50/80 p-3 dark:border-amber-900/40 dark:bg-amber-950/30"
