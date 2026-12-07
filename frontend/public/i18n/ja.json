@@ -6617,7 +6617,9 @@
         },
         "themes": {
             "theme-default": "デフォルト"
-        }
+        },
+        "appearance": "外観設定",
+        "moreOptions": "すべてのレイアウト"
     },
     "postman": {
         "demoCta": {

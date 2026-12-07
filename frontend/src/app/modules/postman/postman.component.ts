@@ -83,7 +83,7 @@ const _readPinnedCountries = (): string[] => {
             [class.select-none]="isDragging"
         >
             @if (seasonalTheme.isHolidaySeason()) {
-                <verifik-snowfall class="z-30" [density]="46" />
+                <verifik-snowfall class="z-30" [density]="62" />
             }
             @if (isDragging) {
                 <div
