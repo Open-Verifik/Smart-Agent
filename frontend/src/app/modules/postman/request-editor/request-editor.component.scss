@@ -2,46 +2,173 @@
     container: postman-editor / inline-size;
 }
 
-.postman-guidance-note {
-    background: linear-gradient(
-        105deg,
-        rgba(238, 242, 255, 0.95) 0%,
-        rgba(245, 243, 255, 0.98) 45%,
-        rgba(250, 245, 255, 0.96) 100%
-    );
+/* Modern Web Guidance: Anchor-positioned sliding tab underline */
+.postman-req-tablist {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0 1rem;
+    border-bottom: 1px solid rgb(226 232 240);
+    flex-shrink: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
-:host-context(.dark) .postman-guidance-note {
-    background: linear-gradient(
-        105deg,
-        rgba(30, 41, 59, 0.92) 0%,
-        rgba(30, 27, 75, 0.55) 50%,
-        rgba(49, 46, 129, 0.35) 100%
-    );
+.postman-req-tablist::-webkit-scrollbar {
+    display: none;
 }
 
-.postman-guidance-note__blob {
+:host-context(.dark) .postman-req-tablist {
+    border-bottom-color: rgb(30 41 59);
+}
+
+.postman-req-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+    padding: 0.55rem 0.75rem;
+    border: 0;
+    background: transparent;
+    color: rgb(100 116 139);
+    font-size: 0.78rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s ease;
+
+    &:hover {
+        color: rgb(15 23 42);
+    }
+
+    &:focus-visible {
+        outline: 2px solid rgb(37 99 235);
+        outline-offset: -2px;
+        border-radius: 0.25rem;
+    }
+
+    &[aria-selected='true'] {
+        color: rgb(15 23 42);
+        font-weight: 600;
+        anchor-name: --postman-active-req-tab;
+    }
+}
+
+:host-context(.dark) .postman-req-tab {
+    color: rgb(148 163 184);
+
+    &:hover,
+    &[aria-selected='true'] {
+        color: rgb(248 250 252);
+    }
+}
+
+.postman-req-tablist::after {
+    content: '';
     position: absolute;
-    border-radius: 50%;
+    position-anchor: --postman-active-req-tab;
+    inset-block-end: 0;
+    inset-inline-start: anchor(left);
+    inset-inline-end: anchor(right);
+    border-block-end: 2px solid rgb(37 99 235);
     pointer-events: none;
-    filter: blur(48px);
-    opacity: 0.32;
 }
 
-.postman-guidance-note__blob--tr {
-    width: 140px;
-    height: 140px;
-    top: -60px;
-    right: -30px;
-    background: radial-gradient(circle, #818cf8 0%, #6366f1 55%, transparent 100%);
+:host-context(.dark) .postman-req-tablist::after {
+    border-block-end-color: rgb(96 165 250);
 }
 
-.postman-guidance-note__blob--bl {
-    width: 110px;
-    height: 110px;
-    bottom: -40px;
-    left: -24px;
-    background: radial-gradient(circle, #c4b5fd 0%, #7c3aed 55%, transparent 100%);
+@media (prefers-reduced-motion: no-preference) {
+    .postman-req-tablist::after {
+        transition: inset 0.18s cubic-bezier(0.2, 0, 0, 1);
+    }
+}
+
+@supports not (position-anchor: --postman-active-req-tab) {
+    .postman-req-tablist::after {
+        content: none;
+    }
+
+    .postman-req-tab[aria-selected='true']::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0 0;
+        border-block-end: 2px solid rgb(37 99 235);
+    }
+
+    :host-context(.dark) .postman-req-tab[aria-selected='true']::after {
+        border-block-end-color: rgb(96 165 250);
+    }
+}
+
+.postman-req-panels {
+    display: grid;
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.postman-req-panel {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.postman-req-panel[hidden] {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Native <details> collapsible disclosure for Sandbox & Guidance */
+details.postman-disclosure summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+details.postman-disclosure summary::-webkit-details-marker {
+    display: none;
+}
+
+details.postman-disclosure .postman-disclosure-chev {
+    rotate: -90deg;
+}
+
+details.postman-disclosure[open] > summary .postman-disclosure-chev {
+    rotate: 0deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    details.postman-disclosure .postman-disclosure-chev {
+        transition: rotate 0.16s ease;
+    }
+}
+
+details.postman-disclosure::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+}
+
+details.postman-disclosure:not([open])::details-content {
+    block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    details.postman-disclosure::details-content {
+        transition:
+            block-size 0.22s ease-in-out,
+            content-visibility 0.22s ease-in-out;
+        transition-behavior: allow-discrete;
+    }
 }
 
 .postman-param-grid-header,
@@ -71,7 +198,7 @@
         gap: 0.5rem;
         align-items: center;
         padding: 0.625rem;
-        border-radius: 0.75rem;
+        border-radius: 0.625rem;
         border: 1px solid rgb(226 232 240 / 0.9);
         background: rgb(248 250 252 / 0.65);
     }
@@ -118,8 +245,8 @@ select.postman-param-value-select {
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
-    padding-top: 0.625rem !important;
-    padding-bottom: 0.625rem !important;
+    padding-top: 0.55rem !important;
+    padding-bottom: 0.55rem !important;
     line-height: 1.125rem !important;
 }
 
@@ -131,50 +258,90 @@ select.postman-param-value-select::-ms-expand {
     display: none;
 }
 
-::ng-deep .postman-request-tabs.mat-mdc-tab-group {
-    display: flex;
-    flex: 1 1 0%;
-    flex-direction: column;
-    min-height: 0;
-    height: 100%;
-}
-
-::ng-deep .postman-request-tabs .mat-mdc-tab-header {
-    flex-shrink: 0;
-}
-
-::ng-deep .postman-request-tabs .mat-mdc-tab-body-wrapper {
+.postman-pane-scroll {
     flex: 1 1 0%;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    container-type: scroll-state;
+    scrollbar-width: thin;
 }
 
-::ng-deep .postman-request-tabs .mat-mdc-tab-body-wrapper::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0;
-}
-
-.postman-pane-scroll {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
-
-.postman-pane-scroll::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0;
-}
-
-::ng-deep .postman-request-tabs .mat-mdc-tab-body {
+.postman-pane-scroll::before,
+.postman-pane-scroll::after {
+    content: '';
     display: block;
+    position: sticky;
+    block-size: 0.75rem;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
 }
 
-::ng-deep .postman-request-tabs .mat-mdc-tab-body-content {
-    min-width: 0;
-    max-width: 100%;
-    overflow: visible;
+.postman-pane-scroll::before {
+    inset-block-start: 0;
+    margin-block-end: -0.75rem;
+    background: radial-gradient(farthest-side at 50% 0, rgb(15 23 42 / 0.1), transparent);
+}
+
+.postman-pane-scroll::after {
+    inset-block-end: 0;
+    margin-block-start: -0.75rem;
+    background: radial-gradient(farthest-side at 50% 100%, rgb(15 23 42 / 0.1), transparent);
+}
+
+@container scroll-state(scrollable: block-start) {
+    .postman-pane-scroll::before {
+        opacity: 1;
+    }
+}
+
+@container scroll-state(scrollable: block-end) {
+    .postman-pane-scroll::after {
+        opacity: 1;
+    }
+}
+
+[popover].postman-share-popover {
+    width: min(19.5rem, calc(100vw - 1.5rem));
+    padding: 0;
+    border: 1px solid rgb(226 232 240);
+    border-radius: 0.75rem;
+    background: #ffffff;
+    color: rgb(15 23 42);
+    box-shadow:
+        0 16px 36px -8px rgb(15 23 42 / 0.18),
+        0 4px 12px -2px rgb(15 23 42 / 0.08);
+    overflow: hidden;
+}
+
+:host-context(.dark) [popover].postman-share-popover {
+    border-color: rgb(30 41 59);
+    background: rgb(15 23 42);
+    color: rgb(248 250 252);
+    box-shadow:
+        0 20px 44px -8px rgb(0 0 0 / 0.5),
+        0 4px 12px -2px rgb(0 0 0 / 0.35);
+}
+
+@supports (position-area: block-end) {
+    [popover].postman-share-popover {
+        inset: auto;
+        margin: 0.35rem 0 0 0;
+        position-area: block-end span-inline-start;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+}
+
+[popover].postman-share-popover:is(:popover-open, .\\:popover-open) {
+    display: block;
+    animation: postman-share-in 140ms ease-out both;
+}
+
+@keyframes postman-share-in {
+    from {
+        opacity: 0;
+        scale: 0.96;
+    }
 }

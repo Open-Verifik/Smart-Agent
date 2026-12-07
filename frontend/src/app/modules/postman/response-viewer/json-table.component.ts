@@ -1,8 +1,9 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { looksLikeImageBase64, normalizeImageDataUrl } from '../postman-audit-image.util';
+import { formatHumanReadableKey } from '../postman-share.util';
 
 @Component({
   selector: 'postman-json-table',
@@ -28,7 +29,7 @@ import { looksLikeImageBase64, normalizeImageDataUrl } from '../postman-audit-im
             />
           </div>
           <ng-template #plainString>
-            <span class="text-green-700 dark:text-green-400">"{{ d }}"</span>
+            <span class="font-sans text-slate-900 dark:text-slate-100">{{ d }}</span>
           </ng-template>
         </ng-container>
         <span *ngIf="typeof d === 'number'" class="text-blue-600 dark:text-blue-400">{{ d }}</span>
@@ -55,7 +56,11 @@ import { looksLikeImageBase64, normalizeImageDataUrl } from '../postman-audit-im
                 {{ i }}
               </td>
               <td class="p-2">
-                <postman-json-table [data]="item" [expandAll]="_expandAll"></postman-json-table>
+                <postman-json-table
+                  [data]="item"
+                  [expandAll]="_expandAll"
+                  [depth]="depth + 1"
+                ></postman-json-table>
               </td>
             </tr>
           </tbody>
@@ -88,12 +93,17 @@ import { looksLikeImageBase64, normalizeImageDataUrl } from '../postman-audit-im
               class="border-b dark:border-slate-800 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-900/30"
             >
               <td
-                class="p-2 w-1/3 min-w-[120px] max-w-[200px] align-top font-semibold text-slate-600 dark:text-slate-400 border-r dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20 break-words"
+                class="p-2.5 w-1/3 min-w-[120px] max-w-[210px] align-top font-medium text-slate-600 dark:text-slate-400 border-r dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20 break-words"
+                [title]="key"
               >
-                {{ key }}
+                {{ formatKey(key) }}
               </td>
-              <td class="p-2">
-                <postman-json-table [data]="d[key]" [expandAll]="_expandAll"></postman-json-table>
+              <td class="p-2.5">
+                <postman-json-table
+                  [data]="d[key]"
+                  [expandAll]="_expandAll"
+                  [depth]="depth + 1"
+                ></postman-json-table>
               </td>
             </tr>
             <tr *ngIf="getKeys(d).length === 0">
@@ -113,15 +123,21 @@ import { looksLikeImageBase64, normalizeImageDataUrl } from '../postman-audit-im
     `,
   ],
 })
-export class JsonTableComponent {
+export class JsonTableComponent implements OnInit {
   private _sanitizer = inject(DomSanitizer);
   private _data: any;
+  private _userToggled = false;
   parsedData: any;
-  isExpanded = false; // Collapsed by default for performance
+  isExpanded = true;
+
+  @Input() depth = 0;
 
   @Input() set data(val: any) {
     this._data = val;
     this.parsedData = this.tryParse(val);
+    if (!this._userToggled) {
+      this.isExpanded = this._expandAll || this.depth < 2;
+    }
   }
 
   @Input() set expandAll(value: boolean) {
@@ -133,7 +149,18 @@ export class JsonTableComponent {
 
   _expandAll = false;
 
+  ngOnInit(): void {
+    if (!this._userToggled) {
+      this.isExpanded = this._expandAll || this.depth < 2;
+    }
+  }
+
+  formatKey(key: string): string {
+    return formatHumanReadableKey(key);
+  }
+
   toggleExpanded() {
+    this._userToggled = true;
     this.isExpanded = !this.isExpanded;
   }
 
