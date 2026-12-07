@@ -6800,7 +6800,9 @@
         },
         "themes": {
             "theme-default": "Padrão"
-        }
+        },
+        "appearance": "Aparência",
+        "moreOptions": "Mais layouts"
     },
     "postman": {
         "demoCta": {
