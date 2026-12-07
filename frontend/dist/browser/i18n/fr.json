@@ -6744,14 +6744,16 @@
                 "xorSexoNameDescription": "Requis pour la recherche par nom complet (FEMENINO ou MASCULINO ; M/F acceptés).",
                 "xorSexoDocumentDescription": "Requis pour la recherche par document (FEMENINO ou MASCULINO ; M/F acceptés).",
                 "xorOptionRequiredSummary": "Champs requis pour cette option : {{fields}}",
-                "requiredInOptionSuffix": "Requis lors de l’utilisation de cette option."
+                "requiredInOptionSuffix": "Requis lors de l’utilisation de cette option.",
+                "removeParam": "Supprimer le paramètre"
             },
             "headers": {
                 "key": "Clé",
                 "value": "Valeur",
                 "addHeader": "Ajouter En-tête",
                 "keyPlaceholder": "Clé",
-                "valuePlaceholder": "Valeur"
+                "valuePlaceholder": "Valeur",
+                "removeHeader": "Supprimer l’en-tête"
             },
             "body": {
                 "jsonBody": "Corps JSON"
