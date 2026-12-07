@@ -6617,7 +6617,9 @@
         },
         "themes": {
             "theme-default": "Par défaut"
-        }
+        },
+        "appearance": "Apparence",
+        "moreOptions": "Plus de mises en page"
     },
     "postman": {
         "demoCta": {

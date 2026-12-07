@@ -6900,7 +6900,9 @@
         },
         "themes": {
             "theme-default": "Predeterminado"
-        }
+        },
+        "appearance": "Apariencia",
+        "moreOptions": "Más diseños"
     },
     "postman": {
         "demoCta": {

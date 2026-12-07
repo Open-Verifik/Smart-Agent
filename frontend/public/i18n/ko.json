@@ -6617,7 +6617,9 @@
         },
         "themes": {
             "theme-default": "기본값"
-        }
+        },
+        "appearance": "화면 설정",
+        "moreOptions": "레이아웃 더보기"
     },
     "postman": {
         "demoCta": {

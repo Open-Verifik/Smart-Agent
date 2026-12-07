@@ -6617,7 +6617,9 @@
         },
         "themes": {
             "theme-default": "默认"
-        }
+        },
+        "appearance": "外观设置",
+        "moreOptions": "更多布局"
     },
     "postman": {
         "demoCta": {
