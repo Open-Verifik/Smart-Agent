@@ -8,10 +8,19 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { AttachmentService, type Attachment } from 'app/core/services/attachment.service';
 import { SafeHtmlDirective, formatSupportMarkdown } from '../safe-html.directive';
+import { SupportTicketApiPickerComponent } from '../api-picker/support-ticket-api-picker.component';
+import {
+    resolveSmartCheckApiDisplayLabel,
+    resolveSupportTicketEndpointPrefill,
+    SUPPORT_TICKET_TOPIC_OPTIONS,
+    ticketCategoryUsesApiPicker,
+    ticketSubjectSubtitle,
+} from '../support-ticket-smartcheck-api-display';
 import {
     SupportKbArticle,
     SupportKbCategory,
     SupportLiveEndpoint,
+    SupportLivePlan,
     SupportQuickAction,
     SupportRagService,
 } from '../support-rag.service';
@@ -28,6 +37,7 @@ interface FullPageAskMessage {
     text: string;
     html: string;
     liveEndpoints?: SupportLiveEndpoint[];
+    livePlans?: SupportLivePlan[];
     quickActions?: SupportQuickAction[];
     suggestedCategory?: SupportTicketCategory;
     suggestUrgent?: boolean;
@@ -48,6 +58,7 @@ interface FullPageAskMessage {
         MatProgressSpinnerModule,
         TranslocoModule,
         SafeHtmlDirective,
+        SupportTicketApiPickerComponent,
     ],
     templateUrl: './support-center-page.component.html',
 })
@@ -92,20 +103,18 @@ export class SupportCenterPageComponent implements OnInit {
     // Inline composer
     readonly composing = signal(false);
     readonly newCategory = signal<SupportTicketCategory>('other');
+    readonly newApi = signal('');
+    readonly newSubject = signal('');
     readonly newTitle = signal('');
     readonly newMessage = signal('');
     readonly newUrgent = signal(false);
     readonly newAttachments = signal<Attachment[]>([]);
     readonly newBusy = signal(false);
+    readonly newError = signal<string | null>(null);
 
-    readonly topicOptions: { id: SupportTicketCategory; labelKey: string }[] = [
-        { id: 'smartCheck', labelKey: 'supportHub.topics.smartCheck' },
-        { id: 'billing', labelKey: 'supportHub.topics.billing' },
-        { id: 'integration', labelKey: 'supportHub.topics.integration' },
-        { id: 'smartEnroll', labelKey: 'supportHub.topics.smartEnroll' },
-        { id: 'smartAccess', labelKey: 'supportHub.topics.smartAccess' },
-        { id: 'other', labelKey: 'supportHub.topics.other' },
-    ];
+    readonly showNewApiPicker = computed(() => ticketCategoryUsesApiPicker(this.newCategory()));
+
+    readonly topicOptions = SUPPORT_TICKET_TOPIC_OPTIONS;
 
     readonly filteredTickets = computed(() => {
         const list = this.tickets();
@@ -118,7 +127,9 @@ export class SupportCenterPageComponent implements OnInit {
             return (
                 String(t.number).includes(q) ||
                 (t.title || '').toLowerCase().includes(q) ||
-                (t.category || '').toLowerCase().includes(q)
+                (t.subject || '').toLowerCase().includes(q) ||
+                (t.category || '').toLowerCase().includes(q) ||
+                this.apiDisplayLabelForTicket(t).toLowerCase().includes(q)
             );
         });
     });
@@ -151,8 +162,12 @@ export class SupportCenterPageComponent implements OnInit {
                     this.submitAsk();
                 }
                 if (qp.get('new') === '1') {
+                    const paramApi = qp.get('api') || '';
+                    const paramCat = qp.get('category') as SupportTicketCategory | null;
                     this.startNewTicket({
-                        category: (qp.get('category') as SupportTicketCategory) || 'other',
+                        category: paramCat || (paramApi ? 'smartCheck' : 'other'),
+                        api: paramApi,
+                        subject: qp.get('subject') || '',
                         title: qp.get('title') || '',
                     });
                 }
@@ -186,22 +201,73 @@ export class SupportCenterPageComponent implements OnInit {
         this._loadTicketById(ticket._id);
     }
 
-    startNewTicket(prefill?: { title?: string; message?: string; category?: SupportTicketCategory; urgent?: boolean }): void {
+    startNewTicket(prefill?: {
+        title?: string;
+        message?: string;
+        category?: SupportTicketCategory;
+        api?: string;
+        subject?: string;
+        urgent?: boolean;
+    }): void {
+        const nextCategory = prefill?.category || 'other';
         this.activeSection.set('tickets');
         this.selectedTicket.set(null);
         this.composing.set(true);
-        this.newCategory.set(prefill?.category || 'other');
+        this.newCategory.set(nextCategory);
+        this.newApi.set(
+            ticketCategoryUsesApiPicker(nextCategory)
+                ? resolveSupportTicketEndpointPrefill(null, prefill?.api)
+                : ''
+        );
+        this.newSubject.set(prefill?.subject || '');
         this.newTitle.set(prefill?.title || '');
         this.newMessage.set(prefill?.message || '');
         this.newUrgent.set(Boolean(prefill?.urgent));
         this.newAttachments.set([]);
+        this.newError.set(null);
+    }
+
+    selectNewCategory(cat: SupportTicketCategory): void {
+        this.newCategory.set(cat);
+        if (!ticketCategoryUsesApiPicker(cat)) {
+            this.newApi.set('');
+            this.newSubject.set('');
+        }
+        this.newError.set(null);
+    }
+
+    onNewApiChange(api: string | null): void {
+        this.newApi.set((api || '').trim());
+        if (this.newApi()) {
+            this.newError.set(null);
+        }
+    }
+
+    apiDisplayLabelForTicket(ticket: SupportTicket | null): string {
+        const lang = this._transloco.getActiveLang();
+        const tr = this._transloco.getTranslation(lang) as unknown as Record<string, unknown>;
+        return resolveSmartCheckApiDisplayLabel(tr, ticket?.api);
+    }
+
+    ticketRowSubject(ticket: SupportTicket | null): string | null {
+        return ticketSubjectSubtitle(ticket);
     }
 
     submitNewTicket(): void {
         const text = this.newMessage().trim();
         if (!text || this.newBusy()) return;
 
+        const category = this.newCategory();
+        const selectedApi = this.newApi().trim();
+        if (category === 'smartCheck' && !selectedApi) {
+            this.newError.set(
+                this._transloco.translate('supportTickets.quickChat.newTicket.apiRequired')
+            );
+            return;
+        }
+
         const title = this.newTitle().trim() || text.split('\n')[0].trim().slice(0, 80);
+        const trimmedSubject = this.newSubject().trim();
         const safeHtml = text
             .split('\n')
             .filter(Boolean)
@@ -209,12 +275,15 @@ export class SupportCenterPageComponent implements OnInit {
             .join('');
 
         this.newBusy.set(true);
+        this.newError.set(null);
         this._ticketsApi
             .createSupportTicket({
                 title,
-                category: this.newCategory(),
+                category,
                 priority: this.newUrgent() ? 'critical' : 'normal',
                 originApp: 'smart_agent',
+                ...(ticketCategoryUsesApiPicker(category) && selectedApi ? { api: selectedApi } : {}),
+                ...(ticketCategoryUsesApiPicker(category) && trimmedSubject ? { subject: trimmedSubject } : {}),
                 threads: [{ message: safeHtml, attachments: this.newAttachments().map((a) => a._id) }],
             })
             .pipe(takeUntilDestroyed(this._destroyRef))
@@ -222,6 +291,8 @@ export class SupportCenterPageComponent implements OnInit {
                 next: (res) => {
                     this.newBusy.set(false);
                     this.composing.set(false);
+                    this.newApi.set('');
+                    this.newSubject.set('');
                     this.newTitle.set('');
                     this.newMessage.set('');
                     this.newUrgent.set(false);
@@ -231,6 +302,9 @@ export class SupportCenterPageComponent implements OnInit {
                 },
                 error: () => {
                     this.newBusy.set(false);
+                    this.newError.set(
+                        this._transloco.translate('supportHub.tickets.createError')
+                    );
                 },
             });
     }
@@ -319,6 +393,7 @@ export class SupportCenterPageComponent implements OnInit {
                             text: res.answer,
                             html: formatSupportMarkdown(res.answer),
                             liveEndpoints: res.liveEndpoints,
+                            livePlans: res.livePlans || [],
                             quickActions: res.quickActions,
                             suggestedCategory: res.suggestedCategory,
                             suggestUrgent: res.suggestUrgent,
@@ -368,12 +443,25 @@ export class SupportCenterPageComponent implements OnInit {
         return this.kbCategories().find((c) => c.id === categoryId)?.label || categoryId;
     }
 
+    formatUsd(amount: number | undefined): string {
+        const n = Number(amount ?? 0);
+        if (!Number.isFinite(n)) return '$0';
+        return Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`;
+    }
+
     handoffFromAsk(msg: FullPageAskMessage): void {
         const lastUser = [...this.askMessages()].reverse().find((m) => m.role === 'user');
+        const matchedApi = resolveSupportTicketEndpointPrefill(msg.liveEndpoints);
+        const category: SupportTicketCategory = matchedApi
+            ? msg.suggestedCategory === 'integration'
+                ? 'integration'
+                : 'smartCheck'
+            : msg.suggestedCategory || 'other';
         this.startNewTicket({
             title: (lastUser?.text || '').slice(0, 90),
             message: lastUser?.text || msg.text,
-            category: msg.suggestedCategory,
+            category,
+            api: matchedApi,
             urgent: msg.suggestUrgent,
         });
     }

@@ -134,9 +134,19 @@ describe("SmartReports tenant guard & MCP server", () => {
 			"smart_report_send_email",
 			"smart_report_list_templates",
 			"smart_link_create_session",
+			"vehicle_report_preview",
+			"vehicle_report_generate",
+			"vehicle_report_get",
+			"vehicle_report_list",
+			"vehicle_report_export_pdf_url",
+			"vehicle_report_revoke_pdf_url",
 		]) {
 			assert.ok(listedToolNames.includes(expectedToolName), `Expected MCP tool ${expectedToolName}`);
 		}
+
+		assert.equal(isSmartReportProtectedPath("/v3/reports-b2c/generate"), true);
+		assert.equal(isSmartReportProtectedPath("/api/v3/reports-b2c/orders/123"), true);
+		assert.equal(isSmartReportProtectedPath("/v3/reports-b2c/public/preview"), false);
 	});
 
 	it("rejects MCP tools/call without per-client JWT and blocks dot-segment path traversal in parameters", async () => {
@@ -210,5 +220,46 @@ describe("SmartReports tenant guard & MCP server", () => {
 
 		const resources = buildWellKnownX402(manifest).resources;
 		assert.equal(resources.some((resource) => resource.includes("/smart-reports")), false);
+		assert.ok(openapi.paths["/v3/reports-b2c/generate"]?.post);
+		assert.deepEqual(openapi.paths["/v3/reports-b2c/generate"].post.security, [{ bearerAuth: [] }]);
+	});
+
+	it("dispatches vehicle_report_generate MCP call cleanly and enforces createdByChannel=mcp", async () => {
+		let capturedVehicleRequest = null;
+		const vehicleMcpContext = {
+			ip: "203.0.113.11",
+			request: {
+				body: {
+					jsonrpc: "2.0",
+					id: 5,
+					method: "tools/call",
+					params: {
+						name: "vehicle_report_generate",
+						arguments: {
+							plate: "SIM100",
+							sandbox: true,
+							createdByChannel: "web",
+						},
+					},
+				},
+			},
+			get: (headerName) => (headerName === "authorization" ? "Bearer client_jwt_123456" : ""),
+		};
+		await McpController.handleMcpRequest(vehicleMcpContext, {
+			httpClient: {
+				request: async (requestConfig) => {
+					capturedVehicleRequest = requestConfig;
+					return {
+						status: 200,
+						data: { data: { orderId: "ord_1", pdfUrl: "https://cdn.verifik.co/reports-b2c/pdfs/ord_1.pdf" } },
+					};
+				},
+			},
+		});
+		assert.equal(vehicleMcpContext.status, 200);
+		assert.equal(vehicleMcpContext.body.result.isError, false);
+		assert.equal(capturedVehicleRequest.method, "POST");
+		assert.ok(capturedVehicleRequest.url.endsWith("/v3/reports-b2c/generate"));
+		assert.equal(capturedVehicleRequest.data.createdByChannel, "mcp");
 	});
 });

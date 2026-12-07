@@ -81,3 +81,28 @@
 .api-picker-root button.api-list-row-selected .badge-pill-muted {
     @apply dark:bg-gray-900/90 dark:ring-gray-700;
 }
+
+/* Native top-layer popover containers sometimes inherit light background inside dark shells or lack Fuse semantic classes */
+.api-picker-root .bg-card {
+    background-color: var(--fuse-bg-card, #ffffff);
+}
+
+.api-picker-root .bg-default {
+    background-color: var(--fuse-bg-default, #f8fafc);
+}
+
+.api-picker-root .border-divider {
+    border-color: var(--fuse-border, #e2e8f0);
+}
+
+:host-context(.dark) .api-picker-root .bg-card {
+    background-color: var(--fuse-bg-card, #0f172a);
+}
+
+:host-context(.dark) .api-picker-root .bg-default {
+    background-color: var(--fuse-bg-default, #1e293b);
+}
+
+:host-context(.dark) .api-picker-root .border-divider {
+    border-color: var(--fuse-border, #334155);
+}

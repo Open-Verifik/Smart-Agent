@@ -13,6 +13,7 @@ import { SessionService } from 'app/core/services/session.service';
 import { UserService } from 'app/core/user/user.service';
 import { environment } from 'environments/environment';
 import { firstValueFrom, take } from 'rxjs';
+import { isKycIncompleteError, KYC_INCOMPLETE_BRIDGE_MESSAGE } from './bridge-auth-error';
 
 /**
  * Bridge Component
@@ -129,8 +130,15 @@ import { firstValueFrom, take } from 'rxjs';
                             >error_outline</mat-icon
                         >
                     </div>
-                    <h1 class="text-xl font-bold text-slate-900 mb-2">Auth Failed</h1>
-                    <p class="text-slate-500 text-sm mb-10 leading-relaxed">{{ errorMessage() }}</p>
+                    <h1
+                        class="text-xl font-bold text-slate-900 mb-2 leading-snug"
+                        [class.mb-10]="!errorMessage()"
+                    >
+                        {{ errorTitle() }}
+                    </h1>
+                    <p *ngIf="errorMessage()" class="text-slate-500 text-sm mb-10 leading-relaxed">
+                        {{ errorMessage() }}
+                    </p>
 
                     <button
                         mat-flat-button
@@ -202,6 +210,7 @@ export class BridgeComponent implements OnInit {
     private _sessionService = inject(SessionService);
 
     status = signal<'loading' | 'success' | 'error' | 'no_token'>('loading');
+    errorTitle = signal<string>('Auth Failed');
     errorMessage = signal<string>('');
     countdown = signal<number>(3);
     verifikUrl = signal<string>(environment.appUrl);
@@ -228,9 +237,17 @@ export class BridgeComponent implements OnInit {
             }
 
             await this.processAccessAppHandoff(token, redirect, projectTypeRaw);
-        } catch (error: any) {
+        } catch (error: unknown) {
             this.status.set('error');
-            this.errorMessage.set(error.message || 'An unexpected error occurred');
+            if (isKycIncompleteError(error)) {
+                this.errorTitle.set(KYC_INCOMPLETE_BRIDGE_MESSAGE);
+                this.errorMessage.set('');
+                return;
+            }
+            const rawMessage = (error as { message?: unknown } | null)?.message;
+            const message = typeof rawMessage === 'string' ? rawMessage : '';
+            this.errorTitle.set('Auth Failed');
+            this.errorMessage.set(message || 'An unexpected error occurred');
         }
     }
 
