@@ -2353,7 +2353,29 @@
             "top2": "Top 2",
             "top3": "Top 3",
             "top4": "Top 4",
-            "top5": "Top 5"
+            "top5": "Top 5",
+            "services": {
+                "smartCheck": "SmartCheck",
+                "faceRecognition": "Face Recognition",
+                "smartAccess": "SmartAccess",
+                "smartEnroll": "SmartEnroll",
+                "smartLink": "SmartLink",
+                "smartScan": "SmartScan",
+                "smartReports": "SmartReports",
+                "smartBatch": "SmartBatch",
+                "smartFleet": "SmartFleet",
+                "smartMonitor": "SmartMonitor",
+                "smartTools": "SmartTools",
+                "humanAuthn": "HumanAuthn",
+                "ocr": "Document OCR"
+            },
+            "topEndpointsEmptyTitle": "No endpoint traffic yet",
+            "topEndpointsEmptyBody": "Run a validation in Postman Studio to see your most-used APIs ranked here.",
+            "weeklyUsageEmptyTitle": "No activity this week",
+            "weeklyUsageEmptyBody": "Daily request columns appear here as API traffic arrives.",
+            "openPostman": "Open Postman Studio",
+            "leadingShare": "Top share",
+            "requestsShort": "req"
         },
         "shortcuts": {
             "title": "Quick access",
@@ -2372,7 +2394,14 @@
             "webhooks": "Webhooks",
             "smartReduce": "Smart Reduce",
             "subscriptionPlans": "Subscription",
-            "addCredits": "Add Credits"
+            "addCredits": "Add Credits",
+            "groups": {
+                "featured": "Primary workspaces",
+                "build": "Build & Document Tools",
+                "observe": "Observability & Events",
+                "billing": "Account & Billing",
+                "quickOpen": "Open workspace"
+            }
         },
         "sandbox": {
             "bannerTitle": "You're in Sandbox mode",
