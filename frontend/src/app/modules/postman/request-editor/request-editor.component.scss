@@ -182,30 +182,162 @@ details.postman-disclosure:not([open])::details-content {
 }
 
 .postman-param-grid-header,
-.postman-header-grid-header {
-    display: flex;
+.postman-param-row {
+    display: grid;
+    grid-template-columns:
+        minmax(8.5rem, 0.9fr)
+        minmax(10rem, 1.15fr)
+        minmax(11rem, 1.35fr)
+        2.25rem;
+    align-items: start;
+    gap: 0.5rem;
+}
+
+.postman-param-grid-header {
+    align-items: center;
+}
+
+.postman-header-grid-header,
+.postman-header-row {
+    display: grid;
+    grid-template-columns:
+        minmax(8.5rem, 0.85fr)
+        minmax(10rem, 1.15fr)
+        2.25rem;
     align-items: center;
     gap: 0.5rem;
 }
 
-.postman-param-row,
-.postman-header-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
+.postman-param-row > *,
+.postman-header-row > * {
+    min-inline-size: 0;
 }
 
-@container postman-editor (inline-size < 540px) {
-    .postman-param-grid-header,
+.postman-param-row > input,
+.postman-header-row > input {
+    inline-size: 100%;
+}
+
+.postman-param-desc-text {
+    padding-block-start: 0.55rem;
+}
+
+.postman-row-delete-btn.mat-mdc-icon-button {
+    position: relative;
+    justify-self: center;
+    inline-size: 2rem;
+    block-size: 2.5rem;
+    --mdc-icon-button-state-layer-size: 2rem;
+}
+
+@media (pointer: coarse) {
+    .postman-row-delete-btn::after {
+        content: '';
+        position: absolute;
+        inset: -6px;
+    }
+}
+
+/* Compact / split-pane view (`340px..639px`):
+   Keep Key & Value side-by-side on Line 1, move Description + Delete to Line 2. */
+@container postman-editor (inline-size < 640px) {
+    .postman-param-grid-header {
+        display: none;
+    }
+
+    .postman-param-row {
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr) auto;
+        gap: 0.5rem;
+        align-items: start;
+        padding: 0.625rem;
+        border-radius: 0.625rem;
+        border: 1px solid rgb(226 232 240 / 0.9);
+        background: rgb(248 250 252 / 0.65);
+    }
+
+    :host-context(.dark) .postman-param-row {
+        border-color: rgb(51 65 85 / 0.85);
+        background: rgb(15 23 42 / 0.45);
+    }
+
+    .postman-param-row > :nth-child(1) {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .postman-param-row > :nth-child(2) {
+        grid-column: 2 / -1;
+        grid-row: 1;
+    }
+
+    .postman-param-row > :nth-child(3) {
+        grid-column: 1 / 3;
+        grid-row: 2;
+        align-self: center;
+    }
+
+    .postman-param-row > :nth-child(4) {
+        grid-column: 3;
+        grid-row: 2;
+        justify-self: end;
+        align-self: center;
+    }
+
+    .postman-param-row .postman-row-delete-btn.mat-mdc-icon-button {
+        block-size: 2rem;
+    }
+
+    .postman-param-row > .postman-param-row-spacer {
+        display: none;
+    }
+
+    .postman-param-row:has(> .postman-param-row-spacer) > :nth-child(3) {
+        grid-column: 1 / -1;
+    }
+
+    .postman-param-desc-text {
+        padding-block-start: 0;
+    }
+
+    /* Headers have no description column, so Key | Value | Delete stay on one row. */
+    .postman-header-grid-header,
+    .postman-header-row {
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) auto;
+    }
+}
+
+/* Ultra-narrow fallback (`< 340px`, e.g. 320px viewports) */
+@container postman-editor (inline-size < 340px) {
+    .postman-param-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .postman-param-row > :nth-child(1) {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+
+    .postman-param-row > :nth-child(2) {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .postman-param-row > :nth-child(3) {
+        grid-column: 1;
+        grid-row: 3;
+    }
+
+    .postman-param-row > :nth-child(4) {
+        grid-column: 2;
+        grid-row: 3;
+    }
+
     .postman-header-grid-header {
         display: none;
     }
 
-    .postman-param-row,
     .postman-header-row {
-        display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
-        gap: 0.5rem;
         align-items: center;
         padding: 0.625rem;
         border-radius: 0.625rem;
@@ -213,37 +345,25 @@ details.postman-disclosure:not([open])::details-content {
         background: rgb(248 250 252 / 0.65);
     }
 
-    :host-context(.dark) .postman-param-row,
     :host-context(.dark) .postman-header-row {
         border-color: rgb(51 65 85 / 0.85);
         background: rgb(15 23 42 / 0.45);
     }
 
-    .postman-param-row > :nth-child(1),
     .postman-header-row > :nth-child(1) {
-        grid-column: 1;
+        grid-column: 1 / -1;
         grid-row: 1;
-        min-width: 0;
     }
 
-    .postman-param-row > :nth-child(4),
+    .postman-header-row > :nth-child(2) {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
     .postman-header-row > :nth-child(3) {
         grid-column: 2;
-        grid-row: 1;
-        justify-self: end;
-    }
-
-    .postman-param-row > :nth-child(2),
-    .postman-header-row > :nth-child(2) {
-        grid-column: 1 / -1;
         grid-row: 2;
-        min-width: 0;
-    }
-
-    .postman-param-row > :nth-child(3) {
-        grid-column: 1 / -1;
-        grid-row: 3;
-        min-width: 0;
+        justify-self: end;
     }
 }
 
