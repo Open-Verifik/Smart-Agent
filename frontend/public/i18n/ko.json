@@ -14087,5 +14087,11 @@
             "needHumanHelp": "티켓 열기",
             "notFoundTitle": "가이드를 찾을 수 없습니다"
         }
+    },
+    "seasonal": {
+        "holidayBadge": "윈터 릴리스 · 즐거운 연말 보내세요",
+        "snowToggle": "눈 내리기",
+        "snowOn": "ON",
+        "snowOff": "OFF"
     }
 }

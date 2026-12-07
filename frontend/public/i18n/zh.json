@@ -14087,5 +14087,11 @@
             "needHumanHelp": "提交工单",
             "notFoundTitle": "未找到该指南"
         }
+    },
+    "seasonal": {
+        "holidayBadge": "冬季版本 · 节日快乐",
+        "snowToggle": "节日雪景",
+        "snowOn": "ON",
+        "snowOff": "OFF"
     }
 }

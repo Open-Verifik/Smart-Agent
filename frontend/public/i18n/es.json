@@ -14019,5 +14019,11 @@
             "needHumanHelp": "Abrir ticket",
             "notFoundTitle": "Guía no encontrada"
         }
+    },
+    "seasonal": {
+        "holidayBadge": "Edición de Invierno · Felices Fiestas",
+        "snowToggle": "Nieve festiva",
+        "snowOn": "ON",
+        "snowOff": "OFF"
     }
 }
