@@ -427,6 +427,114 @@
 }
 
 /* -------------------------------------------------------------------------- */
+/*  @ Compact appearance (Scheme + Quick layout + More drawer link)
+/* -------------------------------------------------------------------------- */
+
+.account-menu__appearance {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 12px 14px 0;
+    padding: 9px 10px;
+    border: 1px solid var(--account-menu-well-border);
+    border-radius: 12px;
+    background: var(--account-menu-well);
+}
+
+.account-menu__appearance-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.account-menu__appearance-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 6px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--account-menu-accent);
+    font-size: 11px;
+    font-weight: 600;
+    transition: background-color 140ms ease;
+
+    &:hover {
+        background: var(--account-menu-accent-soft);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--account-menu-accent);
+        outline-offset: 1px;
+    }
+}
+
+.account-menu__segmented {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+    padding: 3px;
+    border-radius: 9px;
+    background: var(--account-menu-border);
+}
+
+.account-menu__segment {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--account-menu-muted);
+    font-size: 11px;
+    font-weight: 600;
+    transition:
+        background-color 140ms ease,
+        color 140ms ease,
+        box-shadow 140ms ease;
+
+    &:hover:not(.account-menu__segment--active) {
+        color: var(--account-menu-text);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--account-menu-accent);
+        outline-offset: -1px;
+    }
+
+    .mat-icon {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+    }
+
+    span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.account-menu__segment--active {
+    background: var(--account-menu-surface);
+    color: var(--account-menu-title);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 10%);
+
+    .mat-icon {
+        color: var(--account-menu-accent);
+    }
+}
+
+.dark .account-menu__segment--active {
+    box-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+}
+
+/* -------------------------------------------------------------------------- */
 /*  @ Action rows
 /* -------------------------------------------------------------------------- */
 

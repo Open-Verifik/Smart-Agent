@@ -62,7 +62,7 @@ export class VerifikSnowfallComponent implements AfterViewInit {
     private readonly _document = inject(DOCUMENT);
     readonly seasonalTheme = inject(SeasonalThemeService);
 
-    readonly density = input<number>(52);
+    readonly density = input<number>(74);
     private readonly _canvasRef = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
 
     private _ctx: CanvasRenderingContext2D | null = null;
@@ -194,25 +194,25 @@ export class VerifikSnowfallComponent implements AfterViewInit {
                 y: Math.random() * height,
                 r:
                     layer === 0
-                        ? 1.15 + Math.random() * 1.05
+                        ? 1.5 + Math.random() * 1.0
                         : layer === 1
-                          ? 1.75 + Math.random() * 1.35
-                          : 2.35 + Math.random() * 1.25,
+                          ? 2.2 + Math.random() * 1.25
+                          : 3.1 + Math.random() * 1.35,
                 vy:
                     layer === 0
-                        ? 15 + Math.random() * 12
+                        ? 16 + Math.random() * 12
                         : layer === 1
-                          ? 25 + Math.random() * 15
-                          : 35 + Math.random() * 18,
+                          ? 26 + Math.random() * 16
+                          : 36 + Math.random() * 18,
                 driftAmp: 10 + Math.random() * 16,
                 driftFreq: 0.4 + Math.random() * 0.65,
                 phase: Math.random() * Math.PI * 2,
                 alpha:
                     layer === 0
-                        ? 0.35 + Math.random() * 0.25
+                        ? 0.55 + Math.random() * 0.25
                         : layer === 1
-                          ? 0.5 + Math.random() * 0.28
-                          : 0.62 + Math.random() * 0.24,
+                          ? 0.68 + Math.random() * 0.22
+                          : 0.78 + Math.random() * 0.2,
                 tint,
             };
         });
@@ -221,21 +221,22 @@ export class VerifikSnowfallComponent implements AfterViewInit {
     private _flakeFillStyle(flake: SnowFlake, scheme: 'light' | 'dark'): string {
         if (scheme === 'dark') {
             if (flake.tint === 'blue') {
-                return `rgba(147, 197, 253, ${flake.alpha * 0.72})`;
+                return `rgba(147, 197, 253, ${flake.alpha * 0.74})`;
             }
             if (flake.tint === 'sky') {
-                return `rgba(186, 230, 253, ${flake.alpha * 0.84})`;
+                return `rgba(186, 230, 253, ${flake.alpha * 0.86})`;
             }
-            return `rgba(241, 245, 249, ${flake.alpha * 0.78})`;
+            return `rgba(241, 245, 249, ${flake.alpha * 0.82})`;
         }
 
+        // Light mode: soft glacial sky/periwinkle snow dots (unstroked) for crisp contrast without bubble outlines.
         if (flake.tint === 'blue') {
-            return `rgba(37, 99, 235, ${flake.alpha * 0.32})`;
+            return `rgba(59, 130, 246, ${flake.alpha * 0.44})`;
         }
         if (flake.tint === 'sky') {
-            return `rgba(14, 165, 233, ${flake.alpha * 0.44})`;
+            return `rgba(14, 165, 233, ${flake.alpha * 0.54})`;
         }
-        return `rgba(100, 116, 139, ${flake.alpha * 0.45})`;
+        return `rgba(56, 189, 248, ${flake.alpha * 0.48})`;
     }
 
     private _canAnimate(): boolean {
@@ -306,6 +307,14 @@ export class VerifikSnowfallComponent implements AfterViewInit {
                     f.x = w + 10;
                 } else if (f.x > w + 10) {
                     f.x = -10;
+                }
+
+                if (scheme === 'light') {
+                    // Soft frost outer halo behind a crisp icy disc (avoids bubble-ring stroke edges).
+                    this._ctx.beginPath();
+                    this._ctx.arc(f.x, f.y, f.r * 1.35, 0, Math.PI * 2);
+                    this._ctx.fillStyle = `rgba(125, 211, 252, ${f.alpha * 0.24})`;
+                    this._ctx.fill();
                 }
 
                 this._ctx.beginPath();
