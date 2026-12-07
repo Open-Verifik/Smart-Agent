@@ -2022,7 +2022,29 @@
             "top4": "Top 4",
             "top5": "Top 5",
             "signInPrompt": "Connectez-vous pour voir vos statistiques de validation et d'utilisation.",
-            "signIn": "Se connecter"
+            "signIn": "Se connecter",
+            "services": {
+                "smartCheck": "SmartCheck",
+                "faceRecognition": "Reconnaissance faciale",
+                "smartAccess": "SmartAccess",
+                "smartEnroll": "SmartEnroll",
+                "smartLink": "SmartLink",
+                "smartScan": "SmartScan",
+                "smartReports": "SmartReports",
+                "smartBatch": "SmartBatch",
+                "smartFleet": "SmartFleet",
+                "smartMonitor": "SmartMonitor",
+                "smartTools": "SmartTools",
+                "humanAuthn": "HumanAuthn",
+                "ocr": "OCR de documents"
+            },
+            "topEndpointsEmptyTitle": "Aucun trafic pour le moment",
+            "topEndpointsEmptyBody": "Exécutez une requête dans Postman Studio pour voir vos APIs les plus utilisées.",
+            "weeklyUsageEmptyTitle": "Aucune activité cette semaine",
+            "weeklyUsageEmptyBody": "Les colonnes quotidiennes s’afficheront dès réception de requêtes API.",
+            "openPostman": "Ouvrir Postman Studio",
+            "leadingShare": "Part principale",
+            "requestsShort": "req."
         },
         "shortcuts": {
             "title": "Accès rapide",
@@ -2041,7 +2063,14 @@
             "webhooks": "Webhooks",
             "smartReduce": "Smart Reduce",
             "subscriptionPlans": "Abonnement",
-            "addCredits": "Ajouter des crédits"
+            "addCredits": "Ajouter des crédits",
+            "groups": {
+                "featured": "Espaces principaux",
+                "build": "Outils et documents",
+                "observe": "Supervision et événements",
+                "billing": "Compte et facturation",
+                "quickOpen": "Ouvrir"
+            }
         },
         "sandbox": {
             "bannerTitle": "Vous êtes en mode Sandbox",
@@ -6800,7 +6829,9 @@
         },
         "themes": {
             "theme-default": "Par défaut"
-        }
+        },
+        "appearance": "Apparence",
+        "moreOptions": "Plus de mises en page"
     },
     "postman": {
         "demoCta": {
@@ -14055,5 +14086,11 @@
             "needHumanHelp": "Ouvrir un ticket",
             "notFoundTitle": "Guide introuvable"
         }
+    },
+    "seasonal": {
+        "holidayBadge": "Édition d'hiver · Joyeuses fêtes",
+        "snowToggle": "Neige festive",
+        "snowOn": "ON",
+        "snowOff": "OFF"
     }
 }

@@ -2050,7 +2050,29 @@
             "top4": "Top 4",
             "top5": "Top 5",
             "signInPrompt": "登录以查看您的验证统计和使用情况。",
-            "signIn": "登录"
+            "signIn": "登录",
+            "services": {
+                "smartCheck": "SmartCheck",
+                "faceRecognition": "人脸识别",
+                "smartAccess": "SmartAccess",
+                "smartEnroll": "SmartEnroll",
+                "smartLink": "SmartLink",
+                "smartScan": "SmartScan",
+                "smartReports": "SmartReports",
+                "smartBatch": "SmartBatch",
+                "smartFleet": "SmartFleet",
+                "smartMonitor": "SmartMonitor",
+                "smartTools": "SmartTools",
+                "humanAuthn": "HumanAuthn",
+                "ocr": "文档 OCR"
+            },
+            "topEndpointsEmptyTitle": "暂无接口流量",
+            "topEndpointsEmptyBody": "在 Postman Studio 运行一次验证后，高频接口将按用量排行显示。",
+            "weeklyUsageEmptyTitle": "本周暂无请求活动",
+            "weeklyUsageEmptyBody": "收到 API 请求后，每日柱状图将自动显示在此处。",
+            "openPostman": "打开 Postman Studio",
+            "leadingShare": "最高占比",
+            "requestsShort": "次"
         },
         "shortcuts": {
             "title": "快捷访问",
@@ -2069,7 +2091,14 @@
             "smartReduce": "Smart Reduce",
             "subscriptionPlans": "订阅",
             "addCredits": "添加积分",
-            "smartAccess": "Smart Access"
+            "smartAccess": "Smart Access",
+            "groups": {
+                "featured": "核心工作区",
+                "build": "构建与文档工具",
+                "observe": "监控与事件日志",
+                "billing": "账户与账单",
+                "quickOpen": "打开"
+            }
         },
         "sandbox": {
             "bannerTitle": "当前为沙盒模式",
@@ -6800,7 +6829,9 @@
         },
         "themes": {
             "theme-default": "默认"
-        }
+        },
+        "appearance": "外观设置",
+        "moreOptions": "更多布局"
     },
     "postman": {
         "demoCta": {
@@ -14088,5 +14119,11 @@
             "needHumanHelp": "提交工单",
             "notFoundTitle": "未找到该指南"
         }
+    },
+    "seasonal": {
+        "holidayBadge": "冬季版本 · 节日快乐",
+        "snowToggle": "节日雪景",
+        "snowOn": "ON",
+        "snowOff": "OFF"
     }
 }

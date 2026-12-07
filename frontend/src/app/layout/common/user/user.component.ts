@@ -11,6 +11,7 @@ import {
     ViewChild,
     ViewEncapsulation,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
@@ -38,6 +39,8 @@ import {
     SystemRoleSlug,
 } from 'app/core/permissions';
 import { QuickChatService } from 'app/layout/common/quick-chat/quick-chat.service';
+import { FuseDrawerService } from '@fuse/components/drawer/drawer.service';
+import { FuseConfig, FuseConfigService, Scheme } from '@fuse/services/config';
 import { AgentWalletService } from '../../../modules/chat/services/agent-wallet.service';
 import { AuthModalComponent } from '../auth-modal/auth-modal.component';
 import { AccountMenuService } from './account-menu.service';
@@ -110,6 +113,11 @@ export class UserComponent implements OnInit, OnDestroy {
     readonly env = inject(AccountEnvironmentService);
     readonly permissions = inject(StaffPermissionService);
     private readonly _quickChatService = inject(QuickChatService);
+    private readonly _fuseConfigService = inject(FuseConfigService);
+    private readonly _fuseDrawerService = inject(FuseDrawerService);
+
+    readonly fuseConfig = toSignal<FuseConfig | undefined>(this._fuseConfigService.config$);
+    readonly quickLayouts: readonly string[] = ['compact', 'dense', 'classy'];
 
     readonly shortcuts: AccountMenuShortcut[] = [
         {
@@ -566,5 +574,41 @@ export class UserComponent implements OnInit, OnDestroy {
     navigateTo(link: string): void {
         this.menuTrigger?.closeMenu();
         this._router.navigateByUrl(link);
+    }
+
+    /**
+     * Updates the color scheme without dismissing the account menu so users can compare themes inline.
+     */
+    setScheme(event: Event, scheme: Scheme): void {
+        event.stopPropagation();
+        this._fuseConfigService.config = { scheme };
+    }
+
+    /**
+     * Updates the shell layout inline without closing unless the layout container itself changes.
+     */
+    setLayout(event: Event, layout: string): void {
+        event.stopPropagation();
+        this._router
+            .navigate([], {
+                queryParams: {
+                    layout: null,
+                },
+                queryParamsHandling: 'merge',
+            })
+            .then(() => {
+                this._fuseConfigService.config = { layout };
+            });
+    }
+
+    /**
+     * Closes the account dropdown and opens the full Appearance drawer (all layouts + scheme details).
+     */
+    openAppearanceDrawer(event?: Event): void {
+        event?.stopPropagation();
+        this.menuTrigger?.closeMenu();
+        setTimeout(() => {
+            this._fuseDrawerService.getComponent('settingsDrawer')?.open();
+        }, 0);
     }
 }
