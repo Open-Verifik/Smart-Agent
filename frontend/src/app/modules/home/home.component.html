@@ -1,24 +1,59 @@
+@if (seasonalTheme.isHolidaySeason()) {
+    <div class="home-holiday-hairline" aria-hidden="true"></div>
+    <div class="home-holiday-glow" aria-hidden="true"></div>
+    <verifik-snowfall class="z-20" [density]="52" />
+}
+
 <div class="home-container" [class.home-container--signed-in]="isAuthenticated()">
     <!-- Welcome / Hero -->
-    <div class="home-welcome mb-8">
-        @if (isAuthenticated()) {
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-                {{
-                    'home.welcome.greeting'
-                        | transloco
-                            : { name: userFirstName() || ('home.welcome.fallbackName' | transloco) }
-                }}
-            </h1>
-            <p class="text-slate-600 dark:text-slate-400 text-sm max-w-2xl">
-                {{ 'home.welcome.greetingSubtitle' | transloco }}
-            </p>
-        } @else {
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-                {{ 'home.welcome.title' | transloco }}
-            </h1>
-            <p class="text-slate-600 dark:text-slate-400 text-sm max-w-2xl">
-                {{ 'home.welcome.subtitle' | transloco }}
-            </p>
+    <div class="home-welcome mb-8 flex flex-wrap items-start justify-between gap-4">
+        <div>
+            @if (seasonalTheme.isHolidaySeason()) {
+                <div class="home-holiday-chip mb-2.5">
+                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" aria-hidden="true">ac_unit</mat-icon>
+                    <span>{{ 'seasonal.holidayBadge' | transloco }}</span>
+                </div>
+            }
+            @if (isAuthenticated()) {
+                <h1 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+                    {{
+                        'home.welcome.greeting'
+                            | transloco
+                                : { name: userFirstName() || ('home.welcome.fallbackName' | transloco) }
+                    }}
+                </h1>
+                <p class="text-slate-600 dark:text-slate-400 text-sm max-w-2xl">
+                    {{ 'home.welcome.greetingSubtitle' | transloco }}
+                </p>
+            } @else {
+                <h1 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+                    {{ 'home.welcome.title' | transloco }}
+                </h1>
+                <p class="text-slate-600 dark:text-slate-400 text-sm max-w-2xl">
+                    {{ 'home.welcome.subtitle' | transloco }}
+                </p>
+            }
+        </div>
+
+        @if (seasonalTheme.isHolidaySeason()) {
+            <button
+                type="button"
+                class="home-snow-toggle"
+                [attr.aria-label]="'seasonal.snowToggle' | transloco"
+                [attr.aria-pressed]="seasonalTheme.snowEnabled()"
+                (click)="seasonalTheme.toggleSnow()"
+            >
+                <mat-icon
+                    class="!h-4 !w-4 !text-[16px] text-sky-500 dark:text-sky-400"
+                    aria-hidden="true"
+                >
+                    ac_unit
+                </mat-icon>
+                <span>{{ 'seasonal.snowToggle' | transloco }}</span>
+                <span class="home-snow-toggle__pill" aria-hidden="true">
+                    {{ (seasonalTheme.snowEnabled() ? 'seasonal.snowOn' : 'seasonal.snowOff') | transloco }}
+                </span>
+            </button>
         }
     </div>
 
