@@ -2955,6 +2955,32 @@
             "outage_message": "Este serviço está com uma interrupção. Estamos investigando.",
             "degraded_message": "Este serviço está mais lento que o normal, mas continua disponível.",
             "limited_message": "Há monitoramento limitado disponível para este serviço."
+        },
+        "overview": {
+            "breadcrumb": "SmartMonitor",
+            "title": "Saúde dos serviços ao vivo",
+            "subtitle": "Disponibilidade em tempo real em {{count}} endpoints ativos de identidade e registro.",
+            "global_operational": "{{pct}}% Operacional",
+            "operational": "Operacionais",
+            "issues": "Degradados / Fora",
+            "subscribed": "Inscritos",
+            "median_latency": "Latência mediana",
+            "sla_badge": "Meta {{target}}% SLA",
+            "unmeasured_note": "{{count}} limitados ou aguardando"
+        },
+        "filters": {
+            "all": "Todos",
+            "issues": "Incidentes",
+            "subscribed": "Inscritos",
+            "all_categories": "Todas as categorias",
+            "all_markets": "Todos os mercados",
+            "clear": "Limpar filtros"
+        },
+        "sparkline": {
+            "min": "Mín",
+            "avg": "Méd",
+            "max": "Máx",
+            "aria_label": "Gráfico de latência de {{name}}, mín {{min}} ms, méd {{avg}} ms, máx {{max}} ms"
         }
     },
     "smartMonitor": {

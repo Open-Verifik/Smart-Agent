@@ -1,406 +1,676 @@
-<div class="flex flex-col flex-auto min-w-0 bg-gray-50 dark:bg-gray-900 min-h-screen">
-    <div class="flex flex-col w-full max-w-7xl mx-auto p-6 md:p-8">
-        <!-- Header -->
-        <!-- Header -->
-        <div class="flex flex-col py-6 mb-8 border-b border-gray-200 dark:border-gray-800">
-            <div class="flex items-center justify-between mb-6">
-                <div>
-                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-                        {{ 'network.title' | transloco }}
-                    </h2>
-                    <p class="text-lg text-gray-500 dark:text-gray-400 mt-1">
-                        {{ 'network.subtitle' | transloco }}
-                    </p>
-                </div>
+<div class="min-h-screen w-full min-w-0 overflow-x-clip bg-stone-50 text-stone-900 dark:bg-gray-950 dark:text-gray-100" *transloco="let t">
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+        <!-- Breadcrumb & Hero Header -->
+        <header class="flex flex-wrap items-start justify-between gap-4">
+            <div class="min-w-0 flex-1">
+                <nav aria-label="Breadcrumb" class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-stone-500 dark:text-gray-400">
+                    <span>{{ t('network.overview.breadcrumb') }}</span>
+                    <span aria-hidden="true">/</span>
+                    <span class="text-stone-900 dark:text-gray-200">{{ t('network.title') }}</span>
+                </nav>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-white">
+                    {{ t('network.title') }}
+                </h1>
+                <p class="mt-1 text-sm text-stone-500 dark:text-gray-400">
+                    {{ t('network.subtitle') }}
+                </p>
             </div>
 
-            <!-- Filters Toolbar -->
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <!-- Country Filters (Pill Style) -->
+            @if (!loading && overviewSummary.globalOperationalPct !== null) {
                 <div
-                    class="flex items-center gap-1.5 overflow-x-auto scrollbar-hide mask-gradient p-1 -ml-1 pl-1 lg:max-w-[60%]"
+                    class="inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold shrink-0 whitespace-nowrap tabular-nums"
+                    [ngClass]="{
+                        'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300': overviewSummary.issues === 0,
+                        'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300': overviewSummary.issues > 0 && overviewSummary.down === 0,
+                        'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300': overviewSummary.down > 0
+                    }"
                 >
-                    <button
-                        *ngFor="let country of countries"
-                        (click)="toggleCountry(country.name)"
-                        [class.bg-white]="selectedCountry !== country.name"
-                        [class.shadow-sm]="selectedCountry !== country.name"
-                        [class.border-gray-200]="selectedCountry !== country.name"
-                        [class.bg-gray-900]="selectedCountry === country.name"
-                        [class.text-white]="selectedCountry === country.name"
-                        [class.border-transparent]="selectedCountry === country.name"
-                        class="h-9 w-9 min-w-[2.25rem] flex items-center justify-center rounded-full border transition-all duration-200 relative group text-lg flex-shrink-0 aspect-square"
-                        [matTooltip]="country.name + ' (' + country.count + ')'"
-                    >
-                        @let ui = countryFlagUi(country.name);
-                        @switch (ui.k) {
-                            @case ('img') {
-                                <img
-                                    [src]="ui.src"
-                                    alt=""
-                                    width="20"
-                                    height="20"
-                                    decoding="async"
-                                    loading="lazy"
-                                    class="h-5 w-5 rounded-full object-cover"
-                                />
-                            }
-                            @case ('globe') {
-                                <mat-icon
-                                    class="!h-5 !w-5 !text-[20px]"
-                                    [class.text-white]="selectedCountry === country.name"
-                                    [class.text-gray-700]="selectedCountry !== country.name"
-                                >
-                                    public
-                                </mat-icon>
-                            }
-                            @case ('initials') {
-                                <span
-                                    class="text-[10px] font-bold leading-none"
-                                    [class.text-white]="selectedCountry === country.name"
-                                    [class.text-gray-800]="selectedCountry !== country.name"
-                                >
-                                    {{ ui.text }}
-                                </span>
-                            }
-                        }
-                    </button>
                     <span
-                        *ngIf="countries.length === 0 && !loading"
-                        class="text-sm text-gray-400 italic"
-                        >{{ 'network.no_filters' | transloco }}</span
-                    >
+                        class="h-2 w-2 rounded-full shrink-0"
+                        aria-hidden="true"
+                        [ngClass]="{
+                            'bg-emerald-500': overviewSummary.issues === 0,
+                            'bg-amber-500': overviewSummary.issues > 0 && overviewSummary.down === 0,
+                            'bg-rose-500': overviewSummary.down > 0
+                        }"
+                    ></span>
+                    {{ t('network.overview.global_operational', { pct: overviewSummary.globalOperationalPct }) }}
+                </div>
+            }
+        </header>
+
+        <!-- Overview Band: Live Service Health KPI Summary + Signed-in 6-Month SLA -->
+        <section class="sc-overview-grid" aria-label="Service health overview">
+            <!-- Global Operational Health Summary -->
+            <div class="rounded-2xl border border-stone-200 bg-white p-4 sm:p-5 flex flex-col justify-between min-w-0 overflow-hidden dark:border-gray-800 dark:bg-gray-900">
+                <div class="flex flex-wrap items-start justify-between gap-2.5">
+                    <div class="min-w-0 flex-1">
+                        <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                            {{ t('network.overview.title') }}
+                        </h2>
+                        <p class="mt-1 text-xs leading-relaxed text-stone-500 dark:text-gray-400">
+                            {{ t('network.overview.subtitle', { count: overviewSummary.total }) }}
+                        </p>
+                    </div>
+                    @if (!loading && overviewSummary.unmeasured > 0) {
+                        <span class="inline-flex items-center rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-[11px] font-medium text-stone-600 dark:border-gray-800 dark:bg-gray-800/70 dark:text-gray-300 whitespace-nowrap shrink-0 tabular-nums">
+                            {{ t('network.overview.unmeasured_note', { count: overviewSummary.unmeasured }) }}
+                        </span>
+                    }
                 </div>
 
-                <!-- Input Filters -->
-                <div class="flex flex-col sm:flex-row items-center gap-4 w-full lg:w-auto">
-                    <!-- Subscribed-only Toggle -->
-                    <button
-                        type="button"
-                        (click)="toggleSubscribedFilter()"
-                        [class.bg-primary-600]="showOnlySubscribed"
-                        [class.text-white]="showOnlySubscribed"
-                        [class.border-primary-600]="showOnlySubscribed"
-                        [class.bg-white]="!showOnlySubscribed"
-                        [class.text-gray-700]="!showOnlySubscribed"
-                        [class.border-gray-200]="!showOnlySubscribed"
-                        class="h-9 px-3 inline-flex items-center gap-2 rounded-full border shadow-sm transition-all text-sm font-medium leading-none whitespace-nowrap flex-shrink-0 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700"
-                        [matTooltip]="'network.alerts.filter_subscribed_tooltip' | transloco"
-                    >
-                        <mat-icon class="icon-size-4 leading-none">{{ showOnlySubscribed ? 'notifications_active' : 'notifications_none' }}</mat-icon>
-                        <span class="whitespace-nowrap">{{ 'network.alerts.filter_subscribed' | transloco }}</span>
-                    </button>
+                @if (loading) {
+                    <div class="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3 animate-pulse" aria-hidden="true">
+                        <div class="h-20 rounded-xl bg-stone-100 dark:bg-gray-800"></div>
+                        <div class="h-20 rounded-xl bg-stone-100 dark:bg-gray-800"></div>
+                        <div class="h-20 rounded-xl bg-stone-100 dark:bg-gray-800"></div>
+                        <div class="h-20 rounded-xl bg-stone-100 dark:bg-gray-800"></div>
+                    </div>
+                } @else {
+                    <div class="sc-kpi-wrap mt-5">
+                        <div class="sc-kpi-grid">
+                            <!-- Operational -->
+                            <div class="min-w-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-50 p-3 sm:p-3.5 dark:border-gray-800 dark:bg-gray-800/40">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="h-2 w-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
+                                    <span
+                                        class="block min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-gray-400"
+                                        [title]="t('network.overview.operational')"
+                                    >
+                                        {{ t('network.overview.operational') }}
+                                    </span>
+                                </div>
+                                <div class="sc-kpi-value mt-1.5 truncate font-bold tabular-nums tracking-tight text-stone-900 dark:text-white">
+                                    {{ overviewSummary.operational }}
+                                </div>
+                            </div>
 
-                    <!-- Category Dropdown -->
-                    <mat-form-field
-                        class="w-full sm:w-48 fuse-mat-dense"
-                        [subscriptSizing]="'dynamic'"
-                    >
-                        <mat-icon matPrefix class="icon-size-5 text-gray-500 ml-2 mr-2"
-                            >category</mat-icon
-                        >
-                        <mat-select
-                            [value]="selectedCategory"
-                            (selectionChange)="setCategory($event.value)"
-                            [placeholder]="'categories.label' | transloco"
-                        >
-                            <mat-option [value]="null">{{
-                                'categories.all' | transloco
-                            }}</mat-option>
-                            <mat-option *ngFor="let cat of categories" [value]="cat">
-                                {{ 'categories.' + cat | transloco }}
-                            </mat-option>
-                        </mat-select>
-                    </mat-form-field>
-
-                    <!-- Search -->
-                    <mat-form-field
-                        class="w-full sm:w-72 fuse-mat-dense"
-                        [subscriptSizing]="'dynamic'"
-                    >
-                        <mat-icon matPrefix class="icon-size-5 text-gray-500">search</mat-icon>
-                        <input
-                            matInput
-                            [ngModel]="searchInput"
-                            (ngModelChange)="filterData($event)"
-                            [placeholder]="'network.search_placeholder' | transloco"
-                        />
-                        <button
-                            *ngIf="searchInput"
-                            matSuffix
-                            mat-icon-button
-                            aria-label="Clear"
-                            (click)="filterData('')"
-                        >
-                            <mat-icon>close</mat-icon>
-                        </button>
-                    </mat-form-field>
-                </div>
-            </div>
-        </div>
-
-        <app-availability-card />
-
-        <!-- Lane legend -->
-        <div
-            *ngIf="!loading"
-            class="mb-6 flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-gray-400"
-        >
-            <span class="font-semibold uppercase tracking-wide text-gray-400">{{
-                'network.legend' | transloco
-            }}</span>
-            <span class="inline-flex items-center gap-1.5">
-                <span class="h-2.5 w-2.5 rounded-sm bg-green-500"></span>
-                {{ 'network.lanes.up' | transloco }}
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-                <span class="h-2.5 w-2.5 rounded-sm bg-amber-400"></span>
-                {{ 'network.lanes.degraded' | transloco }}
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-                <span class="h-2.5 w-2.5 rounded-sm bg-red-500"></span>
-                {{ 'network.lanes.down' | transloco }}
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-                <span class="h-2.5 w-2.5 rounded-sm bg-slate-400"></span>
-                {{ 'network.lanes.unmeasured' | transloco }}
-            </span>
-        </div>
-
-        <!-- Loading -->
-        <div *ngIf="loading" class="flex flex-auto justify-center items-center py-20">
-            <mat-spinner diameter="64"></mat-spinner>
-        </div>
-
-        <!-- Empty State -->
-        <div
-            *ngIf="!loading && filteredData.length === 0"
-            class="flex flex-col items-center justify-center py-20 text-center"
-        >
-            <mat-icon class="icon-size-24 text-gray-300 dark:text-gray-600 mb-4"
-                >cloud_off</mat-icon
-            >
-            <p class="text-xl font-medium text-gray-600 dark:text-gray-400">
-                {{ 'network.no_services' | transloco }}
-            </p>
-            <p class="text-gray-500 dark:text-gray-500 max-w-sm mx-auto mt-2">
-                {{ 'network.no_services_desc' | transloco }}
-            </p>
-        </div>
-
-        <!-- Content Grid -->
-        <div
-            *ngIf="!loading && filteredData.length > 0"
-            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-        >
-            <div
-                *ngFor="let item of filteredData; trackBy: item?.subject?.method?.code"
-                class="flex flex-col bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden transition-shadow hover:shadow-md"
-            >
-                <!-- Card Header -->
-                <div
-                    class="p-5 border-b border-gray-100 dark:border-gray-700/50 bg-gray-50/30 dark:bg-gray-800/50"
-                >
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="flex flex-col min-w-0">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <h3
-                                    class="text-lg font-semibold text-gray-900 dark:text-white truncate"
-                                    [title]="item.subject.method.currentTranslation"
-                                >
-                                    {{ item.subject.method.currentTranslation }}
-                                </h3>
-                                <span
-                                    class="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+                            <!-- Degraded / Down -->
+                            <div class="min-w-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-50 p-3 sm:p-3.5 dark:border-gray-800 dark:bg-gray-800/40">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span
+                                        class="h-2 w-2 rounded-full shrink-0"
+                                        aria-hidden="true"
+                                        [ngClass]="{
+                                            'bg-stone-300 dark:bg-gray-600': overviewSummary.issues === 0,
+                                            'bg-amber-500': overviewSummary.issues > 0 && overviewSummary.down === 0,
+                                            'bg-rose-500': overviewSummary.down > 0
+                                        }"
+                                    ></span>
+                                    <span
+                                        class="block min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-gray-400"
+                                        [title]="t('network.overview.issues')"
+                                    >
+                                        {{ t('network.overview.issues') }}
+                                    </span>
+                                </div>
+                                <div
+                                    class="sc-kpi-value mt-1.5 truncate font-bold tabular-nums tracking-tight"
                                     [ngClass]="{
-                                        'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300':
-                                            currentLane(item) === 'up',
-                                        'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200':
-                                            currentLane(item) === 'degraded',
-                                        'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300':
-                                            currentLane(item) === 'down',
-                                        'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300':
-                                            currentLane(item) === 'unmeasured' ||
-                                            currentLane(item) === 'awaiting',
+                                        'text-stone-900 dark:text-white': overviewSummary.issues === 0,
+                                        'text-amber-600 dark:text-amber-400': overviewSummary.issues > 0 && overviewSummary.down === 0,
+                                        'text-rose-600 dark:text-rose-400': overviewSummary.down > 0
                                     }"
                                 >
-                                    {{ laneLabel(item.subject.currentStatus) }}
-                                </span>
+                                    {{ overviewSummary.issues }}
+                                </div>
                             </div>
-                            <p
-                                class="mt-1.5 text-sm leading-5 text-gray-500 dark:text-gray-400 line-clamp-2"
-                            >
-                                {{ publicMessageFor(item) }}
-                            </p>
-                            <div
-                                class="flex items-center mt-2 space-x-2 text-sm text-gray-500 dark:text-gray-400"
-                            >
-                                <span
-                                    class="uppercase tracking-wider text-xs font-medium px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300"
-                                >
-                                    {{
-                                        'categories.' + item.subject.method.baseCategory | transloco
-                                    }}
-                                </span>
-                                <span class="text-gray-300 dark:text-gray-600 px-1">•</span>
-                                <span>{{
-                                    item.subject.method.price | currency: 'USD' : 'symbol' : '1.3-3'
-                                }}</span>
+
+                            <!-- Subscribed -->
+                            <div class="min-w-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-50 p-3 sm:p-3.5 dark:border-gray-800 dark:bg-gray-800/40">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="h-2 w-2 rounded-full bg-indigo-500 shrink-0" aria-hidden="true"></span>
+                                    <span
+                                        class="block min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-gray-400"
+                                        [title]="t('network.overview.subscribed')"
+                                    >
+                                        {{ t('network.overview.subscribed') }}
+                                    </span>
+                                </div>
+                                <div class="sc-kpi-value mt-1.5 truncate font-bold tabular-nums tracking-tight text-stone-900 dark:text-white">
+                                    {{ overviewSummary.subscribed }}
+                                </div>
                             </div>
-                        </div>
-                        <img
-                            *ngIf="item.subject.method.country !== 'All'"
-                            [src]="getFlagUrl(item.subject.method.country)"
-                            class="w-6 h-auto rounded shadow-sm flex-shrink-0"
-                            [alt]="item.subject.method.country"
-                        />
-                    </div>
 
-                    <div
-                        class="flex items-center mt-3 text-sm text-gray-500 dark:text-gray-400 font-mono bg-gray-50 dark:bg-gray-900/50 px-3 py-1.5 rounded-md border border-gray-100 dark:border-gray-800"
-                    >
-                        <mat-icon class="icon-size-4 mr-2 text-gray-400">link</mat-icon>
-                        <span class="truncate">{{ item.subject.method.url }}</span>
-                    </div>
-                </div>
-
-                <!-- Card Content -->
-                <div class="flex-auto p-5">
-                    <div class="flex items-center justify-between mb-4">
-                        <span class="text-sm font-medium text-gray-500 dark:text-gray-400">
-                            {{
-                                item.subject.showGraph
-                                    ? ('network.response_time' | transloco)
-                                    : ('network.uptime_history' | transloco)
-                            }}
-                        </span>
-
-                        <div class="flex items-center gap-3">
-                            <!-- Alert Toggle -->
-                            <button
-                                (click)="openDialog(item)"
-                                [class.text-primary-600]="item.subject.isSubscribed"
-                                [class.bg-primary-50]="item.subject.isSubscribed"
-                                [class.border-primary-200]="item.subject.isSubscribed"
-                                class="flex items-center justify-center w-8 h-8 rounded-lg border border-gray-200 dark:border-gray-700 transition-all hover:bg-gray-50 dark:hover:bg-gray-800"
-                                [matTooltip]="
-                                    item.subject.isSubscribed
-                                        ? ('network.alerts.active' | transloco)
-                                        : ('network.alerts.enable' | transloco)
-                                "
-                            >
-                                <mat-icon
-                                    class="icon-size-4"
-                                    [class.animate-pulse]="item.subject.isSubscribed"
-                                    >{{
-                                        item.subject.isSubscribed
-                                            ? 'notifications_active'
-                                            : 'notifications_none'
-                                    }}</mat-icon
-                                >
-                            </button>
-
-                            <!-- Toggle -->
-                            <div class="flex bg-gray-100 dark:bg-gray-700 p-1 rounded-lg">
-                                <button
-                                    class="px-3 py-1 text-xs font-medium rounded-md transition-all"
-                                    [class.bg-white]="!item.subject.showGraph"
-                                    [class.shadow-sm]="!item.subject.showGraph"
-                                    [class.text-gray-900]="!item.subject.showGraph"
-                                    [class.text-gray-500]="item.subject.showGraph"
-                                    (click)="toggleView(item, 'uptime')"
-                                >
-                                    {{ 'network.status' | transloco }}
-                                </button>
-                                <button
-                                    class="px-3 py-1 text-xs font-medium rounded-md transition-all"
-                                    [class.bg-white]="item.subject.showGraph"
-                                    [class.shadow-sm]="item.subject.showGraph"
-                                    [class.text-primary-600]="item.subject.showGraph"
-                                    [class.text-gray-500]="!item.subject.showGraph"
-                                    (click)="toggleView(item, 'graph')"
-                                >
-                                    {{ 'network.latency' | transloco }}
-                                </button>
+                            <!-- Median Latency -->
+                            <div class="min-w-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-50 p-3 sm:p-3.5 dark:border-gray-800 dark:bg-gray-800/40">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="h-2 w-2 rounded-full bg-stone-400 dark:bg-gray-500 shrink-0" aria-hidden="true"></span>
+                                    <span
+                                        class="block min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-gray-400"
+                                        [title]="t('network.overview.median_latency')"
+                                    >
+                                        {{ t('network.overview.median_latency') }}
+                                    </span>
+                                </div>
+                                <div class="sc-kpi-value mt-1.5 truncate font-bold tabular-nums tracking-tight text-stone-900 dark:text-white">
+                                    @if (overviewSummary.medianLatencyMs !== null) {
+                                        {{ overviewSummary.medianLatencyMs }} ms
+                                    } @else {
+                                        —
+                                    }
+                                </div>
                             </div>
                         </div>
                     </div>
+                }
+            </div>
 
-                    <!-- Graph View -->
-                    <div *ngIf="item.subject.showGraph" class="h-20 w-full overflow-hidden">
-                        <div [id]="'chart-' + item.subject.method.code" class="w-full h-full"></div>
-                    </div>
+            <!-- Monthly SLA Card (renders only when authenticated) -->
+            <div class="sc-sla-slot min-w-0">
+                <app-availability-card />
+            </div>
+        </section>
 
-                    <!-- Status View -->
-                    <div
-                        *ngIf="!item.subject.showGraph"
-                        class="h-20 w-full flex items-end justify-between space-x-0.5"
-                    >
-                        <ng-container *ngFor="let it of item.data">
-                            <div
-                                class="status-tick w-full flex-1 rounded-sm transition-all hover:opacity-80"
-                                [ngClass]="{
-                                    'bg-green-500': isUp(it.status),
-                                    'bg-amber-400': isDegraded(it.status),
-                                    'bg-red-500': isDown(it.status),
-                                    'bg-slate-400 dark:bg-slate-500': isUnmeasured(it.status),
-                                    'bg-gray-100 dark:bg-gray-800': isAwaiting(it.status),
-                                }"
-                                [matTooltip]="tickTooltip(it)"
-                                matTooltipPosition="above"
-                            ></div>
-                        </ng-container>
-                        <div
-                            *ngIf="!item.data || item.data.length === 0"
-                            class="w-full h-full flex items-center justify-center text-gray-400 text-sm"
-                        >
-                            {{ 'network.no_data' | transloco }}
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Footer -->
+        <!-- Unified Filter & Legend Toolbar -->
+        <section
+            class="rounded-2xl border border-stone-200 bg-white p-3.5 sm:p-4 space-y-3.5 dark:border-gray-800 dark:bg-gray-900"
+            aria-label="Service filters"
+        >
+            <!-- Row 1: Health Lane Segmented Control + Category Select + Search Input -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <!-- Health Lane Segmented Filter -->
                 <div
-                    class="px-5 py-4 bg-gray-50/50 dark:bg-gray-800/30 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between"
+                    class="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-stone-50 p-1 self-start max-w-full overflow-x-auto dark:border-gray-800 dark:bg-gray-800/60"
+                    role="group"
+                    aria-label="Health status filter"
                 >
-                    <div class="flex flex-col">
-                        <span class="text-xs text-gray-400 uppercase font-semibold tracking-wide">{{
-                            'network.uptime' | transloco
-                        }}</span>
-                        <!-- Null means nothing measurable happened, which is not 100%. -->
-                        <span
-                            *ngIf="item.subject.percentage !== null; else noUptime"
-                            class="text-lg font-bold"
-                            [class.text-green-600]="item.subject.percentage >= 98"
-                            [class.text-yellow-600]="
-                                item.subject.percentage < 98 && item.subject.percentage >= 90
-                            "
-                            [class.text-red-600]="item.subject.percentage < 90"
-                            [matTooltip]="
-                                item.subject.measuredPoints + ' ' + ('network.measured_points' | transloco)
-                            "
-                        >
-                            {{ item.subject.percentage | number: '1.0-2' }}%
+                    <button
+                        type="button"
+                        (click)="setHealthFilter('all')"
+                        [attr.aria-pressed]="healthFilter === 'all'"
+                        class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500"
+                        [ngClass]="
+                            healthFilter === 'all'
+                                ? 'bg-white text-stone-900 shadow-sm dark:bg-gray-900 dark:text-white'
+                                : 'text-stone-600 hover:text-stone-900 dark:text-gray-400 dark:hover:text-gray-100'
+                        "
+                    >
+                        <span>{{ t('network.filters.all') }}</span>
+                        <span class="rounded-md bg-stone-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-stone-600 dark:bg-gray-800 dark:text-gray-300">
+                            {{ overviewSummary.total }}
                         </span>
-                        <ng-template #noUptime>
+                    </button>
+
+                    <button
+                        type="button"
+                        (click)="setHealthFilter('issues')"
+                        [attr.aria-pressed]="healthFilter === 'issues'"
+                        class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500"
+                        [ngClass]="
+                            healthFilter === 'issues'
+                                ? 'bg-white text-stone-900 shadow-sm dark:bg-gray-900 dark:text-white'
+                                : 'text-stone-600 hover:text-stone-900 dark:text-gray-400 dark:hover:text-gray-100'
+                        "
+                    >
+                        @if (overviewSummary.issues > 0) {
                             <span
-                                class="text-lg font-bold text-gray-400"
-                                [matTooltip]="'network.not_measured' | transloco"
-                                >&mdash;</span
-                            >
-                        </ng-template>
+                                class="h-1.5 w-1.5 rounded-full shrink-0"
+                                aria-hidden="true"
+                                [ngClass]="overviewSummary.down > 0 ? 'bg-rose-500' : 'bg-amber-500'"
+                            ></span>
+                        }
+                        <span>{{ t('network.filters.issues') }}</span>
+                        <span class="rounded-md bg-stone-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-stone-600 dark:bg-gray-800 dark:text-gray-300">
+                            {{ overviewSummary.issues }}
+                        </span>
+                    </button>
+
+                    <button
+                        type="button"
+                        (click)="setHealthFilter('subscribed')"
+                        [attr.aria-pressed]="healthFilter === 'subscribed'"
+                        class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500"
+                        [ngClass]="
+                            healthFilter === 'subscribed'
+                                ? 'bg-white text-stone-900 shadow-sm dark:bg-gray-900 dark:text-white'
+                                : 'text-stone-600 hover:text-stone-900 dark:text-gray-400 dark:hover:text-gray-100'
+                        "
+                    >
+                        <span>{{ t('network.filters.subscribed') }}</span>
+                        <span class="rounded-md bg-stone-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-stone-600 dark:bg-gray-800 dark:text-gray-300">
+                            {{ overviewSummary.subscribed }}
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Category + Search Controls -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 lg:max-w-xl">
+                    <!-- Native Accessible Category Select -->
+                    <div class="relative sm:w-48 shrink-0">
+                        <label for="status-category-select" class="sr-only">
+                            {{ t('categories.label') }}
+                        </label>
+                        <select
+                            id="status-category-select"
+                            [ngModel]="selectedCategory || ''"
+                            (ngModelChange)="setCategory($event)"
+                            style="-webkit-appearance: none; -moz-appearance: none; appearance: none; background-image: none;"
+                            class="sc-select w-full rounded-xl border border-stone-200 bg-stone-50 py-2 pl-3 pr-8 text-xs font-medium text-stone-800 transition-colors focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-gray-800 dark:bg-gray-800/60 dark:text-gray-100 dark:focus:bg-gray-900"
+                        >
+                            <option value="">{{ t('network.filters.all_categories') }}</option>
+                            @for (cat of categories; track cat) {
+                                <option [value]="cat">{{ categoryLabel(cat) }}</option>
+                            }
+                        </select>
+                        <mat-icon
+                            class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 !h-4 !w-4 text-[16px] text-stone-400 dark:text-gray-500"
+                            aria-hidden="true"
+                        >
+                            expand_more
+                        </mat-icon>
                     </div>
 
-                    <div class="text-right flex flex-col items-end">
-                        <span class="text-xs text-gray-400 uppercase font-semibold tracking-wide">{{
-                            'network.last_check' | transloco
-                        }}</span>
-                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                            {{ formatDate(item.subject.lastDate) || 'N/A' }}
-                        </span>
+                    <!-- Search Box -->
+                    <div class="relative flex-1 min-w-0">
+                        <label for="status-search-input" class="sr-only">
+                            {{ t('network.search_placeholder') }}
+                        </label>
+                        <mat-icon
+                            class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 !h-4 !w-4 text-[16px] text-stone-400 dark:text-gray-500"
+                            aria-hidden="true"
+                        >
+                            search
+                        </mat-icon>
+                        <input
+                            id="status-search-input"
+                            type="text"
+                            [ngModel]="searchInput"
+                            (ngModelChange)="filterData($event)"
+                            [placeholder]="t('network.search_placeholder')"
+                            class="w-full rounded-xl border border-stone-200 bg-stone-50 py-2 pl-9 pr-8 text-xs text-stone-900 placeholder:text-stone-400 transition-colors focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-gray-800 dark:bg-gray-800/60 dark:text-white dark:placeholder:text-gray-500 dark:focus:bg-gray-900"
+                        />
+                        @if (searchInput) {
+                            <button
+                                type="button"
+                                (click)="filterData('')"
+                                aria-label="Clear search"
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-stone-400 hover:bg-stone-200 hover:text-stone-700 dark:hover:bg-gray-700 dark:hover:text-gray-200"
+                            >
+                                <mat-icon class="!h-3.5 !w-3.5 text-[14px]">close</mat-icon>
+                            </button>
+                        }
                     </div>
                 </div>
             </div>
-        </div>
+
+            <!-- Row 2: Country Filter Chips + Compact Legend -->
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pt-2.5 border-t border-stone-100 dark:border-gray-800/80">
+                <!-- Country Pills -->
+                <div class="sc-country-scroll flex items-center gap-1.5 overflow-x-auto pb-1 min-w-0" role="group" aria-label="Country filter">
+                    <button
+                        type="button"
+                        (click)="toggleCountry(null)"
+                        [attr.aria-pressed]="!selectedCountry"
+                        class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors"
+                        [ngClass]="
+                            !selectedCountry
+                                ? 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300'
+                                : 'border-stone-200 bg-stone-50 text-stone-600 hover:border-stone-300 dark:border-gray-800 dark:bg-gray-800/40 dark:text-gray-300'
+                        "
+                    >
+                        <span>{{ t('network.filters.all_markets') }}</span>
+                    </button>
+
+                    @for (country of countries; track country.name) {
+                        @let ui = countryFlagUi(country.name);
+                        <button
+                            type="button"
+                            (click)="toggleCountry(country.name)"
+                            [attr.aria-pressed]="selectedCountry === country.name"
+                            class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors"
+                            [ngClass]="
+                                selectedCountry === country.name
+                                    ? 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300'
+                                    : 'border-stone-200 bg-stone-50 text-stone-600 hover:border-stone-300 dark:border-gray-800 dark:bg-gray-800/40 dark:text-gray-300'
+                            "
+                        >
+                            @if (ui.k === 'globe') {
+                                <mat-icon class="!h-3.5 !w-3.5 text-[14px] text-indigo-500 shrink-0" aria-hidden="true">public</mat-icon>
+                            } @else if (ui.k === 'img') {
+                                <img
+                                    [src]="ui.src"
+                                    [alt]="country.name"
+                                    width="16"
+                                    height="12"
+                                    class="h-3 w-4 rounded-[2px] object-cover shrink-0"
+                                />
+                            } @else {
+                                <span class="text-[10px] font-bold uppercase text-stone-500 dark:text-gray-400">{{ ui.text }}</span>
+                            }
+                            <span>{{ country.name }}</span>
+                            <span class="text-[10px] tabular-nums text-stone-400 dark:text-gray-500">{{ country.count }}</span>
+                        </button>
+                    }
+                </div>
+
+                <!-- Inline Lane Legend -->
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-stone-500 dark:text-gray-400 shrink-0">
+                    <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <span class="h-2 w-2 rounded-sm bg-emerald-500 shrink-0" aria-hidden="true"></span>
+                        {{ t('network.lanes.up') }}
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <span class="h-2 w-2 rounded-sm bg-amber-500 shrink-0" aria-hidden="true"></span>
+                        {{ t('network.lanes.degraded') }}
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <span class="h-2 w-2 rounded-sm bg-rose-500 shrink-0" aria-hidden="true"></span>
+                        {{ t('network.lanes.down') }}
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <span class="h-2 w-2 rounded-sm bg-stone-400 dark:bg-gray-500 shrink-0" aria-hidden="true"></span>
+                        {{ t('network.lanes.unmeasured') }}
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Service Cards Grid / Loading Skeletons / Empty State -->
+        @if (loading) {
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 animate-pulse" aria-busy="true">
+                @for (_ of [1, 2, 3, 4, 5, 6]; track _) {
+                    <div class="h-52 rounded-2xl border border-stone-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
+                        <div class="h-4 w-2/3 rounded bg-stone-200 dark:bg-gray-800"></div>
+                        <div class="mt-2 h-3 w-1/2 rounded bg-stone-100 dark:bg-gray-800/70"></div>
+                        <div class="mt-8 h-8 w-full rounded bg-stone-100 dark:bg-gray-800/60"></div>
+                        <div class="mt-6 h-3 w-1/3 rounded bg-stone-100 dark:bg-gray-800/70"></div>
+                    </div>
+                }
+            </div>
+        } @else if (filteredData.length === 0) {
+            <div class="rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center dark:border-gray-800 dark:bg-gray-900">
+                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-stone-100 text-stone-500 dark:bg-gray-800 dark:text-gray-400">
+                    <mat-icon aria-hidden="true">dns</mat-icon>
+                </div>
+                <h3 class="mt-3 text-base font-semibold text-stone-900 dark:text-white">
+                    {{ t('network.no_services') }}
+                </h3>
+                <p class="mt-1 text-sm text-stone-500 dark:text-gray-400">
+                    {{ t('network.no_services_desc') }}
+                </p>
+                @if (hasActiveFilters()) {
+                    <button
+                        type="button"
+                        (click)="clearFilters()"
+                        class="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+                    >
+                        {{ t('network.filters.clear') }}
+                    </button>
+                }
+            </div>
+        } @else {
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                @for (item of filteredData; track item.subject.method.code; let idx = $index) {
+                    @let lane = currentLane(item);
+                    @let ui = countryFlagUi(item.subject.method.country || '');
+                    <article
+                        class="rounded-2xl border border-stone-200 bg-white p-4 sm:p-5 flex flex-col justify-between min-w-0 overflow-hidden transition-colors hover:border-stone-300 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-gray-700"
+                    >
+                        <div>
+                            <!-- Card Header -->
+                            <div class="flex items-start justify-between gap-2.5 min-w-0">
+                                <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                                    <!-- Flag Badge -->
+                                    <div
+                                        class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-stone-50 dark:border-gray-800 dark:bg-gray-800/70"
+                                        [attr.title]="item.subject.method.country || ''"
+                                    >
+                                        @if (ui.k === 'globe') {
+                                            <mat-icon class="!h-4 !w-4 text-[16px] text-indigo-500" aria-hidden="true">public</mat-icon>
+                                        } @else if (ui.k === 'img') {
+                                            <img
+                                                [src]="ui.src"
+                                                [alt]="item.subject.method.country || ''"
+                                                width="18"
+                                                height="13"
+                                                class="h-3.5 w-[18px] rounded-[2px] object-cover"
+                                            />
+                                        } @else {
+                                            <span class="text-[10px] font-bold uppercase text-stone-600 dark:text-gray-300">
+                                                {{ ui.text }}
+                                            </span>
+                                        }
+                                    </div>
+
+                                    <!-- Title & Endpoint URL -->
+                                    <div class="min-w-0 flex-1">
+                                        <h3
+                                            class="truncate text-sm font-semibold text-stone-900 dark:text-white"
+                                            [title]="item.subject.method.currentTranslation || item.subject.method.name"
+                                        >
+                                            {{ item.subject.method.currentTranslation || item.subject.method.name }}
+                                        </h3>
+                                        <p
+                                            class="truncate font-mono text-[11px] text-stone-400 dark:text-gray-500"
+                                            [title]="item.subject.method.url || item.subject.method.code"
+                                        >
+                                            {{ item.subject.method.url || item.subject.method.code }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Card Actions: Alert Subscription & Status/Latency Switch -->
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button
+                                        type="button"
+                                        (click)="openDialog(item)"
+                                        [attr.aria-pressed]="item.subject.isSubscribed"
+                                        [attr.aria-label]="item.subject.isSubscribed ? t('network.alerts.header_update') : t('network.alerts.header_subscribe')"
+                                        [matTooltip]="item.subject.isSubscribed ? t('network.alerts.active') : t('network.alerts.header_subscribe')"
+                                        class="inline-flex h-7 w-7 items-center justify-center rounded-lg border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500"
+                                        [ngClass]="
+                                            item.subject.isSubscribed
+                                                ? 'border-indigo-500/40 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400'
+                                                : 'border-stone-200 bg-stone-50 text-stone-500 hover:text-stone-900 dark:border-gray-800 dark:bg-gray-800/60 dark:text-gray-400 dark:hover:text-gray-200'
+                                        "
+                                    >
+                                        <mat-icon class="!h-4 !w-4 text-[16px]" aria-hidden="true">
+                                            {{ item.subject.isSubscribed ? 'notifications_active' : 'notifications_none' }}
+                                        </mat-icon>
+                                    </button>
+
+                                    <div
+                                        class="inline-flex rounded-lg border border-stone-200 bg-stone-50 p-0.5 dark:border-gray-800 dark:bg-gray-800/60"
+                                        role="group"
+                                        aria-label="Chart mode"
+                                    >
+                                        <button
+                                            type="button"
+                                            (click)="toggleView(item, 'uptime')"
+                                            [attr.aria-pressed]="!item.subject.showGraph"
+                                            class="rounded-md px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500"
+                                            [ngClass]="
+                                                !item.subject.showGraph
+                                                    ? 'bg-white text-stone-900 shadow-sm dark:bg-gray-900 dark:text-white'
+                                                    : 'text-stone-500 hover:text-stone-900 dark:text-gray-400 dark:hover:text-gray-200'
+                                            "
+                                        >
+                                            {{ t('network.status') }}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            (click)="toggleView(item, 'graph')"
+                                            [attr.aria-pressed]="item.subject.showGraph"
+                                            class="rounded-md px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500"
+                                            [ngClass]="
+                                                item.subject.showGraph
+                                                    ? 'bg-white text-stone-900 shadow-sm dark:bg-gray-900 dark:text-white'
+                                                    : 'text-stone-500 hover:text-stone-900 dark:text-gray-400 dark:hover:text-gray-200'
+                                            "
+                                        >
+                                            {{ t('network.latency') }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Status Pill + Category + Message -->
+                            <div class="mt-3 flex flex-wrap items-center gap-2 min-w-0">
+                                <span
+                                    class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap shrink-0"
+                                    [ngClass]="{
+                                        'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300': lane === 'up',
+                                        'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300': lane === 'degraded',
+                                        'border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-300': lane === 'down',
+                                        'border-stone-200 bg-stone-100 text-stone-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300': lane === 'unmeasured' || lane === 'awaiting'
+                                    }"
+                                >
+                                    <span
+                                        class="h-1.5 w-1.5 rounded-full shrink-0"
+                                        aria-hidden="true"
+                                        [ngClass]="{
+                                            'bg-emerald-500': lane === 'up',
+                                            'bg-amber-500': lane === 'degraded',
+                                            'bg-rose-500': lane === 'down',
+                                            'bg-stone-400 dark:bg-gray-500': lane === 'unmeasured' || lane === 'awaiting'
+                                        }"
+                                    ></span>
+                                    {{ laneLabel(latestPoint(item)?.status) }}
+                                </span>
+
+                                @if (item.subject.method.baseCategory) {
+                                    <span class="inline-flex items-center rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 text-[10px] font-medium text-stone-600 truncate max-w-full dark:border-gray-800 dark:bg-gray-800/50 dark:text-gray-300">
+                                        {{ categoryLabel(item.subject.method.baseCategory) }}
+                                    </span>
+                                }
+                            </div>
+
+                            <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-stone-500 dark:text-gray-400">
+                                {{ publicMessageFor(item) }}
+                            </p>
+                        </div>
+
+                        <!-- Chart Section: 50-Tick Bar History OR Pure SVG Sparkline -->
+                        <div class="mt-4 pt-3 border-t border-stone-100 dark:border-gray-800/80">
+                            @if (!item.subject.showGraph) {
+                                <div class="mb-1.5 flex items-center justify-between gap-2 text-[11px] text-stone-400 dark:text-gray-500">
+                                    <span class="truncate font-medium">{{ t('network.uptime_history') }}</span>
+                                    <span class="shrink-0 tabular-nums">
+                                        {{ item.subject.measuredPoints }} {{ t('network.measured_points') }}
+                                    </span>
+                                </div>
+
+                                <div class="flex items-end gap-[2px] h-7 w-full" role="group" [attr.aria-label]="t('network.uptime_history')">
+                                    @for (point of item.data; track $index) {
+                                        <button
+                                            type="button"
+                                            class="sc-tick"
+                                            [matTooltip]="tickTooltip(point)"
+                                            [attr.aria-label]="tickTooltip(point)"
+                                            [ngClass]="{
+                                                'bg-emerald-500/85 hover:bg-emerald-500': isUp(point.status),
+                                                'bg-amber-500/90 hover:bg-amber-500': isDegraded(point.status),
+                                                'bg-rose-500/90 hover:bg-rose-500': isDown(point.status),
+                                                'bg-stone-300 dark:bg-gray-600': isUnmeasured(point.status),
+                                                'bg-stone-200/80 dark:bg-gray-800': isAwaiting(point.status)
+                                            }"
+                                        ></button>
+                                    }
+                                </div>
+                            } @else {
+                                @let spark = item.subject.sparkline;
+                                @let strokeColor = laneColor(item);
+                                <div class="mb-1 flex items-center justify-between gap-2 text-[11px] text-stone-400 dark:text-gray-500">
+                                    <span class="truncate font-medium">{{ t('network.response_time') }}</span>
+                                    @if (spark?.hasData) {
+                                        <span class="shrink-0 font-mono tabular-nums text-stone-600 dark:text-gray-300">
+                                            {{ spark.latestMs }} ms
+                                        </span>
+                                    }
+                                </div>
+
+                                @if (spark?.hasData) {
+                                    <div class="w-full overflow-hidden">
+                                        <svg
+                                            class="block h-14 w-full"
+                                            [attr.viewBox]="'0 0 ' + spark.width + ' ' + spark.height"
+                                            preserveAspectRatio="none"
+                                            role="img"
+                                            [attr.aria-label]="
+                                                t('network.sparkline.aria_label', {
+                                                    name: item.subject.method.currentTranslation || item.subject.method.name,
+                                                    min: spark.minMs,
+                                                    avg: spark.avgMs,
+                                                    max: spark.maxMs
+                                                })
+                                            "
+                                        >
+                                            <defs>
+                                                <linearGradient [attr.id]="'sc-spark-' + idx" x1="0" y1="0" x2="0" y2="1">
+                                                    <stop offset="0%" [attr.stop-color]="strokeColor" stop-opacity="0.28" />
+                                                    <stop offset="100%" [attr.stop-color]="strokeColor" stop-opacity="0.02" />
+                                                </linearGradient>
+                                            </defs>
+                                            <path [attr.d]="spark.areaPath" [attr.fill]="'url(#sc-spark-' + idx + ')'" />
+                                            <path
+                                                [attr.d]="spark.linePath"
+                                                fill="none"
+                                                [attr.stroke]="strokeColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            />
+                                            @if (spark.points.length) {
+                                                @let lastPt = spark.points[spark.points.length - 1];
+                                                <circle [attr.cx]="lastPt.x" [attr.cy]="lastPt.y" r="3" [attr.fill]="strokeColor" />
+                                            }
+                                        </svg>
+
+                                        <div class="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-stone-500 dark:text-gray-400">
+                                            <span>{{ t('network.sparkline.min') }}: {{ spark.minMs }}ms</span>
+                                            <span>{{ t('network.sparkline.avg') }}: {{ spark.avgMs }}ms</span>
+                                            <span>{{ t('network.sparkline.max') }}: {{ spark.maxMs }}ms</span>
+                                        </div>
+                                    </div>
+                                } @else {
+                                    <div class="flex h-16 items-center justify-center rounded-xl border border-dashed border-stone-200 text-xs text-stone-400 dark:border-gray-800 dark:text-gray-500">
+                                        {{ t('network.no_data') }}
+                                    </div>
+                                }
+                            }
+
+                            <!-- Card Footer: Uptime % + Last Latency + Last Checked -->
+                            <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between gap-2 min-w-0 dark:border-gray-800/80">
+                                <div class="flex items-baseline gap-1.5 min-w-0">
+                                    @if (item.subject.percentage !== null) {
+                                        <span
+                                            class="text-sm font-bold tabular-nums shrink-0"
+                                            [ngClass]="{
+                                                'text-emerald-600 dark:text-emerald-400': item.subject.percentage >= 99,
+                                                'text-amber-600 dark:text-amber-400': item.subject.percentage >= 95 && item.subject.percentage < 99,
+                                                'text-rose-600 dark:text-rose-400': item.subject.percentage < 95
+                                            }"
+                                        >
+                                            {{ item.subject.percentage | number: '1.1-2' }}%
+                                        </span>
+                                        <span class="truncate text-[11px] text-stone-400 dark:text-gray-500">
+                                            {{ t('network.uptime') }}
+                                        </span>
+                                    } @else {
+                                        <span class="truncate text-xs font-medium text-stone-400 dark:text-gray-500">
+                                            {{ t('network.not_measured') }}
+                                        </span>
+                                    }
+                                </div>
+
+                                <div class="flex items-center gap-2 shrink-0 text-[11px] text-stone-400 dark:text-gray-500 tabular-nums">
+                                    @if (item.subject.lastResponseTime && item.subject.lastResponseTime > 0) {
+                                        <span class="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-stone-600 dark:bg-gray-800 dark:text-gray-300">
+                                            {{ item.subject.lastResponseTime }}ms
+                                        </span>
+                                    }
+                                    @if (item.subject.lastDate) {
+                                        <span class="whitespace-nowrap">
+                                            {{ formatDate(item.subject.lastDate) }}
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
     </div>
 </div>

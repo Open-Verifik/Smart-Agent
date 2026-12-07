@@ -1,32 +1,23 @@
 import { CommonModule } from '@angular/common';
 import {
-    AfterViewInit,
     ChangeDetectorRef,
     Component,
     inject,
     OnDestroy,
     OnInit,
 } from '@angular/core';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatOptionModule } from '@angular/material/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import ApexCharts from 'apexcharts';
 import { DateTime } from 'luxon';
 import { catchError, forkJoin, Observable, of, Subject, takeUntil } from 'rxjs';
 import { postmanCountryFlagUi, PostmanCountryFlagUi } from '../postman/postman-country.util';
 import { AvailabilityCardComponent } from './availability-card/availability-card.component';
 import { StatusCheckService } from './status-check.service';
 import {
-    AWAITING,
     HISTORY_POINTS,
     adminChartPoints,
     cardStatus,
@@ -35,6 +26,11 @@ import {
     measuredCount,
     uptimePercentage,
 } from './status-lane.util';
+import {
+    buildStatusLatencySparkline,
+    StatusOverviewSummary,
+    summarizeStatusOverview,
+} from './status-overview.util';
 
 @Component({
     selector: 'status-check',
@@ -42,24 +38,17 @@ import {
     imports: [
         CommonModule,
         TranslocoModule,
-        MatProgressSpinnerModule,
         MatButtonModule,
         MatIconModule,
-        MatFormFieldModule,
-        MatInputModule,
         FormsModule,
-        ReactiveFormsModule,
-        MatSlideToggleModule,
         MatTooltipModule,
-        MatSelectModule,
-        MatOptionModule,
         MatDialogModule,
         AvailabilityCardComponent,
     ],
     templateUrl: './status-check.component.html',
     styleUrls: ['./status-check.component.scss'],
 })
-export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
+export class StatusCheckComponent implements OnInit, OnDestroy {
     private _statusCheckService = inject(StatusCheckService);
     private _cdr = inject(ChangeDetectorRef);
     private _translocoService = inject(TranslocoService);
@@ -76,6 +65,8 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
     public selectedCountry: string | null = null;
     public selectedCategory: string | null = null;
     public showOnlySubscribed: boolean = false;
+    public healthFilter: 'all' | 'issues' | 'subscribed' = 'all';
+    public overviewSummary: StatusOverviewSummary = summarizeStatusOverview([]);
 
     // Filter Options
     public countries: any[] = [];
@@ -90,9 +81,6 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
         'colombia_api_vehicle_complete_by_plate',
     ];
     private sameData: any[] = [];
-
-    // Track active charts to destroy them
-    private activeCharts: Map<string, ApexCharts> = new Map();
 
     private _subscriptions: any[] = [];
 
@@ -109,17 +97,9 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
         });
     }
 
-    ngAfterViewInit(): void {
-        // Logic for charts usually handled on demand when toggling view
-    }
-
     ngOnDestroy(): void {
         this._unsubscribeAll.next(null);
         this._unsubscribeAll.complete();
-
-        // Destroy all charts
-        this.activeCharts.forEach((chart) => chart.destroy());
-        this.activeCharts.clear();
     }
 
     getFeatures(): void {
@@ -191,6 +171,7 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
         });
 
         this.applyFilters();
+        this.refreshOverviewSummary();
         this._cdr.markForCheck();
     }
 
@@ -294,6 +275,7 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
                     });
 
                     this.applyFilters();
+                    this.refreshOverviewSummary();
                     this.loading = false;
                     this._cdr.markForCheck();
                 },
@@ -425,7 +407,9 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
                 measuredPoints: measuredCount(points),
                 firstDate: points.find((point) => point.createdAt)?.createdAt,
                 lastDate: latest?.createdAt,
+                lastResponseTime: latest?.responseTime ?? null,
                 currentStatus: cardStatus(latest),
+                sparkline: buildStatusLatencySparkline(points, 260, 56),
                 publicMessage: latest?.publicMessage || null,
                 isSubscribed: false,
                 subscription: null,
@@ -435,77 +419,11 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
         this.dataSource.push(record);
     }
 
-    async toggleView(item: any, mode: 'uptime' | 'graph'): Promise<void> {
-        const id = item.subject.method.code;
-
-        // Cleanup existing chart if any
-        if (this.activeCharts.has(id)) {
-            this.activeCharts.get(id).destroy();
-            this.activeCharts.delete(id);
+    toggleView(item: any, mode: 'uptime' | 'graph'): void {
+        if (mode === 'graph' && !item.subject.sparkline) {
+            item.subject.sparkline = buildStatusLatencySparkline(item.data, 260, 56);
         }
-
-        if (mode === 'uptime') {
-            item.subject.showGraph = false;
-        } else {
-            item.subject.showGraph = true;
-            this._cdr.detectChanges(); // Update view to create the container for chart
-
-            // Wait a tick for DOM to update
-            setTimeout(() => {
-                const chartDiv = document.getElementById(`chart-${id}`);
-                if (chartDiv) {
-                    const options = this.getGraphOptions(item.data);
-                    const chart = new ApexCharts(chartDiv, options);
-                    chart.render();
-                    this.activeCharts.set(id, chart);
-                }
-            }, 0);
-        }
-    }
-
-    getGraphOptions(data: any[]): any {
-        const responseTimes = data.map((d) => d.responseTime || 0);
-        return {
-            series: [
-                {
-                    name: this._translocoService.translate('network.latency_unit'),
-                    data: responseTimes,
-                },
-            ],
-            chart: {
-                type: 'line',
-                height: 80,
-                sparkline: {
-                    enabled: true,
-                },
-                animations: {
-                    enabled: false,
-                },
-            },
-            stroke: {
-                curve: 'smooth',
-                width: 2,
-            },
-            colors: ['#4f46e5'],
-            tooltip: {
-                fixed: {
-                    enabled: false,
-                },
-                x: {
-                    show: false,
-                },
-                y: {
-                    title: {
-                        formatter: function (seriesName) {
-                            return '';
-                        },
-                    },
-                },
-                marker: {
-                    show: false,
-                },
-            },
-        };
+        item.subject.showGraph = mode === 'graph';
     }
 
     // Unified Filter
@@ -551,17 +469,55 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
             }
         }
 
-        // Subscribed only
-        if (this.showOnlySubscribed) {
+        // Health lane / Subscribed filter
+        if (this.healthFilter === 'issues') {
+            data = data.filter((item) => {
+                const lane = this.currentLane(item);
+                return lane === 'degraded' || lane === 'down';
+            });
+        } else if (this.healthFilter === 'subscribed' || this.showOnlySubscribed) {
             data = data.filter((item) => item.subject?.isSubscribed);
         }
 
         this.filteredData = data;
     }
 
-    toggleSubscribedFilter(): void {
-        this.showOnlySubscribed = !this.showOnlySubscribed;
+    setHealthFilter(mode: 'all' | 'issues' | 'subscribed'): void {
+        this.healthFilter = mode;
+        this.showOnlySubscribed = mode === 'subscribed';
         this.applyFilters();
+    }
+
+    toggleSubscribedFilter(): void {
+        this.setHealthFilter(this.healthFilter === 'subscribed' ? 'all' : 'subscribed');
+    }
+
+    clearFilters(): void {
+        this.searchInput = '';
+        this.selectedCountry = null;
+        this.selectedCategory = null;
+        this.healthFilter = 'all';
+        this.showOnlySubscribed = false;
+        this.applyFilters();
+    }
+
+    hasActiveFilters(): boolean {
+        return !!(
+            this.searchInput ||
+            this.selectedCountry ||
+            this.selectedCategory ||
+            this.healthFilter !== 'all'
+        );
+    }
+
+    private refreshOverviewSummary(): void {
+        this.overviewSummary = summarizeStatusOverview(
+            this.dataSource.map((item) => ({
+                lane: laneOf(this.latestPoint(item)?.status),
+                lastResponseTime: item.subject?.lastResponseTime ?? null,
+                subscribed: !!item.subject?.isSubscribed,
+            }))
+        );
     }
 
     openDialog(item: any): void {
@@ -585,6 +541,7 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
                         item.subject.subscription = null;
                     }
                     this.applyFilters();
+                    this.refreshOverviewSummary();
                     this._cdr.markForCheck();
                 }
             });
@@ -596,8 +553,8 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
         this.applyFilters();
     }
 
-    toggleCountry(country: string): void {
-        if (this.selectedCountry === country) {
+    toggleCountry(country: string | null): void {
+        if (!country || this.selectedCountry === country) {
             this.selectedCountry = null;
         } else {
             this.selectedCountry = country;
@@ -605,9 +562,27 @@ export class StatusCheckComponent implements OnInit, OnDestroy, AfterViewInit {
         this.applyFilters();
     }
 
-    setCategory(category: string): void {
-        this.selectedCategory = category;
+    setCategory(category: string | null): void {
+        this.selectedCategory = category || null;
         this.applyFilters();
+    }
+
+    categoryLabel(category: string): string {
+        if (!category) return '';
+        const key = `categories.${category}`;
+        const translated = this._translocoService.translate(key);
+        if (translated && translated !== key) {
+            return translated;
+        }
+        return category.replace(/_/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+    }
+
+    laneColor(item: any): string {
+        const lane = this.currentLane(item);
+        if (lane === 'up') return '#10b981';
+        if (lane === 'degraded') return '#f59e0b';
+        if (lane === 'down') return '#ef4444';
+        return '#6366f1';
     }
 
     formatDate(dateStr: string): string {

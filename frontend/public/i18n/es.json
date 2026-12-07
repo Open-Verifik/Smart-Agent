@@ -3258,6 +3258,32 @@
             "error_delete": "Error al eliminar la suscripción",
             "filter_subscribed": "Solo suscritos",
             "filter_subscribed_tooltip": "Mostrar solo APIs donde activaste alertas"
+        },
+        "overview": {
+            "breadcrumb": "SmartMonitor",
+            "title": "Salud de Servicios en Vivo",
+            "subtitle": "Disponibilidad en tiempo real en {{count}} endpoints activos de identidad y registro.",
+            "global_operational": "{{pct}}% Operativo",
+            "operational": "Operativos",
+            "issues": "Con incidencias",
+            "subscribed": "Suscritos",
+            "median_latency": "Latencia media",
+            "sla_badge": "Meta {{target}}% SLA",
+            "unmeasured_note": "{{count}} con monitoreo limitado"
+        },
+        "filters": {
+            "all": "Todos",
+            "issues": "Incidencias",
+            "subscribed": "Suscritos",
+            "all_categories": "Todas las categorías",
+            "all_markets": "Todos los mercados",
+            "clear": "Limpiar filtros"
+        },
+        "sparkline": {
+            "min": "Mín",
+            "avg": "Prom",
+            "max": "Máx",
+            "aria_label": "Gráfico de latencia para {{name}}, mínimo {{min}} ms, promedio {{avg}} ms, máximo {{max}} ms"
         }
     },
     "smartMonitor": {

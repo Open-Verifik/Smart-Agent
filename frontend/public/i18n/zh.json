@@ -2955,6 +2955,32 @@
             "outage_message": "此服务正在发生中断。我们正在调查。",
             "degraded_message": "此服务比平时更慢，但仍可使用。",
             "limited_message": "此服务仅提供有限监控。"
+        },
+        "overview": {
+            "breadcrumb": "SmartMonitor",
+            "title": "实时服务健康状态",
+            "subtitle": "{{count}} 个活跃身份与核验接口的实时可用性监控。",
+            "global_operational": "{{pct}}% 正常运行",
+            "operational": "正常",
+            "issues": "异常 / 降级",
+            "subscribed": "已订阅",
+            "median_latency": "延迟中位数",
+            "sla_badge": "目标 {{target}}% SLA",
+            "unmeasured_note": "{{count}} 项监控受限或等待数据"
+        },
+        "filters": {
+            "all": "全部",
+            "issues": "异常",
+            "subscribed": "已订阅",
+            "all_categories": "全部分类",
+            "all_markets": "全部国家/地区",
+            "clear": "清除筛选"
+        },
+        "sparkline": {
+            "min": "最小",
+            "avg": "平均",
+            "max": "最大",
+            "aria_label": "{{name}} 响应时间趋势，最小 {{min}} ms，平均 {{avg}} ms，最大 {{max}} ms"
         }
     },
     "smartMonitor": {

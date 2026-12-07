@@ -2955,6 +2955,32 @@
             "error": "Availability is unavailable right now. Try again later.",
             "footnote": "Client errors such as invalid input or records not found don't count against availability.",
             "docs": "How it's measured"
+        },
+        "overview": {
+            "breadcrumb": "SmartMonitor",
+            "title": "Santé des services en direct",
+            "subtitle": "Disponibilité en temps réel sur {{count}} endpoints actifs d'identité et de registre.",
+            "global_operational": "{{pct}}% Opérationnel",
+            "operational": "Opérationnels",
+            "issues": "Dégradés / Hors ligne",
+            "subscribed": "Abonnés",
+            "median_latency": "Latence médiane",
+            "sla_badge": "Cible {{target}}% SLA",
+            "unmeasured_note": "{{count}} en attente ou limités"
+        },
+        "filters": {
+            "all": "Tous",
+            "issues": "Incidents",
+            "subscribed": "Abonnés",
+            "all_categories": "Toutes les catégories",
+            "all_markets": "Tous les marchés",
+            "clear": "Effacer les filtres"
+        },
+        "sparkline": {
+            "min": "Min",
+            "avg": "Moy",
+            "max": "Max",
+            "aria_label": "Courbe de latence pour {{name}}, min {{min}} ms, moy {{avg}} ms, max {{max}} ms"
         }
     },
     "smartMonitor": {

@@ -2955,6 +2955,32 @@
             "outage_message": "このサービスで障害が発生しています。調査しています。",
             "degraded_message": "このサービスは通常より遅いですが、利用できます。",
             "limited_message": "このサービスは限定的な監視のみです。"
+        },
+        "overview": {
+            "breadcrumb": "SmartMonitor",
+            "title": "ライブサービス稼働状況",
+            "subtitle": "{{count}}件の有効な本人確認・レジストリAPIのリアルタイム可用性です。",
+            "global_operational": "{{pct}}% 正常稼働",
+            "operational": "正常",
+            "issues": "遅延 / 障害",
+            "subscribed": "通知登録",
+            "median_latency": "応答時間中央値",
+            "sla_badge": "目標 {{target}}% SLA",
+            "unmeasured_note": "{{count}}件が制限監視または待機中"
+        },
+        "filters": {
+            "all": "すべて",
+            "issues": "障害",
+            "subscribed": "登録済み",
+            "all_categories": "すべてのカテゴリ",
+            "all_markets": "すべての国・地域",
+            "clear": "フィルターを解除"
+        },
+        "sparkline": {
+            "min": "最小",
+            "avg": "平均",
+            "max": "最大",
+            "aria_label": "{{name}}の応答時間スパークライン、最小{{min}}ms、平均{{avg}}ms、最大{{max}}ms"
         }
     },
     "smartMonitor": {
