@@ -6744,14 +6744,16 @@
                 "xorSexoNameDescription": "氏名検索では必須です（FEMENINO または MASCULINO、M/F も可）。",
                 "xorSexoDocumentDescription": "書類番号検索では必須です（FEMENINO または MASCULINO、M/F も可）。",
                 "xorOptionRequiredSummary": "このオプションの必須項目: {{fields}}",
-                "requiredInOptionSuffix": "このオプションを使う場合は必須です。"
+                "requiredInOptionSuffix": "このオプションを使う場合は必須です。",
+                "removeParam": "パラメータを削除"
             },
             "headers": {
                 "key": "キー",
                 "value": "値",
                 "addHeader": "ヘッダーを追加",
                 "keyPlaceholder": "キー",
-                "valuePlaceholder": "値"
+                "valuePlaceholder": "値",
+                "removeHeader": "ヘッダーを削除"
             },
             "body": {
                 "jsonBody": "JSONボディ"

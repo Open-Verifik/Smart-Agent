@@ -7027,14 +7027,16 @@
                 "xorSexoNameDescription": "Required for full name search (FEMENINO or MASCULINO; M/F accepted).",
                 "xorSexoDocumentDescription": "Required for document search (FEMENINO or MASCULINO; M/F accepted).",
                 "xorOptionRequiredSummary": "Required in this option: {{fields}}",
-                "requiredInOptionSuffix": "Required when using this option."
+                "requiredInOptionSuffix": "Required when using this option.",
+                "removeParam": "Remove parameter"
             },
             "headers": {
                 "key": "Key",
                 "value": "Value",
                 "addHeader": "Add Header",
                 "keyPlaceholder": "Key",
-                "valuePlaceholder": "Value"
+                "valuePlaceholder": "Value",
+                "removeHeader": "Remove header"
             },
             "body": {
                 "jsonBody": "JSON Body"
