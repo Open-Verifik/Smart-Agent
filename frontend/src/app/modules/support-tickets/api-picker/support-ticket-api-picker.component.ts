@@ -4,9 +4,13 @@ import {
     ChangeDetectorRef,
     Component,
     ElementRef,
+    EventEmitter,
     forwardRef,
     inject,
+    Input,
     OnDestroy,
+    Output,
+    ViewChild,
 } from '@angular/core';
 import {
     ControlValueAccessor,
@@ -22,8 +26,11 @@ import {
 } from '../support-ticket-smartcheck-apis.constants';
 import {
     fallbackSmartCheckApiLabel,
+    filterSmartCheckApis,
     readAppFeatureTitleFromTranslations,
 } from '../support-ticket-smartcheck-api-display';
+
+let nextApiPickerId = 0;
 
 @Component({
     selector: 'app-support-ticket-api-picker',
@@ -45,6 +52,27 @@ export class SupportTicketApiPickerComponent implements ControlValueAccessor, On
     private readonly _cdr = inject(ChangeDetectorRef);
     private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef);
 
+    @ViewChild('triggerBtn') private _triggerBtn?: ElementRef<HTMLButtonElement>;
+    @ViewChild('searchInput') private _searchInput?: ElementRef<HTMLInputElement>;
+
+    readonly listboxId = `support-api-picker-listbox-${++nextApiPickerId}`;
+
+    @Input()
+    get value(): string | null {
+        return this._value;
+    }
+    set value(next: string | null) {
+        this._value = next ?? '';
+        this.filteredApis = this._computeFiltered();
+        this._cdr.markForCheck();
+    }
+
+    @Input() compact = false;
+    @Input() showClear = true;
+    @Input() required = false;
+    @Input() hideLabel = false;
+    @Output() readonly valueChange = new EventEmitter<string | null>();
+
     private _value: string | null = '';
     /** Bound for NgModel standalone search box */
     searchTerm = '';
@@ -58,7 +86,7 @@ export class SupportTicketApiPickerComponent implements ControlValueAccessor, On
 
     private _onChange: (v: string | null) => void = () => {};
     private _onTouched: () => void = () => {};
-    private _outsideClickCleanup: (() => void) | null = null;
+    private _outsideListenerCleanup: (() => void) | null = null;
 
     get selected(): SupportTicketSmartCheckApi | null {
         const v = this._value?.trim();
@@ -114,26 +142,40 @@ export class SupportTicketApiPickerComponent implements ControlValueAccessor, On
         }
 
         this.menuOpen = true;
-        this.filteredApis = this._computeFiltered();
         this.searchTerm = '';
         this.selectedTypes = [];
+        this.filteredApis = this._computeFiltered();
         setTimeout(() => {
             this._clearOutsideClick();
-            const handler = (ev: MouseEvent): void => {
+            const clickHandler = (ev: MouseEvent): void => {
                 if (this._host.nativeElement.contains(ev.target as Node)) return;
-                this.closeMenu();
-                this._cdr.markForCheck();
+                this.closeMenu(false);
             };
-            document.addEventListener('click', handler, true);
-            this._outsideClickCleanup = (): void => document.removeEventListener('click', handler, true);
+            const keyHandler = (ev: KeyboardEvent): void => {
+                if (ev.key !== 'Escape') return;
+                ev.preventDefault();
+                ev.stopPropagation();
+                this.closeMenu(true);
+            };
+            document.addEventListener('click', clickHandler, true);
+            document.addEventListener('keydown', keyHandler, true);
+            this._outsideListenerCleanup = (): void => {
+                document.removeEventListener('click', clickHandler, true);
+                document.removeEventListener('keydown', keyHandler, true);
+            };
+            this._searchInput?.nativeElement?.focus();
         }, 0);
         this._cdr.markForCheck();
     }
 
-    closeMenu(): void {
+    closeMenu(restoreFocus = false): void {
+        if (!this.menuOpen) return;
         this.menuOpen = false;
         this._clearOutsideClick();
         this._onTouched();
+        if (restoreFocus) {
+            setTimeout(() => this._triggerBtn?.nativeElement?.focus(), 0);
+        }
         this._cdr.markForCheck();
     }
 
@@ -160,7 +202,18 @@ export class SupportTicketApiPickerComponent implements ControlValueAccessor, On
     selectApi(api: SupportTicketSmartCheckApi): void {
         this._value = api.value;
         this._onChange(this._value);
-        this.closeMenu();
+        this.valueChange.emit(this._value);
+        this.closeMenu(true);
+    }
+
+    clearSelection(ev?: Event): void {
+        ev?.stopPropagation();
+        if (this.disabled) return;
+        this._value = '';
+        this._onChange('');
+        this.valueChange.emit('');
+        this._onTouched();
+        this._cdr.markForCheck();
     }
 
     clearSearch(): void {
@@ -195,26 +248,16 @@ export class SupportTicketApiPickerComponent implements ControlValueAccessor, On
     }
 
     private _computeFiltered(): SupportTicketSmartCheckApi[] {
-        let list = this.allApis;
-        const q = this.searchTerm.trim().toLowerCase();
-        if (q) {
-            list = list.filter(
-                (a) =>
-                    a.value.toLowerCase().includes(q) ||
-                    String(a.label).toLowerCase().includes(q) ||
-                    (a.country && a.country.toLowerCase().includes(q)) ||
-                    (a.endpoint && a.endpoint.toLowerCase().includes(q)),
-            );
-        }
-
-        if (this.selectedTypes.length > 0) {
-            list = list.filter((a) => this.selectedTypes.includes(String(a.type)));
-        }
-        return list;
+        return filterSmartCheckApis(
+            this.allApis,
+            this.searchTerm,
+            this.selectedTypes,
+            (api) => this.displayTitle(api),
+        );
     }
 
     private _clearOutsideClick(): void {
-        this._outsideClickCleanup?.();
-        this._outsideClickCleanup = null;
+        this._outsideListenerCleanup?.();
+        this._outsideListenerCleanup = null;
     }
 }

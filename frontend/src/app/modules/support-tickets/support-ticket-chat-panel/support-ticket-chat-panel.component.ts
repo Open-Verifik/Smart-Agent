@@ -25,12 +25,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { SafeHtmlDirective } from '../safe-html.directive';
 import { SupportTicketCreateDialogComponent } from '../create-dialog/support-ticket-create-dialog.component';
 import { SupportTicketService } from '../support-ticket.service';
-import {
-    fallbackSmartCheckApiLabel,
-    findSmartCheckApi,
-    humanizeFeatureCode,
-    readAppFeatureTitleFromTranslations,
-} from '../support-ticket-smartcheck-api-display';
+import { resolveSmartCheckApiDisplayLabel } from '../support-ticket-smartcheck-api-display';
 import type {
     SupportTicket,
     SupportTicketCategory,
@@ -323,18 +318,9 @@ export class SupportTicketChatPanelComponent implements OnDestroy {
 
     /** SmartCheck API / feature label for list rows or detail (same resolution as detail meta). */
     apiDisplayLabelForTicket(ticket: SupportTicket | null): string {
-        const code = ticket?.api?.trim();
-        if (!code) return '';
-
         const lang = this._transloco.getActiveLang();
         const tr = this._transloco.getTranslation(lang) as unknown as Record<string, unknown>;
-        const meta = findSmartCheckApi(code);
-        if (meta) {
-            const title = readAppFeatureTitleFromTranslations(tr, meta.value);
-            if (title) return title;
-            return fallbackSmartCheckApiLabel(meta);
-        }
-        return humanizeFeatureCode(code);
+        return resolveSmartCheckApiDisplayLabel(tr, ticket?.api);
     }
 
     /** Subject line for list when it adds detail beyond the title. */
