@@ -2050,7 +2050,29 @@
             "top4": "Top 4",
             "top5": "Top 5",
             "signInPrompt": "ログインして検証統計と使用状況を確認してください。",
-            "signIn": "ログイン"
+            "signIn": "ログイン",
+            "services": {
+                "smartCheck": "SmartCheck",
+                "faceRecognition": "顔認証",
+                "smartAccess": "SmartAccess",
+                "smartEnroll": "SmartEnroll",
+                "smartLink": "SmartLink",
+                "smartScan": "SmartScan",
+                "smartReports": "SmartReports",
+                "smartBatch": "SmartBatch",
+                "smartFleet": "SmartFleet",
+                "smartMonitor": "SmartMonitor",
+                "smartTools": "SmartTools",
+                "humanAuthn": "HumanAuthn",
+                "ocr": "書類 OCR"
+            },
+            "topEndpointsEmptyTitle": "エンドポイントのトラフィックがありません",
+            "topEndpointsEmptyBody": "Postman Studio で検証を実行すると、利用上位 API がここに表示されます。",
+            "weeklyUsageEmptyTitle": "今週のアクティビティなし",
+            "weeklyUsageEmptyBody": "API リクエストが届くと日別の棒グラフが表示されます。",
+            "openPostman": "Postman Studio を開く",
+            "leadingShare": "最多シェア",
+            "requestsShort": "件"
         },
         "shortcuts": {
             "title": "クイックアクセス",
@@ -2069,7 +2091,14 @@
             "smartReduce": "Smart Reduce",
             "subscriptionPlans": "サブスクリプション",
             "addCredits": "クレジットを追加",
-            "smartAccess": "Smart Access"
+            "smartAccess": "Smart Access",
+            "groups": {
+                "featured": "主要ワークスペース",
+                "build": "構築・ドキュメントツール",
+                "observe": "監視・イベント",
+                "billing": "アカウント・請求",
+                "quickOpen": "開く"
+            }
         },
         "sandbox": {
             "bannerTitle": "サンドボックスモードです",

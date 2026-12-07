@@ -534,6 +534,7 @@
                                 </div>
                                 <div class="kpi-item">
                                     <div class="kpi-label">
+                                        <span class="kpi-dot kpi-dot--success" aria-hidden="true"></span>
                                         {{ 'home.stats.requestsSuccess' | transloco }}
                                     </div>
                                     <div class="kpi-value">
@@ -545,6 +546,7 @@
                                 </div>
                                 <div class="kpi-item">
                                     <div class="kpi-label">
+                                        <span class="kpi-dot kpi-dot--danger" aria-hidden="true"></span>
                                         {{ 'home.stats.requestsNotFound' | transloco }}
                                     </div>
                                     <div class="kpi-value">
@@ -563,6 +565,7 @@
                                         [chart]="chartLastMonth.chart!"
                                         [colors]="chartLastMonth.colors!"
                                         [dataLabels]="chartLastMonth.dataLabels!"
+                                        [fill]="chartLastMonth.fill!"
                                         [grid]="chartLastMonth.grid!"
                                         [legend]="chartLastMonth.legend!"
                                         [series]="chartLastMonth.series!"
@@ -576,7 +579,7 @@
                         </div>
                     }
 
-                    <!-- Row 3: Top endpoints podium + Weekly usage line -->
+                    <!-- Row 3: Top endpoints podium + Weekly usage bars -->
                     <div class="charts-grid charts-grid-2 mt-6">
                         <div class="chart-card">
                             <div class="chart-card-header">
@@ -620,9 +623,20 @@
                                     }
                                 </div>
                             } @else {
-                                <p class="text-sm text-slate-500 dark:text-slate-400">
-                                    {{ 'home.stats.noData' | transloco }}
-                                </p>
+                                <div class="chart-empty-state">
+                                    <div class="chart-empty-state__icon" aria-hidden="true">
+                                        <mat-icon>bar_chart</mat-icon>
+                                    </div>
+                                    <div class="chart-empty-state__title">
+                                        {{ 'home.stats.topEndpointsEmptyTitle' | transloco }}
+                                    </div>
+                                    <p class="chart-empty-state__body">
+                                        {{ 'home.stats.topEndpointsEmptyBody' | transloco }}
+                                    </p>
+                                    <a routerLink="/postman" class="chart-empty-state__cta">
+                                        {{ 'home.stats.openPostman' | transloco }}
+                                    </a>
+                                </div>
                             }
                         </div>
 
@@ -631,14 +645,18 @@
                                 <h3 class="chart-card-title">
                                     {{ 'home.stats.weeklyUsage' | transloco }}
                                 </h3>
+                                <span class="chart-card-pill"
+                                    >7 {{ 'home.stats.days' | transloco }}</span
+                                >
                             </div>
-                            <div class="chart-card-tall">
-                                @if (chartUsageLine) {
+                            @if (hasWeeklyUsageData() && chartUsageLine) {
+                                <div class="chart-card-tall chart-card-tall--compact">
                                     <apx-chart
                                         class="w-full h-full block"
                                         [chart]="chartUsageLine.chart!"
                                         [colors]="chartUsageLine.colors!"
                                         [dataLabels]="chartUsageLine.dataLabels!"
+                                        [fill]="chartUsageLine.fill!"
                                         [grid]="chartUsageLine.grid!"
                                         [labels]="chartUsageLine.labels!"
                                         [legend]="chartUsageLine.legend!"
@@ -650,12 +668,24 @@
                                         [xaxis]="chartUsageLine.xaxis!"
                                         [yaxis]="chartUsageLine.yaxis!"
                                     ></apx-chart>
-                                }
-                            </div>
+                                </div>
+                            } @else {
+                                <div class="chart-empty-state">
+                                    <div class="chart-empty-state__icon" aria-hidden="true">
+                                        <mat-icon>calendar_today</mat-icon>
+                                    </div>
+                                    <div class="chart-empty-state__title">
+                                        {{ 'home.stats.weeklyUsageEmptyTitle' | transloco }}
+                                    </div>
+                                    <p class="chart-empty-state__body">
+                                        {{ 'home.stats.weeklyUsageEmptyBody' | transloco }}
+                                    </p>
+                                </div>
+                            }
                         </div>
                     </div>
 
-                    <!-- Row 4: Distribution radar -->
+                    <!-- Row 4: Service distribution (Donut + Translated Ranking Bars) -->
                     @if (dashboard.distribution) {
                         <div class="chart-card mt-6">
                             <div class="chart-card-header">
@@ -666,72 +696,179 @@
                                     >30 {{ 'home.stats.days' | transloco }}</span
                                 >
                             </div>
-                            <div class="chart-card-tall">
-                                @if (chartDistribution) {
-                                    <apx-chart
-                                        class="w-full h-full block"
-                                        [chart]="chartDistribution.chart!"
-                                        [colors]="chartDistribution.colors!"
-                                        [dataLabels]="chartDistribution.dataLabels!"
-                                        [markers]="chartDistribution.markers!"
-                                        [plotOptions]="chartDistribution.plotOptions!"
-                                        [series]="chartDistribution.series!"
-                                        [stroke]="chartDistribution.stroke!"
-                                        [tooltip]="chartDistribution.tooltip!"
-                                        [xaxis]="chartDistribution.xaxis!"
-                                        [yaxis]="chartDistribution.yaxis!"
-                                    ></apx-chart>
-                                }
-                            </div>
+
+                            @if (hasDistributionTraffic() && chartDistribution) {
+                                @let items = distributionItems();
+                                @let topItem = items[0];
+                                <div class="distribution-split">
+                                    <div class="distribution-donut">
+                                        <apx-chart
+                                            class="w-full h-full block"
+                                            [chart]="chartDistribution.chart!"
+                                            [colors]="chartDistribution.colors!"
+                                            [dataLabels]="chartDistribution.dataLabels!"
+                                            [labels]="chartDistribution.labels!"
+                                            [legend]="chartDistribution.legend!"
+                                            [plotOptions]="chartDistribution.plotOptions!"
+                                            [series]="chartDistribution.series!"
+                                            [stroke]="chartDistribution.stroke!"
+                                            [tooltip]="chartDistribution.tooltip!"
+                                        ></apx-chart>
+                                        @if (topItem) {
+                                            <div class="distribution-donut__center" aria-hidden="true">
+                                                <div class="distribution-donut__pct">
+                                                    {{ topItem.percentage | number: '1.0-1' }}%
+                                                </div>
+                                                <div class="distribution-donut__name">
+                                                    {{ topItem.label }}
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <ul class="distribution-list">
+                                        @for (item of items; track item.key) {
+                                            <li class="distribution-row">
+                                                <div class="distribution-row__head">
+                                                    <span class="distribution-row__label">
+                                                        <span
+                                                            class="distribution-row__dot"
+                                                            [style.background]="item.color"
+                                                            aria-hidden="true"
+                                                        ></span>
+                                                        <span>{{ item.label }}</span>
+                                                    </span>
+                                                    <span class="distribution-row__value">
+                                                        <span class="distribution-row__count"
+                                                            >{{ item.count }}
+                                                            {{ 'home.stats.requestsShort' | transloco }}</span
+                                                        >
+                                                        <strong>{{ item.percentage | number: '1.0-2' }}%</strong>
+                                                    </span>
+                                                </div>
+                                                <progress
+                                                    class="distribution-progress"
+                                                    max="100"
+                                                    [value]="item.percentage"
+                                                    [attr.aria-label]="item.label + ': ' + item.percentage + '%'"
+                                                    [style.--progress-bar-fill]="item.color"
+                                                ></progress>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            } @else {
+                                <div class="chart-empty-state">
+                                    <div class="chart-empty-state__icon" aria-hidden="true">
+                                        <mat-icon>donut_large</mat-icon>
+                                    </div>
+                                    <div class="chart-empty-state__title">
+                                        {{ 'home.stats.noData' | transloco }}
+                                    </div>
+                                </div>
+                            }
                         </div>
                     }
                 </section>
             }
 
-            <!-- Helper Shortcuts -->
+            <!-- Quick Access Workspace Grid (Featured 4 + 3 Categorized Panels) -->
             <section class="shortcuts-section">
                 <h2 class="text-lg font-semibold text-slate-800 dark:text-slate-200 mb-4">
                     {{ 'home.shortcuts.title' | transloco }}
                 </h2>
-                <div class="shortcuts-grid">
-                    @for (item of shortcuts; track item.id) {
-                        @if (isShortcutLink(item)) {
-                            <a [routerLink]="item.link!" class="shortcut-card">
-                                <div class="shortcut-icon">
-                                    <mat-icon>{{ item.icon }}</mat-icon>
-                                </div>
-                                <div>
-                                    <div class="shortcut-title">
-                                        {{ item.titleKey | transloco }}
-                                    </div>
-                                    <div class="shortcut-subtitle">
-                                        {{ item.subtitleKey | transloco }}
-                                    </div>
-                                </div>
-                            </a>
-                        } @else {
-                            <button
-                                type="button"
-                                class="shortcut-card"
-                                [class.shortcut-card--support]="item.accent === 'support'"
-                                (click)="onShortcutActivate(item)"
-                            >
+
+                <!-- Featured 4 Primary Workspaces -->
+                <div class="shortcuts-featured-grid">
+                    @for (item of featuredShortcuts; track item.id) {
+                        <a [routerLink]="item.link!" class="shortcut-featured-card">
+                            <div class="shortcut-featured-card__top">
                                 <div
                                     class="shortcut-icon"
-                                    [class.shortcut-icon--support]="item.accent === 'support'"
+                                    [attr.data-accent]="item.accent"
+                                    aria-hidden="true"
                                 >
                                     <mat-icon>{{ item.icon }}</mat-icon>
                                 </div>
-                                <div>
-                                    <div class="shortcut-title">
-                                        {{ item.titleKey | transloco }}
-                                    </div>
-                                    <div class="shortcut-subtitle">
-                                        {{ item.subtitleKey | transloco }}
-                                    </div>
+                                <mat-icon class="shortcut-featured-card__arrow" aria-hidden="true"
+                                    >north_east</mat-icon
+                                >
+                            </div>
+                            <div>
+                                <div class="shortcut-title">
+                                    {{ item.titleKey | transloco }}
                                 </div>
-                            </button>
-                        }
+                                <div class="shortcut-subtitle">
+                                    {{ item.subtitleKey | transloco }}
+                                </div>
+                            </div>
+                        </a>
+                    }
+                </div>
+
+                <!-- 3 Symmetric Category Panels -->
+                <div class="shortcuts-groups-grid">
+                    @for (group of shortcutGroups; track group.titleKey) {
+                        <div class="shortcuts-group-panel">
+                            <h3 class="shortcuts-group-title">
+                                {{ group.titleKey | transloco }}
+                            </h3>
+                            <div class="shortcuts-group-list">
+                                @for (item of group.items; track item.id) {
+                                    @if (isShortcutLink(item)) {
+                                        <a [routerLink]="item.link!" class="shortcut-compact-row">
+                                            <div
+                                                class="shortcut-icon shortcut-icon--sm"
+                                                [attr.data-accent]="item.accent"
+                                                aria-hidden="true"
+                                            >
+                                                <mat-icon>{{ item.icon }}</mat-icon>
+                                            </div>
+                                            <div class="shortcut-compact-row__text">
+                                                <div class="shortcut-compact-row__title">
+                                                    {{ item.titleKey | transloco }}
+                                                </div>
+                                                <div class="shortcut-compact-row__sub">
+                                                    {{ item.subtitleKey | transloco }}
+                                                </div>
+                                            </div>
+                                            <mat-icon
+                                                class="shortcut-compact-row__chev"
+                                                aria-hidden="true"
+                                                >chevron_right</mat-icon
+                                            >
+                                        </a>
+                                    } @else {
+                                        <button
+                                            type="button"
+                                            class="shortcut-compact-row"
+                                            (click)="onShortcutActivate(item)"
+                                        >
+                                            <div
+                                                class="shortcut-icon shortcut-icon--sm"
+                                                [attr.data-accent]="item.accent"
+                                                aria-hidden="true"
+                                            >
+                                                <mat-icon>{{ item.icon }}</mat-icon>
+                                            </div>
+                                            <div class="shortcut-compact-row__text">
+                                                <div class="shortcut-compact-row__title">
+                                                    {{ item.titleKey | transloco }}
+                                                </div>
+                                                <div class="shortcut-compact-row__sub">
+                                                    {{ item.subtitleKey | transloco }}
+                                                </div>
+                                            </div>
+                                            <mat-icon
+                                                class="shortcut-compact-row__chev"
+                                                aria-hidden="true"
+                                                >chevron_right</mat-icon
+                                            >
+                                        </button>
+                                    }
+                                }
+                            </div>
+                        </div>
                     }
                 </div>
             </section>
