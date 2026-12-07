@@ -6977,7 +6977,17 @@
             "emptyFolderDropHint": "Drop endpoints here",
             "cancel": "Cancel",
             "save": "Save",
-            "layoutLoadError": "Could not load saved layout; showing catalog only."
+            "layoutLoadError": "Could not load saved layout; showing catalog only.",
+            "tabCategories": "Categories",
+            "tabFolders": "My Folders",
+            "filterByCategory": "Filter by category",
+            "allCategories": "All",
+            "expandAll": "Expand all categories",
+            "collapseAll": "Collapse all categories",
+            "emptyFoldersTitle": "No folders yet",
+            "emptyFoldersBody": "Create a folder to organize endpoints you use often, or pin APIs from Categories for quick access.",
+            "browseCategories": "Browse categories",
+            "noFolderResults": "No matching folders or saved endpoints"
         },
         "requestEditor": {
             "title": "Request",
@@ -7077,7 +7087,13 @@
                 "pathSegmentRequired": "URL path segment \"{{segment}}\" is required.",
                 "inlineFieldRequired": "This field is required.",
                 "errorLabel": "Error"
-            }
+            },
+            "costShort": "Cost",
+            "copyUrl": "Copy URL",
+            "copiedUrl": "Copied",
+            "fillSamplePrompt": "Not sure what to enter?",
+            "fillSampleHint": "Load a free Sandbox test case in one click.",
+            "fillSampleButton": "Fill sample"
         },
         "responseViewer": {
             "title": "Response",
@@ -7125,7 +7141,9 @@
             "endpointOutOfServiceTitle": "Source temporarily unavailable",
             "endpointOutOfServiceBody": "The official source is experiencing a temporary interruption and could not complete this request right now. Please try again in a moment, or use Sandbox mode for testing.",
             "retryRequest": "Retry request",
-            "errorTechnicalDetails": "Technical details"
+            "errorTechnicalDetails": "Technical details",
+            "printReportTooltip": "Print or save a PDF verification report",
+            "noResponseHint": "Fill the fields (or click Fill sample) and press Send to see your results here."
         },
         "dynamicQuery": {
             "priceRange": "From {{standard}} · up to {{premium}} credits",
@@ -7142,6 +7160,91 @@
             "keys": "keys",
             "null": "null",
             "emptyObject": "{}"
+        },
+        "regions": {
+            "all": "All",
+            "global": "Global",
+            "latam": "Latin America",
+            "northAmerica": "North America",
+            "europe": "Europe",
+            "apac": "Asia & Pacific",
+            "mea": "Middle East & Africa",
+            "filterAria": "Filter countries by region"
+        },
+        "atlas": {
+            "pinHint": "Pin frequent markets to the quick dock"
+        },
+        "workbench": {
+            "openTabs": "Open endpoints",
+            "closeTab": "Close tab",
+            "sandbox": "Sandbox",
+            "production": "Production",
+            "sandboxTooltip": "Sandbox environment active (test fixtures)",
+            "productionTooltip": "Live production environment active"
+        },
+        "tour": {
+            "guideButton": "Guide",
+            "triggerTooltip": "Take a 30-second interactive tour of the explorer",
+            "stepCounter": "Step {{current}} of {{total}}",
+            "close": "Close guide",
+            "skip": "Skip tour",
+            "back": "Back",
+            "next": "Next",
+            "done": "Done",
+            "step1Title": "1. Choose a country or Global",
+            "step1Body": "Start by picking the market you want to verify. Click the country card (or press ⌘K) to browse by region, or switch instantly using your pinned shortcuts.",
+            "step1Tip": "Tip: Pin your top markets in the Country Atlas so they stay one click away.",
+            "step2Title": "2. Filter by category or save to folders",
+            "step2Body": "Use category pills (Identity, Background, Vehicles, Business) to narrow down checks, or save APIs you run often into My Folders.",
+            "step2Tip": "Tip: Hover any endpoint to pin it or move it into a custom folder.",
+            "step3Title": "3. Fill inputs — or click Fill sample",
+            "step3Body": "Enter the ID, plate, or company number below. Not sure what format to type? Click Fill sample to load a realistic Sandbox test case in one click.",
+            "step3Tip": "Tip: You never need to edit the Headers tab for standard checks.",
+            "step4Title": "4. Run safely & share with developers",
+            "step4Body": "Click Send (or ⌘↵) to run the check. Use Share to copy a safe deep link or a token-redacted cURL snippet for your engineering team.",
+            "step4Tip": "Tip: Credits use your Verifik balance. x402 is optional crypto pay-per-call.",
+            "step5Title": "5. Read the Table report or print PDF",
+            "step5Body": "Switch to Table for a clean, auto-expanded report with readable field labels, or click Print to export a PDF for compliance records.",
+            "step5Tip": "You can replay this guide anytime from the Guide button in the top bar."
+        },
+        "help": {
+            "sandboxTitle": "Sandbox Test Mode is On",
+            "sandboxBody": "You are testing with free sample data. Clicking Send will not charge credits or query live registries. Switch to Production in Account Settings when ready for live checks.",
+            "productionTitle": "Live Production Mode",
+            "productionBody": "Requests query live registries and deduct credits (or x402) according to each endpoint’s listed cost.",
+            "billingTitle": "How billing works",
+            "recommended": "Recommended",
+            "creditsShortTooltip": "Use your Verifik account credits (recommended)",
+            "x402ShortTooltip": "Pay per check with a crypto wallet (x402)",
+            "creditsBody": "Deducts from your Verifik account balance automatically. Free while Sandbox mode is active.",
+            "x402Body": "Optional Web3 mode—pay per request directly from a connected wallet without preloading account credits."
+        },
+        "share": {
+            "button": "Share",
+            "tooltip": "Share link or cURL snippet with your developer",
+            "title": "Share with your developer",
+            "copyLink": "Copy shareable link",
+            "copyLinkHint": "Opens this exact country and endpoint",
+            "copyCurl": "Copy cURL snippet (safe)",
+            "copyCurlHint": "Includes your inputs; API token is redacted",
+            "copied": "Copied to clipboard"
+        },
+        "quickStart": {
+            "availableCount": "{{count}} verifications available",
+            "title": "Run your first verification check",
+            "subtitleSandbox": "Pick a check below or from the left explorer. Sandbox mode is active—test freely with sample data without spending credits.",
+            "subtitleLive": "Pick a check below or browse by country and category on the left to run a verification.",
+            "tourButton": "Take 30-second tour",
+            "step1Tag": "Step 1",
+            "step1Title": "Pick a check",
+            "step1Body": "Filter by country and category on the left.",
+            "step2Tag": "Step 2",
+            "step2Title": "Fill or use sample",
+            "step2Body": "Type an ID/plate or click Fill sample.",
+            "step3Tag": "Step 3",
+            "step3Title": "Read & export report",
+            "step3Body": "View clean Table, print PDF, or share with devs.",
+            "popularInCountry": "Popular checks in {{country}}"
         }
     },
     "proofCard": {
