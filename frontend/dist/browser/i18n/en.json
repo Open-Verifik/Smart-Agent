@@ -14020,5 +14020,11 @@
             "needHumanHelp": "Open ticket",
             "notFoundTitle": "Guide not found"
         }
+    },
+    "seasonal": {
+        "holidayBadge": "Winter Release · Happy Holidays",
+        "snowToggle": "Holiday snow",
+        "snowOn": "ON",
+        "snowOff": "OFF"
     }
 }
