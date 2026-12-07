@@ -6744,14 +6744,16 @@
                 "xorSexoNameDescription": "按全名搜索时必填（FEMENINO 或 MASCULINO；支持 M/F）。",
                 "xorSexoDocumentDescription": "按证件号码搜索时必填（FEMENINO 或 MASCULINO；支持 M/F）。",
                 "xorOptionRequiredSummary": "此选项必填字段：{{fields}}",
-                "requiredInOptionSuffix": "使用此选项时必填。"
+                "requiredInOptionSuffix": "使用此选项时必填。",
+                "removeParam": "移除参数"
             },
             "headers": {
                 "key": "键",
                 "value": "值",
                 "addHeader": "添加请求头",
                 "keyPlaceholder": "键",
-                "valuePlaceholder": "值"
+                "valuePlaceholder": "值",
+                "removeHeader": "移除请求头"
             },
             "body": {
                 "jsonBody": "JSON 请求体"
