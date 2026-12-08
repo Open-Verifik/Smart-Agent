@@ -12,6 +12,27 @@ const crypto = require("crypto");
 const { ensureStorageDir } = require("../utils/storageDir");
 
 /**
+ * Decodes the unverified payload claim from a Bearer JWT to derive a stable user owner ID
+ * when explicit walletAddress/paymentWallet isn't supplied in Credits mode.
+ * @param {string|null|undefined} token
+ * @returns {string|null}
+ */
+const extractOwnerFromJwt = (token) => {
+	if (!token || typeof token !== "string") return null;
+	const raw = token.replace(/^Bearer\s+/i, "").trim();
+	const parts = raw.split(".");
+	if (parts.length < 2) return null;
+	try {
+		const payloadJson = Buffer.from(parts[1], "base64url").toString("utf8");
+		const payload = JSON.parse(payloadJson);
+		const candidate = payload?.sub || payload?._id || payload?.clientId || payload?.id || null;
+		return candidate ? String(candidate) : null;
+	} catch {
+		return null;
+	}
+};
+
+/**
  * Handle chat request
  * POST /api/agent/chat
  */
@@ -83,14 +104,17 @@ const chat = async (ctx) => {
 				.filter((i) => i !== null);
 		}
 
+		const headerToken = ctx.headers?.authorization ? String(ctx.headers.authorization).replace(/^Bearer\s+/i, "").trim() : null;
+		const effectiveToken = userToken || headerToken || null;
+
 		const response = await AgentModule.chatWithAgent(
-			message || "Analyzes this image",
+			message || "Analyze this image",
 			history,
 			paymentTx,
 			paymentWallet,
 			paymentAmount,
 			mode,
-			userToken,
+			effectiveToken,
 			processedImages,
 			pendingToolCall,
 			paymentChainId
@@ -123,7 +147,7 @@ const chat = async (ctx) => {
 			ConversationRepository.appendMessages(conversationId, messagesToSave);
 			ctx.body = { ...response, conversationId: conversationId };
 		} else {
-			const owner = paymentWallet || (userToken ? "authenticated_user" : null);
+			const owner = paymentWallet || extractOwnerFromJwt(effectiveToken) || null;
 			conversation = ConversationRepository.create(owner, message || "Image Analysis");
 			ConversationRepository.appendMessages(conversation.id, messagesToSave);
 			ctx.body = { ...response, conversationId: conversation.id };
@@ -284,13 +308,11 @@ const createConversation = async (ctx) => {
 	try {
 		// We can determine owner from token or body
 		// For now, let's accept it from body or infer for simple implementation
-		const { walletAddress, mode } = ctx.request.body;
-		// Logic similar to chat: determine owner
+		const { walletAddress, mode } = ctx.request.body || {};
+		const headerToken = ctx.headers?.authorization ? String(ctx.headers.authorization).replace(/^Bearer\s+/i, "").trim() : null;
 		let owner = null;
-		// For x402, owner is the wallet address
-		if (mode === "x402" && walletAddress) owner = walletAddress;
-		// For credits, owner is the User ID passed in walletAddress field
-		if (mode === "credits" && walletAddress) owner = walletAddress;
+		if ((mode === "x402" || mode === "credits" || !mode) && walletAddress) owner = walletAddress;
+		if (!owner) owner = extractOwnerFromJwt(headerToken);
 
 		const conversation = ConversationRepository.create(owner, "");
 		ctx.body = conversation;

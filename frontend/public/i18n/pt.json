@@ -6773,7 +6773,8 @@
             "emptyFoldersTitle": "Nenhuma pasta ainda",
             "emptyFoldersBody": "Crie uma pasta para organizar seus endpoints frequentes ou fixe APIs em Categorias para acesso rápido.",
             "browseCategories": "Ver categorias",
-            "noFolderResults": "Nenhuma pasta ou endpoint salvo correspondente"
+            "noFolderResults": "Nenhuma pasta ou endpoint salvo correspondente",
+            "folderActions": "Ações da pasta {{name}}"
         },
         "requestEditor": {
             "title": "Solicitação",
@@ -7152,7 +7153,9 @@
         "sidebar": {
             "title": "Seus Chats",
             "newChat": "Novo Chat",
-            "noHistory": "Sem histórico ainda. Inicie um chat!"
+            "noHistory": "Sem histórico ainda. Inicie um chat!",
+            "searchPlaceholder": "Pesquisar conversas...",
+            "noSearchMatches": "Nenhuma conversa encontrada."
         },
         "agentInfo": {
             "title": "Identidade do Agente (ERC8004)",
@@ -7275,6 +7278,41 @@
             "message": "Tem certeza de que deseja excluir esta conversa? Esta ação não pode ser desfeita.",
             "confirm": "Excluir",
             "cancel": "Cancelar"
+        },
+        "launchpad": {
+            "badge": "Playground de Validação IA",
+            "title": "Verifique cidadãos, veículos, empresas ou documentos",
+            "subtitle": "O Mini-RAG seleciona os melhores endpoints entre 193 registros globais e da América Latina.",
+            "coTitle": "CO · Identidade",
+            "coDesc": "Validar CC / CE na Registraduría",
+            "coPrompt": "Verificar cidadão colombiano com CC ",
+            "mxTitle": "MX · Registro",
+            "mxDesc": "Validar identidade CURP e registro fiscal",
+            "mxPrompt": "Validar CURP mexicano ",
+            "amlTitle": "AML · Listas",
+            "amlDesc": "Consultar nomes em listas OFAC e Interpol",
+            "amlPrompt": "Consultar sanções OFAC e Interpol para ",
+            "ocrTitle": "OCR · Visão",
+            "ocrDesc": "Anexe foto de documento ou código para extrair dados",
+            "ocrPrompt": "Extrair todos os campos de identidade desta imagem"
+        },
+        "result": {
+            "summaryTab": "Resumo",
+            "jsonTab": "JSON",
+            "copyJson": "Copiar JSON",
+            "copied": "Copiado",
+            "openInPostman": "Inspecionar no Postman →",
+            "statusVerified": "Verificado",
+            "statusWarning": "Revisar",
+            "statusError": "Erro",
+            "statusCompleted": "Concluído",
+            "ragTraceLabel": "Roteamento Mini-RAG",
+            "ragCatalogCount": "{{selected}} de {{total}} endpoints",
+            "ragDetectedCountry": "Região:"
+        },
+        "composer": {
+            "enterHint": "Enter para enviar · Shift+Enter nova linha",
+            "attachTitle": "Anexar imagem de documento"
         }
     },
     "history": {
