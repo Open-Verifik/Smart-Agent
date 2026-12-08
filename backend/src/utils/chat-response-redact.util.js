@@ -1,12 +1,24 @@
 /** JSON / object keys that usually hold uploaded document or image payloads. */
 const IMAGE_FIELD_KEYS = new Set([
 	"image",
+	"images",
 	"imagebase64",
 	"base64",
 	"file",
 	"document",
 	"imagedata",
 	"image_data",
+	"front",
+	"back",
+	"backimage",
+	"facebase64",
+	"referencefacebase64",
+	"gallery",
+	"probe",
+	"photo",
+	"selfie",
+	"portrait",
+	"avatar",
 ]);
 
 const BASE64_MIN_LENGTH = 200;
@@ -58,8 +70,19 @@ const redactBase64InObject = (sourceValue) => {
 	const redactedObject = {};
 	for (const [fieldName, fieldValue] of Object.entries(sourceValue)) {
 		if (
+			Array.isArray(fieldValue) &&
+			isImageFieldKey(fieldName)
+		) {
+			redactedObject[fieldName] = fieldValue.map((item) =>
+				typeof item === "string" && isLikelyBase64(item)
+					? BASE64_PLACEHOLDER
+					: redactBase64InObject(item),
+			);
+			continue;
+		}
+		if (
 			typeof fieldValue === "string" &&
-			isImageFieldKey(fieldName) &&
+			(isImageFieldKey(fieldName) || DATA_URL_PREFIX.test(fieldValue.trim())) &&
 			isLikelyBase64(fieldValue)
 		) {
 			redactedObject[fieldName] = BASE64_PLACEHOLDER;
@@ -116,46 +139,111 @@ const formatToolCallSummary = (toolName, toolArguments) => {
 };
 
 /**
+ * Unwraps optional markdown JSON code fences and locates a JSON object candidate.
+ * @param {string} responseText
+ * @returns {object | null}
+ */
+const tryParseJsonEnvelope = (responseText) => {
+	if (typeof responseText !== "string") {
+		return null;
+	}
+	let trimmed = responseText.trim();
+	const fenceMatch = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+	if (fenceMatch) {
+		trimmed = fenceMatch[1].trim();
+	}
+	if (!trimmed.startsWith("{")) {
+		const blockMatch = trimmed.match(/\{[\s\S]*\}/);
+		if (!blockMatch) return null;
+		try {
+			return JSON.parse(blockMatch[0]);
+		} catch {
+			return null;
+		}
+	}
+	try {
+		return JSON.parse(trimmed);
+	} catch {
+		const blockMatch = trimmed.match(/\{[\s\S]*\}/);
+		if (!blockMatch) return null;
+		try {
+			return JSON.parse(blockMatch[0]);
+		} catch {
+			return null;
+		}
+	}
+};
+
+/**
+ * Parses Gemini output into a normalized agent decision (`tool_call` vs `message`).
+ * Accepts `{"type":"tool_call","tool":"...","args":{...}}`, `{"type":"message","content":"..."}`,
+ * legacy `{"tool":"...","args":{...}}`, or falls back to a plain-text message.
+ * @param {string} responseText
+ * @returns {{ type: "tool_call", tool: string, args: object } | { type: "message", content: string } | null}
+ */
+const parseAgentDecisionFromText = (responseText) => {
+	if (typeof responseText !== "string") {
+		return null;
+	}
+	const parsed = tryParseJsonEnvelope(responseText);
+	if (parsed && typeof parsed === "object") {
+		if (parsed.type === "tool_call" && typeof parsed.tool === "string" && parsed.tool.trim()) {
+			return {
+				type: "tool_call",
+				tool: parsed.tool.trim(),
+				args: parsed.args && typeof parsed.args === "object" && !Array.isArray(parsed.args) ? parsed.args : {},
+			};
+		}
+		if (parsed.type === "message" && typeof parsed.content === "string") {
+			return {
+				type: "message",
+				content: parsed.content,
+			};
+		}
+		if (typeof parsed.tool === "string" && parsed.tool.trim() && parsed.args && typeof parsed.args === "object") {
+			return {
+				type: "tool_call",
+				tool: parsed.tool.trim(),
+				args: parsed.args,
+			};
+		}
+		if (typeof parsed.content === "string" && !parsed.tool) {
+			return {
+				type: "message",
+				content: parsed.content,
+			};
+		}
+	}
+	return {
+		type: "message",
+		content: responseText.trim(),
+	};
+};
+
+/**
  * Parses Gemini output when it returns a JSON tool call as plain text
- * (`{"tool":"...","args":{...}}`). Tries the full string first, then the first `{...}` block.
+ * (`{"tool":"...","args":{...}}` or `{"type":"tool_call","tool":"...","args":{...}}`).
  * @param {string} responseText - Raw model text from Gemini.
- * @returns {{ tool: string, args: object } | null} Structured tool call, or null if not JSON-shaped.
+ * @returns {{ tool: string, args: object } | null} Structured tool call, or null if not a tool call.
  */
 const parseToolCallFromText = (responseText) => {
 	if (typeof responseText !== "string") {
 		return null;
 	}
 	const trimmedResponse = responseText.trim();
-	if (!trimmedResponse.startsWith("{")) {
+	if (!trimmedResponse.startsWith("{") && !trimmedResponse.startsWith("```")) {
 		return null;
 	}
-
-	const parseJsonToolCall = (jsonBlob) => {
-		try {
-			const parsedPayload = JSON.parse(jsonBlob);
-			if (
-				parsedPayload?.tool &&
-				parsedPayload?.args &&
-				typeof parsedPayload.args === "object"
-			) {
-				return { tool: parsedPayload.tool, args: parsedPayload.args };
-			}
-		} catch {
-			return null;
-		}
-		return null;
-	};
-
-	const toolCallFromFullText = parseJsonToolCall(trimmedResponse);
-	if (toolCallFromFullText) {
-		return toolCallFromFullText;
+	const parsed = tryParseJsonEnvelope(trimmedResponse);
+	if (
+		parsed?.tool &&
+		parsed?.args &&
+		typeof parsed.args === "object" &&
+		!Array.isArray(parsed.args)
+	) {
+		return { tool: parsed.tool, args: parsed.args };
 	}
-
-	const jsonObjectMatch = trimmedResponse.match(/\{[\s\S]*\}/);
-	if (!jsonObjectMatch) {
-		return null;
-	}
-	return parseJsonToolCall(jsonObjectMatch[0]);
+	return null;
 };
 
 /**
@@ -193,8 +281,10 @@ const redactMessageForPersistence = (chatMessage) => {
 };
 
 module.exports = {
+	parseAgentDecisionFromText,
 	parseToolCallFromText,
 	formatToolCallSummary,
 	redactMessageForPersistence,
+	redactBase64InObject,
 	redactInlineBase64InText,
 };

@@ -6955,7 +6955,8 @@
             "emptyFoldersTitle": "Aucun dossier pour le moment",
             "emptyFoldersBody": "Créez un dossier pour organiser vos endpoints fréquents ou épinglez des API depuis Catégories.",
             "browseCategories": "Parcourir les catégories",
-            "noFolderResults": "Aucun dossier ni endpoint enregistré correspondant"
+            "noFolderResults": "Aucun dossier ni endpoint enregistré correspondant",
+            "folderActions": "Actions du dossier {{name}}"
         },
         "requestEditor": {
             "title": "Requête",
@@ -7334,7 +7335,9 @@
         "sidebar": {
             "title": "Vos discussions",
             "newChat": "Nouvelle discussion",
-            "noHistory": "Pas encore d'historique. Commencez une discussion !"
+            "noHistory": "Pas encore d'historique. Commencez une discussion !",
+            "searchPlaceholder": "Rechercher des conversations...",
+            "noSearchMatches": "Aucune conversation correspondante."
         },
         "agentInfo": {
             "title": "Identité de l'agent (ERC8004)",
@@ -7457,6 +7460,41 @@
             "message": "Êtes-vous sûr de vouloir supprimer cette conversation ? Cette action est irréversible.",
             "confirm": "Supprimer",
             "cancel": "Annuler"
+        },
+        "launchpad": {
+            "badge": "Playground de Validation IA",
+            "title": "Vérifiez citoyens, véhicules, entreprises ou documents",
+            "subtitle": "Mini-RAG sélectionne les meilleurs endpoints parmi 193 registres mondiaux et LATAM.",
+            "coTitle": "CO · Identité",
+            "coDesc": "Valider CC / CE via Registraduría",
+            "coPrompt": "Vérifier un citoyen colombien avec CC ",
+            "mxTitle": "MX · Registre",
+            "mxDesc": "Valider l'identité CURP et le registre fiscal",
+            "mxPrompt": "Valider le CURP mexicain ",
+            "amlTitle": "AML · Listes",
+            "amlDesc": "Filtrer les noms sur OFAC et Interpol",
+            "amlPrompt": "Vérifier les sanctions OFAC et Interpol pour ",
+            "ocrTitle": "OCR · Vision",
+            "ocrDesc": "Joignez une image ou un code-barres à extraire",
+            "ocrPrompt": "Extraire tous les champs d'identité de cette image"
+        },
+        "result": {
+            "summaryTab": "Résumé",
+            "jsonTab": "JSON",
+            "copyJson": "Copier JSON",
+            "copied": "Copié",
+            "openInPostman": "Ouvrir dans Postman →",
+            "statusVerified": "Vérifié",
+            "statusWarning": "À vérifier",
+            "statusError": "Erreur",
+            "statusCompleted": "Terminé",
+            "ragTraceLabel": "Routage Mini-RAG",
+            "ragCatalogCount": "{{selected}} / {{total}} endpoints sélectionnés",
+            "ragDetectedCountry": "Région :"
+        },
+        "composer": {
+            "enterHint": "Entrée pour envoyer · Maj+Entrée nouvelle ligne",
+            "attachTitle": "Joindre une image de document"
         }
     },
     "history": {
