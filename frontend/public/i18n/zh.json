@@ -5484,7 +5484,8 @@
             "or_continue": "或使用以下方式继续",
             "use_biometrics": "人脸验证",
             "use_passkey": "使用通行密钥登录",
-            "no_methods": "请至少启用一种登录方式以预览登录界面。"
+            "no_methods": "请至少启用一种登录方式以预览登录界面。",
+            "send_magic_link": "发送免密登录链接"
         },
         "staff": {
             "title": "向项目添加成员",
@@ -5571,7 +5572,125 @@
                 "backgroundColor": "背景颜色",
                 "imageBackgroundColor": "图片背景颜色"
             },
-            "statusUpdated": "项目状态已更新。"
+            "statusUpdated": "项目状态已更新。",
+            "sessionPolicy": {
+                "title": "会话策略",
+                "subtitle": "配置访问令牌过期时间、会话时长、空闲超时与最大并发会话数。",
+                "save": "保存策略",
+                "saving": "保存中...",
+                "accessTokenTtl": "令牌有效期 (秒)",
+                "sessionTtl": "会话有效期 (秒)",
+                "idleTimeout": "空闲超时 (0 = 关闭)",
+                "maxActiveSessions": "最大活跃会话数",
+                "singleSessionOnly": "仅允许单设备会话",
+                "singleSessionHint": "用户在新设备登录时自动吊销先前的活跃会话。",
+                "savedToast": "会话策略已更新"
+            },
+            "oidc": {
+                "title": "OAuth 2.0 / OIDC 提供商",
+                "subtitle": "配置 Authorization Code + PKCE 凭据、ES256 JWKS 验证与重定向白名单。",
+                "rotateSecret": "轮换客户端密钥",
+                "save": "保存 OAuth 设置",
+                "enabled": "启用 OAuth 2.0 / OIDC",
+                "requirePkce": "强制 PKCE (S256)",
+                "secretOneTime": "请立即复制此客户端密钥 — 关闭后将不再显示。",
+                "clientId": "Client ID",
+                "clientSecret": "客户端密钥",
+                "publicClient": "公共客户端 (PKCE)",
+                "jwksUri": "JWKS URL (ES256)",
+                "discoveryUrl": "OIDC Discovery URL",
+                "redirectUris": "允许的重定向 URI（每行一个）",
+                "postLogoutRedirectUris": "登出后重定向 URI（每行一个）",
+                "savedToast": "OAuth / OIDC 设置已更新",
+                "secretRotatedToast": "已生成新的客户端密钥"
+            },
+            "magicLink": {
+                "badge": "免密链接",
+                "title": "免密链接登录",
+                "subtitle": "允许用户通过一次性邮件链接登录，无需输入验证码。",
+                "enabled": "已启用",
+                "ttlLabel": "链接有效期（秒）",
+                "ttlHint": "120 至 3600 秒（默认 600）",
+                "sameBrowser": "在其他浏览器或设备打开时需要确认",
+                "save": "保存免密链接",
+                "savedToast": "免密链接设置已更新"
+            },
+            "mfa": {
+                "title": "身份验证器 MFA (TOTP)",
+                "subtitle": "提供或强制启用 RFC 6238 身份验证器应用及 10 个一次性恢复码。",
+                "policyLabel": "MFA 策略",
+                "policy_off": "关闭",
+                "policy_optional": "可选（用户可启用或跳过）",
+                "policy_required": "所有登录均需验证",
+                "issuerLabel": "签发者标签（可选）",
+                "issuerHint": "显示在身份验证器应用中，默认为项目名称",
+                "badge_optional": "MFA：可选",
+                "badge_required": "MFA：强制",
+                "save": "保存 MFA 策略",
+                "savedToast": "MFA 策略已更新"
+            },
+            "webhookSigning": {
+                "title": "已签名的 auth.* Webhooks (HMAC-SHA256)",
+                "subtitle": "使用 X-Verifik-Signature 验证传入的 auth.login.succeeded、auth.session.revoked、auth.user.*、auth.passkey.* 和 auth.mfa.* Webhook。",
+                "generateSecret": "生成签名密钥",
+                "rotateSecret": "轮换密钥",
+                "sendTest": "发送测试事件",
+                "secretOneTime": "请立即复制此签名密钥 — 之后将不再显示。",
+                "secretLabel": "签名密钥",
+                "notConfigured": "未配置",
+                "verifySnippet": "验证代码片段",
+                "rotatedToast": "Webhook 签名密钥已轮换",
+                "testDeliveredToast": "测试 Webhook 已送达",
+                "testFailedToast": "测试 Webhook 发送失败",
+                "testDeliveredDetail": "已签名的测试事件已送达 (HTTP {{status}})。"
+            },
+            "protection": {
+                "title": "机器人与欺诈防护（6 项策略）与攻击模式",
+                "subtitle": "保护登录和 OTP 流程免受机器人、撞库、暴力破解、一次性邮箱、高风险网络和不可能旅行攻击。",
+                "save": "保存策略",
+                "savedToast": "防护策略已保存",
+                "attackModeTitle": "一键攻击模式",
+                "attackModeDesc": "临时仅允许通行密钥/生物识别登录，暂停新用户注册并拦截高风险网络。",
+                "attackActive": "已启用",
+                "attackStandby": "待命",
+                "enableAttackMode": "启用攻击模式",
+                "disableAttackMode": "停用攻击模式",
+                "attackModeEnabledToast": "已启用攻击模式",
+                "attackModeDisabledToast": "已停用攻击模式",
+                "blockedDevicesStat": "已拦截设备",
+                "riskEventsStat": "风险事件（24小时）",
+                "stepUpApiSnippet": "Step-Up API 示例",
+                "trackedDevicesTitle": "已追踪设备与黑名单",
+                "blockDevice": "拦截设备",
+                "unblockDevice": "解除拦截",
+                "policies": {
+                    "botDetection": "机器人检测",
+                    "credentialStuffing": "撞库防护",
+                    "bruteForce": "暴力破解锁定",
+                    "disposableEmail": "一次性邮箱拦截",
+                    "riskyNetwork": "高风险网络 (VPN / Tor / 代理)",
+                    "impossibleTravel": "不可能旅行 (地理速度)"
+                },
+                "actions": {
+                    "off": "关闭",
+                    "log": "仅记录",
+                    "challenge": "质询验证",
+                    "verify": "增强验证 (Step-Up)",
+                    "block": "拦截"
+                }
+            },
+            "usage": {
+                "title": "月活跃用户 (MAU) 与沙盒模式",
+                "subtitle": "跨邮箱、手机、魔法链接、通行密钥、OIDC 和 HumanID 去重统计。沙盒事件完全免费。",
+                "sandboxToggle": "沙盒模式",
+                "mauProgress": "本月独立 MAU",
+                "returningMau": "回访 MAU",
+                "totalLogins": "正式登录",
+                "stepUps": "Step-Up 证明",
+                "sandboxLogins": "沙盒登录",
+                "sandboxEnabledToast": "已启用沙盒模式 — 零配额消耗",
+                "sandboxDisabledToast": "已停用沙盒模式 — 正式计量已启用"
+            }
         },
         "loginDetail": {
             "title": "登录记录"
@@ -5761,6 +5880,73 @@
             "email": "邮箱",
             "countryCode": "国家代码",
             "phone": "手机"
+        },
+        "users": {
+            "title": "用户与会话",
+            "subtitle": "管理已认证的终端用户、活跃会话、封禁及 GDPR 永久删除。",
+            "searchPlaceholder": "按姓名、邮箱、手机号或外部 ID 搜索",
+            "tabs": {
+                "users": "用户",
+                "sessions": "会话",
+                "passkeys": "通行密钥"
+            },
+            "status": {
+                "all": "全部",
+                "active": "正常",
+                "blocked": "已封禁"
+            },
+            "sessionStatus": {
+                "active": "活跃",
+                "revoked": "已吊销",
+                "expired": "已过期",
+                "all": "全部"
+            },
+            "cols": {
+                "user": "用户",
+                "methods": "认证方式",
+                "activeSessions": "活跃会话",
+                "lastLogin": "最后登录",
+                "status": "状态",
+                "actions": "操作",
+                "factors": "认证因子",
+                "deviceIp": "设备与 IP",
+                "expiresAt": "签发 / 过期时间",
+                "device": "设备",
+                "syncBackup": "类型与备份",
+                "lastUsed": "上次使用"
+            },
+            "actions": {
+                "sessions": "会话",
+                "block": "封禁",
+                "unblock": "解封",
+                "erase": "删除 (GDPR)",
+                "confirmErase": "确认删除",
+                "revoke": "吊销",
+                "revokeAll": "吊销全部活跃会话",
+                "confirmRevokeAll": "确认全部吊销",
+                "resetMfa": "重置 MFA"
+            },
+            "emptyUsersTitle": "暂无用户",
+            "emptyUsersBody": "用户通过此 SmartAccess 流程登录后将显示在此处。",
+            "emptySessionsTitle": "未找到会话",
+            "emptySessionsBody": "没有符合所选筛选条件的会话。",
+            "blockedToast": "已封禁用户并吊销所有活跃会话",
+            "unblockedToast": "已解除用户封禁",
+            "erasedToast": "已永久删除用户及所有会话记录",
+            "sessionRevokedToast": "会话已吊销",
+            "allRevokedToast": "已吊销所有活跃会话",
+            "passkeyStatus": {
+                "active": "有效",
+                "revoked": "已吊销",
+                "all": "全部"
+            },
+            "synced": "已同步",
+            "singleDevice": "设备绑定",
+            "backedUp": "已备份",
+            "emptyPasskeysTitle": "暂无通行密钥",
+            "emptyPasskeysBody": "此项目注册的 FIDO2 WebAuthn 通行密钥将显示在此处。",
+            "passkeyRevokedToast": "通行密钥已吊销",
+            "mfaResetToast": "已重置用户 MFA"
         }
     },
     "smartEnrollPlans": {

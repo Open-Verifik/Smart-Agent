@@ -92,13 +92,26 @@ export const safeLoginSettings = (raw: unknown): Record<string, unknown> => {
     const emailGateway = EMAIL_GATEWAYS.includes(`${src['emailGateway']}`) ? src['emailGateway'] : 'none';
     const phoneGateway = PHONE_GATEWAYS.includes(`${src['phoneGateway']}`) ? src['phoneGateway'] : 'none';
     const searchMode = SEARCH_MODES.includes(`${src['searchMode']}`) ? src['searchMode'] : 'FAST';
+    const rawMfaPolicy = `${src['mfaPolicy'] ?? 'off'}`;
+    const mfaPolicy = ['off', 'optional', 'required'].includes(rawMfaPolicy) ? rawMfaPolicy : 'off';
+    const rawTtl = Number(src['magicLinkTtlSeconds']);
+    const magicLinkTtlSeconds = Number.isFinite(rawTtl)
+        ? Math.min(3600, Math.max(120, Math.round(rawTtl)))
+        : 600;
     const settings: Record<string, unknown> = {
+        allowDirectHumanIdInput: !!src['allowDirectHumanIdInput'],
         allowPasskeys: !!src['allowPasskeys'],
         email: !!src['email'],
         emailGateway,
         faceLiveness: !!src['faceLiveness'],
+        magicLink: !!src['magicLink'],
+        magicLinkSameBrowser: src['magicLinkSameBrowser'] !== false,
+        magicLinkTtlSeconds,
+        mfaIssuer: `${src['mfaIssuer'] ?? ''}`.trim().slice(0, 64),
+        mfaPolicy,
         phone: !!src['phone'],
         phoneGateway,
+        requireBiometricStepUp: !!src['requireBiometricStepUp'],
         searchMode,
         showFaceLivenessRecommendation: !!src['showFaceLivenessRecommendation'],
     };
