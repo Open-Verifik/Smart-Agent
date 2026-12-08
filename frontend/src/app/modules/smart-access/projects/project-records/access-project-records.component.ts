@@ -1,5 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    ElementRef,
+    OnDestroy,
+    OnInit,
+    computed,
+    inject,
+    signal,
+    viewChild,
+} from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -11,12 +21,37 @@ import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
-import { TranslocoModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { environment } from 'environments/environment';
 import { DateTime } from 'luxon';
-import type { AppLoginListFilters, AppLoginRow } from '../smart-access-projects.types';
+import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import {
+    SmartAccessDeveloperKitComponent,
+    SmartAccessNavTarget,
+} from '../developer-kit/smart-access-developer-kit.component';
+import { normalizeProjectFlows, smartAccessLoginFlow } from '../login-flow.util';
 import { SmartAccessProjectsService } from '../smart-access-projects.service';
+import type {
+    AccessProject,
+    AccessProjectFlow,
+    AppLoginListFilters,
+    AppLoginRow,
+    SmartAccessOidcClientConfig,
+    SmartAccessWebhookConnectedEvent,
+    SmartAccessWebhookSigningConfig,
+    SmartAccessWebhookTestResult,
+} from '../smart-access-projects.types';
+import {
+    SmartAccessDeveloperTab,
+    resolveProjectDraftState,
+    resolveRecordsViewState,
+    resolveSmartAccessHostedUrl,
+    resolveSmartAccessWebhookState,
+    smartAccessRecordStatusClass,
+} from './smart-access-records-guide.util';
 
 /** Status filter — extend as backend enumerations are confirmed */
 type LoginStatusOpt = string;
@@ -51,33 +86,58 @@ const DATE_PRESETS: DatePreset[] = ['all', 'today', 'thisWeek', 'lastWeek', 'thi
         MatPaginatorModule,
         MatProgressSpinnerModule,
         MatSelectModule,
+        MatSnackBarModule,
         MatSortModule,
         MatTableModule,
         TranslocoModule,
+        SmartAccessDeveloperKitComponent,
     ],
     templateUrl: './access-project-records.component.html',
+    styleUrl: './access-project-records.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccessProjectRecordsComponent implements OnInit, OnDestroy {
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
     private _projectsService = inject(SmartAccessProjectsService);
+    private _snackBar = inject(MatSnackBar);
+    private _transloco = inject(TranslocoService);
     private _searchDebounce: ReturnType<typeof setTimeout> | null = null;
+    private _stripCopyTimer: ReturnType<typeof setTimeout> | null = null;
+
+    kitDialog = viewChild<ElementRef<HTMLDialogElement>>('kitDialog');
+    drawerKit = viewChild<SmartAccessDeveloperKitComponent>('drawerKit');
 
     readonly statusOptions = STATUS_OPTIONS;
     readonly datePresets = DATE_PRESETS;
 
     displayedColumns = ['status', 'name', 'email', 'phone', 'createdAt'];
-    dataSource: AppLoginRow[] = [];
+    dataSource = signal<AppLoginRow[]>([]);
     loading = signal(true);
     errorKey = signal<string | null>(null);
     projectId = '';
-    projectName = signal<string | null>(null);
+    project = signal<AccessProject | null>(null);
+    projectName = computed(() => this.project()?.name ?? null);
+    flow = computed<AccessProjectFlow | null>(() => smartAccessLoginFlow(this.project()));
+    isDraft = computed(() => resolveProjectDraftState(this.project(), this.flow()));
+    hostedUrl = computed(() => resolveSmartAccessHostedUrl(environment.kycBaseUrl, this.projectId));
+
+    webhookSigning = signal<SmartAccessWebhookSigningConfig | null>(null);
+    oidcConfig = signal<SmartAccessOidcClientConfig | null>(null);
+    webhookSummary = computed(() => resolveSmartAccessWebhookState(this.webhookSigning(), this.flow()));
+
+    drawerTab = signal<SmartAccessDeveloperTab>('hosted');
+    testingWebhook = signal(false);
+    rotatingSecret = signal(false);
+    webhookTestResult = signal<SmartAccessWebhookTestResult | null>(null);
+    stripCopied = signal(false);
+
     total = signal(0);
     readonly pageSizeOptions = [10, 25, 50];
     pageSize = 10;
     pageIndex = 0;
 
-    searchInput = '';
+    searchInput = signal('');
     statusFilter = signal<LoginStatusOpt | 'all'>('all');
     datePreset = signal<DatePreset>('all');
     rangeStart = new FormControl<DateTime | null>(null);
@@ -86,11 +146,21 @@ export class AccessProjectRecordsComponent implements OnInit, OnDestroy {
 
     activeFilterCount = computed(() => {
         let count = 0;
-        if (this.searchInput.trim()) count += 1;
+        if (this.searchInput().trim()) count += 1;
         if (this.statusFilter() !== 'all') count += 1;
         if (this.datePreset() !== 'all') count += 1;
         return count;
     });
+
+    viewState = computed(() =>
+        resolveRecordsViewState({
+            loading: this.loading(),
+            errorKey: this.errorKey(),
+            total: this.total(),
+            activeFilterCount: this.activeFilterCount(),
+            rowCount: this.dataSource().length,
+        })
+    );
 
     ngOnInit(): void {
         this.projectId = this._route.snapshot.paramMap.get('projectId') ?? '';
@@ -98,15 +168,17 @@ export class AccessProjectRecordsComponent implements OnInit, OnDestroy {
             void this._router.navigate(['/smart-access/projects']);
             return;
         }
-        this._loadProjectName();
+        this._loadProjectContext();
         this.fetchRecords();
     }
 
     ngOnDestroy(): void {
         if (this._searchDebounce) clearTimeout(this._searchDebounce);
+        if (this._stripCopyTimer) clearTimeout(this._stripCopyTimer);
     }
 
-    onSearchInput(): void {
+    onSearchInput(value: string): void {
+        this.searchInput.set(value);
         if (this._searchDebounce) clearTimeout(this._searchDebounce);
         this._searchDebounce = setTimeout(() => {
             this._searchDebounce = null;
@@ -158,7 +230,11 @@ export class AccessProjectRecordsComponent implements OnInit, OnDestroy {
     }
 
     clearFilters(): void {
-        this.searchInput = '';
+        if (this._searchDebounce) {
+            clearTimeout(this._searchDebounce);
+            this._searchDebounce = null;
+        }
+        this.searchInput.set('');
         this.statusFilter.set('all');
         this.datePreset.set('all');
         this.rangeStart.setValue(null, { emitEvent: false });
@@ -172,8 +248,165 @@ export class AccessProjectRecordsComponent implements OnInit, OnDestroy {
         void this._router.navigate(['/smart-access/projects', this.projectId]);
     }
 
+    goToUsers(): void {
+        void this._router.navigate(['/smart-access/projects', this.projectId, 'users']);
+    }
+
+    goToSetup(step = 0): void {
+        void this._router.navigate(['/smart-access/projects', this.projectId, 'setup', step]);
+    }
+
     goToList(): void {
         void this._router.navigate(['/smart-access/projects']);
+    }
+
+    openHostedSignIn(): void {
+        window.open(this.hostedUrl(), '_blank', 'noopener,noreferrer');
+    }
+
+    async copyStripHostedUrl(): Promise<void> {
+        const url = this.hostedUrl();
+        if (!url) return;
+        if (this._stripCopyTimer) clearTimeout(this._stripCopyTimer);
+        try {
+            await navigator.clipboard.writeText(url);
+            this.stripCopied.set(true);
+            this._stripCopyTimer = setTimeout(() => {
+                this.stripCopied.set(false);
+                this._stripCopyTimer = null;
+            }, 1800);
+        } catch {
+            this.stripCopied.set(false);
+        }
+    }
+
+    openDeveloperKit(tab: SmartAccessDeveloperTab = 'hosted'): void {
+        this.drawerTab.set(tab);
+        const dialog = this.kitDialog()?.nativeElement;
+        if (dialog && !dialog.open) {
+            dialog.showModal();
+        }
+    }
+
+    closeDeveloperKit(): void {
+        const dialog = this.kitDialog()?.nativeElement;
+        if (dialog?.open) {
+            dialog.close();
+        }
+    }
+
+    onDrawerBackdropClick(event: MouseEvent): void {
+        const dialog = this.kitDialog()?.nativeElement;
+        if (dialog && event.target === dialog) {
+            dialog.close();
+        }
+    }
+
+    handleKitNavigate(target: SmartAccessNavTarget): void {
+        this.closeDeveloperKit();
+        if (target === 'apiKeys') {
+            void this._router.navigate(['/settings/api-keys']);
+            return;
+        }
+        if (target === 'setup') {
+            this.goToSetup(0);
+            return;
+        }
+        if (target === 'users') {
+            this.goToUsers();
+            return;
+        }
+        void this._router.navigate(['/smart-access/projects', this.projectId], { fragment: target });
+    }
+
+    onWebhookUpdated(event: SmartAccessWebhookConnectedEvent): void {
+        this.webhookSigning.set(event.webhookSigning);
+        this.webhookTestResult.set(null);
+        const flowId = this.flow()?._id;
+        if (flowId && event.webhookId) {
+            this.project.update((cur) => {
+                if (!cur) return cur;
+                const flows = normalizeProjectFlows(cur.projectFlows).map((f) =>
+                    f._id === flowId
+                        ? { ...f, webhook: event.webhookId, integrations: { ...f.integrations, webhook: event.webhookId } }
+                        : f
+                );
+                return { ...cur, projectFlows: flows };
+            });
+        }
+        this._snackBar.open(
+            this._transloco.translate('smartAccessProjects.developerKit.webhookConnect.connectedToast'),
+            this._transloco.translate('smartAccessProjects.close'),
+            { duration: 3500 }
+        );
+    }
+
+    rotateWebhookSecret(): void {
+        const flowId = this.flow()?._id;
+        if (!flowId || this.rotatingSecret()) return;
+
+        this.rotatingSecret.set(true);
+        this._projectsService.rotateWebhookSigningSecret(flowId).subscribe({
+            next: (res) => {
+                const secret = res?.data?.signingSecret ?? null;
+                this.drawerKit()?.setRotatedSecretFromHost(secret);
+                this.webhookSigning.update((c) =>
+                    c
+                        ? {
+                              ...c,
+                              hasSigningSecret: true,
+                              signingSecretPreview: res?.data?.signingSecretPreview || c.signingSecretPreview,
+                          }
+                        : c
+                );
+                this.rotatingSecret.set(false);
+                this._snackBar.open(
+                    this._transloco.translate('smartAccessProjects.detail.webhookSigning.rotatedToast'),
+                    this._transloco.translate('smartAccessProjects.close'),
+                    { duration: 3500 }
+                );
+            },
+            error: () => {
+                this.rotatingSecret.set(false);
+                this._snackBar.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('smartAccessProjects.close'),
+                    { duration: 3000 }
+                );
+            },
+        });
+    }
+
+    triggerTestWebhook(): void {
+        const flowId = this.flow()?._id;
+        if (!flowId || this.testingWebhook()) return;
+
+        this.testingWebhook.set(true);
+        this.webhookTestResult.set(null);
+        this._projectsService.sendTestAuthWebhook(flowId).subscribe({
+            next: (res) => {
+                const result: SmartAccessWebhookTestResult = res?.data ?? { delivered: false, skipped: false };
+                this.webhookTestResult.set(result);
+                this.testingWebhook.set(false);
+                const msg = result.delivered
+                    ? this._transloco.translate('smartAccessProjects.detail.webhookSigning.testDeliveredToast')
+                    : result.error || this._transloco.translate('smartAccessProjects.detail.webhookSigning.testFailedToast');
+                this._snackBar.open(msg, this._transloco.translate('smartAccessProjects.close'), { duration: 4000 });
+            },
+            error: () => {
+                this.webhookTestResult.set({ delivered: false, skipped: false });
+                this.testingWebhook.set(false);
+                this._snackBar.open(
+                    this._transloco.translate('smartAccessProjects.detail.webhookSigning.testFailedToast'),
+                    this._transloco.translate('smartAccessProjects.close'),
+                    { duration: 4000 }
+                );
+            },
+        });
+    }
+
+    statusClass(status?: string | null): string {
+        return smartAccessRecordStatusClass(status);
     }
 
     formatDate(date?: string): string {
@@ -185,11 +418,33 @@ export class AccessProjectRecordsComponent implements OnInit, OnDestroy {
         }
     }
 
-    private _loadProjectName(): void {
-        this._projectsService.getProject(this.projectId).subscribe({
-            next: (p) => this.projectName.set(p?.name ?? null),
-            error: () => this.projectName.set(null),
-        });
+    private _loadProjectContext(): void {
+        this._projectsService
+            .getProject(this.projectId)
+            .pipe(
+                catchError(() => of(null)),
+                switchMap((project) => {
+                    this.project.set(project);
+                    const loginFlow = smartAccessLoginFlow(project);
+                    if (!loginFlow?._id) {
+                        return of({ signing: null, oidc: null });
+                    }
+                    return forkJoin({
+                        signing: this._projectsService.getWebhookSigningConfig(loginFlow._id).pipe(
+                            map((res) => res?.data ?? null),
+                            catchError(() => of(null))
+                        ),
+                        oidc: this._projectsService.getOidcClientConfig(loginFlow._id).pipe(
+                            map((res) => res?.data ?? null),
+                            catchError(() => of(null))
+                        ),
+                    });
+                })
+            )
+            .subscribe(({ signing, oidc }) => {
+                this.webhookSigning.set(signing);
+                this.oidcConfig.set(oidc);
+            });
     }
 
     fetchRecords(): void {
@@ -197,7 +452,7 @@ export class AccessProjectRecordsComponent implements OnInit, OnDestroy {
         this.errorKey.set(null);
 
         const filters: AppLoginListFilters = {
-            search: this.searchInput.trim() || undefined,
+            search: this.searchInput().trim() || undefined,
             status: this.statusFilter(),
             sort: this.sortDirection() === 'asc' ? 'createdAt' : '-createdAt',
             ...this._resolveDateRange(),
@@ -207,7 +462,7 @@ export class AccessProjectRecordsComponent implements OnInit, OnDestroy {
             .listAppLogins(this.projectId, this.pageIndex + 1, this.pageSize, filters)
             .subscribe({
                 next: (res) => {
-                    this.dataSource = res.data ?? [];
+                    this.dataSource.set(res.data ?? []);
                     this.total.set(res.total ?? 0);
                     this.loading.set(false);
                 },

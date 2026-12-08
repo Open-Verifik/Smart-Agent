@@ -5690,6 +5690,91 @@
                 "sandboxLogins": "沙盒登录",
                 "sandboxEnabledToast": "已启用沙盒模式 — 零配额消耗",
                 "sandboxDisabledToast": "已停用沙盒模式 — 正式计量已启用"
+            },
+            "readiness": {
+                "progressAria": "上线准备进度",
+                "readyBadge": "已就绪可上线",
+                "titleReady": "所有核心上线配置已完成",
+                "titleIncomplete": "完成上线核心配置",
+                "subtitle": "已完成 {{done}} / {{total}} 项核心配置 · 已启用 {{recDone}} / {{recTotal}} 项推荐增强",
+                "nextActionPrefix": "下一步：",
+                "checklistTitle": "上线检查清单",
+                "checklistSubtitle": "完成 4 项核心配置即可上线，并可随时添加安全防护与 Webhook 增强功能。",
+                "essentialsHeading": "核心必填项",
+                "recommendedHeading": "推荐增强项",
+                "essentialBadge": "核心项",
+                "doneChip": "已就绪",
+                "optionalChip": "可选",
+                "reviewCta": "查看",
+                "configureCta": "配置",
+                "liveCta": "已上线",
+                "items": {
+                    "methods": {
+                        "title": "至少启用一种登录方式",
+                        "hint": "选择邮箱 OTP、手机 OTP、通行密钥、魔法链接或生物识别。",
+                        "cta": "选择方式"
+                    },
+                    "redirect": {
+                        "title": "设置登录后回调 URL",
+                        "hint": "用户完成认证后携带会话令牌跳转的目标地址。",
+                        "cta": "设置回调 URL"
+                    },
+                    "accessRule": {
+                        "title": "检查数据库与准入规则",
+                        "hint": "允许开放注册、API 校验、CSV 白名单或 SmartEnroll 认证用户。",
+                        "cta": "检查规则"
+                    },
+                    "activate": {
+                        "title": "激活项目以开放正式登录",
+                        "hint": "准备就绪后将登录流程从草稿切换为启用状态。",
+                        "cta": "立即激活"
+                    },
+                    "branding": {
+                        "title": "自定义品牌 Logo 与配色",
+                        "hint": "上传品牌标识并调整按钮、背景和 OTP 邮件颜色。",
+                        "cta": "品牌设置"
+                    },
+                    "webhook": {
+                        "title": "连接带签名的 auth.* Webhook",
+                        "hint": "通过 HMAC-SHA256 签名向后端推送登录与会话事件。",
+                        "cta": "连接 Webhook"
+                    },
+                    "protection": {
+                        "title": "启用反爬虫与风控保护",
+                        "hint": "配置异常登录拦截规则与 TOTP 双因素认证。",
+                        "cta": "配置防护"
+                    },
+                    "oidc": {
+                        "title": "配置 OAuth 2.0 / OIDC",
+                        "hint": "通过支持 PKCE 与 JWKS 的标准 OIDC 协议接入应用。",
+                        "cta": "配置 OIDC"
+                    }
+                }
+            },
+            "workspace": {
+                "tablistAria": "项目配置分区",
+                "copied": "已复制到剪贴板",
+                "brandSummaryTitle": "项目品牌",
+                "brandSummarySubtitle": "托管登录页外观与当前配色方案",
+                "tabs": {
+                    "overview": "概览",
+                    "auth": "认证与品牌",
+                    "security": "安全与会话",
+                    "integrations": "集成与 MCP",
+                    "usage": "用量与沙盒"
+                },
+                "summary": {
+                    "methodsTitle": "已启用登录通道",
+                    "methodsCta": "管理认证与预览",
+                    "securityTitle": "访问控制与防护盾",
+                    "securityCta": "管理安全策略",
+                    "integrationsTitle": "回调、Webhook 与 MCP",
+                    "integrationsCta": "管理集成",
+                    "usageTitle": "月活跃用户数 (MAU)",
+                    "usageCta": "查看用量与沙盒",
+                    "recordsShortcut": "查看已捕获的登录凭证与延迟",
+                    "usersShortcut": "吊销会话、管理通行密钥及用户"
+                }
             }
         },
         "loginDetail": {
@@ -5947,6 +6032,96 @@
             "emptyPasskeysBody": "此项目注册的 FIDO2 WebAuthn 通行密钥将显示在此处。",
             "passkeyRevokedToast": "通行密钥已吊销",
             "mfaResetToast": "已重置用户 MFA"
+        },
+        "retry": "重试",
+        "recordsFilteredEmptyTitle": "没有符合当前筛选条件的登录记录",
+        "recordsFilteredEmptySubtitle": "请尝试清除搜索词、状态筛选或日期范围。",
+        "developerKit": {
+            "badge": "SmartAccess v3",
+            "mcpBadge": "支持 AI Agent",
+            "mcpTitle": "SmartAccess MCP 服务器",
+            "mcpSubtitle": "使用你的 Verifik Bearer JWT 通过 Streamable HTTP (https://ai.verifik.co/mcp) 连接 Cursor、Claude 或 Antigravity，以查询记录、管理用户/会话、测试 Webhook 或触发 Step-Up 验证。",
+            "mcpEndpointLabel": "MCP 服务器地址 (Streamable HTTP)",
+            "mcpConfigLabel": "MCP 客户端配置 (Cursor / Claude / Antigravity)",
+            "copyMcpConfig": "复制 MCP 配置",
+            "copyEndpointAria": "复制 MCP 服务器 URL",
+            "getMcpToken": "生成 API / MCP 令牌",
+            "drawerTitle": "集成、Webhook 与 MCP 工具包",
+            "emptyHeroTitle": "尚无登录记录",
+            "emptyHeroSubtitle": "当用户通过 Hosted Sign-In 链接、REST API 或 OIDC 流程完成认证后，每次会话都将在此显示验证凭据和耗时。",
+            "step1": "打开或复制你的 Hosted Sign-In 链接立即测试",
+            "step2": "配置带签名的 auth.* Webhook 或 AI Agent MCP 工具",
+            "step3": "返回此处审计登录记录并吊销会话",
+            "quickstartAria": "SmartAccess 快速集成方式",
+            "hostedDesc": "最快获取首条登录记录的方法：打开托管登录页并完成一次登录流程。",
+            "editMethods": "编辑登录方式",
+            "copyCurl": "复制 cURL",
+            "copied": "已复制",
+            "copyFailed": "复制失败",
+            "configureOidc": "管理 OIDC 客户端与密钥",
+            "configureWebhook": "配置 Webhook 与密钥",
+            "bentoTitle": "此项目可用的开发者工具",
+            "bentoSubtitle": "除登录会话记录外，SmartAccess 控制台还已为你接入以下全套能力。",
+            "usersStepUpTitle": "用户、Passkey 与 Step-Up API",
+            "usersStepUpSubtitle": "管理 AuthUser 身份、吊销活跃会话、重置 TOTP MFA、处理 GDPR 删除请求以及创建敏感操作 Step-Up 挑战。",
+            "openUsers": "打开用户与会话",
+            "protectionTitle": "防机器人保护、Attack Mode 与 Sandbox",
+            "protectionSubtitle": "配置 6 项反欺诈规则、一键 Attack Mode（1h / 6h / 24h）、设备黑名单以及零配额消耗的 Sandbox 测试模式。",
+            "openProtection": "打开安全设置与 MAU",
+            "stripSignIn": "复制登录链接",
+            "stripOpenKit": "集成与 MCP 工具包",
+            "stripWebhookActive": "Webhooks · 已启用",
+            "stripWebhookSetup": "Webhooks · 待配置",
+            "stripMcp": "SmartAccess MCP · 12 个工具",
+            "methodEmailOtp": "邮箱 OTP",
+            "methodPhoneOtp": "手机 OTP",
+            "tabs": {
+                "hosted": "托管登录链接",
+                "api": "REST API 与 Magic Link",
+                "oidc": "OIDC + PKCE",
+                "webhooks": "Webhooks",
+                "mcp": "MCP"
+            },
+            "webhookConnect": {
+                "editCurrentTab": "编辑当前端点",
+                "newUrlTab": "新建 Webhook URL",
+                "useExistingTab": "使用已有 ({{count}})",
+                "editCurrentInstead": "改为编辑当前端点",
+                "createSeparate": "+ 创建独立 Webhook",
+                "urlLabel": "Webhook 回调地址 (URL)",
+                "urlHint": "服务器 HTTPS 端点，例如 https://api.yourapp.com/webhooks/verifik",
+                "errorAlt": "错误",
+                "invalidUrl": "请输入有效的 http:// 或 https:// 地址，例如 https://api.yourapp.com/webhooks/verifik。",
+                "pingUrl": "测试连通性",
+                "pinging": "检测中...",
+                "pingSuccess": "端点响应正常。",
+                "pingFailed": "端点未返回 HTTP 2xx 状态。",
+                "nameLabel": "Webhook 名称（可选）",
+                "namePlaceholder": "例如 Acme Auth Webhook",
+                "existingLabel": "选择账号中已有的 Webhook",
+                "autoGenerateSecret": "同时生成用于 X-Verifik-Signature 的 HMAC 密钥 (whsec_...)",
+                "openMonitorLink": "打开 SmartMonitor Webhooks",
+                "deliveryLogsLink": "投递日志",
+                "saving": "连接中...",
+                "wizardSubmit": "创建并选中 Webhook",
+                "updateSubmit": "保存 Webhook URL",
+                "connectAndSecretSubmit": "连接并生成密钥",
+                "connectSubmit": "连接 Webhook",
+                "cancel": "取消",
+                "changeEndpoint": "修改 URL",
+                "openFullSettings": "打开 #webhooks 完整设置",
+                "manageWebhook": "编辑或轮换密钥",
+                "connectWebhookCta": "连接 Webhook",
+                "connectedToast": "Webhook 已连接到项目",
+                "redirectSavedToast": "重定向 URL 已更新",
+                "saveRedirect": "保存 URL",
+                "wizardSubtitle": "在下方直接粘贴 HTTPS 回调地址，或从账号中选择已有 Webhook。",
+                "pickOne": "请选择一个 Webhook 进行绑定。",
+                "permissionDenied": "当前角色无权直接创建 Webhook，请联系管理员或前往 SmartMonitor 操作。",
+                "sharedWarningTitle": "已在 {{count}} 个流程中共用 — 修改将同步更新所有关联项目的 URL。",
+                "linkedCount": "已关联 {{count}} 个",
+                "updateSharedSubmit": "更新共用 Webhook ({{count}})"
+            }
         }
     },
     "smartEnrollPlans": {

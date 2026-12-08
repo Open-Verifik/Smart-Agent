@@ -27,7 +27,9 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { forkJoin, Observable } from 'rxjs';
 
 import { SmartAccessProjectsService } from '../../smart-access-projects.service';
+import type { SmartAccessWebhookOption } from '../../smart-access-projects.types';
 import { SmartAccessSetupService } from '../../smart-access-setup.service';
+import { SmartAccessWebhookConnectComponent } from '../../webhook-connect/smart-access-webhook-connect.component';
 import {
     WhitelistCsvHandlerComponent,
     StagedWhitelistPayload,
@@ -53,6 +55,7 @@ import {
         MatSnackBarModule,
         TranslocoModule,
         WhitelistCsvHandlerComponent,
+        SmartAccessWebhookConnectComponent,
     ],
     templateUrl: './access-whitelist-step.component.html',
     styleUrls: ['./access-whitelist-step.component.scss'],
@@ -102,8 +105,9 @@ export class AccessWhitelistStepComponent implements OnInit, OnChanges {
     };
 
     // Webhooks
-    webhookList: { _id: string; name?: string }[] = [];
+    webhookList: SmartAccessWebhookOption[] = [];
     webhooksRefreshing = false;
+    showInlineWebhookCreate = false;
 
     ngOnInit(): void {
         this._loadWhitelist();
@@ -283,6 +287,16 @@ export class AccessWhitelistStepComponent implements OnInit, OnChanges {
 
     openWebhookSettings(): void {
         window.open('/smart-monitor/webhooks', '_blank');
+    }
+
+    onWizardWebhookSelected(created: SmartAccessWebhookOption): void {
+        this.webhookList = [created, ...this.webhookList.filter((w) => w._id !== created._id)];
+        this.integrations()?.get('webhook')?.enable({ emitEvent: false });
+        this.integrations()?.get('webhook')?.setValue(created._id);
+        this.integrations()?.get('webhook')?.markAsDirty();
+        this.form.markAsDirty();
+        this.showInlineWebhookCreate = false;
+        this._cdr.markForCheck();
     }
 
     /** Public alias used by the Reload button in the template. */
