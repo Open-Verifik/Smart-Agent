@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from 'environments/environment';
 import { BehaviorSubject, Observable, catchError, throwError } from 'rxjs';
-import type { AccessProjectFlow } from './smart-access-projects.types';
+import type { AccessProjectFlow, SmartAccessWebhookOption } from './smart-access-projects.types';
 
 /**
  * v3 Projects API helpers for Smart Access (`projectFlowType: login`).
@@ -135,8 +135,10 @@ export class SmartAccessSetupService {
     }
 
     /** List webhooks, defaulting to active-only (mirrors legacy `_ObserveWebhook`). */
-    listWebhooks(query: Record<string, string | string[] | number | boolean | undefined> = {}): Observable<{ data: { _id: string; name?: string }[] }> {
-        return this._http.get<{ data: { _id: string; name?: string }[] }>(`${environment.apiUrl}/v2/webhooks`, {
+    listWebhooks(
+        query: Record<string, string | string[] | number | boolean | undefined> = {}
+    ): Observable<{ data: SmartAccessWebhookOption[] }> {
+        return this._http.get<{ data: SmartAccessWebhookOption[] }>(`${environment.apiUrl}/v2/webhooks`, {
             params: this._params({ where_isActive: true, ...query }),
             headers: this.authHeaders,
         });

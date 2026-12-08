@@ -367,6 +367,19 @@ try {
 	// optional in isolated bundles
 }
 
+let smartAccessTools = { tools: [] };
+try {
+	smartAccessTools = require("../config/smart-access-mcp-tools.json");
+} catch {
+	// optional in isolated bundles
+}
+
+const BEARER_CATEGORY_TO_OPENAPI_TAG = {
+	TeamRBAC: "Team & RBAC",
+	VehicleReports: "VehicleReports",
+	SmartAccess: "SmartAccess",
+};
+
 const extractSmartReportPathParams = (openApiPath, schema) => {
 	const pathParams = [];
 	const remainingProperties = { ...(schema.properties || {}) };
@@ -398,12 +411,7 @@ const buildSmartReportOperation = (tool) => {
 	const openApiPath = tool.openApiPath || tool.verifikPath;
 	const { pathParams, remainingProperties, requiredSet } = extractSmartReportPathParams(openApiPath, schema);
 
-	const tag =
-		tool.category === "TeamRBAC"
-			? "Team & RBAC"
-			: tool.category === "VehicleReports"
-				? "VehicleReports"
-				: "SmartReports";
+	const tag = BEARER_CATEGORY_TO_OPENAPI_TAG[tool.category] || "SmartReports";
 	const operation = {
 		tags: [tag, "Data"],
 		operationId: tool.name,
@@ -523,6 +531,7 @@ const buildOpenApiFromManifest = (manifest, options = {}) => {
 		...(smartReportsTools.tools || []),
 		...(teamRbacTools.tools || []),
 		...(vehicleReportsTools.tools || []),
+		...(smartAccessTools.tools || []),
 	]) {
 		const bearerPath = bearerTool.openApiPath || bearerTool.verifikPath;
 		if (!bearerPath) continue;
@@ -567,6 +576,10 @@ const buildOpenApiFromManifest = (manifest, options = {}) => {
 			{
 				name: "VehicleReports",
 				description: "Colombian 13-source vehicle history & inspection reports with hosted CDN PDF export and Sandbox simulator (Bearer JWT required)",
+			},
+			{
+				name: "SmartAccess",
+				description: "Passwordless authentication projects, AppLogin records, AuthUsers, server sessions, signed auth.* webhooks, OIDC clients, and Step-Up challenges (Bearer JWT required)",
 			},
 		],
 		"x-discovery": {

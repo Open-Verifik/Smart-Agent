@@ -24,6 +24,7 @@ import type {
     SmartAccessAuthProtectionConfig,
     SmartAccessOidcClientConfig,
     SmartAccessUsageSummary,
+    SmartAccessWebhookOption,
     SmartAccessWebhookSigningConfig,
     SmartAccessWebhookTestResult,
 } from './smart-access-projects.types';
@@ -411,6 +412,78 @@ export class SmartAccessProjectsService {
         return this._http.post<{ data: SmartAccessWebhookTestResult }>(
             `${this.apiUrl}/v3/auth/webhooks/${projectFlowId}/test`,
             {},
+            { headers: this.authHeaders }
+        );
+    }
+
+    listAccountWebhooks(): Observable<SmartAccessWebhookOption[]> {
+        return this._http
+            .get<{ data: SmartAccessWebhookOption[] }>(`${this.apiUrl}/v2/webhooks`, {
+                params: {
+                    where_isActive: 'true',
+                    populates: ['projectFlow.project'],
+                    populateSelects: '{"project":"name","projectFlow":"project name type"}',
+                },
+                headers: this.authHeaders,
+            })
+            .pipe(map((res) => (Array.isArray(res?.data) ? res.data : [])));
+    }
+
+    createWebhook(payload: {
+        name: string;
+        url: string;
+        flowId?: string;
+    }): Observable<{ data: SmartAccessWebhookOption }> {
+        return this._http.post<{ data: SmartAccessWebhookOption }>(
+            `${this.apiUrl}/v2/webhooks`,
+            {
+                name: payload.name,
+                url: payload.url,
+                isActive: true,
+                ...(payload.flowId ? { link: [payload.flowId] } : {}),
+            },
+            { headers: this.authHeaders }
+        );
+    }
+
+    updateWebhookEndpoint(
+        webhookId: string,
+        payload: { url: string; name?: string }
+    ): Observable<{ data: SmartAccessWebhookOption }> {
+        return this._http.put<{ data: SmartAccessWebhookOption }>(
+            `${this.apiUrl}/v2/webhooks/${webhookId}`,
+            {
+                url: payload.url,
+                ...(payload.name ? { name: payload.name } : {}),
+                isActive: true,
+            },
+            { headers: this.authHeaders }
+        );
+    }
+
+    linkFlowIntegrations(
+        flowId: string,
+        payload: { webhook?: string | null; redirectUrl?: string }
+    ): Observable<{ data: AccessProjectFlow }> {
+        const integrations: Record<string, unknown> = {};
+        const body: Record<string, unknown> = {};
+        if (payload.webhook !== undefined) {
+            integrations['webhook'] = payload.webhook;
+            body['webhook'] = payload.webhook;
+        }
+        if (payload.redirectUrl !== undefined) {
+            integrations['redirectUrl'] = payload.redirectUrl;
+        }
+        body['integrations'] = integrations;
+        return this.updateProjectFlow(flowId, body);
+    }
+
+    testWebhookUrlPreflight(
+        url: string
+    ): Observable<{ data: { status: string; statusCode?: number; message?: string } }> {
+        return this._http.post<{ data: { status: string; statusCode?: number; message?: string } }>(
+            `${this.apiUrl}/v2/webhooks/test`,
+            { url },
             { headers: this.authHeaders }
         );
     }

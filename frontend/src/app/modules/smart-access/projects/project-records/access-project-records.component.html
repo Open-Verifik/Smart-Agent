@@ -20,6 +20,7 @@
                 <mat-icon class="icon-size-4 mx-2 text-stone-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
                 <span class="cursor-default text-stone-600 dark:text-stone-300">{{ 'smartAccessProjects.recordsTitle' | transloco }}</span>
             </div>
+
             <div class="mt-5 flex flex-wrap items-start justify-between gap-4">
                 <div class="flex min-w-0 items-start gap-3">
                     <button
@@ -32,169 +33,393 @@
                         <mat-icon>arrow_back</mat-icon>
                     </button>
                     <div class="min-w-0">
-                        <h1 class="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white md:text-3xl">
-                            {{ 'smartAccessProjects.recordsTitle' | transloco }}
-                        </h1>
-                        <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">{{ 'smartAccessProjects.recordsSubtitle' | transloco }}</p>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h1 class="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white md:text-3xl">
+                                {{ 'smartAccessProjects.recordsTitle' | transloco }}
+                            </h1>
+                            @if (project()) {
+                                <span
+                                    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                                    [ngClass]="
+                                        isDraft()
+                                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                                            : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                    "
+                                >
+                                    {{ (isDraft() ? 'smartAccessProjects.list.draft' : 'smartAccessProjects.list.active') | transloco }}
+                                </span>
+                            }
+                        </div>
+                        <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">
+                            {{ 'smartAccessProjects.recordsSubtitle' | transloco }}
+                        </p>
                     </div>
                 </div>
-                <button mat-stroked-button type="button" class="shrink-0 rounded-xl" (click)="goToList()">
-                    {{ 'smartAccessProjects.allProjects' | transloco }}
-                </button>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button mat-stroked-button type="button" class="shrink-0 !rounded-xl" (click)="goToUsers()">
+                        <mat-icon class="mr-1 !h-4 !w-4">group</mat-icon>
+                        {{ 'smartAccessProjects.developerKit.openUsers' | transloco }}
+                    </button>
+                    <button mat-stroked-button type="button" class="shrink-0 !rounded-xl" (click)="goToProject()">
+                        {{ 'smartAccessProjects.backToProject' | transloco }}
+                    </button>
+                    @if (isDraft()) {
+                        <button mat-flat-button color="primary" type="button" class="shrink-0 !rounded-xl" (click)="goToSetup(0)">
+                            {{ 'smartAccessProjects.setup.continue_setup' | transloco }}
+                        </button>
+                    } @else {
+                        <button mat-flat-button color="primary" type="button" class="shrink-0 !rounded-xl" (click)="openHostedSignIn()">
+                            <mat-icon class="mr-1 !h-4 !w-4">open_in_new</mat-icon>
+                            {{ 'smartAccessProjects.list.openLiveSignIn' | transloco }}
+                        </button>
+                    }
+                </div>
             </div>
         </div>
     </header>
 
-    <main class="flex flex-auto flex-col px-5 py-8 md:px-8 md:py-10">
+    <main class="flex flex-auto flex-col px-5 pt-8 pb-24 md:px-8 md:pt-10 md:pb-24">
         <div class="mx-auto w-full max-w-6xl">
-            <div class="flex flex-col gap-3">
-                <div class="flex flex-wrap items-end gap-3">
-                    <mat-form-field appearance="outline" class="w-full max-w-md flex-1" subscriptSizing="dynamic">
-                        <mat-icon matPrefix class="mr-2">search</mat-icon>
-                        <input
-                            matInput
-                            [(ngModel)]="searchInput"
-                            (ngModelChange)="onSearchInput()"
-                            [placeholder]="'smartAccessProjects.searchRecords' | transloco"
-                        />
-                    </mat-form-field>
+            @switch (viewState()) {
+                @case ('loading') {
+                    <div class="flex justify-center py-16">
+                        <mat-spinner diameter="40"></mat-spinner>
+                    </div>
+                }
 
-                    <mat-form-field appearance="outline" class="w-full sm:w-56" subscriptSizing="dynamic">
-                        <mat-label>{{ 'smartAccessProjects.filterStatus' | transloco }}</mat-label>
-                        <mat-select [value]="statusFilter()" (selectionChange)="onStatusChange($event.value)">
-                            @for (option of statusOptions; track option) {
-                                <mat-option [value]="option">
-                                    {{ 'smartAccessProjects.status.' + option | transloco }}
-                                </mat-option>
-                            }
-                        </mat-select>
-                    </mat-form-field>
+                @case ('error') {
+                    <div
+                        class="rounded-2xl border border-red-200/90 bg-red-50/90 p-5 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+                    >
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <span>{{ errorKey()! | transloco }}</span>
+                            <button mat-stroked-button type="button" class="!rounded-xl" (click)="fetchRecords()">
+                                {{ 'smartAccessProjects.retry' | transloco }}
+                            </button>
+                        </div>
+                    </div>
+                }
 
-                    @if (activeFilterCount() > 0) {
-                        <button mat-button type="button" class="!text-stone-600 dark:!text-stone-300" (click)="clearFilters()">
-                            <mat-icon class="mr-1">close</mat-icon>
-                            {{ 'smartAccessProjects.clearFilters' | transloco }}
+                @case ('true_empty') {
+                    <!-- Content-First Empty State: Replace filter strip + empty table + 0-of-0 paginator with Guided Developer Kit & MCP Hub -->
+                    <app-smart-access-developer-kit
+                        variant="inline"
+                        [project]="project()"
+                        [projectId]="projectId"
+                        [flow]="flow()"
+                        [webhookSigning]="webhookSigning()"
+                        [oidcConfig]="oidcConfig()"
+                        [testingWebhook]="testingWebhook()"
+                        [webhookTestResult]="webhookTestResult()"
+                        (openWebhookTab)="openDeveloperKit('webhooks')"
+                        (sendTestWebhook)="triggerTestWebhook()"
+                        (navigateSection)="handleKitNavigate($event)"
+                    ></app-smart-access-developer-kit>
+                }
+
+                @default {
+                    <!-- Populated or Filtered-Empty: Always-on Persistent Developer Strip + Clean Filters + Responsive Table -->
+                    <section
+                        aria-label="Developer integration quick bar"
+                        class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200/90 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-900/60"
+                    >
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                class="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-semibold text-stone-800 transition hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-100 dark:hover:bg-gray-700"
+                                (click)="copyStripHostedUrl()"
+                            >
+                                <mat-icon aria-hidden="true" class="!h-3.5 !w-3.5 !text-sm">{{
+                                    stripCopied() ? 'check' : 'content_copy'
+                                }}</mat-icon>
+                                <span>{{
+                                    (stripCopied()
+                                        ? 'smartAccessProjects.developerKit.copied'
+                                        : 'smartAccessProjects.developerKit.stripSignIn') | transloco
+                                }}</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                class="inline-flex min-h-[34px] items-center rounded-full border border-stone-200 px-3 py-1 text-xs font-semibold text-stone-700 transition hover:bg-stone-100 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
+                                (click)="openDeveloperKit('api')"
+                            >
+                                {{ 'smartAccessProjects.developerKit.tabs.api' | transloco }}
+                            </button>
+
+                            <button
+                                type="button"
+                                class="inline-flex min-h-[34px] items-center rounded-full border border-stone-200 px-3 py-1 text-xs font-semibold text-stone-700 transition hover:bg-stone-100 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
+                                (click)="openDeveloperKit('oidc')"
+                            >
+                                {{ 'smartAccessProjects.developerKit.tabs.oidc' | transloco }}
+                            </button>
+
+                            <button
+                                type="button"
+                                class="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-stone-200 px-3 py-1 text-xs font-semibold text-stone-700 transition hover:bg-stone-100 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
+                                (click)="openDeveloperKit('webhooks')"
+                            >
+                                <span
+                                    class="h-2 w-2 rounded-full"
+                                    [ngClass]="webhookSummary().active ? 'bg-emerald-500' : 'bg-amber-500'"
+                                ></span>
+                                {{
+                                    (webhookSummary().active
+                                        ? 'smartAccessProjects.developerKit.stripWebhookActive'
+                                        : 'smartAccessProjects.developerKit.stripWebhookSetup') | transloco
+                                }}
+                            </button>
+
+                            <button
+                                type="button"
+                                class="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-800 transition hover:bg-violet-100 dark:border-violet-800/70 dark:bg-violet-950/60 dark:text-violet-200 dark:hover:bg-violet-900/60"
+                                (click)="openDeveloperKit('mcp')"
+                            >
+                                <mat-icon aria-hidden="true" class="!h-3.5 !w-3.5 !text-sm">hub</mat-icon>
+                                {{ 'smartAccessProjects.developerKit.stripMcp' | transloco }}
+                            </button>
+                        </div>
+
+                        <button
+                            mat-stroked-button
+                            type="button"
+                            class="shrink-0 !rounded-xl"
+                            (click)="openDeveloperKit('hosted')"
+                        >
+                            {{ 'smartAccessProjects.developerKit.stripOpenKit' | transloco }}
                         </button>
-                    }
-                </div>
+                    </section>
 
-                <div class="flex flex-wrap items-end gap-3">
-                    <mat-button-toggle-group
-                        [value]="datePreset()"
-                        (change)="onDatePresetChange($event.value)"
-                        class="!rounded-xl !border !border-stone-200/90 dark:!border-gray-700"
-                    >
-                        @for (preset of datePresets; track preset) {
-                            <mat-button-toggle [value]="preset">
-                                {{ 'smartAccessProjects.datePreset.' + preset | transloco }}
-                            </mat-button-toggle>
-                        }
-                    </mat-button-toggle-group>
-
-                    @if (datePreset() === 'custom') {
-                        <mat-form-field appearance="outline" class="w-full sm:w-72" subscriptSizing="dynamic">
-                            <mat-label>{{ 'smartAccessProjects.dateRange' | transloco }}</mat-label>
-                            <mat-date-range-input [rangePicker]="picker">
+                    <div class="flex flex-col gap-3">
+                        <div class="flex flex-wrap items-end gap-3">
+                            <mat-form-field appearance="outline" class="w-full max-w-md flex-1" subscriptSizing="dynamic">
+                                <mat-icon matPrefix class="mr-2">search</mat-icon>
                                 <input
-                                    matStartDate
-                                    [formControl]="rangeStart"
-                                    (dateChange)="onCustomRangeChange()"
-                                    [placeholder]="'smartAccessProjects.dateStart' | transloco"
+                                    matInput
+                                    [ngModel]="searchInput()"
+                                    (ngModelChange)="onSearchInput($event)"
+                                    [placeholder]="'smartAccessProjects.searchRecords' | transloco"
                                 />
-                                <input
-                                    matEndDate
-                                    [formControl]="rangeEnd"
-                                    (dateChange)="onCustomRangeChange()"
-                                    [placeholder]="'smartAccessProjects.dateEnd' | transloco"
-                                />
-                            </mat-date-range-input>
-                            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-                            <mat-date-range-picker #picker></mat-date-range-picker>
-                        </mat-form-field>
-                    }
-                </div>
-            </div>
+                            </mat-form-field>
 
-            @if (loading()) {
-                <div class="flex justify-center py-16">
-                    <mat-spinner diameter="40"></mat-spinner>
-                </div>
-            } @else if (errorKey()) {
-                <div
-                    class="mt-4 rounded-2xl border border-red-200/90 bg-red-50/90 p-4 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
-                >
-                    {{ errorKey()! | transloco }}
-                </div>
-            } @else {
-                <div class="mt-4 overflow-auto rounded-2xl border border-stone-200/90 dark:border-gray-700">
-                    <table
-                        mat-table
-                        [dataSource]="dataSource"
-                        matSort
-                        [matSortActive]="'createdAt'"
-                        [matSortDirection]="sortDirection()"
-                        matSortDisableClear
-                        (matSortChange)="onSortChange($event)"
-                        class="w-full bg-white dark:bg-gray-900/40"
-                    >
-                        <ng-container matColumnDef="status">
-                            <th mat-header-cell *matHeaderCellDef>{{ 'smartAccessProjects.colStatus' | transloco }}</th>
-                            <td mat-cell *matCellDef="let row">{{ row.status ?? '—' }}</td>
-                        </ng-container>
-                        <ng-container matColumnDef="name">
-                            <th mat-header-cell *matHeaderCellDef>{{ 'smartAccessProjects.colName' | transloco }}</th>
-                            <td mat-cell *matCellDef="let row">{{ row.name ?? '—' }}</td>
-                        </ng-container>
-                        <ng-container matColumnDef="email">
-                            <th mat-header-cell *matHeaderCellDef>{{ 'smartAccessProjects.colEmail' | transloco }}</th>
-                            <td mat-cell *matCellDef="let row">{{ row.email ?? '—' }}</td>
-                        </ng-container>
-                        <ng-container matColumnDef="phone">
-                            <th mat-header-cell *matHeaderCellDef>{{ 'smartAccessProjects.colPhone' | transloco }}</th>
-                            <td mat-cell *matCellDef="let row">{{ row.phone ?? '—' }}</td>
-                        </ng-container>
-                        <ng-container matColumnDef="createdAt">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header="createdAt">
-                                {{ 'smartAccessProjects.colCreated' | transloco }}
-                            </th>
-                            <td mat-cell *matCellDef="let row">{{ formatDate(row.createdAt) }}</td>
-                        </ng-container>
-                        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                        <tr
-                            mat-row
-                            *matRowDef="let row; columns: displayedColumns"
-                            class="cursor-pointer transition-colors hover:bg-stone-50 dark:hover:bg-gray-800/60"
-                            [routerLink]="['/smart-access/projects', projectId, 'records', row._id]"
-                        ></tr>
-                    </table>
-                    @if (dataSource.length === 0) {
-                        <div class="py-12 text-center text-sm text-stone-500 dark:text-stone-400">
-                            {{ 'smartAccessProjects.recordsEmpty' | transloco }}
+                            <mat-form-field appearance="outline" class="w-full sm:w-56" subscriptSizing="dynamic">
+                                <mat-label>{{ 'smartAccessProjects.filterStatus' | transloco }}</mat-label>
+                                <mat-select [value]="statusFilter()" (selectionChange)="onStatusChange($event.value)">
+                                    @for (option of statusOptions; track option) {
+                                        <mat-option [value]="option">
+                                            {{ 'smartAccessProjects.status.' + option | transloco }}
+                                        </mat-option>
+                                    }
+                                </mat-select>
+                            </mat-form-field>
+
+                            @if (activeFilterCount() > 0) {
+                                <button
+                                    mat-button
+                                    type="button"
+                                    class="!text-stone-600 dark:!text-stone-300"
+                                    (click)="clearFilters()"
+                                >
+                                    <mat-icon class="mr-1">close</mat-icon>
+                                    {{ 'smartAccessProjects.clearFilters' | transloco }}
+                                </button>
+                            }
+                        </div>
+
+                        <div class="flex flex-wrap items-end gap-3">
+                            <mat-button-toggle-group
+                                [value]="datePreset()"
+                                (change)="onDatePresetChange($event.value)"
+                                class="sa-date-toggles !rounded-xl !border !border-stone-200/90 dark:!border-gray-700"
+                            >
+                                @for (preset of datePresets; track preset) {
+                                    <mat-button-toggle [value]="preset">
+                                        {{ 'smartAccessProjects.datePreset.' + preset | transloco }}
+                                    </mat-button-toggle>
+                                }
+                            </mat-button-toggle-group>
+
+                            @if (datePreset() === 'custom') {
+                                <mat-form-field appearance="outline" class="w-full sm:w-72" subscriptSizing="dynamic">
+                                    <mat-label>{{ 'smartAccessProjects.dateRange' | transloco }}</mat-label>
+                                    <mat-date-range-input [rangePicker]="picker">
+                                        <input
+                                            matStartDate
+                                            [formControl]="rangeStart"
+                                            (dateChange)="onCustomRangeChange()"
+                                            [placeholder]="'smartAccessProjects.dateStart' | transloco"
+                                        />
+                                        <input
+                                            matEndDate
+                                            [formControl]="rangeEnd"
+                                            (dateChange)="onCustomRangeChange()"
+                                            [placeholder]="'smartAccessProjects.dateEnd' | transloco"
+                                        />
+                                    </mat-date-range-input>
+                                    <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                                    <mat-date-range-picker #picker></mat-date-range-picker>
+                                </mat-form-field>
+                            }
+                        </div>
+                    </div>
+
+                    @if (viewState() === 'filtered_empty') {
+                        <div
+                            class="mt-6 flex flex-col items-center justify-center rounded-2xl border border-stone-200/90 bg-white px-6 py-12 text-center dark:border-gray-700 dark:bg-gray-900/40"
+                        >
+                            <h2 class="text-base font-semibold text-stone-900 dark:text-white">
+                                {{ 'smartAccessProjects.recordsFilteredEmptyTitle' | transloco }}
+                            </h2>
+                            <p class="mt-1 max-w-md text-sm text-stone-500 dark:text-stone-400">
+                                {{ 'smartAccessProjects.recordsFilteredEmptySubtitle' | transloco }}
+                            </p>
+                            <button mat-flat-button color="primary" type="button" class="mt-4 !rounded-xl" (click)="clearFilters()">
+                                {{ 'smartAccessProjects.clearFilters' | transloco }}
+                            </button>
+                        </div>
+                    } @else {
+                        <div class="sa-records-table-card mt-4 overflow-auto rounded-2xl border border-stone-200/90 dark:border-gray-700">
+                            <table
+                                mat-table
+                                [dataSource]="dataSource()"
+                                matSort
+                                [matSortActive]="'createdAt'"
+                                [matSortDirection]="sortDirection()"
+                                matSortDisableClear
+                                (matSortChange)="onSortChange($event)"
+                                class="sa-records-table w-full bg-white dark:bg-gray-900/40"
+                            >
+                                <ng-container matColumnDef="status">
+                                    <th mat-header-cell *matHeaderCellDef>{{ 'smartAccessProjects.colStatus' | transloco }}</th>
+                                    <td
+                                        mat-cell
+                                        *matCellDef="let row"
+                                        [attr.data-label]="'smartAccessProjects.colStatus' | transloco"
+                                    >
+                                        <span
+                                            class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                                            [ngClass]="statusClass(row.status)"
+                                        >
+                                            {{ row.status ?? '—' }}
+                                        </span>
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="name">
+                                    <th mat-header-cell *matHeaderCellDef>{{ 'smartAccessProjects.colName' | transloco }}</th>
+                                    <td
+                                        mat-cell
+                                        *matCellDef="let row"
+                                        [attr.data-label]="'smartAccessProjects.colName' | transloco"
+                                    >
+                                        <span class="sa-records-cell-truncate inline-block align-middle" [title]="row.name || ''">
+                                            {{ row.name ?? '—' }}
+                                        </span>
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="email">
+                                    <th mat-header-cell *matHeaderCellDef>{{ 'smartAccessProjects.colEmail' | transloco }}</th>
+                                    <td
+                                        mat-cell
+                                        *matCellDef="let row"
+                                        [attr.data-label]="'smartAccessProjects.colEmail' | transloco"
+                                    >
+                                        <span class="sa-records-cell-truncate inline-block align-middle" [title]="row.email || ''">
+                                            {{ row.email ?? '—' }}
+                                        </span>
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="phone">
+                                    <th mat-header-cell *matHeaderCellDef>{{ 'smartAccessProjects.colPhone' | transloco }}</th>
+                                    <td
+                                        mat-cell
+                                        *matCellDef="let row"
+                                        [attr.data-label]="'smartAccessProjects.colPhone' | transloco"
+                                    >
+                                        <span class="sa-tabular">{{ row.phone ?? '—' }}</span>
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="createdAt">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header="createdAt">
+                                        {{ 'smartAccessProjects.colCreated' | transloco }}
+                                    </th>
+                                    <td
+                                        mat-cell
+                                        *matCellDef="let row"
+                                        [attr.data-label]="'smartAccessProjects.colCreated' | transloco"
+                                    >
+                                        <span class="sa-tabular whitespace-nowrap">{{ formatDate(row.createdAt) }}</span>
+                                    </td>
+                                </ng-container>
+
+                                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                                <tr
+                                    mat-row
+                                    *matRowDef="let row; columns: displayedColumns"
+                                    class="cursor-pointer transition-colors hover:bg-stone-50 dark:hover:bg-gray-800/60"
+                                    [routerLink]="['/smart-access/projects', projectId, 'records', row._id]"
+                                ></tr>
+                            </table>
+                        </div>
+
+                        <div class="mt-4 flex flex-wrap items-center justify-start gap-3">
+                            <label class="flex items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
+                                <select
+                                    class="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-800 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200"
+                                    [value]="pageSize"
+                                    (change)="onPageSizeChange(+$any($event.target).value)"
+                                >
+                                    @for (size of pageSizeOptions; track size) {
+                                        <option [value]="size">{{ size }}</option>
+                                    }
+                                </select>
+                            </label>
+                            <mat-paginator
+                                class="rounded-xl border border-stone-200/90 dark:border-gray-700"
+                                [length]="total()"
+                                [pageIndex]="pageIndex"
+                                [pageSize]="pageSize"
+                                [hidePageSize]="true"
+                                (page)="onPage($event)"
+                            ></mat-paginator>
                         </div>
                     }
-                </div>
-                <div class="mt-4 flex flex-wrap items-center justify-end gap-3">
-                    <label class="flex items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
-                        <select
-                            class="rounded-lg border border-stone-200 bg-white px-2 py-1 text-sm text-stone-800 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200"
-                            [value]="pageSize"
-                            (change)="onPageSizeChange(+$any($event.target).value)"
-                        >
-                            @for (size of pageSizeOptions; track size) {
-                                <option [value]="size">{{ size }}</option>
-                            }
-                        </select>
-                    </label>
-                    <mat-paginator
-                        class="rounded-xl border border-stone-200/90 dark:border-gray-700"
-                        [length]="total()"
-                        [pageIndex]="pageIndex"
-                        [pageSize]="pageSize"
-                        [hidePageSize]="true"
-                        (page)="onPage($event)"
-                    ></mat-paginator>
-                </div>
+                }
             }
         </div>
     </main>
+
+    <!-- Native Top-Layer Right-Side Slide-Over Developer & MCP Kit Drawer (with light-dismiss fallback) -->
+    <dialog
+        #kitDialog
+        class="sa-kit-drawer"
+        closedby="any"
+        aria-labelledby="sa-kit-drawer-title"
+        (click)="onDrawerBackdropClick($event)"
+    >
+        <app-smart-access-developer-kit
+            #drawerKit
+            class="block h-full"
+            variant="drawer"
+            [requestedTab]="drawerTab()"
+            [project]="project()"
+            [projectId]="projectId"
+            [flow]="flow()"
+            [webhookSigning]="webhookSigning()"
+            [oidcConfig]="oidcConfig()"
+            [testingWebhook]="testingWebhook()"
+            [rotatingSecret]="rotatingSecret()"
+            [webhookTestResult]="webhookTestResult()"
+            (sendTestWebhook)="triggerTestWebhook()"
+            (rotateSecret)="rotateWebhookSecret()"
+            (webhookUpdated)="onWebhookUpdated($event)"
+            (navigateSection)="handleKitNavigate($event)"
+            (closeDrawer)="closeDeveloperKit()"
+        ></app-smart-access-developer-kit>
+    </dialog>
 </div>
