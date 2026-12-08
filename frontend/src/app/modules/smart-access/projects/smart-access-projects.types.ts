@@ -187,6 +187,30 @@ export interface SmartAccessWebhookTestResult {
     error?: string;
 }
 
+export interface SmartAccessWebhookOption {
+    _id: string;
+    name?: string;
+    url?: string;
+    isActive?: boolean;
+    projectFlow?: Array<
+        | string
+        | {
+              _id?: string;
+              name?: string;
+              type?: string;
+              project?: string | { _id?: string; name?: string };
+          }
+    >;
+}
+
+export interface SmartAccessWebhookConnectedEvent {
+    webhookSigning: SmartAccessWebhookSigningConfig;
+    rotatedSecret?: string | null;
+    webhookId?: string | null;
+    webhookUrl?: string;
+    webhookName?: string;
+}
+
 export type AuthProtectionPolicyAction = 'off' | 'log' | 'challenge' | 'verify' | 'block';
 
 export interface SmartAccessAuthProtectionConfig {

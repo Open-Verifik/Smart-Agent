@@ -28,6 +28,21 @@ const PROTECTED_V2_SEGMENTS = [
 	"cost-centers",
 	"usage",
 	"internal",
+	"app-logins",
+	"projects",
+	"project-flows",
+	"project-members",
+];
+
+const PROTECTED_V3_PREFIXES = [
+	"/v3/reports-b2c",
+	"/v3/auth/users",
+	"/v3/auth/sessions",
+	"/v3/auth/webhooks",
+	"/v3/auth/protection",
+	"/v3/auth/usage",
+	"/v3/auth/step-up",
+	"/v3/oidc/clients",
 ];
 
 const decodeAsciiPercentEscapes = (value) =>
@@ -120,10 +135,10 @@ const isSmartReportProtectedPath = (pathname) => {
 	if (pathname === "__INVALID_TARGET_URL__") return true;
 	const cleanPath = normalizeSmartReportPath(pathname);
 	const normalizedV3 = cleanPath.startsWith("/api/v3/") ? cleanPath.slice(4) : cleanPath;
-	if (normalizedV3 === "/v3/reports-b2c" || normalizedV3.startsWith("/v3/reports-b2c/")) {
-		if (normalizedV3 === "/v3/reports-b2c/public" || normalizedV3.startsWith("/v3/reports-b2c/public/")) {
-			return false;
-		}
+	if (normalizedV3 === "/v3/reports-b2c/public" || normalizedV3.startsWith("/v3/reports-b2c/public/")) {
+		return false;
+	}
+	if (PROTECTED_V3_PREFIXES.some((prefix) => normalizedV3 === prefix || normalizedV3.startsWith(`${prefix}/`))) {
 		return true;
 	}
 	return PROTECTED_V2_SEGMENTS.some(

@@ -1,7 +1,7 @@
 import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -31,11 +31,27 @@ import type {
     SmartAccessSecurity,
     SmartAccessSessionSettings,
     SmartAccessUsageSummary,
+    SmartAccessWebhookConnectedEvent,
     SmartAccessWebhookSigningConfig,
     SmartAccessWebhookTestResult,
 } from '../smart-access-projects.types';
 import { SmartAccessProjectsService } from '../smart-access-projects.service';
 import { AccessSignInPreviewComponent } from '../setup/preview/access-sign-in-preview.component';
+import {
+    SmartAccessDeveloperKitComponent,
+    SmartAccessNavTarget,
+} from '../developer-kit/smart-access-developer-kit.component';
+import { SmartAccessWebhookConnectComponent } from '../webhook-connect/smart-access-webhook-connect.component';
+import { isValidWebhookUrl } from '../webhook-connect/smart-access-webhook-connect.util';
+import {
+    SMART_ACCESS_DETAIL_TABS,
+    SmartAccessChecklistItem,
+    SmartAccessDetailTab,
+    countActiveLoginMethods,
+    evaluateSmartAccessReadiness,
+    isValidDetailTab,
+    resolveDetailTabForFragment,
+} from './smart-access-project-readiness.util';
 import { ProjectFlowOtpEmailEditorComponent } from 'app/core/project-flow-otp-email/project-flow-otp-email-editor.component';
 import { thresholdScoreBarClass } from 'app/modules/smart-enroll/projects/app-registration-record.utils';
 
@@ -77,6 +93,7 @@ interface LoginPreview {
     standalone: true,
     imports: [
         CommonModule,
+        FormsModule,
         ReactiveFormsModule,
         RouterModule,
         ClipboardModule,
@@ -91,6 +108,8 @@ interface LoginPreview {
         TranslocoModule,
         AccessSignInPreviewComponent,
         ProjectFlowOtpEmailEditorComponent,
+        SmartAccessDeveloperKitComponent,
+        SmartAccessWebhookConnectComponent,
     ],
     templateUrl: './access-project-detail.component.html',
     styleUrls: ['./access-project-detail.component.scss'],
@@ -105,6 +124,9 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
     private _fb = inject(FormBuilder);
 
     private _paramSub?: Subscription;
+    private _fragmentSub?: Subscription;
+    private _pendingFragment: string | null = null;
+    private _scrollTimer: ReturnType<typeof setTimeout> | null = null;
 
     project = signal<AccessProject | null>(null);
     loading = signal(true);
@@ -130,6 +152,11 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
     webhookTestBusy = signal(false);
     showWebhookVerifySnippet = signal(false);
     webhookTestResult = signal<SmartAccessWebhookTestResult | null>(null);
+    editingRedirectUrl = signal(false);
+    redirectUrlDraft = signal('');
+    redirectSaving = signal(false);
+    redirectUrlError = signal(false);
+    editingWebhookSection = signal(false);
     authProtectionConfig = signal<SmartAccessAuthProtectionConfig | null>(null);
     authProtectionForm = signal<FormGroup | null>(null);
     authProtectionSaving = signal(false);
@@ -140,7 +167,11 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
     showStepUpSnippet = signal(false);
     usageSummary = signal<SmartAccessUsageSummary | null>(null);
     sandboxModeBusy = signal(false);
+    activeTab = signal<SmartAccessDetailTab>('overview');
+    copiedKey = signal<string | null>(null);
+    private _copyTimer: ReturnType<typeof setTimeout> | null = null;
 
+    readonly detailTabs = SMART_ACCESS_DETAIL_TABS;
     readonly policyActions: AuthProtectionPolicyAction[] = ['off', 'log', 'challenge', 'verify', 'block'];
 
     readonly stepUpApiSnippet = `// 1. Create action-bound step-up challenge
@@ -184,6 +215,19 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
         const f = this.flow();
         return !!f?.status && f.status !== 'draft';
     });
+
+    activeMethodsCount = computed(() => countActiveLoginMethods(this.flow()?.loginSettings));
+
+    readiness = computed(() =>
+        evaluateSmartAccessReadiness({
+            project: this.project(),
+            flow: this.flow(),
+            oidcConfig: this.oidcConfig(),
+            webhookSigning: this.webhookSigningConfig(),
+            authProtection: this.authProtectionConfig(),
+            incompleteWizard: this.incompleteWizard(),
+        })
+    );
 
     liveUrl = computed(() => {
         const p = this.project();
@@ -260,6 +304,20 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
     });
 
     ngOnInit(): void {
+        const initialTab = this._route.snapshot.queryParamMap.get('tab');
+        if (isValidDetailTab(initialTab)) {
+            this.activeTab.set(initialTab);
+        }
+        this._fragmentSub = this._route.fragment.subscribe((frag) => {
+            const tabForFrag = resolveDetailTabForFragment(frag);
+            if (tabForFrag) {
+                this.activeTab.set(tabForFrag);
+            }
+            this._pendingFragment = frag || null;
+            if (frag && !this.loading()) {
+                this._scheduleFragmentScroll();
+            }
+        });
         this._paramSub = this._route.paramMap.subscribe((pm) => {
             const id = pm.get('projectId');
             if (!id) {
@@ -287,6 +345,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
                         }
                     }
                     this.loading.set(false);
+                    this._scheduleFragmentScroll();
                 },
                 error: () => {
                     this.errorKey.set('smartAccessProjects.loadError');
@@ -298,20 +357,104 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
 
     ngOnDestroy(): void {
         this._paramSub?.unsubscribe();
+        this._fragmentSub?.unsubscribe();
+        if (this._scrollTimer) clearTimeout(this._scrollTimer);
+        if (this._copyTimer) clearTimeout(this._copyTimer);
     }
 
     flowStatusKey(): string {
         return flowStatusTranslationKey(this.flow()?.status, 'smartAccessProjects.list');
     }
 
-    onFlowStatusToggle(event: MatSlideToggleChange): void {
+    selectTab(tab: SmartAccessDetailTab, syncUrl = true): void {
+        this.activeTab.set(tab);
+        if (syncUrl) {
+            void this._router.navigate([], {
+                relativeTo: this._route,
+                queryParams: { tab },
+                queryParamsHandling: 'merge',
+                replaceUrl: true,
+            });
+        }
+    }
+
+    onWorkspaceTabKeydown(event: KeyboardEvent, index: number): void {
+        let next = index;
+        if (event.key === 'ArrowRight') next = (index + 1) % this.detailTabs.length;
+        else if (event.key === 'ArrowLeft') next = (index - 1 + this.detailTabs.length) % this.detailTabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = this.detailTabs.length - 1;
+        else return;
+
+        event.preventDefault();
+        const nextTab = this.detailTabs[next];
+        this.selectTab(nextTab);
+        const tablist = (event.currentTarget as HTMLElement | null)?.closest('[role="tablist"]');
+        const buttons = tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+        const targetBtn = buttons?.[next];
+        if (targetBtn) {
+            targetBtn.focus();
+            targetBtn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+    }
+
+    detailTabLabelKey(tab: SmartAccessDetailTab): string {
+        return `smartAccessProjects.detail.workspace.tabs.${tab}`;
+    }
+
+    detailTabIcon(tab: SmartAccessDetailTab): string {
+        const icons: Record<SmartAccessDetailTab, string> = {
+            overview: 'dashboard',
+            auth: 'fingerprint',
+            security: 'verified_user',
+            integrations: 'link',
+            usage: 'bar_chart',
+        };
+        return icons[tab];
+    }
+
+    handleChecklistAction(item: SmartAccessChecklistItem): void {
+        if (item.actionType === 'setup') {
+            this.openSetup(item.setupStep ?? 0);
+            return;
+        }
+        if (item.actionType === 'activate') {
+            if (!this.loginActive()) {
+                this.activateProjectFromChecklist();
+            } else {
+                this.selectTab('overview');
+            }
+            return;
+        }
+        if (item.actionType === 'edit_redirect') {
+            this.selectTab('integrations');
+            this.redirectUrlError.set(false);
+            this.redirectUrlDraft.set(this.integrationsPreview().redirectUrl || '');
+            this.editingRedirectUrl.set(true);
+            this._pendingFragment = 'post-login-redirect';
+            this._scheduleFragmentScroll();
+            return;
+        }
+        if (item.actionType === 'fragment' && item.fragment) {
+            this.selectTab(item.targetTab);
+            this._pendingFragment = item.fragment;
+            this._scheduleFragmentScroll();
+            return;
+        }
+        this.selectTab(item.targetTab);
+    }
+
+    activateProjectFromChecklist(): void {
+        this._persistFlowStatus('active');
+    }
+
+    private _persistFlowStatus(nextStatus: 'active' | 'draft', onError?: () => void): void {
         const proj = this.project();
         const flow = this.flow();
         if (!proj || !flow?._id || this.statusSaving()) {
-            event.source.checked = !event.source.checked;
+            onError?.();
             return;
         }
-        const nextStatus = event.checked ? 'active' : 'draft';
         this.statusSaving.set(true);
         this._projectsService.updateProjectFlow(flow._id, { status: nextStatus }).subscribe({
             next: (res) => {
@@ -335,7 +478,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
                 );
             },
             error: () => {
-                event.source.checked = !event.source.checked;
+                onError?.();
                 this.statusSaving.set(false);
                 this._snack.open(
                     this._transloco.translate('smartAccessProjects.setup.api_error'),
@@ -343,6 +486,17 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
                     { duration: 3000 }
                 );
             },
+        });
+    }
+
+    onFlowStatusToggle(event: MatSlideToggleChange): void {
+        if (this.statusSaving()) {
+            event.source.checked = !event.source.checked;
+            return;
+        }
+        const nextStatus = event.checked ? 'active' : 'draft';
+        this._persistFlowStatus(nextStatus, () => {
+            event.source.checked = !event.source.checked;
         });
     }
 
@@ -366,6 +520,41 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
         const id = this.project()?._id;
         if (!id) return;
         void this._router.navigate(['/smart-access/projects', id, 'users']);
+    }
+
+    handleDeveloperKitNavigate(target: SmartAccessNavTarget): void {
+        if (target === 'apiKeys') {
+            void this._router.navigate(['/settings/api-keys']);
+            return;
+        }
+        if (target === 'setup') {
+            this.openSetup(0);
+            return;
+        }
+        if (target === 'users') {
+            this.openUsers();
+            return;
+        }
+        const tab = resolveDetailTabForFragment(target);
+        if (tab) {
+            this.selectTab(tab);
+        }
+        this._pendingFragment = target;
+        this._scheduleFragmentScroll();
+    }
+
+    private _scheduleFragmentScroll(): void {
+        const targetId = this._pendingFragment;
+        if (!targetId) return;
+        if (this._scrollTimer) clearTimeout(this._scrollTimer);
+        this._scrollTimer = setTimeout(() => {
+            this._scrollTimer = null;
+            const el = document.getElementById(targetId);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                this._pendingFragment = null;
+            }
+        }, 80);
     }
 
     saveMagicLinkSettings(): void {
@@ -607,12 +796,84 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
         });
     }
 
+    startEditPostLoginRedirect(): void {
+        const nextOpen = !this.editingRedirectUrl();
+        this.redirectUrlError.set(false);
+        this.redirectUrlDraft.set(this.integrationsPreview().redirectUrl || '');
+        this.editingRedirectUrl.set(nextOpen);
+    }
+
+    savePostLoginRedirectUrl(): void {
+        const flow = this.flow();
+        if (!flow?._id || this.redirectSaving()) return;
+        const cleanUrl = this.redirectUrlDraft().trim();
+        if (cleanUrl && !isValidWebhookUrl(cleanUrl)) {
+            this.redirectUrlError.set(true);
+            return;
+        }
+        this.redirectUrlError.set(false);
+        this.redirectSaving.set(true);
+        this._projectsService.linkFlowIntegrations(flow._id, { redirectUrl: cleanUrl }).subscribe({
+            next: () => {
+                this.project.update((cur) => {
+                    if (!cur) return cur;
+                    const flows = normalizeProjectFlows(cur.projectFlows).map((f) =>
+                        f._id === flow._id ? { ...f, integrations: { ...f.integrations, redirectUrl: cleanUrl } } : f
+                    );
+                    return { ...cur, projectFlows: flows };
+                });
+                this.redirectSaving.set(false);
+                this.editingRedirectUrl.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.developerKit.webhookConnect.redirectSavedToast'),
+                    this._transloco.translate('close'),
+                    { duration: 2500 }
+                );
+            },
+            error: () => {
+                this.redirectSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+        });
+    }
+
+    onDetailWebhookConnected(event: SmartAccessWebhookConnectedEvent): void {
+        const flowId = this.flow()?._id;
+        this.webhookSigningConfig.set(event.webhookSigning);
+        this.editingWebhookSection.set(false);
+        this.webhookTestResult.set(null);
+        if (event.rotatedSecret) {
+            this.rotatedWebhookSecret.set(event.rotatedSecret);
+        }
+        if (flowId && event.webhookId) {
+            this.project.update((cur) => {
+                if (!cur) return cur;
+                const flows = normalizeProjectFlows(cur.projectFlows).map((f) =>
+                    f._id === flowId
+                        ? { ...f, webhook: event.webhookId, integrations: { ...f.integrations, webhook: event.webhookId } }
+                        : f
+                );
+                return { ...cur, projectFlows: flows };
+            });
+        }
+        this._snack.open(
+            this._transloco.translate('smartAccessProjects.developerKit.webhookConnect.connectedToast'),
+            this._transloco.translate('close'),
+            { duration: 3000 }
+        );
+    }
+
     private _loadOidcConfig(flowId: string): void {
         this._projectsService.getOidcClientConfig(flowId).subscribe({
             next: (res) => {
                 if (res?.data) {
                     this.oidcConfig.set(res.data);
                     this.oidcForm.set(this._buildOidcForm(res.data));
+                    this._scheduleFragmentScroll();
                 }
             },
             error: () => {
@@ -727,6 +988,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
                 if (res?.data) {
                     this.authProtectionConfig.set(res.data);
                     this.authProtectionForm.set(this._buildAuthProtectionForm(res.data));
+                    this._scheduleFragmentScroll();
                 }
             },
             error: () => {
@@ -913,9 +1175,18 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
         window.open(url, '_blank', 'noopener,noreferrer');
     }
 
-    copyValue(value: string, event?: Event): void {
+    copyValue(value: string, event?: Event, feedbackKey?: string): void {
         event?.stopPropagation();
-        if (value) this._clipboard.copy(value);
+        if (!value) return;
+        this._clipboard.copy(value);
+        if (feedbackKey) {
+            if (this._copyTimer) clearTimeout(this._copyTimer);
+            this.copiedKey.set(feedbackKey);
+            this._copyTimer = setTimeout(() => {
+                this.copiedKey.set(null);
+                this._copyTimer = null;
+            }, 1800);
+        }
     }
 
     scoreBarClass(percent: number): string {
