@@ -5484,7 +5484,8 @@
             "or_continue": "または次で続行",
             "use_biometrics": "顔認証",
             "use_passkey": "パスキーでサインイン",
-            "no_methods": "サインインプレビューを表示するには、ログイン方法を1つ以上有効にしてください。"
+            "no_methods": "サインインプレビューを表示するには、ログイン方法を1つ以上有効にしてください。",
+            "send_magic_link": "マジックリンクを送信"
         },
         "staff": {
             "title": "プロジェクトにメンバーを追加",
@@ -5571,7 +5572,210 @@
                 "backgroundColor": "背景色",
                 "imageBackgroundColor": "画像背景の色"
             },
-            "statusUpdated": "プロジェクトのステータスが更新されました。"
+            "statusUpdated": "プロジェクトのステータスが更新されました。",
+            "sessionPolicy": {
+                "title": "セッションポリシー",
+                "subtitle": "アクセストークンの有効期限、セッション期間、アイドルタイムアウト、最大同時セッション数を設定します。",
+                "save": "ポリシーを保存",
+                "saving": "保存中...",
+                "accessTokenTtl": "トークン TTL (秒)",
+                "sessionTtl": "セッション TTL (秒)",
+                "idleTimeout": "アイドルタイムアウト (0 = 無効)",
+                "maxActiveSessions": "最大アクティブセッション数",
+                "singleSessionOnly": "単一セッションのみ",
+                "singleSessionHint": "新しいデバイスでサインインすると、以前のセッションを自動的に取り消します。",
+                "savedToast": "セッションポリシーを更新しました"
+            },
+            "oidc": {
+                "title": "OAuth 2.0 / OIDC プロバイダー",
+                "subtitle": "Authorization Code + PKCE、ES256 JWKS 検証、許可リダイレクト URI を設定します。",
+                "rotateSecret": "シークレットを再生成",
+                "save": "OAuth 設定を保存",
+                "enabled": "OAuth 2.0 / OIDC を有効化",
+                "requirePkce": "PKCE (S256) を必須にする",
+                "secretOneTime": "このクライアントシークレットは今すぐコピーしてください（再表示されません）。",
+                "clientId": "Client ID",
+                "clientSecret": "Client Secret",
+                "publicClient": "パブリッククライアント (PKCE)",
+                "jwksUri": "JWKS URL (ES256)",
+                "discoveryUrl": "OIDC Discovery URL",
+                "redirectUris": "許可リダイレクト URI（1行に1つ）",
+                "postLogoutRedirectUris": "ログアウト後リダイレクト URI（1行に1つ）",
+                "savedToast": "OAuth / OIDC 設定を更新しました",
+                "secretRotatedToast": "新しいクライアントシークレットを生成しました"
+            },
+            "magicLink": {
+                "badge": "マジックリンク",
+                "title": "マジックリンク ログイン",
+                "subtitle": "OTPコード不要で、1回限りのメールリンクでサインインできます。",
+                "enabled": "有効",
+                "ttlLabel": "リンク有効期限（秒）",
+                "ttlHint": "120〜3600秒（既定 600）",
+                "sameBrowser": "別のブラウザや端末で開いた際に確認を要求する",
+                "save": "マジックリンクを保存",
+                "savedToast": "マジックリンク設定を更新しました"
+            },
+            "mfa": {
+                "title": "認証アプリ MFA (TOTP)",
+                "subtitle": "RFC 6238 認証アプリと10個の使い捨てリカバリーコードを提供または必須化します。",
+                "policyLabel": "MFA ポリシー",
+                "policy_off": "オフ",
+                "policy_optional": "任意（登録またはスキップ可能）",
+                "policy_required": "すべてのログインで必須",
+                "issuerLabel": "発行者ラベル（任意）",
+                "issuerHint": "認証アプリに表示されます（既定はプロジェクト名）",
+                "badge_optional": "MFA: 任意",
+                "badge_required": "MFA: 必須",
+                "save": "MFA ポリシーを保存",
+                "savedToast": "MFA ポリシーを更新しました"
+            },
+            "webhookSigning": {
+                "title": "署名付き auth.* Webhook (HMAC-SHA256)",
+                "subtitle": "X-Verifik-Signature を使用して auth.login.succeeded、auth.session.revoked、auth.user.*、auth.passkey.*、auth.mfa.* Webhook を検証します。",
+                "generateSecret": "署名シークレットを生成",
+                "rotateSecret": "シークレットをローテーション",
+                "sendTest": "テストイベントを送信",
+                "secretOneTime": "この署名シークレットを今すぐコピーしてください。再表示されません。",
+                "secretLabel": "署名シークレット",
+                "notConfigured": "未設定",
+                "verifySnippet": "検証コード例",
+                "rotatedToast": "Webhook 署名シークレットを更新しました",
+                "testDeliveredToast": "テスト Webhook を配信しました",
+                "testFailedToast": "テスト Webhook の配信に失敗しました",
+                "testDeliveredDetail": "署名付きテストイベントを配信しました (HTTP {{status}})。"
+            },
+            "protection": {
+                "title": "ボット・不正対策 (6ポリシー) とアタックモード",
+                "subtitle": "ボット、クレデンシャルスタッフィング、ブルートフォース、使い捨てメール、危険なネットワーク、不可能な移動からログインを保護します。",
+                "save": "ポリシーを保存",
+                "savedToast": "保護ポリシーを保存しました",
+                "attackModeTitle": "ワンクリック アタックモード",
+                "attackModeDesc": "一時的にパスキー/生体認証のみを許可し、新規登録を停止して危険なネットワークをブロックします。",
+                "attackActive": "有効",
+                "attackStandby": "待機中",
+                "enableAttackMode": "アタックモードを有効化",
+                "disableAttackMode": "アタックモードを無効化",
+                "attackModeEnabledToast": "アタックモードを有効にしました",
+                "attackModeDisabledToast": "アタックモードを無効にしました",
+                "blockedDevicesStat": "ブロック済みデバイス",
+                "riskEventsStat": "リスクイベント (24時間)",
+                "stepUpApiSnippet": "Step-Up API コード例",
+                "trackedDevicesTitle": "追跡デバイスとブロックリスト",
+                "blockDevice": "デバイスをブロック",
+                "unblockDevice": "ブロック解除",
+                "policies": {
+                    "botDetection": "ボット検知",
+                    "credentialStuffing": "クレデンシャルスタッフィング",
+                    "bruteForce": "ブルートフォースロック",
+                    "disposableEmail": "使い捨てメール遮断",
+                    "riskyNetwork": "危険ネットワーク (VPN / Tor / Proxy)",
+                    "impossibleTravel": "不可能な移動 (ジオ速度)"
+                },
+                "actions": {
+                    "off": "オフ",
+                    "log": "ログのみ",
+                    "challenge": "チャレンジ",
+                    "verify": "検証 (Step-Up)",
+                    "block": "ブロック"
+                }
+            },
+            "usage": {
+                "title": "月間アクティブユーザー (MAU) とサンドボックスモード",
+                "subtitle": "メール、電話、マジックリンク、パスキー、OIDC、HumanID 全体で重複排除。サンドボックスイベントは無料です。",
+                "sandboxToggle": "サンドボックスモード",
+                "mauProgress": "今月のユニーク MAU",
+                "returningMau": "リピート MAU",
+                "totalLogins": "本番ログイン",
+                "stepUps": "Step-Up 証明",
+                "sandboxLogins": "サンドボックスログイン",
+                "sandboxEnabledToast": "サンドボックスモード有効 — クォータ消費なし",
+                "sandboxDisabledToast": "サンドボックスモード無効 — 本番計測が有効"
+            },
+            "readiness": {
+                "progressAria": "公開準備の進捗",
+                "readyBadge": "公開準備完了",
+                "titleReady": "すべての必須設定が完了しています",
+                "titleIncomplete": "公開の必須項目を完了してください",
+                "subtitle": "必須 {{total}} 件中 {{done}} 件完了 · 推奨アップグレード {{recTotal}} 件中 {{recDone}} 件有効",
+                "nextActionPrefix": "次へ:",
+                "checklistTitle": "公開チェックリスト",
+                "checklistSubtitle": "本番公開に必要な4つの必須項目を完了し、必要に応じて推奨のセキュリティやWebhookを追加してください。",
+                "essentialsHeading": "必須項目",
+                "recommendedHeading": "推奨アップグレード",
+                "essentialBadge": "必須",
+                "doneChip": "完了",
+                "optionalChip": "任意",
+                "reviewCta": "確認",
+                "configureCta": "設定",
+                "liveCta": "公開中",
+                "items": {
+                    "methods": {
+                        "title": "ログイン方法を1つ以上有効化",
+                        "hint": "メールOTP、SMS/WhatsApp OTP、パスキー、マジックリンク、生体認証を選択します。",
+                        "cta": "方法を選択"
+                    },
+                    "redirect": {
+                        "title": "ログイン後リダイレクトURLを設定",
+                        "hint": "認証完了後にトークン付きで遷移するURLを設定します。",
+                        "cta": "URLを設定"
+                    },
+                    "accessRule": {
+                        "title": "アクセスルール・DB連携を確認",
+                        "hint": "オープン登録、API検証、CSV許可リスト、SmartEnroll連携から選択します。",
+                        "cta": "ルールを確認"
+                    },
+                    "activate": {
+                        "title": "プロジェクトを有効化",
+                        "hint": "準備ができたら下書きからアクティブへ切り替えます。",
+                        "cta": "今すぐ有効化"
+                    },
+                    "branding": {
+                        "title": "ロゴとブランドカラーを編集",
+                        "hint": "ロゴやボタン色、OTPメールのデザインを調整します。",
+                        "cta": "ブランド設定"
+                    },
+                    "webhook": {
+                        "title": "署名付き auth.* Webhook を接続",
+                        "hint": "HMAC-SHA256 署名付きのログイン・セッションイベントを受信します。",
+                        "cta": "Webhook を接続"
+                    },
+                    "protection": {
+                        "title": "ボット・不正対策を有効化",
+                        "hint": "不正検知ポリシーや TOTP MFA を有効にします。",
+                        "cta": "保護を設定"
+                    },
+                    "oidc": {
+                        "title": "OAuth 2.0 / OIDC を設定",
+                        "hint": "PKCE と JWKS を備えた標準 OIDC を構成します。",
+                        "cta": "OIDC を設定"
+                    }
+                }
+            },
+            "workspace": {
+                "tablistAria": "プロジェクト設定セクション",
+                "copied": "クリップボードにコピーしました",
+                "brandSummaryTitle": "プロジェクトブランド",
+                "brandSummarySubtitle": "ホスト型ログイン外観とカラーパレット",
+                "tabs": {
+                    "overview": "概要",
+                    "auth": "認証・ブランド",
+                    "security": "セキュリティ・セッション",
+                    "integrations": "連携・MCP",
+                    "usage": "利用状況・サンドボックス"
+                },
+                "summary": {
+                    "methodsTitle": "有効な認証チャネル",
+                    "methodsCta": "認証とプレビューを管理",
+                    "securityTitle": "アクセス制御とボット保護",
+                    "securityCta": "セキュリティを管理",
+                    "integrationsTitle": "リダイレクト・Webhook・MCP",
+                    "integrationsCta": "連携を管理",
+                    "usageTitle": "月間アクティブユーザー",
+                    "usageCta": "利用状況・サンドボックス",
+                    "recordsShortcut": "取得したログイン記録とレイテンシを確認",
+                    "usersShortcut": "セッション失効やパスキーを管理"
+                }
+            }
         },
         "loginDetail": {
             "title": "ログイン記録"
@@ -5761,6 +5965,163 @@
             "email": "メール",
             "countryCode": "国番号",
             "phone": "電話"
+        },
+        "users": {
+            "title": "ユーザーとセッション",
+            "subtitle": "認証済みエンドユーザー、アクティブなセッション、ブロック、GDPR削除を管理します。",
+            "searchPlaceholder": "名前・メール・電話番号・外部IDで検索",
+            "tabs": {
+                "users": "ユーザー",
+                "sessions": "セッション",
+                "passkeys": "パスキー"
+            },
+            "status": {
+                "all": "すべて",
+                "active": "有効",
+                "blocked": "ブロック済み"
+            },
+            "sessionStatus": {
+                "active": "有効",
+                "revoked": "取り消し済み",
+                "expired": "期限切れ",
+                "all": "すべて"
+            },
+            "cols": {
+                "user": "ユーザー",
+                "methods": "認証方法",
+                "activeSessions": "アクティブセッション",
+                "lastLogin": "最終ログイン",
+                "status": "ステータス",
+                "actions": "操作",
+                "factors": "認証要素",
+                "deviceIp": "デバイス・IP",
+                "expiresAt": "発行 / 有効期限",
+                "device": "デバイス",
+                "syncBackup": "種類・バックアップ",
+                "lastUsed": "最終使用"
+            },
+            "actions": {
+                "sessions": "セッション",
+                "block": "ブロック",
+                "unblock": "ブロック解除",
+                "erase": "削除 (GDPR)",
+                "confirmErase": "削除を確認",
+                "revoke": "取り消す",
+                "revokeAll": "すべて取り消す",
+                "confirmRevokeAll": "全取り消しを確認",
+                "resetMfa": "MFA リセット"
+            },
+            "emptyUsersTitle": "まだユーザーがいません",
+            "emptyUsersBody": "ユーザーがこのフローで認証すると表示されます。",
+            "emptySessionsTitle": "セッションが見つかりません",
+            "emptySessionsBody": "選択したフィルターに一致するセッションはありません。",
+            "blockedToast": "ユーザーをブロックし、セッションを取り消しました",
+            "unblockedToast": "ユーザーのブロックを解除しました",
+            "erasedToast": "ユーザーとセッションを完全に削除しました",
+            "sessionRevokedToast": "セッションを取り消しました",
+            "allRevokedToast": "アクティブなセッションをすべて取り消しました",
+            "passkeyStatus": {
+                "active": "有効",
+                "revoked": "取り消し済み",
+                "all": "すべて"
+            },
+            "synced": "同期済み",
+            "singleDevice": "デバイス固定",
+            "backedUp": "バックアップ済み",
+            "emptyPasskeysTitle": "パスキーが登録されていません",
+            "emptyPasskeysBody": "このプロジェクトで登録された FIDO2 WebAuthn パスキーがここに表示されます。",
+            "passkeyRevokedToast": "パスキーを取り消しました",
+            "mfaResetToast": "ユーザーの MFA をリセットしました"
+        },
+        "retry": "再試行",
+        "recordsFilteredEmptyTitle": "現在のフィルタに一致するログイン履歴がありません",
+        "recordsFilteredEmptySubtitle": "検索キーワード、ステータス、または期間フィルタを解除してみてください。",
+        "developerKit": {
+            "badge": "SmartAccess v3",
+            "mcpBadge": "AIエージェント対応",
+            "mcpTitle": "SmartAccess MCP サーバー",
+            "mcpSubtitle": "Verifik Bearer JWT を使って Streamable HTTP (https://ai.verifik.co/mcp) で Cursor / Claude / Antigravity を接続し、履歴照会・ユーザー/セッション管理・Webhook テスト・Step-Up 認証を実行できます。",
+            "mcpEndpointLabel": "MCP サーバー URL (Streamable HTTP)",
+            "mcpConfigLabel": "MCP クライアント設定 (Cursor / Claude / Antigravity)",
+            "copyMcpConfig": "MCP設定をコピー",
+            "copyEndpointAria": "MCPサーバーURLをコピー",
+            "getMcpToken": "API / MCP トークンを発行",
+            "drawerTitle": "連携・Webhook・MCP キット",
+            "emptyHeroTitle": "ログイン履歴はまだありません",
+            "emptyHeroSubtitle": "Hosted Sign-In リンク、REST API、または OIDC 経由で認証が完了すると、各セッションが検証結果とレイテンシ付きでここに表示されます。",
+            "step1": "Hosted Sign-In リンクを開くかコピーしてすぐにテスト",
+            "step2": "署名付き auth.* Webhook または AIエージェント用 MCP ツールを接続",
+            "step3": "この画面でログイン試行の監査やセッション失効を実行",
+            "quickstartAria": "SmartAccess クイック連携方法",
+            "hostedDesc": "最初のレコードを最も早く記録する方法: ホスト型サインイン画面を開いて 1 回ログインを完了してください。",
+            "editMethods": "認証方法を編集",
+            "copyCurl": "cURL をコピー",
+            "copied": "コピーしました",
+            "copyFailed": "コピー失敗",
+            "configureOidc": "OIDC クライアント・シークレット管理",
+            "configureWebhook": "Webhook とシークレットを設定",
+            "bentoTitle": "このプロジェクトで利用可能な開発者ツール",
+            "bentoSubtitle": "ログイン履歴とあわせて SmartAccess ダッシュボードに標準搭載されている機能です。",
+            "usersStepUpTitle": "ユーザー・Passkey・Step-Up API",
+            "usersStepUpSubtitle": "AuthUser ID 管理、アクティブセッション失効、TOTP MFA リセット、GDPR 消去、操作単位の Step-Up チャレンジ作成を行えます。",
+            "openUsers": "ユーザーとセッションを開く",
+            "protectionTitle": "ボット対策・Attack Mode・Sandbox",
+            "protectionSubtitle": "6ルールの不正対策ポリシー、ワンクリック Attack Mode (1h / 6h / 24h)、デバイスブロックリスト、クォータ非消費の Sandbox テストを設定します。",
+            "openProtection": "セキュリティと MAU を開く",
+            "stripSignIn": "Sign-In URL をコピー",
+            "stripOpenKit": "連携・MCP キット",
+            "stripWebhookActive": "Webhooks · 有効",
+            "stripWebhookSetup": "Webhooks · 設定",
+            "stripMcp": "SmartAccess MCP · 12 ツール",
+            "methodEmailOtp": "メール OTP",
+            "methodPhoneOtp": "SMS / 電話 OTP",
+            "tabs": {
+                "hosted": "Hosted Sign-In リンク",
+                "api": "REST API & Magic Link",
+                "oidc": "OIDC + PKCE",
+                "webhooks": "Webhooks",
+                "mcp": "MCP"
+            },
+            "webhookConnect": {
+                "editCurrentTab": "現在のエンドポイントを編集",
+                "newUrlTab": "新しい Webhook URL",
+                "useExistingTab": "既存を使用 ({{count}})",
+                "editCurrentInstead": "現在のエンドポイントを編集する",
+                "createSeparate": "+ 別 Webhook を新規作成",
+                "urlLabel": "Webhook エンドポイント URL",
+                "urlHint": "サーバーの HTTPS URL（例: https://api.yourapp.com/webhooks/verifik）",
+                "errorAlt": "エラー",
+                "invalidUrl": "https://api.yourapp.com/webhooks/verifik のような有効な http:// または https:// URL を入力してください。",
+                "pingUrl": "URL 疎通確認",
+                "pinging": "確認中...",
+                "pingSuccess": "エンドポイントが応答しました。",
+                "pingFailed": "HTTP 2xx 応答が得られませんでした。",
+                "nameLabel": "Webhook ラベル（任意）",
+                "namePlaceholder": "例: Acme Auth Webhook",
+                "existingLabel": "アカウントの既存 Webhook を選択",
+                "autoGenerateSecret": "X-Verifik-Signature 用の HMAC 署名シークレット (whsec_...) も生成",
+                "openMonitorLink": "SmartMonitor Webhooks を開く",
+                "deliveryLogsLink": "配信ログ",
+                "saving": "接続中...",
+                "wizardSubmit": "作成して選択",
+                "updateSubmit": "Webhook URL を保存",
+                "connectAndSecretSubmit": "接続してシークレット生成",
+                "connectSubmit": "Webhook を接続",
+                "cancel": "キャンセル",
+                "changeEndpoint": "URL を変更",
+                "openFullSettings": "#webhooks 詳細を開く",
+                "manageWebhook": "編集・シークレット更新",
+                "connectWebhookCta": "Webhook を接続",
+                "connectedToast": "プロジェクトに Webhook を接続しました",
+                "redirectSavedToast": "リダイレクト URL を更新しました",
+                "saveRedirect": "URL を保存",
+                "wizardSubtitle": "HTTPS コールバック URL を直接入力するか、既存の Webhook を選択してください。",
+                "pickOne": "接続する Webhook を選択してください。",
+                "permissionDenied": "スタッフ権限では Webhook を直接作成できません。管理者へ依頼するか SmartMonitor をご利用ください。",
+                "sharedWarningTitle": "{{count}} 個のフローで共有中 — URL を変更すると連携中のすべてのプロジェクトに反映されます。",
+                "linkedCount": "{{count}} 件連携中",
+                "updateSharedSubmit": "共有 Webhook を更新 ({{count}})"
+            }
         }
     },
     "smartEnrollPlans": {

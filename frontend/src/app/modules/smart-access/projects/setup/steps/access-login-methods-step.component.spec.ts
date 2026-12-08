@@ -50,6 +50,11 @@ describe('AccessLoginMethodsStepComponent - Legacy OpenCV Deprecation', () => {
             phoneGateway: new FormControl('none'),
             email: new FormControl(true),
             emailGateway: new FormControl('mailgun'),
+            magicLink: new FormControl(false),
+            magicLinkTtlSeconds: new FormControl(600),
+            magicLinkSameBrowser: new FormControl(true),
+            mfaPolicy: new FormControl('off'),
+            mfaIssuer: new FormControl(''),
             faceLiveness: new FormControl(faceLiveness),
             livenessMinScore: new FormControl(livenessMinScore),
             showFaceLivenessRecommendation: new FormControl(true),
@@ -129,5 +134,16 @@ describe('AccessLoginMethodsStepComponent - Legacy OpenCV Deprecation', () => {
         // livenessMinScore slider should not be rendered while disabled
         const livenessSlider = compiled.querySelector('[formControlName="livenessMinScore"]');
         expect(livenessSlider).toBeNull();
+    });
+
+    it('renders Magic Link TTL and same-browser controls when magicLink is enabled', () => {
+        const compiled = fixture.nativeElement as HTMLElement;
+        expect(compiled.querySelector('[formControlName="magicLinkTtlSeconds"]')).toBeNull();
+
+        loginSettings.get('magicLink')?.setValue(true);
+        fixture.detectChanges();
+
+        expect(compiled.querySelector('[formControlName="magicLinkTtlSeconds"]')).not.toBeNull();
+        expect(compiled.querySelector('[formControlName="magicLinkSameBrowser"]')).not.toBeNull();
     });
 });

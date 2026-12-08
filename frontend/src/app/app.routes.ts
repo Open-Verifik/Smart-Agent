@@ -23,6 +23,22 @@ export const appRoutes: Route[] = [
             ),
     },
 
+    {
+        path: 'smart-access-callback',
+        loadComponent: () =>
+            import('app/modules/smart-access/callback/smart-access-callback.component').then(
+                (m) => m.SmartAccessCallbackComponent
+            ),
+    },
+
+    {
+        path: 'smart-access-preview',
+        loadComponent: () =>
+            import('app/modules/smart-access/callback/smart-access-callback.component').then(
+                (m) => m.SmartAccessCallbackComponent
+            ),
+    },
+
     /** Standalone plate report (no Verifik shell — for public / white-label domains). */
     {
         path: 'reporte-placa',

@@ -1,0 +1,126 @@
+:host {
+    display: block;
+
+    .sa-tablist {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 0.25rem;
+        border-bottom: 1px solid rgb(231 229 228 / 0.9);
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    .sa-tab {
+        position: relative;
+        appearance: none;
+        border: 0;
+        background: transparent;
+        padding: 0.65rem 0.85rem;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        white-space: nowrap;
+        color: rgb(120 113 108);
+        cursor: pointer;
+
+        &:hover {
+            color: rgb(12 10 9);
+        }
+
+        &:focus-visible {
+            outline: 2px solid rgb(37 99 235);
+            outline-offset: -2px;
+            border-radius: 0.5rem;
+        }
+
+        &[aria-selected='true'] {
+            color: rgb(12 10 9);
+
+            &::after {
+                content: '';
+                position: absolute;
+                inset: auto 0.25rem 0;
+                border-block-end: 2.5px solid rgb(37 99 235);
+            }
+        }
+    }
+
+    .sa-copy-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 28px;
+        min-block-size: 28px;
+        padding: 0.25rem 0.65rem;
+        border-radius: 0.55rem;
+        border: 1px solid rgb(214 211 209);
+        background: #fff;
+        color: rgb(28 25 23);
+        font-size: 0.72rem;
+        font-weight: 600;
+        cursor: pointer;
+
+        &:hover {
+            background: rgb(245 245 244);
+        }
+    }
+
+    .sa-copy-icon-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 28px;
+        min-block-size: 28px;
+        border-radius: 0.5rem;
+        border: 1px solid rgb(214 211 209);
+        background: #fff;
+        color: rgb(68 64 60);
+        cursor: pointer;
+    }
+
+    .sa-copy-tip {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: rgb(5 150 105);
+        white-space: nowrap;
+    }
+}
+
+:host-context(.dark) {
+    .sa-tablist {
+        border-bottom-color: rgb(31 41 55);
+    }
+
+    .sa-tab {
+        color: rgb(156 163 175);
+
+        &:hover,
+        &[aria-selected='true'] {
+            color: #fff;
+        }
+
+        &[aria-selected='true']::after {
+            border-block-end-color: rgb(96 165 250);
+        }
+    }
+
+    .sa-copy-btn,
+    .sa-copy-icon-btn {
+        border-color: rgb(55 65 81);
+        background: rgb(17 24 39);
+        color: rgb(229 231 235);
+
+        &:hover {
+            background: rgb(31 41 55);
+        }
+    }
+
+    .sa-copy-tip {
+        color: rgb(52 211 153);
+    }
+}

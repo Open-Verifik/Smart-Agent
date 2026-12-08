@@ -126,7 +126,7 @@
                                                 (change)="onFlowStatusToggle($event, project)"
                                             ></mat-slide-toggle>
                                             @if (teamBadge(project); as tb) {
-                                                <span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                                                <span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
                                                     <span class="h-1.5 w-1.5 rounded-full" [style.backgroundColor]="tb.color || '#6366f1'"></span>
                                                     {{ tb.name }}
                                                 </span>

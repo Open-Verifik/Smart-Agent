@@ -12,7 +12,22 @@ import type {
     ProjectMemberLookupRow,
 } from '../../smart-enroll/projects/smart-enroll-projects.types';
 import { projectHasLoginFlow } from './login-flow.util';
-import type { AccessProject, AccessProjectFlow, AppLoginListFilters, AppLoginRow } from './smart-access-projects.types';
+import type {
+    AccessProject,
+    AccessProjectFlow,
+    AppLoginListFilters,
+    AppLoginRow,
+    AuthDeviceRow,
+    AuthSessionRow,
+    AuthUserRow,
+    PasskeyCredentialRow,
+    SmartAccessAuthProtectionConfig,
+    SmartAccessOidcClientConfig,
+    SmartAccessUsageSummary,
+    SmartAccessWebhookOption,
+    SmartAccessWebhookSigningConfig,
+    SmartAccessWebhookTestResult,
+} from './smart-access-projects.types';
 
 const LOGIN_TYPE = 'login';
 
@@ -237,6 +252,310 @@ export class SmartAccessProjectsService {
         return this._http.delete(`${this.apiUrl}/v2/project-members/${memberId}`, {
             headers: this.authHeaders,
         });
+    }
+
+    listAuthUsers(
+        projectId: string,
+        page = 1,
+        perPage = 20,
+        filters: { search?: string; status?: string; sort?: string } = {}
+    ): Observable<PaginatedResponse<AuthUserRow>> {
+        const params: Record<string, string> = {
+            project: projectId,
+            page: String(page),
+            perPage: String(perPage),
+            sort: filters.sort?.trim() || '-lastLoginAt',
+        };
+        if (filters.search?.trim()) params['search'] = filters.search.trim();
+        if (filters.status && filters.status !== 'all') params['status'] = filters.status;
+        return this._http.get<PaginatedResponse<AuthUserRow>>(`${this.apiUrl}/v3/auth/users`, {
+            params,
+            headers: this.authHeaders,
+        });
+    }
+
+    blockAuthUser(userId: string, reason = ''): Observable<{ data: { user: AuthUserRow; revokedSessions: number } }> {
+        return this._http.post<{ data: { user: AuthUserRow; revokedSessions: number } }>(
+            `${this.apiUrl}/v3/auth/users/${userId}/block`,
+            { reason },
+            { headers: this.authHeaders }
+        );
+    }
+
+    unblockAuthUser(userId: string): Observable<{ data: AuthUserRow }> {
+        return this._http.post<{ data: AuthUserRow }>(
+            `${this.apiUrl}/v3/auth/users/${userId}/unblock`,
+            {},
+            { headers: this.authHeaders }
+        );
+    }
+
+    eraseAuthUser(userId: string): Observable<{ data: { erased: boolean; userId: string; deletedSessions: number } }> {
+        return this._http.delete<{ data: { erased: boolean; userId: string; deletedSessions: number } }>(
+            `${this.apiUrl}/v3/auth/users/${userId}`,
+            { headers: this.authHeaders }
+        );
+    }
+
+    resetAuthUserMfa(userId: string): Observable<{ data: { reset: boolean; userId: string; deletedFactors: number } }> {
+        return this._http.delete<{ data: { reset: boolean; userId: string; deletedFactors: number } }>(
+            `${this.apiUrl}/v3/auth/users/${userId}/mfa`,
+            { headers: this.authHeaders }
+        );
+    }
+
+    listAuthSessions(
+        projectId: string,
+        page = 1,
+        perPage = 20,
+        filters: { authUser?: string; status?: string; sort?: string } = {}
+    ): Observable<PaginatedResponse<AuthSessionRow>> {
+        const params: Record<string, string> = {
+            project: projectId,
+            page: String(page),
+            perPage: String(perPage),
+            sort: filters.sort?.trim() || '-createdAt',
+        };
+        if (filters.authUser) params['authUser'] = filters.authUser;
+        if (filters.status && filters.status !== 'all') params['status'] = filters.status;
+        return this._http.get<PaginatedResponse<AuthSessionRow>>(`${this.apiUrl}/v3/auth/sessions`, {
+            params,
+            headers: this.authHeaders,
+        });
+    }
+
+    revokeAuthSession(sessionId: string, reason = 'admin_revoked'): Observable<{ data: AuthSessionRow }> {
+        return this._http.post<{ data: AuthSessionRow }>(
+            `${this.apiUrl}/v3/auth/sessions/${sessionId}/revoke`,
+            { reason },
+            { headers: this.authHeaders }
+        );
+    }
+
+    revokeAllAuthSessions(payload: { authUser?: string; project?: string; reason?: string }): Observable<{ data: { revokedCount: number } }> {
+        return this._http.post<{ data: { revokedCount: number } }>(
+            `${this.apiUrl}/v3/auth/sessions/revoke-all`,
+            payload,
+            { headers: this.authHeaders }
+        );
+    }
+
+    listPasskeys(
+        projectId: string,
+        page = 1,
+        perPage = 20,
+        filters: { authUser?: string; status?: string } = {}
+    ): Observable<PaginatedResponse<PasskeyCredentialRow>> {
+        const params: Record<string, string> = {
+            project: projectId,
+            page: String(page),
+            perPage: String(perPage),
+        };
+        if (filters.authUser) params['authUser'] = filters.authUser;
+        if (filters.status) params['status'] = filters.status;
+        return this._http.get<PaginatedResponse<PasskeyCredentialRow>>(`${this.apiUrl}/v3/passkeys`, {
+            params,
+            headers: this.authHeaders,
+        });
+    }
+
+    revokePasskey(passkeyId: string): Observable<{ data: PasskeyCredentialRow }> {
+        return this._http.delete<{ data: PasskeyCredentialRow }>(`${this.apiUrl}/v3/passkeys/${passkeyId}`, {
+            headers: this.authHeaders,
+        });
+    }
+
+    getOidcClientConfig(projectFlowId: string): Observable<{ data: SmartAccessOidcClientConfig }> {
+        return this._http.get<{ data: SmartAccessOidcClientConfig }>(
+            `${this.apiUrl}/v3/oidc/clients/${projectFlowId}`,
+            { headers: this.authHeaders }
+        );
+    }
+
+    updateOidcClientConfig(
+        projectFlowId: string,
+        payload: Record<string, unknown>
+    ): Observable<{ data: SmartAccessOidcClientConfig }> {
+        return this._http.put<{ data: SmartAccessOidcClientConfig }>(
+            `${this.apiUrl}/v3/oidc/clients/${projectFlowId}`,
+            payload,
+            { headers: this.authHeaders }
+        );
+    }
+
+    rotateOidcClientSecret(
+        projectFlowId: string
+    ): Observable<{ data: { clientId: string; clientSecret: string; clientSecretPreview: string } }> {
+        return this._http.post<{ data: { clientId: string; clientSecret: string; clientSecretPreview: string } }>(
+            `${this.apiUrl}/v3/oidc/clients/${projectFlowId}/rotate-secret`,
+            {},
+            { headers: this.authHeaders }
+        );
+    }
+
+    getWebhookSigningConfig(projectFlowId: string): Observable<{ data: SmartAccessWebhookSigningConfig }> {
+        return this._http.get<{ data: SmartAccessWebhookSigningConfig }>(
+            `${this.apiUrl}/v3/auth/webhooks/${projectFlowId}/signing`,
+            { headers: this.authHeaders }
+        );
+    }
+
+    rotateWebhookSigningSecret(
+        projectFlowId: string
+    ): Observable<{ data: { projectFlowId: string; hasSigningSecret: boolean; signingSecret: string; signingSecretPreview: string } }> {
+        return this._http.post<{
+            data: { projectFlowId: string; hasSigningSecret: boolean; signingSecret: string; signingSecretPreview: string };
+        }>(`${this.apiUrl}/v3/auth/webhooks/${projectFlowId}/signing/rotate`, {}, { headers: this.authHeaders });
+    }
+
+    sendTestAuthWebhook(projectFlowId: string): Observable<{ data: SmartAccessWebhookTestResult }> {
+        return this._http.post<{ data: SmartAccessWebhookTestResult }>(
+            `${this.apiUrl}/v3/auth/webhooks/${projectFlowId}/test`,
+            {},
+            { headers: this.authHeaders }
+        );
+    }
+
+    listAccountWebhooks(): Observable<SmartAccessWebhookOption[]> {
+        return this._http
+            .get<{ data: SmartAccessWebhookOption[] }>(`${this.apiUrl}/v2/webhooks`, {
+                params: {
+                    where_isActive: 'true',
+                    populates: ['projectFlow.project'],
+                    populateSelects: '{"project":"name","projectFlow":"project name type"}',
+                },
+                headers: this.authHeaders,
+            })
+            .pipe(map((res) => (Array.isArray(res?.data) ? res.data : [])));
+    }
+
+    createWebhook(payload: {
+        name: string;
+        url: string;
+        flowId?: string;
+    }): Observable<{ data: SmartAccessWebhookOption }> {
+        return this._http.post<{ data: SmartAccessWebhookOption }>(
+            `${this.apiUrl}/v2/webhooks`,
+            {
+                name: payload.name,
+                url: payload.url,
+                isActive: true,
+                ...(payload.flowId ? { link: [payload.flowId] } : {}),
+            },
+            { headers: this.authHeaders }
+        );
+    }
+
+    updateWebhookEndpoint(
+        webhookId: string,
+        payload: { url: string; name?: string }
+    ): Observable<{ data: SmartAccessWebhookOption }> {
+        return this._http.put<{ data: SmartAccessWebhookOption }>(
+            `${this.apiUrl}/v2/webhooks/${webhookId}`,
+            {
+                url: payload.url,
+                ...(payload.name ? { name: payload.name } : {}),
+                isActive: true,
+            },
+            { headers: this.authHeaders }
+        );
+    }
+
+    linkFlowIntegrations(
+        flowId: string,
+        payload: { webhook?: string | null; redirectUrl?: string }
+    ): Observable<{ data: AccessProjectFlow }> {
+        const integrations: Record<string, unknown> = {};
+        const body: Record<string, unknown> = {};
+        if (payload.webhook !== undefined) {
+            integrations['webhook'] = payload.webhook;
+            body['webhook'] = payload.webhook;
+        }
+        if (payload.redirectUrl !== undefined) {
+            integrations['redirectUrl'] = payload.redirectUrl;
+        }
+        body['integrations'] = integrations;
+        return this.updateProjectFlow(flowId, body);
+    }
+
+    testWebhookUrlPreflight(
+        url: string
+    ): Observable<{ data: { status: string; statusCode?: number; message?: string } }> {
+        return this._http.post<{ data: { status: string; statusCode?: number; message?: string } }>(
+            `${this.apiUrl}/v2/webhooks/test`,
+            { url },
+            { headers: this.authHeaders }
+        );
+    }
+
+    getAuthProtectionConfig(projectFlowId: string): Observable<{ data: SmartAccessAuthProtectionConfig }> {
+        return this._http.get<{ data: SmartAccessAuthProtectionConfig }>(
+            `${this.apiUrl}/v3/auth/protection/${projectFlowId}`,
+            { headers: this.authHeaders }
+        );
+    }
+
+    updateAuthProtectionConfig(
+        projectFlowId: string,
+        payload: Record<string, unknown>
+    ): Observable<{ data: SmartAccessAuthProtectionConfig }> {
+        return this._http.put<{ data: SmartAccessAuthProtectionConfig }>(
+            `${this.apiUrl}/v3/auth/protection/${projectFlowId}`,
+            payload,
+            { headers: this.authHeaders }
+        );
+    }
+
+    setAttackMode(
+        projectFlowId: string,
+        payload: { enabled: boolean; durationHours?: number }
+    ): Observable<{ data: SmartAccessAuthProtectionConfig }> {
+        return this._http.post<{ data: SmartAccessAuthProtectionConfig }>(
+            `${this.apiUrl}/v3/auth/protection/${projectFlowId}/attack-mode`,
+            payload,
+            { headers: this.authHeaders }
+        );
+    }
+
+    listAuthDevices(projectFlowId: string, page = 1, perPage = 10): Observable<PaginatedResponse<AuthDeviceRow>> {
+        return this._http.get<PaginatedResponse<AuthDeviceRow>>(
+            `${this.apiUrl}/v3/auth/protection/${projectFlowId}/devices`,
+            {
+                params: { page: String(page), perPage: String(perPage) },
+                headers: this.authHeaders,
+            }
+        );
+    }
+
+    blockAuthDevice(projectFlowId: string, deviceId: string, reason = 'operator_blocked'): Observable<{ data: AuthDeviceRow }> {
+        return this._http.post<{ data: AuthDeviceRow }>(
+            `${this.apiUrl}/v3/auth/protection/${projectFlowId}/devices/${deviceId}/block`,
+            { reason },
+            { headers: this.authHeaders }
+        );
+    }
+
+    unblockAuthDevice(projectFlowId: string, deviceId: string): Observable<{ data: AuthDeviceRow }> {
+        return this._http.post<{ data: AuthDeviceRow }>(
+            `${this.apiUrl}/v3/auth/protection/${projectFlowId}/devices/${deviceId}/unblock`,
+            {},
+            { headers: this.authHeaders }
+        );
+    }
+
+    getAuthUsageSummary(projectId: string): Observable<{ data: SmartAccessUsageSummary }> {
+        return this._http.get<{ data: SmartAccessUsageSummary }>(`${this.apiUrl}/v3/auth/usage`, {
+            params: { project: projectId },
+            headers: this.authHeaders,
+        });
+    }
+
+    setSandboxMode(enabled: boolean): Observable<{ data: { clientId: string; sandboxMode: boolean } }> {
+        return this._http.post<{ data: { clientId: string; sandboxMode: boolean } }>(
+            `${this.apiUrl}/v3/auth/usage/sandbox-mode`,
+            { enabled },
+            { headers: this.authHeaders }
+        );
     }
 
     private _fetchStaffProjectIds(staffId: string): Observable<string[]> {
