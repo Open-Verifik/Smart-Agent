@@ -6773,7 +6773,8 @@
             "emptyFoldersTitle": "还没有文件夹",
             "emptyFoldersBody": "创建文件夹来整理常用接口，或从分类中固定 API 以便快速访问。",
             "browseCategories": "浏览分类",
-            "noFolderResults": "没有匹配的文件夹或已保存接口"
+            "noFolderResults": "没有匹配的文件夹或已保存接口",
+            "folderActions": "文件夹 {{name}} 的操作"
         },
         "requestEditor": {
             "title": "请求",
@@ -7152,7 +7153,9 @@
         "sidebar": {
             "title": "您的聊天",
             "newChat": "新聊天",
-            "noHistory": "暂无历史记录。开始聊天吧！"
+            "noHistory": "暂无历史记录。开始聊天吧！",
+            "searchPlaceholder": "搜索对话...",
+            "noSearchMatches": "没有匹配的对话。"
         },
         "agentInfo": {
             "title": "代理身份 (ERC8004)",
@@ -7275,6 +7278,41 @@
             "message": "确定要删除此对话吗？此操作无法撤销。",
             "confirm": "删除",
             "cancel": "取消"
+        },
+        "launchpad": {
+            "badge": "AI 验证实验场",
+            "title": "实时验证公民身份、车辆、企业与证件",
+            "subtitle": "Mini-RAG 每轮自动从 193 个全球及拉美官方登记库中匹配最佳接口。",
+            "coTitle": "CO · 身份验证",
+            "coDesc": "通过 Registraduría 验证 CC / CE 证件",
+            "coPrompt": "验证哥伦比亚公民身份证 CC：",
+            "mxTitle": "MX · 登记查询",
+            "mxDesc": "验证墨西哥 CURP 身份与税务登记",
+            "mxPrompt": "验证墨西哥 CURP：",
+            "amlTitle": "AML · 制裁名单",
+            "amlDesc": "筛查 OFAC 与国际刑警组织制裁名单",
+            "amlPrompt": "查询以下姓名的 OFAC 与国际刑警制裁记录：",
+            "ocrTitle": "OCR · 视觉识别",
+            "ocrDesc": "上传证件照片或条形码以提取信息",
+            "ocrPrompt": "从此证件图像中提取所有身份字段"
+        },
+        "result": {
+            "summaryTab": "摘要",
+            "jsonTab": "JSON",
+            "copyJson": "复制 JSON",
+            "copied": "已复制",
+            "openInPostman": "在 Postman 中查看 →",
+            "statusVerified": "已验证",
+            "statusWarning": "需复核",
+            "statusError": "错误",
+            "statusCompleted": "已完成",
+            "ragTraceLabel": "Mini-RAG 路由",
+            "ragCatalogCount": "已匹配 {{selected}} / {{total}} 个接口",
+            "ragDetectedCountry": "地区："
+        },
+        "composer": {
+            "enterHint": "Enter 发送 · Shift+Enter 换行",
+            "attachTitle": "附加身份证件图像"
         }
     },
     "history": {

@@ -7056,7 +7056,8 @@
             "emptyFoldersTitle": "Aún no tienes carpetas",
             "emptyFoldersBody": "Crea una carpeta para organizar tus endpoints frecuentes o fija APIs desde Categorías para acceder rápido.",
             "browseCategories": "Ver categorías",
-            "noFolderResults": "No hay carpetas ni endpoints guardados que coincidan"
+            "noFolderResults": "No hay carpetas ni endpoints guardados que coincidan",
+            "folderActions": "Acciones de carpeta para {{name}}"
         },
         "requestEditor": {
             "title": "Solicitud",
@@ -7435,7 +7436,9 @@
         "sidebar": {
             "title": "Tus Chats",
             "newChat": "Nuevo Chat",
-            "noHistory": "Aún no hay historial. ¡Inicia un chat!"
+            "noHistory": "Aún no hay historial. ¡Inicia un chat!",
+            "searchPlaceholder": "Buscar conversaciones...",
+            "noSearchMatches": "No hay conversaciones que coincidan."
         },
         "agentInfo": {
             "title": "Identidad del Agente (ERC8004)",
@@ -7558,6 +7561,41 @@
             "message": "¿Estás seguro de que quieres eliminar esta conversación? Esta acción no se puede deshacer.",
             "confirm": "Eliminar",
             "cancel": "Cancelar"
+        },
+        "launchpad": {
+            "badge": "Playground de Validación IA",
+            "title": "Verifica ciudadanos, vehículos, empresas o documentos",
+            "subtitle": "Mini-RAG selecciona los endpoints óptimos entre 193 registros globales y de LATAM en cada turno.",
+            "coTitle": "CO · Cédula",
+            "coDesc": "Valida registros CC / CE en Registraduría",
+            "coPrompt": "Verificar ciudadano colombiano con CC ",
+            "mxTitle": "MX · Registro CURP",
+            "mxDesc": "Valida CURP y registro fiscal SAT",
+            "mxPrompt": "Validar CURP mexicana ",
+            "amlTitle": "AML · Listas",
+            "amlDesc": "Consulta listas OFAC e Interpol por nombre",
+            "amlPrompt": "Consultar sanciones OFAC e Interpol para ",
+            "ocrTitle": "OCR · Visión",
+            "ocrDesc": "Adjunta foto de documento o código para extraer datos",
+            "ocrPrompt": "Extrae todos los campos de identidad de esta imagen"
+        },
+        "result": {
+            "summaryTab": "Resumen",
+            "jsonTab": "JSON",
+            "copyJson": "Copiar JSON",
+            "copied": "Copiado",
+            "openInPostman": "Abrir en Postman →",
+            "statusVerified": "Verificado",
+            "statusWarning": "Revisar",
+            "statusError": "Error",
+            "statusCompleted": "Completado",
+            "ragTraceLabel": "Ruteo Mini-RAG",
+            "ragCatalogCount": "{{selected}} de {{total}} endpoints",
+            "ragDetectedCountry": "Región:"
+        },
+        "composer": {
+            "enterHint": "Enter para enviar · Shift+Enter nueva línea",
+            "attachTitle": "Adjuntar imagen de documento"
         }
     },
     "history": {
