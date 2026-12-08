@@ -1,7 +1,7 @@
-import { CdkTextareaAutosize, TextFieldModule } from '@angular/cdk/text-field';
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, inject, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import * as QRCode from 'qrcode';
 
 import { HttpClient } from '@angular/common/http';
@@ -23,6 +23,12 @@ import {
     MessageDisplayView,
     prepareMessageForDisplay,
 } from './utils/chat-message-display.util';
+import {
+    buildPostmanPrefillFromChat,
+    extractResultSummaryCard,
+    POSTMAN_HISTORY_PREFILL_STORAGE_KEY,
+    ResultSummaryCard,
+} from './utils/chat-result-summary.util';
 import {
     CHAT_IMAGE_MAX_PAYLOAD_BYTES,
     CHAT_IMAGE_MAX_SOURCE_FILE_BYTES,
@@ -74,11 +80,29 @@ interface PaymentRequired {
     }>;
 }
 
+interface RagCandidate {
+    id: string;
+    name: string;
+    country?: string;
+    category?: string;
+    priceUsd?: number;
+    score?: number;
+}
+
+interface RagContext {
+    catalogSize: number;
+    selectedCount: number;
+    detectedCountries?: string[];
+    candidates?: RagCandidate[];
+}
+
 interface ChatMessage {
     role: 'user' | 'assistant' | 'system';
     content: string;
     tool_call?: ToolCall;
     payment_required?: PaymentRequired;
+    rag_context?: RagContext;
+    elapsedMs?: number;
     data?: any;
     proof?: string;
     images?: string[];
@@ -86,6 +110,12 @@ interface ChatMessage {
     paymentCurrency?: 'AVAX' | 'VKA';
     paymentAmount?: string;
     paymentStatus?: 'pending' | 'processing' | 'confirmed';
+}
+
+interface RenderedChatMessage {
+    msg: ChatMessage;
+    display: MessageDisplayView;
+    summary: ResultSummaryCard | null;
 }
 
 interface ConversationSummary {
@@ -122,6 +152,7 @@ interface AgentFeedback {
 }
 
 interface AgentInfo {
+    agentTokenId?: number;
     identity: AgentIdentity;
     reputation: AgentReputation | null;
     feedbacks?: AgentFeedback[];
@@ -133,7 +164,6 @@ interface AgentInfo {
     imports: [
         CommonModule,
         FormsModule,
-        TextFieldModule,
         MatIconModule,
         MatButtonModule,
         MatProgressSpinnerModule,
@@ -148,10 +178,16 @@ interface AgentInfo {
 })
 export class ChatComponent implements OnInit {
     protected readonly window = window; // Expose window for template
-    @ViewChild('scrollContainer') private scrollContainer!: ElementRef;
-    @ViewChild(CdkTextareaAutosize) private messageInputAutosize?: CdkTextareaAutosize;
+    @ViewChild('scrollContainer') private scrollContainer!: ElementRef<HTMLElement>;
+    @ViewChild('composerInput') private composerInput?: ElementRef<HTMLTextAreaElement>;
+    @ViewChild('fileInput') private fileInput?: ElementRef<HTMLInputElement>;
+    @ViewChild('agentInfoDialog') private agentInfoDialog?: ElementRef<HTMLDialogElement>;
+    @ViewChild('walletDialog') private walletDialog?: ElementRef<HTMLDialogElement>;
+    @ViewChild('imagePreviewDialog') private imagePreviewDialog?: ElementRef<HTMLDialogElement>;
 
     private readonly _transloco = inject(TranslocoService);
+    private readonly _router = inject(Router);
+    private _dialogBackdropPointerDownTarget: EventTarget | null = null;
 
     /** Prevents parallel /api/agent/info requests (modal open + feedback refresh). */
     private agentInfoRequestInFlight = false;
@@ -234,6 +270,26 @@ export class ChatComponent implements OnInit {
     }
     isRenamingId = signal<string | null>(null); // ID of conversation being renamed
     renameInput = signal('');
+    sidebarSearchQuery = signal('');
+    filteredConversations = computed(() => {
+        const q = this.sidebarSearchQuery().trim().toLowerCase();
+        const list = this.conversations();
+        if (!q) return list;
+        return list.filter((conv) => (conv.title || 'New Conversation').toLowerCase().includes(q));
+    });
+
+    resultViewMode = signal<Record<number, 'summary' | 'json'>>({});
+    copiedMessageIndex = signal<number | null>(null);
+    renderedMessages = computed<RenderedChatMessage[]>(() =>
+        this.messages().map((msg) => {
+            const display = prepareMessageForDisplay(msg);
+            const hasStructuredData = display.displayData !== undefined && display.displayData !== null;
+            const summary = hasStructuredData
+                ? extractResultSummaryCard(display.displayData, display.displayToolCall)
+                : null;
+            return { msg, display, summary };
+        }),
+    );
 
     constructor(
         private http: HttpClient,
@@ -386,43 +442,101 @@ export class ChatComponent implements OnInit {
             localStorage.removeItem('currentConversationId');
         }
 
-        // Reset UI State immediately
+        // Reset UI state immediately to the clean Launchpad empty state.
+        // Server conversation persistence is deferred until the user actually sends a message.
         this.currentConversationId.set(null);
         this.userInput.set('');
-        this.messageInputAutosize?.reset();
+        this.resetComposerHeight();
         this.pendingAttachments.set([]);
         this.thinkingSteps.set([]);
         this.currentThinkingStep.set('');
         this.isLoading.set(false);
+        this.resultViewMode.set({});
         this.messages.set([]);
-
-        // Welcome message
-        const identity = this.agentInfo()?.identity;
-        const welcomeMsg = identity
-            ? `Hello! I am ${identity.name}. ${identity.description} How can I assist you today?`
-            : 'Hello! I am your Verifik AI Agent. I can help you validate identities using the x402 protocol on Avalanche. How can I assist you today?';
-
-        // We show welcome message temporarily.
-        this.messages.set([{ role: 'assistant', content: welcomeMsg }]);
-
-        // Persist immediately if this is a user action (clearStorage usually implies reset/new)
-        if (clearStorage) {
-            const payload = {
-                mode: this.chatMode(),
-                walletAddress:
-                    this.chatMode() === 'credits' ? this.getUserId() : this.walletAddress(),
-            };
-            this.http.post<any>(`${this.apiUrl}/conversations`, payload).subscribe({
-                next: (conv) => {
-                    // Set the new ID
-                    this.currentConversationId.set(conv.id);
-                    localStorage.setItem('currentConversationId', conv.id);
-                    // Refresh list so it appears in sidebar
-                    this.loadConversations();
-                },
-                error: (err) => console.error('Failed to create new chat', err),
-            });
+        if (window.innerWidth < 1024 && clearStorage) {
+            this.isSidebarOpen.set(false);
         }
+    }
+
+    applyPresetKey(translationKey: string) {
+        this.applyPresetPrompt(this._transloco.translate(translationKey));
+    }
+
+    applyPresetPrompt(promptText: string) {
+        this.userInput.set(promptText);
+        setTimeout(() => {
+            const el = this.composerInput?.nativeElement;
+            if (!el) return;
+            el.focus();
+            el.setSelectionRange(promptText.length, promptText.length);
+            this.onComposerInput();
+        });
+    }
+
+    triggerOcrPreset() {
+        if (!this.userInput().trim()) {
+            const defaultPrompt = this._transloco.translate('chat.launchpad.ocrPrompt');
+            this.userInput.set(defaultPrompt);
+        }
+        this.fileInput?.nativeElement?.click();
+        setTimeout(() => this.composerInput?.nativeElement?.focus());
+    }
+
+    getResultMode(index: number): 'summary' | 'json' {
+        return this.resultViewMode()[index] ?? 'summary';
+    }
+
+    getStatusPillClasses(tone: 'verified' | 'warning' | 'error' | 'neutral'): string {
+        switch (tone) {
+            case 'verified':
+                return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300';
+            case 'warning':
+                return 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300';
+            case 'error':
+                return 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300';
+            default:
+                return 'bg-stone-100 text-stone-700 dark:bg-gray-800 dark:text-gray-300';
+        }
+    }
+
+    setResultMode(index: number, mode: 'summary' | 'json') {
+        this.resultViewMode.update((prev) => ({ ...prev, [index]: mode }));
+    }
+
+    async copyResultJson(index: number, rawJson: string) {
+        try {
+            await navigator.clipboard.writeText(rawJson);
+            this.copiedMessageIndex.set(index);
+            setTimeout(() => {
+                if (this.copiedMessageIndex() === index) {
+                    this.copiedMessageIndex.set(null);
+                }
+            }, 1800);
+        } catch (err) {
+            console.warn('Clipboard copy failed:', err);
+        }
+    }
+
+    inspectInPostman(toolCall?: ToolCall) {
+        if (!toolCall?.tool) return;
+        const payload = buildPostmanPrefillFromChat(toolCall, this.chatMode());
+        if (payload) {
+            sessionStorage.setItem(POSTMAN_HISTORY_PREFILL_STORAGE_KEY, JSON.stringify(payload));
+        }
+        this._router.navigate(['/postman'], { queryParams: { code: toolCall.tool } });
+    }
+
+    onComposerInput() {
+        const el = this.composerInput?.nativeElement;
+        if (!el) return;
+        if (typeof CSS !== 'undefined' && CSS.supports?.('field-sizing', 'content')) return;
+        el.style.height = 'auto';
+        el.style.height = `${Math.min(el.scrollHeight, 176)}px`;
+    }
+
+    private resetComposerHeight() {
+        const el = this.composerInput?.nativeElement;
+        if (el) el.style.height = '';
     }
 
     startRenaming(conv: ConversationSummary, event: Event) {
@@ -506,12 +620,6 @@ export class ChatComponent implements OnInit {
     // --- Existing Logic ---
 
     async loadAgentInfo(force = false) {
-        if (!this.hasWalletAuth()) {
-            this.agentInfo.set(null);
-            this.isLoadingAgentInfo.set(false);
-            return;
-        }
-
         if (!force && this.agentInfo()) {
             return;
         }
@@ -543,13 +651,27 @@ export class ChatComponent implements OnInit {
     }
 
     toggleAgentInfoModal() {
-        const willOpen = !this.showAgentInfoModal();
-        this.showAgentInfoModal.set(willOpen);
+        const dialog = this.agentInfoDialog?.nativeElement;
+        if (dialog?.open) {
+            this.closeAgentInfoModal();
+            return;
+        }
+        this.showAgentInfoModal.set(true);
+        dialog?.showModal();
 
-        // On-chain agent card is only useful for wallet/x402 users; credits-only skips it.
-        if (willOpen && this.hasWalletAuth() && !this.agentInfo()) {
+        if (!this.agentInfo()) {
             void this.loadAgentInfo();
         }
+    }
+
+    closeAgentInfoModal() {
+        this.showAgentInfoModal.set(false);
+        const dialog = this.agentInfoDialog?.nativeElement;
+        if (dialog?.open) dialog.close();
+    }
+
+    onAgentInfoDialogClosed() {
+        this.showAgentInfoModal.set(false);
     }
 
     openAuthModal() {
@@ -669,6 +791,9 @@ export class ChatComponent implements OnInit {
 
     onInputKeydown(event: KeyboardEvent): void {
         if (event.key !== 'Enter' || event.shiftKey) return;
+        if (event.isComposing || (event as KeyboardEvent & { keyCode?: number }).keyCode === 229) {
+            return;
+        }
 
         event.preventDefault();
         this.sendMessage();
@@ -724,7 +849,7 @@ export class ChatComponent implements OnInit {
         this.messages.update((msgs) => [...msgs, userMsg]);
 
         this.userInput.set('');
-        this.messageInputAutosize?.reset();
+        this.resetComposerHeight();
         this.pendingAttachments.set([]);
         this.isLoading.set(true);
         this.scrollToBottom();
@@ -786,6 +911,8 @@ export class ChatComponent implements OnInit {
                     content: response.content,
                     tool_call: response.tool_call,
                     payment_required: response.payment_required,
+                    rag_context: response.rag_context,
+                    elapsedMs: response.elapsedMs,
                     data: response.data,
                     proof: proof,
                     images: response.images, // Backend should return image URLs if any were processed/saved
@@ -795,17 +922,23 @@ export class ChatComponent implements OnInit {
                 this.scrollToBottom();
 
                 if (msg.data && msg.role === 'assistant') {
-                    // Find the most recent payment message and mark it as confirmed
-                    const paymentMsgs = this.messages()
-                        .filter((m) => m.role === 'system' && (m.paymentTx || m.content.includes('TX:')))
-                        .reverse(); // Get most recent first
-                    
-                    if (paymentMsgs.length > 0) {
-                        const paymentMsg = paymentMsgs[0];
-                        const txHash = paymentMsg.paymentTx || this.extractPaymentTxHash(paymentMsg.content);
+                    // Find the most recent payment message without mutating arrays
+                    const currentMsgs = this.messages();
+                    let latestPaymentMsg: ChatMessage | null = null;
+                    for (let idx = currentMsgs.length - 1; idx >= 0; idx--) {
+                        const m = currentMsgs[idx];
+                        if (m.role === 'system' && (m.paymentTx || m.content.includes('TX:'))) {
+                            latestPaymentMsg = m;
+                            break;
+                        }
+                    }
+
+                    if (latestPaymentMsg) {
+                        const txHash =
+                            latestPaymentMsg.paymentTx ||
+                            this.extractPaymentTxHash(latestPaymentMsg.content);
                         if (txHash) {
                             this.lastPaymentTx.set(txHash);
-                            // Mark payment as confirmed since we got a successful response
                             this.updatePaymentMessageStatus(txHash, 'confirmed');
                         }
                     }
@@ -854,7 +987,7 @@ export class ChatComponent implements OnInit {
             panelClass: 'agent-feedback-dialog',
             backdropClass: 'backdrop-blur-sm',
             data: {
-                agentTokenId: 1,
+                agentTokenId: this.agentInfo()?.agentTokenId ?? 1,
                 paymentTxHash: this.lastPaymentTx(),
             },
         });
@@ -1117,16 +1250,14 @@ export class ChatComponent implements OnInit {
         if (this.lastPaymentTx()) {
             paymentTx = this.lastPaymentTx();
         } else {
-            // Try to extract from payment messages (get the most recent one)
-            const paymentMsgs = this.messages()
-                .filter((m) => m.role === 'system' && m.content.includes('TX:'))
-                .reverse(); // Get most recent first
-            
-            for (const paymentMsg of paymentMsgs) {
+            const currentMsgs = this.messages();
+            for (let idx = currentMsgs.length - 1; idx >= 0; idx--) {
+                const paymentMsg = currentMsgs[idx];
+                if (paymentMsg.role !== 'system' || !paymentMsg.content.includes('TX:')) continue;
                 const txMatch = paymentMsg.content.match(/TX: (0x[a-fA-F0-9]+)/);
                 if (txMatch) {
                     paymentTx = txMatch[1];
-                    break; // Use the most recent payment transaction
+                    break;
                 }
             }
         }
@@ -1182,11 +1313,27 @@ export class ChatComponent implements OnInit {
     toastMessage = signal<string>('');
 
     async toggleWalletModal() {
-        this.showWalletModal.update((show) => !show);
-        if (this.showWalletModal() && this.walletAddress()) {
+        const dialog = this.walletDialog?.nativeElement;
+        if (dialog?.open) {
+            this.closeWalletModal();
+            return;
+        }
+        this.showWalletModal.set(true);
+        dialog?.showModal();
+        if (this.walletAddress()) {
             this.generateQrCode(this.walletAddress());
             await this.refreshBalance();
         }
+    }
+
+    closeWalletModal() {
+        this.showWalletModal.set(false);
+        const dialog = this.walletDialog?.nativeElement;
+        if (dialog?.open) dialog.close();
+    }
+
+    onWalletDialogClosed() {
+        this.showWalletModal.set(false);
     }
 
     generateQrCode(address: string) {
@@ -1200,10 +1347,39 @@ export class ChatComponent implements OnInit {
 
     openImagePreview(image: string) {
         this.previewImage.set(image);
+        const dialog = this.imagePreviewDialog?.nativeElement;
+        if (dialog && !dialog.open) dialog.showModal();
     }
 
     closeImagePreview() {
         this.previewImage.set(null);
+        const dialog = this.imagePreviewDialog?.nativeElement;
+        if (dialog?.open) dialog.close();
+    }
+
+    onImagePreviewDialogClosed() {
+        this.previewImage.set(null);
+    }
+
+    /**
+     * Safari 15.4-18.x pointer light-dismiss fallback when `closedBy` is unsupported natively.
+     */
+    onDialogPointerDown(event: PointerEvent) {
+        this._dialogBackdropPointerDownTarget = event.target;
+    }
+
+    onDialogPointerUp(event: PointerEvent, dialog: HTMLDialogElement) {
+        if ('closedBy' in HTMLDialogElement.prototype) return;
+        if (event.target !== dialog || this._dialogBackdropPointerDownTarget !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        const outside =
+            event.clientX < rect.left ||
+            event.clientX > rect.right ||
+            event.clientY < rect.top ||
+            event.clientY > rect.bottom;
+        if (outside && dialog.open) {
+            dialog.close('dismiss');
+        }
     }
 
     async copyAddress() {
@@ -1233,7 +1409,7 @@ export class ChatComponent implements OnInit {
             this.conversations.set([]);
 
             await this.refreshBalance();
-            this.showWalletModal.set(false);
+            this.closeWalletModal();
         }
     }
 
