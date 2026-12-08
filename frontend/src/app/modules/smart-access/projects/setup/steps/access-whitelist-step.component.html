@@ -473,12 +473,7 @@
                                 </span>
                                 <h3>{{ t('smartAccessProjects.setup.whitelist.webhook_title') }}</h3>
                                 <p>
-                                    {{ t('smartAccessProjects.setup.whitelist.webhook_subtitle') }}
-                                    <a
-                                        routerLink="/smart-monitor/webhooks"
-                                        target="_blank"
-                                        class="font-semibold text-stone-900 underline underline-offset-2 hover:text-stone-700 dark:text-white"
-                                    >{{ t('smartAccessProjects.setup.whitelist.webhook_link') }}</a>.
+                                    {{ t('smartAccessProjects.developerKit.webhookConnect.wizardSubtitle') }}
                                 </p>
                             </div>
                             <span class="integrations-panel__status" [title]="selectedWebhookName || ''">
@@ -487,52 +482,76 @@
                         </header>
 
                         <div class="panel-body">
-                            <div class="webhook-row">
-                                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="webhook-field">
-                                    <mat-label>{{ t('smartAccessProjects.setup.whitelist.webhook') }}</mat-label>
-                                    <mat-select formControlName="webhook">
-                                        <mat-option [value]="null">{{ t('smartAccessProjects.setup.whitelist.none') }}</mat-option>
-                                        @for (w of webhookList; track w._id) {
-                                            <mat-option [value]="w._id">{{ w.name || w._id }}</mat-option>
-                                        }
-                                    </mat-select>
-                                    @if (webhooksRefreshing) {
-                                        <mat-spinner matSuffix diameter="16"></mat-spinner>
-                                    }
-                                </mat-form-field>
-
-                                <div class="webhook-actions">
-                                    <button
-                                        type="button"
-                                        class="action-btn"
-                                        [disabled]="webhooksRefreshing"
-                                        (click)="_loadWebhooksPublic()"
-                                    >
-                                        <mat-icon [class.animate-spin]="webhooksRefreshing">refresh</mat-icon>
-                                        <span>{{ t('smartAccessProjects.setup.whitelist.reload') }}</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="action-btn"
-                                        (click)="openWebhookSettings()"
-                                    >
-                                        <mat-icon>open_in_new</mat-icon>
-                                        <span>{{ t('smartAccessProjects.setup.whitelist.manage_webhooks') }}</span>
-                                    </button>
-                                </div>
-                            </div>
-
                             @if (!webhooksRefreshing && webhookList.length === 0) {
-                                <div class="empty-webhook-banner">
-                                    <div class="empty-webhook-banner__text">
-                                        <mat-icon>webhook</mat-icon>
-                                        <span>{{ t('smartEnrollProjects.setup.integrations.webhook.noWebhooksMessage') }}</span>
+                                <app-smart-access-webhook-connect
+                                    mode="wizard"
+                                    [projectId]="projectId"
+                                    [flowId]="projectFlowId"
+                                    [existingWebhooks]="webhookList"
+                                    (wizardSelected)="onWizardWebhookSelected($event)"
+                                ></app-smart-access-webhook-connect>
+                            } @else {
+                                <div class="webhook-row">
+                                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="webhook-field">
+                                        <mat-label>{{ t('smartAccessProjects.setup.whitelist.webhook') }}</mat-label>
+                                        <mat-select formControlName="webhook">
+                                            <mat-option [value]="null">{{ t('smartAccessProjects.setup.whitelist.none') }}</mat-option>
+                                            @for (w of webhookList; track w._id) {
+                                                <mat-option [value]="w._id">{{ w.name || w._id }}</mat-option>
+                                            }
+                                        </mat-select>
+                                        @if (webhooksRefreshing) {
+                                            <mat-spinner matSuffix diameter="16"></mat-spinner>
+                                        }
+                                    </mat-form-field>
+
+                                    <div class="webhook-actions">
+                                        <button
+                                            type="button"
+                                            class="action-btn"
+                                            (click)="showInlineWebhookCreate = !showInlineWebhookCreate"
+                                        >
+                                            <mat-icon>{{ showInlineWebhookCreate ? 'close' : 'add' }}</mat-icon>
+                                            <span>{{
+                                                showInlineWebhookCreate
+                                                    ? t('smartAccessProjects.close')
+                                                    : t('smartAccessProjects.developerKit.webhookConnect.newUrlTab')
+                                            }}</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="action-btn"
+                                            [disabled]="webhooksRefreshing"
+                                            (click)="_loadWebhooksPublic()"
+                                        >
+                                            <mat-icon [class.animate-spin]="webhooksRefreshing">refresh</mat-icon>
+                                            <span>{{ t('smartAccessProjects.setup.whitelist.reload') }}</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="action-btn"
+                                            (click)="openWebhookSettings()"
+                                        >
+                                            <mat-icon>open_in_new</mat-icon>
+                                            <span>{{ t('smartAccessProjects.setup.whitelist.manage_webhooks') }}</span>
+                                        </button>
                                     </div>
-                                    <button type="button" class="empty-webhook-banner__cta" (click)="openWebhookSettings()">
-                                        <span>{{ t('smartEnrollProjects.setup.integrations.webhook.createWebhook') }}</span>
-                                        <mat-icon class="!h-3.5 !w-3.5 !text-sm">arrow_outward</mat-icon>
-                                    </button>
                                 </div>
+
+                                @if (showInlineWebhookCreate) {
+                                    <div class="mt-3">
+                                        <app-smart-access-webhook-connect
+                                            mode="wizard"
+                                            [projectId]="projectId"
+                                            [flowId]="projectFlowId"
+                                            [existingWebhooks]="webhookList"
+                                            [showCancel]="true"
+                                            [autoFocusUrl]="true"
+                                            (wizardSelected)="onWizardWebhookSelected($event)"
+                                            (cancelled)="showInlineWebhookCreate = false"
+                                        ></app-smart-access-webhook-connect>
+                                    </div>
+                                }
                             }
                         </div>
                     </section>

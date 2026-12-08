@@ -40,6 +40,10 @@
                     </div>
                     @if (project() && !loading()) {
                         <div class="flex flex-wrap gap-2">
+                            <button mat-stroked-button type="button" class="shrink-0 rounded-xl" (click)="openUsers()">
+                                <mat-icon class="!h-4 !w-4 mr-1">group</mat-icon>
+                                {{ t('smartAccessProjects.users.title') }}
+                            </button>
                             <button mat-stroked-button type="button" class="shrink-0 rounded-xl" (click)="openRecords()">
                                 {{ t('smartAccessProjects.viewRecords') }}
                             </button>
@@ -60,7 +64,7 @@
         </header>
 
         <!-- ── Main content ── -->
-        <main class="flex flex-auto flex-col px-5 py-8 md:px-8 md:py-10">
+        <main class="flex flex-auto flex-col px-5 pt-6 pb-24 md:px-8 md:pt-8 md:pb-24">
             <div class="mx-auto w-full max-w-5xl">
 
                 @if (loading()) {
@@ -69,16 +73,473 @@
                     </div>
                 } @else if (errorKey()) {
                     <div class="rounded-2xl border border-red-200/90 bg-red-50/90 p-4 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
-                        {{ errorKey()! | transloco }}
+                        {{ t(errorKey()!) }}
                     </div>
                 } @else if (project()) {
                     @let brand = brandingPreview();
                     @let login = loginPreview();
                     @let security = securityPreview();
                     @let integrations = integrationsPreview();
+                    @let ready = readiness();
 
-                    <div class="flex flex-col gap-6">
+                    <!-- ── Sticky Launch Readiness Strip + 5-Tab Bar ── -->
+                    <div class="md:sticky md:top-0 md:z-20 -mx-2 rounded-2xl border border-stone-200/90 bg-white/95 px-4 pt-3.5 shadow-sm backdrop-blur-md dark:border-gray-800 dark:bg-gray-900/95 sm:mx-0 sm:px-5">
+                        <div class="flex flex-wrap items-center justify-between gap-4 pb-3">
+                            <!-- Ring + Readiness Copy -->
+                            <div class="flex min-w-0 items-center gap-3.5">
+                                <div class="sa-ring-wrap">
+                                    <progress
+                                        class="sa-readiness-ring"
+                                        [value]="ready.essentialPct"
+                                        max="100"
+                                        [style.--sa-ring-value]="ready.essentialPct"
+                                        [attr.aria-label]="t('smartAccessProjects.detail.readiness.progressAria')"
+                                        [attr.aria-valuetext]="ready.essentialDone + ' / ' + ready.essentialTotal"
+                                    ></progress>
+                                    <span class="sa-ring-content" aria-hidden="true">{{ ready.essentialPct }}%</span>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        @if (ready.isLaunchReady) {
+                                            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px] !leading-none">verified_user</mat-icon>
+                                                {{ t('smartAccessProjects.detail.readiness.readyBadge') }}
+                                            </span>
+                                        } @else {
+                                            <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                                {{ ready.essentialDone }} / {{ ready.essentialTotal }}
+                                            </span>
+                                        }
+                                        <span class="text-sm font-semibold tracking-tight text-stone-900 dark:text-white">
+                                            {{ t(ready.isLaunchReady ? 'smartAccessProjects.detail.readiness.titleReady' : 'smartAccessProjects.detail.readiness.titleIncomplete') }}
+                                        </span>
+                                    </div>
+                                    <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                        {{ t('smartAccessProjects.detail.readiness.subtitle', {
+                                            done: ready.essentialDone,
+                                            total: ready.essentialTotal,
+                                            recDone: ready.recommendedDone,
+                                            recTotal: ready.recommendedTotal
+                                        }) }}
+                                    </p>
+                                </div>
+                            </div>
 
+                            <!-- Next Action CTA + Status Toggle -->
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                @if (ready.nextEssential; as nextItem) {
+                                    <button
+                                        mat-flat-button
+                                        color="primary"
+                                        type="button"
+                                        class="!rounded-xl !text-xs"
+                                        (click)="handleChecklistAction(nextItem)"
+                                    >
+                                        <span>{{ t('smartAccessProjects.detail.readiness.nextActionPrefix') }} {{ t(nextItem.titleKey) }}</span>
+                                        <mat-icon class="!h-4 !w-4 !text-[16px] ml-1">arrow_forward</mat-icon>
+                                    </button>
+                                }
+                                @if (flow()?._id) {
+                                    <div class="inline-flex items-center gap-2 rounded-xl border border-stone-200/80 bg-stone-50 px-3 py-1.5 dark:border-gray-700 dark:bg-gray-950/60">
+                                        <span
+                                            class="h-2 w-2 rounded-full"
+                                            [class.bg-emerald-500]="loginActive()"
+                                            [class.bg-amber-400]="!loginActive()"
+                                        ></span>
+                                        <span class="text-xs font-medium text-stone-700 dark:text-stone-200">
+                                            {{ t(flowStatusKey()) }}
+                                        </span>
+                                        <mat-slide-toggle
+                                            [checked]="loginActive()"
+                                            [disabled]="statusSaving()"
+                                            (change)="onFlowStatusToggle($event)"
+                                            [attr.aria-label]="t('smartAccessProjects.list.active')"
+                                        ></mat-slide-toggle>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Single-Row Scroll-Snap Accessible Tablist -->
+                        <div
+                            role="tablist"
+                            class="sa-workspace-tablist"
+                            [attr.aria-label]="t('smartAccessProjects.detail.workspace.tablistAria')"
+                        >
+                            @for (tab of detailTabs; track tab; let idx = $index) {
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    class="sa-workspace-tab"
+                                    [id]="'sa-tab-' + tab"
+                                    [attr.aria-selected]="activeTab() === tab"
+                                    [attr.tabindex]="activeTab() === tab ? 0 : -1"
+                                    (click)="selectTab(tab)"
+                                    (keydown)="onWorkspaceTabKeydown($event, idx)"
+                                >
+                                    <mat-icon class="!h-4 !w-4 !text-[16px]">{{ detailTabIcon(tab) }}</mat-icon>
+                                    <span>{{ t(detailTabLabelKey(tab)) }}</span>
+                                    @if (tab === 'overview' && !ready.isLaunchReady) {
+                                        <span class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                            {{ ready.essentialDone }}/{{ ready.essentialTotal }}
+                                        </span>
+                                    }
+                                    @if (tab === 'auth' && activeMethodsCount() > 0) {
+                                        <span class="rounded-full bg-stone-100 px-1.5 py-0.5 text-[10px] font-semibold text-stone-700 dark:bg-gray-800 dark:text-stone-300">
+                                            {{ activeMethodsCount() }}
+                                        </span>
+                                    }
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- ════════════════════════════════════════
+                         TAB 1: OVERVIEW (Identity, Live URL, Checklist, Summary Tiles)
+                    ════════════════════════════════════════ -->
+                    <div
+                        role="tabpanel"
+                        class="sa-tabpanel-shell"
+                        [attr.aria-labelledby]="'sa-tab-overview'"
+                        [attr.hidden]="activeTab() !== 'overview' ? 'until-found' : null"
+                        (beforematch)="selectTab('overview')"
+                    >
+                        <div class="sa-tabpanel-inner">
+                            <!-- Compact Brand Identity + Live Sign-In URL Row -->
+                            <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                                <section class="flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-5 dark:border-gray-700 dark:bg-gray-900/40 lg:col-span-5">
+                                    <div class="flex items-start gap-3.5">
+                                        <div
+                                            class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-black/10"
+                                            [style.background-color]="brand.imageBackgroundColor"
+                                        >
+                                            @if (brand.logo) {
+                                                <img [src]="brand.logo" alt="" class="h-full w-full object-contain" />
+                                            } @else {
+                                                <mat-icon class="!h-6 !w-6" [style.color]="brand.titleColor">lock_open</mat-icon>
+                                            }
+                                        </div>
+                                        <div class="min-w-0 flex-1">
+                                            <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                                                {{ t('smartAccessProjects.detail.workspace.brandSummaryTitle') }}
+                                            </span>
+                                            <h2 class="mt-0.5 truncate text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                                                {{ project()?.name || t('smartAccessProjects.detail.untitled') }}
+                                            </h2>
+                                            <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                                {{ t('smartAccessProjects.detail.workspace.brandSummarySubtitle') }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-3 dark:border-gray-800">
+                                        <div class="flex items-center gap-1">
+                                            @for (sw of swatchEntries(); track sw.labelKey) {
+                                                <span
+                                                    class="h-5 w-5 rounded-full border border-black/10"
+                                                    [style.background-color]="sw.value"
+                                                    [attr.title]="t(sw.labelKey) + ' · ' + sw.value"
+                                                ></span>
+                                            }
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <button mat-stroked-button type="button" class="!min-h-[30px] !rounded-lg !px-2.5 !text-xs" (click)="openSetup(3)">
+                                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px] mr-1">palette</mat-icon>
+                                                {{ t('smartAccessProjects.detail.editBrand') }}
+                                            </button>
+                                            <button mat-button type="button" class="!min-h-[30px] !rounded-lg !px-2.5 !text-xs" (click)="selectTab('auth')">
+                                                {{ t('smartAccessProjects.detail.workspace.tabs.auth') }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <section class="flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-5 dark:border-gray-700 dark:bg-gray-900/40 lg:col-span-7">
+                                    <div>
+                                        <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                                            {{ t('smartAccessProjects.detail.liveUrl') }}
+                                        </h2>
+                                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                            {{ t('smartAccessProjects.detail.liveUrlSubtitle') }}
+                                        </p>
+                                        <div class="mt-3 flex min-w-0 items-center gap-2 rounded-xl bg-stone-100 px-3 py-2 dark:bg-gray-800">
+                                            <code class="min-w-0 flex-1 break-all text-xs text-stone-800 dark:text-stone-200">{{ liveUrl() }}</code>
+                                            <button
+                                                mat-icon-button
+                                                type="button"
+                                                class="!h-8 !w-8 shrink-0"
+                                                (click)="copyValue(liveUrl(), $event, 'liveUrl')"
+                                                [attr.aria-label]="t('smartAccessProjects.detail.copy')"
+                                            >
+                                                <mat-icon class="icon-size-4" [class.text-emerald-600]="copiedKey() === 'liveUrl'">
+                                                    {{ copiedKey() === 'liveUrl' ? 'check' : 'content_copy' }}
+                                                </mat-icon>
+                                            </button>
+                                        </div>
+                                        @if (copiedKey() === 'liveUrl') {
+                                            <span class="mt-1 inline-block text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                                                {{ t('smartAccessProjects.detail.workspace.copied') }}
+                                            </span>
+                                        }
+                                    </div>
+                                    <div class="mt-4 flex flex-wrap gap-2">
+                                        <button mat-flat-button color="primary" type="button" class="!rounded-xl !text-xs" (click)="openLive()">
+                                            <mat-icon class="!h-4 !w-4 !text-[16px] mr-1">open_in_new</mat-icon>
+                                            {{ t('smartAccessProjects.list.menuLiveSignIn') }}
+                                        </button>
+                                        <button mat-stroked-button type="button" class="!rounded-xl !text-xs" (click)="selectTab('auth')">
+                                            <mat-icon class="!h-4 !w-4 !text-[16px] mr-1">visibility</mat-icon>
+                                            {{ t('smartAccessProjects.detail.previewTitle') }}
+                                        </button>
+                                    </div>
+                                </section>
+                            </div>
+
+                            <!-- Launch Checklist Card -->
+                            <section class="rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40">
+                                <header class="mb-5 flex flex-wrap items-start justify-between gap-3">
+                                    <div>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                                                {{ t('smartAccessProjects.detail.readiness.checklistTitle') }}
+                                            </h2>
+                                            <span class="rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] font-semibold text-stone-700 dark:bg-gray-800 dark:text-stone-300">
+                                                {{ ready.essentialDone }} / {{ ready.essentialTotal }} {{ t('smartAccessProjects.detail.readiness.essentialBadge') }}
+                                            </span>
+                                        </div>
+                                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                            {{ t('smartAccessProjects.detail.readiness.checklistSubtitle') }}
+                                        </p>
+                                    </div>
+                                    @if (!loginActive() && flow()?._id) {
+                                        <button
+                                            mat-flat-button
+                                            color="primary"
+                                            type="button"
+                                            class="!rounded-xl !text-xs"
+                                            [disabled]="statusSaving()"
+                                            (click)="activateProjectFromChecklist()"
+                                        >
+                                            <mat-icon class="!h-4 !w-4 !text-[16px] !leading-none mr-1">flash_on</mat-icon>
+                                            {{ t('smartAccessProjects.detail.readiness.items.activate.cta') }}
+                                        </button>
+                                    }
+                                </header>
+
+                                <!-- Tier 1: Required Launch Essentials -->
+                                <div class="mb-5">
+                                    <div class="mb-2.5 flex items-center justify-between">
+                                        <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-300">
+                                            {{ t('smartAccessProjects.detail.readiness.essentialsHeading') }}
+                                        </h3>
+                                        <span class="text-xs font-medium text-stone-500 dark:text-stone-400">
+                                            {{ ready.essentialPct }}%
+                                        </span>
+                                    </div>
+                                    <div class="divide-y divide-stone-100 overflow-hidden rounded-xl border border-stone-200/80 dark:divide-gray-800 dark:border-gray-800">
+                                        @for (item of ready.essentialItems; track item.id) {
+                                            <div class="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-4 dark:bg-gray-900/50">
+                                                <div class="flex min-w-0 flex-1 items-start gap-3">
+                                                    <mat-icon
+                                                        class="mt-0.5 !h-5 !w-5 shrink-0 !text-[20px]"
+                                                        [class.text-emerald-600]="item.completed"
+                                                        [class.dark:text-emerald-400]="item.completed"
+                                                        [class.text-amber-500]="!item.completed"
+                                                    >
+                                                        {{ item.completed ? 'check_circle' : 'radio_button_unchecked' }}
+                                                    </mat-icon>
+                                                    <div class="min-w-0">
+                                                        <div class="flex flex-wrap items-center gap-2">
+                                                            <span class="text-sm font-semibold text-stone-900 dark:text-white">
+                                                                {{ t(item.titleKey) }}
+                                                            </span>
+                                                            @if (item.completed) {
+                                                                <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                                                    {{ t('smartAccessProjects.detail.readiness.doneChip') }}
+                                                                </span>
+                                                            }
+                                                        </div>
+                                                        <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                                            {{ t(item.hintKey) }}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    [attr.data-checklist-id]="item.id"
+                                                    mat-stroked-button
+                                                    type="button"
+                                                    class="shrink-0 !min-h-[36px] !rounded-lg !px-3.5 !text-xs"
+                                                    [disabled]="item.id === 'activate' && statusSaving()"
+                                                    (click)="handleChecklistAction(item)"
+                                                >
+                                                    {{ t(item.ctaKey) }}
+                                                </button>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+
+                                <!-- Tier 2: Recommended Upgrades -->
+                                <div>
+                                    <div class="mb-2.5 flex items-center justify-between">
+                                        <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-300">
+                                            {{ t('smartAccessProjects.detail.readiness.recommendedHeading') }}
+                                        </h3>
+                                        <span class="text-xs text-stone-500 dark:text-stone-400">
+                                            {{ ready.recommendedDone }} / {{ ready.recommendedTotal }}
+                                        </span>
+                                    </div>
+                                    <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                                        @for (item of ready.recommendedItems; track item.id) {
+                                            <div class="flex items-start justify-between gap-3 rounded-xl border border-stone-200/80 bg-stone-50/70 p-3.5 dark:border-gray-800 dark:bg-gray-900/40">
+                                                <div class="flex min-w-0 items-start gap-2.5">
+                                                    <mat-icon
+                                                        class="mt-0.5 !h-4 !w-4 shrink-0 !text-[18px]"
+                                                        [class.text-emerald-600]="item.completed"
+                                                        [class.text-stone-400]="!item.completed"
+                                                    >
+                                                        {{ item.completed ? 'check_circle' : 'add_circle_outline' }}
+                                                    </mat-icon>
+                                                    <div class="min-w-0">
+                                                        <div class="flex flex-wrap items-center gap-1.5">
+                                                            <span class="text-xs font-semibold text-stone-900 dark:text-white">
+                                                                {{ t(item.titleKey) }}
+                                                            </span>
+                                                            <span class="rounded-full bg-stone-200/80 px-1.5 py-0.5 text-[10px] font-medium text-stone-600 dark:bg-gray-800 dark:text-stone-400">
+                                                                {{ t(item.completed ? 'smartAccessProjects.detail.readiness.doneChip' : 'smartAccessProjects.detail.readiness.optionalChip') }}
+                                                            </span>
+                                                        </div>
+                                                        <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                                            {{ t(item.hintKey) }}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    mat-button
+                                                    color="primary"
+                                                    type="button"
+                                                    class="shrink-0 !min-h-[28px] !px-2 !text-xs"
+                                                    (click)="handleChecklistAction(item)"
+                                                >
+                                                    {{ t(item.ctaKey) }}
+                                                </button>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- 4 Click-to-Jump Summary Tiles -->
+                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                                <button
+                                    type="button"
+                                    (click)="selectTab('auth')"
+                                    class="flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-4 text-left transition hover:border-primary-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-900/40 dark:hover:border-primary-700"
+                                >
+                                    <div>
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-semibold text-stone-500 dark:text-stone-400">
+                                                {{ t('smartAccessProjects.detail.workspace.summary.methodsTitle') }}
+                                            </span>
+                                            <mat-icon class="!h-4 !w-4 !text-[18px] text-primary-600 dark:text-primary-400">fingerprint</mat-icon>
+                                        </div>
+                                        <p class="mt-2 text-lg font-bold text-stone-900 dark:text-white">
+                                            {{ activeMethodsCount() }}
+                                        </p>
+                                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                            {{ login.livenessMinScorePct }}% / {{ login.searchMinScorePct }}%
+                                        </p>
+                                    </div>
+                                    <span class="mt-3 text-xs font-semibold text-primary-600 dark:text-primary-400">
+                                        {{ t('smartAccessProjects.detail.workspace.summary.methodsCta') }} →
+                                    </span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    (click)="selectTab('security')"
+                                    class="flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-4 text-left transition hover:border-primary-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-900/40 dark:hover:border-primary-700"
+                                >
+                                    <div>
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-semibold text-stone-500 dark:text-stone-400">
+                                                {{ t('smartAccessProjects.detail.workspace.summary.securityTitle') }}
+                                            </span>
+                                            <mat-icon class="!h-4 !w-4 !text-[18px] text-primary-600 dark:text-primary-400">verified_user</mat-icon>
+                                        </div>
+                                        <p class="mt-2 text-sm font-bold text-stone-900 dark:text-white">
+                                            {{ t('smartAccessProjects.detail.source_' + security.source) }}
+                                        </p>
+                                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                            {{ t(authProtectionConfig()?.attackMode?.enabled ? 'smartAccessProjects.detail.protection.attackActive' : 'smartAccessProjects.detail.protection.attackStandby') }}
+                                        </p>
+                                    </div>
+                                    <span class="mt-3 text-xs font-semibold text-primary-600 dark:text-primary-400">
+                                        {{ t('smartAccessProjects.detail.workspace.summary.securityCta') }} →
+                                    </span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    (click)="selectTab('integrations')"
+                                    class="flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-4 text-left transition hover:border-primary-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-900/40 dark:hover:border-primary-700"
+                                >
+                                    <div>
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-semibold text-stone-500 dark:text-stone-400">
+                                                {{ t('smartAccessProjects.detail.workspace.summary.integrationsTitle') }}
+                                            </span>
+                                            <mat-icon class="!h-4 !w-4 !text-[18px] !leading-none text-primary-600 dark:text-primary-400">link</mat-icon>
+                                        </div>
+                                        <p class="mt-2 truncate text-sm font-bold text-stone-900 dark:text-white">
+                                            {{ webhookSigningConfig()?.webhookName || (integrations.redirectUrl ? 'HTTPS + Webhooks' : t('smartAccessProjects.detail.noValue')) }}
+                                        </p>
+                                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                            {{ oidcConfig()?.enabled ? 'OIDC · MCP' : 'MCP Ready' }}
+                                        </p>
+                                    </div>
+                                    <span class="mt-3 text-xs font-semibold text-primary-600 dark:text-primary-400">
+                                        {{ t('smartAccessProjects.detail.workspace.summary.integrationsCta') }} →
+                                    </span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    (click)="selectTab('usage')"
+                                    class="flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-4 text-left transition hover:border-primary-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-900/40 dark:hover:border-primary-700"
+                                >
+                                    <div>
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-semibold text-stone-500 dark:text-stone-400">
+                                                {{ t('smartAccessProjects.detail.workspace.summary.usageTitle') }}
+                                            </span>
+                                            <mat-icon class="!h-4 !w-4 !text-[18px] !leading-none text-primary-600 dark:text-primary-400">bar_chart</mat-icon>
+                                        </div>
+                                        <p class="mt-2 text-lg font-bold text-stone-900 dark:text-white">
+                                            {{ (usageSummary()?.live?.uniqueMau ?? 0) | number }} MAU
+                                        </p>
+                                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                            {{ usageSummary()?.sandboxMode ? 'SANDBOX' : (usageSummary()?.plan?.name || 'Production') }}
+                                        </p>
+                                    </div>
+                                    <span class="mt-3 text-xs font-semibold text-primary-600 dark:text-primary-400">
+                                        {{ t('smartAccessProjects.detail.workspace.summary.usageCta') }} →
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ════════════════════════════════════════
+                         TAB 2: AUTH & BRANDING (Brand Hero, Login Methods, Magic Link, MFA, Preview)
+                    ════════════════════════════════════════ -->
+                    <div
+                        role="tabpanel"
+                        class="sa-tabpanel-shell"
+                        [attr.aria-labelledby]="'sa-tab-auth'"
+                        [attr.hidden]="activeTab() !== 'auth' ? 'until-found' : null"
+                        (beforematch)="selectTab('auth')"
+                    >
+                        <div class="sa-tabpanel-inner">
                         <!-- ════════════════════════════════════════
                              1. Brand hero
                         ════════════════════════════════════════ -->
@@ -166,41 +627,6 @@
                         </section>
 
                         <!-- ════════════════════════════════════════
-                             2. Live sign-in URL
-                        ════════════════════════════════════════ -->
-                        <section class="rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40">
-                            <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
-                                <div>
-                                    <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
-                                        {{ t('smartAccessProjects.detail.liveUrl') }}
-                                    </h2>
-                                    <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                                        {{ t('smartAccessProjects.detail.liveUrlSubtitle') }}
-                                    </p>
-                                </div>
-                            </header>
-
-                            <div class="flex min-w-0 items-center gap-2 rounded-xl bg-stone-100 px-3 py-2 dark:bg-gray-800">
-                                <code class="min-w-0 flex-1 break-all text-xs text-stone-800 dark:text-stone-200">{{ liveUrl() }}</code>
-                                <button
-                                    mat-icon-button
-                                    type="button"
-                                    (click)="copyValue(liveUrl())"
-                                    [attr.aria-label]="t('smartAccessProjects.detail.copy')"
-                                >
-                                    <mat-icon class="icon-size-5" svgIcon="mat_outline:content_copy"></mat-icon>
-                                </button>
-                            </div>
-
-                            <div class="mt-4 flex flex-wrap gap-2">
-                                <button mat-stroked-button type="button" class="rounded-xl" (click)="openLive()">
-                                    <mat-icon class="!h-4 !w-4 mr-1">open_in_new</mat-icon>
-                                    {{ t('smartAccessProjects.list.menuLiveSignIn') }}
-                                </button>
-                            </div>
-                        </section>
-
-                        <!-- ════════════════════════════════════════
                              3. Login channels
                         ════════════════════════════════════════ -->
                         <section class="rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40">
@@ -258,12 +684,124 @@
                                         {{ t('smartAccessProjects.detail.passkeys') }}
                                     </span>
                                 }
-                                @if (!login.email && !login.phone && !login.faceLiveness && !login.allowPasskeys) {
+                                @if (login.magicLink) {
+                                    <span class="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200">
+                                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">auto_awesome</mat-icon>
+                                        {{ t('smartAccessProjects.detail.magicLink.badge') }}
+                                    </span>
+                                }
+                                @if (login.mfaPolicy !== 'off') {
+                                    <span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
+                                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">shield</mat-icon>
+                                        {{ t('smartAccessProjects.detail.mfa.badge_' + login.mfaPolicy) }}
+                                    </span>
+                                }
+                                @if (!login.email && !login.phone && !login.faceLiveness && !login.allowPasskeys && !login.magicLink) {
                                     <span class="text-sm text-stone-400 dark:text-stone-500">
                                         {{ t('smartAccessProjects.detail.noMethods') }}
                                     </span>
                                 }
                             </div>
+
+                            <!-- Magic Link quick config -->
+                            @if (magicLinkForm(); as mlForm) {
+                                <div class="mt-5 rounded-xl border border-stone-200/80 bg-stone-50/70 p-4 dark:border-gray-700/80 dark:bg-gray-900/50" [formGroup]="mlForm">
+                                    <div class="flex flex-wrap items-center justify-between gap-3">
+                                        <div>
+                                            <div class="text-sm font-semibold text-stone-900 dark:text-white">
+                                                {{ t('smartAccessProjects.detail.magicLink.title') }}
+                                            </div>
+                                            <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                                {{ t('smartAccessProjects.detail.magicLink.subtitle') }}
+                                            </p>
+                                        </div>
+                                        <mat-slide-toggle formControlName="magicLink" color="primary">
+                                            {{ t('smartAccessProjects.detail.magicLink.enabled') }}
+                                        </mat-slide-toggle>
+                                    </div>
+
+                                    @if (mlForm.get('magicLink')?.value) {
+                                        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 items-center">
+                                            <mat-form-field appearance="outline" class="w-full">
+                                                <mat-label>{{ t('smartAccessProjects.detail.magicLink.ttlLabel') }}</mat-label>
+                                                <input matInput type="number" min="120" max="3600" formControlName="magicLinkTtlSeconds" />
+                                                <mat-hint>{{ t('smartAccessProjects.detail.magicLink.ttlHint') }}</mat-hint>
+                                            </mat-form-field>
+
+                                            <div class="flex items-center">
+                                                <mat-slide-toggle formControlName="magicLinkSameBrowser" color="primary">
+                                                    {{ t('smartAccessProjects.detail.magicLink.sameBrowser') }}
+                                                </mat-slide-toggle>
+                                            </div>
+                                        </div>
+                                    }
+
+                                    <div class="mt-3 flex justify-end">
+                                        <button
+                                            mat-stroked-button
+                                            type="button"
+                                            class="rounded-xl"
+                                            [disabled]="magicLinkSaving()"
+                                            (click)="saveMagicLinkSettings()"
+                                        >
+                                            @if (magicLinkSaving()) {
+                                                {{ t('smartAccessProjects.detail.sessionPolicy.saving') }}
+                                            } @else {
+                                                {{ t('smartAccessProjects.detail.magicLink.save') }}
+                                            }
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+
+                            <!-- Authenticator MFA (TOTP) policy config -->
+                            @if (mfaForm(); as mfForm) {
+                                <div class="mt-4 rounded-xl border border-stone-200/80 bg-stone-50/70 p-4 dark:border-gray-700/80 dark:bg-gray-900/50" [formGroup]="mfForm">
+                                    <div class="mb-3">
+                                        <div class="text-sm font-semibold text-stone-900 dark:text-white">
+                                            {{ t('smartAccessProjects.detail.mfa.title') }}
+                                        </div>
+                                        <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                            {{ t('smartAccessProjects.detail.mfa.subtitle') }}
+                                        </p>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                        <mat-form-field appearance="outline" class="w-full">
+                                            <mat-label>{{ t('smartAccessProjects.detail.mfa.policyLabel') }}</mat-label>
+                                            <mat-select formControlName="mfaPolicy">
+                                                <mat-option value="off">{{ t('smartAccessProjects.detail.mfa.policy_off') }}</mat-option>
+                                                <mat-option value="optional">{{ t('smartAccessProjects.detail.mfa.policy_optional') }}</mat-option>
+                                                <mat-option value="required">{{ t('smartAccessProjects.detail.mfa.policy_required') }}</mat-option>
+                                            </mat-select>
+                                        </mat-form-field>
+
+                                        @if (mfForm.get('mfaPolicy')?.value !== 'off') {
+                                            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+                                                <mat-label>{{ t('smartAccessProjects.detail.mfa.issuerLabel') }}</mat-label>
+                                                <input matInput maxlength="64" formControlName="mfaIssuer" [placeholder]="project()?.name || 'Verifik'" />
+                                                <mat-hint>{{ t('smartAccessProjects.detail.mfa.issuerHint') }}</mat-hint>
+                                            </mat-form-field>
+                                        }
+                                    </div>
+
+                                    <div class="mt-4 flex justify-end">
+                                        <button
+                                            mat-stroked-button
+                                            type="button"
+                                            class="rounded-xl"
+                                            [disabled]="mfaSaving()"
+                                            (click)="saveMfaPolicy()"
+                                        >
+                                            @if (mfaSaving()) {
+                                                {{ t('smartAccessProjects.detail.sessionPolicy.saving') }}
+                                            } @else {
+                                                {{ t('smartAccessProjects.detail.mfa.save') }}
+                                            }
+                                        </button>
+                                    </div>
+                                </div>
+                            }
 
                             @if (showOtpEmailEditor() && flow()?._id) {
                                 <div class="mt-5">
@@ -306,9 +844,44 @@
                         </section>
 
                         <!-- ════════════════════════════════════════
+                             6. Sign-in preview
+                        ════════════════════════════════════════ -->
+                        @if (previewForm(); as form) {
+                            <section id="auth-preview" class="scroll-mt-24 rounded-2xl border border-stone-200/90 bg-white dark:border-gray-700 dark:bg-gray-900/40 overflow-hidden">
+                                <div class="px-6 pt-6 pb-4">
+                                    <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                                        {{ t('smartAccessProjects.detail.previewTitle') }}
+                                    </h2>
+                                    <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                        {{ t('smartAccessProjects.detail.previewSubtitle') }}
+                                    </p>
+                                </div>
+                                <div class="preview-container">
+                                    <access-sign-in-preview
+                                        [form]="form"
+                                        [branding]="brandingPreview()"
+                                    ></access-sign-in-preview>
+                                </div>
+                            </section>
+                        }
+                        </div>
+                    </div>
+
+                    <!-- ════════════════════════════════════════
+                         TAB 3: SECURITY & SESSIONS (Whitelist, Session Policy, Bot Shield, Devices)
+                    ════════════════════════════════════════ -->
+                    <div
+                        role="tabpanel"
+                        class="sa-tabpanel-shell"
+                        [attr.aria-labelledby]="'sa-tab-security'"
+                        [attr.hidden]="activeTab() !== 'security' ? 'until-found' : null"
+                        (beforematch)="selectTab('security')"
+                    >
+                        <div class="sa-tabpanel-inner">
+                        <!-- ════════════════════════════════════════
                              4. Connect database (whitelist mode)
                         ════════════════════════════════════════ -->
-                        <section class="rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40">
+                        <section id="whitelist" class="scroll-mt-24 rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40">
                             <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
                                 <div>
                                     <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
@@ -373,9 +946,298 @@
                         </section>
 
                         <!-- ════════════════════════════════════════
+                             5b. Session Policy
+                        ════════════════════════════════════════ -->
+                        @if (sessionPolicyForm(); as spForm) {
+                            <section id="sessions" class="scroll-mt-24 rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40" [formGroup]="spForm">
+                                <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
+                                    <div>
+                                        <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                                            {{ t('smartAccessProjects.detail.sessionPolicy.title') }}
+                                        </h2>
+                                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                            {{ t('smartAccessProjects.detail.sessionPolicy.subtitle') }}
+                                        </p>
+                                    </div>
+                                    <button
+                                        mat-flat-button
+                                        color="primary"
+                                        type="button"
+                                        class="rounded-full"
+                                        [disabled]="sessionSaving() || !flow()?._id"
+                                        (click)="saveSessionPolicy()"
+                                    >
+                                        {{ t('smartAccessProjects.detail.sessionPolicy.save') }}
+                                    </button>
+                                </header>
+
+                                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                        <mat-label>{{ t('smartAccessProjects.detail.sessionPolicy.accessTokenTtl') }}</mat-label>
+                                        <input matInput type="number" min="60" max="86400" formControlName="accessTokenTtlSeconds" />
+                                    </mat-form-field>
+
+                                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                        <mat-label>{{ t('smartAccessProjects.detail.sessionPolicy.sessionTtl') }}</mat-label>
+                                        <input matInput type="number" min="300" max="2592000" formControlName="sessionTtlSeconds" />
+                                    </mat-form-field>
+
+                                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                        <mat-label>{{ t('smartAccessProjects.detail.sessionPolicy.idleTimeout') }}</mat-label>
+                                        <input matInput type="number" min="0" max="86400" formControlName="idleTimeoutSeconds" />
+                                    </mat-form-field>
+
+                                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                        <mat-label>{{ t('smartAccessProjects.detail.sessionPolicy.maxActiveSessions') }}</mat-label>
+                                        <input matInput type="number" min="1" max="100" formControlName="maxActiveSessions" />
+                                    </mat-form-field>
+                                </div>
+
+                                <div class="mt-4 flex items-center justify-between rounded-xl bg-stone-50 px-4 py-3 dark:bg-gray-900/60">
+                                    <div>
+                                        <p class="text-sm font-medium text-stone-800 dark:text-stone-100">
+                                            {{ t('smartAccessProjects.detail.sessionPolicy.singleSessionOnly') }}
+                                        </p>
+                                        <p class="text-xs text-stone-500 dark:text-stone-400">
+                                            {{ t('smartAccessProjects.detail.sessionPolicy.singleSessionHint') }}
+                                        </p>
+                                    </div>
+                                    <mat-slide-toggle formControlName="singleSessionOnly"></mat-slide-toggle>
+                                </div>
+                            </section>
+                        }
+
+                        <!-- ════════════════════════════════════════
+                             5d. Bot & Fraud Protection (6 Policies), Attack Mode & GA Step-Up
+                        ════════════════════════════════════════ -->
+                        @if (authProtectionConfig(); as prot) {
+                            @if (authProtectionForm(); as protForm) {
+                                <section id="protection" class="scroll-mt-24 rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40" [formGroup]="protForm">
+                                    <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
+                                        <div>
+                                            <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                                                {{ t('smartAccessProjects.detail.protection.title') }}
+                                            </h2>
+                                            <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                                {{ t('smartAccessProjects.detail.protection.subtitle') }}
+                                            </p>
+                                        </div>
+                                        <button
+                                            mat-flat-button
+                                            color="primary"
+                                            type="button"
+                                            class="rounded-full"
+                                            [disabled]="authProtectionSaving() || !flow()?._id"
+                                            (click)="saveAuthProtectionPolicies()"
+                                        >
+                                            {{ t('smartAccessProjects.detail.protection.save') }}
+                                        </button>
+                                    </header>
+
+                                    <!-- One-Click Attack Mode -->
+                                    <div
+                                        class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3"
+                                        [ngClass]="
+                                            prot.attackModeActive
+                                                ? 'border-rose-300 bg-rose-50 dark:border-rose-800 dark:bg-rose-950/40'
+                                                : 'border-stone-200 bg-stone-50 dark:border-gray-700 dark:bg-gray-900/60'
+                                        "
+                                    >
+                                        <div class="min-w-0">
+                                            <div class="flex items-center gap-2">
+                                                <mat-icon
+                                                    class="!h-4 !w-4"
+                                                    [ngClass]="prot.attackModeActive ? 'text-rose-600' : 'text-stone-500'"
+                                                >shield</mat-icon>
+                                                <span class="text-sm font-semibold text-stone-900 dark:text-white">
+                                                    {{ t('smartAccessProjects.detail.protection.attackModeTitle') }}
+                                                </span>
+                                                <span
+                                                    class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase"
+                                                    [ngClass]="
+                                                        prot.attackModeActive
+                                                            ? 'bg-rose-600 text-white'
+                                                            : 'bg-stone-200 text-stone-700 dark:bg-gray-700 dark:text-stone-200'
+                                                    "
+                                                >
+                                                    {{
+                                                        prot.attackModeActive
+                                                            ? t('smartAccessProjects.detail.protection.attackActive')
+                                                            : t('smartAccessProjects.detail.protection.attackStandby')
+                                                    }}
+                                                </span>
+                                            </div>
+                                            <p class="mt-1 text-xs text-stone-600 dark:text-stone-400">
+                                                {{ t('smartAccessProjects.detail.protection.attackModeDesc') }}
+                                            </p>
+                                        </div>
+
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            @if (!prot.attackModeActive) {
+                                                @for (hrs of [1, 6, 24]; track hrs) {
+                                                    <button
+                                                        mat-stroked-button
+                                                        type="button"
+                                                        class="!min-w-0 !px-3 rounded-full text-xs"
+                                                        [color]="attackModeDurationHours() === hrs ? 'primary' : undefined"
+                                                        (click)="setAttackDuration(hrs)"
+                                                    >
+                                                        {{ hrs }}h
+                                                    </button>
+                                                }
+                                                <button
+                                                    mat-flat-button
+                                                    color="warn"
+                                                    type="button"
+                                                    class="rounded-full"
+                                                    [disabled]="attackModeBusy()"
+                                                    (click)="toggleAttackMode(true)"
+                                                >
+                                                    {{ t('smartAccessProjects.detail.protection.enableAttackMode') }}
+                                                </button>
+                                            } @else {
+                                                <button
+                                                    mat-stroked-button
+                                                    type="button"
+                                                    class="rounded-full"
+                                                    [disabled]="attackModeBusy()"
+                                                    (click)="toggleAttackMode(false)"
+                                                >
+                                                    {{ t('smartAccessProjects.detail.protection.disableAttackMode') }}
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
+
+                                    <!-- 6 Policy Matrix -->
+                                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                                        @for (
+                                            pol of [
+                                                { key: 'botDetection', label: 'botDetection' },
+                                                { key: 'credentialStuffing', label: 'credentialStuffing' },
+                                                { key: 'bruteForce', label: 'bruteForce' },
+                                                { key: 'disposableEmail', label: 'disposableEmail' },
+                                                { key: 'riskyNetwork', label: 'riskyNetwork' },
+                                                { key: 'impossibleTravel', label: 'impossibleTravel' }
+                                            ];
+                                            track pol.key
+                                        ) {
+                                            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+                                                <mat-label>{{ t('smartAccessProjects.detail.protection.policies.' + pol.label) }}</mat-label>
+                                                <mat-select [formControlName]="pol.key">
+                                                    @for (act of policyActions; track act) {
+                                                        <mat-option [value]="act">
+                                                            {{ t('smartAccessProjects.detail.protection.actions.' + act) }}
+                                                        </mat-option>
+                                                    }
+                                                </mat-select>
+                                            </mat-form-field>
+                                        }
+                                    </div>
+
+                                    <!-- 24h Risk Summary & Step-Up Quick Reference -->
+                                    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-stone-50 px-3 py-2 text-xs dark:bg-gray-900/60">
+                                        <div class="flex flex-wrap items-center gap-4 text-stone-600 dark:text-stone-300">
+                                            <span>
+                                                {{ t('smartAccessProjects.detail.protection.blockedDevicesStat') }}:
+                                                <strong class="text-stone-900 dark:text-white">{{ prot.stats?.blockedDevicesCount ?? 0 }}</strong>
+                                            </span>
+                                            <span>
+                                                {{ t('smartAccessProjects.detail.protection.riskEventsStat') }}:
+                                                <strong class="text-stone-900 dark:text-white">{{ prot.stats?.recentRiskEvents24h ?? 0 }}</strong>
+                                            </span>
+                                        </div>
+                                        <button mat-button type="button" class="!text-xs" (click)="toggleStepUpSnippet()">
+                                            <mat-icon class="!h-4 !w-4 mr-1">verified</mat-icon>
+                                            {{ t('smartAccessProjects.detail.protection.stepUpApiSnippet') }}
+                                        </button>
+                                    </div>
+
+                                    @if (showStepUpSnippet()) {
+                                        <div class="mt-3 rounded-xl bg-stone-900 p-3 text-stone-100">
+                                            <div class="mb-2 flex items-center justify-between">
+                                                <span class="text-[11px] font-semibold uppercase tracking-wide text-stone-400">
+                                                    GA Step-Up Authentication API (/v3/auth/step-up)
+                                                </span>
+                                                <button
+                                                    mat-icon-button
+                                                    type="button"
+                                                    class="!text-stone-300"
+                                                    (click)="copyValue(stepUpApiSnippet)"
+                                                >
+                                                    <mat-icon class="icon-size-4" svgIcon="mat_outline:content_copy"></mat-icon>
+                                                </button>
+                                            </div>
+                                            <pre class="overflow-x-auto text-[11px] leading-relaxed font-mono">{{ stepUpApiSnippet }}</pre>
+                                        </div>
+                                    }
+
+                                    <!-- Tracked Devices & Blocklist -->
+                                    @if (authDevices().length > 0) {
+                                        <div class="mt-4">
+                                            <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                                                {{ t('smartAccessProjects.detail.protection.trackedDevicesTitle') }}
+                                            </h3>
+                                            <div class="divide-y divide-stone-200 rounded-xl border border-stone-200 dark:divide-gray-700 dark:border-gray-700">
+                                                @for (dev of authDevices(); track dev._id) {
+                                                    <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
+                                                        <div class="min-w-0">
+                                                            <div class="flex items-center gap-2">
+                                                                <span class="font-medium text-stone-900 dark:text-white">{{ dev.deviceLabel || dev.fingerprintHash.slice(0, 12) }}</span>
+                                                                @if (dev.duplicatedDevice) {
+                                                                    <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                                                        DUPLICATED
+                                                                    </span>
+                                                                }
+                                                                @if (dev.status === 'blocked') {
+                                                                    <span class="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-800 dark:bg-rose-950/60 dark:text-rose-300">
+                                                                        BLOCKED
+                                                                    </span>
+                                                                }
+                                                            </div>
+                                                            <span class="text-stone-500 dark:text-stone-400">
+                                                                {{ dev.lastIp || '—' }} · {{ dev.loginCount || 1 }} logins
+                                                            </span>
+                                                        </div>
+                                                        <button
+                                                            mat-stroked-button
+                                                            type="button"
+                                                            class="!text-xs rounded-full"
+                                                            [disabled]="deviceActionBusyId() === dev._id"
+                                                            (click)="toggleDeviceBlock(dev)"
+                                                        >
+                                                            {{
+                                                                dev.status === 'blocked'
+                                                                    ? t('smartAccessProjects.detail.protection.unblockDevice')
+                                                                    : t('smartAccessProjects.detail.protection.blockDevice')
+                                                            }}
+                                                        </button>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                </section>
+                            }
+                        }
+                        </div>
+                    </div>
+
+                    <!-- ════════════════════════════════════════
+                         TAB 4: INTEGRATIONS & MCP (Post-login Redirect, Webhooks, OIDC, MCP)
+                    ════════════════════════════════════════ -->
+                    <div
+                        role="tabpanel"
+                        class="sa-tabpanel-shell"
+                        [attr.aria-labelledby]="'sa-tab-integrations'"
+                        [attr.hidden]="activeTab() !== 'integrations' ? 'until-found' : null"
+                        (beforematch)="selectTab('integrations')"
+                    >
+                        <div class="sa-tabpanel-inner">
+                        <!-- ════════════════════════════════════════
                              5. Post-login (integrations)
                         ════════════════════════════════════════ -->
-                        <section class="rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40">
+                        <section id="post-login-redirect" class="scroll-mt-24 rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40">
                             <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
                                 <div>
                                     <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
@@ -385,9 +1247,9 @@
                                         {{ t('smartAccessProjects.detail.integrationsSubtitle') }}
                                     </p>
                                 </div>
-                                <button mat-stroked-button type="button" class="rounded-full" (click)="openSetup(2)">
-                                    <mat-icon class="!h-4 !w-4">edit</mat-icon>
-                                    {{ t('smartAccessProjects.detail.editSection') }}
+                                <button mat-stroked-button type="button" class="rounded-full" (click)="startEditPostLoginRedirect()">
+                                    <mat-icon class="!h-4 !w-4">{{ editingRedirectUrl() ? 'close' : 'edit' }}</mat-icon>
+                                    {{ editingRedirectUrl() ? t('smartAccessProjects.close') : t('smartAccessProjects.detail.editSection') }}
                                 </button>
                             </header>
 
@@ -396,7 +1258,31 @@
                                     <span class="text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
                                         {{ t('smartAccessProjects.setup.whitelist.redirect_url') }}
                                     </span>
-                                    @if (integrations.redirectUrl) {
+                                    @if (editingRedirectUrl()) {
+                                        <form class="mt-1 flex flex-col gap-2" (ngSubmit)="savePostLoginRedirectUrl()" novalidate>
+                                            <input
+                                                type="url"
+                                                name="redirectUrlDraft"
+                                                placeholder="https://app.yourapp.com/auth/callback"
+                                                [ngModel]="redirectUrlDraft()"
+                                                (ngModelChange)="redirectUrlDraft.set($event); redirectUrlError.set(false)"
+                                                class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm text-stone-900 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-100"
+                                            />
+                                            @if (redirectUrlError()) {
+                                                <span class="text-xs text-rose-600 dark:text-rose-400">
+                                                    {{ t('smartAccessProjects.developerKit.webhookConnect.invalidUrl') }}
+                                                </span>
+                                            }
+                                            <div class="flex items-center gap-2">
+                                                <button mat-flat-button color="primary" type="submit" class="!min-h-[30px] !rounded-lg !px-3 !text-xs" [disabled]="redirectSaving()">
+                                                    {{ t('smartAccessProjects.developerKit.webhookConnect.saveRedirect') }}
+                                                </button>
+                                                <button mat-button type="button" class="!min-h-[30px] !text-xs" (click)="editingRedirectUrl.set(false)">
+                                                    {{ t('smartAccessProjects.developerKit.webhookConnect.cancel') }}
+                                                </button>
+                                            </div>
+                                        </form>
+                                    } @else if (integrations.redirectUrl) {
                                         <a
                                             [href]="integrations.redirectUrl"
                                             target="_blank"
@@ -411,35 +1297,465 @@
                                     <span class="text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
                                         {{ t('smartAccessProjects.setup.whitelist.webhook') }}
                                     </span>
-                                    <span class="text-sm text-stone-800 dark:text-stone-100">
-                                        {{ emptyOr(integrations.webhook) }}
-                                    </span>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="truncate text-sm text-stone-800 dark:text-stone-100">
+                                            {{
+                                                webhookSigningConfig()?.webhookUrl
+                                                    || webhookSigningConfig()?.webhookName
+                                                    || t('smartAccessProjects.detail.noValue')
+                                            }}
+                                        </span>
+                                        @if (webhookSigningConfig()?.webhookUrl; as whUrl) {
+                                            <button mat-icon-button type="button" class="!h-7 !w-7 shrink-0" (click)="copyValue(whUrl)">
+                                                <mat-icon class="!h-4 !w-4 !text-sm">content_copy</mat-icon>
+                                            </button>
+                                        }
+                                    </div>
                                 </div>
+                            </div>
+
+                            <!-- Signed auth.* Webhooks (HMAC-SHA256) -->
+                            <div id="webhooks" class="mt-4 scroll-mt-24 rounded-xl border border-stone-200/80 bg-stone-50/70 p-4 dark:border-gray-700 dark:bg-gray-900/40">
+                                <div class="flex flex-wrap items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <mat-icon class="!h-4 !w-4 text-primary-600">verified_user</mat-icon>
+                                            <h3 class="text-sm font-semibold text-stone-900 dark:text-white">
+                                                {{ t('smartAccessProjects.detail.webhookSigning.title') }}
+                                            </h3>
+                                            <span
+                                                class="rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                                                [ngClass]="
+                                                    webhookSigningConfig()?.webhookId
+                                                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                                        : 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300'
+                                                "
+                                            >
+                                                {{
+                                                    webhookSigningConfig()?.webhookId
+                                                        ? t('smartAccessProjects.list.active')
+                                                        : t('smartAccessProjects.detail.webhookSigning.notConfigured')
+                                                }}
+                                            </span>
+                                        </div>
+                                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                            {{ t('smartAccessProjects.detail.webhookSigning.subtitle') }}
+                                        </p>
+                                    </div>
+                                    @if (webhookSigningConfig()?.webhookId) {
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <button
+                                                mat-stroked-button
+                                                type="button"
+                                                class="rounded-full"
+                                                (click)="editingWebhookSection.set(!editingWebhookSection())"
+                                            >
+                                                <mat-icon class="!h-4 !w-4">{{ editingWebhookSection() ? 'close' : 'edit' }}</mat-icon>
+                                                {{
+                                                    editingWebhookSection()
+                                                        ? t('smartAccessProjects.close')
+                                                        : t('smartAccessProjects.developerKit.webhookConnect.changeEndpoint')
+                                                }}
+                                            </button>
+                                            <button
+                                                mat-stroked-button
+                                                type="button"
+                                                class="rounded-full"
+                                                [disabled]="webhookSigningBusy() || !flow()?._id"
+                                                (click)="rotateWebhookSecret()"
+                                            >
+                                                <mat-icon class="!h-4 !w-4">key</mat-icon>
+                                                {{
+                                                    webhookSigningConfig()?.hasSigningSecret
+                                                        ? t('smartAccessProjects.detail.webhookSigning.rotateSecret')
+                                                        : t('smartAccessProjects.detail.webhookSigning.generateSecret')
+                                                }}
+                                            </button>
+                                            @if (webhookSigningConfig()?.webhookActive) {
+                                                <button
+                                                    mat-stroked-button
+                                                    type="button"
+                                                    class="rounded-full"
+                                                    [disabled]="webhookTestBusy() || !flow()?._id"
+                                                    (click)="sendTestWebhook()"
+                                                >
+                                                    <mat-icon class="!h-4 !w-4">send</mat-icon>
+                                                    {{ t('smartAccessProjects.detail.webhookSigning.sendTest') }}
+                                                </button>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+
+                                @if (!webhookSigningConfig()?.webhookId || editingWebhookSection()) {
+                                    <div class="mt-3">
+                                        <app-smart-access-webhook-connect
+                                            [projectId]="project()?._id || ''"
+                                            [projectName]="project()?.name ?? null"
+                                            [flowId]="flow()?._id ?? null"
+                                            [webhookSigning]="webhookSigningConfig()"
+                                            [showCancel]="!!webhookSigningConfig()?.webhookId"
+                                            (connected)="onDetailWebhookConnected($event)"
+                                            (cancelled)="editingWebhookSection.set(false)"
+                                        ></app-smart-access-webhook-connect>
+                                    </div>
+                                }
+
+                                @if (rotatedWebhookSecret(); as newWhSecret) {
+                                    <div class="mt-3 flex items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                                        <div class="min-w-0">
+                                            <p class="font-semibold">{{ t('smartAccessProjects.detail.webhookSigning.secretOneTime') }}</p>
+                                            <code class="mt-1 block break-all font-mono">{{ newWhSecret }}</code>
+                                        </div>
+                                        <button mat-icon-button type="button" (click)="copyValue(newWhSecret)">
+                                            <mat-icon class="icon-size-5" svgIcon="mat_outline:content_copy"></mat-icon>
+                                        </button>
+                                    </div>
+                                }
+
+                                @if (webhookSigningConfig()?.webhookId || webhookSigningConfig()?.hasSigningSecret) {
+                                    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 text-xs dark:bg-gray-800/80">
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                                                {{ t('smartAccessProjects.detail.webhookSigning.secretLabel') }}:
+                                            </span>
+                                            <code class="font-mono text-stone-800 dark:text-stone-100">
+                                                {{
+                                                    webhookSigningConfig()?.hasSigningSecret
+                                                        ? (webhookSigningConfig()?.signingSecretPreview || 'whsec_••••••••')
+                                                        : t('smartAccessProjects.detail.webhookSigning.notConfigured')
+                                                }}
+                                            </code>
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <button
+                                                mat-button
+                                                type="button"
+                                                class="!text-xs"
+                                                (click)="toggleWebhookVerifySnippet()"
+                                            >
+                                                <mat-icon class="!h-4 !w-4 mr-1">code</mat-icon>
+                                                {{ t('smartAccessProjects.detail.webhookSigning.verifySnippet') }}
+                                            </button>
+                                            @if (webhookSigningConfig()?.webhookId; as whId) {
+                                                <a
+                                                    [href]="'/smart-monitor/webhooks/' + whId"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    class="text-xs font-medium text-stone-500 underline-offset-2 hover:text-stone-800 hover:underline dark:text-stone-400 dark:hover:text-stone-200"
+                                                >
+                                                    {{ t('smartAccessProjects.developerKit.webhookConnect.deliveryLogsLink') }} ↗
+                                                </a>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+
+                                @if (webhookTestResult(); as testRes) {
+                                    <div
+                                        class="mt-2 rounded-lg px-3 py-2 text-xs"
+                                        [ngClass]="
+                                            testRes.delivered
+                                                ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
+                                                : 'bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-200'
+                                        "
+                                    >
+                                        @if (testRes.delivered) {
+                                            {{ t('smartAccessProjects.detail.webhookSigning.testDeliveredDetail', { status: testRes.statusCode || 200 }) }}
+                                        } @else {
+                                            {{ testRes.error || t('smartAccessProjects.detail.webhookSigning.testFailedToast') }}
+                                        }
+                                    </div>
+                                }
+
+                                @if (showWebhookVerifySnippet()) {
+                                    <div class="mt-3 rounded-xl bg-stone-900 p-3 text-stone-100">
+                                        <div class="mb-2 flex items-center justify-between">
+                                            <span class="text-[11px] font-semibold uppercase tracking-wide text-stone-400">
+                                                X-Verifik-Signature (Node.js)
+                                            </span>
+                                            <button
+                                                mat-icon-button
+                                                type="button"
+                                                class="!text-stone-300"
+                                                (click)="copyValue(webhookVerifySnippet)"
+                                            >
+                                                <mat-icon class="icon-size-4" svgIcon="mat_outline:content_copy"></mat-icon>
+                                            </button>
+                                        </div>
+                                        <pre class="overflow-x-auto text-[11px] leading-relaxed font-mono">{{ webhookVerifySnippet }}</pre>
+                                    </div>
+                                }
                             </div>
                         </section>
 
                         <!-- ════════════════════════════════════════
-                             6. Sign-in preview
+                             5c. OAuth 2.0 / OIDC Provider
                         ════════════════════════════════════════ -->
-                        @if (previewForm(); as form) {
-                            <section class="rounded-2xl border border-stone-200/90 bg-white dark:border-gray-700 dark:bg-gray-900/40 overflow-hidden">
-                                <div class="px-6 pt-6 pb-4">
-                                    <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
-                                        {{ t('smartAccessProjects.detail.previewTitle') }}
-                                    </h2>
-                                    <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                                        {{ t('smartAccessProjects.detail.previewSubtitle') }}
-                                    </p>
+                        @if (oidcConfig(); as oidc) {
+                            @if (oidcForm(); as oForm) {
+                                <section id="oidc" class="scroll-mt-24 rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40" [formGroup]="oForm">
+                                    <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
+                                        <div>
+                                            <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                                                {{ t('smartAccessProjects.detail.oidc.title') }}
+                                            </h2>
+                                            <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                                {{ t('smartAccessProjects.detail.oidc.subtitle') }}
+                                            </p>
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <button
+                                                mat-stroked-button
+                                                type="button"
+                                                class="rounded-full"
+                                                [disabled]="oidcSaving() || !flow()?._id"
+                                                (click)="rotateOidcSecret()"
+                                            >
+                                                <mat-icon class="!h-4 !w-4 mr-1">key</mat-icon>
+                                                {{ t('smartAccessProjects.detail.oidc.rotateSecret') }}
+                                            </button>
+                                            <button
+                                                mat-flat-button
+                                                color="primary"
+                                                type="button"
+                                                class="rounded-full"
+                                                [disabled]="oidcSaving() || !flow()?._id"
+                                                (click)="saveOidcConfig()"
+                                            >
+                                                {{ t('smartAccessProjects.detail.oidc.save') }}
+                                            </button>
+                                        </div>
+                                    </header>
+
+                                    <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                        <div class="flex items-center justify-between rounded-xl bg-stone-50 px-4 py-3 dark:bg-gray-900/60">
+                                            <span class="text-sm font-medium text-stone-800 dark:text-stone-100">{{ t('smartAccessProjects.detail.oidc.enabled') }}</span>
+                                            <mat-slide-toggle formControlName="enabled"></mat-slide-toggle>
+                                        </div>
+                                        <div class="flex items-center justify-between rounded-xl bg-stone-50 px-4 py-3 dark:bg-gray-900/60">
+                                            <span class="text-sm font-medium text-stone-800 dark:text-stone-100">{{ t('smartAccessProjects.detail.oidc.requirePkce') }}</span>
+                                            <mat-slide-toggle formControlName="requirePkce"></mat-slide-toggle>
+                                        </div>
+                                    </div>
+
+                                    @if (rotatedClientSecret(); as newSecret) {
+                                        <div class="mb-4 flex items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                                            <div class="min-w-0">
+                                                <p class="font-semibold">{{ t('smartAccessProjects.detail.oidc.secretOneTime') }}</p>
+                                                <code class="mt-1 block break-all font-mono">{{ newSecret }}</code>
+                                            </div>
+                                            <button mat-icon-button type="button" (click)="copyValue(newSecret)">
+                                                <mat-icon class="icon-size-5" svgIcon="mat_outline:content_copy"></mat-icon>
+                                            </button>
+                                        </div>
+                                    }
+
+                                    <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                        <div class="flex items-center justify-between gap-2 rounded-xl bg-stone-100 px-3 py-2 dark:bg-gray-800">
+                                            <div class="min-w-0">
+                                                <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-500">{{ t('smartAccessProjects.detail.oidc.clientId') }}</span>
+                                                <code class="block truncate font-mono text-xs text-stone-800 dark:text-stone-200">{{ oidc.clientId }}</code>
+                                            </div>
+                                            <button mat-icon-button type="button" (click)="copyValue(oidc.clientId)">
+                                                <mat-icon class="icon-size-5" svgIcon="mat_outline:content_copy"></mat-icon>
+                                            </button>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2 rounded-xl bg-stone-100 px-3 py-2 dark:bg-gray-800">
+                                            <div class="min-w-0">
+                                                <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-500">{{ t('smartAccessProjects.detail.oidc.jwksUri') }}</span>
+                                                <code class="block truncate font-mono text-xs text-stone-800 dark:text-stone-200">{{ oidc.jwksUri }}</code>
+                                            </div>
+                                            <button mat-icon-button type="button" (click)="copyValue(oidc.jwksUri)">
+                                                <mat-icon class="icon-size-5" svgIcon="mat_outline:content_copy"></mat-icon>
+                                            </button>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2 rounded-xl bg-stone-100 px-3 py-2 dark:bg-gray-800">
+                                            <div class="min-w-0">
+                                                <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-500">{{ t('smartAccessProjects.detail.oidc.discoveryUrl') }}</span>
+                                                <code class="block truncate font-mono text-xs text-stone-800 dark:text-stone-200">{{ oidc.discoveryUrl }}</code>
+                                            </div>
+                                            <button mat-icon-button type="button" (click)="copyValue(oidc.discoveryUrl)">
+                                                <mat-icon class="icon-size-5" svgIcon="mat_outline:content_copy"></mat-icon>
+                                            </button>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2 rounded-xl bg-stone-100 px-3 py-2 dark:bg-gray-800">
+                                            <div class="min-w-0">
+                                                <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-500">{{ t('smartAccessProjects.detail.oidc.clientSecret') }}</span>
+                                                <code class="block truncate font-mono text-xs text-stone-800 dark:text-stone-200">
+                                                    {{ oidc.hasClientSecret ? (oidc.clientSecretPreview || '••••••••') : t('smartAccessProjects.detail.oidc.publicClient') }}
+                                                </code>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                            <mat-label>{{ t('smartAccessProjects.detail.oidc.redirectUris') }}</mat-label>
+                                            <textarea matInput rows="3" formControlName="redirectUrisText" placeholder="https://yourapp.com/callback"></textarea>
+                                        </mat-form-field>
+
+                                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                            <mat-label>{{ t('smartAccessProjects.detail.oidc.postLogoutRedirectUris') }}</mat-label>
+                                            <textarea matInput rows="3" formControlName="postLogoutRedirectUrisText" placeholder="https://yourapp.com/"></textarea>
+                                        </mat-form-field>
+                                    </div>
+                                </section>
+                            }
+                        }
+
+                        <!-- ════════════════════════════════════════
+                             5c-b. SmartAccess MCP Server & AI Agent Tools
+                        ════════════════════════════════════════ -->
+                        <app-smart-access-developer-kit
+                            class="block scroll-mt-24"
+                            variant="embedded"
+                            [project]="project()"
+                            [projectId]="project()?._id || ''"
+                            [flow]="flow()"
+                            [webhookSigning]="webhookSigningConfig()"
+                            [oidcConfig]="oidcConfig()"
+                            (navigateSection)="handleDeveloperKitNavigate($event)"
+                        ></app-smart-access-developer-kit>
+                        </div>
+                    </div>
+
+                    <!-- ════════════════════════════════════════
+                         TAB 5: USAGE & SANDBOX (MAU + Records / Users Shortcuts)
+                    ════════════════════════════════════════ -->
+                    <div
+                        role="tabpanel"
+                        class="sa-tabpanel-shell"
+                        [attr.aria-labelledby]="'sa-tab-usage'"
+                        [attr.hidden]="activeTab() !== 'usage' ? 'until-found' : null"
+                        (beforematch)="selectTab('usage')"
+                    >
+                        <div class="sa-tabpanel-inner">
+                        <!-- ════════════════════════════════════════
+                             5e. Monthly Active Users (MAU) & Zero-Cost Sandbox Mode
+                        ════════════════════════════════════════ -->
+                        @if (usageSummary(); as usage) {
+                            <section class="rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40">
+                                <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                                                {{ t('smartAccessProjects.detail.usage.title') }}
+                                            </h2>
+                                            <span class="rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] font-medium text-stone-600 dark:bg-gray-800 dark:text-stone-300">
+                                                {{ usage.period }}
+                                            </span>
+                                            @if (usage.sandboxMode) {
+                                                <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                                    SANDBOX
+                                                </span>
+                                            }
+                                        </div>
+                                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                            {{ usage.plan.name }} · {{ t('smartAccessProjects.detail.usage.subtitle') }}
+                                        </p>
+                                    </div>
+                                    <div class="flex items-center gap-2 rounded-xl bg-stone-50 px-3 py-2 dark:bg-gray-900/60">
+                                        <span class="text-xs font-medium text-stone-700 dark:text-stone-200">
+                                            {{ t('smartAccessProjects.detail.usage.sandboxToggle') }}
+                                        </span>
+                                        <mat-slide-toggle
+                                            [checked]="usage.sandboxMode"
+                                            [disabled]="sandboxModeBusy()"
+                                            (change)="onSandboxModeToggle($event)"
+                                        ></mat-slide-toggle>
+                                    </div>
+                                </header>
+
+                                <!-- MAU Utilization Bar -->
+                                <div class="mb-4 rounded-xl bg-stone-50 p-3 dark:bg-gray-900/60">
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="font-medium text-stone-700 dark:text-stone-200">
+                                            {{ t('smartAccessProjects.detail.usage.mauProgress') }}
+                                        </span>
+                                        <span class="font-mono font-semibold text-stone-900 dark:text-white">
+                                            {{ usage.live.uniqueMau | number }} / {{ usage.plan.mauIncluded | number }} MAU
+                                        </span>
+                                    </div>
+                                    <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-gray-700">
+                                        <div
+                                            class="h-full rounded-full bg-primary-600 transition-all"
+                                            [style.width.%]="usage.live.mauUtilizationPct"
+                                        ></div>
+                                    </div>
                                 </div>
-                                <div class="preview-container">
-                                    <access-sign-in-preview
-                                        [form]="form"
-                                        [branding]="brandingPreview()"
-                                    ></access-sign-in-preview>
+
+                                <!-- Metric Grid -->
+                                <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                                    <div class="rounded-xl bg-stone-50 px-3 py-2.5 dark:bg-gray-900/50">
+                                        <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                                            {{ t('smartAccessProjects.detail.usage.returningMau') }}
+                                        </span>
+                                        <span class="mt-0.5 block text-base font-bold text-stone-900 dark:text-white">
+                                            {{ usage.live.returningMau | number }}
+                                        </span>
+                                    </div>
+                                    <div class="rounded-xl bg-stone-50 px-3 py-2.5 dark:bg-gray-900/50">
+                                        <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                                            {{ t('smartAccessProjects.detail.usage.totalLogins') }}
+                                        </span>
+                                        <span class="mt-0.5 block text-base font-bold text-stone-900 dark:text-white">
+                                            {{ usage.live.totalLogins | number }}
+                                        </span>
+                                    </div>
+                                    <div class="rounded-xl bg-stone-50 px-3 py-2.5 dark:bg-gray-900/50">
+                                        <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                                            {{ t('smartAccessProjects.detail.usage.stepUps') }}
+                                        </span>
+                                        <span class="mt-0.5 block text-base font-bold text-stone-900 dark:text-white">
+                                            {{ usage.live.stepUpCompleted | number }}
+                                        </span>
+                                    </div>
+                                    <div class="rounded-xl bg-stone-50 px-3 py-2.5 dark:bg-gray-900/50">
+                                        <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                                            {{ t('smartAccessProjects.detail.usage.sandboxLogins') }}
+                                        </span>
+                                        <span class="mt-0.5 block text-base font-bold text-amber-600 dark:text-amber-300">
+                                            {{ usage.sandbox.totalLogins | number }}
+                                        </span>
+                                    </div>
                                 </div>
                             </section>
                         }
 
+                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <button
+                                    type="button"
+                                    (click)="openRecords()"
+                                    class="flex items-center justify-between rounded-2xl border border-stone-200/90 bg-white p-5 text-left transition hover:border-primary-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-900/40 dark:hover:border-primary-700"
+                                >
+                                    <div>
+                                        <span class="text-sm font-semibold text-stone-900 dark:text-white">
+                                            {{ t('smartAccessProjects.viewRecords') }}
+                                        </span>
+                                        <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                            {{ t('smartAccessProjects.detail.workspace.summary.recordsShortcut') }}
+                                        </p>
+                                    </div>
+                                    <mat-icon class="text-stone-400">arrow_forward</mat-icon>
+                                </button>
+                                <button
+                                    type="button"
+                                    (click)="openUsers()"
+                                    class="flex items-center justify-between rounded-2xl border border-stone-200/90 bg-white p-5 text-left transition hover:border-primary-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-900/40 dark:hover:border-primary-700"
+                                >
+                                    <div>
+                                        <span class="text-sm font-semibold text-stone-900 dark:text-white">
+                                            {{ t('smartAccessProjects.users.title') }}
+                                        </span>
+                                        <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                            {{ t('smartAccessProjects.detail.workspace.summary.usersShortcut') }}
+                                        </p>
+                                    </div>
+                                    <mat-icon class="text-stone-400">arrow_forward</mat-icon>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 }
             </div>

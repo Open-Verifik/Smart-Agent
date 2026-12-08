@@ -1,0 +1,212 @@
+{
+	"tools": [
+		{
+			"name": "smart_access_list_projects",
+			"description": "List SmartAccess authentication projects configured for your client account, including their ProjectFlow settings, login methods, and branding.",
+			"method": "GET",
+			"verifikPath": "/v2/projects",
+			"openApiPath": "/v2/projects",
+			"category": "SmartAccess",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"page": { "type": "number", "description": "Page number (default 1)." },
+					"perPage": { "type": "number", "description": "Items per page." },
+					"sort": { "type": "string", "description": "Sort field, e.g. -updatedAt." },
+					"team": { "type": "string", "description": "Optional sub-team ID filter." }
+				}
+			}
+		},
+		{
+			"name": "smart_access_get_project",
+			"description": "Fetch detailed configuration for a single SmartAccess project by ID, including projectFlows, login methods, integrations, and branding.",
+			"method": "GET",
+			"verifikPath": "/v2/projects/{id}",
+			"openApiPath": "/v2/projects/{id}",
+			"category": "SmartAccess",
+			"inputSchema": {
+				"type": "object",
+				"required": ["id"],
+				"properties": {
+					"id": { "type": "string", "description": "SmartAccess project ID." }
+				}
+			}
+		},
+		{
+			"name": "smart_access_list_records",
+			"description": "List paginated AppLogin session records captured by a SmartAccess project. Supports filtering by status, search term, date window, and pagination.",
+			"method": "GET",
+			"verifikPath": "/v2/app-logins",
+			"openApiPath": "/v2/app-logins",
+			"category": "SmartAccess",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"where_project": { "type": "string", "description": "SmartAccess project ID to scope records." },
+					"where_status": {
+						"type": "string",
+						"enum": ["STARTED", "ONGOING", "COMPLETED", "FAILED", "EXPIRED"],
+						"description": "Optional AppLogin status filter."
+					},
+					"page": { "type": "number", "description": "Page number (1-indexed)." },
+					"perPage": { "type": "number", "description": "Records per page (e.g. 10, 25, 50)." },
+					"sort": { "type": "string", "description": "Sort order, e.g. -createdAt." },
+					"whereGTE_createdAt": { "type": "string", "description": "ISO start date filter." },
+					"whereLTE_createdAt": { "type": "string", "description": "ISO end date filter." }
+				}
+			}
+		},
+		{
+			"name": "smart_access_get_record",
+			"description": "Fetch full verification and validation details for a single SmartAccess login record by ID.",
+			"method": "GET",
+			"verifikPath": "/v2/app-logins/{id}",
+			"openApiPath": "/v2/app-logins/{id}",
+			"category": "SmartAccess",
+			"inputSchema": {
+				"type": "object",
+				"required": ["id"],
+				"properties": {
+					"id": { "type": "string", "description": "AppLogin record ID." }
+				}
+			}
+		},
+		{
+			"name": "smart_access_list_users",
+			"description": "List end-user directory entries (AuthUser) authenticated through SmartAccess, including linked identities, MFA state, and active session counts.",
+			"method": "GET",
+			"verifikPath": "/v3/auth/users",
+			"openApiPath": "/v3/auth/users",
+			"category": "SmartAccess",
+			"inputSchema": {
+				"type": "object",
+				"required": ["project"],
+				"properties": {
+					"project": { "type": "string", "description": "SmartAccess project ID." },
+					"search": { "type": "string", "description": "Search by email, phone, or name." },
+					"status": { "type": "string", "enum": ["active", "blocked"], "description": "Optional user status filter." },
+					"page": { "type": "number", "description": "Page number." },
+					"perPage": { "type": "number", "description": "Page size." }
+				}
+			}
+		},
+		{
+			"name": "smart_access_list_sessions",
+			"description": "List server-side AuthSession entries for a SmartAccess project or specific AuthUser.",
+			"method": "GET",
+			"verifikPath": "/v3/auth/sessions",
+			"openApiPath": "/v3/auth/sessions",
+			"category": "SmartAccess",
+			"inputSchema": {
+				"type": "object",
+				"required": ["project"],
+				"properties": {
+					"project": { "type": "string", "description": "SmartAccess project ID." },
+					"authUser": { "type": "string", "description": "Optional AuthUser ID filter." },
+					"status": { "type": "string", "enum": ["active", "revoked", "expired"] },
+					"page": { "type": "number" },
+					"perPage": { "type": "number" }
+				}
+			}
+		},
+		{
+			"name": "smart_access_revoke_session",
+			"description": "Immediately revoke an active server-side SmartAccess AuthSession by session ID.",
+			"method": "POST",
+			"verifikPath": "/v3/auth/sessions/{id}/revoke",
+			"openApiPath": "/v3/auth/sessions/{id}/revoke",
+			"category": "SmartAccess",
+			"inputSchema": {
+				"type": "object",
+				"required": ["id"],
+				"properties": {
+					"id": { "type": "string", "description": "AuthSession ID to revoke." },
+					"reason": { "type": "string", "description": "Optional audit reason (default admin_revoked)." }
+				}
+			}
+		},
+		{
+			"name": "smart_access_get_oidc_config",
+			"description": "Read the OIDC / OAuth 2.0 client configuration, authorize/token/JWKS URLs, PKCE setting, and allowed redirect URIs for a SmartAccess ProjectFlow.",
+			"method": "GET",
+			"verifikPath": "/v3/oidc/clients/{projectFlowId}",
+			"openApiPath": "/v3/oidc/clients/{projectFlowId}",
+			"category": "SmartAccess",
+			"inputSchema": {
+				"type": "object",
+				"required": ["projectFlowId"],
+				"properties": {
+					"projectFlowId": { "type": "string", "description": "SmartAccess login ProjectFlow ID." }
+				}
+			}
+		},
+		{
+			"name": "smart_access_get_webhook_signing",
+			"description": "Inspect signed auth.* webhook URL, delivery state, signing secret preview, and subscribed event catalog for a SmartAccess ProjectFlow.",
+			"method": "GET",
+			"verifikPath": "/v3/auth/webhooks/{projectFlowId}/signing",
+			"openApiPath": "/v3/auth/webhooks/{projectFlowId}/signing",
+			"category": "SmartAccess",
+			"inputSchema": {
+				"type": "object",
+				"required": ["projectFlowId"],
+				"properties": {
+					"projectFlowId": { "type": "string", "description": "SmartAccess login ProjectFlow ID." }
+				}
+			}
+		},
+		{
+			"name": "smart_access_send_test_webhook",
+			"description": "Send a signed auth.webhook.test JSON event with X-Verifik-Signature HMAC header to the configured SmartAccess webhook endpoint and return delivery status.",
+			"method": "POST",
+			"verifikPath": "/v3/auth/webhooks/{projectFlowId}/test",
+			"openApiPath": "/v3/auth/webhooks/{projectFlowId}/test",
+			"category": "SmartAccess",
+			"inputSchema": {
+				"type": "object",
+				"required": ["projectFlowId"],
+				"properties": {
+					"projectFlowId": { "type": "string", "description": "SmartAccess login ProjectFlow ID." }
+				}
+			}
+		},
+		{
+			"name": "smart_access_get_usage",
+			"description": "Read monthly active user (MAU) quota usage and sandbox mode telemetry for a SmartAccess project.",
+			"method": "GET",
+			"verifikPath": "/v3/auth/usage",
+			"openApiPath": "/v3/auth/usage",
+			"category": "SmartAccess",
+			"inputSchema": {
+				"type": "object",
+				"required": ["project"],
+				"properties": {
+					"project": { "type": "string", "description": "SmartAccess project ID." }
+				}
+			}
+		},
+		{
+			"name": "smart_access_create_step_up",
+			"description": "Create an action-bound SmartAccess Step-Up challenge (passkey / TOTP / biometrics) that mints an ES256 JWKS-verifiable proof JWT for sensitive user actions.",
+			"method": "POST",
+			"verifikPath": "/v3/auth/step-up",
+			"openApiPath": "/v3/auth/step-up",
+			"category": "SmartAccess",
+			"inputSchema": {
+				"type": "object",
+				"required": ["projectId", "authUserId", "actionType"],
+				"properties": {
+					"projectId": { "type": "string", "description": "SmartAccess project ID." },
+					"authUserId": { "type": "string", "description": "Target AuthUser ID." },
+					"actionType": { "type": "string", "description": "Sensitive action slug, e.g. wire_transfer or export_keys." },
+					"actionMetadata": { "type": "object", "description": "Optional action context bound into the proof token." },
+					"allowedMethods": {
+						"type": "array",
+						"items": { "type": "string", "enum": ["passkey", "totp", "face", "email", "phone"] },
+						"description": "Permitted verification factors for this challenge."
+					}
+				}
+			}
+		}
+	]
+}

@@ -156,6 +156,10 @@ export class AccessLoginMethodsStepComponent implements OnInit {
         return !!this.loginSettings.get('phone')?.value;
     }
 
+    get magicLinkOn(): boolean {
+        return !!this.loginSettings.get('magicLink')?.value;
+    }
+
     get faceLivenessOn(): boolean {
         return !!this.loginSettings.get('faceLiveness')?.value;
     }

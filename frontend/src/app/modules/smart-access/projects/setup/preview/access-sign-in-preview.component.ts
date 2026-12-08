@@ -278,6 +278,14 @@ export class AccessSignInPreviewComponent implements OnInit {
         return !!this.loginSettings?.get('email')?.value;
     }
 
+    get magicLinkEnabled(): boolean {
+        return !!this.loginSettings?.get('magicLink')?.value;
+    }
+
+    get hasEmailChannel(): boolean {
+        return this.emailEnabled || this.magicLinkEnabled;
+    }
+
     get faceLivenessEnabled(): boolean {
         return !!this.loginSettings?.get('faceLiveness')?.value;
     }
@@ -292,8 +300,8 @@ export class AccessSignInPreviewComponent implements OnInit {
      */
     get activeTab(): 'email' | 'phone' {
         if (this.selectedTabOverride === 'phone' && this.phoneEnabled) return 'phone';
-        if (this.selectedTabOverride === 'email' && this.emailEnabled) return 'email';
-        return this.emailEnabled ? 'email' : 'phone';
+        if (this.selectedTabOverride === 'email' && this.hasEmailChannel) return 'email';
+        return this.hasEmailChannel ? 'email' : 'phone';
     }
 
     selectTab(tab: 'email' | 'phone'): void {
@@ -310,7 +318,7 @@ export class AccessSignInPreviewComponent implements OnInit {
 
     /** True when no method is enabled — show an empty-state hint. */
     get hasAnyMethod(): boolean {
-        return this.phoneEnabled || this.emailEnabled || this.faceLivenessEnabled || this.passkeysEnabled;
+        return this.phoneEnabled || this.hasEmailChannel || this.faceLivenessEnabled || this.passkeysEnabled;
     }
 
     /** True when the form's branding contains a banner/background image. */

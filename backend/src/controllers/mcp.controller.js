@@ -12,6 +12,7 @@ const toolsManifest = require("../config/tools-manifest.json");
 const smartReportsMcp = require("../config/smart-reports-mcp-tools.json");
 const teamRbacMcp = require("../config/team-rbac-mcp-tools.json");
 const vehicleReportsMcp = require("../config/vehicle-reports-mcp-tools.json");
+const smartAccessMcp = require("../config/smart-access-mcp-tools.json");
 const { extractClientBearerToken } = require("../config/smart-report-auth-policy");
 
 const PROTOCOL_VERSION = "2025-03-26";
@@ -41,6 +42,7 @@ const buildToolRegistry = () => {
 		...(smartReportsMcp.tools || []),
 		...(teamRbacMcp.tools || []),
 		...(vehicleReportsMcp.tools || []),
+		...(smartAccessMcp.tools || []),
 	]) {
 		registry.set(tool.name, {
 			name: tool.name,

@@ -1,0 +1,156 @@
+.sa-records-table-card {
+    container: sa-records / inline-size;
+}
+
+.sa-records-table-card ::ng-deep .sa-records-table thead th.mat-mdc-header-cell {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #ffffff;
+}
+
+:host-context(.dark) .sa-records-table-card ::ng-deep .sa-records-table thead th.mat-mdc-header-cell {
+    background: #111827;
+}
+
+.sa-records-cell-truncate {
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sa-tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+:host ::ng-deep mat-button-toggle-group.sa-date-toggles {
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    white-space: nowrap;
+}
+
+:host ::ng-deep mat-button-toggle-group.sa-date-toggles .mat-button-toggle {
+    flex: 0 1 auto;
+}
+
+@container sa-records (inline-size < 680px) {
+    .sa-records-table-card {
+        overflow: visible;
+    }
+
+    .sa-records-table-card ::ng-deep table.sa-records-table {
+        display: block;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .sa-records-table-card ::ng-deep table.sa-records-table thead {
+        display: none;
+    }
+
+    .sa-records-table-card ::ng-deep table.sa-records-table tbody {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.625rem;
+        width: 100%;
+        padding: 0.75rem;
+    }
+
+    .sa-records-table-card ::ng-deep table.sa-records-table tr.mat-mdc-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.375rem;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        padding: 0.875rem;
+        border-radius: 0.875rem;
+        border: 1px solid rgb(231 229 228 / 0.9);
+        background: #ffffff;
+    }
+
+    :host-context(.dark) .sa-records-table-card ::ng-deep table.sa-records-table tr.mat-mdc-row {
+        border-color: rgb(55 65 81 / 0.85);
+        background: rgb(17 24 39 / 0.65);
+    }
+
+    .sa-records-table-card ::ng-deep table.sa-records-table td.mat-mdc-cell {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+        padding: 0.125rem 0;
+        border: 0;
+        text-align: right;
+    }
+
+    .sa-records-table-card ::ng-deep table.sa-records-table td.mat-mdc-cell::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #78716c;
+        text-align: left;
+    }
+
+    :host-context(.dark) .sa-records-table-card ::ng-deep table.sa-records-table td.mat-mdc-cell::before {
+        color: #9ca3af;
+    }
+
+    .sa-records-cell-truncate {
+        max-width: 65%;
+    }
+}
+
+dialog.sa-kit-drawer {
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid rgb(231 229 228 / 0.9);
+    width: min(760px, 100vw);
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    background: transparent;
+    color: inherit;
+    box-shadow: -20px 0 48px -12px rgba(15, 23, 42, 0.28);
+}
+
+:host-context(.dark) dialog.sa-kit-drawer {
+    border-left-color: rgb(31 41 55);
+}
+
+dialog.sa-kit-drawer:modal {
+    overscroll-behavior: contain;
+}
+
+dialog.sa-kit-drawer::backdrop {
+    background: rgba(12, 10, 9, 0.48);
+    backdrop-filter: blur(2px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    dialog.sa-kit-drawer[open] {
+        animation: sa-kit-drawer-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+}
+
+@keyframes sa-kit-drawer-in {
+    from {
+        opacity: 0;
+        transform: translateX(24px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}

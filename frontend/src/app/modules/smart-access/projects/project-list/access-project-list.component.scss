@@ -238,6 +238,18 @@
     .empty-hero-text {
         color: rgb(148 163 184);
     }
+
+    .hero-icon {
+        background: rgba(37, 99, 235, 0.16);
+        border-color: rgba(96, 165, 250, 0.3);
+        color: rgb(147 197 253);
+    }
+
+    .banner-error {
+        background: rgba(127, 29, 29, 0.28);
+        border-color: rgba(248, 113, 113, 0.4);
+        color: rgb(254 202 202);
+    }
 }
 
 .grid {
@@ -693,4 +705,133 @@
 .btn-secondary:hover {
     border-color: rgb(209 213 219);
     background: rgb(249 250 251);
+}
+
+:host-context(.dark) {
+    .card:not(.card-create) {
+        background: linear-gradient(180deg, #16182c 0%, #121426 100%);
+        border-color: rgba(255, 255, 255, 0.14);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    .card:not(.card-create):hover {
+        border-color: rgba(96, 165, 250, 0.5);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .logo {
+        background: rgba(255, 255, 255, 0.94);
+        padding: 5px;
+        box-sizing: border-box;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .logo-fallback {
+        background: rgba(255, 255, 255, 0.08);
+        color: rgb(148 163 184);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .card-title {
+        color: #f8fafc;
+    }
+
+    .pill-on {
+        background: rgba(37, 99, 235, 0.24);
+        color: rgb(147 197 253);
+    }
+
+    .pill-on .pill-dot {
+        background: rgb(96 165 250);
+    }
+
+    .pill-off {
+        background: rgba(148, 163, 184, 0.16);
+        color: rgb(203 213 225);
+    }
+
+    .pill-off .pill-dot {
+        background: rgb(148 163 184);
+    }
+
+    .menu-btn {
+        color: rgb(203 213 225);
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.16);
+        box-shadow: none;
+    }
+
+    .menu-btn:hover {
+        color: #f8fafc;
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .rows {
+        border-top-color: rgba(255, 255, 255, 0.09);
+    }
+
+    .row {
+        color: rgb(226 232 240);
+        border-bottom-color: rgba(255, 255, 255, 0.09);
+    }
+
+    .row:hover {
+        background: rgba(255, 255, 255, 0.06);
+    }
+
+    .row-ic {
+        color: rgb(148 163 184);
+    }
+
+    .row-chev {
+        color: rgb(147 197 253);
+    }
+
+    .members-label {
+        color: rgb(148 163 184);
+    }
+
+    .member-add {
+        border-color: rgba(148, 163, 184, 0.45);
+        background: rgba(255, 255, 255, 0.04);
+        color: rgb(147 197 253);
+    }
+
+    .member-add:hover {
+        border-color: rgb(96 165 250);
+        background: rgba(37, 99, 235, 0.18);
+    }
+
+    .meta {
+        color: rgb(148 163 184);
+    }
+
+    .btn-live {
+        color: rgb(147 197 253);
+        background: rgba(37, 99, 235, 0.12);
+        border-color: rgba(96, 165, 250, 0.6);
+    }
+
+    .btn-live:hover {
+        background: rgba(37, 99, 235, 0.24);
+        border-color: rgb(96 165 250);
+        color: #ffffff;
+    }
+
+    .btn-live:active {
+        background: rgba(37, 99, 235, 0.34);
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.06);
+        color: rgb(226 232 240);
+        border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.3);
+        color: #f8fafc;
+    }
 }

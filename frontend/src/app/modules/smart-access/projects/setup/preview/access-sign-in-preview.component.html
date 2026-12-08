@@ -195,7 +195,7 @@
                         </div>
                     } @else {
                         <!-- Tab switcher (email + phone both on) -->
-                        @if (emailEnabled && phoneEnabled) {
+                        @if (hasEmailChannel && phoneEnabled) {
                             <div
                                 class="mb-2 flex gap-1.5 rounded-xl p-1"
                                 [style.background-color]="segmentTrackBg"
@@ -228,10 +228,10 @@
                         }
 
                         <!-- Input + buttons for email/phone -->
-                        @if (emailEnabled || phoneEnabled) {
+                        @if (hasEmailChannel || phoneEnabled) {
                             <div class="space-y-4">
                                 <!-- Email input -->
-                                @if (activeTab === 'email' && emailEnabled) {
+                                @if (activeTab === 'email' && hasEmailChannel) {
                                     <div class="relative">
                                         <label
                                             class="mb-1.5 block text-sm font-medium"
@@ -251,18 +251,47 @@
                                     </div>
 
                                     <!-- Send email button -->
-                                    <button
-                                        type="button"
-                                        class="h-12 w-full rounded-xl text-base font-semibold shadow-sm transition-all duration-200"
-                                        [style.background-color]="accessiblePrimaryBg"
-                                        [style.color]="accessiblePrimaryText"
-                                        [style.border]="activeStyleDef ? styleVars['--style-cta-border'] : null"
-                                        [style.box-shadow]="activeStyleDef ? styleVars['--style-cta-shadow'] : null"
-                                        [style.border-radius]="activeStyleDef ? styleVars['--style-radius-button'] : null"
-                                        [style.font-weight]="activeStyleDef ? styleVars['--style-cta-weight'] : null"
-                                    >
-                                        {{ t('smartAccessProjects.signIn.send_email') }}
-                                    </button>
+                                    @if (emailEnabled) {
+                                        <button
+                                            type="button"
+                                            class="h-12 w-full rounded-xl text-base font-semibold shadow-sm transition-all duration-200"
+                                            [style.background-color]="accessiblePrimaryBg"
+                                            [style.color]="accessiblePrimaryText"
+                                            [style.border]="activeStyleDef ? styleVars['--style-cta-border'] : null"
+                                            [style.box-shadow]="activeStyleDef ? styleVars['--style-cta-shadow'] : null"
+                                            [style.border-radius]="activeStyleDef ? styleVars['--style-radius-button'] : null"
+                                            [style.font-weight]="activeStyleDef ? styleVars['--style-cta-weight'] : null"
+                                        >
+                                            {{ t('smartAccessProjects.signIn.send_email') }}
+                                        </button>
+                                    }
+
+                                    <!-- Magic Link button (primary if email OTP is off, secondary if both are on) -->
+                                    @if (magicLinkEnabled && !emailEnabled) {
+                                        <button
+                                            type="button"
+                                            class="h-12 w-full rounded-xl text-base font-semibold shadow-sm transition-all duration-200"
+                                            [style.background-color]="accessiblePrimaryBg"
+                                            [style.color]="accessiblePrimaryText"
+                                            [style.border]="activeStyleDef ? styleVars['--style-cta-border'] : null"
+                                            [style.box-shadow]="activeStyleDef ? styleVars['--style-cta-shadow'] : null"
+                                            [style.border-radius]="activeStyleDef ? styleVars['--style-radius-button'] : null"
+                                            [style.font-weight]="activeStyleDef ? styleVars['--style-cta-weight'] : null"
+                                        >
+                                            {{ t('smartAccessProjects.signIn.send_magic_link') }}
+                                        </button>
+                                    } @else if (magicLinkEnabled && emailEnabled) {
+                                        <button
+                                            type="button"
+                                            class="h-12 w-full rounded-xl text-base font-semibold transition-colors"
+                                            [style.background-color]="secondaryButtonBg"
+                                            [style.border]="secondaryButtonBorder"
+                                            [style.border-radius]="activeStyleDef ? styleVars['--style-secondary-radius'] || styleVars['--style-radius-button'] : '12px'"
+                                            [style.color]="accessibleAccentTextColor"
+                                        >
+                                            {{ t('smartAccessProjects.signIn.send_magic_link') }}
+                                        </button>
+                                    }
                                 }
 
                                 <!-- Phone input -->
@@ -350,7 +379,7 @@
                         }
 
                         <!-- Divider + secondary methods -->
-                        @if ((faceLivenessEnabled || passkeysEnabled) && (emailEnabled || phoneEnabled)) {
+                        @if ((faceLivenessEnabled || passkeysEnabled) && (hasEmailChannel || phoneEnabled)) {
                             <div class="my-2 flex items-center gap-4">
                                 <div
                                     class="flex-1 border-t"
@@ -398,7 +427,7 @@
                         }
 
                         <!-- Only face / passkey (no email or phone) -->
-                        @if (!emailEnabled && !phoneEnabled && faceLivenessEnabled) {
+                        @if (!hasEmailChannel && !phoneEnabled && faceLivenessEnabled) {
                             <button
                                 type="button"
                                 class="h-12 w-full rounded-xl text-base font-semibold transition-colors"
