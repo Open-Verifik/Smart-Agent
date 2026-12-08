@@ -5484,7 +5484,8 @@
             "or_continue": "또는 다음으로 계속",
             "use_biometrics": "안면 인증",
             "use_passkey": "패스키로 로그인",
-            "no_methods": "로그인 미리 보기를 보려면 로그인 방법을 하나 이상 켜세요."
+            "no_methods": "로그인 미리 보기를 보려면 로그인 방법을 하나 이상 켜세요.",
+            "send_magic_link": "매직 링크 보내기"
         },
         "staff": {
             "title": "프로젝트에 멤버 추가",
@@ -5571,7 +5572,210 @@
                 "backgroundColor": "배경색",
                 "imageBackgroundColor": "이미지 배경색"
             },
-            "statusUpdated": "프로젝트 상태가 업데이트되었습니다."
+            "statusUpdated": "프로젝트 상태가 업데이트되었습니다.",
+            "sessionPolicy": {
+                "title": "세션 정책",
+                "subtitle": "액세스 토큰 만료 시간, 세션 유지 시간, 유휴 시간 초과 및 동시 세션 제한을 설정합니다.",
+                "save": "정책 저장",
+                "saving": "저장 중...",
+                "accessTokenTtl": "토큰 TTL (초)",
+                "sessionTtl": "세션 TTL (초)",
+                "idleTimeout": "유휴 시간 초과 (0 = 끔)",
+                "maxActiveSessions": "최대 활성 세션",
+                "singleSessionOnly": "단일 세션만 허용",
+                "singleSessionHint": "새 기기에서 로그인하면 이전 세션을 자동으로 해지합니다.",
+                "savedToast": "세션 정책이 업데이트되었습니다"
+            },
+            "oidc": {
+                "title": "OAuth 2.0 / OIDC 공급자",
+                "subtitle": "Authorization Code + PKCE 자격 증명, ES256 JWKS 검증 및 리디렉션 허용 목록을 구성합니다.",
+                "rotateSecret": "시크릿 재발급",
+                "save": "OAuth 설정 저장",
+                "enabled": "OAuth 2.0 / OIDC 활성화",
+                "requirePkce": "PKCE (S256) 필수",
+                "secretOneTime": "이 클라이언트 시크릿을 지금 복사하세요 — 다시 표시되지 않습니다.",
+                "clientId": "Client ID",
+                "clientSecret": "Client Secret",
+                "publicClient": "퍼블릭 클라이언트 (PKCE)",
+                "jwksUri": "JWKS URL (ES256)",
+                "discoveryUrl": "OIDC Discovery URL",
+                "redirectUris": "허용된 리디렉션 URI (줄당 하나)",
+                "postLogoutRedirectUris": "로그아웃 후 리디렉션 URI (줄당 하나)",
+                "savedToast": "OAuth / OIDC 설정이 업데이트되었습니다",
+                "secretRotatedToast": "새 클라이언트 시크릿이 생성되었습니다"
+            },
+            "magicLink": {
+                "badge": "매직 링크",
+                "title": "매직 링크 로그인",
+                "subtitle": "OTP 코드 없이 일회용 이메일 링크로 로그인할 수 있습니다.",
+                "enabled": "사용",
+                "ttlLabel": "링크 만료 시간(초)",
+                "ttlHint": "120~3600초 (기본값 600)",
+                "sameBrowser": "다른 브라우저나 기기에서 열 때 확인 요구",
+                "save": "매직 링크 저장",
+                "savedToast": "매직 링크 설정이 업데이트되었습니다"
+            },
+            "mfa": {
+                "title": "인증 앱 MFA (TOTP)",
+                "subtitle": "10개의 일회용 복구 코드와 함께 RFC 6238 인증 앱을 선택 또는 필수로 제공합니다.",
+                "policyLabel": "MFA 정책",
+                "policy_off": "사용 안 함",
+                "policy_optional": "선택 사항 (등록 또는 건너뛰기 가능)",
+                "policy_required": "모든 로그인에 필수",
+                "issuerLabel": "발급자 레이블 (선택 사항)",
+                "issuerHint": "인증 앱에 표시됩니다(기본값: 프로젝트 이름)",
+                "badge_optional": "MFA: 선택",
+                "badge_required": "MFA: 필수",
+                "save": "MFA 정책 저장",
+                "savedToast": "MFA 정책이 업데이트되었습니다"
+            },
+            "webhookSigning": {
+                "title": "서명된 auth.* 웹훅 (HMAC-SHA256)",
+                "subtitle": "X-Verifik-Signature 헤더로 auth.login.succeeded, auth.session.revoked, auth.user.*, auth.passkey.*, auth.mfa.* 웹훅을 검증합니다.",
+                "generateSecret": "서명 시크릿 생성",
+                "rotateSecret": "시크릿 교체",
+                "sendTest": "테스트 이벤트 전송",
+                "secretOneTime": "이 서명 시크릿을 지금 복사하세요 — 다시 표시되지 않습니다.",
+                "secretLabel": "서명 시크릿",
+                "notConfigured": "설정되지 않음",
+                "verifySnippet": "검증 코드 스니펫",
+                "rotatedToast": "웹훅 서명 시크릿이 교체되었습니다",
+                "testDeliveredToast": "테스트 웹훅이 전송되었습니다",
+                "testFailedToast": "테스트 웹훅 전송에 실패했습니다",
+                "testDeliveredDetail": "서명된 테스트 이벤트가 전달되었습니다 (HTTP {{status}})."
+            },
+            "protection": {
+                "title": "봇 및 사기 방지 (6가지 정책) 및 공격 모드",
+                "subtitle": "봇, 크리덴셜 스터핑, 무차별 대입, 일회용 이메일, 위험 네트워크 및 불가능한 이동으로부터 로그인 흐름을 보호합니다.",
+                "save": "정책 저장",
+                "savedToast": "보호 정책이 저장되었습니다",
+                "attackModeTitle": "원클릭 공격 모드",
+                "attackModeDesc": "일시적으로 패스키/생체인증만 허용하고 신규 가입을 일시 중지하며 위험 네트워크를 차단합니다.",
+                "attackActive": "활성",
+                "attackStandby": "대기",
+                "enableAttackMode": "공격 모드 활성화",
+                "disableAttackMode": "공격 모드 비활성화",
+                "attackModeEnabledToast": "공격 모드가 활성화되었습니다",
+                "attackModeDisabledToast": "공격 모드가 비활성화되었습니다",
+                "blockedDevicesStat": "차단된 기기",
+                "riskEventsStat": "위험 이벤트 (24시간)",
+                "stepUpApiSnippet": "Step-Up API 스니펫",
+                "trackedDevicesTitle": "추적된 기기 및 차단 목록",
+                "blockDevice": "기기 차단",
+                "unblockDevice": "차단 해제",
+                "policies": {
+                    "botDetection": "봇 탐지",
+                    "credentialStuffing": "크리덴셜 스터핑",
+                    "bruteForce": "무차별 대입 잠금",
+                    "disposableEmail": "일회용 이메일 차단",
+                    "riskyNetwork": "위험 네트워크 (VPN / Tor / Proxy)",
+                    "impossibleTravel": "불가능한 이동 (위치 속도)"
+                },
+                "actions": {
+                    "off": "끄기",
+                    "log": "로그만",
+                    "challenge": "챌린지",
+                    "verify": "추가 인증 (Step-Up)",
+                    "block": "차단"
+                }
+            },
+            "usage": {
+                "title": "월간 활성 사용자 (MAU) 및 샌드박스 모드",
+                "subtitle": "이메일, 전화, 매직 링크, 패스키, OIDC, HumanID 전체에서 중복 제거. 샌드박스 이벤트는 무료입니다.",
+                "sandboxToggle": "샌드박스 모드",
+                "mauProgress": "이번 달 고유 MAU",
+                "returningMau": "재방문 MAU",
+                "totalLogins": "라이브 로그인",
+                "stepUps": "Step-Up 증명",
+                "sandboxLogins": "샌드박스 로그인",
+                "sandboxEnabledToast": "샌드박스 모드 활성화 — 할당량 차감 없음",
+                "sandboxDisabledToast": "샌드박스 모드 비활성화 — 라이브 계량 활성"
+            },
+            "readiness": {
+                "progressAria": "출시 준비 진행률",
+                "readyBadge": "출시 준비 완료",
+                "titleReady": "모든 필수 설정이 완료되었습니다",
+                "titleIncomplete": "필수 출시 항목을 완료하세요",
+                "subtitle": "필수 {{total}}개 중 {{done}}개 완료 · 권장 업그레이드 {{recTotal}}개 중 {{recDone}}개 활성",
+                "nextActionPrefix": "다음:",
+                "checklistTitle": "출시 체크리스트",
+                "checklistSubtitle": "서비스 시작을 위한 4가지 필수 항목을 완료한 뒤 권장 보안 및 웹훅 업그레이드를 추가하세요.",
+                "essentialsHeading": "필수 항목",
+                "recommendedHeading": "권장 업그레이드",
+                "essentialBadge": "필수",
+                "doneChip": "완료",
+                "optionalChip": "선택",
+                "reviewCta": "검토",
+                "configureCta": "설정",
+                "liveCta": "활성",
+                "items": {
+                    "methods": {
+                        "title": "로그인 수단 1개 이상 활성화",
+                        "hint": "이메일 OTP, 휴대폰 OTP, 패스키, 매직 링크 또는 생체인식을 선택하세요.",
+                        "cta": "수단 선택"
+                    },
+                    "redirect": {
+                        "title": "로그인 후 리디렉션 URL 설정",
+                        "hint": "인증 후 사용자가 토큰과 함께 이동할 주소입니다.",
+                        "cta": "URL 설정"
+                    },
+                    "accessRule": {
+                        "title": "데이터베이스 및 접근 규칙 검토",
+                        "hint": "오픈 가입, API 검증, CSV 화이트리스트 또는 SmartEnroll 연동을 선택하세요.",
+                        "cta": "규칙 검토"
+                    },
+                    "activate": {
+                        "title": "실제 로그인을 위해 프로젝트 활성화",
+                        "hint": "준비되면 플로우를 초안에서 활성 상태로 전환하세요.",
+                        "cta": "지금 활성화"
+                    },
+                    "branding": {
+                        "title": "로고 및 브랜드 색상 맞춤 설정",
+                        "hint": "로고를 업로드하고 버튼·배경·OTP 이메일 색상을 조정하세요.",
+                        "cta": "브랜드 설정"
+                    },
+                    "webhook": {
+                        "title": "서명된 auth.* 웹훅 연결",
+                        "hint": "HMAC-SHA256으로 서명된 인증 이벤트를 백엔드로 전송합니다.",
+                        "cta": "웹훅 연결"
+                    },
+                    "protection": {
+                        "title": "봇 및 사기 방지 활성화",
+                        "hint": "의심 로그인 차단 정책 및 TOTP MFA를 설정하세요.",
+                        "cta": "보안 설정"
+                    },
+                    "oidc": {
+                        "title": "OAuth 2.0 / OIDC 구성",
+                        "hint": "PKCE 및 JWKS 기반 표준 OIDC 연동을 설정하세요.",
+                        "cta": "OIDC 설정"
+                    }
+                }
+            },
+            "workspace": {
+                "tablistAria": "프로젝트 구성 섹션",
+                "copied": "클립보드에 복사됨",
+                "brandSummaryTitle": "프로젝트 브랜드",
+                "brandSummarySubtitle": "호스팅 로그인 화면 스타일 및 색상 팔레트",
+                "tabs": {
+                    "overview": "개요",
+                    "auth": "인증 및 브랜드",
+                    "security": "보안 및 세션",
+                    "integrations": "연동 및 MCP",
+                    "usage": "사용량 및 샌드박스"
+                },
+                "summary": {
+                    "methodsTitle": "활성 로그인 채널",
+                    "methodsCta": "인증 및 미리보기 관리",
+                    "securityTitle": "접근 제어 및 봇 방어",
+                    "securityCta": "보안 관리",
+                    "integrationsTitle": "리디렉션, 웹훅 및 MCP",
+                    "integrationsCta": "연동 관리",
+                    "usageTitle": "월간 활성 사용자 (MAU)",
+                    "usageCta": "사용량 및 샌드박스 보기",
+                    "recordsShortcut": "수집된 로그인 증적 및 지연 시간 확인",
+                    "usersShortcut": "세션 해지, 패스키 및 사용자 관리"
+                }
+            }
         },
         "loginDetail": {
             "title": "로그인 기록"
@@ -5761,6 +5965,163 @@
             "email": "이메일",
             "countryCode": "국가 번호",
             "phone": "전화"
+        },
+        "users": {
+            "title": "사용자 및 세션",
+            "subtitle": "인증된 최종 사용자, 활성 세션, 차단 및 GDPR 삭제를 관리합니다.",
+            "searchPlaceholder": "이름, 이메일, 전화번호 또는 외부 ID로 검색",
+            "tabs": {
+                "users": "사용자",
+                "sessions": "세션",
+                "passkeys": "패스키"
+            },
+            "status": {
+                "all": "전체",
+                "active": "활성",
+                "blocked": "차단됨"
+            },
+            "sessionStatus": {
+                "active": "활성",
+                "revoked": "해지됨",
+                "expired": "만료됨",
+                "all": "전체"
+            },
+            "cols": {
+                "user": "사용자",
+                "methods": "인증 방식",
+                "activeSessions": "활성 세션",
+                "lastLogin": "마지막 로그인",
+                "status": "상태",
+                "actions": "작업",
+                "factors": "인증 요소",
+                "deviceIp": "기기 및 IP",
+                "expiresAt": "발급 / 만료",
+                "device": "기기",
+                "syncBackup": "유형 및 백업",
+                "lastUsed": "최근 사용"
+            },
+            "actions": {
+                "sessions": "세션",
+                "block": "차단",
+                "unblock": "차단 해제",
+                "erase": "삭제 (GDPR)",
+                "confirmErase": "삭제 확인",
+                "revoke": "해지",
+                "revokeAll": "모두 해지",
+                "confirmRevokeAll": "전체 해지 확인",
+                "resetMfa": "MFA 재설정"
+            },
+            "emptyUsersTitle": "아직 사용자가 없습니다",
+            "emptyUsersBody": "사용자가 이 SmartAccess 흐름을 통해 로그인하면 여기에 표시됩니다.",
+            "emptySessionsTitle": "세션이 없습니다",
+            "emptySessionsBody": "선택한 필터와 일치하는 세션이 없습니다.",
+            "blockedToast": "사용자가 차단되고 활성 세션이 해지되었습니다",
+            "unblockedToast": "사용자 차단이 해제되었습니다",
+            "erasedToast": "사용자 및 모든 세션 기록이 영구 삭제되었습니다",
+            "sessionRevokedToast": "세션이 해지되었습니다",
+            "allRevokedToast": "활성 세션이 모두 해지되었습니다",
+            "passkeyStatus": {
+                "active": "활성",
+                "revoked": "해지됨",
+                "all": "전체"
+            },
+            "synced": "동기화됨",
+            "singleDevice": "기기 종속",
+            "backedUp": "백업됨",
+            "emptyPasskeysTitle": "등록된 패스키가 없습니다",
+            "emptyPasskeysBody": "이 프로젝트에 등록된 FIDO2 WebAuthn 패스키가 여기에 표시됩니다.",
+            "passkeyRevokedToast": "패스키가 해지되었습니다",
+            "mfaResetToast": "사용자 MFA가 재설정되었습니다"
+        },
+        "retry": "다시 시도",
+        "recordsFilteredEmptyTitle": "활성 필터와 일치하는 로그인 기록이 없습니다",
+        "recordsFilteredEmptySubtitle": "검색어, 상태 필터 또는 날짜 범위를 초기화해 보세요.",
+        "developerKit": {
+            "badge": "SmartAccess v3",
+            "mcpBadge": "AI 에이전트 지원",
+            "mcpTitle": "SmartAccess MCP 서버",
+            "mcpSubtitle": "Verifik Bearer JWT와 함께 Streamable HTTP(https://ai.verifik.co/mcp)로 Cursor, Claude 또는 Antigravity를 연결하여 기록 조회, 사용자/세션 관리, 웹훅 테스트 및 Step-Up 검증을 실행하세요.",
+            "mcpEndpointLabel": "MCP 서버 URL (Streamable HTTP)",
+            "mcpConfigLabel": "MCP 클라이언트 설정 (Cursor / Claude / Antigravity)",
+            "copyMcpConfig": "MCP 설정 복사",
+            "copyEndpointAria": "MCP 서버 URL 복사",
+            "getMcpToken": "API / MCP 토큰 발급",
+            "drawerTitle": "연동, 웹훅 및 MCP 키트",
+            "emptyHeroTitle": "아직 수집된 로그인 기록이 없습니다",
+            "emptyHeroSubtitle": "Hosted Sign-In 링크, REST API 또는 OIDC로 사용자가 인증하면 각 세션이 검증 증명 및 지연 시간과 함께 여기에 표시됩니다.",
+            "step1": "Hosted Sign-In 링크를 열거나 복사하여 바로 테스트하세요",
+            "step2": "서명된 auth.* 웹훅 또는 AI 에이전트 MCP 도구를 연결하세요",
+            "step3": "여기에서 로그인 시도를 감사하고 활성 세션을 해지하세요",
+            "quickstartAria": "SmartAccess 빠른 연동 방법",
+            "hostedDesc": "첫 번째 기록을 가장 빠르게 수집하는 방법: 브랜딩된 Hosted Sign-In 페이지를 열어 로그인을 1회 완료하세요.",
+            "editMethods": "로그인 방식 편집",
+            "copyCurl": "cURL 복사",
+            "copied": "복사됨",
+            "copyFailed": "복사 실패",
+            "configureOidc": "OIDC 클라이언트 및 시크릿 관리",
+            "configureWebhook": "웹훅 및 시크릿 설정",
+            "bentoTitle": "이 프로젝트에서 사용할 수 있는 개발자 도구",
+            "bentoSubtitle": "로그인 기록과 함께 SmartAccess 대시보드에 바로 연결된 모든 기능입니다.",
+            "usersStepUpTitle": "사용자, Passkey 및 Step-Up API",
+            "usersStepUpSubtitle": "AuthUser 신원 관리, 활성 세션 해지, TOTP MFA 초기화, GDPR 삭제 처리 및 작업별 Step-Up 챌린지 생성이 가능합니다.",
+            "openUsers": "사용자 및 세션 열기",
+            "protectionTitle": "봇 차단, Attack Mode 및 Sandbox",
+            "protectionSubtitle": "6단계 사기 방지 정책, 원클릭 Attack Mode(1h / 6h / 24h), 기기 차단 목록 및 할당량 미차감 Sandbox 테스트를 설정하세요.",
+            "openProtection": "보안 및 MAU 열기",
+            "stripSignIn": "Sign-In URL 복사",
+            "stripOpenKit": "연동 및 MCP 키트",
+            "stripWebhookActive": "웹훅 · 활성",
+            "stripWebhookSetup": "웹훅 · 설정",
+            "stripMcp": "SmartAccess MCP · 12 도구",
+            "methodEmailOtp": "이메일 OTP",
+            "methodPhoneOtp": "휴대폰 OTP",
+            "tabs": {
+                "hosted": "Hosted Sign-In 링크",
+                "api": "REST API 및 Magic Link",
+                "oidc": "OIDC + PKCE",
+                "webhooks": "웹훅",
+                "mcp": "MCP"
+            },
+            "webhookConnect": {
+                "editCurrentTab": "현재 엔드포인트 수정",
+                "newUrlTab": "새 웹훅 URL",
+                "useExistingTab": "기존 웹훅 사용 ({{count}})",
+                "editCurrentInstead": "현재 엔드포인트 수정하기",
+                "createSeparate": "+ 별도 웹훅 새로 만들기",
+                "urlLabel": "웹훅 엔드포인트 URL",
+                "urlHint": "서버의 HTTPS 엔드포인트 (예: https://api.yourapp.com/webhooks/verifik)",
+                "errorAlt": "오류",
+                "invalidUrl": "https://api.yourapp.com/webhooks/verifik 형식의 올바른 http:// 또는 https:// URL을 입력하세요.",
+                "pingUrl": "URL 핑 테스트",
+                "pinging": "확인 중...",
+                "pingSuccess": "엔드포인트가 정상 응답했습니다.",
+                "pingFailed": "엔드포인트가 HTTP 2xx를 반환하지 않았습니다.",
+                "nameLabel": "웹훅 이름 (선택 사항)",
+                "namePlaceholder": "예: Acme Auth Webhook",
+                "existingLabel": "계정에 등록된 기존 웹훅 선택",
+                "autoGenerateSecret": "X-Verifik-Signature용 HMAC 서명 시크릿(whsec_...)도 함께 생성",
+                "openMonitorLink": "SmartMonitor 웹훅 열기",
+                "deliveryLogsLink": "전송 로그",
+                "saving": "연결 중...",
+                "wizardSubmit": "웹훅 생성 및 선택",
+                "updateSubmit": "웹훅 URL 저장",
+                "connectAndSecretSubmit": "연결 및 시크릿 생성",
+                "connectSubmit": "웹훅 연결",
+                "cancel": "취소",
+                "changeEndpoint": "URL 변경",
+                "openFullSettings": "#webhooks 전체 설정 열기",
+                "manageWebhook": "편집 또는 시크릿 교체",
+                "connectWebhookCta": "웹훅 연결",
+                "connectedToast": "프로젝트에 웹훅이 연결되었습니다",
+                "redirectSavedToast": "리디렉션 URL이 업데이트되었습니다",
+                "saveRedirect": "URL 저장",
+                "wizardSubtitle": "아래에 HTTPS 콜백 URL을 바로 붙여넣거나 계정의 기존 웹훅을 선택하세요.",
+                "pickOne": "연결할 웹훅을 선택하세요.",
+                "permissionDenied": "현재 권한으로 웹훅을 직접 생성할 수 없습니다. 관리자에게 요청하거나 SmartMonitor를 이용하세요.",
+                "sharedWarningTitle": "{{count}}개 플로우에서 공유 중 — 수정하면 연결된 모든 프로젝트의 URL이 변경됩니다.",
+                "linkedCount": "{{count}}개 연결됨",
+                "updateSharedSubmit": "공유 웹훅 업데이트 ({{count}})"
+            }
         }
     },
     "smartEnrollPlans": {
