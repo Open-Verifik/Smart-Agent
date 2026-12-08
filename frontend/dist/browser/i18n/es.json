@@ -5767,7 +5767,8 @@
             "or_continue": "O continua con",
             "use_biometrics": "Verificación facial",
             "use_passkey": "Ingresar con llave de acceso",
-            "no_methods": "Activa al menos un método de acceso para ver la vista previa."
+            "no_methods": "Activa al menos un método de acceso para ver la vista previa.",
+            "send_magic_link": "Enviar enlace mágico"
         },
         "staff": {
             "title": "Añade miembros al proyecto",
@@ -5854,7 +5855,210 @@
                 "backgroundColor": "Color de fondo",
                 "imageBackgroundColor": "Color de fondo de la imagen"
             },
-            "statusUpdated": "Estado del proyecto actualizado."
+            "statusUpdated": "Estado del proyecto actualizado.",
+            "sessionPolicy": {
+                "title": "Política de Sesiones",
+                "subtitle": "Configura la expiración del token de acceso, duración de sesión, tiempo de inactividad y límite de sesiones.",
+                "save": "Guardar política",
+                "saving": "Guardando...",
+                "accessTokenTtl": "TTL del token (seg)",
+                "sessionTtl": "TTL de sesión (seg)",
+                "idleTimeout": "Inactividad (0 = desactivado)",
+                "maxActiveSessions": "Máx. sesiones activas",
+                "singleSessionOnly": "Solo una sesión activa",
+                "singleSessionHint": "Revoca automáticamente sesiones anteriores cuando el usuario inicia sesión en un nuevo dispositivo.",
+                "savedToast": "Política de sesiones actualizada"
+            },
+            "oidc": {
+                "title": "Proveedor OAuth 2.0 / OIDC",
+                "subtitle": "Configura credenciales Authorization Code + PKCE, verificación JWKS ES256 y URLs de redirección.",
+                "rotateSecret": "Rotar secreto cliente",
+                "save": "Guardar OAuth",
+                "enabled": "Habilitar OAuth 2.0 / OIDC",
+                "requirePkce": "Requerir PKCE (S256)",
+                "secretOneTime": "Copia este secreto cliente ahora: no volverá a mostrarse.",
+                "clientId": "Client ID",
+                "clientSecret": "Client Secret",
+                "publicClient": "Cliente público (PKCE)",
+                "jwksUri": "URL JWKS (ES256)",
+                "discoveryUrl": "URL Discovery OIDC",
+                "redirectUris": "Redirect URIs permitidas (una por línea)",
+                "postLogoutRedirectUris": "URIs tras cierre de sesión (una por línea)",
+                "savedToast": "Configuración OAuth / OIDC actualizada",
+                "secretRotatedToast": "Nuevo secreto cliente generado"
+            },
+            "magicLink": {
+                "badge": "Enlace mágico",
+                "title": "Inicio de sesión con enlace mágico",
+                "subtitle": "Permite iniciar sesión con un enlace de un solo uso por correo, sin código OTP.",
+                "enabled": "Habilitado",
+                "ttlLabel": "Expiración del enlace (segundos)",
+                "ttlHint": "120 a 3600 segundos (predeterminado 600)",
+                "sameBrowser": "Pedir confirmación si se abre en otro navegador o dispositivo",
+                "save": "Guardar enlace mágico",
+                "savedToast": "Configuración de enlace mágico guardada"
+            },
+            "mfa": {
+                "title": "MFA con autenticador (TOTP)",
+                "subtitle": "Exige u ofrece apps autenticadoras RFC 6238 (Google Authenticator, Authy, 1Password) con 10 códigos de recuperación.",
+                "policyLabel": "Política de MFA",
+                "policy_off": "Desactivado",
+                "policy_optional": "Opcional (el usuario puede activar u omitir)",
+                "policy_required": "Obligatorio en cada inicio de sesión",
+                "issuerLabel": "Etiqueta de emisor (opcional)",
+                "issuerHint": "Se muestra en la app autenticadora; usa el nombre del proyecto por defecto",
+                "badge_optional": "MFA: Opcional",
+                "badge_required": "MFA: Obligatorio",
+                "save": "Guardar política MFA",
+                "savedToast": "Política de MFA actualizada"
+            },
+            "webhookSigning": {
+                "title": "Webhooks auth.* firmados (HMAC-SHA256)",
+                "subtitle": "Verifica los webhooks entrantes auth.login.succeeded, auth.session.revoked, auth.user.*, auth.passkey.* y auth.mfa.* usando X-Verifik-Signature.",
+                "generateSecret": "Generar secreto de firma",
+                "rotateSecret": "Rotar secreto",
+                "sendTest": "Enviar evento de prueba",
+                "secretOneTime": "Copia este secreto de firma ahora; no volverá a mostrarse.",
+                "secretLabel": "Secreto de firma",
+                "notConfigured": "Sin configurar",
+                "verifySnippet": "Código de verificación",
+                "rotatedToast": "Secreto de firma de webhook rotado",
+                "testDeliveredToast": "Webhook de prueba enviado",
+                "testFailedToast": "Falló el envío del webhook de prueba",
+                "testDeliveredDetail": "Evento de prueba firmado entregado (HTTP {{status}})."
+            },
+            "protection": {
+                "title": "Protección contra Bots y Fraude (6 Políticas) y Modo Ataque",
+                "subtitle": "Protege los flujos de acceso y OTP contra bots, credential stuffing, fuerza bruta, correos desechables, redes riesgosas y viajes imposibles.",
+                "save": "Guardar políticas",
+                "savedToast": "Políticas de protección guardadas",
+                "attackModeTitle": "Modo Ataque en un clic",
+                "attackModeDesc": "Exige temporalmente solo Passkeys/Biometría, pausa nuevos registros y bloquea redes riesgosas.",
+                "attackActive": "Activo",
+                "attackStandby": "En espera",
+                "enableAttackMode": "Activar Modo Ataque",
+                "disableAttackMode": "Desactivar Modo Ataque",
+                "attackModeEnabledToast": "Modo Ataque activado",
+                "attackModeDisabledToast": "Modo Ataque desactivado",
+                "blockedDevicesStat": "Dispositivos bloqueados",
+                "riskEventsStat": "Eventos de riesgo (24h)",
+                "stepUpApiSnippet": "Código API Step-Up",
+                "trackedDevicesTitle": "Dispositivos rastreados y lista de bloqueo",
+                "blockDevice": "Bloquear dispositivo",
+                "unblockDevice": "Desbloquear",
+                "policies": {
+                    "botDetection": "Detección de Bots",
+                    "credentialStuffing": "Credential Stuffing",
+                    "bruteForce": "Bloqueo por Fuerza Bruta",
+                    "disposableEmail": "Bloqueo de Correos Desechables",
+                    "riskyNetwork": "Red Riesgosa (VPN / Tor / Proxy)",
+                    "impossibleTravel": "Viaje Imposible (Geo-Velocidad)"
+                },
+                "actions": {
+                    "off": "Desactivado",
+                    "log": "Solo registrar",
+                    "challenge": "Desafío",
+                    "verify": "Verificar (Step-Up)",
+                    "block": "Bloquear"
+                }
+            },
+            "usage": {
+                "title": "Usuarios Activos Mensuales (MAU) y Modo Sandbox",
+                "subtitle": "Sin duplicados entre Correo, Teléfono, Enlace Mágico, Passkeys, OIDC y HumanID. Los eventos Sandbox son gratis.",
+                "sandboxToggle": "Modo Sandbox",
+                "mauProgress": "MAU únicos este mes",
+                "returningMau": "MAU recurrentes",
+                "totalLogins": "Accesos en vivo",
+                "stepUps": "Pruebas Step-Up",
+                "sandboxLogins": "Accesos Sandbox",
+                "sandboxEnabledToast": "Modo Sandbox activado — sin consumo de cuota",
+                "sandboxDisabledToast": "Modo Sandbox desactivado — medición en vivo activa"
+            },
+            "readiness": {
+                "progressAria": "Progreso de preparación para lanzamiento",
+                "readyBadge": "Listo para producción",
+                "titleReady": "Todos los requisitos esenciales configurados",
+                "titleIncomplete": "Completa los requisitos esenciales",
+                "subtitle": "{{done}} de {{total}} esenciales listos · {{recDone}} de {{recTotal}} mejoras recomendadas activas",
+                "nextActionPrefix": "Siguiente:",
+                "checklistTitle": "Lista de lanzamiento",
+                "checklistSubtitle": "Completa los 4 esenciales requeridos para salir en vivo y agrega mejoras de seguridad o webhooks cuando lo necesites.",
+                "essentialsHeading": "Esenciales requeridos",
+                "recommendedHeading": "Mejoras recomendadas",
+                "essentialBadge": "esenciales",
+                "doneChip": "Listo",
+                "optionalChip": "Opcional",
+                "reviewCta": "Revisar",
+                "configureCta": "Configurar",
+                "liveCta": "En vivo",
+                "items": {
+                    "methods": {
+                        "title": "Habilita al menos un método de acceso",
+                        "hint": "Elige OTP por correo, SMS/WhatsApp, Passkeys, Enlace Mágico o Biometría.",
+                        "cta": "Elegir métodos"
+                    },
+                    "redirect": {
+                        "title": "Define una URL de redirección post-login",
+                        "hint": "Destino al que llegan tus usuarios con su token tras autenticarse.",
+                        "cta": "Definir URL"
+                    },
+                    "accessRule": {
+                        "title": "Revisa la regla de base de datos y acceso",
+                        "hint": "Permite registro abierto, validación por API, lista CSV o usuarios verificados en SmartEnroll.",
+                        "cta": "Revisar acceso"
+                    },
+                    "activate": {
+                        "title": "Activa el proyecto para accesos reales",
+                        "hint": "Cambia el flujo de Borrador a Activo cuando estés listo para tráfico real.",
+                        "cta": "Activar ahora"
+                    },
+                    "branding": {
+                        "title": "Personaliza logotipo y colores",
+                        "hint": "Sube tu logotipo y ajusta botones, fondos y correos OTP.",
+                        "cta": "Personalizar"
+                    },
+                    "webhook": {
+                        "title": "Conecta webhooks auth.* firmados",
+                        "hint": "Recibe eventos de inicio de sesión y revocación firmados con HMAC-SHA256.",
+                        "cta": "Conectar webhook"
+                    },
+                    "protection": {
+                        "title": "Activa protección contra bots y fraude",
+                        "hint": "Habilita reglas ante inicios sospechosos, correos desechables o MFA TOTP.",
+                        "cta": "Configurar escudo"
+                    },
+                    "oidc": {
+                        "title": "Configura OAuth 2.0 / OIDC",
+                        "hint": "Usa flujo OIDC estándar con PKCE y JWKS en tus aplicaciones.",
+                        "cta": "Configurar OIDC"
+                    }
+                }
+            },
+            "workspace": {
+                "tablistAria": "Secciones de configuración del proyecto",
+                "copied": "Copiado al portapapeles",
+                "brandSummaryTitle": "Marca del proyecto",
+                "brandSummarySubtitle": "Apariencia del inicio de sesión alojado y paleta activa",
+                "tabs": {
+                    "overview": "Resumen",
+                    "auth": "Autenticación y Marca",
+                    "security": "Seguridad y Sesiones",
+                    "integrations": "Integraciones y MCP",
+                    "usage": "Uso y Sandbox"
+                },
+                "summary": {
+                    "methodsTitle": "Canales de acceso activos",
+                    "methodsCta": "Gestionar métodos y vista previa",
+                    "securityTitle": "Acceso y Escudo Anti-Bots",
+                    "securityCta": "Gestionar seguridad",
+                    "integrationsTitle": "Redirección, Webhooks y MCP",
+                    "integrationsCta": "Gestionar integraciones",
+                    "usageTitle": "Usuarios Activos Mensuales",
+                    "usageCta": "Ver uso y sandbox",
+                    "recordsShortcut": "Inspecciona registros de acceso capturados y latencia",
+                    "usersShortcut": "Revoca sesiones, gestiona passkeys y consulta usuarios"
+                }
+            }
         },
         "loginDetail": {
             "title": "Registro de acceso"
@@ -6044,6 +6248,163 @@
             "email": "Correo",
             "countryCode": "Código de país",
             "phone": "Teléfono"
+        },
+        "users": {
+            "title": "Usuarios y Sesiones",
+            "subtitle": "Administra usuarios finales autenticados, sesiones activas, bloqueos y borrado GDPR.",
+            "searchPlaceholder": "Buscar por nombre, correo, teléfono o ID externo",
+            "tabs": {
+                "users": "Usuarios",
+                "sessions": "Sesiones",
+                "passkeys": "Passkeys"
+            },
+            "status": {
+                "all": "Todos",
+                "active": "Activo",
+                "blocked": "Bloqueado"
+            },
+            "sessionStatus": {
+                "active": "Activa",
+                "revoked": "Revocada",
+                "expired": "Expirada",
+                "all": "Todas"
+            },
+            "cols": {
+                "user": "Usuario",
+                "methods": "Métodos",
+                "activeSessions": "Sesiones activas",
+                "lastLogin": "Último acceso",
+                "status": "Estado",
+                "actions": "Acciones",
+                "factors": "Factores",
+                "deviceIp": "Dispositivo e IP",
+                "expiresAt": "Inicio / Expiración",
+                "device": "Dispositivo",
+                "syncBackup": "Tipo y respaldo",
+                "lastUsed": "Último uso"
+            },
+            "actions": {
+                "sessions": "Sesiones",
+                "block": "Bloquear",
+                "unblock": "Desbloquear",
+                "erase": "Eliminar (GDPR)",
+                "confirmErase": "Confirmar eliminación",
+                "revoke": "Revocar",
+                "revokeAll": "Revocar todas activas",
+                "confirmRevokeAll": "Confirmar revocar todas",
+                "resetMfa": "Restablecer MFA"
+            },
+            "emptyUsersTitle": "Aún no hay usuarios",
+            "emptyUsersBody": "Los usuarios aparecerán aquí cuando completen un inicio de sesión en este flujo.",
+            "emptySessionsTitle": "Sin sesiones",
+            "emptySessionsBody": "No hay sesiones que coincidan con los filtros seleccionados.",
+            "blockedToast": "Usuario bloqueado y sesiones activas revocadas",
+            "unblockedToast": "Usuario desbloqueado",
+            "erasedToast": "Usuario y sesiones eliminados permanentemente",
+            "sessionRevokedToast": "Sesión revocada",
+            "allRevokedToast": "Sesiones activas revocadas",
+            "passkeyStatus": {
+                "active": "Activa",
+                "revoked": "Revocada",
+                "all": "Todas"
+            },
+            "synced": "Sincronizada",
+            "singleDevice": "Vinculada al dispositivo",
+            "backedUp": "Respaldada",
+            "emptyPasskeysTitle": "No hay passkeys registradas",
+            "emptyPasskeysBody": "Las passkeys FIDO2 WebAuthn registradas en este proyecto aparecerán aquí.",
+            "passkeyRevokedToast": "Passkey revocada",
+            "mfaResetToast": "MFA del usuario restablecido"
+        },
+        "retry": "Reintentar",
+        "recordsFilteredEmptyTitle": "Ningun registro coincide con tus filtros activos",
+        "recordsFilteredEmptySubtitle": "Prueba limpiar tu busqueda, el filtro de estado o el rango de fechas.",
+        "developerKit": {
+            "badge": "SmartAccess v3",
+            "mcpBadge": "Listo para Agentes IA",
+            "mcpTitle": "Servidor MCP de SmartAccess",
+            "mcpSubtitle": "Conecta Cursor, Claude o Antigravity por Streamable HTTP (https://ai.verifik.co/mcp) con tu JWT Bearer de Verifik para consultar registros, usuarios/sesiones, probar webhooks o lanzar retos Step-Up.",
+            "mcpEndpointLabel": "URL del Servidor MCP (Streamable HTTP)",
+            "mcpConfigLabel": "Configuracion del Cliente MCP (Cursor / Claude / Antigravity)",
+            "copyMcpConfig": "Copiar Config MCP",
+            "copyEndpointAria": "Copiar URL del servidor MCP",
+            "getMcpToken": "Generar Token API / MCP",
+            "drawerTitle": "Kit de Integracion, Webhooks y MCP",
+            "emptyHeroTitle": "Aun no hay registros de inicio de sesion",
+            "emptyHeroSubtitle": "Cuando un usuario se autentique mediante tu enlace Hosted Sign-In, la API REST o OIDC, cada sesion aparecera aqui con sus pruebas y latencia.",
+            "step1": "Abre o copia tu enlace Hosted Sign-In para probar de inmediato",
+            "step2": "Conecta webhooks auth.* firmados o herramientas MCP para agentes IA",
+            "step3": "Vuelve aqui para auditar accesos y revocar sesiones activas",
+            "quickstartAria": "Metodos rapidos de integracion con SmartAccess",
+            "hostedDesc": "La forma mas rapida de capturar tu primer registro: abre tu flujo de inicio de sesion alojado y completa un acceso.",
+            "editMethods": "Editar metodos de acceso",
+            "copyCurl": "Copiar cURL",
+            "copied": "Copiado",
+            "copyFailed": "Error al copiar",
+            "configureOidc": "Gestionar cliente OIDC y secretos",
+            "configureWebhook": "Configurar webhook y secreto",
+            "bentoTitle": "Herramientas para desarrolladores en este proyecto",
+            "bentoSubtitle": "Todo lo que ya esta conectado en tu panel de SmartAccess junto a los registros.",
+            "usersStepUpTitle": "Usuarios, Passkeys y API Step-Up",
+            "usersStepUpSubtitle": "Administra identidades AuthUser, revoca sesiones activas, restablece MFA TOTP, atiende eliminacion GDPR y crea retos Step-Up por accion.",
+            "openUsers": "Abrir usuarios y sesiones",
+            "protectionTitle": "Escudo Anti-Bots, Attack Mode y Sandbox",
+            "protectionSubtitle": "Configura proteccion antifraude de 6 reglas, Attack Mode en un clic (1h / 6h / 24h), bloqueo de dispositivos y pruebas Sandbox sin cuota.",
+            "openProtection": "Abrir seguridad y MAU",
+            "stripSignIn": "Copiar URL Sign-In",
+            "stripOpenKit": "Kit de Integracion y MCP",
+            "stripWebhookActive": "Webhooks · Activo",
+            "stripWebhookSetup": "Webhooks · Configurar",
+            "stripMcp": "SmartAccess MCP · 12 Tools",
+            "methodEmailOtp": "OTP por correo",
+            "methodPhoneOtp": "OTP por telefono",
+            "tabs": {
+                "hosted": "Enlace Hosted Sign-In",
+                "api": "API REST y Magic Link",
+                "oidc": "OIDC + PKCE",
+                "webhooks": "Webhooks",
+                "mcp": "MCP"
+            },
+            "webhookConnect": {
+                "editCurrentTab": "Editar endpoint actual",
+                "newUrlTab": "Nueva URL de webhook",
+                "useExistingTab": "Usar existente ({{count}})",
+                "editCurrentInstead": "Editar endpoint actual",
+                "createSeparate": "+ Crear webhook separado",
+                "urlLabel": "URL del endpoint webhook",
+                "urlHint": "Endpoint HTTPS en tu servidor, ej. https://api.tuapp.com/webhooks/verifik",
+                "errorAlt": "Error",
+                "invalidUrl": "Ingresa una URL http:// o https:// valida, por ejemplo https://api.tuapp.com/webhooks/verifik.",
+                "pingUrl": "Probar URL",
+                "pinging": "Probando...",
+                "pingSuccess": "El endpoint respondio correctamente.",
+                "pingFailed": "La URL no devolvio HTTP 2xx.",
+                "nameLabel": "Nombre del webhook (opcional)",
+                "namePlaceholder": "ej. Webhook Auth Acme",
+                "existingLabel": "Selecciona un webhook existente de tu cuenta",
+                "autoGenerateSecret": "Generar tambien secreto HMAC (whsec_...) para X-Verifik-Signature",
+                "openMonitorLink": "Abrir Webhooks en SmartMonitor",
+                "deliveryLogsLink": "Historial de envios",
+                "saving": "Conectando...",
+                "wizardSubmit": "Crear y seleccionar webhook",
+                "updateSubmit": "Guardar URL de webhook",
+                "connectAndSecretSubmit": "Conectar y generar secreto",
+                "connectSubmit": "Conectar webhook",
+                "cancel": "Cancelar",
+                "changeEndpoint": "Cambiar URL",
+                "openFullSettings": "Abrir seccion #webhooks",
+                "manageWebhook": "Editar o rotar secreto",
+                "connectWebhookCta": "Conectar webhook",
+                "connectedToast": "Webhook conectado al proyecto",
+                "redirectSavedToast": "URL de redireccion actualizada",
+                "saveRedirect": "Guardar URL",
+                "wizardSubtitle": "Pega directamente la URL HTTPS de tu servidor o elige un webhook existente.",
+                "pickOne": "Selecciona un webhook para vincular.",
+                "permissionDenied": "Tu rol no tiene permiso para crear webhooks directamente. Solicita ayuda a un administrador o usa SmartMonitor.",
+                "sharedWarningTitle": "Compartido en {{count}} flujos — editar cambiara la URL en todos los proyectos vinculados.",
+                "linkedCount": "{{count}} vinculados",
+                "updateSharedSubmit": "Actualizar webhook compartido ({{count}})"
+            }
         }
     },
     "smartEnrollPlans": {
