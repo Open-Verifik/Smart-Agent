@@ -5690,6 +5690,91 @@
                 "sandboxLogins": "Logins Sandbox",
                 "sandboxEnabledToast": "Modo Sandbox ativado — sem consumo de cota",
                 "sandboxDisabledToast": "Modo Sandbox desativado — medição ao vivo ativa"
+            },
+            "readiness": {
+                "progressAria": "Progresso de prontidão para lançamento",
+                "readyBadge": "Pronto para lançar",
+                "titleReady": "Todos os itens essenciais configurados",
+                "titleIncomplete": "Conclua os itens essenciais",
+                "subtitle": "{{done}} de {{total}} essenciais prontos · {{recDone}} de {{recTotal}} melhorias ativas",
+                "nextActionPrefix": "Próximo:",
+                "checklistTitle": "Checklist de lançamento",
+                "checklistSubtitle": "Complete os 4 essenciais obrigatórios para publicar e adicione melhorias de segurança quando quiser.",
+                "essentialsHeading": "Essenciais obrigatórios",
+                "recommendedHeading": "Melhorias recomendadas",
+                "essentialBadge": "essenciais",
+                "doneChip": "Pronto",
+                "optionalChip": "Opcional",
+                "reviewCta": "Revisar",
+                "configureCta": "Configurar",
+                "liveCta": "Ativo",
+                "items": {
+                    "methods": {
+                        "title": "Ativar ao menos um método de login",
+                        "hint": "Escolha OTP por e-mail, telefone, Passkeys, Magic Link ou Biometria.",
+                        "cta": "Escolher"
+                    },
+                    "redirect": {
+                        "title": "Definir URL de redirecionamento",
+                        "hint": "Destino para onde usuários são enviados após autenticar.",
+                        "cta": "Definir URL"
+                    },
+                    "accessRule": {
+                        "title": "Revisar regra de banco e acesso",
+                        "hint": "Permita cadastro aberto, validação por API, CSV ou SmartEnroll.",
+                        "cta": "Revisar acesso"
+                    },
+                    "activate": {
+                        "title": "Ativar projeto para logins reais",
+                        "hint": "Altere o fluxo de Rascunho para Ativo quando estiver pronto.",
+                        "cta": "Ativar agora"
+                    },
+                    "branding": {
+                        "title": "Personalizar logotipo e cores",
+                        "hint": "Envie seu logotipo e ajuste cores de botões e e-mails OTP.",
+                        "cta": "Personalizar"
+                    },
+                    "webhook": {
+                        "title": "Conectar webhooks auth.* assinados",
+                        "hint": "Receba eventos assinados com HMAC-SHA256 no seu servidor.",
+                        "cta": "Conectar"
+                    },
+                    "protection": {
+                        "title": "Ativar proteção contra bots e fraude",
+                        "hint": "Ative políticas antifraude e MFA TOTP.",
+                        "cta": "Configurar"
+                    },
+                    "oidc": {
+                        "title": "Configurar OAuth 2.0 / OIDC",
+                        "hint": "Padronize o login com PKCE e JWKS.",
+                        "cta": "Configurar"
+                    }
+                }
+            },
+            "workspace": {
+                "tablistAria": "Seções de configuração do projeto",
+                "copied": "Copiado para a área de transferência",
+                "brandSummaryTitle": "Marca do projeto",
+                "brandSummarySubtitle": "Visual do login hospedado e paleta ativa",
+                "tabs": {
+                    "overview": "Visão geral",
+                    "auth": "Auth e Marca",
+                    "security": "Segurança e Sessões",
+                    "integrations": "Integrações e MCP",
+                    "usage": "Uso e Sandbox"
+                },
+                "summary": {
+                    "methodsTitle": "Canais de login ativos",
+                    "methodsCta": "Gerenciar métodos e prévia",
+                    "securityTitle": "Acesso e Escudo Bot",
+                    "securityCta": "Gerenciar segurança",
+                    "integrationsTitle": "Redirecionamento, Webhooks e MCP",
+                    "integrationsCta": "Gerenciar integrações",
+                    "usageTitle": "Usuários Ativos Mensais",
+                    "usageCta": "Ver uso e sandbox",
+                    "recordsShortcut": "Inspecionar registros de login e latência",
+                    "usersShortcut": "Revogar sessões e gerenciar passkeys"
+                }
             }
         },
         "loginDetail": {
@@ -5947,6 +6032,96 @@
             "emptyPasskeysBody": "As passkeys FIDO2 WebAuthn registradas neste projeto aparecerão aqui.",
             "passkeyRevokedToast": "Passkey revogada",
             "mfaResetToast": "MFA do usuário redefinido"
+        },
+        "retry": "Tentar novamente",
+        "recordsFilteredEmptyTitle": "Nenhum registro corresponde aos filtros ativos",
+        "recordsFilteredEmptySubtitle": "Tente limpar a busca, o filtro de status ou o periodo de datas.",
+        "developerKit": {
+            "badge": "SmartAccess v3",
+            "mcpBadge": "Pronto para Agentes IA",
+            "mcpTitle": "Servidor MCP do SmartAccess",
+            "mcpSubtitle": "Conecte Cursor, Claude ou Antigravity via Streamable HTTP (https://ai.verifik.co/mcp) com seu Bearer JWT da Verifik para consultar registros, usuarios/sessoes, testar webhooks ou criar desafios Step-Up.",
+            "mcpEndpointLabel": "URL do Servidor MCP (Streamable HTTP)",
+            "mcpConfigLabel": "Configuracao do Cliente MCP (Cursor / Claude / Antigravity)",
+            "copyMcpConfig": "Copiar Config MCP",
+            "copyEndpointAria": "Copiar URL do servidor MCP",
+            "getMcpToken": "Gerar Token API / MCP",
+            "drawerTitle": "Kit de Integracao, Webhooks e MCP",
+            "emptyHeroTitle": "Nenhum registro de login capturado ainda",
+            "emptyHeroSubtitle": "Quando um usuario autenticar pelo Hosted Sign-In, API REST ou OIDC, cada sessao aparecera aqui com provas de verificacao e latencia.",
+            "step1": "Abra ou copie seu link Hosted Sign-In para testar imediatamente",
+            "step2": "Conecte webhooks auth.* assinados ou ferramentas MCP para agentes de IA",
+            "step3": "Volte aqui para auditar tentativas de login e revogar sessoes",
+            "quickstartAria": "Metodos rapidos de integracao SmartAccess",
+            "hostedDesc": "A forma mais rapida de capturar seu primeiro registro: abra o fluxo Hosted Sign-In e conclua um login.",
+            "editMethods": "Editar metodos de login",
+            "copyCurl": "Copiar cURL",
+            "copied": "Copiado",
+            "copyFailed": "Falha ao copiar",
+            "configureOidc": "Gerenciar cliente OIDC e segredos",
+            "configureWebhook": "Configurar webhook e segredo",
+            "bentoTitle": "Ferramentas de desenvolvedor neste projeto",
+            "bentoSubtitle": "Tudo o que ja esta disponivel no painel do SmartAccess ao lado dos registros.",
+            "usersStepUpTitle": "Usuarios, Passkeys e API Step-Up",
+            "usersStepUpSubtitle": "Gerencie identidades AuthUser, revogue sessoes ativas, redefina MFA TOTP, atenda exclusoes LGPD/GDPR e crie desafios Step-Up por acao.",
+            "openUsers": "Abrir usuarios e sessoes",
+            "protectionTitle": "Escudo Anti-Bot, Attack Mode e Sandbox",
+            "protectionSubtitle": "Configure 6 regras antifraude, Attack Mode em 1 clique (1h / 6h / 24h), bloqueio de dispositivos e testes no Sandbox sem consumo de cota.",
+            "openProtection": "Abrir seguranca e MAU",
+            "stripSignIn": "Copiar URL Sign-In",
+            "stripOpenKit": "Kit de Integracao e MCP",
+            "stripWebhookActive": "Webhooks · Ativo",
+            "stripWebhookSetup": "Webhooks · Configurar",
+            "stripMcp": "SmartAccess MCP · 12 Tools",
+            "methodEmailOtp": "OTP por e-mail",
+            "methodPhoneOtp": "OTP por telefone",
+            "tabs": {
+                "hosted": "Link Hosted Sign-In",
+                "api": "API REST e Magic Link",
+                "oidc": "OIDC + PKCE",
+                "webhooks": "Webhooks",
+                "mcp": "MCP"
+            },
+            "webhookConnect": {
+                "editCurrentTab": "Editar URL atual",
+                "newUrlTab": "Nova URL de webhook",
+                "useExistingTab": "Usar existente ({{count}})",
+                "editCurrentInstead": "Editar endpoint atual",
+                "createSeparate": "+ Criar webhook separado",
+                "urlLabel": "URL do endpoint webhook",
+                "urlHint": "Endpoint HTTPS no seu servidor, ex. https://api.suaapp.com/webhooks/verifik",
+                "errorAlt": "Erro",
+                "invalidUrl": "Informe uma URL http:// ou https:// valida, como https://api.suaapp.com/webhooks/verifik.",
+                "pingUrl": "Testar URL",
+                "pinging": "Testando...",
+                "pingSuccess": "O endpoint respondeu com sucesso.",
+                "pingFailed": "O endpoint nao retornou HTTP 2xx.",
+                "nameLabel": "Nome do webhook (opcional)",
+                "namePlaceholder": "ex. Webhook Auth Acme",
+                "existingLabel": "Selecione um webhook existente na conta",
+                "autoGenerateSecret": "Tambem gerar segredo HMAC (whsec_...) para X-Verifik-Signature",
+                "openMonitorLink": "Abrir Webhooks no SmartMonitor",
+                "deliveryLogsLink": "Logs de entrega",
+                "saving": "Conectando...",
+                "wizardSubmit": "Criar e selecionar webhook",
+                "updateSubmit": "Salvar URL do webhook",
+                "connectAndSecretSubmit": "Conectar e gerar segredo",
+                "connectSubmit": "Conectar webhook",
+                "cancel": "Cancelar",
+                "changeEndpoint": "Alterar URL",
+                "openFullSettings": "Abrir configuracoes #webhooks",
+                "manageWebhook": "Editar ou rotacionar segredo",
+                "connectWebhookCta": "Conectar webhook",
+                "connectedToast": "Webhook conectado ao projeto",
+                "redirectSavedToast": "URL de redirecionamento atualizada",
+                "saveRedirect": "Salvar URL",
+                "wizardSubtitle": "Cole sua URL HTTPS diretamente abaixo ou selecione um webhook existente da conta.",
+                "pickOne": "Selecione um webhook.",
+                "permissionDenied": "Sua permissao nao permite criar webhooks diretamente. Peca a um administrador ou use o SmartMonitor.",
+                "sharedWarningTitle": "Compartilhado em {{count}} fluxos — editar atualizara a URL em todos os projetos vinculados.",
+                "linkedCount": "{{count}} vinculados",
+                "updateSharedSubmit": "Atualizar webhook compartilhado ({{count}})"
+            }
         }
     },
     "smartEnrollPlans": {
