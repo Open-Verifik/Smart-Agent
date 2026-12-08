@@ -1,920 +1,917 @@
-<div class="flex h-screen w-full bg-white dark:bg-slate-900 overflow-hidden relative">
-    <!-- Sidebar -->
-    <aside
-        class="w-[280px] bg-slate-50 dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-all duration-300 shrink-0 z-20"
-        [class.-ml-[280px]]="!isSidebarOpen()"
-    >
-        <!-- Sidebar Header -->
+<div class="relative flex h-full min-h-0 flex-1 overflow-hidden bg-stone-50 text-stone-900 dark:bg-gray-950 dark:text-stone-100">
+    <!-- Toast Notification -->
+    @if (showToast()) {
         <div
-            class="h-16 px-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shadow-sm z-10"
+            role="status"
+            class="fixed right-5 top-5 z-50 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-gray-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg dark:bg-gray-800"
         >
-            <div class="flex items-center gap-2 font-bold text-slate-700 dark:text-slate-200">
-                <mat-icon class="text-slate-500">history</mat-icon>
-                <span>{{ 'chat.sidebar.title' | transloco }}</span>
-            </div>
-            <button
-                (click)="startNewChat()"
-                class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors text-slate-600 dark:text-slate-400"
-                [matTooltip]="'chat.sidebar.newChat' | transloco"
-            >
-                <mat-icon>add_circle_outline</mat-icon>
-            </button>
+            <mat-icon class="!h-4 !w-4 !text-[16px] text-emerald-400">check_circle</mat-icon>
+            <span>{{ toastMessage() }}</span>
         </div>
+    }
 
-        <!-- Conversation List -->
-        <div class="flex-1 overflow-y-auto p-3 space-y-1">
-            @if (conversations().length === 0) {
-                <div class="text-center py-8 text-slate-400 text-sm">
-                    {{ 'chat.sidebar.noHistory' | transloco }}
-                </div>
-            }
+    <!-- Mobile Sidebar Backdrop -->
+    @if (isSidebarOpen()) {
+        <button
+            type="button"
+            class="absolute inset-0 z-30 bg-slate-900/45 backdrop-blur-[2px] lg:hidden"
+            aria-label="Close sidebar"
+            (click)="toggleSidebar()"
+        ></button>
+    }
 
-            @for (conv of conversations(); track conv.id) {
-                <div
-                    class="group flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all border border-transparent"
-                    [class.bg-white]="currentConversationId() === conv.id"
-                    [class.dark:bg-slate-900]="currentConversationId() === conv.id"
-                    [class.shadow-sm]="currentConversationId() === conv.id"
-                    [class.border-slate-200]="currentConversationId() === conv.id"
-                    [class.dark:border-slate-800]="currentConversationId() === conv.id"
-                    [class.hover:bg-slate-200]="currentConversationId() !== conv.id"
-                    [class.dark:hover:bg-slate-900]="currentConversationId() !== conv.id"
-                    (click)="selectConversation(conv.id)"
+    <!-- Collapsible Conversation Sidebar -->
+    @if (isSidebarOpen()) {
+        <aside
+            class="absolute inset-y-0 left-0 z-40 flex h-full w-[272px] shrink-0 flex-col border-r border-stone-200 bg-white dark:border-gray-800 dark:bg-gray-900 lg:static lg:z-auto"
+        >
+            <div class="flex items-center justify-between gap-2 border-b border-stone-200 px-3.5 py-3 dark:border-gray-800">
+                <span class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-gray-400">
+                    {{ 'chat.sidebar.title' | transloco }}
+                </span>
+                <button
+                    type="button"
+                    (click)="startNewChat()"
+                    class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
                 >
-                    @if (isRenamingId() === conv.id) {
+                    <mat-icon class="!h-4 !w-4 !text-[16px]">add</mat-icon>
+                    <span>{{ 'chat.sidebar.newChat' | transloco }}</span>
+                </button>
+            </div>
+
+            @if (conversations().length > 5) {
+                <div class="border-b border-stone-200/80 px-3 py-2 dark:border-gray-800">
+                    <div class="relative flex items-center">
+                        <mat-icon class="pointer-events-none absolute left-2.5 !h-4 !w-4 !text-[16px] text-stone-400 dark:text-gray-500">
+                            search
+                        </mat-icon>
                         <input
                             type="text"
-                            [(ngModel)]="renameInput"
-                            (click)="$event.stopPropagation()"
-                            (blur)="saveRename(conv)"
-                            (keyup.enter)="saveRename(conv)"
-                            class="w-full text-sm bg-white dark:bg-slate-900 border border-blue-500 rounded px-2 py-1 outline-none"
+                            [ngModel]="sidebarSearchQuery()"
+                            (ngModelChange)="sidebarSearchQuery.set($event)"
+                            [placeholder]="'chat.sidebar.searchPlaceholder' | transloco"
+                            class="w-full rounded-lg border border-stone-200 bg-stone-50 py-1.5 pl-8 pr-7 text-xs text-stone-800 placeholder:text-stone-400 focus:border-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-stone-100 dark:placeholder:text-gray-500"
                         />
-                    } @else {
-                        <div class="flex-1 min-w-0 pr-2">
-                            <div
-                                class="truncate text-sm font-medium text-slate-700 dark:text-slate-300"
-                            >
-                                {{ conv.title }}
-                            </div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">
-                                {{ conv.updated_at | date: 'MMM d, h:mm a' }}
-                            </div>
-                        </div>
-
-                        <div
-                            class="opacity-0 group-hover:opacity-100 flex gap-1 transition-opacity"
-                        >
+                        @if (sidebarSearchQuery()) {
                             <button
-                                (click)="startRenaming(conv, $event)"
-                                class="p-1 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded text-slate-400 hover:text-blue-500 transition-colors"
+                                type="button"
+                                aria-label="Clear filter"
+                                (click)="sidebarSearchQuery.set('')"
+                                class="absolute right-1.5 flex h-5 w-5 items-center justify-center rounded text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
                             >
-                                <mat-icon
-                                    class="!w-4 !h-4 !text-[16px] leading-none flex items-center justify-center"
-                                    >edit</mat-icon
-                                >
+                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">close</mat-icon>
                             </button>
-                            <button
-                                (click)="deleteConversation(conv, $event)"
-                                class="p-1 hover:bg-red-50 dark:hover:bg-red-900/30 rounded text-slate-400 hover:text-red-500 transition-colors"
-                            >
-                                <mat-icon
-                                    class="!w-4 !h-4 !text-[16px] leading-none flex items-center justify-center"
-                                    >delete</mat-icon
-                                >
-                            </button>
-                        </div>
-                    }
-                </div>
-            }
-        </div>
-    </aside>
-
-    <!-- Main Chat Area -->
-    <main class="flex-1 flex flex-col h-full min-w-0 relative bg-white dark:bg-slate-900">
-        <!-- Header -->
-        <div
-            class="h-16 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md px-4 flex items-center justify-between shrink-0 z-10"
-        >
-            <div class="flex items-center gap-3">
-                <!-- Sidebar Toggle -->
-                <button
-                    (click)="toggleSidebar()"
-                    class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"
-                >
-                    <mat-icon>{{ isSidebarOpen() ? 'menu_open' : 'menu' }}</mat-icon>
-                </button>
-
-                <!-- Identity -->
-                <div
-                    class="flex items-center gap-3 cursor-pointer group"
-                    (click)="toggleAgentInfoModal()"
-                >
-                    <div
-                        class="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs shadow-sm relative group-hover:scale-105 transition-transform"
-                    >
-                        AI
-                        @if (agentInfo()?.identity) {
-                            <div
-                                class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-green-500 border-2 border-white rounded-full"
-                            ></div>
                         }
                     </div>
-                    <div>
+                </div>
+            }
+
+            <div class="chat-scrollbar flex-1 space-y-1 overflow-y-auto p-2.5">
+                @if (conversations().length === 0) {
+                    <div class="px-3 py-8 text-center text-xs text-stone-400 dark:text-gray-500">
+                        {{ 'chat.sidebar.noHistory' | transloco }}
+                    </div>
+                } @else if (filteredConversations().length === 0) {
+                    <div class="px-3 py-8 text-center text-xs text-stone-400 dark:text-gray-500">
+                        {{ 'chat.sidebar.noSearchMatches' | transloco }}
+                    </div>
+                } @else {
+                    @for (conv of filteredConversations(); track conv.id) {
                         <div
-                            class="font-bold text-slate-900 dark:text-white text-sm group-hover:text-blue-600 transition-colors"
+                            class="group flex items-center gap-2 rounded-xl border px-2.5 py-2 text-xs transition-colors"
+                            [ngClass]="
+                                currentConversationId() === conv.id
+                                    ? 'bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-950/50 dark:border-blue-800/60 dark:text-blue-300'
+                                    : 'border-transparent hover:bg-stone-100 dark:hover:bg-gray-800/70'
+                            "
                         >
-                            {{ agentInfo()?.identity?.name || 'Verifik Agent' }}
+                            @if (isRenamingId() === conv.id) {
+                                <input
+                                    type="text"
+                                    [ngModel]="renameInput()"
+                                    (ngModelChange)="renameInput.set($event)"
+                                    (keydown.enter)="saveRename(conv)"
+                                    (keydown.escape)="isRenamingId.set(null)"
+                                    (blur)="saveRename(conv)"
+                                    class="min-w-0 flex-1 rounded border border-blue-400 bg-white px-2 py-1 text-xs text-stone-900 focus:outline-none dark:bg-gray-950 dark:text-white"
+                                />
+                            } @else {
+                                <button
+                                    type="button"
+                                    (click)="selectConversation(conv.id)"
+                                    class="flex min-w-0 flex-1 items-center gap-2 text-left"
+                                >
+                                    <mat-icon class="!h-4 !w-4 !text-[16px] shrink-0 opacity-60">
+                                        chat_bubble_outline
+                                    </mat-icon>
+                                    <span class="truncate font-medium">
+                                        {{ conv.title || 'New Conversation' }}
+                                    </span>
+                                </button>
+                                <div class="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                                    <button
+                                        type="button"
+                                        aria-label="Rename conversation"
+                                        (click)="startRenaming(conv, $event)"
+                                        class="flex h-6 w-6 items-center justify-center rounded-md text-stone-400 hover:bg-white hover:text-stone-700 dark:hover:bg-gray-800 dark:hover:text-white"
+                                    >
+                                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">edit</mat-icon>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        aria-label="Delete conversation"
+                                        (click)="deleteConversation(conv, $event)"
+                                        class="flex h-6 w-6 items-center justify-center rounded-md text-stone-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+                                    >
+                                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">delete_outline</mat-icon>
+                                    </button>
+                                </div>
+                            }
                         </div>
-                        <div class="text-[10px] text-slate-500 font-medium hidden sm:block">
-                            {{ 'chat.header.subtitle' | transloco }}
+                    }
+                }
+            </div>
+        </aside>
+    }
+
+    <!-- Main Chat Playground Column -->
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+        <!-- Top Header Bar -->
+        <header class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-white/90 px-4 py-2.5 backdrop-blur dark:border-gray-800 dark:bg-gray-900/90">
+            <div class="flex min-w-0 items-center gap-2.5">
+                <button
+                    type="button"
+                    (click)="toggleSidebar()"
+                    aria-label="Toggle conversations sidebar"
+                    class="flex h-9 w-9 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-600 transition-colors hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-300 dark:hover:bg-gray-800"
+                >
+                    <mat-icon class="!h-5 !w-5 !text-[20px]">menu</mat-icon>
+                </button>
+
+                <div class="flex min-w-0 items-center gap-2">
+                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-xs font-bold text-white shadow-sm">
+                        V
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="truncate text-sm font-semibold tracking-tight text-stone-900 dark:text-white">
+                                {{ agentInfo()?.identity?.name || 'Verifik AI Agent' }}
+                            </span>
+                            <span class="hidden rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-blue-600 dark:bg-blue-950/60 dark:text-blue-300 sm:inline-flex">
+                                {{ chatMode() === 'x402' ? ('chat.header.subtitle' | transloco) : ('chat.mode.credits' | transloco) }}
+                            </span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Side Actions -->
-            <div class="flex items-center gap-3">
-                <!-- Mode Toggle -->
-                <div
-                    class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5 border border-slate-200 dark:border-slate-700 hidden sm:flex"
-                >
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Mode Switcher -->
+                <div class="inline-flex rounded-xl border border-stone-200 bg-stone-100 p-0.5 dark:border-gray-700 dark:bg-gray-800">
                     <button
-                        class="px-3 py-1.5 rounded-md text-xs font-medium transition-all"
-                        [class.bg-white]="chatMode() === 'credits'"
-                        [class.text-slate-900]="chatMode() === 'credits'"
-                        [class.shadow-sm]="chatMode() === 'credits'"
-                        [class.dark:bg-slate-700]="chatMode() === 'credits'"
-                        [class.dark:text-white]="chatMode() === 'credits'"
-                        [class.text-slate-500]="chatMode() !== 'credits'"
-                        (click)="setChatMode('credits')"
-                    >
-                        {{ 'chat.mode.credits' | transloco }}
-                    </button>
-                    <button
-                        class="px-3 py-1.5 rounded-md text-xs font-medium transition-all"
-                        [class.bg-white]="chatMode() === 'x402'"
-                        [class.text-slate-900]="chatMode() === 'x402'"
-                        [class.shadow-sm]="chatMode() === 'x402'"
-                        [class.dark:bg-slate-700]="chatMode() === 'x402'"
-                        [class.dark:text-white]="chatMode() === 'x402'"
-                        [class.text-slate-500]="chatMode() !== 'x402'"
+                        type="button"
                         (click)="setChatMode('x402')"
+                        class="rounded-lg px-2.5 py-1 text-xs font-semibold transition-all"
+                        [ngClass]="
+                            chatMode() === 'x402'
+                                ? 'bg-white text-stone-900 shadow-xs dark:bg-gray-900 dark:text-white'
+                                : 'text-stone-500 dark:text-gray-400'
+                        "
                     >
                         x402
                     </button>
+                    <button
+                        type="button"
+                        (click)="setChatMode('credits')"
+                        class="rounded-lg px-2.5 py-1 text-xs font-semibold transition-all"
+                        [ngClass]="
+                            chatMode() === 'credits'
+                                ? 'bg-white text-stone-900 shadow-xs dark:bg-gray-900 dark:text-white'
+                                : 'text-stone-500 dark:text-gray-400'
+                        "
+                    >
+                        {{ 'chat.mode.credits' | transloco }}
+                    </button>
                 </div>
 
-                <!-- Wallet Widget -->
-                @if (chatMode() === 'x402' && walletAddress()) {
-                    <div
-                        class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-slate-300 transition-colors hover:shadow-sm"
+                @if (chatMode() === 'x402') {
+                    <button
+                        type="button"
                         (click)="toggleWalletModal()"
+                        class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-blue-300 hover:text-blue-600 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:border-blue-700 dark:hover:text-blue-300"
                     >
-                        <div
-                            class="text-xs font-medium text-slate-600 dark:text-slate-300 font-mono text-right leading-tight"
-                        >
-                            <div>{{ walletBalance() | number: '1.4-4' }} AVAX</div>
-                            @if (
-                                tokenBalance() &&
-                                tokenBalance() !== '0.00' &&
-                                tokenBalance() !== '0.0'
-                            ) {
-                                <div
-                                    class="text-[10px] text-slate-400 dark:text-slate-500 font-bold mt-0.5"
-                                >
-                                    {{ tokenBalance() | number: '1.0-2' }} {{ tokenTicker }}
-                                </div>
-                            }
-                        </div>
-                        <div
-                            class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400"
-                        >
-                            <mat-icon class="!w-3.5 !h-3.5 !text-[14px]"
-                                >account_balance_wallet</mat-icon
-                            >
-                        </div>
-                    </div>
+                        <mat-icon class="!h-4 !w-4 !text-[16px] text-blue-600 dark:text-blue-400">
+                            account_balance_wallet
+                        </mat-icon>
+                        <span class="hidden font-mono sm:inline">
+                            {{ walletAddress() ? (walletAddress().slice(0, 6) + '...' + walletAddress().slice(-4)) : ('chat.walletModal.title' | transloco) }}
+                        </span>
+                        @if (walletAddress()) {
+                            <span class="rounded-md bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] text-stone-600 dark:bg-gray-800 dark:text-stone-300">
+                                {{ walletBalance() }}
+                            </span>
+                        }
+                    </button>
+
+                    <button
+                        type="button"
+                        (click)="toggleAgentInfoModal()"
+                        class="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-blue-300 hover:text-blue-600 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:border-blue-700 dark:hover:text-blue-300"
+                        [matTooltip]="'chat.agentInfo.title' | transloco"
+                    >
+                        <mat-icon class="!h-4 !w-4 !text-[16px] text-emerald-600 dark:text-emerald-400">
+                            verified_user
+                        </mat-icon>
+                        <span class="hidden md:inline">ERC-8004</span>
+                    </button>
                 }
             </div>
-        </div>
+        </header>
 
-        <!-- Scrollable Messages Area -->
-        <div
-            class="flex-1 overflow-y-auto messages-container p-4 scroll-smooth max-h-[calc(100vh-16rem)]"
+        <!-- Scrollable Playground Body -->
+        <main
             #scrollContainer
+            class="chat-thread-area chat-scrollbar flex-1 min-h-0 overflow-y-auto px-4 py-6 sm:px-6"
         >
-            <div class="max-w-4xl mx-auto space-y-6 pb-4">
-                @for (msg of messages(); track $index) {
-                    <!-- Case 1: Feedback Proof Card -->
-                    @if (msg.role === 'system' && msg.content.includes('Feedback submitted')) {
-                        <div class="message flex gap-4 animate-fadeIn">
-                            <!-- Avatar -->
-                            <div
-                                class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-bold bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-50"
-                            >
-                                AI
-                            </div>
+            @if (renderedMessages().length === 0 && !isLoading()) {
+                <!-- 2x2 Launchpad Empty State -->
+                <div class="mx-auto flex min-h-full max-w-2xl flex-col justify-center py-4">
+                    <div class="mb-7 text-center">
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-blue-600 dark:bg-blue-950/60 dark:text-blue-300">
+                            <span class="h-1.5 w-1.5 rounded-full bg-blue-600 dark:bg-blue-400"></span>
+                            {{ 'chat.launchpad.badge' | transloco }}
+                        </span>
+                        <h1 class="mt-3 text-2xl font-bold tracking-tight text-stone-900 dark:text-white sm:text-3xl">
+                            {{ 'chat.launchpad.title' | transloco }}
+                        </h1>
+                        <p class="mx-auto mt-2 max-w-xl text-sm text-stone-500 dark:text-gray-400">
+                            {{ 'chat.launchpad.subtitle' | transloco }}
+                        </p>
+                    </div>
 
-                            <!-- Card as Bubble -->
-                            <div class="max-w-[85%] sm:max-w-lg w-full">
-                                <div
-                                    class="bg-white dark:bg-slate-800 rounded-2xl rounded-tl-sm p-4 shadow-sm border border-slate-200 dark:border-slate-700 w-full"
-                                >
-                                    <!-- Header -->
-                                    <div
-                                        class="flex flex-wrap items-center justify-between mb-3 pb-3 border-b border-slate-100 dark:border-slate-700 gap-2"
-                                    >
-                                        <div class="flex items-center gap-2">
-                                            <div
-                                                class="w-6 h-6 rounded-full bg-yellow-100 flex items-center justify-center"
-                                            >
-                                                <mat-icon
-                                                    class="text-yellow-600 !w-4 !h-4 !text-[16px]"
-                                                    >star</mat-icon
-                                                >
-                                            </div>
-                                            <span
-                                                class="text-sm font-bold text-slate-800 dark:text-white"
-                                                >Proof of Feedback</span
-                                            >
-                                        </div>
-                                        @if (msg.content.includes('Waiting')) {
-                                            <div
-                                                class="flex items-center gap-1.5 text-xs font-semibold text-amber-600 bg-amber-50 px-2 py-1 rounded-lg border border-amber-100"
-                                            >
-                                                <mat-progress-spinner
-                                                    diameter="12"
-                                                    mode="indeterminate"
-                                                    class="mr-1"
-                                                ></mat-progress-spinner>
-                                                Confirming...
-                                            </div>
-                                        } @else {
-                                            <div
-                                                class="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-100"
-                                            >
-                                                <mat-icon class="!w-3 !h-3 !text-[12px]"
-                                                    >check_circle</mat-icon
-                                                >
-                                                On-Chain
-                                            </div>
-                                        }
-                                    </div>
-
-                                    <!-- Body -->
-                                    <div class="space-y-3">
-                                        <div class="text-sm text-slate-600 dark:text-slate-300">
-                                            Processing your reputation feedback on correct
-                                            execution.
-                                        </div>
-
-                                        @if (extractTxHash(msg.content); as txHash) {
-                                            <div class="flex flex-col gap-1.5">
-                                                <label
-                                                    class="text-[10px] uppercase tracking-wider font-semibold text-slate-400"
-                                                    >Transaction Hash</label
-                                                >
-                                                <a
-                                                    [href]="getSnowtraceUrl() + '/tx/' + txHash"
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    class="group flex items-center justify-between p-2.5 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 hover:bg-blue-50/50 transition-all cursor-pointer text-decoration-none"
-                                                >
-                                                    <span
-                                                        class="font-mono text-xs text-slate-600 dark:text-slate-400 truncate mr-2"
-                                                        >{{ txHash }}</span
-                                                    >
-                                                    <div
-                                                        class="flex items-center gap-1 text-slate-400 group-hover:text-blue-500"
-                                                    >
-                                                        <span class="text-[10px] font-bold"
-                                                            >VIEW</span
-                                                        >
-                                                        <mat-icon class="!w-3 !h-3 !text-[12px]"
-                                                            >open_in_new</mat-icon
-                                                        >
-                                                    </div>
-                                                </a>
-                                            </div>
-                                        }
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Case 2: Success Toast -->
-                        <!-- Case 2: Success Toast -->
-                    } @else if (
-                        msg.role === 'system' && msg.content.includes('Thank you for your feedback')
-                    ) {
-                        <div class="flex justify-center my-4 animate-fadeIn">
-                            <div
-                                class="flex items-center gap-2 px-4 py-2 bg-emerald-50 border border-emerald-100 text-emerald-800 rounded-full text-sm font-medium shadow-sm"
-                            >
-                                <mat-icon class="!w-4 !h-4 !text-[16px]">verified</mat-icon>
-                                Reputation Recorded Successfully
-                            </div>
-                        </div>
-
-                        <!-- Case 3: Payment Confirmation Card -->
-                    } @else if (msg.role === 'system' && (msg.content.includes('Payment sent') || msg.paymentTx)) {
-                        <div class="message flex gap-4 animate-fadeIn">
-                            <!-- Avatar -->
-                            <div
-                                class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-bold bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-50"
-                            >
-                                AI
-                            </div>
-
-                            <!-- Payment Confirmation Card -->
-                            <div class="max-w-[85%] sm:max-w-lg w-full">
-                                <div
-                                    class="bg-white dark:bg-slate-800 rounded-2xl rounded-tl-sm p-4 shadow-sm border border-slate-200 dark:border-slate-700 w-full"
-                                >
-                                    <!-- Header -->
-                                    <div
-                                        class="flex flex-wrap items-center justify-between mb-3 pb-3 border-b border-slate-100 dark:border-slate-700 gap-2"
-                                    >
-                                        <div class="flex items-center gap-2">
-                                            <div
-                                                class="w-6 h-6 rounded-full bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center"
-                                            >
-                                                <mat-icon
-                                                    class="text-emerald-600 dark:text-emerald-400 !w-4 !h-4 !text-[16px]"
-                                                    >check_circle</mat-icon
-                                                >
-                                            </div>
-                                            <span
-                                                class="text-sm font-bold text-slate-800 dark:text-white"
-                                                >Payment Confirmation</span
-                                            >
-                                            @if (msg.paymentCurrency || extractPaymentCurrency(msg.content); as currency) {
-                                                <span
-                                                    class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 text-[10px] font-bold uppercase tracking-wider"
-                                                    >{{ currency }}</span
-                                                >
-                                            }
-                                        </div>
-
-                                        @if (msg.paymentStatus === 'pending' || msg.content.includes('Waiting')) {
-                                            <div
-                                                class="flex items-center gap-1.5 text-xs font-semibold text-amber-600 bg-amber-50 px-2 py-1 rounded-lg border border-amber-100"
-                                            >
-                                                <mat-progress-spinner
-                                                    diameter="12"
-                                                    mode="indeterminate"
-                                                    class="mr-1"
-                                                ></mat-progress-spinner>
-                                                Pending
-                                            </div>
-                                        } @else if (msg.paymentStatus === 'processing' || msg.content.includes('Processing')) {
-                                            <div
-                                                class="flex items-center gap-1.5 text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded-lg border border-blue-100"
-                                            >
-                                                <mat-progress-spinner
-                                                    diameter="12"
-                                                    mode="indeterminate"
-                                                    class="mr-1"
-                                                ></mat-progress-spinner>
-                                                Processing
-                                            </div>
-                                        } @else {
-                                            <div
-                                                class="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-100"
-                                            >
-                                                <mat-icon class="!w-3 !h-3 !text-[12px]"
-                                                    >check_circle</mat-icon
-                                                >
-                                                Confirmed
-                                            </div>
-                                        }
-                                    </div>
-
-                                    <!-- Body & Transaction Details -->
-                                    <div class="space-y-3">
-                                        <div class="flex items-center justify-between">
-                                            <p class="text-sm text-slate-600 dark:text-slate-300">
-                                                Payment transaction submitted successfully.
-                                            </p>
-                                            @if (msg.paymentAmount) {
-                                                <div class="text-right">
-                                                    <div class="text-xs text-slate-400 mb-0.5">Amount</div>
-                                                    <div class="text-sm font-bold text-slate-800 dark:text-white">
-                                                        {{ msg.paymentAmount }}
-                                                    </div>
-                                                </div>
-                                            }
-                                        </div>
-
-                                        <!-- Transaction Hash with Link -->
-                                        @if (msg.paymentTx || extractPaymentTxHash(msg.content); as txHash) {
-                                            <div class="flex flex-col gap-1.5">
-                                                <label
-                                                    class="text-[10px] uppercase tracking-wider font-semibold text-slate-400"
-                                                    >Transaction Hash</label
-                                                >
-                                                <a
-                                                    [href]="getSnowtraceUrl() + '/tx/' + txHash"
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    class="group flex items-center justify-between p-3 bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-emerald-300 hover:from-emerald-50 hover:to-emerald-100 dark:hover:from-emerald-900/20 dark:hover:to-emerald-800/20 transition-all cursor-pointer text-decoration-none shadow-sm"
-                                                >
-                                                    <div class="flex items-center gap-2 flex-1 min-w-0">
-                                                        <div
-                                                            class="w-8 h-8 rounded-lg bg-white dark:bg-slate-700 flex items-center justify-center border border-slate-200 dark:border-slate-600"
-                                                        >
-                                                            <mat-icon
-                                                                class="text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 !w-4 !h-4 !text-[16px]"
-                                                                >receipt</mat-icon
-                                                            >
-                                                        </div>
-                                                        <span
-                                                            class="font-mono text-xs text-slate-700 dark:text-slate-300 truncate"
-                                                            >{{ txHash }}</span
-                                                        >
-                                                    </div>
-                                                    <div
-                                                        class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors ml-2"
-                                                    >
-                                                        <span class="text-[10px] font-bold uppercase"
-                                                            >View on Snowtrace</span
-                                                        >
-                                                        <mat-icon class="!w-4 !h-4 !text-[14px]"
-                                                            >open_in_new</mat-icon
-                                                        >
-                                                    </div>
-                                                </a>
-                                            </div>
-                                        }
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Case 4: Regular Message -->
-                    } @else {
-                        <div
-                            class="message flex gap-4 animate-fadeIn"
-                            [class.flex-row-reverse]="msg.role === 'user'"
+                    <div class="chat-preset-grid">
+                        <!-- CO Citizen ID -->
+                        <button
+                            type="button"
+                            (click)="applyPresetKey('chat.launchpad.coPrompt')"
+                            class="group rounded-2xl border border-stone-200 bg-white p-4 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-blue-500 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-blue-500"
                         >
-                            <!-- Avatar -->
-                            <div
-                                class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-bold"
-                                [class.bg-slate-900]="msg.role === 'user'"
-                                [class.text-white]="msg.role === 'user'"
-                                [class.bg-slate-200]="msg.role !== 'user'"
-                                [class.text-slate-700]="msg.role !== 'user'"
-                                [class.dark:bg-slate-700]="msg.role !== 'user'"
-                                [class.dark:text-slate-50]="msg.role !== 'user'"
-                            >
-                                @if (msg.role === 'user') {
-                                    <mat-icon
-                                        class="!w-4 !h-4 !text-[16px] flex items-center justify-center"
-                                        >person</mat-icon
-                                    >
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                                    {{ 'chat.launchpad.coTitle' | transloco }}
+                                </span>
+                                <span class="rounded border border-stone-200 bg-stone-50 px-1.5 py-0.5 font-mono text-[10px] text-stone-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                                    colombia_api_identity_lookup
+                                </span>
+                            </div>
+                            <p class="mt-1.5 text-sm font-medium text-stone-800 group-hover:text-blue-600 dark:text-stone-200 dark:group-hover:text-blue-400">
+                                {{ 'chat.launchpad.coDesc' | transloco }}
+                            </p>
+                        </button>
+
+                        <!-- MX Registry -->
+                        <button
+                            type="button"
+                            (click)="applyPresetKey('chat.launchpad.mxPrompt')"
+                            class="group rounded-2xl border border-stone-200 bg-white p-4 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-blue-500 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-blue-500"
+                        >
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                                    {{ 'chat.launchpad.mxTitle' | transloco }}
+                                </span>
+                                <span class="rounded border border-stone-200 bg-stone-50 px-1.5 py-0.5 font-mono text-[10px] text-stone-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                                    mexico_identity_lookup
+                                </span>
+                            </div>
+                            <p class="mt-1.5 text-sm font-medium text-stone-800 group-hover:text-blue-600 dark:text-stone-200 dark:group-hover:text-blue-400">
+                                {{ 'chat.launchpad.mxDesc' | transloco }}
+                            </p>
+                        </button>
+
+                        <!-- AML Watchlists -->
+                        <button
+                            type="button"
+                            (click)="applyPresetKey('chat.launchpad.amlPrompt')"
+                            class="group rounded-2xl border border-stone-200 bg-white p-4 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-blue-500 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-blue-500"
+                        >
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                                    {{ 'chat.launchpad.amlTitle' | transloco }}
+                                </span>
+                                <span class="rounded border border-stone-200 bg-stone-50 px-1.5 py-0.5 font-mono text-[10px] text-stone-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                                    world_api_ofac
+                                </span>
+                            </div>
+                            <p class="mt-1.5 text-sm font-medium text-stone-800 group-hover:text-blue-600 dark:text-stone-200 dark:group-hover:text-blue-400">
+                                {{ 'chat.launchpad.amlDesc' | transloco }}
+                            </p>
+                        </button>
+
+                        <!-- OCR Vision -->
+                        <button
+                            type="button"
+                            (click)="triggerOcrPreset()"
+                            class="group rounded-2xl border border-stone-200 bg-white p-4 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-blue-500 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-blue-500"
+                        >
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                                    {{ 'chat.launchpad.ocrTitle' | transloco }}
+                                </span>
+                                <span class="rounded border border-stone-200 bg-stone-50 px-1.5 py-0.5 font-mono text-[10px] text-stone-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                                    ocr_scan_studio
+                                </span>
+                            </div>
+                            <p class="mt-1.5 text-sm font-medium text-stone-800 group-hover:text-blue-600 dark:text-stone-200 dark:group-hover:text-blue-400">
+                                {{ 'chat.launchpad.ocrDesc' | transloco }}
+                            </p>
+                        </button>
+                    </div>
+                </div>
+            } @else {
+                <!-- Active Conversation Thread -->
+                <div class="mx-auto flex max-w-3xl flex-col gap-5 pb-2">
+                    @for (entry of renderedMessages(); track $index) {
+                        @if (entry.msg.role === 'system') {
+                            @let txHash = entry.msg.paymentTx || extractPaymentTxHash(entry.msg.content);
+                            @let feedbackTx = extractTxHash(entry.msg.content);
+                            <div class="animate-fadeIn flex justify-center">
+                                @if (txHash) {
+                                    <div class="flex flex-wrap items-center gap-2 rounded-full border border-stone-200 bg-white px-3.5 py-1.5 text-xs text-stone-700 shadow-xs dark:border-gray-800 dark:bg-gray-900 dark:text-stone-300">
+                                        <span class="h-2 w-2 rounded-full" [class.bg-emerald-500]="entry.msg.paymentStatus === 'confirmed'" [class.bg-amber-500]="entry.msg.paymentStatus !== 'confirmed'"></span>
+                                        <span class="font-medium">{{ entry.msg.content }}</span>
+                                        <a
+                                            [href]="getSnowtraceUrl() + '/tx/' + txHash"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="font-mono font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                                        >
+                                            Snowtrace ↗
+                                        </a>
+                                    </div>
+                                } @else if (feedbackTx) {
+                                    <div class="flex flex-wrap items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-1.5 text-xs text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300">
+                                        <span>{{ entry.msg.content }}</span>
+                                        <a
+                                            [href]="getSnowtraceUrl() + '/tx/' + feedbackTx"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="font-mono font-semibold underline"
+                                        >
+                                            {{ 'chat.feedback.proof.view' | transloco }} ↗
+                                        </a>
+                                    </div>
                                 } @else {
-                                    AI
+                                    <div class="rounded-full border border-stone-200 bg-stone-100 px-3.5 py-1 text-xs text-stone-600 dark:border-gray-800 dark:bg-gray-900 dark:text-stone-400">
+                                        {{ entry.msg.content }}
+                                    </div>
                                 }
                             </div>
-
-                            <!-- Bubble -->
-                            <div class="max-w-[85%] min-w-0 flex-1">
-                                <div
-                                    class="message-bubble p-4 rounded-2xl shadow-sm border"
-                                    [class.bg-slate-900]="msg.role === 'user'"
-                                    [class.text-white]="msg.role === 'user'"
-                                    [class.border-slate-800]="msg.role === 'user'"
-                                    [class.rounded-tr-sm]="msg.role === 'user'"
-                                    [class.bg-white]="msg.role !== 'user'"
-                                    [class.text-slate-700]="msg.role !== 'user'"
-                                    [class.dark:bg-slate-800]="msg.role !== 'user'"
-                                    [class.dark:text-slate-200]="msg.role !== 'user'"
-                                    [class.border-slate-200]="msg.role !== 'user'"
-                                    [class.dark:border-slate-700]="msg.role !== 'user'"
-                                    [class.rounded-tl-sm]="msg.role !== 'user'"
-                                >
-                                    @let display = getMessageDisplay(msg);
-
-                                    <!-- Content -->
-                                    <div
-                                        class="markdown-body text-sm leading-relaxed break-words font-sans"
-                                        [innerHTML]="display.displayContent | markdown"
-                                    ></div>
-
-                                    @if (display.displayToolCall; as toolPreview) {
-                                        <div
-                                            class="mt-3 p-3 bg-slate-50 dark:bg-slate-900/40 rounded-lg border border-slate-200 dark:border-slate-700 text-xs max-w-full overflow-hidden"
-                                        >
-                                            <div
-                                                class="font-semibold text-slate-700 dark:text-slate-200 mb-1"
+                        } @else if (entry.msg.role === 'user') {
+                            <div class="animate-fadeIn flex flex-col items-end gap-2">
+                                @if (entry.display.allImages.length > 0) {
+                                    <div class="flex flex-wrap justify-end gap-2">
+                                        @for (img of entry.display.allImages; track $index) {
+                                            <button
+                                                type="button"
+                                                (click)="openImagePreview(getImageUrl(img))"
+                                                class="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-xs transition-transform hover:scale-[1.02] dark:border-gray-800 dark:bg-gray-900"
                                             >
-                                                Tool: {{ toolPreview.tool }}
-                                            </div>
-                                            <pre
-                                                class="whitespace-pre-wrap break-words max-w-full overflow-x-auto m-0 text-slate-600 dark:text-slate-400"
-                                                >{{ toolPreview.args | json }}</pre
-                                            >
-                                        </div>
+                                                <img
+                                                    [src]="getImageUrl(img)"
+                                                    alt="Uploaded attachment"
+                                                    class="h-24 w-24 object-cover"
+                                                />
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                                @if (entry.display.displayContent) {
+                                    <div class="max-w-[85%] rounded-2xl rounded-br-xs bg-blue-600 px-4 py-2.5 text-sm leading-relaxed text-white shadow-xs sm:max-w-[34rem]">
+                                        <p class="m-0 whitespace-pre-wrap break-words">{{ entry.display.displayContent }}</p>
+                                    </div>
+                                }
+                            </div>
+                        } @else {
+                            <!-- Assistant Turn -->
+                            <div class="animate-fadeIn flex items-start gap-3">
+                                <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-xs font-bold text-white shadow-xs">
+                                    V
+                                </div>
+
+                                <div class="min-w-0 flex-1 space-y-2.5">
+                                    <!-- Narrative Text -->
+                                    @if (entry.display.displayContent) {
+                                        <div class="prose prose-sm max-w-none text-stone-800 dark:prose-invert dark:text-stone-200" [innerHTML]="entry.display.displayContent | markdown"></div>
                                     }
 
-                                    <!-- Images -->
-                                    @if (display.allImages.length > 0) {
-                                        <div class="flex flex-wrap gap-2 mt-3">
-                                            @for (imgSrc of display.allImages; track $index) {
-                                                <img
-                                                    [src]="getImageUrl(imgSrc)"
-                                                    class="max-w-[200px] h-auto rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer hover:opacity-90 transition-opacity"
-                                                    (click)="
-                                                        $event.stopPropagation();
-                                                        window.open(getImageUrl(imgSrc), '_blank')
-                                                    "
-                                                />
+                                    <!-- Result Images if any -->
+                                    @if (entry.display.allImages.length > 0) {
+                                        <div class="flex flex-wrap gap-2">
+                                            @for (img of entry.display.allImages; track $index) {
+                                                <button
+                                                    type="button"
+                                                    (click)="openImagePreview(getImageUrl(img))"
+                                                    class="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900"
+                                                >
+                                                    <img
+                                                        [src]="getImageUrl(img)"
+                                                        alt="Result attachment"
+                                                        class="h-24 w-24 object-cover"
+                                                    />
+                                                </button>
                                             }
                                         </div>
                                     }
 
-                                    <!-- Payment Request -->
-                                    @if (msg.payment_required) {
-                                        <div
-                                            class="mt-4 p-4 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-700"
-                                        >
-                                            <div
-                                                class="flex items-center gap-2 mb-2 text-slate-900 dark:text-white font-semibold"
-                                            >
-                                                <span class="text-amber-500">⚡</span>
-                                                {{ 'chat.payment.required' | transloco }}
+                                    <!-- Structured Tool Result Card -->
+                                    @if (entry.summary) {
+                                        <div class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900">
+                                            <!-- Card Header -->
+                                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-4 py-3 dark:border-gray-800">
+                                                <div class="min-w-0">
+                                                    <div class="flex flex-wrap items-center gap-2">
+                                                        <h3 class="m-0 truncate text-sm font-semibold text-stone-900 dark:text-white">
+                                                            {{ entry.summary.primaryTitle }}
+                                                        </h3>
+                                                        <span
+                                                            class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                                                            [ngClass]="getStatusPillClasses(entry.summary.statusTone)"
+                                                        >
+                                                            {{ entry.summary.statusLabelKey | transloco }}
+                                                        </span>
+                                                    </div>
+                                                    @if (entry.summary.subtitle) {
+                                                        <p class="m-0 mt-0.5 truncate font-mono text-[11px] text-stone-500 dark:text-gray-400">
+                                                            {{ entry.summary.subtitle }}
+                                                        </p>
+                                                    }
+                                                </div>
+
+                                                <!-- Summary / JSON Segmented Control -->
+                                                <div class="inline-flex rounded-lg border border-stone-200 bg-stone-100 p-0.5 dark:border-gray-700 dark:bg-gray-800">
+                                                    <button
+                                                        type="button"
+                                                        (click)="setResultMode($index, 'summary')"
+                                                        class="rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors"
+                                                        [ngClass]="
+                                                            getResultMode($index) === 'summary'
+                                                                ? 'bg-white text-stone-900 shadow-xs dark:bg-gray-900 dark:text-white'
+                                                                : 'text-stone-500 dark:text-gray-400'
+                                                        "
+                                                    >
+                                                        {{ 'chat.result.summaryTab' | transloco }}
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        (click)="setResultMode($index, 'json')"
+                                                        class="rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors"
+                                                        [ngClass]="
+                                                            getResultMode($index) === 'json'
+                                                                ? 'bg-white text-stone-900 shadow-xs dark:bg-gray-900 dark:text-white'
+                                                                : 'text-stone-500 dark:text-gray-400'
+                                                        "
+                                                    >
+                                                        {{ 'chat.result.jsonTab' | transloco }}
+                                                    </button>
+                                                </div>
                                             </div>
-                                            <div
-                                                class="text-xl font-bold mb-2 text-slate-800 dark:text-slate-100"
-                                            >
-                                                {{ msg.payment_required.amount }} AVAX
+
+                                            <!-- Card Body -->
+                                            <div class="p-4">
+                                                @if (getResultMode($index) === 'summary') {
+                                                    @if (entry.summary.fields.length > 0) {
+                                                        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                                                            @for (field of entry.summary.fields; track field.key) {
+                                                                <div class="rounded-xl border border-stone-200/80 bg-stone-50 px-3 py-2 dark:border-gray-800 dark:bg-gray-950/60">
+                                                                    <div class="text-[10px] font-semibold uppercase tracking-wider text-stone-400 dark:text-gray-500">
+                                                                        {{ field.label }}
+                                                                    </div>
+                                                                    <div
+                                                                        class="mt-0.5 break-words text-xs font-medium text-stone-900 dark:text-stone-100"
+                                                                        [class.font-mono]="field.monospace"
+                                                                    >
+                                                                        {{ field.value }}
+                                                                    </div>
+                                                                </div>
+                                                            }
+                                                        </div>
+                                                    } @else {
+                                                        <pre class="chat-scrollbar max-h-60 overflow-auto rounded-xl border border-stone-200 bg-stone-50 p-3 font-mono text-xs text-stone-800 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200">{{ entry.summary.rawJson }}</pre>
+                                                    }
+                                                } @else {
+                                                    <div class="relative">
+                                                        <button
+                                                            type="button"
+                                                            (click)="copyResultJson($index, entry.summary.rawJson)"
+                                                            class="absolute right-2 top-2 inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-2 py-1 text-[11px] font-medium text-stone-600 shadow-xs hover:text-stone-900 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-300 dark:hover:text-white"
+                                                        >
+                                                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">
+                                                                {{ copiedMessageIndex() === $index ? 'check' : 'content_copy' }}
+                                                            </mat-icon>
+                                                            <span>{{ (copiedMessageIndex() === $index ? 'chat.result.copied' : 'chat.result.copyJson') | transloco }}</span>
+                                                        </button>
+                                                        <pre class="chat-scrollbar max-h-72 overflow-auto rounded-xl border border-stone-200 bg-stone-50 p-3 pr-24 font-mono text-xs text-stone-800 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200">{{ entry.summary.rawJson }}</pre>
+                                                    </div>
+                                                }
                                             </div>
-                                            <div
-                                                class="text-xs text-slate-500 mb-3 break-all font-mono"
-                                            >
-                                                To: {{ msg.payment_required.receiver_address }}
+
+                                            <!-- Card Action Footer -->
+                                            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 bg-stone-50/70 px-4 py-2.5 text-xs dark:border-gray-800 dark:bg-gray-950/50">
+                                                <div class="flex flex-wrap items-center gap-2 text-stone-500 dark:text-gray-400">
+                                                    @if (entry.msg.elapsedMs !== undefined && entry.msg.elapsedMs !== null) {
+                                                        <span class="font-mono text-[11px]">{{ entry.msg.elapsedMs }} ms</span>
+                                                    }
+                                                    @if (entry.msg.proof) {
+                                                        <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                                            <mat-icon class="!h-3 !w-3 !text-[12px]">verified</mat-icon>
+                                                            ERC-8004 Proof
+                                                        </span>
+                                                    }
+                                                </div>
+
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    @if (chatMode() === 'x402' && entry.msg.data) {
+                                                        <button
+                                                            type="button"
+                                                            (click)="openFeedbackModal()"
+                                                            class="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-medium text-stone-700 transition-colors hover:border-amber-300 hover:text-amber-700 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-300 dark:hover:text-amber-300"
+                                                        >
+                                                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-amber-500">star</mat-icon>
+                                                            <span>{{ 'chat.feedback.btn' | transloco }}</span>
+                                                        </button>
+                                                    }
+                                                    @if (entry.display.displayToolCall?.tool) {
+                                                        <button
+                                                            type="button"
+                                                            (click)="inspectInPostman(entry.display.displayToolCall!)"
+                                                            class="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-600 transition-colors hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60"
+                                                        >
+                                                            <span>{{ 'chat.result.openInPostman' | transloco }}</span>
+                                                        </button>
+                                                    }
+                                                </div>
                                             </div>
-                                            <button
-                                                mat-flat-button
-                                                color="primary"
-                                                class="w-full"
-                                                (click)="confirmPayment($index)"
-                                            >
-                                                {{ 'chat.payment.payBtn' | transloco }}
-                                            </button>
                                         </div>
                                     }
 
-                                    <!-- Data Display -->
-                                    @if (msg.data) {
-                                        <div
-                                            class="mt-3 p-3 bg-slate-100 dark:bg-slate-950 rounded-lg text-xs font-mono overflow-x-auto max-w-full border border-slate-200 dark:border-slate-800"
-                                        >
-                                            <pre class="whitespace-pre-wrap break-words">{{
-                                                display.displayData | json
-                                            }}</pre>
-                                        </div>
-
-                                        @if (msg.proof) {
-                                            <div
-                                                class="mt-3 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg flex items-center justify-between"
-                                            >
-                                                <div class="flex items-center gap-2">
-                                                    <div
-                                                        class="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center"
-                                                    >
-                                                        <mat-icon class="!w-4 !h-4 !text-[16px]"
-                                                            >verified</mat-icon
-                                                        >
+                                    <!-- Payment Required Prompt -->
+                                    @if (entry.msg.payment_required && !entry.msg.data) {
+                                        <div class="rounded-2xl border border-amber-300/70 bg-amber-50/70 p-4 dark:border-amber-700/50 dark:bg-amber-950/25">
+                                            <div class="flex flex-wrap items-start justify-between gap-3">
+                                                <div>
+                                                    <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                                                        <mat-icon class="!h-4 !w-4 !text-[16px]">lock</mat-icon>
+                                                        <span>{{ 'chat.payment.required' | transloco }}</span>
                                                     </div>
-                                                    <div
-                                                        class="text-xs text-green-800 dark:text-green-300 font-medium"
-                                                    >
-                                                        Validated On-Chain
-                                                    </div>
+                                                    <p class="mt-1 text-sm font-semibold text-stone-900 dark:text-white">
+                                                        {{ entry.msg.payment_required.toolName || entry.msg.payment_required.endpoint || entry.display.displayToolCall?.tool }}
+                                                    </p>
+                                                    <p class="mt-0.5 text-xs text-stone-600 dark:text-stone-300">
+                                                        {{ 'chat.payment.amount' | transloco }}
+                                                        <span class="font-mono font-bold">{{ entry.msg.payment_required.amount }} {{ entry.msg.payment_required.nativeSymbol || 'AVAX' }}</span>
+                                                        @if (entry.msg.payment_required.priceUsd) {
+                                                            <span> ({{ 'chat.payment.fee' | transloco:{ price: entry.msg.payment_required.priceUsd } }})</span>
+                                                        }
+                                                    </p>
                                                 </div>
-                                                <a
-                                                    [href]="getSnowtraceUrl() + '/tx/' + msg.proof"
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    class="text-xs text-green-600 hover:underline flex items-center gap-1"
-                                                >
-                                                    View TX
-                                                    <mat-icon class="!w-3 !h-3 !text-[12px]"
-                                                        >open_in_new</mat-icon
-                                                    >
-                                                </a>
-                                            </div>
-                                        }
 
-                                        @if (chatMode() === 'x402' && msg.role === 'assistant') {
-                                            <button
-                                                class="mt-3 text-xs text-slate-400 hover:text-yellow-500 flex items-center gap-1 transition-colors"
-                                                (click)="openFeedbackModal()"
-                                            >
-                                                <mat-icon class="!w-3 !h-3 !text-[12px]"
-                                                    >star_outline</mat-icon
+                                                <button
+                                                    type="button"
+                                                    [disabled]="isProcessingPayment()"
+                                                    (click)="confirmPayment($index)"
+                                                    class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 disabled:opacity-50"
                                                 >
-                                                Rate this
-                                            </button>
-                                        }
+                                                    <mat-icon class="!h-4 !w-4 !text-[16px]">payments</mat-icon>
+                                                    <span>{{ (isProcessingPayment() ? 'chat.payment.processing' : 'chat.payment.payBtn') | transloco }}</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    }
+
+                                    <!-- Mini-RAG Provenance Disclosure -->
+                                    @if (entry.msg.rag_context) {
+                                        <details class="rounded-xl border border-stone-200/90 bg-white/80 px-3 py-2 text-xs text-stone-600 dark:border-gray-800 dark:bg-gray-900/70 dark:text-gray-400">
+                                            <summary class="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-stone-700 dark:text-stone-300">
+                                                <span class="flex items-center gap-1.5">
+                                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-blue-600 dark:text-blue-400">
+                                                        hub
+                                                    </mat-icon>
+                                                    <span>{{ 'chat.result.ragTraceLabel' | transloco }}</span>
+                                                    <span class="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] text-stone-500 dark:bg-gray-800 dark:text-gray-400">
+                                                        {{ 'chat.result.ragCatalogCount' | transloco:{ selected: entry.msg.rag_context.selectedCount, total: entry.msg.rag_context.catalogSize } }}
+                                                    </span>
+                                                </span>
+                                                <mat-icon class="!h-4 !w-4 !text-[16px] opacity-60">expand_more</mat-icon>
+                                            </summary>
+
+                                            <div class="mt-2.5 space-y-2 border-t border-stone-200/70 pt-2 dark:border-gray-800">
+                                                @if (entry.msg.rag_context.detectedCountries?.length) {
+                                                    <div class="flex flex-wrap items-center gap-1.5">
+                                                        <span class="text-[11px] font-medium text-stone-500 dark:text-gray-400">
+                                                            {{ 'chat.result.ragDetectedCountry' | transloco }}
+                                                        </span>
+                                                        @for (country of entry.msg.rag_context.detectedCountries; track country) {
+                                                            <span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                                                                {{ country }}
+                                                            </span>
+                                                        }
+                                                    </div>
+                                                }
+
+                                                @if (entry.msg.rag_context.candidates?.length) {
+                                                    <div class="flex flex-wrap gap-1.5">
+                                                        @for (cand of entry.msg.rag_context.candidates; track cand.id) {
+                                                            <span
+                                                                class="inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 font-mono text-[10px]"
+                                                                [ngClass]="
+                                                                    entry.display.displayToolCall?.tool === cand.id
+                                                                        ? 'border-blue-300 bg-blue-50 text-blue-700 dark:border-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                                                                        : 'border-stone-200 bg-stone-50 text-stone-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300'
+                                                                "
+                                                            >
+                                                                <span>{{ cand.id }}</span>
+                                                                @if (cand.score !== undefined) {
+                                                                    <span class="opacity-60">({{ cand.score }})</span>
+                                                                }
+                                                            </span>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
+                                        </details>
                                     }
                                 </div>
+                            </div>
+                        }
+                    }
+
+                    @if (isLoading()) {
+                        <div class="animate-fadeIn flex items-center gap-3">
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-xs font-bold text-white">
+                                V
+                            </div>
+                            <div class="inline-flex items-center gap-2.5 rounded-2xl border border-stone-200 bg-white px-4 py-2.5 text-xs font-medium text-stone-600 shadow-xs dark:border-gray-800 dark:bg-gray-900 dark:text-stone-300">
+                                <mat-spinner diameter="16"></mat-spinner>
+                                <span>{{ (currentThinkingStep() || 'agentThinking.header') | transloco }}</span>
                             </div>
                         </div>
                     }
-                }
+                </div>
+            }
+        </main>
 
-                <!-- Typing Indicator -->
-                @if (isLoading()) {
-                    <div class="message flex gap-4">
-                        <div
-                            class="w-8 h-8 rounded-full bg-slate-900 text-white flex-shrink-0 flex items-center justify-center text-xs font-bold"
-                        >
-                            AI
-                        </div>
-                        <div
-                            class="message-bubble p-4 rounded-2xl rounded-tl-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm"
-                        >
-                            <div class="flex items-center gap-1.5">
-                                <div
-                                    class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"
-                                ></div>
-                                <div
-                                    class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce delay-150"
-                                ></div>
-                                <div
-                                    class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce delay-300"
-                                ></div>
-                            </div>
-                            <!-- Thinking Steps -->
-                            @if (thinkingSteps().length > 0) {
-                                <div
-                                    class="mt-2 text-xs text-slate-400 border-t border-slate-100 dark:border-slate-700 pt-2 animate-fadeIn"
-                                >
-                                    {{ currentThinkingStep() | transloco }}
-                                </div>
-                            }
-                        </div>
-                    </div>
-                }
-            </div>
-        </div>
-
-        <!-- Input Area -->
-        <div
-            class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shrink-0 z-10"
-        >
-            <!-- Attachment Previews -->
-            @if (pendingAttachments().length > 0) {
-                <div class="max-w-4xl mx-auto mb-3 pl-12">
-                    <div class="flex gap-3 overflow-x-auto pb-2">
+        <!-- Floating Docked Composer Footer -->
+        <footer class="shrink-0 border-t border-stone-200/80 bg-white/90 px-4 py-3 backdrop-blur dark:border-gray-800 dark:bg-gray-950/90">
+            <div class="mx-auto max-w-3xl">
+                <!-- Pending Attachments Strip -->
+                @if (pendingAttachments().length > 0 || isPreparingAttachment()) {
+                    <div class="mb-2.5 flex flex-wrap items-center gap-2">
                         @for (attachment of pendingAttachments(); track $index) {
-                            <div
-                                class="relative group w-20 h-20 shrink-0 cursor-zoom-in"
-                                (click)="openImagePreview(attachment.dataUrl)"
-                            >
+                            <div class="relative flex items-center gap-2 rounded-xl border border-stone-200 bg-white p-1.5 pr-7 shadow-xs dark:border-gray-700 dark:bg-gray-900">
                                 <img
                                     [src]="attachment.dataUrl"
-                                    class="w-full h-full object-cover rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm"
+                                    alt="Pending upload"
+                                    class="h-10 w-10 rounded-lg object-cover"
                                 />
+                                <span class="font-mono text-[10px] text-stone-500 dark:text-gray-400">
+                                    {{ attachment.compressedSizeKb }} KB
+                                </span>
                                 <button
-                                    (click)="$event.stopPropagation(); removeAttachment($index)"
-                                    class="absolute top-1 right-1 w-6 h-6 bg-black/50 hover:bg-red-500 text-white rounded-full flex items-center justify-center backdrop-blur-sm transition-colors shadow-sm"
+                                    type="button"
+                                    aria-label="Remove attachment"
+                                    (click)="removeAttachment($index)"
+                                    class="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-stone-100 text-stone-500 hover:bg-rose-100 hover:text-rose-600 dark:bg-gray-800 dark:text-gray-400"
                                 >
-                                    <mat-icon
-                                        class="!w-4 !h-4 !text-[14px] flex items-center justify-center"
-                                        >close</mat-icon
-                                    >
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">close</mat-icon>
                                 </button>
                             </div>
                         }
-                    </div>
-                </div>
-            }
-
-            <div class="max-w-4xl mx-auto flex gap-3 items-end">
-                <!-- File Input (Hidden) -->
-                <input
-                    type="file"
-                    #fileInput
-                    hidden
-                    multiple
-                    accept="image/*"
-                    (change)="onFileSelected($event)"
-                />
-
-                <!-- Attach Button -->
-                <button
-                    mat-icon-button
-                    (click)="fileInput.click()"
-                    [disabled]="isPreparingAttachment()"
-                    class="mb-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors disabled:opacity-50"
-                    [matTooltip]="
-                        isPreparingAttachment()
-                            ? ('chat.attachments.preparing' | transloco)
-                            : 'Attach image'
-                    "
-                >
-                    @if (isPreparingAttachment()) {
-                        <mat-progress-spinner
-                            mode="indeterminate"
-                            diameter="20"
-                        ></mat-progress-spinner>
-                    } @else {
-                        <mat-icon>attach_file</mat-icon>
-                    }
-                </button>
-
-                <div class="relative flex-1">
-                    <textarea
-                        #messageInput
-                        cdkTextareaAutosize
-                        [cdkAutosizeMinRows]="1"
-                        [cdkAutosizeMaxRows]="6"
-                        [ngModel]="userInput()"
-                        (ngModelChange)="userInput.set($event)"
-                        (keydown)="onInputKeydown($event)"
-                        (paste)="onPaste($event)"
-                        [placeholder]="'chat.inputPlaceholder' | transloco"
-                        class="chat-message-input w-full min-h-12 py-3 pl-4 pr-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 outline-none transition-all placeholder:text-slate-400 shadow-sm leading-normal"
-                        rows="1"
-                    ></textarea>
-
-                    <button
-                        (click)="sendMessage()"
-                        [disabled]="
-                            isLoading() ||
-                            isPreparingAttachment() ||
-                            (!userInput().trim() && pendingAttachments().length === 0)
-                        "
-                        class="absolute right-2 bottom-2 h-8 w-8 flex items-center justify-center rounded-lg bg-slate-900 text-white hover:bg-slate-700 disabled:opacity-50 disabled:bg-slate-200 disabled:text-slate-400 transition-all shadow-md"
-                    >
-                        @if (isLoading()) {
-                            <mat-progress-spinner
-                                mode="indeterminate"
-                                diameter="16"
-                                color="accent"
-                            ></mat-progress-spinner>
-                        } @else {
-                            <mat-icon class="!w-4 !h-4 !text-[16px]">arrow_upward</mat-icon>
-                        }
-                    </button>
-                </div>
-            </div>
-            <div class="text-center mt-2 text-[10px] text-slate-400">
-                Verifik Agent can make mistakes. Verify important information.
-            </div>
-        </div>
-    </main>
-
-    <!-- Modals (Overlaying the whole Layout) -->
-
-    <!-- Image Preview Modal -->
-    @if (previewImage()) {
-        <div
-            class="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-fadeIn"
-            (click)="closeImagePreview()"
-        >
-            <button
-                class="absolute top-4 right-4 text-white/70 hover:text-white transition-colors"
-                (click)="closeImagePreview()"
-            >
-                <mat-icon class="!w-8 !h-8 !text-[32px]">close</mat-icon>
-            </button>
-
-            <img
-                [src]="previewImage()"
-                class="max-w-full max-h-[90vh] rounded-lg shadow-2xl animate-scaleIn object-contain"
-                (click)="$event.stopPropagation()"
-            />
-        </div>
-    }
-
-    <!-- Agent Info Modal -->
-    @if (showAgentInfoModal()) {
-        <div
-            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-fadeIn"
-            (click)="toggleAgentInfoModal()"
-        >
-            <!-- Reuse existing content style but ensure it's centered -->
-            <div
-                class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-xl max-h-[90vh] overflow-y-auto"
-                (click)="$event.stopPropagation()"
-            >
-                <div class="p-6">
-                    <div class="flex justify-between items-center mb-6">
-                        <h2 class="text-2xl font-bold dark:text-white">
-                            {{ 'chat.agentInfo.title' | transloco }}
-                        </h2>
-                        <button
-                            (click)="toggleAgentInfoModal()"
-                            class="text-slate-400 hover:text-slate-600"
-                        >
-                            <mat-icon>close</mat-icon>
-                        </button>
-                    </div>
-                    <!-- Content same as before logic... simplified for brevity, assume content matches -->
-                    <!-- We rely on component logic for data -->
-                    <div class="space-y-4">
-                        @if (isLoadingAgentInfo()) {
-                            <div class="flex justify-center p-8">
-                                <mat-progress-spinner
-                                    mode="indeterminate"
-                                    diameter="30"
-                                ></mat-progress-spinner>
+                        @if (isPreparingAttachment()) {
+                            <div class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs text-stone-500 dark:border-gray-700 dark:bg-gray-900">
+                                <mat-spinner diameter="14"></mat-spinner>
+                                <span>{{ 'chat.attachments.preparing' | transloco }}</span>
                             </div>
-                        } @else {
-                            <!-- Use the new component -->
-                            <app-agent-erc8004 [agentInfo]="agentInfo()"></app-agent-erc8004>
                         }
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
-
-    <!-- Wallet Modal -->
-    @if (showWalletModal()) {
-        <div
-            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-fadeIn"
-            (click)="toggleWalletModal()"
-        >
-            <div
-                class="w-full max-w-sm mx-auto p-6 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl relative animate-slideUp"
-                (click)="$event.stopPropagation()"
-            >
-                <!-- Content reused from previous template, simplified structure -->
-                <button
-                    class="absolute right-4 top-4 text-slate-400 hover:text-slate-600"
-                    (click)="toggleWalletModal()"
-                >
-                    <mat-icon>close</mat-icon>
-                </button>
-                <h2 class="text-xl font-bold mb-4 dark:text-white">
-                    {{ 'chat.walletModal.title' | transloco }}
-                </h2>
-
-                @if (walletQrCode()) {
-                    <div class="flex justify-center mb-4">
-                        <img [src]="walletQrCode()" class="w-32 h-32 rounded-lg border" />
                     </div>
                 }
 
-                <div class="mb-4">
-                    <label class="text-xs text-slate-500 uppercase">{{
-                        'chat.walletModal.addressLabel' | transloco
-                    }}</label>
-                    <div
-                        class="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg flex gap-2 items-center"
+                <!-- Composer Input Pill -->
+                <div class="flex items-end gap-2 rounded-2xl border border-stone-200 bg-white px-3 py-2 shadow-sm transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15 dark:border-gray-700 dark:bg-gray-900">
+                    <input
+                        #fileInput
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        class="sr-only"
+                        (change)="onFileSelected($event)"
+                    />
+                    <button
+                        type="button"
+                        (click)="fileInput.click()"
+                        [matTooltip]="'chat.composer.attachTitle' | transloco"
+                        [attr.aria-label]="'chat.composer.attachTitle' | transloco"
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-800 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
                     >
-                        <code class="text-xs flex-1 break-all dark:text-slate-300">{{
-                            walletAddress()
-                        }}</code>
-                        <button (click)="copyAddress()">
-                            <mat-icon
-                                class="text-slate-400 hover:text-blue-500 !w-4 !h-4 text-[16px]"
-                                >content_copy</mat-icon
-                            >
-                        </button>
-                    </div>
+                        <mat-icon class="!h-5 !w-5 !text-[20px]">add_photo_alternate</mat-icon>
+                    </button>
+
+                    <textarea
+                        #composerInput
+                        rows="1"
+                        class="chat-composer-textarea min-w-0 flex-1 border-0 bg-transparent py-1.5 text-sm leading-relaxed text-stone-900 placeholder:text-stone-400 focus:outline-none dark:text-stone-100 dark:placeholder:text-gray-500"
+                        [ngModel]="userInput()"
+                        (ngModelChange)="userInput.set($event)"
+                        (input)="onComposerInput()"
+                        (keydown)="onInputKeydown($event)"
+                        (paste)="onPaste($event)"
+                        [placeholder]="'chat.inputPlaceholder' | transloco"
+                    ></textarea>
+
+                    <button
+                        type="button"
+                        aria-label="Send message"
+                        [disabled]="isLoading() || (!userInput().trim() && pendingAttachments().length === 0)"
+                        (click)="sendMessage()"
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-xs transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                        <mat-icon class="!h-5 !w-5 !text-[20px]">arrow_upward</mat-icon>
+                    </button>
                 </div>
 
-                <div class="mb-6">
-                    <label class="text-xs text-slate-500 uppercase">{{
-                        'chat.walletModal.balanceLabel' | transloco
-                    }}</label>
-                    <div class="text-3xl font-bold dark:text-white">
-                        {{ walletBalance() | number: '1.4-4' }}
-                        <span class="text-sm font-normal text-slate-400">AVAX</span>
-                    </div>
-
-                    <div class="text-3xl font-bold dark:text-white mt-2">
-                        {{ (tokenBalance() || '0') | number: '1.0-2' }}
-                        <span class="text-sm font-normal text-slate-400">{{
-                            tokenTicker
-                        }}</span>
-                    </div>
+                <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-stone-400 dark:text-gray-500">
+                    <span>{{ 'chat.composer.enterHint' | transloco }}</span>
+                    <span>{{ 'chat.header.disclaimer' | transloco }}</span>
                 </div>
+            </div>
+        </footer>
+    </div>
 
-                <button mat-stroked-button class="w-full mb-2" (click)="refreshBalance()">
-                    {{ 'chat.walletModal.refresh' | transloco }}
-                </button>
-                <button mat-stroked-button color="warn" class="w-full" (click)="resetWallet()">
-                    {{ 'chat.walletModal.reset' | transloco }}
+    <!-- Native Top-Layer ERC-8004 Agent Identity Dialog -->
+    <dialog
+        #agentInfoDialog
+        closedby="any"
+        aria-labelledby="agent-info-dialog-title"
+        class="chat-dialog chat-dialog--wide"
+        (close)="onAgentInfoDialogClosed()"
+        (pointerdown)="onDialogPointerDown($event)"
+        (pointerup)="onDialogPointerUp($event, agentInfoDialog)"
+    >
+        <div class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl dark:border-gray-800 dark:bg-gray-900">
+            <div class="flex items-center justify-between border-b border-stone-200 px-5 py-3.5 dark:border-gray-800">
+                <h2 id="agent-info-dialog-title" class="m-0 text-base font-semibold text-stone-900 dark:text-white">
+                    {{ 'chat.agentInfo.title' | transloco }}
+                </h2>
+                <button
+                    type="button"
+                    aria-label="Close agent info dialog"
+                    (click)="closeAgentInfoModal()"
+                    class="flex h-8 w-8 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-800 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                >
+                    <mat-icon class="!h-5 !w-5 !text-[20px]">close</mat-icon>
                 </button>
             </div>
+            <div class="chat-scrollbar max-h-[75dvh] overflow-y-auto p-5">
+                @if (isLoadingAgentInfo()) {
+                    <div class="flex items-center justify-center gap-2 py-8 text-sm text-stone-500">
+                        <mat-spinner diameter="20"></mat-spinner>
+                        <span>{{ 'chat.agentInfo.loading' | transloco }}</span>
+                    </div>
+                } @else if (agentInfo()) {
+                    <app-agent-erc8004 [agentInfo]="agentInfo()"></app-agent-erc8004>
+                } @else {
+                    <p class="py-6 text-center text-sm text-stone-500 dark:text-gray-400">
+                        {{ 'chat.agentInfo.noInfo' | transloco }}
+                    </p>
+                }
+            </div>
         </div>
-    }
+    </dialog>
 
-    <!-- Toasts -->
-    @if (showToast()) {
-        <div
-            class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-[60] bg-slate-800 text-white px-4 py-2 rounded-full shadow-lg flex items-center gap-2 text-sm animate-slideUpFade"
-        >
-            <mat-icon class="!w-4 !h-4 text-[16px]">check_circle</mat-icon>
-            {{ toastMessage() }}
+    <!-- Native Top-Layer Wallet Info Dialog -->
+    <dialog
+        #walletDialog
+        closedby="any"
+        aria-labelledby="wallet-dialog-title"
+        class="chat-dialog chat-dialog--compact"
+        (close)="onWalletDialogClosed()"
+        (pointerdown)="onDialogPointerDown($event)"
+        (pointerup)="onDialogPointerUp($event, walletDialog)"
+    >
+        <div class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl dark:border-gray-800 dark:bg-gray-900">
+            <div class="flex items-center justify-between border-b border-stone-200 px-5 py-3.5 dark:border-gray-800">
+                <div>
+                    <h2 id="wallet-dialog-title" class="m-0 text-base font-semibold text-stone-900 dark:text-white">
+                        {{ 'chat.walletModal.title' | transloco }}
+                    </h2>
+                    <p class="m-0 text-xs text-stone-500 dark:text-gray-400">
+                        {{ 'chat.walletModal.subtitle' | transloco }}
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    aria-label="Close wallet dialog"
+                    (click)="closeWalletModal()"
+                    class="flex h-8 w-8 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-800 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                >
+                    <mat-icon class="!h-5 !w-5 !text-[20px]">close</mat-icon>
+                </button>
+            </div>
+
+            <div class="space-y-4 p-5">
+                @if (walletQrCode()) {
+                    <div class="flex justify-center">
+                        <img
+                            [src]="walletQrCode()"
+                            alt="Wallet QR Code"
+                            class="h-36 w-36 rounded-xl border border-stone-200 bg-white p-2"
+                        />
+                    </div>
+                }
+
+                <div class="rounded-xl border border-stone-200 bg-stone-50 p-3 dark:border-gray-800 dark:bg-gray-950">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+                        {{ 'chat.walletModal.addressLabel' | transloco }}
+                    </div>
+                    <div class="mt-1 flex items-center justify-between gap-2">
+                        <code class="break-all font-mono text-xs text-stone-800 dark:text-stone-200">
+                            {{ walletAddress() || '—' }}
+                        </code>
+                        @if (walletAddress()) {
+                            <button
+                                type="button"
+                                aria-label="Copy wallet address"
+                                (click)="copyAddress()"
+                                class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-600 hover:text-blue-600 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-300"
+                            >
+                                <mat-icon class="!h-4 !w-4 !text-[16px]">content_copy</mat-icon>
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="rounded-xl border border-stone-200 bg-stone-50 p-3 dark:border-gray-800 dark:bg-gray-950">
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">AVAX</div>
+                        <div class="mt-1 font-mono text-sm font-bold text-stone-900 dark:text-white">
+                            {{ walletBalance() }}
+                        </div>
+                    </div>
+                    <div class="rounded-xl border border-stone-200 bg-stone-50 p-3 dark:border-gray-800 dark:bg-gray-950">
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+                            {{ tokenTicker }}
+                        </div>
+                        <div class="mt-1 font-mono text-sm font-bold text-stone-900 dark:text-white">
+                            {{ tokenBalance() }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <button
+                        type="button"
+                        (click)="refreshBalance()"
+                        class="flex-1 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200"
+                    >
+                        {{ 'chat.walletModal.refresh' | transloco }}
+                    </button>
+                    <button
+                        type="button"
+                        (click)="resetWallet()"
+                        class="flex-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
+                    >
+                        {{ 'chat.walletModal.reset' | transloco }}
+                    </button>
+                </div>
+            </div>
         </div>
-    }
+    </dialog>
+
+    <!-- Native Top-Layer Image Preview Dialog -->
+    <dialog
+        #imagePreviewDialog
+        closedby="any"
+        aria-label="Image Preview"
+        class="chat-dialog chat-dialog--wide"
+        (close)="onImagePreviewDialogClosed()"
+        (pointerdown)="onDialogPointerDown($event)"
+        (pointerup)="onDialogPointerUp($event, imagePreviewDialog)"
+    >
+        <div class="relative overflow-hidden rounded-2xl border border-stone-200 bg-white p-2 shadow-2xl dark:border-gray-800 dark:bg-gray-900">
+            <button
+                type="button"
+                aria-label="Close image preview"
+                (click)="closeImagePreview()"
+                class="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-slate-900/75 text-white hover:bg-slate-900"
+            >
+                <mat-icon class="!h-5 !w-5 !text-[20px]">close</mat-icon>
+            </button>
+            @if (previewImage()) {
+                <img
+                    [src]="previewImage()!"
+                    alt="Full size preview"
+                    class="max-h-[82dvh] w-full rounded-xl object-contain"
+                />
+            }
+        </div>
+    </dialog>
 </div>
