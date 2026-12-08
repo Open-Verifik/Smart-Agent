@@ -6955,7 +6955,8 @@
             "emptyFoldersTitle": "아직 폴더가 없습니다",
             "emptyFoldersBody": "자주 사용하는 엔드포인트를 정리할 폴더를 만들거나 카테고리에서 API를 고정해 보세요.",
             "browseCategories": "카테고리 보기",
-            "noFolderResults": "일치하는 폴더나 저장된 엔드포인트가 없습니다"
+            "noFolderResults": "일치하는 폴더나 저장된 엔드포인트가 없습니다",
+            "folderActions": "{{name}} 폴더 작업"
         },
         "requestEditor": {
             "title": "요청",
@@ -7334,7 +7335,9 @@
         "sidebar": {
             "title": "채팅 목록",
             "newChat": "새 채팅",
-            "noHistory": "아직 기록이 없습니다. 채팅을 시작하세요!"
+            "noHistory": "아직 기록이 없습니다. 채팅을 시작하세요!",
+            "searchPlaceholder": "대화 검색...",
+            "noSearchMatches": "일치하는 대화가 없습니다."
         },
         "agentInfo": {
             "title": "에이전트 신원 (ERC8004)",
@@ -7457,6 +7460,41 @@
             "message": "이 대화를 삭제하시겠습니까? 이 작업은 취소할 수 없습니다.",
             "confirm": "삭제",
             "cancel": "취소"
+        },
+        "launchpad": {
+            "badge": "AI 검증 플레이그라운드",
+            "title": "신원, 차량, 기업 및 문서를 실시간으로 검증하세요",
+            "subtitle": "Mini-RAG가 193개 글로벌 및 중남미 레지스트리에서 최적의 API를 선택합니다.",
+            "coTitle": "CO · 신원 조회",
+            "coDesc": "콜롬비아 CC / CE 신분증 검증",
+            "coPrompt": "콜롬비아 시민 CC 번호 검증: ",
+            "mxTitle": "MX · CURP 조회",
+            "mxDesc": "멕시코 CURP 신원 및 납세자 조회",
+            "mxPrompt": "멕시코 CURP 검증: ",
+            "amlTitle": "AML · 제재 목록",
+            "amlDesc": "OFAC 및 인터폴 제재 목록 이름 검색",
+            "amlPrompt": "OFAC 및 인터폴 제재 여부 확인: ",
+            "ocrTitle": "OCR · 비전",
+            "ocrDesc": "신분증 사진이나 바코드를 첨부해 필드 추출",
+            "ocrPrompt": "이 문서 이미지에서 모든 신원 필드를 추출해 주세요"
+        },
+        "result": {
+            "summaryTab": "요약",
+            "jsonTab": "JSON",
+            "copyJson": "JSON 복사",
+            "copied": "복사됨",
+            "openInPostman": "Postman에서 확인 →",
+            "statusVerified": "검증됨",
+            "statusWarning": "검토 필요",
+            "statusError": "오류",
+            "statusCompleted": "완료",
+            "ragTraceLabel": "Mini-RAG 라우팅",
+            "ragCatalogCount": "{{total}}개 중 {{selected}}개 엔드포인트 일치",
+            "ragDetectedCountry": "지역:"
+        },
+        "composer": {
+            "enterHint": "Enter 전송 · Shift+Enter 줄바꿈",
+            "attachTitle": "신분증 또는 문서 이미지 첨부"
         }
     },
     "history": {

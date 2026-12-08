@@ -1,18 +1,27 @@
-<button class="close-button" (click)="close()">
-  <mat-icon>close</mat-icon>
-</button>
+<div class="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-white">
+  <button
+    class="close-button dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+    (click)="close()"
+    type="button"
+    aria-label="Close"
+  >
+    <mat-icon>close</mat-icon>
+  </button>
 
-<div class="modal-header">
-  <h2>{{ 'chat.feedback.modalTitle' | transloco }}</h2>
-</div>
+  <div class="modal-header">
+    <h2 class="dark:text-white">{{ 'chat.feedback.modalTitle' | transloco }}</h2>
+  </div>
 
 <div class="modal-body">
   <!-- Star Rating -->
   <div class="rating-stars flex justify-center gap-2 mb-6">
     @for (star of [1, 2, 3, 4, 5]; track star) {
       <button
-        class="star-button transition-transform hover:scale-110 focus:outline-none"
+        type="button"
+        class="star-button text-slate-200 dark:text-slate-700 transition-transform hover:scale-110 focus:outline-none"
         [class.active]="rating() >= star"
+        [class.text-amber-500]="rating() >= star"
+        [class.dark:text-amber-400]="rating() >= star"
         (click)="setRating(star)"
       >
         <mat-icon class="!w-10 !h-10 !text-[40px]">{{
@@ -101,4 +110,5 @@
   <div class="feedback-note mt-4 text-center text-[10px] text-slate-400">
     💡 {{ 'chat.feedback.note' | transloco }}
   </div>
+</div>
 </div>
