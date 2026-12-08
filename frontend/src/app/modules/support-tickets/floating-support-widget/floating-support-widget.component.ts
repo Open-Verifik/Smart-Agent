@@ -98,7 +98,7 @@ export class FloatingSupportWidgetComponent implements OnInit {
     readonly closing = signal(false);
     readonly activeTab = signal<QuickChatTab>('ask');
     readonly currentRoute = signal<string>('/');
-    readonly hideLauncher = computed(() => /^\/support(\/|$)/.test(this.currentRoute()));
+    readonly hideLauncher = computed(() => /^\/(support|chat)(\/|\?|#|$)/.test(this.currentRoute()));
 
     readonly hasSession = computed(() => this._session.hasValidAuthentication());
     readonly canUseApi = signal(false);

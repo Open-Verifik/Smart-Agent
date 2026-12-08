@@ -7056,7 +7056,8 @@
             "emptyFoldersTitle": "No folders yet",
             "emptyFoldersBody": "Create a folder to organize endpoints you use often, or pin APIs from Categories for quick access.",
             "browseCategories": "Browse categories",
-            "noFolderResults": "No matching folders or saved endpoints"
+            "noFolderResults": "No matching folders or saved endpoints",
+            "folderActions": "Folder actions for {{name}}"
         },
         "requestEditor": {
             "title": "Request",
@@ -7435,7 +7436,9 @@
         "sidebar": {
             "title": "Your Chats",
             "newChat": "New Chat",
-            "noHistory": "No history yet. Start a chat!"
+            "noHistory": "No history yet. Start a chat!",
+            "searchPlaceholder": "Search conversations...",
+            "noSearchMatches": "No matching conversations."
         },
         "agentInfo": {
             "title": "Agent Identity (ERC8004)",
@@ -7558,6 +7561,41 @@
             "message": "Are you sure you want to delete this conversation? This action cannot be undone.",
             "confirm": "Delete",
             "cancel": "Cancel"
+        },
+        "launchpad": {
+            "badge": "AI Validation Playground",
+            "title": "Verify citizens, vehicles, businesses, or documents",
+            "subtitle": "Mini-RAG selects the best endpoints across 193 global & LATAM registries on every turn.",
+            "coTitle": "CO · Citizen ID",
+            "coDesc": "Validate CC / CE records via Registraduría",
+            "coPrompt": "Verify Colombian citizen with CC ",
+            "mxTitle": "MX · Registry",
+            "mxDesc": "Validate CURP identity & tax registry",
+            "mxPrompt": "Validate Mexican CURP ",
+            "amlTitle": "AML · Watchlists",
+            "amlDesc": "Screen names on OFAC & Interpol lists",
+            "amlPrompt": "Run OFAC & Interpol sanctions check for ",
+            "ocrTitle": "OCR · Vision",
+            "ocrDesc": "Attach an ID image or barcode to extract fields",
+            "ocrPrompt": "Extract all identity fields from this document image"
+        },
+        "result": {
+            "summaryTab": "Summary",
+            "jsonTab": "JSON",
+            "copyJson": "Copy JSON",
+            "copied": "Copied",
+            "openInPostman": "Inspect in Postman →",
+            "statusVerified": "Verified",
+            "statusWarning": "Needs Review",
+            "statusError": "Error",
+            "statusCompleted": "Completed",
+            "ragTraceLabel": "Mini-RAG Routing",
+            "ragCatalogCount": "{{selected}} / {{total}} endpoints matched",
+            "ragDetectedCountry": "Region:"
+        },
+        "composer": {
+            "enterHint": "Enter to send · Shift+Enter for new line",
+            "attachTitle": "Attach ID or document image"
         }
     },
     "history": {
