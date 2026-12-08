@@ -566,21 +566,37 @@ function pruneFolderTree(nodes: SidebarFolderNode[]): SidebarFolderNode[] {
                             <div class="mt-3 border-t border-slate-200 pt-2 dark:border-slate-800">
                                 <details
                                     class="postman-cat-details"
-                                    [open]="Boolean(searchQuery().trim())"
+                                    [open]="!!searchQuery().trim()"
                                 >
                                     <summary
                                         class="postman-cat-summary rounded-md px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 transition-colors hover:bg-slate-200/60 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-200"
                                     >
-                                        <mat-icon
-                                            class="postman-cat-chevron !h-3.5 !w-3.5 !text-[14px] shrink-0 text-slate-400"
+                                        <svg
+                                            class="postman-cat-chevron h-3.5 w-3.5 shrink-0 text-slate-400"
+                                            viewBox="0 0 20 20"
+                                            fill="currentColor"
                                             aria-hidden="true"
-                                            >expand_more</mat-icon
                                         >
-                                        <mat-icon
-                                            class="!h-3.5 !w-3.5 !text-[14px] shrink-0 opacity-75"
+                                            <path
+                                                fill-rule="evenodd"
+                                                d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06z"
+                                                clip-rule="evenodd"
+                                            />
+                                        </svg>
+                                        <svg
+                                            class="h-3.5 w-3.5 shrink-0 opacity-75"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.9"
                                             aria-hidden="true"
-                                            >inventory_2</mat-icon
                                         >
+                                            <path
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"
+                                            />
+                                        </svg>
                                         <span class="min-w-0 flex-1 truncate">{{
                                             'postman.sidebar.library' | transloco
                                         }}</span>
@@ -731,13 +747,20 @@ function pruneFolderTree(nodes: SidebarFolderNode[]): SidebarFolderNode[] {
                 <summary
                     class="postman-cat-summary rounded-md px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 transition-colors hover:bg-slate-200/60 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-200"
                 >
-                    <mat-icon
-                        class="postman-cat-chevron !h-3.5 !w-3.5 !text-[14px] shrink-0 text-slate-400"
+                    <svg
+                        class="postman-cat-chevron h-3.5 w-3.5 shrink-0 text-slate-400"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
                         aria-hidden="true"
-                        >expand_more</mat-icon
                     >
+                        <path
+                            fill-rule="evenodd"
+                            d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06z"
+                            clip-rule="evenodd"
+                        />
+                    </svg>
                     <mat-icon
-                        class="!h-3.5 !w-3.5 !text-[14px] shrink-0 opacity-75"
+                        class="!h-4 !w-4 !min-h-0 !min-w-0 !text-[16px] !leading-none shrink-0 opacity-75"
                         aria-hidden="true"
                         >{{ categoryIcon(category.name) }}</mat-icon
                     >

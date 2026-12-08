@@ -6,10 +6,13 @@ const path = require("path");
 const axios = require("axios");
 const config = require("../config");
 const {
+	parseAgentDecisionFromText,
 	parseToolCallFromText,
 	formatToolCallSummary,
+	redactBase64InObject,
 	redactInlineBase64InText,
 } = require("../utils/chat-response-redact.util");
+const { createToolIndex, formatToolsForPrompt } = require("../utils/tool-rag.util");
 
 // Import model constants from gemini.module
 const MODELS = {
@@ -21,6 +24,196 @@ const API_VERSION = "v1beta";
 
 // Load tool definitions via static require so serverless bundlers trace the JSON asset
 const toolsDef = require("../config/tools-manifest.json");
+const toolIndex = createToolIndex(toolsDef.endpoints);
+
+const isPlaceholderValue = (val) => {
+	if (val === undefined || val === null) return true;
+	if (Array.isArray(val)) return val.length === 0 || val.every((item) => isPlaceholderValue(item));
+	if (typeof val !== "string") return false;
+	const trimmed = val.trim();
+	if (!trimmed || trimmed === "null" || trimmed === "undefined") return true;
+	if (/^(base64|placeholder|<.*>|\[.*\]|data:image\/[^;]+;base64,\.\.\.)$/i.test(trimmed)) return true;
+	if (!/^https?:\/\//i.test(trimmed) && !/^data:image\//i.test(trimmed) && trimmed.length < 64) {
+		return /base64|image|photo|selfie|front|back|url|path/i.test(trimmed);
+	}
+	return false;
+};
+
+/**
+ * Injects uploaded session image payloads into matching manifest image parameters
+ * when omitted or replaced by a model placeholder.
+ * @param {object|undefined} toolDef
+ * @param {object} args
+ * @param {Array<{data?: string, url?: string, mimeType?: string}>} images
+ * @returns {object}
+ */
+const injectUploadedImagesIntoArgs = (toolDef, args, images = []) => {
+	if (!Array.isArray(images) || images.length === 0) return args;
+	const nextArgs = { ...args };
+	const props = toolDef?.parameters?.properties || {};
+	const resolvePayload = (img) => img?.data || img?.url || "";
+	const primaryImage = resolvePayload(images[0]);
+	const secondaryImage = resolvePayload(images[1]);
+
+	if (!primaryImage) return nextArgs;
+
+	if (props.backImage && isPlaceholderValue(nextArgs.backImage)) {
+		nextArgs.backImage = primaryImage;
+	}
+	if (props.front && isPlaceholderValue(nextArgs.front)) {
+		nextArgs.front = primaryImage;
+	}
+	if (props.back && secondaryImage && isPlaceholderValue(nextArgs.back)) {
+		nextArgs.back = secondaryImage;
+	}
+	if (props.image && isPlaceholderValue(nextArgs.image)) {
+		nextArgs.image = primaryImage;
+	}
+	if (props.faceBase64 && isPlaceholderValue(nextArgs.faceBase64)) {
+		nextArgs.faceBase64 = primaryImage;
+	}
+	if (props.referenceFaceBase64 && secondaryImage && isPlaceholderValue(nextArgs.referenceFaceBase64)) {
+		nextArgs.referenceFaceBase64 = secondaryImage;
+	}
+	if (props.images && isPlaceholderValue(nextArgs.images)) {
+		nextArgs.images = images.map(resolvePayload).filter(Boolean);
+	}
+	if (props.gallery && isPlaceholderValue(nextArgs.gallery)) {
+		nextArgs.gallery = [primaryImage];
+	}
+	if (props.probe && isPlaceholderValue(nextArgs.probe)) {
+		const probePayload = secondaryImage || primaryImage;
+		nextArgs.probe = props.probe.type === "array" ? [probePayload] : probePayload;
+	}
+	return nextArgs;
+};
+
+/**
+ * Cleans model-supplied arguments, normalizes enum/gender values against tool schema,
+ * and injects uploaded images before required-field validation.
+ * @param {object|undefined} toolDef
+ * @param {object} rawArgs
+ * @param {Array} images
+ * @returns {object}
+ */
+const prepareToolArguments = (toolDef, rawArgs = {}, images = []) => {
+	const cleaned = {};
+	const props = toolDef?.parameters?.properties || {};
+
+	for (const [key, val] of Object.entries(rawArgs || {})) {
+		if (val === undefined || val === null) continue;
+		if (typeof val === "string") {
+			const trimmed = val.trim();
+			if (!trimmed || trimmed === "null" || trimmed === "undefined") continue;
+			cleaned[key] = trimmed;
+		} else {
+			cleaned[key] = val;
+		}
+	}
+
+	const withImages = injectUploadedImagesIntoArgs(toolDef, cleaned, images);
+
+	for (const [key, propSchema] of Object.entries(props)) {
+		if (typeof withImages[key] === "string" && Array.isArray(propSchema?.enum)) {
+			const upperVal = withImages[key].toUpperCase();
+			const canonical = propSchema.enum.find((e) => String(e).toUpperCase() === upperVal);
+			if (canonical !== undefined) {
+				withImages[key] = canonical;
+			}
+		}
+	}
+
+	return normalizeToolArgsSexo(withImages);
+};
+
+/**
+ * Produces a lightweight tool_call copy safe to keep on completed live HTTP responses
+ * without streaming megabytes of duplicate base64 strings back to the client.
+ * @param {{ tool: string, args: object }} toolCall
+ */
+const sanitizeToolCallForCompletedResponse = (toolCall) => {
+	if (!toolCall || !toolCall.tool) return null;
+	return {
+		tool: toolCall.tool,
+		args: redactBase64InObject(toolCall.args || {}),
+	};
+};
+
+/**
+ * Builds a concise, human-readable summary from structured Verifik API response data
+ * without needing an extra LLM round-trip.
+ * @param {string} toolName
+ * @param {object} args
+ * @param {any} resultData
+ * @param {number|null} [elapsedMs]
+ * @returns {string}
+ */
+const summarizeToolExecution = (toolName, args = {}, resultData = null, elapsedMs = null) => {
+	const toolDef = toolsDef.endpoints.find((t) => t.id === toolName);
+	const label = toolDef?.name || toolName;
+	const payload = resultData?.data && typeof resultData.data === "object" ? resultData.data : resultData;
+	const timingSuffix = typeof elapsedMs === "number" && elapsedMs >= 0 ? ` (${elapsedMs} ms)` : "";
+
+	if (!payload || typeof payload !== "object") {
+		return `${label} completed${timingSuffix}.`;
+	}
+
+	const highlights = [];
+	const subjectName =
+		payload.fullName ||
+		payload.name ||
+		payload.businessName ||
+		payload.razonSocial ||
+		[payload.firstName, payload.lastName].filter(Boolean).join(" ").trim();
+	if (subjectName) highlights.push(String(subjectName));
+
+	const docNum = payload.documentNumber || args?.documentNumber || payload.plate || args?.plate;
+	const docType = payload.documentType || args?.documentType;
+	if (docNum) highlights.push(docType ? `${docType} ${docNum}` : String(docNum));
+
+	const statusVal = payload.status || payload.estado || payload.vigencia || payload.situation;
+	if (statusVal && typeof statusVal === "string") highlights.push(statusVal);
+
+	if (Array.isArray(payload.matches)) {
+		highlights.push(`${payload.matches.length} watchlist match(es)`);
+	} else if (Array.isArray(payload.records)) {
+		highlights.push(`${payload.records.length} record(s)`);
+	} else if (typeof payload.liveness === "boolean") {
+		highlights.push(`liveness: ${payload.liveness ? "passed" : "failed"}`);
+	}
+
+	if (highlights.length === 0) {
+		return `${label} returned structured verification data${timingSuffix}. Inspect the summary card below for extracted fields.`;
+	}
+	return `${label} completed${timingSuffix} — ${highlights.join(" · ")}.`;
+};
+
+const serializeHistoryEntry = (msg) => {
+	let role = "Assistant";
+	if (msg.role === "user") role = "User";
+	if (msg.role === "system") role = "System";
+
+	if (msg.payment_required) {
+		const toolNote = msg.tool_call?.tool ? ` for ${msg.tool_call.tool}` : "";
+		return `System: [PAYMENT_REQUIRED] Action${toolNote} requires ${msg.payment_required.amount || "x402"} AVAX.`;
+	}
+
+	if (msg.tool_call && msg.data !== undefined) {
+		const safeArgs = JSON.stringify(redactBase64InObject(msg.tool_call.args || {}));
+		const safeDataStr = JSON.stringify(redactBase64InObject(msg.data));
+		const clippedData = safeDataStr && safeDataStr.length > 1200 ? `${safeDataStr.slice(0, 1197)}...` : safeDataStr;
+		return `Assistant: [TOOL_EXECUTED] ${msg.tool_call.tool} args=${safeArgs}\nData: ${clippedData}`;
+	}
+
+	if (msg.tool_call) {
+		const safeArgs = JSON.stringify(redactBase64InObject(msg.tool_call.args || {}));
+		return `Assistant: [TOOL_CALL] ${msg.tool_call.tool} args=${safeArgs}`;
+	}
+
+	const text = redactInlineBase64InText(String(msg.content || ""));
+	const clippedText = text.length > 800 ? `${text.slice(0, 797)}...` : text;
+	return `${role}: ${clippedText}`;
+};
 
 /**
  * Execute a tool call via Verifik Backend
@@ -208,43 +401,58 @@ const chatWithAgent = async (
     images = [],
     pendingToolCall = null,
     paymentChainId = null,
+    deps = {},
 ) => {
+    const waitForTxFn = deps.waitForTransactionFn || ERC8004Module.waitForTransaction;
+    const execToolFn = deps.executeToolFn || executeTool;
+    const recordProofFn = deps.recordProofFn || recordValidationProof;
+    const getAccessTokenFn = deps.getAccessTokenFn || GeminiModule.getServiceAccountToken;
+    const axiosPostFn = deps.axiosPostFn || axios.post;
+
     // 0. CHECK FOR PENDING TOOL EXECUTION (Payment Confirmation Flow)
-    // If we have a paymentTx AND a pendingToolCall, we can skip the LLM entirely and execute the tool directly.
-    // This is the "deterministic" path.
+    // If we have a paymentTx AND a pendingToolCall, skip the LLM and execute directly.
     if (paymentTx && pendingToolCall) {
         console.log(`[Agent] Payment confirmed (${paymentTx}). Verifying on-chain...`);
+        const { ragContext } = toolIndex.retrieve(pendingToolCall.tool || userMessage || "", { history, images, topK: 6 });
+        const toolDef = toolsDef.endpoints.find((t) => t.id === pendingToolCall.tool);
+        const preparedArgs = prepareToolArguments(toolDef, pendingToolCall.args || {}, images);
+        const confirmedToolCall = { tool: pendingToolCall.tool, args: preparedArgs };
 
         try {
             // 1. Verify Transaction on Backend
-            await ERC8004Module.waitForTransaction(paymentTx);
+            await waitForTxFn(paymentTx);
             console.log(`[Agent] Transaction verified. Executing pending tool: ${pendingToolCall.tool}`);
 
             // 2. Execute Tool directly
-            const toolResult = await executeTool(
+            const startedAt = Date.now();
+            const toolResult = await execToolFn(
                 pendingToolCall.tool,
-                pendingToolCall.args,
+                preparedArgs,
                 paymentTx,
                 paymentWallet,
                 paymentAmount,
                 userToken,
                 paymentChainId,
             );
+            const elapsedMs = Date.now() - startedAt;
 
             // If it still requires payment (e.g. partial payment? unlikely but possible), handled same way
             if (toolResult.status === "payment_required") {
                 return {
                     role: "assistant",
                     content: "I need to perform a paid action. Please confirm payment.",
-                    tool_call: pendingToolCall, // Return same tool call
+                    tool_call: confirmedToolCall,
                     payment_required: toolResult.details,
+                    rag_context: ragContext,
                 };
             }
 
             if (toolResult.status === "error") {
                 return {
                     role: "assistant",
-                    content: `To process your request, I attempted to call the tool but encountered an error: ${toolResult.error}`,
+                    content: `To process your request, I attempted to call ${toolDef?.name || pendingToolCall.tool} but encountered an error: ${toolResult.error}`,
+                    tool_call: sanitizeToolCallForCompletedResponse(confirmedToolCall),
+                    rag_context: ragContext,
                 };
             }
 
@@ -252,39 +460,49 @@ const chatWithAgent = async (
             let validationProof = null;
             if (toolResult.status === "success" && toolResult.data) {
                 try {
-                    validationProof = await recordValidationProof(pendingToolCall.tool, pendingToolCall.args, toolResult.data, paymentTx);
+                    validationProof = await recordProofFn(pendingToolCall.tool, preparedArgs, toolResult.data, paymentTx);
                 } catch (validationError) {
                     console.warn("[Agent] Failed to record validation proof:", validationError.message);
                 }
             }
 
-            // Return success
+            // Return success with tool_call metadata (enables ERC-8004 proof fetch + Postman deep-link)
             return {
                 role: "assistant",
-                content: `Tool executed successfully.`,
+                content: summarizeToolExecution(pendingToolCall.tool, preparedArgs, toolResult.data, elapsedMs),
                 data: toolResult.data,
                 proof: validationProof,
+                tool_call: sanitizeToolCallForCompletedResponse(confirmedToolCall),
+                rag_context: ragContext,
+                elapsedMs,
             };
         } catch (execError) {
             console.error("[Agent] Payment Verification or Execution Failed:", execError);
             return {
                 role: "assistant",
                 content: `Processing failed: ${execError.message}. If you paid, the transaction might not be confirmed yet or failed.`,
+                rag_context: ragContext,
             };
         }
     }
 
-    // 1. Construct System Prompt
-    const fullPrompt = constructSystemPrompt(toolsDef.endpoints, history, userMessage, paymentTx, images);
+    // 1. Retrieve relevant Top-K endpoints via Mini-RAG (instead of all 193 endpoints)
+    const { tools: candidateTools, ragContext } = toolIndex.retrieve(userMessage, { history, images });
+    console.log(
+        `[Agent] Mini-RAG selected ${candidateTools.length}/${ragContext.catalogSize} tools for "${String(userMessage || "").substring(0, 50)}"` +
+        (ragContext.detectedCountries.length ? ` [countries=${ragContext.detectedCountries.join(",")}]` : ""),
+    );
 
-    console.log(`[Agent] Processing message: "${userMessage?.substring(0, 50)}..."`);
+    // 2. Construct System Prompt
+    const fullPrompt = constructSystemPrompt(candidateTools, history, userMessage, paymentTx, images);
+
     if (images && images.length > 0) {
         console.log(`[Agent] Processing ${images.length} images`);
     }
 
     // 3. Call Gemini
     try {
-        const accessToken = await GeminiModule.getServiceAccountToken();
+        const accessToken = await getAccessTokenFn();
         const model = DEFAULT_MODEL;
         const url = `https://generativelanguage.googleapis.com/${API_VERSION}/models/${model}:generateContent`;
 
@@ -294,23 +512,25 @@ const chatWithAgent = async (
         // Append images
         if (images && Array.isArray(images)) {
             images.forEach((img) => {
-                parts.push({
-                    inlineData: {
-                        mimeType: img.mimeType,
-                        data: img.data,
-                    },
-                });
+                if (img?.data && img?.mimeType) {
+                    parts.push({
+                        inlineData: {
+                            mimeType: img.mimeType,
+                            data: img.data,
+                        },
+                    });
+                }
             });
         }
 
-        const response = await axios.post(
+        const response = await axiosPostFn(
             url,
             {
-                contents: [{ parts: parts }],
+                contents: [{ parts }],
                 generationConfig: {
                     temperature: 0.1,
-                    maxOutputTokens: 1000,
-                    stopSequences: ["User:", "System:"],
+                    maxOutputTokens: 1200,
+                    responseMimeType: "application/json",
                 },
             },
             {
@@ -321,89 +541,107 @@ const chatWithAgent = async (
             },
         );
 
-        const responseText = response.data.candidates[0].content.parts[0].text;
-
+        const responseText = response?.data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
         console.log("[Agent] Raw Response:", responseText);
 
-        // 4. Parse for Tool Calls (JSON) — prefer full-string parse for large payloads
-        const parsedToolCall = parseToolCallFromText(responseText);
-        const toolCall = parsedToolCall;
+        // 4. Parse Dual-Mode Decision (tool_call vs conversational message)
+        const decision = parseAgentDecisionFromText(responseText);
 
-        if (toolCall) {
+        if (decision && decision.type === "tool_call") {
             try {
-                if (toolCall.tool && toolCall.args) {
-                    console.log("[Agent] Detected Tool Call:", toolCall);
-
-                    // Helper: Validate required arguments are present and valid
-                    const toolDef = toolsDef.endpoints.find((t) => t.id === toolCall.tool);
-                    if (toolDef && toolDef.parameters && toolDef.parameters.required) {
-                        const missingArgs = toolDef.parameters.required.filter(
-                            (key) =>
-                                !toolCall.args[key] ||
-                                toolCall.args[key] === "null" ||
-                                toolCall.args[key] === "undefined" ||
-                                toolCall.args[key] === "",
-                        );
-
-                        if (missingArgs.length > 0) {
-                            console.warn(`[Agent] Tool call ${toolCall.tool} missing required args: ${missingArgs.join(", ")}. Aborting execution.`);
-                            return {
-                                role: "assistant",
-                                content: `I'm missing some information to process your request. Please provide the: ${missingArgs.join(", ")}`,
-                            };
-                        }
-                    }
-
-                    // Execute Tool
-                    const toolResult = await executeTool(
-                        toolCall.tool,
-                        toolCall.args,
-                        paymentTx,
-                        paymentWallet,
-                        paymentAmount,
-                        userToken,
-                        paymentChainId,
-                    );
-
-                    // If payment required, return special status to frontend
-                    if (toolResult.status === "payment_required") {
-                        return {
-                            role: "assistant",
-                            content: "I need to perform a paid action. Please confirm payment.",
-                            tool_call: toolCall,
-                            payment_required: toolResult.details,
-                        };
-                    }
-
-                    // If tool execution failed
-                    if (toolResult.status === "error") {
-                        return {
-                            role: "assistant",
-                            content: `To process your request, I attempted to call the tool but encountered an error: ${toolResult.error}`,
-                        };
-                    }
-
-                    // If success, record validation proof on-chain (ERC8004)
-                    let validationProof = null;
-                    if (toolResult.status === "success" && toolResult.data) {
-                        try {
-                            validationProof = await recordValidationProof(toolCall.tool, toolCall.args, toolResult.data, paymentTx);
-                        } catch (validationError) {
-                            console.warn("[Agent] Failed to record validation proof:", validationError.message);
-                        }
-                    }
-
-                    // Return the data to the user
+                const toolName = decision.tool;
+                const toolDef = toolsDef.endpoints.find((t) => t.id === toolName);
+                if (!toolDef) {
+                    console.warn(`[Agent] Gemini proposed unknown tool "${toolName}"`);
                     return {
                         role: "assistant",
-                        content: `Tool executed successfully.`,
-                        data: toolResult.data,
-                        proof: validationProof,
+                        content: `The requested tool "${toolName}" is not registered in the endpoint manifest. Could you clarify the country or validation check you want to run?`,
+                        rag_context: ragContext,
                     };
                 }
+
+                const preparedArgs = prepareToolArguments(toolDef, decision.args, images);
+                const resolvedToolCall = { tool: toolName, args: preparedArgs };
+                console.log("[Agent] Resolved Tool Call:", { tool: toolName, argKeys: Object.keys(preparedArgs) });
+
+                // Validate required parameters after image injection & normalization
+                if (toolDef.parameters && Array.isArray(toolDef.parameters.required)) {
+                    const missingArgs = toolDef.parameters.required.filter((key) => isPlaceholderValue(preparedArgs[key]));
+                    if (missingArgs.length > 0) {
+                        console.warn(`[Agent] Tool call ${toolName} missing required args: ${missingArgs.join(", ")}. Aborting execution.`);
+                        return {
+                            role: "assistant",
+                            content: `I'm missing some required information to run ${toolDef.name || toolName}. Please provide: ${missingArgs.join(", ")}.`,
+                            rag_context: ragContext,
+                        };
+                    }
+                }
+
+                // Execute Tool
+                const startedAt = Date.now();
+                const toolResult = await execToolFn(
+                    toolName,
+                    preparedArgs,
+                    paymentTx,
+                    paymentWallet,
+                    paymentAmount,
+                    userToken,
+                    paymentChainId,
+                );
+                const elapsedMs = Date.now() - startedAt;
+
+                // If payment required, return special status to frontend with full args so confirmation turn succeeds
+                if (toolResult.status === "payment_required") {
+                    return {
+                        role: "assistant",
+                        content: "I need to perform a paid action. Please confirm payment.",
+                        tool_call: resolvedToolCall,
+                        payment_required: toolResult.details,
+                        rag_context: ragContext,
+                    };
+                }
+
+                // If tool execution failed
+                if (toolResult.status === "error") {
+                    return {
+                        role: "assistant",
+                        content: `To process your request, I attempted to call ${toolDef.name || toolName} but encountered an error: ${toolResult.error}`,
+                        tool_call: sanitizeToolCallForCompletedResponse(resolvedToolCall),
+                        rag_context: ragContext,
+                    };
+                }
+
+                // If success, record validation proof on-chain (ERC8004)
+                let validationProof = null;
+                if (toolResult.status === "success" && toolResult.data) {
+                    try {
+                        validationProof = await recordProofFn(toolName, preparedArgs, toolResult.data, paymentTx);
+                    } catch (validationError) {
+                        console.warn("[Agent] Failed to record validation proof:", validationError.message);
+                    }
+                }
+
+                // Return structured payload + sanitized tool_call + Mini-RAG provenance
+                return {
+                    role: "assistant",
+                    content: summarizeToolExecution(toolName, preparedArgs, toolResult.data, elapsedMs),
+                    data: toolResult.data,
+                    proof: validationProof,
+                    tool_call: sanitizeToolCallForCompletedResponse(resolvedToolCall),
+                    rag_context: ragContext,
+                    elapsedMs,
+                };
             } catch (e) {
                 console.warn("[Agent] Failed to handle tool call from response:", e);
             }
+        }
+
+        if (decision && decision.type === "message" && decision.content) {
+            return {
+                role: "assistant",
+                content: redactInlineBase64InText(decision.content),
+                rag_context: ragContext,
+            };
         }
 
         const fallbackTool = parseToolCallFromText(responseText);
@@ -411,14 +649,15 @@ const chatWithAgent = async (
             return {
                 role: "assistant",
                 content: formatToolCallSummary(fallbackTool.tool, fallbackTool.args),
-                tool_call: fallbackTool,
+                tool_call: sanitizeToolCallForCompletedResponse(fallbackTool),
+                rag_context: ragContext,
             };
         }
 
-        // Default text response (redact accidental inline base64 in prose)
         return {
             role: "assistant",
-            content: redactInlineBase64InText(responseText),
+            content: redactInlineBase64InText(responseText || "How can I help with your identity or compliance verification today?"),
+            rag_context: ragContext,
         };
     } catch (error) {
         console.error("[Agent] Chat Error:", error.response?.data || error.message);
@@ -507,7 +746,12 @@ const getAgentInfo = async () => {
     const reputation = await ERC8004Module.getReputation(agentTokenId);
     const feedbacks = await ERC8004Module.getAgentFeedbacks(agentTokenId);
 
-    return { identity, reputation, feedbacks };
+    return {
+        agentTokenId: Number(agentTokenId),
+        identity,
+        reputation,
+        feedbacks,
+    };
 };
 
 /**
@@ -572,65 +816,51 @@ const getAgentCard = async () => {
 };
 
 /**
- * Construct the full system prompt including tools and history
+ * Construct the bounded system prompt from Mini-RAG candidate tools and serialized history.
  */
 const constructSystemPrompt = (tools, history, userMessage, paymentTx, images = []) => {
-    const systemPrompt = `
-    You are the Verifik AI Assistant. Your ONLY goal is to call identity validation tools based on user requests.
-    
-    CRITICAL: YOU MUST OUTPUT ONLY A JSON OBJECT. NO CONVERSATIONAL TEXT. NO EXPLANATIONS.
-    
-    If you have enough information to call a tool, output exactly:
-    {"tool": "tool_id", "args": { "param1": "value1", ... }}
-    
-    If you are missing REQUIRED parameters, ask the user only for those parameters.
-    
-    Available Tools:
-    ${JSON.stringify(tools, null, 2)}
+    const formattedTools = formatToolsForPrompt(tools);
+    const systemPrompt = `You are the Verifik AI Validation Agent. You route user requests to the exact Verifik API tool or answer follow-up questions from prior verification results.
 
-    RULES:
-    1. MATCH the country/document type to the best tool (e.g., CCVE -> Venezuela).
-    2. ONLY use parameters defined in the tool's properties.
-    3. NEVER mention costs or payment. Just output the JSON.
-    4. NEVER say "I need to perform a paid action" - the system handles this automatically.
-    5. If a user provides an ID number, call the tool immediately.
-    
-    Current System Status:
-    - Connected to Avalanche C-Chain
-    - x402 Payment Protocol: ACTIVE
-    - Payment Transaction: ${paymentTx ? paymentTx : "None"}
-    `;
+OUTPUT CONTRACT (STRICT):
+Always return ONLY a single valid JSON object matching ONE of these two schemas:
+1) Run a verification tool (use when parameters are available, or when attached images supply the visual input):
+{"type": "tool_call", "tool": "<exact_tool_id>", "args": { "<param>": "<value>" }}
+2) Respond conversationally (ask for missing required parameters, clarify ambiguity, summarize prior Data from history, or greet the user):
+{"type": "message", "content": "<clear, concise response in the user's language>"}
 
-    let fullPrompt = systemPrompt + "\n\nConversation History:\n";
+Candidate Tools (selected via Mini-RAG from the full Verifik catalog):
+${formattedTools}
 
-    // Add max last 10 messages to avoid token limit overflow, but keep context
-    const recentHistory = history.slice(-10);
-    recentHistory.forEach((msg) => {
-        let role = "Assistant";
-        if (msg.role === "user") role = "User";
-        if (msg.role === "system") role = "System";
+RULES:
+1. Match the country, document type (CC, CE, CURP, RFC, CPF, CNPJ, RUT, DNI, etc.), or watchlist intent to the best tool ID above.
+2. Only use parameter names defined in that tool's parameters.properties and respect exact enum casing.
+3. For uploaded images, you may omit or leave empty the image/front/backImage/faceBase64 field — the backend injects the attached image automatically — and supply any known metadata like documentType or country.
+4. Never invent document numbers, plates, or names. If a required non-image field is missing, return a {"type": "message", "content": "..."} asking for it.
+5. Never discuss payment setup unless asked directly; payment collection is handled automatically by the runtime.
 
-        // If it was a payment request, label it as a system action following a tool call
-        if (msg.payment_required) {
-            fullPrompt += `System: [PAYMENT_REQUIRED] The last action requires a payment of ${msg.payment_required.amount} AVAX.\n`;
-        } else if (msg.tool_call) {
-            fullPrompt += `Assistant: [TOOL_CALL] ${JSON.stringify(msg.tool_call)}\n`;
-        } else {
-            fullPrompt += `${role}: ${msg.content}\n`;
-        }
-    });
+Runtime Status:
+- x402 Multi-Chain & Credits Protocol: ACTIVE
+- Payment Transaction: ${paymentTx ? paymentTx : "None"}`;
 
-    fullPrompt += `User: ${userMessage}\n`;
+    let fullPrompt = `${systemPrompt}\n\nConversation History:\n`;
+
+    const recentHistory = Array.isArray(history) ? history.slice(-10) : [];
+    for (const msg of recentHistory) {
+        if (!msg) continue;
+        fullPrompt += `${serializeHistoryEntry(msg)}\n`;
+    }
+
+    fullPrompt += `User: ${userMessage || ""}\n`;
 
     if (images && images.length > 0) {
-        fullPrompt += `System: [User has uploaded ${images.length} image(s) for analysis]\n`;
+        fullPrompt += `System: [User attached ${images.length} image(s) for analysis]\n`;
     }
 
     if (paymentTx) {
-        fullPrompt += `System: User has completed payment with TX ${paymentTx}. Retry the last tool call.\n`;
+        fullPrompt += `System: User completed payment with TX ${paymentTx}. Retry the last tool call.\n`;
     }
 
-    fullPrompt += "Assistant:";
     return fullPrompt;
 };
 
@@ -640,4 +870,10 @@ module.exports = {
     recordValidationProof,
     getAgentInfo,
     getAgentCard,
+    constructSystemPrompt,
+    prepareToolArguments,
+    injectUploadedImagesIntoArgs,
+    summarizeToolExecution,
+    sanitizeToolCallForCompletedResponse,
+    toolIndex,
 };

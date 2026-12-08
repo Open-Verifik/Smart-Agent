@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -13,7 +12,6 @@ import { ApiEndpoint } from '../postman.types';
     standalone: true,
     imports: [
         CommonModule,
-        MatButtonModule,
         MatDividerModule,
         MatIconModule,
         MatMenuModule,
@@ -21,13 +19,23 @@ import { ApiEndpoint } from '../postman.types';
         TranslocoPipe,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
+    styles: [
+        `
+            @media (hover: none), (pointer: coarse) {
+                .postman-endpoint-actions-pin,
+                .postman-endpoint-actions-wrap {
+                    opacity: 1 !important;
+                }
+            }
+        `,
+    ],
     host: {
         class: 'absolute right-0.5 top-1/2 z-[1] flex -translate-y-1/2 items-center gap-2.5',
     },
     template: `
         <button
             type="button"
-            class="inline-flex h-3.5 w-3.5 min-w-0 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white p-0 text-slate-400 opacity-0 shadow-[0_1px_2px_rgb(15_23_42/0.16)] transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400"
+            class="postman-endpoint-actions-pin inline-flex h-4 w-4 min-w-0 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white p-0 text-slate-400 opacity-0 max-lg:opacity-80 shadow-[0_1px_2px_rgb(15_23_42/0.16)] transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400"
             [class.opacity-100]="pinned()"
             [class.text-slate-900]="pinned()"
             [class.dark:text-slate-50]="pinned()"
@@ -50,13 +58,12 @@ import { ApiEndpoint } from '../postman.types';
             </svg>
         </button>
         <div
-            class="opacity-0 transition-opacity duration-150 group-hover/row:opacity-100 group-focus-within/row:opacity-100"
+            class="postman-endpoint-actions-wrap opacity-0 max-lg:opacity-85 transition-opacity duration-150 group-hover/row:opacity-100 group-focus-within/row:opacity-100"
             [class.opacity-100]="isSelected() || menuOpen()"
         >
             <button
                 type="button"
-                mat-icon-button
-                class="postman-endpoint-actions-trigger !h-6 !w-6 rounded-md text-slate-500 hover:bg-white/90 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800/95 dark:hover:text-slate-200"
+                class="postman-endpoint-actions-trigger inline-flex h-6 w-6 min-w-0 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-white/90 hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-slate-400 dark:hover:bg-slate-800/95 dark:hover:text-slate-200"
                 [class.bg-blue-100]="isSelected() && !menuOpen()"
                 [class.dark:bg-blue-900]="isSelected() && !menuOpen()"
                 [class.bg-white]="menuOpen() && !isSelected()"
@@ -66,7 +73,11 @@ import { ApiEndpoint } from '../postman.types';
                 [attr.aria-label]="'postman.sidebar.endpointMenuTooltip' | transloco"
                 (click)="$event.preventDefault(); $event.stopPropagation()"
             >
-                <mat-icon class="!h-4 !w-4 !text-[16px]">more_vert</mat-icon>
+                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path
+                        d="M10 6a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm0 5.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm0 5.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"
+                    />
+                </svg>
             </button>
         </div>
 
