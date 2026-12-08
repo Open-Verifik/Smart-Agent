@@ -23,7 +23,7 @@ export const VERIFIK_MCP_CONFIG = {
     },
     envDefaults: {
         apiBaseProduction: 'https://api.verifik.co',
-        apiBaseStaging: 'https://staging-api.verifik.co',
+        apiBaseStaging: 'https://sandbox-api.verifik.co',
         smartcheckOnly: 'true',
         smartcheckOnlyOff: 'false',
     },
