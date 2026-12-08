@@ -1,0 +1,676 @@
+<ng-container *transloco="let t">
+    @if (variant() === 'embedded') {
+        <!-- Embedded Project Detail Card: SmartAccess MCP & AI Agent Tools -->
+        <section id="mcp" class="scroll-mt-24 rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40">
+            <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                        <span class="rounded-full bg-violet-100 px-2.5 py-0.5 text-[11px] font-semibold text-violet-800 dark:bg-violet-950/60 dark:text-violet-300">
+                            {{ t('smartAccessProjects.developerKit.mcpBadge') }}
+                        </span>
+                        <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                            {{ t('smartAccessProjects.developerKit.mcpTitle') }}
+                        </h2>
+                    </div>
+                    <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                        {{ t('smartAccessProjects.developerKit.mcpSubtitle') }}
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="relative inline-flex items-center gap-2">
+                        <button
+                            mat-stroked-button
+                            type="button"
+                            class="sa-copy-btn !min-h-[32px] !rounded-full"
+                            [attr.data-copied]="copyStates()['embedded-mcp'] === 'copied' ? '' : null"
+                            (click)="copyValue('embedded-mcp', mcpConfigJson())"
+                        >
+                            <mat-icon aria-hidden="true" class="mr-1 !h-4 !w-4 !text-base">{{ copyStates()['embedded-mcp'] === 'copied' ? 'check' : 'content_copy' }}</mat-icon>
+                            {{ t('smartAccessProjects.developerKit.copyMcpConfig') }}
+                        </button>
+                        <span class="sa-copy-tip" role="status">{{
+                            copyStates()['embedded-mcp'] === 'copied'
+                                ? t('smartAccessProjects.developerKit.copied')
+                                : copyStates()['embedded-mcp'] === 'failed'
+                                  ? t('smartAccessProjects.developerKit.copyFailed')
+                                  : ''
+                        }}</span>
+                    </span>
+                    <button mat-flat-button color="primary" type="button" class="!rounded-full" (click)="navigateSection.emit('apiKeys')">
+                        {{ t('smartAccessProjects.developerKit.getMcpToken') }}
+                    </button>
+                </div>
+            </header>
+
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                <div class="flex flex-col gap-3 lg:col-span-5">
+                    <div class="rounded-xl border border-stone-200/80 bg-stone-50 p-3 dark:border-gray-800 dark:bg-gray-950/60">
+                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                            {{ t('smartAccessProjects.developerKit.mcpEndpointLabel') }}
+                        </span>
+                        <div class="mt-1 flex items-center justify-between gap-2">
+                            <code class="truncate font-mono text-xs text-stone-900 dark:text-stone-100">{{ mcpUrl() }}</code>
+                            <span class="relative inline-flex items-center gap-1.5">
+                                <button
+                                    type="button"
+                                    class="sa-copy-icon-btn"
+                                    [attr.aria-label]="t('smartAccessProjects.developerKit.copyEndpointAria')"
+                                    (click)="copyValue('embedded-mcp-url', mcpUrl())"
+                                >
+                                    <mat-icon aria-hidden="true" class="!h-4 !w-4 !text-sm">{{ copyStates()['embedded-mcp-url'] === 'copied' ? 'check' : 'content_copy' }}</mat-icon>
+                                </button>
+                                <span class="sa-copy-tip" role="status">{{ copyStates()['embedded-mcp-url'] === 'copied' ? t('smartAccessProjects.developerKit.copied') : '' }}</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5">
+                        @for (toolName of mcpTools; track toolName) {
+                            <code class="rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 font-mono text-[11px] text-stone-700 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-300">
+                                {{ toolName }}
+                            </code>
+                        }
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7">
+                    <pre class="max-h-52 overflow-auto rounded-xl border border-stone-200 bg-stone-950 p-3.5 font-mono text-xs leading-5 text-stone-100 dark:border-gray-800">{{ mcpConfigJson() }}</pre>
+                </div>
+            </div>
+        </section>
+    } @else if (variant() === 'drawer') {
+        <!-- Top-Layer Right-Side Slide-Over Drawer Body (Active Records View) -->
+        <div class="flex h-full flex-col bg-white dark:bg-gray-950">
+            <header class="flex items-start justify-between gap-4 border-b border-stone-200/90 px-5 py-4 dark:border-gray-800 md:px-6">
+                <div class="min-w-0">
+                    <span class="inline-flex items-center rounded-full bg-violet-100 px-2.5 py-0.5 text-[11px] font-semibold text-violet-800 dark:bg-violet-950/60 dark:text-violet-300">
+                        {{ t('smartAccessProjects.developerKit.badge') }}
+                    </span>
+                    <h2 id="sa-kit-drawer-title" class="mt-1.5 text-lg font-semibold text-stone-950 dark:text-white">
+                        {{ t('smartAccessProjects.developerKit.drawerTitle') }}
+                    </h2>
+                    <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                        {{ project()?.name || projectId() }} · <code class="font-mono">{{ projectId() }}</code>
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    class="inline-flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-stone-200 px-3 text-xs font-semibold text-stone-700 transition hover:bg-stone-100 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
+                    (click)="closeDrawer.emit()"
+                >
+                    <span>{{ t('smartAccessProjects.close') }}</span>
+                    <mat-icon aria-hidden="true" class="!h-4 !w-4 !text-sm">close</mat-icon>
+                </button>
+            </header>
+
+            <div class="sa-tablist px-5 md:px-6" role="tablist" [attr.aria-label]="t('smartAccessProjects.developerKit.drawerTitle')">
+                @for (tab of drawerTabs; track tab; let i = $index) {
+                    <button
+                        type="button"
+                        role="tab"
+                        class="sa-tab"
+                        [attr.aria-selected]="activeTab() === tab"
+                        [attr.tabindex]="activeTab() === tab ? 0 : -1"
+                        (click)="selectTab(tab)"
+                        (keydown)="onTabKeydown($event, i, drawerTabs)"
+                    >
+                        {{ t(tabLabelKey(tab)) }}
+                    </button>
+                }
+            </div>
+
+            <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 py-5 md:px-6">
+                @if (activeTab() === 'hosted') {
+                    <p class="text-sm text-stone-600 dark:text-stone-300">
+                        {{ t('smartAccessProjects.developerKit.hostedDesc') }}
+                    </p>
+                    <div class="flex items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 dark:border-gray-800 dark:bg-gray-900">
+                        <code class="min-w-0 truncate font-mono text-xs text-stone-900 dark:text-stone-100">{{ hostedUrl() }}</code>
+                        <span class="relative inline-flex shrink-0 items-center gap-1.5">
+                            <button
+                                type="button"
+                                class="sa-copy-btn"
+                                (click)="copyValue('drawer-hosted', hostedUrl())"
+                            >
+                                {{ t('smartAccessProjects.detail.copy') }}
+                            </button>
+                            <span class="sa-copy-tip" role="status">{{ copyStates()['drawer-hosted'] === 'copied' ? t('smartAccessProjects.developerKit.copied') : '' }}</span>
+                        </span>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        @if (isDraft()) {
+                            <button mat-flat-button color="primary" type="button" class="!rounded-xl" (click)="navigateSection.emit('setup')">
+                                {{ t('smartAccessProjects.setup.continue_setup') }}
+                            </button>
+                        } @else {
+                            <button mat-flat-button color="primary" type="button" class="!rounded-xl" (click)="openHostedSignIn()">
+                                <mat-icon class="mr-1 !h-4 !w-4">open_in_new</mat-icon>
+                                {{ t('smartAccessProjects.list.openLiveSignIn') }}
+                            </button>
+                        }
+                        <button mat-stroked-button type="button" class="!rounded-xl" (click)="navigateSection.emit('setup')">
+                            {{ t('smartAccessProjects.developerKit.editMethods') }}
+                        </button>
+                    </div>
+                } @else if (activeTab() === 'api') {
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="inline-flex rounded-xl border border-stone-200 bg-stone-50 p-0.5 dark:border-gray-800 dark:bg-gray-900">
+                            <button
+                                type="button"
+                                class="rounded-lg px-2.5 py-1 text-xs font-semibold transition"
+                                [ngClass]="apiSnippetMode() === 'email_otp' ? 'bg-stone-900 text-white dark:bg-white dark:text-gray-950' : 'text-stone-600 dark:text-stone-300'"
+                                (click)="apiSnippetMode.set('email_otp')"
+                            >
+                                {{ t('smartAccessProjects.developerKit.methodEmailOtp') }}
+                            </button>
+                            <button
+                                type="button"
+                                class="rounded-lg px-2.5 py-1 text-xs font-semibold transition"
+                                [ngClass]="apiSnippetMode() === 'magic_link' ? 'bg-stone-900 text-white dark:bg-white dark:text-gray-950' : 'text-stone-600 dark:text-stone-300'"
+                                (click)="apiSnippetMode.set('magic_link')"
+                            >
+                                {{ t('smartAccessProjects.detail.magicLink.badge') }}
+                            </button>
+                        </div>
+                        <span class="relative inline-flex items-center gap-1.5">
+                            <button type="button" class="sa-copy-btn" (click)="copyValue('drawer-api', activeApiCurl())">
+                                {{ t('smartAccessProjects.developerKit.copyCurl') }}
+                            </button>
+                            <span class="sa-copy-tip" role="status">{{ copyStates()['drawer-api'] === 'copied' ? t('smartAccessProjects.developerKit.copied') : '' }}</span>
+                        </span>
+                    </div>
+                    <pre class="overflow-x-auto rounded-xl border border-stone-200 bg-stone-950 p-4 font-mono text-xs leading-5 text-stone-100 dark:border-gray-800">{{ activeApiCurl() }}</pre>
+                } @else if (activeTab() === 'oidc') {
+                    <p class="text-sm text-stone-600 dark:text-stone-300">
+                        {{ t('smartAccessProjects.detail.oidc.subtitle') }}
+                    </p>
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 dark:border-gray-800 dark:bg-gray-900">
+                            <div class="min-w-0">
+                                <span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500">{{ t('smartAccessProjects.detail.oidc.discoveryUrl') }}</span>
+                                <code class="block truncate font-mono text-xs text-stone-900 dark:text-stone-100">{{ oidcEndpoints().discoveryUrl }}</code>
+                            </div>
+                            <span class="relative inline-flex shrink-0 items-center gap-1.5">
+                                <button type="button" class="sa-copy-btn" (click)="copyValue('drawer-oidc-disc', oidcEndpoints().discoveryUrl)">{{ t('smartAccessProjects.detail.copy') }}</button>
+                                <span class="sa-copy-tip" role="status">{{ copyStates()['drawer-oidc-disc'] === 'copied' ? t('smartAccessProjects.developerKit.copied') : '' }}</span>
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 dark:border-gray-800 dark:bg-gray-900">
+                            <div class="min-w-0">
+                                <span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500">{{ t('smartAccessProjects.detail.oidc.jwksUri') }}</span>
+                                <code class="block truncate font-mono text-xs text-stone-900 dark:text-stone-100">{{ oidcEndpoints().jwksUri }}</code>
+                            </div>
+                            <span class="relative inline-flex shrink-0 items-center gap-1.5">
+                                <button type="button" class="sa-copy-btn" (click)="copyValue('drawer-oidc-jwks', oidcEndpoints().jwksUri)">{{ t('smartAccessProjects.detail.copy') }}</button>
+                                <span class="sa-copy-tip" role="status">{{ copyStates()['drawer-oidc-jwks'] === 'copied' ? t('smartAccessProjects.developerKit.copied') : '' }}</span>
+                            </span>
+                        </div>
+                    </div>
+                    <button mat-stroked-button type="button" class="w-fit !rounded-xl" (click)="navigateSection.emit('oidc')">
+                        {{ t('smartAccessProjects.developerKit.configureOidc') }}
+                    </button>
+                } @else if (activeTab() === 'webhooks') {
+                    <div class="flex items-center justify-between gap-2">
+                        <strong class="text-sm font-semibold text-stone-950 dark:text-white">{{ t('smartAccessProjects.detail.webhookSigning.title') }}</strong>
+                        <span
+                            class="rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                            [ngClass]="webhookState().active ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-300'"
+                        >
+                            {{
+                                webhookState().active
+                                    ? t('smartAccessProjects.list.active')
+                                    : webhookState().configured
+                                      ? t('smartAccessProjects.list.draft')
+                                      : t('smartAccessProjects.detail.webhookSigning.notConfigured')
+                            }}
+                        </span>
+                    </div>
+                    <p class="text-xs leading-5 text-stone-600 dark:text-stone-300">
+                        {{ t('smartAccessProjects.detail.webhookSigning.subtitle') }}
+                    </p>
+
+                    @if (localRotatedSecret(); as newWhSecret) {
+                        <div class="flex items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                            <div class="min-w-0">
+                                <p class="font-semibold">{{ t('smartAccessProjects.detail.webhookSigning.secretOneTime') }}</p>
+                                <code class="mt-1 block break-all font-mono">{{ newWhSecret }}</code>
+                            </div>
+                            <span class="relative inline-flex shrink-0 items-center gap-1.5">
+                                <button type="button" class="sa-copy-btn" (click)="copyValue('drawer-whsec', newWhSecret)">
+                                    {{ t('smartAccessProjects.detail.copy') }}
+                                </button>
+                                <span class="sa-copy-tip" role="status">{{ copyStates()['drawer-whsec'] === 'copied' ? t('smartAccessProjects.developerKit.copied') : '' }}</span>
+                            </span>
+                        </div>
+                    }
+
+                    @if (webhookState().configured && !editingWebhook()) {
+                        <div class="flex flex-col gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-3 dark:border-gray-800 dark:bg-gray-900">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500">
+                                        {{ webhookSigning()?.webhookName || t('smartAccessProjects.setup.whitelist.webhook') }}
+                                    </span>
+                                    <code class="block truncate font-mono text-xs text-stone-900 dark:text-stone-100">{{ webhookState().url }}</code>
+                                </div>
+                                <span class="relative inline-flex shrink-0 items-center gap-1.5">
+                                    <button type="button" class="sa-copy-btn" (click)="copyValue('drawer-wh-url', webhookState().url)">
+                                        {{ t('smartAccessProjects.detail.copy') }}
+                                    </button>
+                                    <span class="sa-copy-tip" role="status">{{ copyStates()['drawer-wh-url'] === 'copied' ? t('smartAccessProjects.developerKit.copied') : '' }}</span>
+                                </span>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200/80 pt-2 text-xs dark:border-gray-800">
+                                <span>
+                                    <span class="font-semibold text-stone-500">{{ t('smartAccessProjects.detail.webhookSigning.secretLabel') }}: </span>
+                                    <code class="font-mono text-stone-900 dark:text-stone-100">
+                                        {{
+                                            webhookSigning()?.hasSigningSecret
+                                                ? (webhookSigning()?.signingSecretPreview || 'whsec_••••••••')
+                                                : t('smartAccessProjects.detail.webhookSigning.notConfigured')
+                                        }}
+                                    </code>
+                                </span>
+                                <button
+                                    type="button"
+                                    class="text-xs font-semibold text-primary-600 underline-offset-2 hover:underline dark:text-primary-400"
+                                    (click)="editingWebhook.set(true)"
+                                >
+                                    {{ t('smartAccessProjects.developerKit.webhookConnect.changeEndpoint') }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            @if (webhookState().active && flow()?._id) {
+                                <button
+                                    mat-flat-button
+                                    color="primary"
+                                    type="button"
+                                    class="!rounded-xl"
+                                    [disabled]="testingWebhook()"
+                                    (click)="sendTestWebhook.emit()"
+                                >
+                                    @if (testingWebhook()) {
+                                        <mat-spinner class="mr-1.5" diameter="16"></mat-spinner>
+                                    }
+                                    {{ t('smartAccessProjects.detail.webhookSigning.sendTest') }}
+                                </button>
+                            }
+                            <button
+                                mat-stroked-button
+                                type="button"
+                                class="!rounded-xl"
+                                [disabled]="rotatingSecret() || !flow()?._id"
+                                (click)="rotateSecret.emit()"
+                            >
+                                {{
+                                    webhookSigning()?.hasSigningSecret
+                                        ? t('smartAccessProjects.detail.webhookSigning.rotateSecret')
+                                        : t('smartAccessProjects.detail.webhookSigning.generateSecret')
+                                }}
+                            </button>
+                            <button mat-button type="button" class="!rounded-xl" (click)="navigateSection.emit('webhooks')">
+                                {{ t('smartAccessProjects.developerKit.webhookConnect.openFullSettings') }}
+                            </button>
+                        </div>
+                    } @else {
+                        <app-smart-access-webhook-connect
+                            [projectId]="projectId()"
+                            [projectName]="project()?.name ?? null"
+                            [flowId]="flow()?._id ?? null"
+                            [webhookSigning]="webhookSigning()"
+                            [autoFocusUrl]="true"
+                            [showCancel]="webhookState().configured"
+                            (connected)="onWebhookConnected($event)"
+                            (cancelled)="editingWebhook.set(false)"
+                        ></app-smart-access-webhook-connect>
+                    }
+
+                    @if (webhookTestResult(); as testRes) {
+                        <div
+                            class="rounded-xl border px-3 py-2 text-xs"
+                            [ngClass]="testRes.delivered ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300' : 'border-red-200 bg-red-50 text-red-800 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300'"
+                        >
+                            {{
+                                testRes.delivered
+                                    ? t('smartAccessProjects.detail.webhookSigning.testDeliveredDetail', { status: testRes.statusCode || 200 })
+                                    : (testRes.error || t('smartAccessProjects.detail.webhookSigning.testFailedToast'))
+                            }}
+                        </div>
+                    }
+                } @else {
+                    <p class="text-xs leading-5 text-stone-600 dark:text-stone-300">
+                        {{ t('smartAccessProjects.developerKit.mcpSubtitle') }}
+                    </p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-stone-700 dark:text-stone-200">{{ t('smartAccessProjects.developerKit.mcpConfigLabel') }}</span>
+                        <span class="relative inline-flex items-center gap-1.5">
+                            <button type="button" class="sa-copy-btn" (click)="copyValue('drawer-mcp', mcpConfigJson())">{{ t('smartAccessProjects.developerKit.copyMcpConfig') }}</button>
+                            <span class="sa-copy-tip" role="status">{{ copyStates()['drawer-mcp'] === 'copied' ? t('smartAccessProjects.developerKit.copied') : '' }}</span>
+                        </span>
+                    </div>
+                    <pre class="overflow-x-auto rounded-xl border border-stone-200 bg-stone-950 p-4 font-mono text-xs leading-5 text-stone-100 dark:border-gray-800">{{ mcpConfigJson() }}</pre>
+                    <div class="flex flex-wrap gap-1.5">
+                        @for (toolName of mcpTools; track toolName) {
+                            <code class="rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 font-mono text-[11px] text-stone-700 dark:border-gray-800 dark:bg-gray-900 dark:text-stone-300">{{ toolName }}</code>
+                        }
+                    </div>
+                    <button mat-flat-button color="primary" type="button" class="w-fit !rounded-xl" (click)="navigateSection.emit('apiKeys')">
+                        {{ t('smartAccessProjects.developerKit.getMcpToken') }}
+                    </button>
+                }
+            </div>
+        </div>
+    } @else {
+        <!-- Inline Zero-Records Onboarding Launchpad + 4-Card Developer Ecosystem Bento -->
+        <div class="flex flex-col gap-6">
+            <section class="grid grid-cols-1 gap-6 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70 md:p-6 lg:grid-cols-12">
+                <div class="flex flex-col justify-between gap-4 lg:col-span-5">
+                    <div>
+                        <div class="mb-3 flex flex-wrap items-center gap-2">
+                            <span
+                                class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                                [ngClass]="isDraft() ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'"
+                            >
+                                <span class="h-1.5 w-1.5 rounded-full" [class.bg-amber-500]="isDraft()" [class.bg-emerald-500]="!isDraft()"></span>
+                                {{ t(isDraft() ? 'smartAccessProjects.list.draft' : 'smartAccessProjects.list.active') }}
+                            </span>
+                            @for (methodKey of activeMethodKeys(); track methodKey) {
+                                <span class="rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 text-xs font-medium text-stone-700 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-300">
+                                    {{ t(methodKey) }}
+                                </span>
+                            }
+                        </div>
+
+                        <h2 class="text-xl font-semibold tracking-tight text-stone-950 dark:text-white">
+                            {{ t('smartAccessProjects.developerKit.emptyHeroTitle') }}
+                        </h2>
+                        <p class="mt-2 text-sm leading-6 text-stone-600 dark:text-stone-400">
+                            {{ t('smartAccessProjects.developerKit.emptyHeroSubtitle') }}
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col gap-2.5 border-t border-stone-100 pt-4 text-xs text-stone-600 dark:border-gray-800 dark:text-stone-400">
+                        <div class="flex items-center gap-2">
+                            <span class="rounded-full bg-blue-50 px-2 py-0.5 font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">1</span>
+                            <span>{{ t('smartAccessProjects.developerKit.step1') }}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="rounded-full bg-blue-50 px-2 py-0.5 font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">2</span>
+                            <span>{{ t('smartAccessProjects.developerKit.step2') }}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="rounded-full bg-blue-50 px-2 py-0.5 font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">3</span>
+                            <span>{{ t('smartAccessProjects.developerKit.step3') }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-4 lg:col-span-7">
+                    <div class="sa-tablist" role="tablist" [attr.aria-label]="t('smartAccessProjects.developerKit.quickstartAria')">
+                        @for (tab of inlineTabs; track tab; let i = $index) {
+                            <button
+                                type="button"
+                                role="tab"
+                                class="sa-tab"
+                                [attr.aria-selected]="activeTab() === tab"
+                                [attr.tabindex]="activeTab() === tab ? 0 : -1"
+                                (click)="selectTab(tab)"
+                                (keydown)="onTabKeydown($event, i, inlineTabs)"
+                            >
+                                {{ t(tabLabelKey(tab)) }}
+                            </button>
+                        }
+                    </div>
+
+                    @if (activeTab() === 'hosted') {
+                        <p class="text-xs leading-5 text-stone-500 dark:text-stone-400">
+                            {{ t('smartAccessProjects.developerKit.hostedDesc') }}
+                        </p>
+                        <div class="flex items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 dark:border-gray-800 dark:bg-gray-950">
+                            <code class="min-w-0 truncate font-mono text-xs text-stone-900 dark:text-stone-100">{{ hostedUrl() }}</code>
+                            <span class="relative inline-flex shrink-0 items-center gap-1.5">
+                                <button
+                                    type="button"
+                                    class="sa-copy-btn"
+                                    (click)="copyValue('inline-hosted', hostedUrl())"
+                                >
+                                    {{ t('smartAccessProjects.detail.copy') }}
+                                </button>
+                                <span class="sa-copy-tip" role="status">{{ copyStates()['inline-hosted'] === 'copied' ? t('smartAccessProjects.developerKit.copied') : '' }}</span>
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            @if (isDraft()) {
+                                <button mat-flat-button color="primary" type="button" class="!rounded-xl" (click)="navigateSection.emit('setup')">
+                                    {{ t('smartAccessProjects.setup.continue_setup') }}
+                                </button>
+                            } @else {
+                                <button mat-flat-button color="primary" type="button" class="!rounded-xl" (click)="openHostedSignIn()">
+                                    <mat-icon class="mr-1 !h-4 !w-4">open_in_new</mat-icon>
+                                    {{ t('smartAccessProjects.list.openLiveSignIn') }}
+                                </button>
+                            }
+                            <button mat-stroked-button type="button" class="!rounded-xl" (click)="navigateSection.emit('setup')">
+                                {{ t('smartAccessProjects.developerKit.editMethods') }}
+                            </button>
+                        </div>
+                    } @else if (activeTab() === 'api') {
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="inline-flex rounded-xl border border-stone-200 bg-stone-50 p-0.5 dark:border-gray-800 dark:bg-gray-950">
+                                <button
+                                    type="button"
+                                    class="rounded-lg px-2.5 py-1 text-xs font-semibold transition"
+                                    [ngClass]="apiSnippetMode() === 'email_otp' ? 'bg-stone-900 text-white dark:bg-white dark:text-gray-950' : 'text-stone-600 dark:text-stone-300'"
+                                    (click)="apiSnippetMode.set('email_otp')"
+                                >
+                                    {{ t('smartAccessProjects.developerKit.methodEmailOtp') }}
+                                </button>
+                                <button
+                                    type="button"
+                                    class="rounded-lg px-2.5 py-1 text-xs font-semibold transition"
+                                    [ngClass]="apiSnippetMode() === 'magic_link' ? 'bg-stone-900 text-white dark:bg-white dark:text-gray-950' : 'text-stone-600 dark:text-stone-300'"
+                                    (click)="apiSnippetMode.set('magic_link')"
+                                >
+                                    {{ t('smartAccessProjects.detail.magicLink.badge') }}
+                                </button>
+                            </div>
+                            <span class="relative inline-flex items-center gap-1.5">
+                                <button type="button" class="sa-copy-btn" (click)="copyValue('inline-api', activeApiCurl())">
+                                    {{ t('smartAccessProjects.developerKit.copyCurl') }}
+                                </button>
+                                <span class="sa-copy-tip" role="status">{{ copyStates()['inline-api'] === 'copied' ? t('smartAccessProjects.developerKit.copied') : '' }}</span>
+                            </span>
+                        </div>
+                        <pre class="overflow-x-auto rounded-xl border border-stone-200 bg-stone-950 p-4 font-mono text-xs leading-5 text-stone-100 dark:border-gray-800">{{ activeApiCurl() }}</pre>
+                    } @else {
+                        <p class="text-xs leading-5 text-stone-500 dark:text-stone-400">
+                            {{ t('smartAccessProjects.detail.oidc.subtitle') }}
+                        </p>
+                        <div class="flex flex-col gap-2">
+                            <div class="flex items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 dark:border-gray-800 dark:bg-gray-950">
+                                <div class="min-w-0">
+                                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500">{{ t('smartAccessProjects.detail.oidc.discoveryUrl') }}</span>
+                                    <code class="block truncate font-mono text-xs text-stone-900 dark:text-stone-100">{{ oidcEndpoints().discoveryUrl }}</code>
+                                </div>
+                                <span class="relative inline-flex shrink-0 items-center gap-1.5">
+                                    <button type="button" class="sa-copy-btn" (click)="copyValue('inline-oidc-disc', oidcEndpoints().discoveryUrl)">{{ t('smartAccessProjects.detail.copy') }}</button>
+                                    <span class="sa-copy-tip" role="status">{{ copyStates()['inline-oidc-disc'] === 'copied' ? t('smartAccessProjects.developerKit.copied') : '' }}</span>
+                                </span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 dark:border-gray-800 dark:bg-gray-950">
+                                <div class="min-w-0">
+                                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500">{{ t('smartAccessProjects.detail.oidc.jwksUri') }}</span>
+                                    <code class="block truncate font-mono text-xs text-stone-900 dark:text-stone-100">{{ oidcEndpoints().jwksUri }}</code>
+                                </div>
+                                <span class="relative inline-flex shrink-0 items-center gap-1.5">
+                                    <button type="button" class="sa-copy-btn" (click)="copyValue('inline-oidc-jwks', oidcEndpoints().jwksUri)">{{ t('smartAccessProjects.detail.copy') }}</button>
+                                    <span class="sa-copy-tip" role="status">{{ copyStates()['inline-oidc-jwks'] === 'copied' ? t('smartAccessProjects.developerKit.copied') : '' }}</span>
+                                </span>
+                            </div>
+                        </div>
+                        <button mat-stroked-button type="button" class="w-fit !rounded-xl" (click)="navigateSection.emit('oidc')">
+                            {{ t('smartAccessProjects.developerKit.configureOidc') }}
+                        </button>
+                    }
+                </div>
+            </section>
+
+            <!-- 4-Card Developer Ecosystem Bento -->
+            <section aria-label="SmartAccess developer capabilities">
+                <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-semibold text-stone-950 dark:text-white">
+                            {{ t('smartAccessProjects.developerKit.bentoTitle') }}
+                        </h3>
+                        <p class="text-xs text-stone-500 dark:text-stone-400">
+                            {{ t('smartAccessProjects.developerKit.bentoSubtitle') }}
+                        </p>
+                    </div>
+                    <span class="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                        {{ t('smartAccessProjects.developerKit.badge') }}
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <!-- Bento 1: Webhooks -->
+                    <article class="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <h4 class="text-sm font-semibold text-stone-950 dark:text-white">
+                                    {{ t('smartAccessProjects.detail.webhookSigning.title') }}
+                                </h4>
+                                <span
+                                    class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                                    [ngClass]="webhookState().active ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-300'"
+                                >
+                                    {{
+                                        webhookState().active
+                                            ? t('smartAccessProjects.list.active')
+                                            : webhookState().configured
+                                              ? t('smartAccessProjects.list.draft')
+                                              : t('smartAccessProjects.detail.webhookSigning.notConfigured')
+                                    }}
+                                </span>
+                            </div>
+                            <p class="mt-1.5 text-xs leading-5 text-stone-600 dark:text-stone-400">
+                                {{ t('smartAccessProjects.detail.webhookSigning.subtitle') }}
+                            </p>
+                            @if (webhookState().url) {
+                                <div class="mt-2.5 truncate rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 font-mono text-[11px] text-stone-700 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-300" [title]="webhookState().url">
+                                    {{ webhookState().url }}
+                                </div>
+                            }
+                            <div class="mt-3 flex flex-wrap gap-1.5">
+                                <code class="rounded border border-stone-200 bg-stone-50 px-1.5 py-0.5 font-mono text-[11px] text-stone-600 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-300">auth.login.succeeded</code>
+                                <code class="rounded border border-stone-200 bg-stone-50 px-1.5 py-0.5 font-mono text-[11px] text-stone-600 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-300">auth.session.revoked</code>
+                                <code class="rounded border border-stone-200 bg-stone-50 px-1.5 py-0.5 font-mono text-[11px] text-stone-600 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-300">auth.passkey.registered</code>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            @if (webhookState().active && flow()?._id) {
+                                <button mat-stroked-button type="button" class="!rounded-xl" [disabled]="testingWebhook()" (click)="sendTestWebhook.emit()">
+                                    {{ t('smartAccessProjects.detail.webhookSigning.sendTest') }}
+                                </button>
+                            }
+                            @if (!webhookState().configured) {
+                                <button
+                                    mat-flat-button
+                                    color="primary"
+                                    type="button"
+                                    class="!rounded-xl"
+                                    (click)="openWebhookTab.emit()"
+                                >
+                                    {{ t('smartAccessProjects.developerKit.webhookConnect.connectWebhookCta') }}
+                                </button>
+                            } @else {
+                                <button mat-stroked-button type="button" class="!rounded-xl" (click)="openWebhookTab.emit()">
+                                    {{ t('smartAccessProjects.developerKit.webhookConnect.manageWebhook') }}
+                                </button>
+                            }
+                        </div>
+                    </article>
+
+                    <!-- Bento 2: SmartAccess MCP -->
+                    <article class="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <h4 class="text-sm font-semibold text-stone-950 dark:text-white">
+                                    {{ t('smartAccessProjects.developerKit.mcpTitle') }}
+                                </h4>
+                                <span class="shrink-0 rounded-full bg-violet-100 px-2.5 py-0.5 text-[11px] font-semibold text-violet-800 dark:bg-violet-950/60 dark:text-violet-300">
+                                    {{ t('smartAccessProjects.developerKit.mcpBadge') }}
+                                </span>
+                            </div>
+                            <p class="mt-1.5 text-xs leading-5 text-stone-600 dark:text-stone-400">
+                                {{ t('smartAccessProjects.developerKit.mcpSubtitle') }}
+                            </p>
+                            <div class="mt-3 flex flex-wrap gap-1.5">
+                                @for (toolName of mcpTools; track toolName) {
+                                    <code class="rounded border border-stone-200 bg-stone-50 px-1.5 py-0.5 font-mono text-[11px] text-stone-600 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-300">{{ toolName }}</code>
+                                }
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="relative inline-flex items-center gap-1.5">
+                                <button type="button" class="sa-copy-btn" (click)="copyValue('bento-mcp', mcpConfigJson())">
+                                    {{ t('smartAccessProjects.developerKit.copyMcpConfig') }}
+                                </button>
+                                <span class="sa-copy-tip" role="status">{{ copyStates()['bento-mcp'] === 'copied' ? t('smartAccessProjects.developerKit.copied') : '' }}</span>
+                            </span>
+                            <button mat-stroked-button type="button" class="!rounded-xl" (click)="navigateSection.emit('apiKeys')">
+                                {{ t('smartAccessProjects.developerKit.getMcpToken') }}
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Bento 3: Auth Users, Passkeys & Step-Up -->
+                    <article class="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <h4 class="text-sm font-semibold text-stone-950 dark:text-white">
+                                    {{ t('smartAccessProjects.developerKit.usersStepUpTitle') }}
+                                </h4>
+                                <span class="shrink-0 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 text-[11px] font-semibold text-stone-700 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-300">
+                                    v3
+                                </span>
+                            </div>
+                            <p class="mt-1.5 text-xs leading-5 text-stone-600 dark:text-stone-400">
+                                {{ t('smartAccessProjects.developerKit.usersStepUpSubtitle') }}
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button mat-stroked-button type="button" class="!rounded-xl" (click)="navigateSection.emit('users')">
+                                {{ t('smartAccessProjects.developerKit.openUsers') }}
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Bento 4: Bot Protection & Sandbox -->
+                    <article class="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <h4 class="text-sm font-semibold text-stone-950 dark:text-white">
+                                    {{ t('smartAccessProjects.developerKit.protectionTitle') }}
+                                </h4>
+                                <span class="shrink-0 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                    MAU
+                                </span>
+                            </div>
+                            <p class="mt-1.5 text-xs leading-5 text-stone-600 dark:text-stone-400">
+                                {{ t('smartAccessProjects.developerKit.protectionSubtitle') }}
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button mat-stroked-button type="button" class="!rounded-xl" (click)="navigateSection.emit('protection')">
+                                {{ t('smartAccessProjects.developerKit.openProtection') }}
+                            </button>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </div>
+    }
+</ng-container>
