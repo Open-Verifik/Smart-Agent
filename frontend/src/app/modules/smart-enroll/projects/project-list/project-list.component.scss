@@ -284,15 +284,28 @@
         color: rgb(129 140 248);
     }
 
-    .card {
+    .banner-error {
+        background: rgba(127, 29, 29, 0.28);
+        border-color: rgba(248, 113, 113, 0.4);
+        color: rgb(254 202 202);
+    }
+
+    .card:not(.card-create) {
         border-color: rgba(255, 255, 255, 0.1);
         background: linear-gradient(180deg, #11122a 0%, #161828 100%);
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
     }
 
-    .card:hover {
+    .card:not(.card-create):hover {
         border-color: rgba(255, 255, 255, 0.16);
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .logo {
+        background: rgba(255, 255, 255, 0.94);
+        padding: 5px;
+        box-sizing: border-box;
+        border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .logo-fallback {
@@ -372,6 +385,10 @@
         color: rgb(129 140 248);
     }
 
+    .members-label {
+        color: rgb(148 163 184);
+    }
+
     .member-add {
         border-color: rgba(255, 255, 255, 0.15);
         background: rgba(255, 255, 255, 0.04);
@@ -381,6 +398,10 @@
     .member-add:hover {
         border-color: rgb(96 165 250);
         background: rgba(37, 99, 235, 0.15);
+    }
+
+    .meta {
+        color: rgb(148 163 184);
     }
 
     .btn-live {
