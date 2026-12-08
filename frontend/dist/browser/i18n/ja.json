@@ -6773,7 +6773,8 @@
             "emptyFoldersTitle": "フォルダがまだありません",
             "emptyFoldersBody": "よく使うエンドポイントを整理するフォルダを作成するか、カテゴリからAPIをピン留めしてください。",
             "browseCategories": "カテゴリを見る",
-            "noFolderResults": "一致するフォルダまたは保存済みエンドポイントがありません"
+            "noFolderResults": "一致するフォルダまたは保存済みエンドポイントがありません",
+            "folderActions": "フォルダー「{{name}}」の操作"
         },
         "requestEditor": {
             "title": "リクエスト",
@@ -7152,7 +7153,9 @@
         "sidebar": {
             "title": "チャット一覧",
             "newChat": "新規チャット",
-            "noHistory": "履歴がありません。チャットを開始してください！"
+            "noHistory": "履歴がありません。チャットを開始してください！",
+            "searchPlaceholder": "会話を検索...",
+            "noSearchMatches": "一致する会話がありません。"
         },
         "agentInfo": {
             "title": "エージェント識別情報 (ERC8004)",
@@ -7275,6 +7278,41 @@
             "message": "この会話を削除してもよろしいですか？この操作は元に戻せません。",
             "confirm": "削除",
             "cancel": "キャンセル"
+        },
+        "launchpad": {
+            "badge": "AI 検証プレイグラウンド",
+            "title": "本人確認・車両・法人・書類をリアルタイムで検証",
+            "subtitle": "Mini-RAG が 193 のグローバル・中南米レジストリから最適なエンドポイントを選択します。",
+            "coTitle": "CO · 本人確認",
+            "coDesc": "コロンビア CC / CE 公的登録の照会",
+            "coPrompt": "コロンビア市民の CC 番号を検証してください: ",
+            "mxTitle": "MX · CURP 照会",
+            "mxDesc": "メキシコ CURP 本人・税務登録を検証",
+            "mxPrompt": "メキシコの CURP を検証してください: ",
+            "amlTitle": "AML · 制裁リスト",
+            "amlDesc": "OFAC・Interpol の制裁リストを照会",
+            "amlPrompt": "次の人物の OFAC・Interpol 制裁確認を実行してください: ",
+            "ocrTitle": "OCR · ビジョン",
+            "ocrDesc": "書類画像やバーコードを添付して項目抽出",
+            "ocrPrompt": "この書類画像からすべての本人確認項目を抽出してください"
+        },
+        "result": {
+            "summaryTab": "サマリー",
+            "jsonTab": "JSON",
+            "copyJson": "JSON をコピー",
+            "copied": "コピーしました",
+            "openInPostman": "Postman で開く →",
+            "statusVerified": "検証済み",
+            "statusWarning": "要確認",
+            "statusError": "エラー",
+            "statusCompleted": "完了",
+            "ragTraceLabel": "Mini-RAG ルーティング",
+            "ragCatalogCount": "{{total}}件中 {{selected}}件のエンドポイントを選択",
+            "ragDetectedCountry": "地域:"
+        },
+        "composer": {
+            "enterHint": "Enter で送信 · Shift+Enter で改行",
+            "attachTitle": "本人確認書類の画像を添付"
         }
     },
     "history": {
