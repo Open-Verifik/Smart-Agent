@@ -14,9 +14,8 @@ import {
   moveItemInArray,
   transferArrayItem,
 } from '@angular/cdk/drag-drop';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -36,7 +35,6 @@ import {
   imports: [
     CommonModule,
     RouterLink,
-    MatButtonModule,
     MatIconModule,
     MatDividerModule,
     MatMenuModule,
@@ -62,8 +60,22 @@ import {
       :host .cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
         transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
       }
-      @media (hover: none) {
-        .postman-folder-more-btn {
+      .postman-folder-chevron {
+        transition: transform 0.16s ease;
+      }
+      .postman-folder-chevron.is-collapsed {
+        transform: rotate(-90deg);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .postman-folder-chevron {
+          transition: none;
+        }
+      }
+      @media (hover: none), (pointer: coarse) {
+        .postman-folder-more-btn,
+        .postman-folder-drag-btn {
+          min-width: 28px;
+          min-height: 28px;
           opacity: 1 !important;
         }
       }
@@ -71,36 +83,64 @@ import {
   ],
   template: `
     <ng-container *ngFor="let node of nodes; trackBy: trackByFolder">
-      <div *ngIf="!sidebarCollapsed" class="flex items-center gap-0 group/frow pr-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800">
+      <div
+        *ngIf="!sidebarCollapsed"
+        class="group/frow flex items-center gap-1 rounded-md px-1 py-0.5 transition-colors hover:bg-slate-200/60 dark:hover:bg-slate-800/70"
+      >
         <button
           type="button"
-          mat-icon-button
-          class="!w-7 !h-7 scale-90"
+          [attr.aria-expanded]="!isFolderCollapsed(node.folder._id)"
           (click)="toggleFolderCollapse.emit(node.folder._id)"
+          class="flex min-h-[28px] min-w-0 flex-1 items-center gap-1.5 rounded-md px-1 py-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
         >
-          <mat-icon class="!w-4 !h-4 !text-[18px] text-slate-500 transition-transform">
-            {{ isFolderCollapsed(node.folder._id) ? 'chevron_right' : 'expand_more' }}
-          </mat-icon>
-        </button>
-        <span
-          class="flex-1 min-w-0 flex items-baseline gap-1 cursor-pointer py-2"
-          (click)="toggleFolderCollapse.emit(node.folder._id)"
-        >
-          <span class="truncate text-xs font-semibold text-slate-600 dark:text-slate-300">{{
+          <svg
+            class="postman-folder-chevron h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500"
+            [class.is-collapsed]="isFolderCollapsed(node.folder._id)"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          <svg
+            class="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6l-2-2H5a2 2 0 0 0-2 2z"
+            />
+          </svg>
+          <span class="min-w-0 flex-1 truncate text-xs font-semibold text-slate-700 dark:text-slate-200">{{
             node.folder.name
           }}</span>
-          <span class="shrink-0 text-xs font-semibold tabular-nums text-slate-400 dark:text-slate-500">
-            ({{ folderEndpointTotalRecursive(node) }})
+          <span
+            class="ml-auto shrink-0 rounded-full border border-slate-200 bg-white px-1.5 py-0 font-mono text-[10px] font-semibold leading-4 tabular-nums text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400"
+          >
+            {{ folderEndpointTotalRecursive(node) }}
           </span>
-        </span>
+        </button>
         <button
           type="button"
-          mat-icon-button
-          class="postman-folder-more-btn !w-7 !h-7 opacity-0 group-hover/frow:opacity-100 group-focus-within/frow:opacity-100 transition-opacity"
+          class="postman-folder-more-btn inline-flex h-6 w-6 min-w-0 shrink-0 items-center justify-center rounded-md text-slate-400 opacity-0 transition-opacity hover:bg-white hover:text-slate-700 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 group-hover/frow:opacity-100 group-focus-within/frow:opacity-100 dark:text-slate-500 dark:hover:bg-slate-900 dark:hover:text-slate-200"
           [matMenuTriggerFor]="folderActions"
+          [attr.aria-label]="'postman.sidebar.folderActions' | transloco: { name: node.folder.name }"
           (click)="$event.stopPropagation()"
         >
-          <mat-icon class="!w-4 !h-4 !text-[18px]">more_vert</mat-icon>
+          <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path
+              d="M10 6a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm0 5.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm0 5.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"
+            />
+          </svg>
         </button>
         <mat-menu #folderActions="matMenu">
           <button mat-menu-item (click)="addSubfolder.emit(node.folder._id)">
@@ -124,9 +164,10 @@ import {
           !isFolderCollapsed(node.folder._id) ||
           (searchQuery && searchQuery.length > 0)
         "
-        [class.pl-3]="!sidebarCollapsed"
+        [class.pl-2.5]="!sidebarCollapsed"
         [class.border-l]="!sidebarCollapsed"
-        class="border-slate-200 dark:border-slate-700 ml-1"
+        [class.ml-3]="!sidebarCollapsed"
+        class="mt-0.5 mb-1 space-y-0.5 border-slate-200 dark:border-slate-800"
       >
         <postman-sidebar-folder
           *ngIf="node.children.length"
@@ -174,14 +215,21 @@ import {
             <button
               *ngIf="!sidebarCollapsed && endpoint.code"
               type="button"
-              mat-icon-button
               cdkDragHandle
-              class="!w-6 !h-6 flex-shrink-0 cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+              class="postman-folder-drag-btn inline-flex h-6 w-5 min-w-0 shrink-0 cursor-grab items-center justify-center rounded text-slate-400 opacity-75 transition-opacity hover:text-slate-600 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 active:cursor-grabbing dark:text-slate-500 dark:hover:text-slate-300"
+              [attr.aria-label]="'postman.sidebar.dragToMove' | transloco"
               [matTooltip]="'postman.sidebar.dragToMove' | transloco"
               matTooltipPosition="right"
               (click)="$event.preventDefault(); $event.stopPropagation()"
             >
-              <mat-icon class="!w-3.5 !h-3.5 !text-[15px]">drag_indicator</mat-icon>
+              <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <circle cx="5.5" cy="3.5" r="1.15" />
+                <circle cx="10.5" cy="3.5" r="1.15" />
+                <circle cx="5.5" cy="8" r="1.15" />
+                <circle cx="10.5" cy="8" r="1.15" />
+                <circle cx="5.5" cy="12.5" r="1.15" />
+                <circle cx="10.5" cy="12.5" r="1.15" />
+              </svg>
             </button>
             <a
               [routerLink]="['/postman']"
