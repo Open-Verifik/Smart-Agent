@@ -136,21 +136,23 @@
                                 </div>
                             </div>
 
-                            <!-- Subscribed -->
-                            <div class="min-w-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-50 p-3 sm:p-3.5 dark:border-gray-800 dark:bg-gray-800/40">
-                                <div class="flex items-center gap-1.5 min-w-0">
-                                    <span class="h-2 w-2 rounded-full bg-indigo-500 shrink-0" aria-hidden="true"></span>
-                                    <span
-                                        class="block min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-gray-400"
-                                        [title]="t('network.overview.subscribed')"
-                                    >
-                                        {{ t('network.overview.subscribed') }}
-                                    </span>
+                            <!-- Subscribed (signed-in users only) -->
+                            @if (isSignedIn) {
+                                <div class="min-w-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-50 p-3 sm:p-3.5 dark:border-gray-800 dark:bg-gray-800/40">
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                        <span class="h-2 w-2 rounded-full bg-indigo-500 shrink-0" aria-hidden="true"></span>
+                                        <span
+                                            class="block min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-gray-400"
+                                            [title]="t('network.overview.subscribed')"
+                                        >
+                                            {{ t('network.overview.subscribed') }}
+                                        </span>
+                                    </div>
+                                    <div class="sc-kpi-value mt-1.5 truncate font-bold tabular-nums tracking-tight text-stone-900 dark:text-white">
+                                        {{ overviewSummary.subscribed }}
+                                    </div>
                                 </div>
-                                <div class="sc-kpi-value mt-1.5 truncate font-bold tabular-nums tracking-tight text-stone-900 dark:text-white">
-                                    {{ overviewSummary.subscribed }}
-                                </div>
-                            </div>
+                            }
 
                             <!-- Median Latency -->
                             <div class="min-w-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-50 p-3 sm:p-3.5 dark:border-gray-800 dark:bg-gray-800/40">
@@ -236,22 +238,24 @@
                         </span>
                     </button>
 
-                    <button
-                        type="button"
-                        (click)="setHealthFilter('subscribed')"
-                        [attr.aria-pressed]="healthFilter === 'subscribed'"
-                        class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500"
-                        [ngClass]="
-                            healthFilter === 'subscribed'
-                                ? 'bg-white text-stone-900 shadow-sm dark:bg-gray-900 dark:text-white'
-                                : 'text-stone-600 hover:text-stone-900 dark:text-gray-400 dark:hover:text-gray-100'
-                        "
-                    >
-                        <span>{{ t('network.filters.subscribed') }}</span>
-                        <span class="rounded-md bg-stone-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-stone-600 dark:bg-gray-800 dark:text-gray-300">
-                            {{ overviewSummary.subscribed }}
-                        </span>
-                    </button>
+                    @if (isSignedIn) {
+                        <button
+                            type="button"
+                            (click)="setHealthFilter('subscribed')"
+                            [attr.aria-pressed]="healthFilter === 'subscribed'"
+                            class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500"
+                            [ngClass]="
+                                healthFilter === 'subscribed'
+                                    ? 'bg-white text-stone-900 shadow-sm dark:bg-gray-900 dark:text-white'
+                                    : 'text-stone-600 hover:text-stone-900 dark:text-gray-400 dark:hover:text-gray-100'
+                            "
+                        >
+                            <span>{{ t('network.filters.subscribed') }}</span>
+                            <span class="rounded-md bg-stone-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-stone-600 dark:bg-gray-800 dark:text-gray-300">
+                                {{ overviewSummary.subscribed }}
+                            </span>
+                        </button>
+                    }
                 </div>
 
                 <!-- Category + Search Controls -->
