@@ -166,7 +166,7 @@ const chat = async (ctx) => {
 			return;
 		}
 		ctx.status = 500;
-		ctx.body = { error: error.message };
+		ctx.body = { error: "Chat request failed. Please try again." };
 	}
 };
 
