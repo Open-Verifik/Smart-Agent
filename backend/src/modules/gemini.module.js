@@ -6,11 +6,16 @@ const config = require("../config");
 
 // Configuration
 const MODELS = {
-    FLASH: "gemini-2.5-flash-lite",
+    FLASH: "gemini-3.5-flash-lite",
     PRO: "gemini-pro-latest",
 };
 
-const DEFAULT_MODEL = MODELS.FLASH;
+// GEMINI_MODEL overrides the default model when set, so a retired model
+// can be swapped without a code change.
+const getDefaultModel = () => {
+    const override = typeof process.env.GEMINI_MODEL === "string" ? process.env.GEMINI_MODEL.trim() : "";
+    return override || MODELS.FLASH;
+};
 const API_VERSION = "v1beta";
 
 // Cache for access token (valid for 1 hour)
@@ -225,7 +230,7 @@ const downloadImageAsBase64 = async (url) => {
 };
 
 const scanDocument = async (imageInput, prompt = null, config = {}) => {
-    const { model = DEFAULT_MODEL, useFallback = true, temperature = 0 } = config;
+    const { model = getDefaultModel(), useFallback = true, temperature = 0 } = config;
     try {
         let imageObject;
         if (typeof imageInput === "string") {
@@ -239,8 +244,8 @@ const scanDocument = async (imageInput, prompt = null, config = {}) => {
         }
         return await executeGeminiRequest(imageObject, prompt, model, { ...config, temperature });
     } catch (error) {
-        if (model === MODELS.FLASH && useFallback) {
-            console.warn(`Gemini Flash failed, retrying with Pro model... (${error.message})`);
+        if (model !== MODELS.PRO && useFallback) {
+            console.warn(`Default model failed, retrying with fallback model... (${error.message})`);
             return await scanDocument(imageInput, prompt, { ...config, model: MODELS.PRO, useFallback: false });
         }
         throw error;
@@ -263,4 +268,6 @@ module.exports = {
     listAvailableModels,
     getServiceAccountToken,
     getGeminiAuthHeaders,
+    getDefaultModel,
+    MODELS,
 };
