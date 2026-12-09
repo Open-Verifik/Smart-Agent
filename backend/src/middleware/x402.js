@@ -1,5 +1,5 @@
 const config = require("../config");
-const toolsManifest = require("../config/tools-manifest.json");
+const { findListedTool } = require("../utils/manifest-routes");
 const {
     getChain,
     resolveChainFromHeaders,
@@ -147,12 +147,12 @@ module.exports = async (ctx, next) => {
     if (ctx.method === "OPTIONS") return next();
 
     // 1. Determine Required Price
-    let requiredPriceUsd = 0.05;
+    let requiredPriceUsd = 0.05; // only used for a listed tool with no priceUsd
 
     // Resolve the path to match against manifest tools.
     // Postman /api/proxy passes the real Verifik path via x-target-url;
-    // new public /api/* routes need to match by public pathname OR verifikPath;
-    // legacy /v2/* and /v3/* continue to match by URL suffix (verifikPath).
+    // public /api/* routes and legacy /v2/* and /v3/* match a tool's public
+    // pathname or verifikPath exactly (see utils/manifest-routes.js).
     let pathToMatch = ctx.path;
     if (ctx.path === "/api/proxy" && ctx.header["x-target-url"]) {
         try {
@@ -169,31 +169,32 @@ module.exports = async (ctx, next) => {
         return next();
     }
 
-    /**
-     * Match a manifest tool against pathToMatch.
-     * Priority:
-     *  1. Public URL pathname == pathToMatch  (new /api/* routes)
-     *  2. verifikPath == pathToMatch          (legacy /v2 /v3 and Postman x-target-url)
-     *  3. url.endsWith(pathToMatch)           (legacy suffix fallback for orphan entries)
-     */
-    const matchTool = (t) => {
-        try {
-            if (new URL(t.url).pathname === pathToMatch) return true;
-        } catch { /* skip malformed url */ }
-        if (t.verifikPath && t.verifikPath === pathToMatch) return true;
-        return t.url.endsWith(pathToMatch);
-    };
+    // Allowlist: only manifest tools are sold or run with the shared service
+    // token. Exact route and method match; unlisted paths get no price.
     const httpMethod = String(ctx.method || "GET").toUpperCase();
-    const pathMatches = toolsManifest.endpoints.filter(matchTool);
-    const matchedTool =
-        pathMatches.find((tool) => String(tool.method || "GET").toUpperCase() === httpMethod) ||
-        pathMatches[0];
-    if (matchedTool && typeof matchedTool.priceUsd === "number") {
+    const matchedTool = findListedTool(pathToMatch, httpMethod);
+    if (!matchedTool) {
+        // A caller's own Bearer credential (credits mode) never uses the shared
+        // account, so it keeps passing through exactly as before.
+        const callerAuth = ctx.header["authorization"];
+        const callerServiceAuth = `Bearer ${config.verifik?.serviceToken}`;
+        if (callerAuth && callerAuth.startsWith("Bearer ") && callerAuth !== callerServiceAuth) {
+            return next();
+        }
+        console.warn(`[x402] Unlisted endpoint blocked: ${ctx.method} ${String(pathToMatch).slice(0, 120)}`);
+        ctx.status = 404;
+        ctx.body = {
+            code: "NotFound",
+            message: "This endpoint is not available through this gateway.",
+        };
+        return;
+    }
+    if (typeof matchedTool.priceUsd === "number") {
         requiredPriceUsd = matchedTool.priceUsd;
     }
     // Session creation stays on x402 only when it has a real price. A $0
     // listing would let every shared-account caller mint links for free.
-    if (matchedTool && isSmartLinkCreateTool(matchedTool) && !(requiredPriceUsd > 0)) {
+    if (isSmartLinkCreateTool(matchedTool) && !(requiredPriceUsd > 0)) {
         requiredPriceUsd = SMART_LINK_CREATE_PRICE_USD;
     }
 

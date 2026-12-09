@@ -22,7 +22,7 @@ const payTo = getPaymentTarget(chain);
 const payer = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const stranger = "0x2222222222222222222222222222222222222222";
 const fakeToken = "0x1111111111111111111111111111111111111111";
-const usdcUnits = 50_000n; // $0.05 at 6 decimals, the unmatched-route price
+const usdcUnits = 50_000n; // $0.05 at 6 decimals, colombia_api_cedula_barcode price
 const vkaUnits = ethers.parseUnits("0.05", 18);
 
 const transferEvent = new ethers.Interface([
@@ -97,6 +97,8 @@ const runGate = async (hash) => {
 		method: "GET",
 		path: "/api/proxy",
 		header: {
+			// A listed tool; unlisted targets never reach the payment check.
+			"x-target-url": "/v2/co/cedula/barcode",
 			"x-payment-tx": hash,
 			"x-payment-chain-id": String(chain.chainId),
 		},

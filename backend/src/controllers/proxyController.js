@@ -1,4 +1,5 @@
 const axios = require("axios");
+const { findListedTool } = require("../utils/manifest-routes");
 const config = require("../config");
 const {
 	isSmartLinkPublicStatusPoll,
@@ -63,6 +64,8 @@ const resolveUpstreamTarget = (ctx) => {
 const canAttachSharedServiceToken = (ctx, upstreamPath) => {
 	if (!config.verifik?.serviceToken) return false;
 	if (!ctx.get("x-payment-tx")) return false;
+	// Defense in depth: the shared account only ever runs manifest tools.
+	if (!findListedTool(upstreamPath, ctx.method)) return false;
 	if (isSmartLinkPublicStatusPoll(ctx.method, upstreamPath)) return false;
 	if (isSmartLinkSessionManagement(ctx.method, upstreamPath)) return false;
 	if (isSmartReportProtectedPath(upstreamPath)) return false;
@@ -177,4 +180,5 @@ const handleRequest = async (ctx) => {
 
 module.exports = {
 	handleRequest,
+	buildUpstreamHeaders,
 };
