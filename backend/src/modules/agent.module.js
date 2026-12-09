@@ -15,12 +15,7 @@ const {
 const { createToolIndex, formatToolsForPrompt } = require("../utils/tool-rag.util");
 const { verifyPayment } = require("../utils/x402-payment");
 
-// Import model constants from gemini.module
-const MODELS = {
-    FLASH: "gemini-2.5-flash-lite", // Fast, cheap, stable
-    PRO: "gemini-pro-latest", // Reliable fallback
-};
-const DEFAULT_MODEL = MODELS.FLASH;
+// Model selection lives in gemini.module (default model, GEMINI_MODEL override).
 const API_VERSION = "v1beta";
 
 // Load tool definitions via static require so serverless bundlers trace the JSON asset
@@ -582,7 +577,7 @@ const chatWithAgent = async (
     // 3. Call Gemini
     try {
         const headers = await getAuthHeadersFn();
-        const model = DEFAULT_MODEL;
+        const model = GeminiModule.getDefaultModel();
         const url = `https://generativelanguage.googleapis.com/${API_VERSION}/models/${model}:generateContent`;
 
         // Construct Parts

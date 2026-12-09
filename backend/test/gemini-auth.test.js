@@ -79,7 +79,7 @@ describe("Gemini API key auth", { concurrency: false }, () => {
 			calls.push({ url: String(url), headers: opts.headers || {} });
 			assertNoKeyInUrl(url);
 			assert.equal(String(url).includes("oauth2"), false);
-			return { data: { models: [{ name: "models/gemini-2.5-flash-lite" }] } };
+			return { data: { models: [{ name: "models/gemini-3.5-flash-lite" }] } };
 		});
 
 		const headers = await getGeminiAuthHeaders();
@@ -193,7 +193,7 @@ describe("Gemini API key auth", { concurrency: false }, () => {
 			seen = { url: String(url), headers: opts.headers || {} };
 			assertNoKeyInUrl(url);
 			const err = new Error("Request failed with status code 500");
-			err.response = { data: { error: { message: "gemini-2.5-flash-lite overloaded" } } };
+			err.response = { data: { error: { message: "gemini-3.5-flash-lite overloaded" } } };
 			err.config = { headers: { "x-goog-api-key": API_KEY, Authorization: "Bearer hidden" } };
 			throw err;
 		});
