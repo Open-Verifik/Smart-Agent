@@ -120,6 +120,12 @@ const chat = async (ctx) => {
 			paymentChainId
 		);
 
+		if (response && response.paymentRejected) {
+			ctx.status = response.httpStatus || 402;
+			ctx.body = { error: response.error || "Payment rejected" };
+			return;
+		}
+
 		// Now we persist
 		// 1. System Message (Payment Confirmation) - if paymentTx exists
 		let messagesToSave = [];
