@@ -10,6 +10,7 @@ import {
     platformBrowserDynamicTesting,
 } from '@angular/platform-browser-dynamic/testing';
 import { TranslocoService } from '@jsverse/transloco';
+import { SessionService } from 'app/core/services/session.service';
 import { of, Subject } from 'rxjs';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { StatusCheckComponent } from './status-check.component';
@@ -97,6 +98,13 @@ describe('StatusCheckComponent', () => {
         TestBed.configureTestingModule({
             providers: [
                 { provide: StatusCheckService, useValue: statusServiceMock },
+                {
+                    provide: SessionService,
+                    useValue: {
+                        isTokenValid: vi.fn(() => true),
+                        openAuthModal: vi.fn(),
+                    },
+                },
                 {
                     provide: TranslocoService,
                     useValue: {
@@ -258,5 +266,40 @@ describe('StatusCheckComponent', () => {
         expect(component.hydratedCount).toBe(5);
         expect(component.scanningAll).toBe(false);
         expect(statusServiceMock.getStatusRecord).toHaveBeenCalledTimes(4);
+    });
+
+    it('renders publicly for unauthenticated visitors without calling incident subscriptions and opens sign-in on subscribe click', () => {
+        const sessionMock = {
+            isTokenValid: vi.fn(() => false),
+            openAuthModal: vi.fn(),
+        };
+
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({
+            providers: [
+                { provide: StatusCheckService, useValue: statusServiceMock },
+                { provide: SessionService, useValue: sessionMock },
+                {
+                    provide: TranslocoService,
+                    useValue: {
+                        translate: (key: string) => key,
+                        langChanges$: new Subject<string>(),
+                    },
+                },
+                { provide: MatDialog, useValue: { open: vi.fn() } },
+                { provide: ChangeDetectorRef, useValue: { markForCheck: vi.fn(), detectChanges: vi.fn() } },
+            ],
+        });
+
+        const publicComponent = TestBed.runInInjectionContext(() => new StatusCheckComponent());
+        publicComponent.ngOnInit();
+
+        expect(publicComponent.isSignedIn).toBe(false);
+        expect(statusServiceMock.getAppFeatures).toHaveBeenCalledTimes(1);
+        expect(statusServiceMock.getStatusRecord).toHaveBeenCalledTimes(3);
+        expect(statusServiceMock.getIncidentsSubscriptions).not.toHaveBeenCalled();
+
+        publicComponent.openDialog(publicComponent.dataSource[0]);
+        expect(sessionMock.openAuthModal).toHaveBeenCalledTimes(1);
     });
 });
