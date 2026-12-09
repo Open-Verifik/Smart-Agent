@@ -467,7 +467,14 @@ const chatWithAgent = async (
     const waitForTxFn = deps.waitForTransactionFn || verifyChatPayment;
     const execToolFn = deps.executeToolFn || executeTool;
     const recordProofFn = deps.recordProofFn || recordValidationProof;
-    const getAccessTokenFn = deps.getAccessTokenFn || GeminiModule.getServiceAccountToken;
+    const getAuthHeadersFn =
+        deps.getAuthHeadersFn ||
+        (deps.getAccessTokenFn
+            ? async () => ({
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${await deps.getAccessTokenFn()}`,
+              })
+            : GeminiModule.getGeminiAuthHeaders);
     const axiosPostFn = deps.axiosPostFn || axios.post;
 
     // 0. CHECK FOR PENDING TOOL EXECUTION (Payment Confirmation Flow)
@@ -574,7 +581,7 @@ const chatWithAgent = async (
 
     // 3. Call Gemini
     try {
-        const accessToken = await getAccessTokenFn();
+        const headers = await getAuthHeadersFn();
         const model = DEFAULT_MODEL;
         const url = `https://generativelanguage.googleapis.com/${API_VERSION}/models/${model}:generateContent`;
 
@@ -606,10 +613,7 @@ const chatWithAgent = async (
                 },
             },
             {
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${accessToken}`,
-                },
+                headers,
             },
         );
 
@@ -736,8 +740,11 @@ const chatWithAgent = async (
             rag_context: ragContext,
         };
     } catch (error) {
+        // Log the upstream body or message only. Never log the API key or request headers.
         console.error("[Agent] Chat Error:", error.response?.data || error.message);
-        throw new Error("Failed to communicate with AI Agent");
+        const unavailable = new Error("Assistant temporarily unavailable");
+        unavailable.status = 503;
+        throw unavailable;
     }
 };
 
