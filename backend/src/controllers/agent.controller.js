@@ -1,5 +1,8 @@
 const AgentModule = require("../modules/agent.module");
-const ConversationRepository = require("../repositories/conversation.repository");
+const Conversations = require("../services/conversation.service");
+const AgentAuth = require("../services/agent-auth");
+const Uploads = require("../services/upload.service");
+const { isMongoEnabled } = require("../db/mongo");
 const { redactMessageForPersistence } = require("../utils/chat-response-redact.util");
 
 /**
@@ -33,6 +36,29 @@ const extractOwnerFromJwt = (token) => {
 };
 
 /**
+ * Who is calling, in the shape the conversation service expects.
+ * - Mongo mode: a verified identity (wallet session or validated Verifik token)
+ *   or null. The walletAddress sent by the client is ignored.
+ * - File mode (default): the legacy client-supplied wallet address.
+ * @returns {Promise<{ caller: object|null, identity: object|null }>}
+ */
+const resolveCaller = async (ctx, legacyAddress) => {
+	if (isMongoEnabled()) {
+		const bodyToken = ctx.request && ctx.request.body && typeof ctx.request.body.userToken === "string" ? ctx.request.body.userToken : null;
+		const identity = await AgentAuth.resolveIdentity(ctx, { fallbackBearer: bodyToken });
+		return { identity, caller: identity ? { ownerId: identity.ownerId } : null };
+	}
+	return { identity: null, caller: { legacyAddress: legacyAddress || null } };
+};
+
+const sendUnauthenticated = (ctx) => {
+	ctx.status = 401;
+	ctx.body = { error: "Sign in required" };
+};
+
+const conversationErrorStatus = { not_found: 404, forbidden: 403 };
+
+/**
  * Handle chat request
  * POST /api/agent/chat
  */
@@ -57,14 +83,31 @@ const chat = async (ctx) => {
 			return;
 		}
 
-		// If success, record validation proof on-chain (ERC8004)
+		// Mongo mode needs proof of who is asking; file mode keeps the legacy behaviour.
+		const { caller, identity } = await resolveCaller(ctx, paymentWallet);
+		if (isMongoEnabled() && !caller) {
+			sendUnauthenticated(ctx);
+			return;
+		}
+
 		let conversation = null;
 		let history = [];
 
 		if (conversationId) {
-			conversation = ConversationRepository.get(conversationId);
-			if (conversation) {
+			const found = await Conversations.getForCaller(conversationId, caller);
+			if (found.error === "forbidden") {
+				ctx.status = 403;
+				ctx.body = { error: "Unauthorized access to this conversation" };
+				return;
+			}
+			if (found.conversation) {
+				conversation = found.conversation;
 				history = conversation.messages;
+			} else if (isMongoEnabled()) {
+				// Unknown id or someone else's conversation: indistinguishable on purpose.
+				ctx.status = 404;
+				ctx.body = { error: "Conversation not found" };
+				return;
 			}
 		}
 
@@ -82,7 +125,12 @@ const chat = async (ctx) => {
 						const mimeType = matches[1];
 						const data = matches[2];
 
-						// Save to disk for persistence
+						if (isMongoEnabled()) {
+							// Stored in GridFS after the loop; no public file path exists.
+							return { mimeType, data, url: null };
+						}
+
+						// Save to disk for persistence (file mode)
 						const filename = `${Date.now()}_${crypto.randomBytes(4).toString("hex")}.${mimeType.split("/")[1]}`;
 						const uploadDir = ensureStorageDir("uploads");
 						if (uploadDir) {
@@ -117,7 +165,13 @@ const chat = async (ctx) => {
 			effectiveToken,
 			processedImages,
 			pendingToolCall,
-			paymentChainId
+			paymentChainId,
+			{
+				agentContext: {
+					agentSession: identity && identity.source === "wallet-session" ? String(ctx.headers["x-agent-session"]) : null,
+					expectedPayer: identity && identity.wallet ? identity.wallet : null,
+				},
+			},
 		);
 
 		if (response && response.paymentRejected) {
@@ -138,10 +192,14 @@ const chat = async (ctx) => {
 		}
 
 		// 2. User Message
+		let storedImageRefs = processedImages.map((img) => img.url); // Store URLs in history, not base64
+		if (isMongoEnabled() && processedImages.length) {
+			storedImageRefs = await Uploads.saveImages(caller.ownerId, processedImages);
+		}
 		const userMsg = {
 			role: "user",
 			content: message || "", // Ensure content is never undefined
-			images: processedImages.map((img) => img.url), // Store URLs in history, not base64
+			images: storedImageRefs,
 		};
 		messagesToSave.push(userMsg);
 
@@ -150,12 +208,14 @@ const chat = async (ctx) => {
 		messagesToSave.push(assistantMsg);
 
 		if (conversation) {
-			ConversationRepository.appendMessages(conversationId, messagesToSave);
+			await Conversations.appendMessages(conversationId, caller, messagesToSave);
+			if (isMongoEnabled()) await Uploads.attachToConversation(storedImageRefs, conversationId, caller.ownerId);
 			ctx.body = { ...response, conversationId: conversationId };
 		} else {
-			const owner = paymentWallet || extractOwnerFromJwt(effectiveToken) || null;
-			conversation = ConversationRepository.create(owner, message || "Image Analysis");
-			ConversationRepository.appendMessages(conversation.id, messagesToSave);
+			const owner = isMongoEnabled() ? caller : { legacyAddress: paymentWallet || extractOwnerFromJwt(effectiveToken) || null };
+			conversation = await Conversations.create(owner, message || "Image Analysis");
+			await Conversations.appendMessages(conversation.id, caller || { legacyAddress: null }, messagesToSave);
+			if (isMongoEnabled()) await Uploads.attachToConversation(storedImageRefs, conversation.id, caller.ownerId);
 			ctx.body = { ...response, conversationId: conversation.id };
 		}
 	} catch (error) {
@@ -208,16 +268,17 @@ const getAgentCard = async (ctx) => {
 
 /**
  * GET /api/agent/conversations
- * Query: ?walletAddress=0x...
+ * File mode: ?walletAddress=0x... (legacy). Mongo mode: identity from the session / token.
  */
 const listConversations = async (ctx) => {
 	try {
-		const { walletAddress } = ctx.query;
-		const list = ConversationRepository.list(walletAddress);
-		ctx.body = list;
+		const { caller } = await resolveCaller(ctx, ctx.query.walletAddress);
+		if (!caller) return sendUnauthenticated(ctx);
+		ctx.body = await Conversations.list(caller);
 	} catch (error) {
+		console.error("List conversations error:", error && error.message ? error.message : "unknown");
 		ctx.status = 500;
-		ctx.body = { error: error.message };
+		ctx.body = { error: "Failed to load conversations" };
 	}
 };
 
@@ -226,29 +287,19 @@ const listConversations = async (ctx) => {
  */
 const getHistory = async (ctx) => {
 	try {
-		const { conversationId } = ctx.params;
-		const { walletAddress } = ctx.query;
-
-		const conversation = ConversationRepository.get(conversationId);
-		if (!conversation) {
-			ctx.status = 404;
-			ctx.body = { error: "Conversation not found" };
+		const { caller } = await resolveCaller(ctx, ctx.query.walletAddress);
+		if (!caller) return sendUnauthenticated(ctx);
+		const found = await Conversations.getForCaller(ctx.params.conversationId, caller);
+		if (found.error) {
+			ctx.status = conversationErrorStatus[found.error] || 404;
+			ctx.body = { error: found.error === "forbidden" ? "Unauthorized access to this conversation" : "Conversation not found" };
 			return;
 		}
-
-		// Security Check: Verify Ownership
-		if (conversation.owner_address) {
-			if (!walletAddress || conversation.owner_address.toLowerCase() !== walletAddress.toLowerCase()) {
-				ctx.status = 403;
-				ctx.body = { error: "Unauthorized access to this conversation" };
-				return;
-			}
-		}
-
-		ctx.body = conversation;
+		ctx.body = found.conversation;
 	} catch (error) {
+		console.error("Get history error:", error && error.message ? error.message : "unknown");
 		ctx.status = 500;
-		ctx.body = { error: error.message };
+		ctx.body = { error: "Failed to load conversation" };
 	}
 };
 
@@ -259,29 +310,29 @@ const getHistory = async (ctx) => {
 const updateConversation = async (ctx) => {
 	try {
 		const { conversationId } = ctx.params;
-		const { title, walletAddress } = ctx.request.body;
+		const { title, walletAddress } = ctx.request.body || {};
 
-		if (!title) {
+		if (!title || typeof title !== "string") {
 			ctx.status = 400;
 			ctx.body = { error: "Title is required" };
 			return;
 		}
 
-		// Security Check
-		const conversation = ConversationRepository.get(conversationId);
-		if (conversation && conversation.owner_address) {
-			if (!walletAddress || conversation.owner_address.toLowerCase() !== walletAddress.toLowerCase()) {
-				ctx.status = 403;
-				ctx.body = { error: "Unauthorized modification" };
-				return;
-			}
+		const { caller } = await resolveCaller(ctx, walletAddress);
+		if (!caller) return sendUnauthenticated(ctx);
+
+		const found = await Conversations.getForCaller(conversationId, caller);
+		if (found.error) {
+			ctx.status = conversationErrorStatus[found.error] || 404;
+			ctx.body = { error: found.error === "forbidden" ? "Unauthorized modification" : "Conversation not found" };
+			return;
 		}
 
-		const updated = ConversationRepository.updateTitle(conversationId, title);
-		ctx.body = updated;
+		ctx.body = await Conversations.updateTitle(conversationId, caller, title);
 	} catch (error) {
-		ctx.status = 500; // Or 404 if not found (repo throws)
-		ctx.body = { error: error.message };
+		console.error("Update conversation error:", error && error.message ? error.message : "unknown");
+		ctx.status = error && error.status === 404 ? 404 : 500;
+		ctx.body = { error: ctx.status === 404 ? "Conversation not found" : "Failed to update conversation" };
 	}
 };
 
@@ -291,45 +342,114 @@ const updateConversation = async (ctx) => {
 const deleteConversation = async (ctx) => {
 	try {
 		const { conversationId } = ctx.params;
-		const { walletAddress } = ctx.query;
+		const { caller } = await resolveCaller(ctx, ctx.query.walletAddress);
+		if (!caller) return sendUnauthenticated(ctx);
 
-		// Security Check
-		const conversation = ConversationRepository.get(conversationId);
-		if (conversation && conversation.owner_address) {
-			if (!walletAddress || conversation.owner_address.toLowerCase() !== walletAddress.toLowerCase()) {
-				ctx.status = 403;
-				ctx.body = { error: "Unauthorized deletion" };
-				return;
-			}
+		const found = await Conversations.getForCaller(conversationId, caller);
+		if (found.error === "forbidden") {
+			ctx.status = 403;
+			ctx.body = { error: "Unauthorized deletion" };
+			return;
+		}
+		if (found.error && isMongoEnabled()) {
+			ctx.status = 404;
+			ctx.body = { error: "Conversation not found" };
+			return;
 		}
 
-		ConversationRepository.delete(conversationId);
+		await Conversations.remove(conversationId, caller);
 		ctx.body = { success: true };
 	} catch (error) {
+		console.error("Delete conversation error:", error && error.message ? error.message : "unknown");
 		ctx.status = 500;
-		ctx.body = { error: error.message };
+		ctx.body = { error: "Failed to delete conversation" };
 	}
 };
 
 /**
  * POST /api/agent/conversations
- * Body: { ownerAddress (optional) }
+ * File mode: owner from body walletAddress or JWT (legacy). Mongo mode: verified identity only.
  */
 const createConversation = async (ctx) => {
 	try {
-		// We can determine owner from token or body
-		// For now, let's accept it from body or infer for simple implementation
 		const { walletAddress, mode } = ctx.request.body || {};
-		const headerToken = ctx.headers?.authorization ? String(ctx.headers.authorization).replace(/^Bearer\s+/i, "").trim() : null;
-		let owner = null;
-		if ((mode === "x402" || mode === "credits" || !mode) && walletAddress) owner = walletAddress;
-		if (!owner) owner = extractOwnerFromJwt(headerToken);
-
-		const conversation = ConversationRepository.create(owner, "");
-		ctx.body = conversation;
+		let legacyOwner = null;
+		if (!isMongoEnabled()) {
+			const headerToken = ctx.headers?.authorization ? String(ctx.headers.authorization).replace(/^Bearer\s+/i, "").trim() : null;
+			if ((mode === "x402" || mode === "credits" || !mode) && walletAddress) legacyOwner = walletAddress;
+			if (!legacyOwner) legacyOwner = extractOwnerFromJwt(headerToken);
+		}
+		const { caller } = await resolveCaller(ctx, legacyOwner);
+		if (!caller) return sendUnauthenticated(ctx);
+		ctx.body = await Conversations.create(caller, "");
 	} catch (error) {
+		console.error("Create conversation error:", error && error.message ? error.message : "unknown");
 		ctx.status = 500;
-		ctx.body = { error: error.message };
+		ctx.body = { error: "Failed to create conversation" };
+	}
+};
+
+/**
+ * POST /api/agent/auth/challenge  Body: { address }
+ * Returns a message for the wallet to sign (Mongo mode only).
+ */
+const authChallenge = async (ctx) => {
+	if (!isMongoEnabled() || !AgentAuth.isAuthConfigured()) {
+		ctx.status = 404;
+		ctx.body = { error: "Not found" };
+		return;
+	}
+	try {
+		ctx.body = await AgentAuth.createChallenge((ctx.request.body || {}).address);
+	} catch (error) {
+		ctx.status = error && error.status === 400 ? 400 : 500;
+		ctx.body = { error: ctx.status === 400 ? "Invalid wallet address" : "Could not create challenge" };
+	}
+};
+
+/**
+ * POST /api/agent/auth/verify  Body: { nonce, signature }
+ * Exchanges a signed challenge for a short-lived session token.
+ */
+const authVerify = async (ctx) => {
+	if (!isMongoEnabled() || !AgentAuth.isAuthConfigured()) {
+		ctx.status = 404;
+		ctx.body = { error: "Not found" };
+		return;
+	}
+	try {
+		const { nonce, signature } = ctx.request.body || {};
+		const session = await AgentAuth.verifyChallenge({ nonce, signature });
+		ctx.body = { token: session.token, expiresIn: session.expiresIn, wallet: session.ownerId.slice("wallet:".length) };
+	} catch (error) {
+		ctx.status = error && error.status ? error.status : 500;
+		ctx.body = { error: ctx.status === 401 ? "Invalid or expired signature" : "Sign-in failed" };
+	}
+};
+
+/**
+ * GET /api/agent/uploads/:id?expires=&sig=
+ * Serves a chat image only for a valid, unexpired signed link.
+ */
+const getUpload = async (ctx) => {
+	if (!isMongoEnabled()) {
+		ctx.status = 404;
+		return;
+	}
+	try {
+		const file = await Uploads.openSigned({ id: ctx.params.id, expires: ctx.query.expires, sig: ctx.query.sig });
+		if (!file) {
+			ctx.status = 404;
+			return;
+		}
+		ctx.type = file.mimeType;
+		ctx.set("Content-Length", String(file.size));
+		ctx.set("X-Content-Type-Options", "nosniff");
+		ctx.set("Cache-Control", "private, max-age=300");
+		ctx.body = file.stream;
+	} catch (error) {
+		console.error("Upload read error:", error && error.message ? error.message : "unknown");
+		ctx.status = 404;
 	}
 };
 
@@ -375,5 +495,8 @@ module.exports = {
 	updateConversation,
 	deleteConversation,
 	createConversation,
+	authChallenge,
+	authVerify,
+	getUpload,
 	generateProof,
 };

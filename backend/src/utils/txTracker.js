@@ -118,4 +118,58 @@ const markUsed = (txHash, chainId) => {
 	claim(txHash, chainId);
 };
 
-module.exports = { isUsed, markUsed, claim };
+/**
+ * Give a claimed hash back (file tracker). Used when the upstream failed after
+ * the payment was verified, so the payer can retry with the same transaction.
+ * @param {string} txHash
+ * @param {number|string} [chainId]
+ */
+const release = (txHash, chainId) => {
+	const key = buildKey(normalizeHash(txHash), chainId);
+	if (!key) return false;
+	const removedFromMemory = memoryFallbackTxs.delete(key);
+	try {
+		const filePath = getFilePath();
+		if (fs.existsSync(filePath)) {
+			const data = readEntries();
+			const next = data.filter((entry) => entry !== key);
+			if (next.length !== data.length) {
+				fs.writeFileSync(filePath, JSON.stringify(next, null, 2));
+				return true;
+			}
+		}
+	} catch (e) {
+		console.error("Failed to release tx:", e.message || e);
+	}
+	return removedFromMemory;
+};
+
+/**
+ * Store dispatch. With SMART_AGENT_MONGODB_URI set the shared Mongo store is
+ * authoritative (atomic across instances); otherwise the file tracker is used
+ * exactly as before.
+ */
+const mongoStore = () => {
+	const { isMongoEnabled } = require("../db/mongo");
+	return isMongoEnabled() ? require("./tx-store-mongo") : null;
+};
+
+const isUsedAsync = async (txHash, chainId) => {
+	const store = mongoStore();
+	return store ? store.isUsed(txHash, chainId) : isUsed(txHash, chainId);
+};
+
+/** @returns {Promise<{ ok: boolean, claimId?: string }>} */
+const claimAsync = async (txHash, chainId, meta = {}) => {
+	const store = mongoStore();
+	if (store) return store.claim(txHash, chainId, meta);
+	return { ok: claim(txHash, chainId) };
+};
+
+const releaseAsync = async (txHash, chainId, claimId) => {
+	const store = mongoStore();
+	if (store) return store.release(txHash, chainId, claimId);
+	return release(txHash, chainId);
+};
+
+module.exports = { isUsed, markUsed, claim, release, isUsedAsync, claimAsync, releaseAsync };

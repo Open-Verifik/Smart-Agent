@@ -4,6 +4,10 @@ const crypto = require("crypto");
 const { getStorageDir, ensureStorageDir } = require("../utils/storageDir");
 
 const DATA_DIR = getStorageDir("conversations");
+const CONVERSATION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Ids are server-generated UUIDs; anything else must never reach a file path. */
+const isValidConversationId = (id) => typeof id === "string" && CONVERSATION_ID_RE.test(id);
 
 class ConversationRepository {
     /**
@@ -42,6 +46,7 @@ class ConversationRepository {
      * @returns {Object|null}
      */
     static get(id) {
+        if (!isValidConversationId(id)) return null;
         const filePath = path.join(DATA_DIR, `${id}.json`);
         if (!fs.existsSync(filePath)) return null;
 
@@ -145,6 +150,7 @@ class ConversationRepository {
      * @param {string} id
      */
     static delete(id) {
+        if (!isValidConversationId(id)) return;
         const filePath = path.join(DATA_DIR, `${id}.json`);
         if (fs.existsSync(filePath)) {
             fs.unlinkSync(filePath);
@@ -182,5 +188,7 @@ class ConversationRepository {
         }
     }
 }
+
+ConversationRepository.isValidConversationId = isValidConversationId;
 
 module.exports = ConversationRepository;

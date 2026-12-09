@@ -1,6 +1,7 @@
 const { ethers } = require("ethers");
 const config = require("../config");
-const { isUsed, claim } = require("./txTracker");
+const { isUsedAsync, claimAsync } = require("./txTracker");
+const { isMongoEnabled } = require("../db/mongo");
 const pricing = require("./pricing");
 const { getChain, resolveChainFromHeaders } = require("../config/chains");
 
@@ -251,7 +252,37 @@ const normalizePriceUsd = (requiredPriceUsd) => {
  * @param {boolean} [opts.claim]
  * @returns {Promise<{ ok: true, payment: object } | { ok: false, status: number, body: object }>}
  */
-const verifyPayment = async ({ txHash, chainId, requiredPriceUsd, claim: shouldClaim = true }) => {
+/**
+ * Maximum age of a payment, from the block timestamp. Bounds how long a
+ * payment hash stays usable, which keeps replay protection meaningful even if
+ * a tracker record expires. `X402_MAX_TX_AGE_SECONDS=0` disables the check.
+ * Default: 30 minutes when the shared Mongo store is enabled, otherwise off,
+ * so nothing changes until Mongo is switched on.
+ */
+const resolveMaxTxAgeSeconds = () => {
+    const raw = process.env.X402_MAX_TX_AGE_SECONDS;
+    if (raw !== undefined && raw !== "") {
+        const parsed = Number(raw);
+        return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+    }
+    return isMongoEnabled() ? 1800 : 0;
+};
+
+const readBlockTimestamp = async (provider, receipt) => {
+    if (!provider || typeof provider.getBlock !== "function" || receipt.blockNumber == null) return null;
+    const block = await provider.getBlock(receipt.blockNumber);
+    const ts = block && block.timestamp != null ? Number(block.timestamp) : null;
+    return Number.isFinite(ts) ? ts : null;
+};
+
+const verifyPayment = async ({
+    txHash,
+    chainId,
+    requiredPriceUsd,
+    claim: shouldClaim = true,
+    expectedPayer = null,
+    toolPath = null,
+}) => {
     const normalizedHash = String(txHash || "").trim().toLowerCase();
     if (!TX_HASH_RE.test(normalizedHash)) {
         return reject(402, { error: "Payment transaction hash is invalid." });
@@ -271,11 +302,16 @@ const verifyPayment = async ({ txHash, chainId, requiredPriceUsd, claim: shouldC
         return reject(402, { error: "Chain is not accepted.", chainId: chain.chainId });
     }
 
-    if (isUsed(normalizedHash, chain.chainId)) {
-        return reject(402, {
-            error: "Payment transaction already used.",
-            chainId: chain.chainId,
-        });
+    try {
+        if (await isUsedAsync(normalizedHash, chain.chainId)) {
+            return reject(402, {
+                error: "Payment transaction already used.",
+                chainId: chain.chainId,
+            });
+        }
+    } catch (storeError) {
+        console.error("[x402] Replay store unavailable:", storeError && storeError.message ? storeError.message : "unknown");
+        return reject(503, { error: "Payment verification unavailable", chainId: chain.chainId });
     }
 
     const paymentTarget = getPaymentTarget(chain);
@@ -322,6 +358,33 @@ const verifyPayment = async ({ txHash, chainId, requiredPriceUsd, claim: shouldC
 
     if (Number(receipt.status) !== 1) {
         return reject(402, { error: "Transaction failed.", chainId: chain.chainId });
+    }
+
+    // Bind the payment to the requester when we know who is asking (a verified
+    // wallet session). Without this anyone could present someone else's
+    // on-chain payment first.
+    if (expectedPayer && !sameAddress(tx.from, expectedPayer)) {
+        return reject(402, {
+            error: "Payment was sent from a different wallet.",
+            chainId: chain.chainId,
+        });
+    }
+
+    const maxAgeSeconds = resolveMaxTxAgeSeconds();
+    let blockTimestamp = null;
+    if (maxAgeSeconds > 0) {
+        try {
+            blockTimestamp = await readBlockTimestamp(provider, receipt);
+        } catch (err) {
+            console.error("[x402] Block lookup failed:", err && err.message ? err.message : "unknown");
+            return reject(503, { error: "Payment verification unavailable", chainId: chain.chainId });
+        }
+        if (blockTimestamp === null) {
+            return reject(503, { error: "Payment verification unavailable", chainId: chain.chainId });
+        }
+        if (Math.floor(Date.now() / 1000) - blockTimestamp > maxAgeSeconds) {
+            return reject(402, { error: "Payment is too old. Send a new payment.", chainId: chain.chainId });
+        }
     }
 
     const minConfirmations = resolveMinConfirmations(chain);
@@ -429,15 +492,32 @@ const verifyPayment = async ({ txHash, chainId, requiredPriceUsd, claim: shouldC
         }
     }
 
-    if (shouldClaim && !claim(normalizedHash, chain.chainId)) {
-        return reject(402, {
-            error: "Payment transaction already used.",
-            chainId: chain.chainId,
-        });
+    let claimId = null;
+    if (shouldClaim) {
+        let claimed;
+        try {
+            claimed = await claimAsync(normalizedHash, chain.chainId, {
+                payer: tx.from,
+                priceUsd,
+                toolPath,
+                blockTimestamp,
+            });
+        } catch (storeError) {
+            console.error("[x402] Replay store claim failed:", storeError && storeError.message ? storeError.message : "unknown");
+            return reject(503, { error: "Payment verification unavailable", chainId: chain.chainId });
+        }
+        if (!claimed.ok) {
+            return reject(402, {
+                error: "Payment transaction already used.",
+                chainId: chain.chainId,
+            });
+        }
+        claimId = claimed.claimId || null;
     }
 
     return {
         ok: true,
+        claimId,
         payment: {
             txHash: normalizedHash,
             amount: paymentAmount.toString(),

@@ -238,12 +238,13 @@ const paymentRejectionResponse = (status, error) => ({
  * @param {number|string|null|undefined} chainId
  * @param {number|undefined} priceUsd
  */
-const verifyChatPayment = async (txHash, chainId, priceUsd) => {
+const verifyChatPayment = async (txHash, chainId, priceUsd, expectedPayer = null) => {
     const result = await verifyPayment({
         txHash,
         chainId,
         requiredPriceUsd: priceUsd,
         claim: false,
+        expectedPayer,
     });
     if (!result.ok) {
         const error = new Error(result.body?.error || "Payment rejected");
@@ -254,7 +255,11 @@ const verifyChatPayment = async (txHash, chainId, priceUsd) => {
     return result.payment;
 };
 
-const executeTool = async (toolName, args, paymentTx, paymentWallet, paymentAmount, userToken, paymentChainId) => {
+/**
+ * @param {{ agentSession?: string|null, expectedPayer?: string|null }} [context]
+ *   Verified-identity details from the chat controller (Mongo mode only).
+ */
+const executeTool = async (toolName, args, paymentTx, paymentWallet, paymentAmount, userToken, paymentChainId, context = {}) => {
     const tool = toolsDef.endpoints.find((t) => t.id === toolName);
     if (!tool) throw new Error(`Tool ${toolName} not found`);
 
@@ -298,6 +303,11 @@ const executeTool = async (toolName, args, paymentTx, paymentWallet, paymentAmou
         headers["x-wallet-address"] = paymentWallet;
     }
 
+    // Lets the x402 gate bind the payment to the signed-in wallet.
+    if (context && context.agentSession) {
+        headers["x-agent-session"] = context.agentSession;
+    }
+
     if (paymentAmount) {
         headers["x-payment-amount"] = paymentAmount;
     }
@@ -315,6 +325,7 @@ const executeTool = async (toolName, args, paymentTx, paymentWallet, paymentAmou
                 chainId: paymentChainId,
                 requiredPriceUsd: typeof tool.priceUsd === "number" ? tool.priceUsd : undefined,
                 claim: false,
+                expectedPayer: (context && context.expectedPayer) || null,
             });
             if (!verification.ok) {
                 return {
@@ -459,7 +470,8 @@ const chatWithAgent = async (
     paymentChainId = null,
     deps = {},
 ) => {
-    const waitForTxFn = deps.waitForTransactionFn || verifyChatPayment;
+    const agentContext = deps.agentContext || {};
+    const waitForTxFn = deps.waitForTransactionFn || ((txHash, chainId, priceUsd) => verifyChatPayment(txHash, chainId, priceUsd, agentContext.expectedPayer));
     const execToolFn = deps.executeToolFn || executeTool;
     const recordProofFn = deps.recordProofFn || recordValidationProof;
     const getAuthHeadersFn =
@@ -500,6 +512,7 @@ const chatWithAgent = async (
                 paymentAmount,
                 userToken,
                 paymentChainId,
+                agentContext,
             );
             const elapsedMs = Date.now() - startedAt;
 
@@ -658,6 +671,7 @@ const chatWithAgent = async (
                     paymentAmount,
                     userToken,
                     paymentChainId,
+                    agentContext,
                 );
                 const elapsedMs = Date.now() - startedAt;
 

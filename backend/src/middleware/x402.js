@@ -1,4 +1,6 @@
 const config = require("../config");
+const { releaseAsync } = require("../utils/txTracker");
+const { isMongoEnabled } = require("../db/mongo");
 const toolsManifest = require("../config/tools-manifest.json");
 const {
     getChain,
@@ -141,6 +143,14 @@ const buildV2Accepts = async (opts) => {
         }
     }
     return accepts;
+};
+
+/** Wallet proven by a signed `x-agent-session` token, if one was sent. */
+const resolveSessionWallet = (ctx) => {
+    const token = ctx.headers && ctx.headers["x-agent-session"];
+    if (!token) return null;
+    const session = require("../services/agent-auth").readSession(token);
+    return session ? session.wallet : null;
 };
 
 module.exports = async (ctx, next) => {
@@ -311,6 +321,9 @@ module.exports = async (ctx, next) => {
             chainId: chain.chainId,
             requiredPriceUsd,
             claim: true,
+            // Set only when a signed wallet session was presented.
+            expectedPayer: resolveSessionWallet(ctx),
+            toolPath: pathToMatch,
         });
         if (!verification.ok) {
             console.warn(
@@ -325,7 +338,17 @@ module.exports = async (ctx, next) => {
         console.log(
             `[x402] Payment validated on ${chain.key}: ${verification.payment.amount} ${verification.payment.currency} from ${verification.payment.sender} for ${ctx.path}`,
         );
-        await next();
+        try {
+            await next();
+        } finally {
+            // The upstream failed after we consumed the payment: hand it back so
+            // the payer is not charged for nothing and can retry the same tx.
+            if (isMongoEnabled() && ctx.status >= 500 && verification.claimId) {
+                releaseAsync(paymentTx, chain.chainId, verification.claimId).catch((e) =>
+                    console.error("[x402] Release failed:", e && e.message ? e.message : "unknown"),
+                );
+            }
+        }
     } catch (err) {
         console.error("[x402] Validation Error:", err && err.message ? err.message : "unknown");
         ctx.status = 503;

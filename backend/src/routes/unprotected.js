@@ -18,6 +18,11 @@ const registerUnprotectedRoutes = (router) => {
 
 	// Serve Uploads - Manual Handler for reliability
 	router.get("/api/uploads/:filename", async (ctx) => {
+		// With MongoDB enabled, images are served only through signed, expiring links.
+		if (require("../db/mongo").isMongoEnabled()) {
+			ctx.status = 404;
+			return;
+		}
 		const { filename } = ctx.params;
 
 		// Security check to prevent directory traversal
