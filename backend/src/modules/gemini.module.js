@@ -128,6 +128,23 @@ const createGeminiHeaders = (accessToken) => {
     };
 };
 
+/**
+ * Auth headers for generativelanguage calls.
+ * An API key is sent as x-goog-api-key. Otherwise a service-account bearer is used.
+ * The key is never placed in the URL.
+ * @returns {Promise<Record<string, string>>}
+ */
+const getGeminiAuthHeaders = async () => {
+    const key = String(config.google?.apiKey || "").trim();
+    if (key) {
+        return {
+            "Content-Type": "application/json",
+            "x-goog-api-key": key,
+        };
+    }
+    return createGeminiHeaders(await getServiceAccountToken());
+};
+
 const parseGeminiResponse = (response) => {
     const responseText = response.data?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!responseText) throw new Error("No response content from Gemini API");
@@ -148,7 +165,7 @@ const parseGeminiResponse = (response) => {
 };
 
 const executeGeminiRequest = async (imageObject, prompt, modelName, config) => {
-    const accessToken = await getServiceAccountToken();
+    const headers = await getGeminiAuthHeaders();
     const { mimeType, data } = imageObject;
     if (!data) throw new Error("Invalid or missing image data");
 
@@ -161,7 +178,6 @@ const executeGeminiRequest = async (imageObject, prompt, modelName, config) => {
 		Include a 'documentType' field in the response.
 	`;
 
-    const headers = createGeminiHeaders(accessToken);
     const geminiUrl = `https://generativelanguage.googleapis.com/${API_VERSION}/models/${modelName}:generateContent`;
 
     const payload = {
@@ -233,8 +249,7 @@ const scanDocument = async (imageInput, prompt = null, config = {}) => {
 
 const listAvailableModels = async () => {
     try {
-        const accessToken = await getServiceAccountToken();
-        const headers = createGeminiHeaders(accessToken);
+        const headers = await getGeminiAuthHeaders();
         const listUrl = `https://generativelanguage.googleapis.com/${API_VERSION}/models`;
         const response = await axios.get(listUrl, { headers });
         return response.data?.models || [];
@@ -247,4 +262,5 @@ module.exports = {
     scanDocument,
     listAvailableModels,
     getServiceAccountToken,
+    getGeminiAuthHeaders,
 };
