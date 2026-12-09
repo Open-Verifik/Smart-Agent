@@ -14,6 +14,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { SessionService } from 'app/core/services/session.service';
 import { DateTime } from 'luxon';
 import { catchError, finalize, from, mergeMap, Observable, of, Subject, takeUntil, tap } from 'rxjs';
 import { postmanCountryFlagUi, PostmanCountryFlagUi } from '../postman/postman-country.util';
@@ -62,6 +63,7 @@ export class StatusCheckComponent implements OnInit, OnDestroy {
     private _cdr = inject(ChangeDetectorRef);
     private _translocoService = inject(TranslocoService);
     private _dialog = inject(MatDialog);
+    private _sessionService = inject(SessionService, { optional: true });
 
     @ViewChild('countryStrip') private _countryStrip?: ElementRef<HTMLElement>;
 
@@ -114,10 +116,22 @@ export class StatusCheckComponent implements OnInit, OnDestroy {
 
     constructor() {}
 
+    get isSignedIn(): boolean {
+        if (this._sessionService) {
+            return this._sessionService.isTokenValid();
+        }
+        if (typeof (this._statusCheckService as any).isSignedIn === 'function') {
+            return (this._statusCheckService as any).isSignedIn();
+        }
+        return true;
+    }
+
     ngOnInit(): void {
         this.loading = true;
         this.getFeatures();
-        this.getSubscriptions();
+        if (this.isSignedIn) {
+            this.getSubscriptions();
+        }
 
         // Subscribe to language changes to update feature names
         this._translocoService.langChanges$.pipe(takeUntil(this._unsubscribeAll)).subscribe(() => {
@@ -734,6 +748,11 @@ export class StatusCheckComponent implements OnInit, OnDestroy {
     }
 
     openDialog(item: any): void {
+        if (!this.isSignedIn) {
+            this._sessionService?.openAuthModal();
+            return;
+        }
+
         // Dynamic import to avoid circular dependencies or heavy entry loads
         import('./subscribe/subscribe.component').then(({ SubscribeComponent }) => {
             const dialogRef = this._dialog.open(SubscribeComponent, {
