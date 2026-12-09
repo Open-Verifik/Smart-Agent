@@ -159,7 +159,12 @@ const chat = async (ctx) => {
 			ctx.body = { ...response, conversationId: conversation.id };
 		}
 	} catch (error) {
-		console.error("Agent Controller Error:", error);
+		console.error("Agent Controller Error:", error.message);
+		if (error.status === 503) {
+			ctx.status = 503;
+			ctx.body = { error: "Assistant temporarily unavailable" };
+			return;
+		}
 		ctx.status = 500;
 		ctx.body = { error: error.message };
 	}
