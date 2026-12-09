@@ -1,6 +1,7 @@
 const AgentModule = require("../modules/agent.module");
 const ConversationRepository = require("../repositories/conversation.repository");
 const { redactMessageForPersistence } = require("../utils/chat-response-redact.util");
+const { validateChatRequest, trimHistory } = require("../utils/chat-limits.util");
 
 /**
  * Handle chat request
@@ -38,6 +39,13 @@ const extractOwnerFromJwt = (token) => {
  */
 const chat = async (ctx) => {
 	try {
+		const limits = validateChatRequest(ctx.request.body);
+		if (!limits.ok) {
+			ctx.status = limits.status;
+			ctx.body = { error: limits.error };
+			return;
+		}
+
 		const {
 			message,
 			conversationId,
@@ -64,7 +72,7 @@ const chat = async (ctx) => {
 		if (conversationId) {
 			conversation = ConversationRepository.get(conversationId);
 			if (conversation) {
-				history = conversation.messages;
+				history = trimHistory(conversation.messages);
 			}
 		}
 
