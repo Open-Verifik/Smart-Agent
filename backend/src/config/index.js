@@ -5,16 +5,20 @@ const dotenv = require("dotenv");
 const envPath = path.resolve(__dirname, "../../.env");
 dotenv.config({ path: envPath });
 
-// Debug: Log if GOOGLE_APPLICATION_CREDENTIALS is loaded (without revealing value)
-if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+// Prefer an API key. Fall back to a service-account file. Never print either secret.
+const geminiApiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
+const hasServiceAccountCredentials = Boolean(process.env.GOOGLE_APPLICATION_CREDENTIALS);
+const aiAuthMode = geminiApiKey ? "api-key" : hasServiceAccountCredentials ? "service-account" : "none";
+
+if (aiAuthMode === "none") {
     console.warn(
-        `[Config] WARNING: GOOGLE_APPLICATION_CREDENTIALS not found in environment. ` +
+        `[Config] WARNING: Neither GEMINI_API_KEY nor GOOGLE_APPLICATION_CREDENTIALS is set. ` +
             `Tried loading from: ${envPath}. ` +
             `Current working directory: ${process.cwd()}`,
     );
-} else {
-    console.log(`[Config] GOOGLE_APPLICATION_CREDENTIALS loaded: ${process.env.GOOGLE_APPLICATION_CREDENTIALS.substring(0, 50)}...`);
 }
+
+console.log(`[Config] AI auth: ${aiAuthMode}`);
 
 const { CHAINS, DEFAULT_CHAIN_ID, ACTIVE_CHAIN_IDS, getChain } = require("./chains");
 
@@ -43,7 +47,8 @@ const config = {
         serviceToken: process.env.VERIFIK_SERVICE_TOKEN,
     },
     google: {
-        // We can load the key file path or content from env
+        // API key is preferred (x-goog-api-key). Service-account JSON is the fallback.
+        apiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "",
         keyFilePath: process.env.GOOGLE_APPLICATION_CREDENTIALS,
     },
     x402: {
