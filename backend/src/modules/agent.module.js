@@ -13,6 +13,7 @@ const {
 	redactInlineBase64InText,
 } = require("../utils/chat-response-redact.util");
 const { createToolIndex, formatToolsForPrompt } = require("../utils/tool-rag.util");
+const { verifyPayment } = require("../utils/x402-payment");
 
 // Import model constants from gemini.module
 const MODELS = {
@@ -227,6 +228,37 @@ const serializeHistoryEntry = (msg) => {
  */
 const { normalizeToolArgsSexo } = require("../utils/normalize-sexo.util");
 
+const paymentRejectionResponse = (status, error) => ({
+    paymentRejected: true,
+    httpStatus: status || 402,
+    error: error || "Payment rejected",
+    role: "assistant",
+    content: `Payment could not be verified: ${error || "Payment rejected"}`,
+});
+
+/**
+ * Same receipt and replay checks as the proxy gate. Claim is left to the
+ * proxy middleware so a verified chat call can still present the tx once.
+ * @param {string} txHash
+ * @param {number|string|null|undefined} chainId
+ * @param {number|undefined} priceUsd
+ */
+const verifyChatPayment = async (txHash, chainId, priceUsd) => {
+    const result = await verifyPayment({
+        txHash,
+        chainId,
+        requiredPriceUsd: priceUsd,
+        claim: false,
+    });
+    if (!result.ok) {
+        const error = new Error(result.body?.error || "Payment rejected");
+        error.status = result.status || 402;
+        error.body = result.body;
+        throw error;
+    }
+    return result.payment;
+};
+
 const executeTool = async (toolName, args, paymentTx, paymentWallet, paymentAmount, userToken, paymentChainId) => {
     const tool = toolsDef.endpoints.find((t) => t.id === toolName);
     if (!tool) throw new Error(`Tool ${toolName} not found`);
@@ -277,6 +309,35 @@ const executeTool = async (toolName, args, paymentTx, paymentWallet, paymentAmou
 
     if (paymentChainId !== undefined && paymentChainId !== null && paymentChainId !== "") {
         headers["x-payment-chain-id"] = String(paymentChainId);
+    }
+
+    // x402 mode attaches the shared service token only after the same on-chain
+    // receipt check the proxy gate uses. Credits mode (caller bearer) is unchanged.
+    if (paymentTx && !userToken) {
+        try {
+            const verification = await verifyPayment({
+                txHash: paymentTx,
+                chainId: paymentChainId,
+                requiredPriceUsd: typeof tool.priceUsd === "number" ? tool.priceUsd : undefined,
+                claim: false,
+            });
+            if (!verification.ok) {
+                return {
+                    status: "error",
+                    paymentRejected: true,
+                    httpStatus: verification.status || 402,
+                    error: verification.body?.error || "Payment rejected",
+                };
+            }
+        } catch (verifyError) {
+            console.error("[Agent] Payment verification failed:", verifyError && verifyError.message ? verifyError.message : "unknown");
+            return {
+                status: "error",
+                paymentRejected: true,
+                httpStatus: 503,
+                error: "Payment verification unavailable",
+            };
+        }
     }
 
     try {
@@ -403,7 +464,7 @@ const chatWithAgent = async (
     paymentChainId = null,
     deps = {},
 ) => {
-    const waitForTxFn = deps.waitForTransactionFn || ERC8004Module.waitForTransaction;
+    const waitForTxFn = deps.waitForTransactionFn || verifyChatPayment;
     const execToolFn = deps.executeToolFn || executeTool;
     const recordProofFn = deps.recordProofFn || recordValidationProof;
     const getAccessTokenFn = deps.getAccessTokenFn || GeminiModule.getServiceAccountToken;
@@ -412,7 +473,7 @@ const chatWithAgent = async (
     // 0. CHECK FOR PENDING TOOL EXECUTION (Payment Confirmation Flow)
     // If we have a paymentTx AND a pendingToolCall, skip the LLM and execute directly.
     if (paymentTx && pendingToolCall) {
-        console.log(`[Agent] Payment confirmed (${paymentTx}). Verifying on-chain...`);
+        console.log(`[Agent] Checking submitted payment (${paymentTx}).`);
         const { ragContext } = toolIndex.retrieve(pendingToolCall.tool || userMessage || "", { history, images, topK: 6 });
         const toolDef = toolsDef.endpoints.find((t) => t.id === pendingToolCall.tool);
         const preparedArgs = prepareToolArguments(toolDef, pendingToolCall.args || {}, images);
@@ -420,8 +481,12 @@ const chatWithAgent = async (
 
         try {
             // 1. Verify Transaction on Backend
-            await waitForTxFn(paymentTx);
-            console.log(`[Agent] Transaction verified. Executing pending tool: ${pendingToolCall.tool}`);
+            await waitForTxFn(
+                paymentTx,
+                paymentChainId,
+                toolDef && typeof toolDef.priceUsd === "number" ? toolDef.priceUsd : undefined,
+            );
+            console.log(`[Agent] Payment proof accepted. Executing pending tool: ${pendingToolCall.tool}`);
 
             // 2. Execute Tool directly
             const startedAt = Date.now();
@@ -435,6 +500,10 @@ const chatWithAgent = async (
                 paymentChainId,
             );
             const elapsedMs = Date.now() - startedAt;
+
+            if (toolResult && toolResult.paymentRejected) {
+                return paymentRejectionResponse(toolResult.httpStatus, toolResult.error);
+            }
 
             // If it still requires payment (e.g. partial payment? unlikely but possible), handled same way
             if (toolResult.status === "payment_required") {
@@ -477,6 +546,9 @@ const chatWithAgent = async (
                 elapsedMs,
             };
         } catch (execError) {
+            if (execError && (execError.status === 402 || execError.status === 503)) {
+                return paymentRejectionResponse(execError.status, execError.message);
+            }
             console.error("[Agent] Payment Verification or Execution Failed:", execError);
             return {
                 role: "assistant",
@@ -589,6 +661,10 @@ const chatWithAgent = async (
                     paymentChainId,
                 );
                 const elapsedMs = Date.now() - startedAt;
+
+                if (toolResult && toolResult.paymentRejected) {
+                    return paymentRejectionResponse(toolResult.httpStatus, toolResult.error);
+                }
 
                 // If payment required, return special status to frontend with full args so confirmation turn succeeds
                 if (toolResult.status === "payment_required") {
