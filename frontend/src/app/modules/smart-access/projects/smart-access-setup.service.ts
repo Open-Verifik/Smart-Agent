@@ -2,7 +2,31 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from 'environments/environment';
 import { BehaviorSubject, Observable, catchError, throwError } from 'rxjs';
-import type { AccessProjectFlow, SmartAccessWebhookOption } from './smart-access-projects.types';
+import type {
+    AccessProjectFlow,
+    SmartAccessLoginSettings,
+    SmartAccessWebhookOption,
+} from './smart-access-projects.types';
+
+export type SmartAccessSetupLoginSettings = SmartAccessLoginSettings & {
+    allowDirectHumanIdInput?: boolean;
+    requireBiometricStepUp?: boolean;
+};
+
+export type SmartAccessSetupOauth = {
+    enabled?: boolean;
+    redirectUris?: string[];
+    postLogoutRedirectUris?: string[];
+    allowedScopes?: string[];
+    requirePkce?: boolean;
+    idTokenTtlSeconds?: number;
+    refreshTokenTtlSeconds?: number;
+};
+
+export type SmartAccessSetupFlow = AccessProjectFlow & {
+    loginSettings?: SmartAccessSetupLoginSettings;
+    oauth?: SmartAccessSetupOauth;
+};
 
 /**
  * v3 Projects API helpers for Smart Access (`projectFlowType: login`).
@@ -65,24 +89,40 @@ export class SmartAccessSetupService {
         };
     }
 
-    defaultLoginFlow(): Partial<AccessProjectFlow> {
+    defaultLoginFlow(): Partial<SmartAccessSetupFlow> {
         return {
             status: 'draft',
             type: 'login',
             version: 3,
             loginSettings: {
+                allowDirectHumanIdInput: false,
+                allowPasskeys: false,
                 email: false,
                 emailGateway: 'none',
                 faceLiveness: false,
+                magicLink: false,
+                magicLinkSameBrowser: true,
+                magicLinkTtlSeconds: 600,
+                mfaIssuer: '',
+                mfaPolicy: 'off',
                 phone: false,
                 phoneGateway: 'none',
+                requireBiometricStepUp: false,
                 searchMode: 'FAST',
                 showFaceLivenessRecommendation: false,
-                allowPasskeys: false,
             },
             integrations: {
                 redirectUrl: '',
                 webhook: null,
+            },
+            oauth: {
+                enabled: false,
+                redirectUris: [],
+                postLogoutRedirectUris: [],
+                allowedScopes: ['openid', 'profile', 'email', 'phone', 'offline_access'],
+                requirePkce: true,
+                idTokenTtlSeconds: 3600,
+                refreshTokenTtlSeconds: 2592000,
             },
             security: {
                 strategy: 'whitelist',

@@ -9,7 +9,7 @@ import {
     inject,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -86,6 +86,10 @@ export class AccessLoginMethodsStepComponent implements OnInit {
     sms = false;
 
     ngOnInit(): void {
+        if (!this.loginSettings.get('allowDirectHumanIdInput')) {
+            this.loginSettings.addControl('allowDirectHumanIdInput', new FormControl(false));
+        }
+
         this._syncEmailGatewayFromToggle(!!this.loginSettings.get('email')?.value);
 
         this.loginSettings
@@ -117,10 +121,18 @@ export class AccessLoginMethodsStepComponent implements OnInit {
                 this._syncTilesFromGateway(g);
                 this._cdr.markForCheck();
             });
+
+        this.loginSettings.valueChanges
+            .pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe(() => this._cdr.markForCheck());
     }
 
     get loginSettings(): FormGroup {
         return this.form.get('projectFlow.loginSettings') as FormGroup;
+    }
+
+    get emailOn(): boolean {
+        return !!this.loginSettings.get('email')?.value;
     }
 
     get phoneOn(): boolean {
@@ -131,8 +143,27 @@ export class AccessLoginMethodsStepComponent implements OnInit {
         return !!this.loginSettings.get('magicLink')?.value;
     }
 
+    get passkeysOn(): boolean {
+        return !!this.loginSettings.get('allowPasskeys')?.value;
+    }
+
     get faceLivenessOn(): boolean {
         return !!this.loginSettings.get('faceLiveness')?.value;
+    }
+
+    get humanAuthnOn(): boolean {
+        return !!this.loginSettings.get('allowDirectHumanIdInput')?.value;
+    }
+
+    get activeMethodsCount(): number {
+        return (
+            (this.phoneOn ? 1 : 0) +
+            (this.emailOn ? 1 : 0) +
+            (this.magicLinkOn ? 1 : 0) +
+            (this.passkeysOn ? 1 : 0) +
+            (this.faceLivenessOn ? 1 : 0) +
+            (this.humanAuthnOn ? 1 : 0)
+        );
     }
 
     get livenessMinScore(): number {

@@ -74,6 +74,7 @@ export interface AuthSessionRow {
     client?: string;
     project?: string;
     authUser?: AuthUserRow | string;
+    appLogin?: string | null;
     jti: string;
     amr?: string[];
     acr?: string;
@@ -211,14 +212,110 @@ export interface AuthDeviceRow {
     _id: string;
     fingerprintHash: string;
     deviceLabel?: string;
+    userAgent?: string;
+    deviceInfo?: {
+        browser?: string;
+        os?: string;
+        device?: string;
+    };
     status: 'trusted' | 'blocked';
     blockedReason?: string;
     lastIp?: string;
+    lastGeo?: {
+        lat?: number | null;
+        lng?: number | null;
+        country?: string;
+        city?: string;
+    };
     duplicatedDevice?: boolean;
     associatedUsers?: string[];
     loginCount?: number;
     lastSeenAt?: string;
     authUser?: AuthUserRow | string;
+}
+
+export interface AuthRiskTriggeredPolicy {
+    policy: string;
+    action: string;
+    reason: string;
+    score?: number;
+}
+
+export interface AuthRiskEventRow {
+    _id: string;
+    client?: string;
+    project?: string;
+    projectFlow?: string | null;
+    authUser?: string | null;
+    method?: string;
+    identifierHash?: string;
+    fingerprintHash?: string;
+    ipAddress?: string;
+    geo?: {
+        lat?: number | null;
+        lng?: number | null;
+        country?: string;
+        city?: string;
+    };
+    decision: 'allow' | 'log' | 'challenge' | 'block' | 'verify';
+    botScore?: number;
+    attackModeActive?: boolean;
+    triggeredPolicies?: AuthRiskTriggeredPolicy[];
+    createdAt?: string;
+}
+
+export type StepUpMethod = 'totp' | 'passkey' | 'face_liveness' | 'human_id' | 'kyc';
+
+export interface CreateStepUpChallengePayload {
+    projectId: string;
+    projectFlowId?: string;
+    authUserId?: string;
+    externalUserId?: string;
+    email?: string;
+    actionType: string;
+    actionMetadata?: Record<string, unknown>;
+    allowedMethods?: StepUpMethod[];
+    returnUrl?: string;
+    ttlSeconds?: number;
+}
+
+export interface StepUpChallengeResponse {
+    challengeId: string;
+    status: 'pending' | 'completed' | 'expired' | 'failed';
+    projectId: string;
+    projectFlowId: string | null;
+    authUserId: string | null;
+    externalUserId: string | null;
+    actionType: string;
+    actionHash: string;
+    actionMetadata?: Record<string, unknown>;
+    allowedMethods: StepUpMethod[];
+    returnUrl?: string;
+    verifiedMethod?: string | null;
+    verifiedAt?: string | null;
+    amr?: string[];
+    expiresAt: string;
+    challengeUrl?: string;
+}
+
+export interface VerifyStepUpProofPayload {
+    proofToken: string;
+    expectedActionType?: string;
+    expectedActionHash?: string;
+    expectedActionMetadata?: Record<string, unknown>;
+    expectedSub?: string;
+}
+
+export interface VerifyStepUpProofResponse {
+    valid: boolean;
+    challengeId: string;
+    sub: string;
+    actionType: string;
+    actionHash: string;
+    verifiedMethod: string;
+    amr: string[];
+    acr: string;
+    verifiedAt: string | null;
 }
 
 export interface SmartAccessUsageSummary {
@@ -277,6 +374,35 @@ export interface AccessProject extends Omit<EnrollProject, 'projectFlows'> {
     lastStep?: number;
 }
 
+export interface AppLoginValidationSummary {
+    _id?: string;
+    status?: string;
+    email?: string;
+    phone?: string;
+    countryCode?: string;
+    ipAddress?: string;
+    failedAttempts?: number;
+    livenessScore?: number;
+    failedReason?: string;
+    url?: string;
+}
+
+export interface AppLoginAccessControlLog {
+    _id?: string;
+    city?: string;
+    country?: string;
+    country_code?: string;
+    state?: string;
+    lat?: string;
+    lng?: string;
+    device?: {
+        id?: string;
+        brand?: string;
+        model?: string;
+        type?: string;
+    };
+}
+
 export interface AppLoginRow {
     _id: string;
     createdAt?: string;
@@ -285,6 +411,18 @@ export interface AppLoginRow {
     name?: string;
     email?: string;
     phone?: string;
+    type?: string;
+    accessMode?: string;
+    sourceType?: string;
+    authUser?: string | AuthUserRow | null;
+    authSession?: string | AuthSessionRow | null;
+    emailValidation?: AppLoginValidationSummary | null;
+    phoneValidation?: AppLoginValidationSummary | null;
+    biometricValidation?: AppLoginValidationSummary | null;
+    accessControlLog?: AppLoginAccessControlLog | null;
+    ipAddress?: string;
+    userAgent?: string;
+    failedReason?: string;
 }
 
 export interface AppLoginListFilters {

@@ -64,7 +64,7 @@
                                     (click)="navigateToStep(i)"
                                     [ngClass]="{
                                         'bg-stone-900 text-white dark:bg-white dark:text-stone-900': stepIndex === i,
-                                        'text-stone-500': stepIndex !== i,
+                                        'text-stone-600 dark:text-stone-300': stepIndex !== i,
                                         'hover:bg-stone-100 dark:hover:bg-gray-800': stepIndex !== i && canNavigate && !(i >= 2 && !loginFlowShellId),
                                         'opacity-50 cursor-not-allowed': !canNavigate || (i >= 2 && !loginFlowShellId)
                                     }"
@@ -73,7 +73,7 @@
                                     <span
                                         [ngClass]="{
                                             'bg-white/20 text-white dark:bg-stone-900/15 dark:text-stone-900': stepIndex === i,
-                                            'bg-stone-100 text-stone-500 dark:bg-gray-800': stepIndex !== i
+                                            'bg-stone-100 text-stone-600 dark:bg-gray-800 dark:text-stone-300': stepIndex !== i
                                         }"
                                         class="grid h-5 w-5 place-items-center rounded-full text-[10px] font-bold"
                                     >
@@ -131,7 +131,7 @@
                                             </button>
                                         </div>
                                     }
-                                    <setup-basic-setup [form]="form" [loading]="loading()" [saving]="saving()"></setup-basic-setup>
+                                    <access-basic-setup-step [form]="form" [loading]="loading()" [saving]="saving()"></access-basic-setup-step>
                                 }
                                 @case (1) {
                                     <access-login-methods-step [form]="form" [loading]="loading()" [saving]="saving()"></access-login-methods-step>
