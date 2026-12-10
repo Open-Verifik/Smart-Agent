@@ -222,6 +222,11 @@ const serializeHistoryEntry = (msg) => {
  * @param {number|string} [paymentChainId] - Optional EVM chain id the tx was sent on. Forwarded as `x-payment-chain-id` so the x402 middleware can validate against the correct chain.
  */
 const { normalizeToolArgsSexo } = require("../utils/normalize-sexo.util");
+const { getInternalToolBaseUrl } = require("../utils/internal-tool-server");
+
+// Shown to chat clients instead of raw exception or upstream text.
+const TOOL_UNAVAILABLE_MESSAGE = "The verification service is temporarily unavailable. Please try again in a moment.";
+const TOOL_REJECTED_MESSAGE = "The verification service could not complete this request. Please check the details and try again.";
 
 const paymentRejectionResponse = (status, error) => ({
     paymentRejected: true,
@@ -270,18 +275,20 @@ const executeTool = async (toolName, args, paymentTx, paymentWallet, paymentAmou
     // console.debug(`[Agent] Target URL: ${url}`);
     // console.debug(`[Agent] Args:`, JSON.stringify(args));
 
-    // Force all tool URLs through the local x402 middleware so payment is
+    // Force all tool URLs through this process's x402 middleware so payment is
     // validated before the request reaches Verifik. Rewrite any known public
-    // host (including the production ai.verifik.co origin) to the loopback
-    // address of this process.
-    const proxyBaseUrl = `http://127.0.0.1:${config.port}`;
-
-    if (url.startsWith("https://ai.verifik.co")) {
-        url = url.replace("https://ai.verifik.co", proxyBaseUrl);
-    } else if (url.startsWith("https://x402-agent.verifik.co")) {
-        url = url.replace("https://x402-agent.verifik.co", proxyBaseUrl);
-    } else if (url.startsWith("https://verifik.app")) {
-        url = url.replace("https://verifik.app", proxyBaseUrl);
+    // host (including the production ai.verifik.co origin) to the internal
+    // base URL: loopback locally, a private in-function listener on Vercel.
+    const KNOWN_PUBLIC_ORIGINS = ["https://ai.verifik.co", "https://x402-agent.verifik.co", "https://verifik.app"];
+    const publicOrigin = KNOWN_PUBLIC_ORIGINS.find((origin) => url.startsWith(origin));
+    if (publicOrigin) {
+        try {
+            const proxyBaseUrl = await getInternalToolBaseUrl();
+            url = url.replace(publicOrigin, proxyBaseUrl);
+        } catch (baseError) {
+            console.error("[Agent] Internal tool server unavailable:", baseError && baseError.message ? baseError.message : "unknown");
+            return { status: "error", error: TOOL_UNAVAILABLE_MESSAGE };
+        }
     }
 
     const headers = {
@@ -336,7 +343,6 @@ const executeTool = async (toolName, args, paymentTx, paymentWallet, paymentAmou
     }
 
     try {
-        console.log(`[Agent] Sending request to ${url} with headers Auth: ${headers.Authorization.substring(0, 20)}...`);
         const axiosConfig = {
             method: tool.method,
             url: url,
@@ -411,9 +417,11 @@ const executeTool = async (toolName, args, paymentTx, paymentWallet, paymentAmou
                     ? "The upstream registry is temporarily unavailable (often captcha or a short outage). Please retry shortly, or use Sandbox mode for demo profiles."
                     : null;
 
+            // Upstream text stays in server logs; clients get a generic message.
+            console.warn(`[Agent] Tool ${toolName} upstream rejected with ${response.status}: ${String(errorMsg).slice(0, 300)}`);
             return {
                 status: "error",
-                error: friendlyOutOfService || `Backend returned ${response.status}: ${errorMsg}`,
+                error: friendlyOutOfService || TOOL_REJECTED_MESSAGE,
             };
         }
 
@@ -428,7 +436,7 @@ const executeTool = async (toolName, args, paymentTx, paymentWallet, paymentAmou
         console.error(`[Agent] Tool execution failed:`, error.message);
         return {
             status: "error",
-            error: error.message,
+            error: TOOL_UNAVAILABLE_MESSAGE,
         };
     }
 };
@@ -554,7 +562,7 @@ const chatWithAgent = async (
             console.error("[Agent] Payment Verification or Execution Failed:", execError);
             return {
                 role: "assistant",
-                content: `Processing failed: ${execError.message}. If you paid, the transaction might not be confirmed yet or failed.`,
+                content: "Processing failed. If you paid, the transaction might not be confirmed yet or failed. Please try again in a moment.",
                 rag_context: ragContext,
             };
         }
