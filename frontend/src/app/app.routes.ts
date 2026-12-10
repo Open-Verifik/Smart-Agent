@@ -10,6 +10,15 @@ export const appRoutes: Route[] = [
         loadChildren: () => import('app/modules/bridge/bridge.routes').then((m) => m.default),
     },
 
+    // Consent popup handoff for Verifik Docs live API testing (no layout wrapper)
+    {
+        path: 'auth/docs-connect',
+        loadComponent: () =>
+            import('app/modules/auth/docs-connect/docs-connect.component').then(
+                (m) => m.DocsConnectComponent
+            ),
+    },
+
     {
         path: 'proposal',
         loadChildren: () => import('app/modules/proposal/proposal.routes').then((m) => m.default),

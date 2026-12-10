@@ -224,8 +224,8 @@ export class ProjectStaffComponent implements OnInit {
         const lang = this._transloco.getActiveLang();
         const useEn = lang === 'fr' || lang !== 'es';
         return useEn
-            ? 'https://docs.verifik.co/services/smartaccess#id-5.-team-management-1'
-            : 'https://docs.verifik.co/verifik-es/services/smartaccess#id-5.-gestion-de-equipos-1';
+            ? 'https://docs.verifik.co/team-and-access/overview-and-roles'
+            : 'https://docs.verifik.co/verifik-es/team-and-access/overview-and-roles';
     }
 
     canInvite(): boolean {
