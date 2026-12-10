@@ -1,6 +1,9 @@
 const axios = require("axios");
 const { findListedTool } = require("../utils/manifest-routes");
+const { canonicalizePath } = require("../utils/canonical-path");
 const config = require("../config");
+
+const MAX_PROXY_BYTES = 20 * 1024 * 1024;
 const {
 	isSmartLinkPublicStatusPoll,
 	isSmartLinkSessionCreate,
@@ -47,17 +50,23 @@ const resolveUpstreamTarget = (ctx) => {
 		return { ok: true, targetUrl: safety.resolvedUrl, upstreamPath: safety.resolvedPath };
 	}
 
-	if (ctx.path.startsWith("/api/")) {
-		const mappedPath = resolveVerifikPath(ctx.path);
+	const canonical = canonicalizePath(ctx.path, { lowercase: false });
+	if (!canonical.ok) {
+		return { ok: false, status: 400, message: canonical.reason };
+	}
+	const cleanPath = canonical.path;
+
+	if (cleanPath.startsWith("/api/")) {
+		const mappedPath = resolveVerifikPath(cleanPath);
 		const fallbackUpstreamPath =
-			ctx.path.startsWith("/api/v2/") || ctx.path.startsWith("/api/v3/")
-				? ctx.path.replace(/^\/api/, "")
-				: `/v2/${ctx.path.replace(/^\/api\//, "")}`;
+			cleanPath.startsWith("/api/v2/") || cleanPath.startsWith("/api/v3/")
+				? cleanPath.replace(/^\/api/, "")
+				: `/v2/${cleanPath.replace(/^\/api\//, "")}`;
 		const upstreamPath = mappedPath || fallbackUpstreamPath;
 		return { ok: true, targetUrl: `${VERIFIK_BASE_URL}${upstreamPath}`, upstreamPath };
 	}
 
-	const upstreamPath = ctx.path.startsWith("/") ? ctx.path : `/${ctx.path}`;
+	const upstreamPath = cleanPath.startsWith("/") ? cleanPath : `/${cleanPath}`;
 	return { ok: true, targetUrl: `${VERIFIK_BASE_URL}${upstreamPath}`, upstreamPath };
 };
 
@@ -89,7 +98,8 @@ const buildUpstreamHeaders = (ctx, upstreamPath) => {
 	if (ctx.get("x-payment-tx")) headers["x-payment-tx"] = ctx.get("x-payment-tx");
 	if (ctx.get("x-wallet-address")) headers["x-wallet-address"] = ctx.get("x-wallet-address");
 	if (ctx.get("x-payment-amount")) headers["x-payment-amount"] = ctx.get("x-payment-amount");
-	if (ctx.ip) headers["x-forwarded-for"] = ctx.get("x-forwarded-for") || ctx.ip;
+	// Never forward raw untrusted x-forwarded-for; rely on trusted Koa ctx.ip
+	if (ctx.ip) headers["x-forwarded-for"] = ctx.ip;
 	if (ctx.get("user-agent")) headers["user-agent"] = ctx.get("user-agent");
 	return headers;
 };
@@ -140,6 +150,10 @@ const handleRequest = async (ctx) => {
 			params: ctx.query,
 			data: ctx.request.body,
 			headers,
+			timeout: 60000,
+			maxRedirects: 0,
+			maxContentLength: MAX_PROXY_BYTES,
+			maxBodyLength: MAX_PROXY_BYTES,
 			validateStatus: () => true,
 		});
 

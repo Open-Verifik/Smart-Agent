@@ -1,10 +1,17 @@
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 const { getStorageDir, ensureStorageDir } = require("./storageDir");
 
 const getDataDir = () => getStorageDir();
 const getFilePath = () => path.join(getDataDir(), "processed_txs.json");
 const memoryFallbackTxs = new Set();
+
+const atomicWriteJson = (filePath, data) => {
+	const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${crypto.randomBytes(4).toString("hex")}.tmp`;
+	fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), { mode: 0o600 });
+	fs.renameSync(tmpPath, filePath);
+};
 
 const ensureTxFile = () => {
 	const dir = ensureStorageDir();
@@ -12,7 +19,7 @@ const ensureTxFile = () => {
 	const filePath = path.join(dir, "processed_txs.json");
 	try {
 		if (!fs.existsSync(filePath)) {
-			fs.writeFileSync(filePath, JSON.stringify([]));
+			atomicWriteJson(filePath, []);
 		}
 		return filePath;
 	} catch (err) {
@@ -59,33 +66,47 @@ const candidateKeys = (txHash, chainId) => {
 	return [...keys];
 };
 
-const readEntries = () => {
-	const filePath = getFilePath();
+/**
+ * Read processed transaction entries from disk.
+ * Fails closed (throws) on corrupted JSON or non-array content rather than
+ * silently returning `[]` which would allow replay of previously spent hashes.
+ */
+const readEntries = (filePathOverride = null) => {
+	const filePath = filePathOverride || getFilePath();
 	if (!fs.existsSync(filePath)) return [];
-	try {
-		const content = fs.readFileSync(filePath, "utf8");
-		return JSON.parse(content || "[]");
-	} catch (e) {
-		console.error("Error reading processed_txs:", e);
-		return [];
+	const content = fs.readFileSync(filePath, "utf8");
+	const parsed = JSON.parse(content);
+	if (!Array.isArray(parsed)) {
+		const err = new Error("Corrupted processed_txs store: expected JSON array");
+		err.code = "TX_TRACKER_CORRUPTED";
+		throw err;
 	}
+	return parsed;
 };
 
 /**
+ * Check whether a tx hash has already been spent.
+ * Fails closed (`true`) if the backing store is unreadable or corrupted.
+ *
  * @param {string} txHash
  * @param {number|string} [chainId]
+ * @returns {boolean}
  */
 const isUsed = (txHash, chainId) => {
 	const keys = candidateKeys(txHash, chainId);
 	if (keys.some((key) => memoryFallbackTxs.has(key))) return true;
-	const data = readEntries();
-	return keys.some((key) => data.includes(key));
+	try {
+		const data = readEntries();
+		return keys.some((key) => data.includes(key));
+	} catch (err) {
+		console.error("[TxTracker] Failing closed on corrupted tx store:", err.message || err);
+		return true;
+	}
 };
 
 /**
- * Record a tx hash as spent. Returns false when it was already used.
- * The in-memory add happens before any other work so two checks in the
- * same process cannot both succeed.
+ * Record a tx hash as spent using atomic write-then-rename.
+ * Returns false when it was already used OR when the backing store is corrupted.
  *
  * @param {string} txHash
  * @param {number|string} [chainId]
@@ -95,18 +116,25 @@ const claim = (txHash, chainId) => {
 	const key = buildKey(normalizeHash(txHash), chainId);
 	if (!key) return false;
 	if (isUsed(txHash, chainId)) return false;
-	memoryFallbackTxs.add(key);
-	try {
-		const filePath = ensureTxFile();
-		if (!filePath) return true;
-		const data = readEntries();
-		if (!data.includes(key)) {
+
+	const filePath = ensureTxFile();
+	if (filePath) {
+		try {
+			const data = readEntries(filePath);
+			const keys = candidateKeys(txHash, chainId);
+			if (keys.some((candidate) => data.includes(candidate))) {
+				memoryFallbackTxs.add(key);
+				return false;
+			}
 			data.push(key);
-			fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
+			atomicWriteJson(filePath, data);
+		} catch (err) {
+			console.error("[TxTracker] Failed to persist claimed tx (failing closed):", err.message || err);
+			return false;
 		}
-	} catch (e) {
-		console.error("Failed to mark tx used:", e.message || e);
 	}
+
+	memoryFallbackTxs.add(key);
 	return true;
 };
 
@@ -118,4 +146,4 @@ const markUsed = (txHash, chainId) => {
 	claim(txHash, chainId);
 };
 
-module.exports = { isUsed, markUsed, claim };
+module.exports = { isUsed, markUsed, claim, readEntries, getFilePath };

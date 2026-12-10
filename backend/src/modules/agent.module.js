@@ -22,6 +22,33 @@ const API_VERSION = "v1beta";
 const toolsDef = require("../config/tools-manifest.json");
 const toolIndex = createToolIndex(toolsDef.endpoints);
 
+const FORBIDDEN_PROTO_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+const stripPrototypeKeys = (value) => {
+	if (Array.isArray(value)) {
+		return value.map(stripPrototypeKeys);
+	}
+	if (value && typeof value === "object") {
+		const clean = {};
+		for (const key of Object.keys(value)) {
+			if (FORBIDDEN_PROTO_KEYS.has(key)) continue;
+			clean[key] = stripPrototypeKeys(value[key]);
+		}
+		return clean;
+	}
+	return value;
+};
+
+const redactLogText = (value) => {
+	if (value === undefined || value === null) return "";
+	let text = typeof value === "string" ? value : String(value);
+	// Redact Bearer/L402 tokens, API keys, and query strings
+	text = text.replace(/\b(Bearer|L402)\s+[A-Za-z0-9._~+/=-]+/gi, "$1 [REDACTED]");
+	text = text.replace(/\bAQ\.[A-Za-z0-9._~+/=-]+/g, "[REDACTED_KEY]");
+	text = text.replace(/\?[^\s"']+/g, "?[REDACTED_QUERY]");
+	return text.slice(0, 300);
+};
+
 const isPlaceholderValue = (val) => {
 	if (val === undefined || val === null) return true;
 	if (Array.isArray(val)) return val.length === 0 || val.every((item) => isPlaceholderValue(item));
@@ -95,8 +122,10 @@ const injectUploadedImagesIntoArgs = (toolDef, args, images = []) => {
 const prepareToolArguments = (toolDef, rawArgs = {}, images = []) => {
 	const cleaned = {};
 	const props = toolDef?.parameters?.properties || {};
+	const safeRaw = stripPrototypeKeys(rawArgs || {});
 
-	for (const [key, val] of Object.entries(rawArgs || {})) {
+	for (const [key, val] of Object.entries(safeRaw)) {
+		if (FORBIDDEN_PROTO_KEYS.has(key)) continue;
 		if (val === undefined || val === null) continue;
 		if (typeof val === "string") {
 			const trimmed = val.trim();
@@ -110,6 +139,7 @@ const prepareToolArguments = (toolDef, rawArgs = {}, images = []) => {
 	const withImages = injectUploadedImagesIntoArgs(toolDef, cleaned, images);
 
 	for (const [key, propSchema] of Object.entries(props)) {
+		if (FORBIDDEN_PROTO_KEYS.has(key)) continue;
 		if (typeof withImages[key] === "string" && Array.isArray(propSchema?.enum)) {
 			const upperVal = withImages[key].toUpperCase();
 			const canonical = propSchema.enum.find((e) => String(e).toUpperCase() === upperVal);
@@ -268,12 +298,10 @@ const executeTool = async (toolName, args, paymentTx, paymentWallet, paymentAmou
     // We will use the config to potentially override the base URL or just use as is if it's absolute
     // But the requirement says "The agent will connect to the source (verifik backend) via web2"
 
-    args = normalizeToolArgsSexo(args);
+    args = normalizeToolArgsSexo(stripPrototypeKeys(args || {}));
 
     let url = tool.url;
     console.log(`[Agent] Executing Tool: ${toolName}`);
-    // console.debug(`[Agent] Target URL: ${url}`);
-    // console.debug(`[Agent] Args:`, JSON.stringify(args));
 
     // Force all tool URLs through this process's x402 middleware so payment is
     // validated before the request reaches Verifik. Rewrite any known public
@@ -293,9 +321,12 @@ const executeTool = async (toolName, args, paymentTx, paymentWallet, paymentAmou
 
     const headers = {
         "Content-Type": "application/json",
-        // Inject the service token for authentication, OR use User Token if in Credits mode
-        Authorization: userToken ? `Bearer ${userToken}` : `Bearer ${config.verifik.serviceToken}`,
     };
+    if (userToken) {
+        headers.Authorization = `Bearer ${userToken}`;
+    } else if (config.verifik?.serviceToken) {
+        headers.Authorization = `Bearer ${config.verifik.serviceToken}`;
+    }
 
     if (paymentTx) {
         headers["x-payment-tx"] = paymentTx;
@@ -347,6 +378,8 @@ const executeTool = async (toolName, args, paymentTx, paymentWallet, paymentAmou
             method: tool.method,
             url: url,
             headers: headers,
+            timeout: 60000,
+            maxRedirects: 0,
             validateStatus: (status) => status < 500,
         };
 
@@ -356,12 +389,10 @@ const executeTool = async (toolName, args, paymentTx, paymentWallet, paymentAmou
             axiosConfig.data = args;
         }
 
-        console.log(`[Agent] Executing tool ${toolName} at ${url} with args:`, args);
+        console.log(`[Agent] Executing tool ${toolName} (argKeys: ${Object.keys(args || {}).join(", ")})`);
         const response = await axios(axiosConfig);
 
         console.log(`[Agent] Tool execution response status: ${response.status}`);
-        console.log(`[Agent] Tool execution response data type: ${typeof response.data}`);
-        console.log(`[Agent] Tool execution data sample:`, JSON.stringify(response.data).substring(0, 200));
 
         if (response.status === 402) {
             // CREDITS MODE: If using userToken, 402 means Insufficient Credits (or user has no access)
@@ -417,23 +448,22 @@ const executeTool = async (toolName, args, paymentTx, paymentWallet, paymentAmou
                     ? "The upstream registry is temporarily unavailable (often captcha or a short outage). Please retry shortly, or use Sandbox mode for demo profiles."
                     : null;
 
-            // Upstream text stays in server logs; clients get a generic message.
-            console.warn(`[Agent] Tool ${toolName} upstream rejected with ${response.status}: ${String(errorMsg).slice(0, 300)}`);
+            // Upstream text stays in server logs (redacted); clients get a generic message.
+            console.warn(`[Agent] Tool ${toolName} upstream rejected with ${response.status}: ${redactLogText(errorMsg)}`);
             return {
                 status: "error",
                 error: friendlyOutOfService || TOOL_REJECTED_MESSAGE,
             };
         }
 
-        console.log(`[Agent] Tool execution status: ${response.status}`);
-        console.log(`[Agent] Tool execution data sample:`, JSON.stringify(response.data).substring(0, 200));
+        console.log(`[Agent] Tool ${toolName} completed with status: ${response.status}`);
 
         return {
             status: "success",
             data: response.data,
         };
     } catch (error) {
-        console.error(`[Agent] Tool execution failed:`, error.message);
+        console.error(`[Agent] Tool execution failed:`, redactLogText(error?.message || "unknown"));
         return {
             status: "error",
             error: TOOL_UNAVAILABLE_MESSAGE,
@@ -559,7 +589,7 @@ const chatWithAgent = async (
             if (execError && (execError.status === 402 || execError.status === 503)) {
                 return paymentRejectionResponse(execError.status, execError.message);
             }
-            console.error("[Agent] Payment Verification or Execution Failed:", execError);
+            console.error("[Agent] Payment Verification or Execution Failed:", redactLogText(execError?.message || "unknown"));
             return {
                 role: "assistant",
                 content: "Processing failed. If you paid, the transaction might not be confirmed yet or failed. Please try again in a moment.",
@@ -571,7 +601,7 @@ const chatWithAgent = async (
     // 1. Retrieve relevant Top-K endpoints via Mini-RAG (instead of all 193 endpoints)
     const { tools: candidateTools, ragContext } = toolIndex.retrieve(userMessage, { history, images });
     console.log(
-        `[Agent] Mini-RAG selected ${candidateTools.length}/${ragContext.catalogSize} tools for "${String(userMessage || "").substring(0, 50)}"` +
+        `[Agent] Mini-RAG selected ${candidateTools.length}/${ragContext.catalogSize} tools` +
         (ragContext.detectedCountries.length ? ` [countries=${ragContext.detectedCountries.join(",")}]` : ""),
     );
 
@@ -617,24 +647,27 @@ const chatWithAgent = async (
             },
             {
                 headers,
+                timeout: 60000,
+                maxRedirects: 0,
             },
         );
 
         const responseText = response?.data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        console.log("[Agent] Raw Response:", responseText);
 
         // 4. Parse Dual-Mode Decision (tool_call vs conversational message)
         const decision = parseAgentDecisionFromText(responseText);
+        console.log(`[Agent] Decision type: ${decision?.type || "fallback"}`);
 
         if (decision && decision.type === "tool_call") {
             try {
                 const toolName = decision.tool;
-                const toolDef = toolsDef.endpoints.find((t) => t.id === toolName);
+                // Restrict execution strictly to Mini-RAG candidateTools to defend against prompt injection
+                const toolDef = candidateTools.find((t) => t.id === toolName);
                 if (!toolDef) {
-                    console.warn(`[Agent] Gemini proposed unknown tool "${toolName}"`);
+                    console.warn(`[Agent] Gemini proposed tool outside candidateTools: "${String(toolName || "").slice(0, 80)}"`);
                     return {
                         role: "assistant",
-                        content: `The requested tool "${toolName}" is not registered in the endpoint manifest. Could you clarify the country or validation check you want to run?`,
+                        content: `The requested tool "${toolName}" is not available for this request. Could you clarify the country or validation check you want to run?`,
                         rag_context: ragContext,
                     };
                 }
@@ -743,8 +776,9 @@ const chatWithAgent = async (
             rag_context: ragContext,
         };
     } catch (error) {
-        // Log the upstream body or message only. Never log the API key or request headers.
-        console.error("[Agent] Chat Error:", error.response?.data || error.message);
+        // Log redacted upstream status/message only. Never log API keys, headers, or PII.
+        const rawMsg = error?.response?.data?.error?.message || error?.message || "unknown";
+        console.error("[Agent] Chat Error:", redactLogText(rawMsg));
         const unavailable = new Error("Assistant temporarily unavailable");
         unavailable.status = 503;
         throw unavailable;
