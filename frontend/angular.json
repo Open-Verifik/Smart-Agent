@@ -90,6 +90,32 @@
                             ],
                             "outputHashing": "all"
                         },
+                        "staging": {
+                            "fileReplacements": [
+                                {
+                                    "replace": "src/environments/environment.ts",
+                                    "with": "src/environments/environment.staging.ts"
+                                }
+                            ],
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "4MB",
+                                    "maximumError": "6MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "75kB",
+                                    "maximumError": "150kB"
+                                },
+                                {
+                                    "type": "bundle",
+                                    "maximumWarning": "3MB",
+                                    "maximumError": "5MB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
                         "development": {
                             "optimization": false,
                             "extractLicenses": false,

@@ -7,7 +7,7 @@
         "start:docker": "GOMAXPROCS=4 GOMEMLIMIT=\"${GOMEMLIMIT:-2048MiB}\" NODE_OPTIONS=\"${NODE_OPTIONS:---max-old-space-size=4096}\" node scripts/patch-vite-hmr-host.mjs && GOMAXPROCS=4 GOMEMLIMIT=\"${GOMEMLIMIT:-2048MiB}\" NODE_OPTIONS=\"${NODE_OPTIONS:---max-old-space-size=4096}\" ng serve --configuration=docker",
         "prebuild": "node ../backend/scripts/sync-discovery-frontend-public.js",
         "build": "ng build",
-        "build:staging": "node ../backend/scripts/sync-discovery-frontend-public.js --staging && ng build --configuration=production",
+        "build:staging": "node ../backend/scripts/sync-discovery-frontend-public.js --staging && ng build --configuration=staging",
         "watch": "ng build --watch --configuration development",
         "test": "ng test",
         "i18n:audit-demos": "node scripts/audit-smart-enroll-demos-i18n.mjs",
