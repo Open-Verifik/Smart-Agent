@@ -1,5 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "skipMiddlewareRequestBody": true,
+  "proxy": {
+    "entrypoint": "proxy.mjs",
+    "matcher": ["/v2", "/v2/:path*", "/v3", "/v3/:path*", "/api", "/api/:path*"]
+  },
   "services": {
     "backend": {
       "root": "backend",
@@ -82,6 +87,41 @@
         {
           "key": "Referrer-Policy",
           "value": "no-referrer"
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "src": "^/v2(?:/.*)?$",
+      "continue": true,
+      "transforms": [
+        {
+          "type": "response.headers",
+          "op": "delete",
+          "target": { "key": "x-verifik-edge-secret" }
+        }
+      ]
+    },
+    {
+      "src": "^/v3(?:/.*)?$",
+      "continue": true,
+      "transforms": [
+        {
+          "type": "response.headers",
+          "op": "delete",
+          "target": { "key": "x-verifik-edge-secret" }
+        }
+      ]
+    },
+    {
+      "src": "^/api(?:/.*)?$",
+      "continue": true,
+      "transforms": [
+        {
+          "type": "response.headers",
+          "op": "delete",
+          "target": { "key": "x-verifik-edge-secret" }
         }
       ]
     }
