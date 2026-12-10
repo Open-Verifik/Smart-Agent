@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
     ALLOWED_DOCS_CONNECT_ORIGINS,
+    LOCAL_DEV_DOCS_CONNECT_ORIGINS,
     buildDocsAuthPayload,
     deliverDocsAuthMessage,
     extractAccountEmail,
@@ -11,9 +12,23 @@ const VALID_STATE = 'a1b2c3d4e5f6g7h8';
 
 describe('docs-connect security utilities', () => {
     describe('validateDocsConnectParams', () => {
-        it('accepts every explicitly allowlisted docs origin with a valid state nonce', () => {
+        it('allows ONLY https://docs.verifik.co on production ai.verifik.co', () => {
+            expect(validateDocsConnectParams('https://docs.verifik.co', VALID_STATE, 'ai.verifik.co')).toEqual({
+                ok: true,
+                origin: 'https://docs.verifik.co',
+                state: VALID_STATE,
+            });
+            for (const localOrigin of LOCAL_DEV_DOCS_CONNECT_ORIGINS) {
+                expect(validateDocsConnectParams(localOrigin, VALID_STATE, 'ai.verifik.co')).toEqual({
+                    ok: false,
+                    reason: 'untrusted_origin',
+                });
+            }
+        });
+
+        it('accepts every explicitly allowlisted docs origin on non-production hosts', () => {
             for (const origin of ALLOWED_DOCS_CONNECT_ORIGINS) {
-                const res = validateDocsConnectParams(origin, VALID_STATE);
+                const res = validateDocsConnectParams(origin, VALID_STATE, 'localhost');
                 expect(res).toEqual({ ok: true, origin, state: VALID_STATE });
             }
         });

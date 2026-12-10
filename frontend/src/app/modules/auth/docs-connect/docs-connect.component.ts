@@ -40,6 +40,23 @@ export class DocsConnectComponent implements OnInit {
     readonly openingAuth = signal<boolean>(false);
 
     ngOnInit(): void {
+        // Defense-in-depth against clickjacking: never render token consent inside an iframe
+        try {
+            if (typeof window !== 'undefined' && window.self !== window.top) {
+                this.viewState.set('invalid');
+                this.errorMessage.set(
+                    'Security block: Verifik Docs authentication cannot run inside an embedded frame.'
+                );
+                return;
+            }
+        } catch {
+            this.viewState.set('invalid');
+            this.errorMessage.set(
+                'Security block: Verifik Docs authentication cannot run inside an embedded frame.'
+            );
+            return;
+        }
+
         const params = this._route.snapshot.queryParamMap;
         const validation = validateDocsConnectParams(params.get('origin'), params.get('state'));
 
