@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { BACKEND_ORIGIN, isVerifikApiProxy, proxy, readEdgeSecret } from './proxy.mjs';
+import { BACKEND_ORIGIN, isVerifikApiProxy, proxy, readEdgeSecret } from './proxy.js';
 
 const SECRET = 'test-edge-secret-0123456789abcdef';
 const ENV = { TRUSTED_EDGE_PROXY_SECRET: SECRET };
