@@ -13,10 +13,13 @@ const {
     verifyPayment,
 } = require("../utils/x402-payment");
 const {
+    isPerClientCredential,
     isSmartLinkCreateTool,
     isSmartLinkPublicStatusPoll,
+    resolveProxyPath,
     SMART_LINK_CREATE_PRICE_USD,
 } = require("../config/smart-link-x402-policy");
+const { canonicalizePath } = require("../utils/canonical-path");
 
 /**
  * x402 native payment middleware.
@@ -153,35 +156,35 @@ module.exports = async (ctx, next) => {
     // Postman /api/proxy passes the real Verifik path via x-target-url;
     // public /api/* routes and legacy /v2/* and /v3/* match a tool's public
     // pathname or verifikPath exactly (see utils/manifest-routes.js).
-    let pathToMatch = ctx.path;
-    if (ctx.path === "/api/proxy" && ctx.header["x-target-url"]) {
-        try {
-            const targetUrl = new URL(ctx.header["x-target-url"]);
-            pathToMatch = targetUrl.pathname;
-        } catch (e) {
-            if (ctx.header["x-target-url"].startsWith("/")) {
-                pathToMatch = ctx.header["x-target-url"];
-            }
-        }
+    const rawTarget = ctx.header["x-target-url"];
+    const pathToMatch = resolveProxyPath(ctx.path, rawTarget);
+    if (pathToMatch === "__INVALID_TARGET_URL__") {
+        ctx.status = 400;
+        ctx.body = { code: "BadRequest", message: "Invalid or unsafe x-target-url header." };
+        return;
+    }
+    const canonicalCheck = canonicalizePath(pathToMatch, { lowercase: false });
+    if (!canonicalCheck.ok) {
+        ctx.status = 400;
+        ctx.body = { code: "BadRequest", message: canonicalCheck.reason };
+        return;
     }
 
-    if (isSmartLinkPublicStatusPoll(ctx.method, pathToMatch)) {
+    if (isSmartLinkPublicStatusPoll(ctx.method, canonicalCheck.path)) {
         return next();
     }
 
     // Allowlist: only manifest tools are sold or run with the shared service
     // token. Exact route and method match; unlisted paths get no price.
     const httpMethod = String(ctx.method || "GET").toUpperCase();
-    const matchedTool = findListedTool(pathToMatch, httpMethod);
+    const matchedTool = findListedTool(canonicalCheck.path, httpMethod);
     if (!matchedTool) {
         // A caller's own Bearer credential (credits mode) never uses the shared
-        // account, so it keeps passing through exactly as before.
-        const callerAuth = ctx.header["authorization"];
-        const callerServiceAuth = `Bearer ${config.verifik?.serviceToken}`;
-        if (callerAuth && callerAuth.startsWith("Bearer ") && callerAuth !== callerServiceAuth) {
+        // account, so it keeps passing through cleanly. Rejects Bearer undefined/null/serviceToken.
+        if (isPerClientCredential(ctx.header["authorization"], config.verifik?.serviceToken)) {
             return next();
         }
-        console.warn(`[x402] Unlisted endpoint blocked: ${ctx.method} ${String(pathToMatch).slice(0, 120)}`);
+        console.warn(`[x402] Unlisted endpoint blocked: ${ctx.method} ${String(canonicalCheck.path).slice(0, 120)}`);
         ctx.status = 404;
         ctx.body = {
             code: "NotFound",
@@ -216,13 +219,10 @@ module.exports = async (ctx, next) => {
     // 5. Determine payment target — chain-specific contract, falling back to agent EOA
     const paymentTarget = getPaymentTarget(chain);
 
-    // 6. CREDITS MODE BYPASS — User Bearer token (not the service token) means
-    //    the request is paying via Verifik credits, not on-chain.
-    const authHeader = ctx.header["authorization"];
-    const serviceToken = config.verifik?.serviceToken;
-    const expectedServiceAuth = `Bearer ${serviceToken}`;
+    // 6. CREDITS MODE BYPASS — User Bearer token (not the service token and not
+    //    literal "undefined"/"null") means the request pays via Verifik credits.
     console.log(`[x402] Checking Request: ${ctx.path} on chain ${chain.chainId} (${chain.key})`);
-    if (authHeader && authHeader.startsWith("Bearer ") && authHeader !== expectedServiceAuth) {
+    if (isPerClientCredential(ctx.header["authorization"], config.verifik?.serviceToken)) {
         console.log(`[x402] Bypassing payment check for User Token (Credits Mode)`);
         return next();
     }
