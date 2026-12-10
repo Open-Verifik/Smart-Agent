@@ -18,6 +18,7 @@ import { environment } from 'environments/environment';
 import { DataRetentionService } from 'app/core/data-retention/data-retention.service';
 import { manualEraseErrorKey } from 'app/core/data-retention/manual-erase.util';
 import { HasStaffPermissionDirective } from 'app/core/permissions';
+import { isSafeRasterImageDataUrl } from 'app/core/security/safe-url.util';
 import { BarcodeValidationPanelComponent, type CedulaBarcodeValidation } from './barcode-validation-panel.component';
 import { WebhookEventsComponent } from '../../smart-monitor/webhooks/webhook-events.component';
 import { ScanDeleteConfirmDialogComponent } from '../smart-scan/scan-delete-confirm-dialog.component';
@@ -1073,14 +1074,16 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
         return s;
     }
 
-    sanitizeBase64(data: string): SafeUrl {
-        const cleaned = (data || '').replace(/^data:.*;base64,/, '');
-        return this._sanitizer.bypassSecurityTrustUrl(`data:image/jpeg;base64,${cleaned}`);
+    sanitizeBase64(data: string): SafeUrl | string {
+        const cleaned = String(data || '').replace(/^data:.*;base64,/, '').trim();
+        const candidate = `data:image/jpeg;base64,${cleaned}`;
+        if (!cleaned || !isSafeRasterImageDataUrl(candidate)) return '';
+        return this._sanitizer.bypassSecurityTrustUrl(candidate);
     }
 
     trustHttpUrl(url: string | undefined | null): SafeUrl | string {
-        if (!url) return '';
-        return this._sanitizer.bypassSecurityTrustUrl(url);
+        if (!url || !isSafeRasterImageDataUrl(url)) return '';
+        return this._sanitizer.bypassSecurityTrustUrl(url.trim());
     }
 
     /**

@@ -419,7 +419,7 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         if (!baseUrl || this.projectId === 'new') return;
         const style = `${this.form?.get('projectFlow.onboardingSettings.verifyStyle')?.value ?? ''}`.trim();
         const query = style ? `?style=${encodeURIComponent(style)}` : '';
-        window.open(`${baseUrl}/sign-in/${this.projectId}${query}`, '_blank');
+        window.open(`${baseUrl}/sign-in/${this.projectId}${query}`, '_blank', 'noopener,noreferrer');
     }
 
     previousStep(): void {

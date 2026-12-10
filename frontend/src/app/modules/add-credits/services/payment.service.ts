@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
+import { isSafeHttpsUrl } from 'app/core/security/safe-url.util';
 import { environment } from 'environments/environment';
 import { catchError, finalize, tap, throwError } from 'rxjs';
 
@@ -289,9 +290,11 @@ export class PaymentService {
             )
             .pipe(
                 tap((response) => {
-                    // Redirect to Stripe checkout
-                    if (response.data?.url) {
+                    // Redirect to Stripe checkout (require https:)
+                    if (response.data?.url && isSafeHttpsUrl(response.data.url)) {
                         window.location.href = response.data.url;
+                    } else if (response.data?.url) {
+                        this.error.set('Invalid checkout redirect URL');
                     }
                 }),
                 catchError((err) => {
@@ -564,6 +567,9 @@ export class PaymentService {
     redirectToBoldCheckout(config: BoldCheckoutConfig): void {
         if (!config.url) {
             throw new Error('bold_missing_checkout_url');
+        }
+        if (!isSafeHttpsUrl(config.url)) {
+            throw new Error('bold_invalid_checkout_url');
         }
 
         window.location.href = config.url;

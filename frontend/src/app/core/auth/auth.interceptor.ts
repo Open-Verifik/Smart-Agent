@@ -16,7 +16,9 @@ import {
 import { RequestAccessDialogComponent } from 'app/core/permissions/request-access-dialog/request-access-dialog.component';
 import { StaffPermissionService } from 'app/core/permissions/staff-permission.service';
 import { StaffAction, StaffResource } from 'app/core/permissions/staff-permission.types';
+import { isTrustedApiUrl } from 'app/core/security/safe-url.util';
 import { SessionService } from 'app/core/services/session.service';
+import { environment } from 'environments/environment';
 import { Observable, catchError, throwError } from 'rxjs';
 
 // Flag to prevent multiple session expiration handlers from running
@@ -50,7 +52,13 @@ export const authInterceptor = (
     // catch and delete the access token from the local storage while logging
     // the user out from the app.
     const token = authService.accessToken;
-    if (token && token.trim() !== '' && !AuthUtils.isTokenExpired(token)) {
+    if (
+        !req.headers.has('Authorization') &&
+        isTrustedApiUrl(req.url) &&
+        token &&
+        token.trim() !== '' &&
+        !AuthUtils.isTokenExpired(token)
+    ) {
         newReq = req.clone({
             headers: req.headers.set('Authorization', 'Bearer ' + token),
         });
@@ -114,16 +122,20 @@ export const authInterceptor = (
 
                     if (isBackendApiCall && hasWalletAuth) {
                         // User has wallet auth, just log the error and let the request fail gracefully
-                        console.warn(
-                            '[AuthInterceptor] Backend API 401 with wallet auth, skipping logout:',
-                            error.url
-                        );
+                        if (!environment.production) {
+                            console.warn(
+                                '[AuthInterceptor] Backend API 401 with wallet auth, skipping logout:',
+                                error.url
+                            );
+                        }
                     } else if (isSessionExpired || !isBackendApiCall) {
                         // Session is definitely expired or this is a non-backend call
                         handleSessionExpiration(authService, sessionService, router);
                     } else {
                         // Backend API call without clear session expiration - just log
-                        console.error('[AuthInterceptor] Backend API 401 Error:', error);
+                        if (!environment.production) {
+                            console.error('[AuthInterceptor] Backend API 401 Error:', error.status, error.url);
+                        }
                     }
                 }
             }
@@ -162,13 +174,17 @@ function handleSessionExpiration(
 ): void {
     // Prevent multiple handlers from running simultaneously
     if (isHandlingSessionExpiration) {
-        console.warn('[AuthInterceptor] Already handling session expiration, skipping...');
+        if (!environment.production) {
+            console.warn('[AuthInterceptor] Already handling session expiration, skipping...');
+        }
         return;
     }
 
     isHandlingSessionExpiration = true;
 
-    console.log('[AuthInterceptor] Session expired, cleaning up...');
+    if (!environment.production) {
+        console.log('[AuthInterceptor] Session expired, cleaning up...');
+    }
 
     // Sign out through auth service (which now properly clears localStorage)
     authService.signOut();

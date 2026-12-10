@@ -209,6 +209,6 @@ export class SetupIntegrationsComponent implements OnInit, OnChanges {
     }
 
     openWebhookSettings(): void {
-        window.open('/smart-monitor/webhooks', '_blank');
+        window.open('/smart-monitor/webhooks', '_blank', 'noopener,noreferrer');
     }
 }
