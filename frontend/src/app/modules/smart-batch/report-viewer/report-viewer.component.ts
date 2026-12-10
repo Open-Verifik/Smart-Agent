@@ -28,7 +28,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { fuseAnimations } from '@fuse/animations';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -170,15 +170,11 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
     private _composedReportsLoadSeq = 0;
 
     /** Server-rendered HTML (same pipeline as PDF) for the PDF tab preview. */
-    htmlPreviewUrl = signal<SafeResourceUrl | null>(null);
+    htmlPreviewDoc = signal<SafeHtml | null>(null);
     htmlPreviewLoading = signal(false);
     htmlPreviewError = signal<string | null>(null);
-    /** Full document height so the iframe does not scroll; the panel scrolls instead. */
-    htmlPreviewIframeHeightPx = signal<number | null>(null);
-    private _htmlPreviewObjectUrl: string | null = null;
     private readonly _htmlPreviewRequest$ = new Subject<void>();
     private _htmlPreviewLoadSeq = 0;
-    private _htmlPreviewContextAbort: AbortController | null = null;
 
     // Step results layout: ordered list of step blocks (sequence + label)
     stepBlocksOrder = signal<StepBlockDescriptor[]>([]);
@@ -591,102 +587,12 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
             .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
             .replace(/<script\b[^>]*\/?>/gi, '')
             .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
-        const previewObjectUrl = URL.createObjectURL(new Blob([safeHtml], { type: 'text/html' }));
-        this._htmlPreviewObjectUrl = previewObjectUrl;
-        this.htmlPreviewUrl.set(this._sanitizer.bypassSecurityTrustResourceUrl(previewObjectUrl));
+        this.htmlPreviewDoc.set(this._sanitizer.bypassSecurityTrustHtml(safeHtml));
         this.htmlPreviewError.set(null);
-        this.htmlPreviewIframeHeightPx.set(null);
     }
 
     private _releaseHtmlPreviewUrl(): void {
-        this._unbindHtmlPreviewContextMenu();
-        if (this._htmlPreviewObjectUrl) {
-            URL.revokeObjectURL(this._htmlPreviewObjectUrl);
-            this._htmlPreviewObjectUrl = null;
-        }
-        this.htmlPreviewUrl.set(null);
-        this.htmlPreviewIframeHeightPx.set(null);
-    }
-
-    onHtmlPreviewIframeLoad(event: Event): void {
-        const iframe = event.target as HTMLIFrameElement | null;
-        if (!iframe) return;
-        this._applyIframeTextCase(iframe);
-        this._bindHtmlPreviewContextMenu(iframe);
-        this._syncHtmlPreviewIframeHeight(iframe);
-        window.setTimeout(() => this._syncHtmlPreviewIframeHeight(iframe), 150);
-        window.setTimeout(() => this._syncHtmlPreviewIframeHeight(iframe), 600);
-    }
-
-    private _applyIframeTextCase(iframe: HTMLIFrameElement): void {
-        try {
-            const doc = iframe.contentDocument;
-            if (!doc) return;
-            doc.querySelectorAll<HTMLElement>('[style*="--text-case"]').forEach((host) => {
-                const mode = host.style.getPropertyValue('--text-case').trim();
-                if (!isReportTextCase(mode) || (mode !== 'sentence' && mode !== 'title')) return;
-                const walker = doc.createTreeWalker(host, NodeFilter.SHOW_TEXT);
-                for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-                    if (node.parentElement?.closest('[style*="--text-case"]') !== host) continue;
-                    if (node.nodeValue) {
-                        node.nodeValue = applyTextCase(node.nodeValue, mode);
-                    }
-                }
-            });
-        } catch {
-            /* ignore cross-origin access */
-        }
-    }
-
-    private _bindHtmlPreviewContextMenu(iframe: HTMLIFrameElement): void {
-        this._htmlPreviewContextAbort?.abort();
-        const doc = iframe.contentDocument;
-        if (!doc) return;
-        const abort = new AbortController();
-        this._htmlPreviewContextAbort = abort;
-        const onContextMenu = (event: MouseEvent) => {
-            event.preventDefault();
-            event.stopPropagation();
-            const rect = iframe.getBoundingClientRect();
-            this._ngZone.run(() =>
-                this._openPreviewContextMenu(rect.left + event.clientX, rect.top + event.clientY)
-            );
-        };
-        const onClick = () => this._ngZone.run(() => this.closePreviewContextMenu());
-        doc.addEventListener('contextmenu', onContextMenu, { signal: abort.signal });
-        doc.addEventListener('click', onClick, { signal: abort.signal });
-    }
-
-    private _unbindHtmlPreviewContextMenu(): void {
-        this._htmlPreviewContextAbort?.abort();
-        this._htmlPreviewContextAbort = null;
-    }
-
-    private _syncHtmlPreviewIframeHeight(iframe: HTMLIFrameElement): void {
-        try {
-            const doc = iframe.contentDocument;
-            if (!doc) return;
-            const root = doc.documentElement;
-            const body = doc.body;
-            const sheets = doc.querySelectorAll('.report-paper, .report-page');
-            let sheetBottom = 0;
-            sheets.forEach((sheet) => {
-                const rect = sheet.getBoundingClientRect();
-                const scrollTop = doc.scrollingElement?.scrollTop ?? body?.scrollTop ?? 0;
-                sheetBottom = Math.max(sheetBottom, rect.bottom + scrollTop);
-            });
-            const paddingBottom = body ? Number.parseFloat(doc.defaultView?.getComputedStyle(body).paddingBottom || '0') : 0;
-            const height = Math.max(
-                root?.scrollHeight ?? 0,
-                root?.offsetHeight ?? 0,
-                body?.scrollHeight ?? 0,
-                body?.offsetHeight ?? 0,
-                Math.ceil(sheetBottom + paddingBottom)
-            );
-            if (height > 0) this.htmlPreviewIframeHeightPx.set(height);
-        } catch {
-            /* sandbox without same-origin — keep fallback min height */
-        }
+        this.htmlPreviewDoc.set(null);
     }
 
     private _batchStepsForSample(): SampleReportData['steps'] {

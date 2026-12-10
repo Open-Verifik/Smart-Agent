@@ -13,6 +13,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { isSafeHttpsUrl } from 'app/core/security/safe-url.util';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
 import { UserService } from 'app/core/user/user.service';
 import type { BringBackOffer } from 'app/core/user/user.types';
@@ -342,7 +343,7 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
             .subscribe({
                 next: (response) => {
                     this.isLoading = false;
-                    if (response?.data?.url) {
+                    if (response?.data?.url && isSafeHttpsUrl(response.data.url)) {
                         window.open(response.data.url, '_self');
                     }
                 },
@@ -374,7 +375,7 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
         if (!feature?.code) return;
         const baseUrl = window.location.origin;
         const postmanUrl = `${baseUrl}/postman?code=${encodeURIComponent(feature.code)}`;
-        window.open(postmanUrl, '_blank');
+        window.open(postmanUrl, '_blank', 'noopener,noreferrer');
     }
 
     showEndpointUrlToast(feature: AppFeature): void {
@@ -474,7 +475,7 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
     manageBilling(): void {
         this._subscriptionService.createPortalSession().subscribe({
             next: (response) => {
-                if (response?.data?.url) {
+                if (response?.data?.url && isSafeHttpsUrl(response.data.url)) {
                     window.open(response.data.url, '_self');
                 }
             },

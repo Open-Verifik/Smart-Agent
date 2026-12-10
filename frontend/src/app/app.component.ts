@@ -3,7 +3,6 @@ import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
 import { AuthService } from 'app/core/auth/auth.service';
-import { AuthUtils } from 'app/core/auth/auth.utils';
 import { isStaffSessionRevoked } from 'app/core/auth/session-rejection';
 import { AuthApiService } from 'app/core/services/auth-api.service';
 import { SessionService } from 'app/core/services/session.service';
@@ -58,8 +57,9 @@ export class AppComponent implements OnInit {
     }
 
     /**
-     * Captures and validates authentication tokens provided via URL query parameters.
-     * This allows for SSO (Single Sign-On) handovers from external platforms.
+     * Strips sensitive `token` / `user` query parameters from arbitrary routes without
+     * establishing or overwriting authentication state. SSO handoffs are restricted
+     * to dedicated callback routes (`/bridge`, `/smart-access-callback`).
      * @private
      */
     private _captureTokenFromUrl(): void {
@@ -70,10 +70,11 @@ export class AppComponent implements OnInit {
 
         const path = window.location.pathname || '';
 
-        // Bridge and SmartAccess test callback routes handle incoming tokens directly without /v2/auth/project-login.
+        // Dedicated callback routes own their own query parameter lifecycle.
         if (
             path.includes('/bridge') ||
             path.includes('/proposal') ||
+            path.includes('/payment-return') ||
             path.includes('/smart-access-callback') ||
             path.includes('/smart-access-preview')
         ) {
@@ -82,53 +83,24 @@ export class AppComponent implements OnInit {
 
         const currentUrl = new URL(window.location.href);
         const urlParams = currentUrl.searchParams;
-        const tokenFromUrl = urlParams.get('token');
-        const userFromUrl = urlParams.get('user');
-        const projectType = (urlParams.get('type') || '').trim();
-        const isAccessAppHandoff = ['onboarding', 'login', 'admin-login'].includes(projectType);
+        const hasSensitiveParam = urlParams.has('token') || urlParams.has('user');
 
-        if (!tokenFromUrl) {
+        if (!hasSensitiveParam) {
             return;
         }
 
-        // Exchange tokens must go through /bridge (project-login), not /v2/auth/session.
-        if (isAccessAppHandoff) {
-            window.location.replace(`/bridge?${urlParams.toString()}`);
-            return;
-        }
-
-        // Detect user switch: If we already have a session for a different user, clear it first
-        const currentToken = localStorage.getItem('accessToken');
-        if (currentToken && currentToken !== tokenFromUrl) {
-            console.log('[AppComponent] Switching user context based on URL token');
-            this._authService.signOut(true);
-        }
-
-        console.log('[AppComponent] Provisioning session from URL token');
-        AuthUtils.storeAccessToken(tokenFromUrl);
-        this._authService.accessToken = tokenFromUrl;
-
-        // If user profile data was also provided, hydrate the local state
-        if (userFromUrl) {
-            try {
-                const decodedUser = JSON.parse(atob(userFromUrl));
-                localStorage.setItem('verifik_account', JSON.stringify(decodedUser));
-                this._userService.user = decodedUser;
-            } catch (e) {
-                console.warn('[AppComponent] Failed to decode user data from URL', e);
-            }
-        }
-
-        // Strip sensitive token/user query parameters while keeping the destination screen path
+        // Strip sensitive token/user query parameters without trusting or storing them.
         urlParams.delete('token');
         urlParams.delete('user');
         const remainingQuery = urlParams.toString();
         const cleanedUrl = `${currentUrl.pathname}${remainingQuery ? `?${remainingQuery}` : ''}${currentUrl.hash}`;
-        window.history.replaceState(
-            window.history.state,
-            typeof document !== 'undefined' ? document.title : '',
-            cleanedUrl
-        );
+        if (window.history?.replaceState) {
+            window.history.replaceState(
+                window.history.state,
+                typeof document !== 'undefined' ? document.title : '',
+                cleanedUrl
+            );
+        }
     }
 
     /**

@@ -492,15 +492,12 @@
                                                             {{ 'smartReport.retry' | transloco }}
                                                         </button>
                                                     </div>
-                                                } @else if (htmlPreviewUrl()) {
+                                                } @else if (htmlPreviewDoc()) {
                                                     <iframe
-                                                        [src]="htmlPreviewUrl()"
-                                                        sandbox="allow-same-origin"
-                                                        scrolling="no"
+                                                        [srcdoc]="htmlPreviewDoc()"
+                                                        sandbox=""
                                                         title="Report preview"
-                                                        class="block w-full border-0 bg-stone-100"
-                                                        [style.height.px]="htmlPreviewIframeHeightPx() ?? 480"
-                                                        (load)="onHtmlPreviewIframeLoad($event)"
+                                                        class="block h-[76vh] min-h-[640px] w-full border-0 bg-stone-100"
                                                     ></iframe>
                                                 } @else {
                                                     <div
@@ -510,7 +507,7 @@
                                                         <p class="text-sm">{{ 'smartReport.rendering' | transloco }}</p>
                                                     </div>
                                                 }
-                                                @if (!pdfSafeUrl() && htmlPreviewLoading() && htmlPreviewUrl()) {
+                                                @if (!pdfSafeUrl() && htmlPreviewLoading() && htmlPreviewDoc()) {
                                                     <div
                                                         class="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center bg-white/60 dark:bg-gray-950/60"
                                                     >

@@ -285,7 +285,7 @@ export class ProposalViewerComponent implements OnInit, OnDestroy {
     downloadPdf(): void {
         if (!this.shareToken) return;
 
-        window.open(this._proposalService.getPdfUrl(this.shareToken, this.activeLang), '_blank');
+        window.open(this._proposalService.getPdfUrl(this.shareToken, this.activeLang), '_blank', 'noopener,noreferrer');
     }
 
     printPdf(): void {
