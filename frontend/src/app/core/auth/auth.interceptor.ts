@@ -99,10 +99,11 @@ export const authInterceptor = (
 
                     // Skip auto-logout for backend API calls with valid wallet-only auth
                     // This allows x402 (wallet-based) operations to continue even if Web2 token is expired
+                    // `api.verifik.co` also matches internal `*-api.verifik.co` hosts, so
+                    // those names are not spelled in the client bundle.
                     const isBackendApiCall =
                         req.url.includes('ai.verifik.co') ||
                         req.url.includes('api/') ||
-                        req.url.includes('sandbox-api.verifik.co') ||
                         req.url.includes('api.verifik.co') ||
                         req.url.includes('verifik.app') ||
                         req.url.includes('localhost:3006') ||

@@ -19,6 +19,25 @@
       "framework": "vite"
     }
   },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        {
+          "key": "Permissions-Policy",
+          "value": "accelerometer=(), autoplay=(self), camera=(self), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(self), usb=()"
+        },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://checkout.bold.co https://*.bold.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' blob: data: https://*.verifik.co wss://*.verifik.co https://*.quiknode.pro wss://*.quiknode.pro https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://hooks.stripe.com https://checkout.bold.co https://*.bold.co https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; frame-src 'self' blob: data: https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://m.stripe.network https://checkout.bold.co https://*.bold.co; worker-src 'self' blob:; manifest-src 'self'; form-action 'self' https://*.verifik.co https://checkout.bold.co https://*.bold.co https://hooks.stripe.com; frame-ancestors 'none'"
+        }
+      ]
+    }
+  ],
   "rewrites": [
     { "source": "/mcp", "destination": { "service": "backend" } },
     { "source": "/api/mcp", "destination": { "service": "backend" } },

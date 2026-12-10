@@ -6,6 +6,13 @@ import {
 } from './mcp-config-builder.util';
 import { buildMcpCountryEnvValue, VERIFIK_MCP_CONFIG } from './verifik-mcp.config';
 
+describe('VERIFIK_MCP_CONFIG env defaults', () => {
+    it('sends sandbox MCP clients to the public sandbox app', () => {
+        expect(VERIFIK_MCP_CONFIG.envDefaults.apiBaseStaging).toBe('https://sandbox.verifik.co');
+        expect(JSON.stringify(VERIFIK_MCP_CONFIG.envDefaults)).not.toContain('sandbox-api.verifik.co');
+    });
+});
+
 describe('buildMcpCountryEnvValue', () => {
     it('returns undefined when no country is selected', () => {
         expect(buildMcpCountryEnvValue(null, true)).toBeUndefined();
