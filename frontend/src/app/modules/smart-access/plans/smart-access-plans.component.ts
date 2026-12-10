@@ -759,7 +759,7 @@ export class SmartAccessPlansComponent implements OnInit {
         };
 
         const lang = this._translocoService.getActiveLang();
-        window.open(url[lang] || url['en'], '_blank');
+        window.open(url[lang] || url['en'], '_blank', 'noopener,noreferrer');
     }
 
     capitalizeFirstLetter(str: string): string {

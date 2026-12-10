@@ -94,24 +94,17 @@ export class AuthService {
     /**
      * Sign in using the access token
      */
-    signInUsingToken(): Observable<any> {
+    signInUsingToken(): Observable<boolean> {
         // Sign in using the token
         return this._httpClient
             .post(this.resolveUrl('api/auth/sign-in-with-token'), {
                 accessToken: this.accessToken,
             })
             .pipe(
-                catchError(() => of(false)),
                 switchMap((response: any) => {
-                    // Replace the access token with the new one if it's available on
-                    // the response object.
-                    //
-                    // This is an added optional step for better security. Once you sign
-                    // in using the token, you should generate a new one on the server
-                    // side and attach it to the response object. Then the following
-                    // piece of code can replace the token with the refreshed one.
-                    if (response.accessToken) {
-                        // this.accessToken = response.accessToken; // Removed fake JWT token storage
+                    if (!response || !response.user) {
+                        this._authenticated = false;
+                        return of(false);
                     }
 
                     // Set the authenticated flag to true
@@ -122,6 +115,10 @@ export class AuthService {
 
                     // Return true
                     return of(true);
+                }),
+                catchError(() => {
+                    this._authenticated = false;
+                    return of(false);
                 })
             );
     }

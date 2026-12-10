@@ -41,7 +41,7 @@ import {
 } from '../report-chart.util';
 import { reportDateStampForPath, substituteReportPlaceholders } from '../report-date-stamp.util';
 import { isExternalReportHref, reportClickHref, reportJumpAnchorId } from '../report-jump.util';
-import { colorIconSvg } from '../report-icon.util';
+import { colorIconSvg, sanitizeIconSvg } from '../report-icon.util';
 import {
     ReportCellPart,
     ReportHeaderLogo,
@@ -423,6 +423,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     });
     /** Same SafeHtml instance per markup so `[innerHTML]` does not repaint every check. */
     private _iconMarkupCache = new Map<string, SafeHtml>();
+    private _sanitizedIconCache = new Map<string, string | null>();
     private _autolinkCache = new Map<string, SafeHtml>();
     private _sheetChunksWeakCache = new WeakMap<ReportSection, { dataRef: unknown; chunks: LayoutSheetChunk[] }>();
     private _sheetChunksSigCache = new Map<string, { sig: string; dataRef: unknown; chunks: LayoutSheetChunk[] }>();
@@ -5605,12 +5606,19 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     }
 
     /**
-     * `iconSvg` was cleaned by `sanitizeIconSvg` when inserted; the server cleans it
-     * again before printing. Coloring only rewrites paint attributes.
+     * Always re-sanitize stored `iconSvg` on read before coloring and trusting,
+     * defending against legacy or tampered template records.
      */
     iconMarkup(section: ReportSection): SafeHtml | null {
         if (!section.iconSvg) return null;
-        const markup = colorIconSvg(section.iconSvg, this.shapeFill(section), Boolean(section.iconKeepColors));
+        let sanitized = this._sanitizedIconCache.get(section.iconSvg);
+        if (sanitized === undefined) {
+            if (this._sanitizedIconCache.size > 200) this._sanitizedIconCache.clear();
+            sanitized = sanitizeIconSvg(section.iconSvg);
+            this._sanitizedIconCache.set(section.iconSvg, sanitized);
+        }
+        if (!sanitized) return null;
+        const markup = colorIconSvg(sanitized, this.shapeFill(section), Boolean(section.iconKeepColors));
         let safe = this._iconMarkupCache.get(markup);
         if (!safe) {
             if (this._iconMarkupCache.size > 200) this._iconMarkupCache.clear();

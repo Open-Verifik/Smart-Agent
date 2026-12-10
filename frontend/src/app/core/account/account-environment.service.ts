@@ -201,7 +201,11 @@ export class AccountEnvironmentService {
 
     /** Fetches current KYB tier & business registration dossier without failing unauthenticated/legacy callers. */
     loadKybStatus(): void {
-        if (!this._sessionService.hasValidAuthentication() || this.kybStatusLoading()) {
+        if (
+            !this._sessionService.hasValidAuthentication() ||
+            this.kybStatusLoading() ||
+            typeof this._paymentService?.getMyKyb !== 'function'
+        ) {
             return;
         }
 
