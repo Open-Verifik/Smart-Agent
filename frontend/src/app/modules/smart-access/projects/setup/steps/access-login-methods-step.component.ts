@@ -23,23 +23,23 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 const DOC_LINKS: Record<number, Record<'en' | 'es', string>> = {
     1: {
         en: 'https://docs.verifik.co/smartaccess',
-        es: 'https://docs.verifik.co/verifik-es/smartaccess',
+        es: 'https://docs.verifik.co/verifik-es/acceso-inteligente',
     },
     2: {
         en: 'https://docs.verifik.co/smartaccess',
-        es: 'https://docs.verifik.co/verifik-es/smartaccess',
+        es: 'https://docs.verifik.co/verifik-es/acceso-inteligente',
     },
     3: {
         en: 'https://docs.verifik.co/smartaccess',
-        es: 'https://docs.verifik.co/verifik-es/smartaccess',
+        es: 'https://docs.verifik.co/verifik-es/acceso-inteligente',
     },
     4: {
         en: 'https://docs.verifik.co/smartaccess',
-        es: 'https://docs.verifik.co/verifik-es/smartaccess',
+        es: 'https://docs.verifik.co/verifik-es/acceso-inteligente',
     },
     5: {
         en: 'https://docs.verifik.co/smartaccess',
-        es: 'https://docs.verifik.co/verifik-es/smartaccess',
+        es: 'https://docs.verifik.co/verifik-es/acceso-inteligente',
     },
 };
 
