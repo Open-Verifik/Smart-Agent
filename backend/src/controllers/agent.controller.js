@@ -1,36 +1,34 @@
-const AgentModule = require("../modules/agent.module");
-const ConversationRepository = require("../repositories/conversation.repository");
-const { redactMessageForPersistence } = require("../utils/chat-response-redact.util");
-
-/**
- * Handle chat request
- * POST /api/agent/chat
- */
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { ensureStorageDir } = require("../utils/storageDir");
 
-/**
- * Decodes the unverified payload claim from a Bearer JWT to derive a stable user owner ID
- * when explicit walletAddress/paymentWallet isn't supplied in Credits mode.
- * @param {string|null|undefined} token
- * @returns {string|null}
- */
-const extractOwnerFromJwt = (token) => {
-	if (!token || typeof token !== "string") return null;
-	const raw = token.replace(/^Bearer\s+/i, "").trim();
-	const parts = raw.split(".");
-	if (parts.length < 2) return null;
-	try {
-		const payloadJson = Buffer.from(parts[1], "base64url").toString("utf8");
-		const payload = JSON.parse(payloadJson);
-		const candidate = payload?.sub || payload?._id || payload?.clientId || payload?.id || null;
-		return candidate ? String(candidate) : null;
-	} catch {
-		return null;
+const AgentModule = require("../modules/agent.module");
+const ConversationRepository = require("../repositories/conversation.repository");
+const { redactMessageForPersistence } = require("../utils/chat-response-redact.util");
+const { validateChatRequest, trimHistory } = require("../utils/chat-limits.util");
+const { ensureStorageDir } = require("../utils/storageDir");
+const { verifyCallerSession } = require("../utils/session-auth.util");
+const {
+	validateUploadedImageDataUrl,
+	signUploadUrl,
+} = require("../utils/upload-security.util");
+
+const timingSafeSecretEqual = (provided, expected) => {
+	if (typeof provided !== "string" || typeof expected !== "string" || !provided || !expected) {
+		return false;
 	}
+	const providedDigest = crypto.createHash("sha256").update(provided, "utf8").digest();
+	const expectedDigest = crypto.createHash("sha256").update(expected, "utf8").digest();
+	return crypto.timingSafeEqual(providedDigest, expectedDigest) && provided.length === expected.length;
 };
+
+const isOwnerMatch = (conversation, ownerId) =>
+	Boolean(
+		conversation &&
+			conversation.owner_address &&
+			ownerId &&
+			String(conversation.owner_address).toLowerCase() === String(ownerId).toLowerCase()
+	);
 
 /**
  * Handle chat request
@@ -38,6 +36,13 @@ const extractOwnerFromJwt = (token) => {
  */
 const chat = async (ctx) => {
 	try {
+		const limits = validateChatRequest(ctx.request.body);
+		if (!limits.ok) {
+			ctx.status = limits.status;
+			ctx.body = { error: limits.error };
+			return;
+		}
+
 		const {
 			message,
 			conversationId,
@@ -57,55 +62,68 @@ const chat = async (ctx) => {
 			return;
 		}
 
-		// If success, record validation proof on-chain (ERC8004)
+		const headerToken = ctx.headers?.authorization
+			? String(ctx.headers.authorization).replace(/^Bearer\s+/i, "").trim()
+			: null;
+		const effectiveToken = userToken || headerToken || null;
+		const session = await verifyCallerSession(ctx, { bodyToken: userToken });
+
 		let conversation = null;
 		let history = [];
 
 		if (conversationId) {
+			if (!session.authenticated) {
+				ctx.status = 401;
+				ctx.body = { error: "Authentication required to access saved conversations" };
+				return;
+			}
 			conversation = ConversationRepository.get(conversationId);
-			if (conversation) {
-				history = conversation.messages;
+			if (!conversation) {
+				ctx.status = 404;
+				ctx.body = { error: "Conversation not found" };
+				return;
+			}
+			if (!isOwnerMatch(conversation, session.ownerId)) {
+				ctx.status = 403;
+				ctx.body = { error: "Unauthorized access to this conversation" };
+				return;
+			}
+			history = trimHistory(conversation.messages);
+		}
+
+		// Validate uploaded images with strict MIME allowlist + magic-byte inspection
+		const processedImages = [];
+		if (images && Array.isArray(images)) {
+			for (const imgBase64 of images) {
+				const validated = validateUploadedImageDataUrl(imgBase64);
+				if (!validated.ok) {
+					ctx.status = 400;
+					ctx.body = { error: validated.error };
+					return;
+				}
+
+				let signedUrl = null;
+				// Only persist uploaded KYC images when tied to an authenticated conversation
+				if (session.authenticated) {
+					const filename = `${Date.now()}_${crypto.randomBytes(16).toString("hex")}.${validated.ext}`;
+					const uploadDir = ensureStorageDir("uploads");
+					if (uploadDir) {
+						try {
+							fs.writeFileSync(path.join(uploadDir, filename), validated.buffer, { mode: 0o600 });
+							signedUrl = signUploadUrl(filename);
+						} catch (writeErr) {
+							console.warn("[AgentController] Failed to persist upload:", writeErr.message);
+						}
+					}
+				}
+
+				processedImages.push({
+					mimeType: validated.mimeType,
+					data: validated.base64,
+					url: signedUrl,
+				});
 			}
 		}
-
-		// Process Images if any
-		let processedImages = [];
-		if (images && Array.isArray(images)) {
-			processedImages = images
-				.map((imgBase64) => {
-					// imgBase64 might be "data:image/png;base64,..."
-					// We want to extract the base64 part for saving, but might keep full string for Gemini?
-					// Gemini expects base64 string without header in 'inlineData'.
-					const matches = imgBase64.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
-
-					if (matches && matches.length === 3) {
-						const mimeType = matches[1];
-						const data = matches[2];
-
-						// Save to disk for persistence
-						const filename = `${Date.now()}_${crypto.randomBytes(4).toString("hex")}.${mimeType.split("/")[1]}`;
-						const uploadDir = ensureStorageDir("uploads");
-						if (uploadDir) {
-							try {
-								fs.writeFileSync(path.join(uploadDir, filename), Buffer.from(data, "base64"));
-							} catch (writeErr) {
-								console.warn("[AgentController] Failed to persist upload:", writeErr.message);
-							}
-						}
-
-						return {
-							mimeType,
-							data, // Base64 for Gemini
-							url: `/api/uploads/${filename}`, // For frontend/history
-						};
-					}
-					return null;
-				})
-				.filter((i) => i !== null);
-		}
-
-		const headerToken = ctx.headers?.authorization ? String(ctx.headers.authorization).replace(/^Bearer\s+/i, "").trim() : null;
-		const effectiveToken = userToken || headerToken || null;
 
 		const response = await AgentModule.chatWithAgent(
 			message || "Analyze this image",
@@ -126,10 +144,13 @@ const chat = async (ctx) => {
 			return;
 		}
 
-		// Now we persist
-		// 1. System Message (Payment Confirmation) - if paymentTx exists
-		let messagesToSave = [];
+		// Stateless anonymous chat: do not persist conversation state on disk
+		if (!session.authenticated) {
+			ctx.body = { ...response };
+			return;
+		}
 
+		const messagesToSave = [];
 		if (paymentTx) {
 			messagesToSave.push({
 				role: "system",
@@ -137,36 +158,33 @@ const chat = async (ctx) => {
 			});
 		}
 
-		// 2. User Message
 		const userMsg = {
 			role: "user",
-			content: message || "", // Ensure content is never undefined
-			images: processedImages.map((img) => img.url), // Store URLs in history, not base64
+			content: message || "",
+			images: processedImages.map((img) => img.url).filter(Boolean),
 		};
 		messagesToSave.push(userMsg);
 
-		// 3. Assistant Message (response) — persist without large base64 blobs
 		const assistantMsg = redactMessageForPersistence(response);
 		messagesToSave.push(assistantMsg);
 
 		if (conversation) {
 			ConversationRepository.appendMessages(conversationId, messagesToSave);
-			ctx.body = { ...response, conversationId: conversationId };
+			ctx.body = { ...response, conversationId };
 		} else {
-			const owner = paymentWallet || extractOwnerFromJwt(effectiveToken) || null;
-			conversation = ConversationRepository.create(owner, message || "Image Analysis");
+			conversation = ConversationRepository.create(session.ownerId, message || "Image Analysis");
 			ConversationRepository.appendMessages(conversation.id, messagesToSave);
 			ctx.body = { ...response, conversationId: conversation.id };
 		}
 	} catch (error) {
-		console.error("Agent Controller Error:", error.message);
-		if (error.status === 503) {
+		console.error("Agent Controller Error:", error?.message || "unknown");
+		if (error && error.status === 503) {
 			ctx.status = 503;
 			ctx.body = { error: "Assistant temporarily unavailable" };
 			return;
 		}
 		ctx.status = 500;
-		ctx.body = { error: error.message };
+		ctx.body = { error: "Chat request failed. Please try again." };
 	}
 };
 
@@ -180,9 +198,9 @@ const getInfo = async (ctx) => {
 		}
 		ctx.body = agentInfo;
 	} catch (error) {
-		console.error("Agent Info Controller Error:", error);
+		console.error("Agent Info Controller Error:", error?.message || "unknown");
 		ctx.status = 500;
-		ctx.body = { error: error.message };
+		ctx.body = { error: "Failed to load agent info" };
 	}
 };
 
@@ -200,24 +218,31 @@ const getAgentCard = async (ctx) => {
 		}
 		ctx.body = agentCard;
 	} catch (error) {
-		console.error("Agent Card Controller Error:", error);
+		console.error("Agent Card Controller Error:", error?.message || "unknown");
 		ctx.status = 500;
-		ctx.body = { error: error.message };
+		ctx.body = { error: "Failed to load agent card" };
 	}
 };
 
 /**
  * GET /api/agent/conversations
- * Query: ?walletAddress=0x...
+ * Requires verified Verifik session token; ignores raw walletAddress query param.
  */
 const listConversations = async (ctx) => {
 	try {
-		const { walletAddress } = ctx.query;
-		const list = ConversationRepository.list(walletAddress);
+		const session = await verifyCallerSession(ctx);
+		if (!session.authenticated) {
+			ctx.status = 401;
+			ctx.body = { error: "Authentication required" };
+			return;
+		}
+
+		const list = ConversationRepository.list(session.ownerId);
 		ctx.body = list;
 	} catch (error) {
+		console.error("List Conversations Error:", error?.message || "unknown");
 		ctx.status = 500;
-		ctx.body = { error: error.message };
+		ctx.body = { error: "Failed to list conversations" };
 	}
 };
 
@@ -226,9 +251,14 @@ const listConversations = async (ctx) => {
  */
 const getHistory = async (ctx) => {
 	try {
-		const { conversationId } = ctx.params;
-		const { walletAddress } = ctx.query;
+		const session = await verifyCallerSession(ctx);
+		if (!session.authenticated) {
+			ctx.status = 401;
+			ctx.body = { error: "Authentication required" };
+			return;
+		}
 
+		const { conversationId } = ctx.params;
 		const conversation = ConversationRepository.get(conversationId);
 		if (!conversation) {
 			ctx.status = 404;
@@ -236,19 +266,17 @@ const getHistory = async (ctx) => {
 			return;
 		}
 
-		// Security Check: Verify Ownership
-		if (conversation.owner_address) {
-			if (!walletAddress || conversation.owner_address.toLowerCase() !== walletAddress.toLowerCase()) {
-				ctx.status = 403;
-				ctx.body = { error: "Unauthorized access to this conversation" };
-				return;
-			}
+		if (!isOwnerMatch(conversation, session.ownerId)) {
+			ctx.status = 403;
+			ctx.body = { error: "Unauthorized access to this conversation" };
+			return;
 		}
 
 		ctx.body = conversation;
 	} catch (error) {
+		console.error("Get History Error:", error?.message || "unknown");
 		ctx.status = 500;
-		ctx.body = { error: error.message };
+		ctx.body = { error: "Failed to retrieve conversation history" };
 	}
 };
 
@@ -258,30 +286,41 @@ const getHistory = async (ctx) => {
  */
 const updateConversation = async (ctx) => {
 	try {
-		const { conversationId } = ctx.params;
-		const { title, walletAddress } = ctx.request.body;
-
-		if (!title) {
-			ctx.status = 400;
-			ctx.body = { error: "Title is required" };
+		const session = await verifyCallerSession(ctx);
+		if (!session.authenticated) {
+			ctx.status = 401;
+			ctx.body = { error: "Authentication required" };
 			return;
 		}
 
-		// Security Check
-		const conversation = ConversationRepository.get(conversationId);
-		if (conversation && conversation.owner_address) {
-			if (!walletAddress || conversation.owner_address.toLowerCase() !== walletAddress.toLowerCase()) {
-				ctx.status = 403;
-				ctx.body = { error: "Unauthorized modification" };
-				return;
-			}
+		const { conversationId } = ctx.params;
+		const { title } = ctx.request.body || {};
+
+		if (!title || typeof title !== "string" || !title.trim() || title.length > 200) {
+			ctx.status = 400;
+			ctx.body = { error: "A valid title (1-200 characters) is required" };
+			return;
 		}
 
-		const updated = ConversationRepository.updateTitle(conversationId, title);
+		const conversation = ConversationRepository.get(conversationId);
+		if (!conversation) {
+			ctx.status = 404;
+			ctx.body = { error: "Conversation not found" };
+			return;
+		}
+
+		if (!isOwnerMatch(conversation, session.ownerId)) {
+			ctx.status = 403;
+			ctx.body = { error: "Unauthorized modification" };
+			return;
+		}
+
+		const updated = ConversationRepository.updateTitle(conversationId, title.trim());
 		ctx.body = updated;
 	} catch (error) {
-		ctx.status = 500; // Or 404 if not found (repo throws)
-		ctx.body = { error: error.message };
+		console.error("Update Conversation Error:", error?.message || "unknown");
+		ctx.status = 500;
+		ctx.body = { error: "Failed to update conversation" };
 	}
 };
 
@@ -290,57 +329,83 @@ const updateConversation = async (ctx) => {
  */
 const deleteConversation = async (ctx) => {
 	try {
-		const { conversationId } = ctx.params;
-		const { walletAddress } = ctx.query;
+		const session = await verifyCallerSession(ctx);
+		if (!session.authenticated) {
+			ctx.status = 401;
+			ctx.body = { error: "Authentication required" };
+			return;
+		}
 
-		// Security Check
+		const { conversationId } = ctx.params;
 		const conversation = ConversationRepository.get(conversationId);
-		if (conversation && conversation.owner_address) {
-			if (!walletAddress || conversation.owner_address.toLowerCase() !== walletAddress.toLowerCase()) {
-				ctx.status = 403;
-				ctx.body = { error: "Unauthorized deletion" };
-				return;
-			}
+		if (!conversation) {
+			ctx.status = 404;
+			ctx.body = { error: "Conversation not found" };
+			return;
+		}
+
+		if (!isOwnerMatch(conversation, session.ownerId)) {
+			ctx.status = 403;
+			ctx.body = { error: "Unauthorized deletion" };
+			return;
 		}
 
 		ConversationRepository.delete(conversationId);
 		ctx.body = { success: true };
 	} catch (error) {
+		console.error("Delete Conversation Error:", error?.message || "unknown");
 		ctx.status = 500;
-		ctx.body = { error: error.message };
+		ctx.body = { error: "Failed to delete conversation" };
 	}
 };
 
 /**
  * POST /api/agent/conversations
- * Body: { ownerAddress (optional) }
+ * Requires verified Verifik session token; ignores raw walletAddress body param.
  */
 const createConversation = async (ctx) => {
 	try {
-		// We can determine owner from token or body
-		// For now, let's accept it from body or infer for simple implementation
-		const { walletAddress, mode } = ctx.request.body || {};
-		const headerToken = ctx.headers?.authorization ? String(ctx.headers.authorization).replace(/^Bearer\s+/i, "").trim() : null;
-		let owner = null;
-		if ((mode === "x402" || mode === "credits" || !mode) && walletAddress) owner = walletAddress;
-		if (!owner) owner = extractOwnerFromJwt(headerToken);
+		const session = await verifyCallerSession(ctx);
+		if (!session.authenticated) {
+			ctx.status = 401;
+			ctx.body = { error: "Authentication required" };
+			return;
+		}
 
-		const conversation = ConversationRepository.create(owner, "");
+		const conversation = ConversationRepository.create(session.ownerId, "");
 		ctx.body = conversation;
 	} catch (error) {
+		console.error("Create Conversation Error:", error?.message || "unknown");
 		ctx.status = 500;
-		ctx.body = { error: error.message };
+		ctx.body = { error: "Failed to create conversation" };
 	}
 };
 
 /**
- * Generate proof for a tool execution
+ * Generate proof for a tool execution (internal-only, gated by INTERNAL_PROOF_SECRET)
  * POST /api/agent/proof
+ * Header: x-internal-proof-secret
  * Body: { toolName, args, result, paymentTx }
  */
 const generateProof = async (ctx) => {
+	const configuredSecret =
+		typeof process.env.INTERNAL_PROOF_SECRET === "string"
+			? process.env.INTERNAL_PROOF_SECRET.trim()
+			: "";
+	const providedSecret =
+		typeof ctx.get === "function"
+			? ctx.get("x-internal-proof-secret")
+			: ctx.headers?.["x-internal-proof-secret"] || "";
+
+	// Fail closed whenever INTERNAL_PROOF_SECRET is unset or does not match
+	if (!configuredSecret || !timingSafeSecretEqual(providedSecret, configuredSecret)) {
+		ctx.status = 403;
+		ctx.body = { error: "Forbidden" };
+		return;
+	}
+
 	try {
-		const { toolName, args, result, paymentTx } = ctx.request.body;
+		const { toolName, args, result, paymentTx } = ctx.request.body || {};
 
 		if (!toolName || !result || !paymentTx) {
 			ctx.status = 400;
@@ -348,9 +413,7 @@ const generateProof = async (ctx) => {
 			return;
 		}
 
-		// Use the recordValidationProof function from agent module
 		const { recordValidationProof } = require("../modules/agent.module");
-
 		const proof = await recordValidationProof(toolName, args, result, paymentTx);
 
 		if (proof) {
@@ -360,9 +423,9 @@ const generateProof = async (ctx) => {
 			ctx.body = { error: "Failed to generate proof" };
 		}
 	} catch (error) {
-		console.error("Proof Generation Error:", error);
+		console.error("Proof Generation Error:", error?.message || "unknown");
 		ctx.status = 500;
-		ctx.body = { error: error.message };
+		ctx.body = { error: "Failed to generate proof" };
 	}
 };
 

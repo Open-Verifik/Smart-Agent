@@ -327,7 +327,7 @@ export class FleetReportPdfPreviewDialogComponent implements OnInit, AfterViewIn
     openInNewTab(): void {
         if (!this.blobUrl) return;
 
-        window.open(this.blobUrl, '_blank', 'noopener');
+        window.open(this.blobUrl, '_blank', 'noopener,noreferrer');
     }
 
     close(): void {

@@ -8,6 +8,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { isSafeHttpsUrl } from 'app/core/security/safe-url.util';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
 import {
     extractClientSettingsPayload,
@@ -275,7 +276,9 @@ export class HumanAuthnPlansComponent implements OnInit {
         this._subscriptionService.createPortalSession({}).subscribe({
             next: (result) => {
                 const url = result?.data?.url;
-                if (url) window.location.href = url;
+                if (url && isSafeHttpsUrl(url)) {
+                    window.location.href = url;
+                }
             },
             error: () => {
                 this._snackBar.open(this._translocoService.translate('humanAuthnPlans.redirectError'), undefined, {
@@ -292,7 +295,7 @@ export class HumanAuthnPlansComponent implements OnInit {
             en: 'https://api.whatsapp.com/send?phone=573208184565&text=Hello!%20I%20am%20interested%20in%20a%20HumanAuthn%20enterprise%20plan.',
         };
 
-        window.open(urls[lang], '_blank');
+        window.open(urls[lang], '_blank', 'noopener,noreferrer');
     }
 
     checkout(): void {
@@ -337,7 +340,7 @@ export class HumanAuthnPlansComponent implements OnInit {
             request$.subscribe({
                 next: (session) => {
                     const url = session?.data?.url || session?.url;
-                    if (url) {
+                    if (url && isSafeHttpsUrl(url)) {
                         window.location.href = url;
                         return;
                     }

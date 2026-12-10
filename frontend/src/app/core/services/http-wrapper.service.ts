@@ -1,5 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { isTrustedApiUrl } from 'app/core/security/safe-url.util';
 import { Observable } from 'rxjs';
 import { finalize, retry } from 'rxjs/operators';
 
@@ -27,10 +28,15 @@ export class HttpWrapperService {
 
     const authToken: string = localStorage.getItem('accessToken') || '';
 
-    const headers: HttpHeaders = new HttpHeaders({
-      ...(authToken && { Authorization: `Bearer ${authToken}` }),
-      ...options.headers,
-    });
+    let headers: HttpHeaders =
+      options.headers instanceof HttpHeaders
+        ? options.headers
+        : new HttpHeaders(options.headers || {});
+
+    const hasAuthHeader = headers.keys().some((key) => key.toLowerCase() === 'authorization');
+    if (!hasAuthHeader && authToken.trim() !== '' && isTrustedApiUrl(url)) {
+      headers = headers.set('Authorization', `Bearer ${authToken}`);
+    }
 
     const requestOptions = {
       ...options,

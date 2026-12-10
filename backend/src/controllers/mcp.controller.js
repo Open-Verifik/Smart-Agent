@@ -7,6 +7,7 @@
  */
 
 const axios = require("axios");
+const net = require("net");
 const config = require("../config");
 const toolsManifest = require("../config/tools-manifest.json");
 const smartReportsMcp = require("../config/smart-reports-mcp-tools.json");
@@ -24,6 +25,7 @@ const SERVER_INFO = {
 const MAX_RESPONSE_BYTES = 20 * 1024 * 1024;
 const MAX_BATCH_INPUT_ROWS = 500;
 const MAX_EMAIL_RECIPIENTS = 20;
+const FORBIDDEN_PROTO_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 const SAFE_PATH_PARAM_REGEX = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 const RESERVED_ID_LITERALS = new Set([
 	"run",
@@ -95,11 +97,92 @@ const validatePathParameterValue = (paramName, rawValue) => {
 	return encodeURIComponent(trimmedValue);
 };
 
+const stripPrototypeKeys = (value) => {
+	if (Array.isArray(value)) {
+		return value.map(stripPrototypeKeys);
+	}
+	if (value && typeof value === "object") {
+		const clean = {};
+		for (const key of Object.keys(value)) {
+			if (FORBIDDEN_PROTO_KEYS.has(key)) continue;
+			clean[key] = stripPrototypeKeys(value[key]);
+		}
+		return clean;
+	}
+	return value;
+};
+
+const isPrivateOrReservedIpv4 = (ip) => {
+	const parts = ip.split(".").map((n) => Number(n));
+	if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) {
+		return true;
+	}
+	const [a, b] = parts;
+	if (a === 0) return true; // 0.0.0.0/8
+	if (a === 10) return true; // 10.0.0.0/8
+	if (a === 127) return true; // 127.0.0.0/8 loopback
+	if (a === 169 && b === 254) return true; // 169.254.0.0/16 link-local / cloud metadata
+	if (a === 172 && b >= 16 && b <= 31) return true; // 172.16.0.0/12
+	if (a === 192 && b === 168) return true; // 192.168.0.0/16
+	if (a === 100 && b >= 64 && b <= 127) return true; // 100.64.0.0/10 CGNAT
+	if (a >= 224) return true; // multicast / reserved
+	return false;
+};
+
+const isPrivateOrReservedIp = (hostname) => {
+	const stripped = hostname.replace(/^\[|\]$/g, "").toLowerCase();
+	const family = net.isIP(stripped);
+	if (family === 4) {
+		return isPrivateOrReservedIpv4(stripped);
+	}
+	if (family === 6) {
+		if (stripped === "::1" || stripped === "::") return true;
+		// IPv4-mapped IPv6 (e.g. ::ffff:127.0.0.1 or ::ffff:7f00:1)
+		if (stripped.startsWith("::ffff:")) {
+			const tail = stripped.slice("::ffff:".length);
+			if (net.isIP(tail) === 4) return isPrivateOrReservedIpv4(tail);
+			return true;
+		}
+		// ULA fc00::/7 and link-local fe80::/10
+		if (/^(fc|fd|fe[89ab])/i.test(stripped)) return true;
+		return false;
+	}
+	return false;
+};
+
+const validateSafeWebhookUrl = (rawUrl) => {
+	let parsed;
+	try {
+		parsed = new URL(String(rawUrl));
+	} catch {
+		throw new Error("webhookUrl must be a valid https:// URL");
+	}
+	if (parsed.protocol !== "https:") {
+		throw new Error("webhookUrl must use https://");
+	}
+	if (parsed.username || parsed.password) {
+		throw new Error("webhookUrl must not include credentials");
+	}
+	const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+	if (
+		!host ||
+		host === "localhost" ||
+		host.endsWith(".localhost") ||
+		host.endsWith(".local") ||
+		host.endsWith(".internal") ||
+		host === "metadata" ||
+		host === "metadata.google.internal" ||
+		isPrivateOrReservedIp(host)
+	) {
+		throw new Error("webhookUrl must not target loopback, private, or internal hosts");
+	}
+};
+
 const resolvePathAndPayload = (verifikPath, toolArguments = {}) => {
 	if (!toolArguments || typeof toolArguments !== "object" || Array.isArray(toolArguments)) {
 		throw new Error("Tool arguments must be a JSON object");
 	}
-	const remainingPayload = { ...toolArguments };
+	const remainingPayload = stripPrototypeKeys(toolArguments);
 	const resolvedPath = String(verifikPath).replace(/\{([^}]+)\}/g, (_placeholderMatch, paramName) => {
 		if (!Object.hasOwn(remainingPayload, paramName)) {
 			throw new Error(`Missing required path parameter: ${paramName}`);
@@ -112,6 +195,9 @@ const resolvePathAndPayload = (verifikPath, toolArguments = {}) => {
 };
 
 const validateToolPayloadBounds = (toolName, payload) => {
+	if (payload.webhookUrl !== undefined && payload.webhookUrl !== null && payload.webhookUrl !== "") {
+		validateSafeWebhookUrl(payload.webhookUrl);
+	}
 	if (toolName === "smart_report_run") {
 		if (Array.isArray(payload.inputs) && payload.inputs.length > MAX_BATCH_INPUT_ROWS) {
 			throw new Error(`inputs cannot exceed ${MAX_BATCH_INPUT_ROWS} rows`);
@@ -119,18 +205,10 @@ const validateToolPayloadBounds = (toolName, payload) => {
 		if (Array.isArray(payload.emailTo) && payload.emailTo.length > MAX_EMAIL_RECIPIENTS) {
 			throw new Error(`emailTo cannot exceed ${MAX_EMAIL_RECIPIENTS} recipients`);
 		}
-		if (payload.webhookUrl && !String(payload.webhookUrl).startsWith("https://")) {
-			throw new Error("webhookUrl must use https://");
-		}
 	}
 	if (toolName === "smart_report_send_email") {
 		if (Array.isArray(payload.recipients) && payload.recipients.length > MAX_EMAIL_RECIPIENTS) {
 			throw new Error(`recipients cannot exceed ${MAX_EMAIL_RECIPIENTS} addresses`);
-		}
-	}
-	if (toolName === "vehicle_report_generate") {
-		if (payload.webhookUrl && !String(payload.webhookUrl).startsWith("https://")) {
-			throw new Error("webhookUrl must use https://");
 		}
 	}
 };
@@ -227,7 +305,8 @@ const buildMcpUpstreamRequest = ({ ctx, tool, upstreamUrl, clientBearerToken, pa
 		Authorization: `Bearer ${clientBearerToken}`,
 		"Content-Type": "application/json",
 	};
-	if (ctx.ip) headers["x-forwarded-for"] = ctx.get("x-forwarded-for") || ctx.ip;
+	// Never copy raw untrusted x-forwarded-for; rely on trusted Koa ctx.ip
+	if (ctx.ip) headers["x-forwarded-for"] = ctx.ip;
 	if (ctx.get("user-agent")) headers["user-agent"] = ctx.get("user-agent");
 	const costCenterHeader = payload?.costCenter || ctx.get("x-cost-center");
 	if (costCenterHeader) headers["x-cost-center"] = String(costCenterHeader);
@@ -236,7 +315,8 @@ const buildMcpUpstreamRequest = ({ ctx, tool, upstreamUrl, clientBearerToken, pa
 		method: tool.method,
 		url: upstreamUrl,
 		headers,
-		timeout: 120000,
+		timeout: 60000,
+		maxRedirects: 0,
 		maxContentLength: MAX_RESPONSE_BYTES,
 		maxBodyLength: MAX_RESPONSE_BYTES,
 		...(isPdfDownload ? { responseType: "arraybuffer" } : {}),
