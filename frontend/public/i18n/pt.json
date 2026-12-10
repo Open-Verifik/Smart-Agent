@@ -3775,7 +3775,8 @@
             "menuSecurity": "Segurança",
             "newProjectTitle": "Novo projeto Smart Enroll",
             "newProjectSubtitle": "Configure outro fluxo de inscrição com o seu próprio formulário, documentos, biometria e marca.",
-            "paused": "Pausado"
+            "paused": "Pausado",
+            "menuDelete": "Excluir projeto"
         },
         "securitySettings": {
             "title": "Configurações de segurança",
@@ -5383,7 +5384,16 @@
         "retentionPurgedTooltip": "Imagem eliminada pela política de retenção de dados",
         "retentionNoStorageTooltip": "Modo sem armazenamento: processado em memória e não armazenado na nuvem",
         "retentionBadgeNoStorage": "Sem Armazenamento",
-        "retentionBadgePurged": "Eliminado"
+        "retentionBadgePurged": "Eliminado",
+        "deleteDialog": {
+            "title": "Excluir projeto",
+            "message": "Tem certeza de que deseja excluir \"{{name}}\"? Ele deixará de aparecer na sua lista de projetos ativos do Smart Enroll.",
+            "preserveNote": "Os registros históricos de inscrição e os dados de rastreabilidade serão preservados para auditoria.",
+            "cancel": "Cancelar",
+            "confirm": "Excluir projeto",
+            "error": "Não foi possível excluir o projeto no momento. Tente novamente.",
+            "successToast": "Projeto \"{{name}}\" excluído"
+        }
     },
     "smartAccessProjects": {
         "title": "Projetos",
@@ -6215,7 +6225,15 @@
         "rm": "Registro Mercantil",
         "identity_validation": "Validação de Identidade",
         "biometrics_apis": "Biometria",
-        "authentication": "Autenticação"
+        "authentication": "Autenticação",
+        "company": "Empresas",
+        "covid": "COVID-19",
+        "COVID": "COVID-19",
+        "education_verification": "Verificação Educacional",
+        "identity_verification": "Validação de Identidade",
+        "IDENTITY_VERIFICATION": "Validação de Identidade",
+        "pep": "PEP",
+        "professional_license": "Licença Profissional"
     },
     "settings": {
         "title": "Configurações",
@@ -7176,7 +7194,8 @@
                 "xorSexoDocumentDescription": "Obrigatório para busca por documento (FEMENINO ou MASCULINO; aceita M/F).",
                 "xorOptionRequiredSummary": "Obrigatórios nesta opção: {{fields}}",
                 "requiredInOptionSuffix": "Obrigatório ao usar esta opção.",
-                "removeParam": "Remover parâmetro"
+                "removeParam": "Remover parâmetro",
+                "openDatePicker": "Selecionar data no calendário"
             },
             "headers": {
                 "key": "Chave",
@@ -7230,7 +7249,8 @@
                 "groupedModesBodyWithSerial": "Use apenas uma abordagem: busca por nome completo (incluindo os campos obrigatórios como sexo e data quando listados), por número do documento e sexo, ou por serial do registro civil. Não misture modos na mesma solicitação.",
                 "mexicoLicenseModesBody": "Use apenas um grupo: CURP com número do documento, número da licença com tipo de documento, ou nome e sobrenomes sem campos de documento. Não misture grupos na mesma solicitação.",
                 "inlineFieldRequired": "Este campo é obrigatório.",
-                "errorLabel": "Erro"
+                "errorLabel": "Erro",
+                "futureDateNotAllowed": "\"{{field}}\" não pode ser posterior à data atual."
             },
             "sandboxProfiles": {
                 "title": "Perfis de teste Sandbox",
@@ -7293,7 +7313,16 @@
             "endpointOutOfServiceBody": "A fonte oficial apresenta uma interrupção temporária e não conseguiu concluir esta solicitação no momento. Tente novamente em instantes ou use o modo Sandbox para testes.",
             "retryRequest": "Tentar a solicitação novamente",
             "printReportTooltip": "Imprimir ou salvar relatório em PDF",
-            "noResponseHint": "Preencha os campos (ou clique em Preencher exemplo) e clique em Enviar."
+            "noResponseHint": "Preencha os campos (ou clique em Preencher exemplo) e clique em Enviar.",
+            "compactSummary": "Resumo compacto",
+            "fullDetails": "Dados completos",
+            "rues": {
+                "commercialRegistry": "Registro Comercial",
+                "legalRepresentation": "Representação Legal e Poderes",
+                "faculty": "Poderes e Faculdades",
+                "economicActivities": "Atividades Econômicas (CIIU)",
+                "establishments": "Estabelecimentos"
+            }
         },
         "dynamicQuery": {
             "priceRange": "De {{standard}} · até {{premium}} créditos",
