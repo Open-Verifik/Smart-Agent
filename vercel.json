@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "skipMiddlewareRequestBody": true,
   "proxy": {
-    "entrypoint": "proxy.mjs",
+    "entrypoint": "proxy.js",
     "matcher": ["/v2", "/v2/:path*", "/v3", "/v3/:path*", "/api", "/api/:path*"]
   },
   "services": {
