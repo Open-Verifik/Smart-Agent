@@ -3775,7 +3775,8 @@
             "menuSecurity": "セキュリティ",
             "newProjectTitle": "新しい Smart Enroll プロジェクト",
             "newProjectSubtitle": "独自のサインアップ、書類、バイオメトリクス、ブランドを備えた別の登録フローを設定します。",
-            "paused": "一時停止"
+            "paused": "一時停止",
+            "menuDelete": "プロジェクトを削除"
         },
         "securitySettings": {
             "title": "セキュリティ設定",
@@ -5383,7 +5384,16 @@
         "retentionPurgedTooltip": "データ保持ポリシーに従って画像が削除されました",
         "retentionNoStorageTooltip": "ストレージなしモード：メモリ内でのみ処理され、クラウドには保存されません",
         "retentionBadgeNoStorage": "保存なし",
-        "retentionBadgePurged": "削除済み"
+        "retentionBadgePurged": "削除済み",
+        "deleteDialog": {
+            "title": "プロジェクトを削除",
+            "message": "「{{name}}」を削除してもよろしいですか？有効な Smart Enroll プロジェクト一覧から非表示になります。",
+            "preserveNote": "過去の登録記録および監査用の履歴データは引き続き保持されます。",
+            "cancel": "キャンセル",
+            "confirm": "プロジェクトを削除",
+            "error": "現在プロジェクトを削除できません。もう一度お試しください。",
+            "successToast": "プロジェクト「{{name}}」を削除しました"
+        }
     },
     "smartAccessProjects": {
         "title": "プロジェクト",
@@ -6211,7 +6221,19 @@
         "rm": "商業登記",
         "identity_validation": "本人確認",
         "biometrics_apis": "生体認証",
-        "authentication": "認証"
+        "authentication": "認証",
+        "company": "企業",
+        "COMPANY": "企業",
+        "covid": "COVID-19",
+        "COVID": "COVID-19",
+        "education_verification": "学歴確認",
+        "EDUCATION_VERIFICATION": "学歴確認",
+        "identity_verification": "本人確認",
+        "IDENTITY_VERIFICATION": "本人確認",
+        "pep": "PEP",
+        "PEP": "PEP",
+        "professional_license": "専門資格",
+        "PROFESSIONAL_LICENSE": "専門資格"
     },
     "settings": {
         "title": "設定",
@@ -7172,7 +7194,8 @@
                 "xorSexoDocumentDescription": "書類番号検索では必須です（FEMENINO または MASCULINO、M/F も可）。",
                 "xorOptionRequiredSummary": "このオプションの必須項目: {{fields}}",
                 "requiredInOptionSuffix": "このオプションを使う場合は必須です。",
-                "removeParam": "パラメータを削除"
+                "removeParam": "パラメータを削除",
+                "openDatePicker": "カレンダーから日付を選択"
             },
             "headers": {
                 "key": "キー",
@@ -7226,7 +7249,8 @@
                 "groupedModesBodyWithSerial": "使い方は1つだけにしてください。氏名（表示されている場合は性別や日付などの必須項目を含む）で検索するか、書類番号と性別で検索するか、民事登録のシリアル番号で検索します。同じリクエストで方式を混ぜないでください。",
                 "mexicoLicenseModesBody": "グループは1つだけ使用してください。CURPと書類番号、免許番号と書類種別、または書類フィールドなしの名と姓です。同じリクエストでグループを混在させないでください。",
                 "inlineFieldRequired": "この項目は必須です。",
-                "errorLabel": "エラー"
+                "errorLabel": "エラー",
+                "futureDateNotAllowed": "「{{field}}」に本日より後の日付は指定できません。"
             },
             "sandboxProfiles": {
                 "title": "Sandboxテストプロフィール",
@@ -7289,7 +7313,16 @@
             "endpointOutOfServiceBody": "公式ソースで一時的な障害が発生しているため、現在このリクエストを完了できませんでした。しばらくしてから再試行するか、テストにはサンドボックスモードをご利用ください。",
             "retryRequest": "リクエストを再試行",
             "printReportTooltip": "レポートを印刷またはPDF保存",
-            "noResponseHint": "値を入力（またはサンプル入力）して送信を押すと結果が表示されます。"
+            "noResponseHint": "値を入力（またはサンプル入力）して送信を押すと結果が表示されます。",
+            "compactSummary": "コンパクト要約",
+            "fullDetails": "全データ",
+            "rues": {
+                "commercialRegistry": "商業登記",
+                "legalRepresentation": "法定代理・権限",
+                "faculty": "権限詳細",
+                "economicActivities": "経済活動 (CIIU)",
+                "establishments": "事業所"
+            }
         },
         "dynamicQuery": {
             "priceRange": "{{standard}} から · 最大 {{premium}} クレジット",

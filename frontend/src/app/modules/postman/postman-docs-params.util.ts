@@ -49,6 +49,11 @@ export const mergeParamsFromDocs = (endpoint: ApiEndpoint): ApiEndpoint => {
                 required: false,
                 description: row.description,
                 ...(requiredWhen ? { requiredWhen } : {}),
+                ...(row.dateFormat ? { dateFormat: row.dateFormat } : {}),
+                ...(row.allowFutureDate !== undefined
+                    ? { allowFutureDate: row.allowFutureDate }
+                    : {}),
+                ...(row.maxDate ? { maxDate: row.maxDate } : {}),
             };
         });
 

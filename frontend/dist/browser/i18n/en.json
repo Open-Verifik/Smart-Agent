@@ -4082,7 +4082,8 @@
             "menuSecurity": "Security",
             "newProjectTitle": "New Smart Enroll project",
             "newProjectSubtitle": "Set up another enrollment flow with its own signup, documents, biometrics and branding.",
-            "paused": "Paused"
+            "paused": "Paused",
+            "menuDelete": "Delete project"
         },
         "securitySettings": {
             "title": "Security Settings",
@@ -5666,6 +5667,15 @@
                 "fullNameMatchPercentage": "Full name match %",
                 "namesMatch": "Names match"
             }
+        },
+        "deleteDialog": {
+            "title": "Delete project",
+            "message": "Are you sure you want to delete \"{{name}}\"? It will no longer appear in your active Smart Enroll projects.",
+            "preserveNote": "Historical enrollment records and traceability data are preserved for audit purposes.",
+            "cancel": "Cancel",
+            "confirm": "Delete project",
+            "error": "Unable to delete the project right now. Please try again.",
+            "successToast": "Project \"{{name}}\" deleted"
         }
     },
     "smartAccessProjects": {
@@ -6494,7 +6504,19 @@
         "rm": "Mercantile Registry",
         "identity_validation": "Identity Validation",
         "biometrics_apis": "Biometrics",
-        "authentication": "Authentication"
+        "authentication": "Authentication",
+        "company": "Company",
+        "COMPANY": "Company",
+        "covid": "COVID-19",
+        "COVID": "COVID-19",
+        "education_verification": "Education Verification",
+        "EDUCATION_VERIFICATION": "Education Verification",
+        "identity_verification": "Identity Verification",
+        "IDENTITY_VERIFICATION": "Identity Verification",
+        "pep": "PEP",
+        "PEP": "PEP",
+        "professional_license": "Professional License",
+        "PROFESSIONAL_LICENSE": "Professional License"
     },
     "settings": {
         "title": "Settings",
@@ -7455,7 +7477,8 @@
                 "xorSexoDocumentDescription": "Required for document search (FEMENINO or MASCULINO; M/F accepted).",
                 "xorOptionRequiredSummary": "Required in this option: {{fields}}",
                 "requiredInOptionSuffix": "Required when using this option.",
-                "removeParam": "Remove parameter"
+                "removeParam": "Remove parameter",
+                "openDatePicker": "Select date from calendar"
             },
             "headers": {
                 "key": "Key",
@@ -7515,7 +7538,8 @@
                 "invalidJsonBody": "Body must be valid JSON.",
                 "pathSegmentRequired": "URL path segment \"{{segment}}\" is required.",
                 "inlineFieldRequired": "This field is required.",
-                "errorLabel": "Error"
+                "errorLabel": "Error",
+                "futureDateNotAllowed": "\"{{field}}\" cannot be later than today."
             },
             "costShort": "Cost",
             "copyUrl": "Copy URL",
@@ -7572,7 +7596,16 @@
             "retryRequest": "Retry request",
             "errorTechnicalDetails": "Technical details",
             "printReportTooltip": "Print or save a PDF verification report",
-            "noResponseHint": "Fill the fields (or click Fill sample) and press Send to see your results here."
+            "noResponseHint": "Fill the fields (or click Fill sample) and press Send to see your results here.",
+            "compactSummary": "Compact summary",
+            "fullDetails": "Full details",
+            "rues": {
+                "commercialRegistry": "Commercial Registry",
+                "legalRepresentation": "Legal Representation & Faculties",
+                "faculty": "Faculties",
+                "economicActivities": "Economic Activities (CIIU)",
+                "establishments": "Establishments"
+            }
         },
         "dynamicQuery": {
             "priceRange": "From {{standard}} · up to {{premium}} credits",
