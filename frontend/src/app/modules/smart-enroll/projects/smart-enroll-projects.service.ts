@@ -251,6 +251,19 @@ export class SmartEnrollProjectsService {
             );
     }
 
+    deleteProject(id: string): Observable<unknown> {
+        return this._http
+            .delete(`${this.apiUrl}/v2/projects/${encodeURIComponent(id)}`, {
+                headers: this.authHeaders,
+            })
+            .pipe(
+                catchError((err) => {
+                    console.error('Error deleting Smart Enroll project:', err);
+                    return throwError(() => err);
+                })
+            );
+    }
+
     deleteAppLogin(id: string): Observable<unknown> {
         return this._http
             .delete(`${this.apiUrl}/v2/app-logins/${id}`, { headers: this.authHeaders })

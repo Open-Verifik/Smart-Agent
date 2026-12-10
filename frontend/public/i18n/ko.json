@@ -3775,7 +3775,8 @@
             "menuSecurity": "보안",
             "newProjectTitle": "새 Smart Enroll 프로젝트",
             "newProjectSubtitle": "자체 가입, 문서, 생체 인증 및 브랜딩을 갖춘 또 다른 등록 흐름을 설정합니다.",
-            "paused": "일시중지"
+            "paused": "일시중지",
+            "menuDelete": "프로젝트 삭제"
         },
         "securitySettings": {
             "title": "보안 설정",
@@ -5383,7 +5384,16 @@
         "retentionPurgedTooltip": "데이터 보존 정책에 따라 이미지가 삭제되었습니다",
         "retentionNoStorageTooltip": "무저장 모드: 메모리에서만 처리되며 클라우드에 저장되지 않습니다",
         "retentionBadgeNoStorage": "무저장",
-        "retentionBadgePurged": "삭제됨"
+        "retentionBadgePurged": "삭제됨",
+        "deleteDialog": {
+            "title": "프로젝트 삭제",
+            "message": "\"{{name}}\" 프로젝트를 삭제하시겠습니까? 활성 Smart Enroll 프로젝트 목록에서 제거됩니다.",
+            "preserveNote": "기존 등록 기록 및 감사 추적 데이터는 그대로 보존됩니다.",
+            "cancel": "취소",
+            "confirm": "프로젝트 삭제",
+            "error": "지금 프로젝트를 삭제할 수 없습니다. 다시 시도해 주세요.",
+            "successToast": "프로젝트 \"{{name}}\"이(가) 삭제되었습니다"
+        }
     },
     "smartAccessProjects": {
         "title": "프로젝트",
@@ -6211,7 +6221,19 @@
         "rm": "상업 등기소",
         "identity_validation": "신원 확인",
         "biometrics_apis": "생체 인식",
-        "authentication": "인증"
+        "authentication": "인증",
+        "company": "기업",
+        "COMPANY": "기업",
+        "covid": "COVID-19",
+        "COVID": "COVID-19",
+        "education_verification": "학력 검증",
+        "EDUCATION_VERIFICATION": "학력 검증",
+        "identity_verification": "신원 확인",
+        "IDENTITY_VERIFICATION": "신원 확인",
+        "pep": "PEP",
+        "PEP": "PEP",
+        "professional_license": "전문 자격",
+        "PROFESSIONAL_LICENSE": "전문 자격"
     },
     "settings": {
         "title": "설정",
@@ -7172,7 +7194,8 @@
                 "xorSexoDocumentDescription": "문서 번호 검색 시 필수입니다 (FEMENINO 또는 MASCULINO; M/F 허용).",
                 "xorOptionRequiredSummary": "이 옵션의 필수 항목: {{fields}}",
                 "requiredInOptionSuffix": "이 옵션을 사용할 때 필수입니다.",
-                "removeParam": "매개변수 제거"
+                "removeParam": "매개변수 제거",
+                "openDatePicker": "달력에서 날짜 선택"
             },
             "headers": {
                 "key": "키",
@@ -7226,7 +7249,8 @@
                 "groupedModesBodyWithSerial": "한 가지 방식만 사용하세요: 성명(성별·날짜 등 필수 항목 포함)으로 검색하거나, 문서 번호와 성별로 검색하거나, 민사등록 일련번호로 검색합니다. 같은 요청에서 방식을 섞지 마세요.",
                 "mexicoLicenseModesBody": "그룹은 하나만 사용하세요. CURP와 문서 번호, 면허 번호와 문서 유형, 또는 문서 필드 없이 이름과 성입니다. 같은 요청에서 그룹을 섞지 마세요.",
                 "inlineFieldRequired": "이 항목은 필수입니다.",
-                "errorLabel": "오류"
+                "errorLabel": "오류",
+                "futureDateNotAllowed": "\"{{field}}\"에는 오늘 이후 날짜를 입력할 수 없습니다."
             },
             "sandboxProfiles": {
                 "title": "Sandbox 테스트 프로필",
@@ -7289,7 +7313,16 @@
             "endpointOutOfServiceBody": "공식 출처에 일시적인 장애가 발생하여 현재 요청을 완료할 수 없습니다. 잠시 후 다시 시도하거나 테스트를 위해 샌드박스 모드를 사용하세요.",
             "retryRequest": "요청 다시 시도",
             "printReportTooltip": "PDF 리포트 인쇄 또는 저장",
-            "noResponseHint": "필드를 입력(또는 샘플 채우기)한 뒤 Send를 누르면 결과가 여기에 표시됩니다."
+            "noResponseHint": "필드를 입력(또는 샘플 채우기)한 뒤 Send를 누르면 결과가 여기에 표시됩니다.",
+            "compactSummary": "요약 보기",
+            "fullDetails": "전체 상세",
+            "rues": {
+                "commercialRegistry": "상업 등기",
+                "legalRepresentation": "법정 대표 및 권한",
+                "faculty": "권한 내용",
+                "economicActivities": "경제 활동 (CIIU)",
+                "establishments": "사업장"
+            }
         },
         "dynamicQuery": {
             "priceRange": "{{standard}}부터 · 최대 {{premium}} 크레딧",
