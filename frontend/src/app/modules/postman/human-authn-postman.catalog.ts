@@ -50,7 +50,7 @@ const ENCRYPT_DEPENDENCIES: HumanAuthnOperationDependency[] = [
         field: 'identifier',
         type: 'String',
         required: true,
-        default: 'randomid',
+        default: 'usr88421',
         description: 'Alphanumeric identifier only (no spaces or special characters)',
     },
     {

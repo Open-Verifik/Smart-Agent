@@ -582,8 +582,8 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
         const lang = this._transloco.getActiveLang();
         const useEn = lang === 'fr' || lang !== 'es';
         return useEn
-            ? 'https://docs.verifik.co/services/smart-enroll'
-            : 'https://docs.verifik.co/verifik-es/services/smart-enroll';
+            ? 'https://docs.verifik.co/smartenroll'
+            : 'https://docs.verifik.co/verifik-es/smartenroll';
     }
 
     copyValue(value: string, event?: Event): void {
