@@ -294,6 +294,10 @@ export class AccessSignInPreviewComponent implements OnInit {
         return !!this.loginSettings?.get('allowPasskeys')?.value;
     }
 
+    get humanAuthnEnabled(): boolean {
+        return !!this.loginSettings?.get('allowDirectHumanIdInput')?.value;
+    }
+
     /**
      * Active tab for the tab switcher when both email and phone are enabled.
      * Defaults to email when available; user can also click tabs in the preview.
@@ -318,7 +322,13 @@ export class AccessSignInPreviewComponent implements OnInit {
 
     /** True when no method is enabled — show an empty-state hint. */
     get hasAnyMethod(): boolean {
-        return this.phoneEnabled || this.hasEmailChannel || this.faceLivenessEnabled || this.passkeysEnabled;
+        return (
+            this.phoneEnabled ||
+            this.hasEmailChannel ||
+            this.faceLivenessEnabled ||
+            this.passkeysEnabled ||
+            this.humanAuthnEnabled
+        );
     }
 
     /** True when the form's branding contains a banner/background image. */

@@ -1147,10 +1147,16 @@
                                                 <strong class="text-stone-900 dark:text-white">{{ prot.stats?.recentRiskEvents24h ?? 0 }}</strong>
                                             </span>
                                         </div>
-                                        <button mat-button type="button" class="!text-xs" (click)="toggleStepUpSnippet()">
-                                            <mat-icon class="!h-4 !w-4 mr-1">verified</mat-icon>
-                                            {{ t('smartAccessProjects.detail.protection.stepUpApiSnippet') }}
-                                        </button>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <button mat-stroked-button type="button" class="!text-xs rounded-full" (click)="scrollToStepUpPlayground()">
+                                                <mat-icon class="!h-4 !w-4 mr-1">science</mat-icon>
+                                                Open Step-Up Playground
+                                            </button>
+                                            <button mat-button type="button" class="!text-xs" (click)="toggleStepUpSnippet()">
+                                                <mat-icon class="!h-4 !w-4 mr-1">verified</mat-icon>
+                                                {{ t('smartAccessProjects.detail.protection.stepUpApiSnippet') }}
+                                            </button>
+                                        </div>
                                     </div>
 
                                     @if (showStepUpSnippet()) {
@@ -1220,6 +1226,395 @@
                                 </section>
                             }
                         }
+
+                        <!-- ════════════════════════════════════════
+                             4c. Interactive Step-Up Playground
+                        ════════════════════════════════════════ -->
+                        <section id="step-up-playground" class="scroll-mt-24 rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40">
+                            <header class="mb-5 flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300">
+                                            AAL2 Step-Up Sandbox
+                                        </span>
+                                        <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                                            Interactive Step-Up Playground
+                                        </h2>
+                                    </div>
+                                    <p class="mt-1 text-xs text-stone-600 dark:text-stone-400">
+                                        Create an action-bound challenge via <code class="font-mono">POST /v3/auth/step-up</code>, complete it on the hosted <code class="font-mono">/step-up/:challengeId</code> page, and verify the returned <code class="font-mono">verifik.step_up+jwt</code> proof token.
+                                    </p>
+                                </div>
+                            </header>
+
+                            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                                <!-- Left Column: Create Challenge Form + Result -->
+                                <div class="space-y-4 rounded-xl border border-stone-200/80 bg-stone-50/70 p-4 dark:border-gray-700 dark:bg-gray-900/60">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <h3 class="text-sm font-semibold text-stone-900 dark:text-white">1. Create Step-Up Challenge</h3>
+                                        <span class="font-mono text-[11px] text-stone-500 dark:text-stone-400">POST /v3/auth/step-up</span>
+                                    </div>
+
+                                    @if (projectAuthUsers().length > 0) {
+                                        <div>
+                                            <label for="sa-stepup-user-select" class="mb-1 block text-xs font-medium text-stone-700 dark:text-stone-300">
+                                                Quick-fill Existing Project User
+                                            </label>
+                                            <select
+                                                id="sa-stepup-user-select"
+                                                [ngModel]="stepUpAuthUserId()"
+                                                (ngModelChange)="selectStepUpUser($event)"
+                                                class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-100"
+                                            >
+                                                <option value="">-- Custom email or AuthUser ID --</option>
+                                                @for (u of projectAuthUsers(); track u._id) {
+                                                    <option [value]="u._id">
+                                                        {{ u.email || u.phone || u.externalUserId || u._id }}
+                                                        {{ u.mfaEnabled ? ' (MFA active)' : '' }}
+                                                    </option>
+                                                }
+                                            </select>
+                                        </div>
+                                    }
+
+                                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                        <div>
+                                            <label for="sa-stepup-authuser" class="mb-1 block text-xs font-medium text-stone-700 dark:text-stone-300">
+                                                AuthUser ID
+                                            </label>
+                                            <input
+                                                id="sa-stepup-authuser"
+                                                type="text"
+                                                placeholder="67..."
+                                                [ngModel]="stepUpAuthUserId()"
+                                                (ngModelChange)="stepUpAuthUserId.set($event); stepUpCreateError.set(null)"
+                                                class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 font-mono text-xs text-stone-900 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-100"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label for="sa-stepup-email" class="mb-1 block text-xs font-medium text-stone-700 dark:text-stone-300">
+                                                User Email
+                                            </label>
+                                            <input
+                                                id="sa-stepup-email"
+                                                type="email"
+                                                placeholder="user@example.com"
+                                                [ngModel]="stepUpEmail()"
+                                                (ngModelChange)="stepUpEmail.set($event); stepUpCreateError.set(null)"
+                                                class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-100"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- Action Type Presets + Custom Input -->
+                                    <div>
+                                        <label for="sa-stepup-action-type" class="mb-1.5 block text-xs font-medium text-stone-700 dark:text-stone-300">
+                                            Action Type
+                                        </label>
+                                        <div class="mb-2 flex flex-wrap gap-1.5">
+                                            @for (preset of stepUpActionPresets; track preset.actionType) {
+                                                <button
+                                                    type="button"
+                                                    (click)="selectStepUpActionPreset(preset)"
+                                                    class="rounded-full border px-2.5 py-1 font-mono text-[11px] font-medium transition"
+                                                    [ngClass]="
+                                                        stepUpActionType() === preset.actionType
+                                                            ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:border-indigo-400 dark:bg-indigo-950/60 dark:text-indigo-200'
+                                                            : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-300 dark:hover:bg-gray-800'
+                                                    "
+                                                >
+                                                    {{ preset.actionType }}
+                                                </button>
+                                            }
+                                        </div>
+                                        <input
+                                            id="sa-stepup-action-type"
+                                            type="text"
+                                            placeholder="custom_action_type"
+                                            [ngModel]="stepUpActionType()"
+                                            (ngModelChange)="stepUpActionType.set($event); stepUpCreateError.set(null)"
+                                            class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 font-mono text-xs text-stone-900 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-100"
+                                        />
+                                    </div>
+
+                                    <!-- Action Metadata JSON -->
+                                    <div>
+                                        <label for="sa-stepup-metadata" class="mb-1 block text-xs font-medium text-stone-700 dark:text-stone-300">
+                                            Action Metadata (JSON)
+                                        </label>
+                                        <textarea
+                                            id="sa-stepup-metadata"
+                                            rows="4"
+                                            [ngModel]="stepUpActionMetadataText()"
+                                            (ngModelChange)="stepUpActionMetadataText.set($event); stepUpMetadataError.set(null)"
+                                            class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 font-mono text-xs text-stone-900 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-100"
+                                        ></textarea>
+                                        @if (stepUpMetadataError()) {
+                                            <p class="mt-1 text-xs text-rose-700 dark:text-rose-300">{{ stepUpMetadataError() }}</p>
+                                        }
+                                    </div>
+
+                                    <!-- Allowed Methods Checkboxes -->
+                                    <div>
+                                        <span class="mb-1.5 block text-xs font-medium text-stone-700 dark:text-stone-300">
+                                            Allowed Step-Up Methods
+                                        </span>
+                                        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                            @for (method of stepUpMethodOptions; track method.id) {
+                                                <label
+                                                    class="flex cursor-pointer items-start gap-2 rounded-lg border px-2.5 py-2 text-xs transition"
+                                                    [ngClass]="
+                                                        isStepUpMethodSelected(method.id)
+                                                            ? 'border-indigo-400 bg-indigo-50/70 text-stone-900 dark:border-indigo-500 dark:bg-indigo-950/40 dark:text-stone-100'
+                                                            : 'border-stone-200 bg-white text-stone-700 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-300'
+                                                    "
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        [checked]="isStepUpMethodSelected(method.id)"
+                                                        (change)="toggleStepUpMethod(method.id)"
+                                                        class="mt-0.5 rounded border-stone-300 text-indigo-600 focus:ring-indigo-500"
+                                                    />
+                                                    <span class="min-w-0">
+                                                        <span class="block font-semibold">{{ method.label }}</span>
+                                                        <span class="block text-[11px] text-stone-500 dark:text-stone-400">{{ method.hint }}</span>
+                                                    </span>
+                                                </label>
+                                            }
+                                        </div>
+                                    </div>
+
+                                    <!-- Return URL toggle & callback origin indicator -->
+                                    <div class="rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-xs dark:border-gray-700 dark:bg-gray-950">
+                                        <label class="flex cursor-pointer items-center justify-between gap-2">
+                                            <span class="flex items-center gap-2 font-medium text-stone-800 dark:text-stone-200">
+                                                <input
+                                                    type="checkbox"
+                                                    [checked]="stepUpIncludeReturnUrl()"
+                                                    (change)="stepUpIncludeReturnUrl.set($any($event.target).checked)"
+                                                    class="rounded border-stone-300 text-indigo-600 focus:ring-indigo-500"
+                                                />
+                                                <span>Redirect back to Test Callback</span>
+                                            </span>
+                                            @if (isTestCallbackAuthorized()) {
+                                                <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                                    Authorized
+                                                </span>
+                                            } @else {
+                                                <button
+                                                    type="button"
+                                                    (click)="authorizeTestCallbackAndRetry()"
+                                                    [disabled]="redirectSaving()"
+                                                    class="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200"
+                                                >
+                                                    Authorize Callback Origin
+                                                </button>
+                                            }
+                                        </label>
+                                        <code class="mt-1 block truncate font-mono text-[11px] text-stone-500 dark:text-stone-400">
+                                            {{ testCallbackUrl() }}
+                                        </code>
+                                    </div>
+
+                                    @if (stepUpCreateError()) {
+                                        <div class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
+                                            <p>{{ stepUpCreateError() }}</p>
+                                            @if (stepUpNeedsCallbackOrigin()) {
+                                                <button
+                                                    type="button"
+                                                    (click)="authorizeTestCallbackAndRetry()"
+                                                    [disabled]="redirectSaving()"
+                                                    class="mt-2 rounded-lg bg-rose-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-rose-800"
+                                                >
+                                                    Authorize Test Callback on Project
+                                                </button>
+                                            }
+                                        </div>
+                                    }
+
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <button
+                                            mat-flat-button
+                                            color="primary"
+                                            type="button"
+                                            class="rounded-full"
+                                            [disabled]="stepUpCreating() || !project()?._id"
+                                            (click)="createStepUpChallenge()"
+                                        >
+                                            <mat-icon class="!h-4 !w-4 mr-1">bolt</mat-icon>
+                                            {{ stepUpCreating() ? 'Creating Challenge...' : 'Create Step-Up Challenge' }}
+                                        </button>
+                                    </div>
+
+                                    @if (stepUpChallenge(); as ch) {
+                                        <div class="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs dark:border-emerald-800/70 dark:bg-emerald-950/30">
+                                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                                <span class="font-semibold text-emerald-900 dark:text-emerald-200">
+                                                    Challenge Created ({{ ch.status | uppercase }})
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    (click)="refreshStepUpChallenge()"
+                                                    [disabled]="stepUpStatusRefreshing()"
+                                                    class="rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-gray-900 dark:text-emerald-200 dark:hover:bg-gray-800"
+                                                >
+                                                    {{ stepUpStatusRefreshing() ? 'Refreshing...' : 'Refresh Status' }}
+                                                </button>
+                                            </div>
+
+                                            <div class="space-y-1.5">
+                                                <div class="flex items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5 dark:bg-gray-900">
+                                                    <div class="min-w-0">
+                                                        <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">Challenge ID</span>
+                                                        <code class="block truncate font-mono text-xs text-stone-900 dark:text-stone-100">{{ ch.challengeId }}</code>
+                                                    </div>
+                                                    <button mat-icon-button type="button" (click)="copyValue(ch.challengeId, $event, 'stepup_id')" aria-label="Copy challenge ID">
+                                                        <mat-icon class="!h-4 !w-4 !text-sm">{{ copiedKey() === 'stepup_id' ? 'check' : 'content_copy' }}</mat-icon>
+                                                    </button>
+                                                </div>
+
+                                                <div class="flex items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5 dark:bg-gray-900">
+                                                    <div class="min-w-0">
+                                                        <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">Action Hash (SHA-256)</span>
+                                                        <code class="block truncate font-mono text-xs text-stone-900 dark:text-stone-100">{{ ch.actionHash }}</code>
+                                                    </div>
+                                                    <button mat-icon-button type="button" (click)="copyValue(ch.actionHash, $event, 'stepup_hash')" aria-label="Copy action hash">
+                                                        <mat-icon class="!h-4 !w-4 !text-sm">{{ copiedKey() === 'stepup_hash' ? 'check' : 'content_copy' }}</mat-icon>
+                                                    </button>
+                                                </div>
+
+                                                <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5 dark:bg-gray-900">
+                                                    <span class="text-[11px] font-medium text-stone-600 dark:text-stone-400">Expires At</span>
+                                                    <code class="font-mono text-[11px] text-stone-900 dark:text-stone-100">{{ ch.expiresAt }}</code>
+                                                </div>
+                                            </div>
+
+                                            <div class="flex flex-wrap items-center gap-2 pt-1">
+                                                <a
+                                                    [href]="stepUpLaunchUrl()"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                                                >
+                                                    <mat-icon class="!h-4 !w-4 !text-sm">open_in_new</mat-icon>
+                                                    Launch /step-up/{{ ch.challengeId }}
+                                                </a>
+                                                <button
+                                                    type="button"
+                                                    (click)="copyValue(stepUpLaunchUrl(), $event, 'stepup_url')"
+                                                    class="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:bg-gray-800"
+                                                >
+                                                    <mat-icon class="!h-4 !w-4 !text-sm">{{ copiedKey() === 'stepup_url' ? 'check' : 'content_copy' }}</mat-icon>
+                                                    {{ copiedKey() === 'stepup_url' ? 'Copied Link' : 'Copy Challenge Link' }}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+
+                                <!-- Right Column: Verify Proof Token Panel -->
+                                <div class="space-y-4 rounded-xl border border-stone-200/80 bg-stone-50/70 p-4 dark:border-gray-700 dark:bg-gray-900/60">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <h3 class="text-sm font-semibold text-stone-900 dark:text-white">2. Verify Proof Token</h3>
+                                        <span class="font-mono text-[11px] text-stone-500 dark:text-stone-400">POST /v3/auth/step-up/verify</span>
+                                    </div>
+
+                                    <div>
+                                        <label for="sa-stepup-proof-input" class="mb-1 block text-xs font-medium text-stone-700 dark:text-stone-300">
+                                            Step-Up Proof JWT (<code class="font-mono">step_up_proof</code>)
+                                        </label>
+                                        <textarea
+                                            id="sa-stepup-proof-input"
+                                            rows="4"
+                                            placeholder="eyJhbGciOiJFUzI1NiIsInR5cCI6InZlcmlmaWsuc3RlcF91cCtqd3QifQ..."
+                                            [ngModel]="stepUpProofTokenInput()"
+                                            (ngModelChange)="stepUpProofTokenInput.set($event); stepUpVerifyError.set(null)"
+                                            class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 font-mono text-xs text-stone-900 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-100"
+                                        ></textarea>
+                                    </div>
+
+                                    <label class="flex cursor-pointer items-center gap-2 text-xs text-stone-700 dark:text-stone-300">
+                                        <input
+                                            type="checkbox"
+                                            [checked]="stepUpVerifyMatchAction()"
+                                            (change)="stepUpVerifyMatchAction.set($any($event.target).checked)"
+                                            class="rounded border-stone-300 text-indigo-600 focus:ring-indigo-500"
+                                        />
+                                        <span>Enforce <code class="font-mono">expectedActionType</code> &amp; <code class="font-mono">expectedActionHash</code> match</span>
+                                    </label>
+
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <button
+                                            mat-flat-button
+                                            color="primary"
+                                            type="button"
+                                            class="rounded-full"
+                                            [disabled]="stepUpVerifying() || !stepUpProofTokenInput().trim()"
+                                            (click)="verifyStepUpProof()"
+                                        >
+                                            <mat-icon class="!h-4 !w-4 mr-1">verified_user</mat-icon>
+                                            {{ stepUpVerifying() ? 'Verifying...' : 'Verify Proof Token' }}
+                                        </button>
+                                    </div>
+
+                                    @if (stepUpVerifyError()) {
+                                        <div class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
+                                            {{ stepUpVerifyError() }}
+                                        </div>
+                                    }
+
+                                    @if (stepUpVerifyResult(); as vr) {
+                                        <div class="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs dark:border-emerald-800/70 dark:bg-emerald-950/30">
+                                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                                <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">check_circle</mat-icon>
+                                                    {{ vr.valid ? 'Verified AAL2 Proof' : 'Invalid Proof' }}
+                                                </span>
+                                                <span class="rounded-full bg-sky-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-800 dark:bg-sky-950/60 dark:text-sky-200">
+                                                    {{ vr.acr || 'aal2' }}
+                                                </span>
+                                            </div>
+
+                                            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                                <div class="rounded-lg bg-white px-2.5 py-1.5 dark:bg-gray-900">
+                                                    <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">Verified Method</span>
+                                                    <span class="font-mono font-semibold text-stone-900 dark:text-stone-100">{{ vr.verifiedMethod }}</span>
+                                                </div>
+                                                <div class="rounded-lg bg-white px-2.5 py-1.5 dark:bg-gray-900">
+                                                    <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">AMR Claims</span>
+                                                    <div class="mt-0.5 flex flex-wrap gap-1">
+                                                        @for (a of vr.amr || []; track a) {
+                                                            <span class="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[11px] text-stone-800 dark:bg-gray-800 dark:text-stone-200">{{ a }}</span>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="rounded-lg bg-white px-2.5 py-1.5 dark:bg-gray-900">
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <span class="text-[10px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">Action Hash Match</span>
+                                                    @if (stepUpActionHashMatch()) {
+                                                        <span class="font-semibold text-emerald-700 dark:text-emerald-300">Matched</span>
+                                                    } @else {
+                                                        <span class="font-semibold text-rose-700 dark:text-rose-300">Mismatch</span>
+                                                    }
+                                                </div>
+                                                <code class="mt-0.5 block break-all font-mono text-[11px] text-stone-800 dark:text-stone-200">{{ vr.actionHash }}</code>
+                                            </div>
+                                        </div>
+                                    }
+
+                                    @if (stepUpDecodedClaims(); as decoded) {
+                                        <div>
+                                            <span class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                                                Decoded Proof JWT Claims
+                                            </span>
+                                            <pre class="max-h-56 overflow-auto rounded-xl border border-stone-200 bg-stone-900 p-3 font-mono text-[11px] leading-relaxed text-stone-100 dark:border-gray-700">{{ decoded | json }}</pre>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </section>
                         </div>
                     </div>
 
@@ -1273,9 +1668,17 @@
                                                     {{ t('smartAccessProjects.developerKit.webhookConnect.invalidUrl') }}
                                                 </span>
                                             }
-                                            <div class="flex items-center gap-2">
+                                            <div class="flex flex-wrap items-center gap-2">
                                                 <button mat-flat-button color="primary" type="submit" class="!min-h-[30px] !rounded-lg !px-3 !text-xs" [disabled]="redirectSaving()">
                                                     {{ t('smartAccessProjects.developerKit.webhookConnect.saveRedirect') }}
+                                                </button>
+                                                <button
+                                                    mat-stroked-button
+                                                    type="button"
+                                                    class="!min-h-[30px] !rounded-lg !px-3 !text-xs"
+                                                    (click)="useTestCallbackForRedirect(false)"
+                                                >
+                                                    Use Verifik Test Callback
                                                 </button>
                                                 <button mat-button type="button" class="!min-h-[30px] !text-xs" (click)="editingRedirectUrl.set(false)">
                                                     {{ t('smartAccessProjects.developerKit.webhookConnect.cancel') }}
@@ -1283,14 +1686,36 @@
                                             </div>
                                         </form>
                                     } @else if (integrations.redirectUrl) {
-                                        <a
-                                            [href]="integrations.redirectUrl"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            class="truncate text-sm text-primary-600 hover:underline"
-                                        >{{ integrations.redirectUrl }}</a>
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <a
+                                                [href]="integrations.redirectUrl"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                class="min-w-0 truncate text-sm text-primary-600 hover:underline dark:text-primary-400"
+                                            >{{ integrations.redirectUrl }}</a>
+                                            @if (integrations.redirectUrl !== testCallbackUrl()) {
+                                                <button
+                                                    type="button"
+                                                    class="shrink-0 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-[11px] font-medium text-stone-700 hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200 dark:hover:bg-gray-700"
+                                                    [disabled]="redirectSaving()"
+                                                    (click)="useTestCallbackForRedirect(true)"
+                                                >
+                                                    Use Verifik Test Callback
+                                                </button>
+                                            }
+                                        </div>
                                     } @else {
-                                        <span class="text-sm text-stone-500">{{ t('smartAccessProjects.detail.noValue') }}</span>
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <span class="text-sm text-stone-500">{{ t('smartAccessProjects.detail.noValue') }}</span>
+                                            <button
+                                                type="button"
+                                                class="shrink-0 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-[11px] font-medium text-stone-700 hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200 dark:hover:bg-gray-700"
+                                                [disabled]="redirectSaving()"
+                                                (click)="useTestCallbackForRedirect(true)"
+                                            >
+                                                Use Verifik Test Callback
+                                            </button>
+                                        </div>
                                     }
                                 </div>
                                 <div class="flex flex-col gap-1 rounded-xl bg-stone-50 px-3 py-2 dark:bg-gray-900/40">
@@ -1590,10 +2015,33 @@
                                     </div>
 
                                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                                            <mat-label>{{ t('smartAccessProjects.detail.oidc.redirectUris') }}</mat-label>
-                                            <textarea matInput rows="3" formControlName="redirectUrisText" placeholder="https://yourapp.com/callback"></textarea>
-                                        </mat-form-field>
+                                        <div class="flex flex-col gap-2">
+                                            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                                <mat-label>{{ t('smartAccessProjects.detail.oidc.redirectUris') }}</mat-label>
+                                                <textarea matInput rows="3" formControlName="redirectUrisText" placeholder="https://yourapp.com/callback"></textarea>
+                                            </mat-form-field>
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <button
+                                                    mat-stroked-button
+                                                    type="button"
+                                                    class="!rounded-lg !text-xs"
+                                                    [disabled]="oidcSaving() || !flow()?._id"
+                                                    (click)="useTestCallbackInOidc()"
+                                                >
+                                                    <mat-icon class="!h-4 !w-4 mr-1">add_link</mat-icon>
+                                                    Use Verifik Test Callback
+                                                </button>
+                                                @if (oidcTestCallbackNotice() === 'added') {
+                                                    <span class="text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                                                        Added {{ testCallbackUrl() }}
+                                                    </span>
+                                                } @else if (oidcTestCallbackNotice() === 'exists') {
+                                                    <span class="text-xs text-stone-600 dark:text-stone-400">
+                                                        Already in Redirect URIs
+                                                    </span>
+                                                }
+                                            </div>
+                                        </div>
 
                                         <mat-form-field appearance="outline" subscriptSizing="dynamic">
                                             <mat-label>{{ t('smartAccessProjects.detail.oidc.postLogoutRedirectUris') }}</mat-label>
