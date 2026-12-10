@@ -4082,7 +4082,8 @@
             "menuSecurity": "Seguridad",
             "newProjectTitle": "Nuevo proyecto Smart Enroll",
             "newProjectSubtitle": "Configura otro flujo de registro con su propio formulario, documentos, biometría y branding.",
-            "paused": "Pausado"
+            "paused": "Pausado",
+            "menuDelete": "Eliminar proyecto"
         },
         "securitySettings": {
             "title": "Configuración de seguridad",
@@ -5666,6 +5667,15 @@
                     "postalCode": "Código postal"
                 }
             }
+        },
+        "deleteDialog": {
+            "title": "Eliminar proyecto",
+            "message": "¿Estás seguro de que deseas eliminar «{{name}}»? Dejará de aparecer en tu listado de proyectos activos de Smart Enroll.",
+            "preserveNote": "Los registros históricos de inscripción y los datos de trazabilidad se conservarán para auditoría.",
+            "cancel": "Cancelar",
+            "confirm": "Eliminar proyecto",
+            "error": "No se pudo eliminar el proyecto en este momento. Inténtalo de nuevo.",
+            "successToast": "Proyecto «{{name}}» eliminado"
         }
     },
     "smartAccessProjects": {
@@ -6498,7 +6508,15 @@
         "rm": "Registro Mercantil",
         "identity_validation": "Validación de Identidad",
         "biometrics_apis": "Biometría",
-        "authentication": "Autenticación"
+        "authentication": "Autenticación",
+        "company": "Empresas",
+        "covid": "COVID-19",
+        "COVID": "COVID-19",
+        "education_verification": "Verificación Educativa",
+        "identity_verification": "Validación de Identidad",
+        "IDENTITY_VERIFICATION": "Validación de Identidad",
+        "pep": "PEP",
+        "professional_license": "Licencia Profesional"
     },
     "settings": {
         "title": "Configuración",
@@ -7459,7 +7477,8 @@
                 "xorSexoDocumentDescription": "Obligatorio para búsqueda por documento (FEMENINO o MASCULINO; se acepta M/F).",
                 "xorOptionRequiredSummary": "Obligatorios en esta opción: {{fields}}",
                 "requiredInOptionSuffix": "Obligatorio al usar esta opción.",
-                "removeParam": "Eliminar parámetro"
+                "removeParam": "Eliminar parámetro",
+                "openDatePicker": "Seleccionar fecha del calendario"
             },
             "headers": {
                 "key": "Clave",
@@ -7519,7 +7538,8 @@
                 "invalidJsonBody": "El cuerpo debe ser JSON válido.",
                 "pathSegmentRequired": "El segmento de URL \"{{segment}}\" es obligatorio.",
                 "inlineFieldRequired": "Este campo es obligatorio.",
-                "errorLabel": "Error"
+                "errorLabel": "Error",
+                "futureDateNotAllowed": "\"{{field}}\" no puede ser posterior a la fecha actual."
             },
             "costShort": "Costo",
             "copyUrl": "Copiar URL",
@@ -7576,7 +7596,16 @@
             "retryRequest": "Reintentar solicitud",
             "errorTechnicalDetails": "Detalles técnicos",
             "printReportTooltip": "Imprimir o guardar reporte en PDF",
-            "noResponseHint": "Completa los campos (o haz clic en Llenar ejemplo) y pulsa Enviar para ver el resultado aquí."
+            "noResponseHint": "Completa los campos (o haz clic en Llenar ejemplo) y pulsa Enviar para ver el resultado aquí.",
+            "compactSummary": "Resumen compacto",
+            "fullDetails": "Datos completos",
+            "rues": {
+                "commercialRegistry": "Registro Mercantil",
+                "legalRepresentation": "Representación Legal y Facultades",
+                "faculty": "Facultades",
+                "economicActivities": "Actividades Económicas (CIIU)",
+                "establishments": "Establecimientos"
+            }
         },
         "dynamicQuery": {
             "priceRange": "Desde {{standard}} · hasta {{premium}} créditos",
