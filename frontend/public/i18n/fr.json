@@ -3775,7 +3775,8 @@
             "menuSecurity": "Sécurité",
             "newProjectTitle": "Nouveau projet Smart Enroll",
             "newProjectSubtitle": "Configurez un autre flux d'inscription avec son propre formulaire, ses documents, sa biométrie et son branding.",
-            "paused": "En pause"
+            "paused": "En pause",
+            "menuDelete": "Supprimer le projet"
         },
         "securitySettings": {
             "title": "Paramètres de sécurité",
@@ -5383,7 +5384,16 @@
         "retentionPurgedTooltip": "Image purgée conformément à la politique de conservation des données",
         "retentionNoStorageTooltip": "Mode sans stockage : traité en mémoire et non conservé dans le cloud",
         "retentionBadgeNoStorage": "Sans Stockage",
-        "retentionBadgePurged": "Purgé"
+        "retentionBadgePurged": "Purgé",
+        "deleteDialog": {
+            "title": "Supprimer le projet",
+            "message": "Voulez-vous vraiment supprimer « {{name}} » ? Il n’apparaîtra plus dans vos projets Smart Enroll actifs.",
+            "preserveNote": "Les dossiers d’inscription historiques et les données de traçabilité seront conservés à des fins d’audit.",
+            "cancel": "Annuler",
+            "confirm": "Supprimer le projet",
+            "error": "Impossible de supprimer le projet pour le moment. Veuillez réessayer.",
+            "successToast": "Projet « {{name}} » supprimé"
+        }
     },
     "smartAccessProjects": {
         "title": "Projects",
@@ -6211,7 +6221,19 @@
         "rm": "Registre du Commerce",
         "identity_validation": "Validation d’Identité",
         "biometrics_apis": "Biométrie",
-        "authentication": "Authentification"
+        "authentication": "Authentification",
+        "company": "Entreprises",
+        "COMPANY": "Entreprises",
+        "covid": "COVID-19",
+        "COVID": "COVID-19",
+        "education_verification": "Vérification académique",
+        "EDUCATION_VERIFICATION": "Vérification académique",
+        "identity_verification": "Vérification d'identité",
+        "IDENTITY_VERIFICATION": "Vérification d'identité",
+        "pep": "PPE",
+        "PEP": "PPE",
+        "professional_license": "Licence professionnelle",
+        "PROFESSIONAL_LICENSE": "Licence professionnelle"
     },
     "settings": {
         "title": "Paramètres",
@@ -7172,7 +7194,8 @@
                 "xorSexoDocumentDescription": "Requis pour la recherche par document (FEMENINO ou MASCULINO ; M/F acceptés).",
                 "xorOptionRequiredSummary": "Champs requis pour cette option : {{fields}}",
                 "requiredInOptionSuffix": "Requis lors de l’utilisation de cette option.",
-                "removeParam": "Supprimer le paramètre"
+                "removeParam": "Supprimer le paramètre",
+                "openDatePicker": "Sélectionner une date dans le calendrier"
             },
             "headers": {
                 "key": "Clé",
@@ -7226,7 +7249,8 @@
                 "groupedModesBodyWithSerial": "N’utilisez qu’une seule méthode : recherche par nom complet (y compris les champs requis comme le sexe et la date lorsqu’ils figurent), par numéro de document et sexe, ou par série du registre civil. Ne mélangez pas les modes dans la même requête.",
                 "mexicoLicenseModesBody": "Utilisez un seul groupe : CURP avec numéro de document, numéro de licence avec type de document, ou prénom et noms de famille sans champs de document. Ne mélangez pas les groupes dans la même requête.",
                 "inlineFieldRequired": "Ce champ est requis.",
-                "errorLabel": "Erreur"
+                "errorLabel": "Erreur",
+                "futureDateNotAllowed": "« {{field}} » ne peut pas être postérieure à la date du jour."
             },
             "sandboxProfiles": {
                 "title": "Profils de test Sandbox",
@@ -7289,7 +7313,16 @@
             "endpointOutOfServiceBody": "La source officielle rencontre une interruption temporaire et n’a pas pu traiter cette requête pour le moment. Veuillez réessayer dans un instant ou utiliser le mode Sandbox pour vos tests.",
             "retryRequest": "Réessayer la requête",
             "printReportTooltip": "Imprimer ou enregistrer le rapport en PDF",
-            "noResponseHint": "Remplissez les champs (ou utilisez un exemple) puis cliquez sur Envoyer."
+            "noResponseHint": "Remplissez les champs (ou utilisez un exemple) puis cliquez sur Envoyer.",
+            "compactSummary": "Résumé compact",
+            "fullDetails": "Données complètes",
+            "rues": {
+                "commercialRegistry": "Registre du Commerce",
+                "legalRepresentation": "Représentation légale et pouvoirs",
+                "faculty": "Pouvoirs",
+                "economicActivities": "Activités économiques (CIIU)",
+                "establishments": "Établissements"
+            }
         },
         "dynamicQuery": {
             "priceRange": "De {{standard}} · jusqu'à {{premium}} crédits",

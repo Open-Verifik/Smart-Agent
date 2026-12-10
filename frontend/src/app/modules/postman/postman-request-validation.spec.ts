@@ -296,3 +296,97 @@ describe('colombia_api_registraduria_matrimonio required indicators and validati
         expect(getPostmanRequestValidationIssues(serialEp, null)).toEqual([]);
     });
 });
+
+describe('Date format and future-date validation (#1214)', () => {
+    const tomorrowWireDdMmYyyy = (): string => {
+        const dt = new Date();
+        dt.setDate(dt.getDate() + 2);
+        return `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`;
+    };
+
+    const certEndpoint = (dateValue: string): ApiEndpoint =>
+        ({
+            id: 'cert',
+            code: 'colombia_api_registraduria_certificate',
+            label: 'Colombia — Official National Civil Registry Certificate',
+            method: 'GET',
+            url: '/v2/co/registraduria/certificado',
+            params: [
+                { key: 'documentType', value: 'CC', type: 'string', required: true, enum: ['CC'] },
+                { key: 'documentNumber', value: '123456789', type: 'string', required: true },
+                {
+                    key: 'date',
+                    value: dateValue,
+                    type: 'string',
+                    required: true,
+                    dateFormat: 'dd/MM/yyyy',
+                },
+            ],
+        }) as ApiEndpoint;
+
+    it('validates legacy/flat params with dateFormat even when enum is absent', () => {
+        const badFormatIssues = getPostmanRequestValidationIssues(certEndpoint('31/02/2020'), null);
+        expect(badFormatIssues).toContainEqual(
+            expect.objectContaining({
+                field: 'date',
+                translationKey: 'createBatch.invalidDateFormat',
+            })
+        );
+
+        const textIssues = getPostmanRequestValidationIssues(certEndpoint('15-03-2020'), null);
+        expect(textIssues).toContainEqual(
+            expect.objectContaining({
+                field: 'date',
+                translationKey: 'createBatch.invalidDateFormat',
+            })
+        );
+    });
+
+    it('rejects future expedition dates on both legacy params and dependencies', () => {
+        const future = tomorrowWireDdMmYyyy();
+        const flatFutureIssues = getPostmanRequestValidationIssues(certEndpoint(future), null);
+        expect(flatFutureIssues).toContainEqual({
+            field: 'date',
+            translationKey: 'postman.requestEditor.validation.futureDateNotAllowed',
+            translationParams: { field: 'date' },
+        });
+
+        const depEp = certEndpoint(future);
+        depEp.dependencies = [
+            { field: 'documentType', required: true, enum: ['CC'] },
+            { field: 'documentNumber', required: true },
+            { field: 'date', required: true, dateFormat: 'dd/MM/yyyy' },
+        ];
+        expect(getPostmanRequestValidationIssues(depEp, null)).toContainEqual({
+            field: 'date',
+            translationKey: 'postman.requestEditor.validation.futureDateNotAllowed',
+            translationParams: { field: 'date' },
+        });
+    });
+
+    it('accepts valid past expedition dates and still allows future expirationDate', () => {
+        expect(getPostmanRequestValidationIssues(certEndpoint('10/10/2020'), null)).toEqual([]);
+
+        const futureExp: ApiEndpoint = {
+            id: 'passport',
+            label: 'Passport',
+            method: 'GET',
+            url: '/v2/world/test',
+            dependencies: [
+                { field: 'documentNumber', required: true },
+                { field: 'expirationDate', required: true, dateFormat: 'dd/MM/yyyy' },
+            ],
+            params: [
+                { key: 'documentNumber', value: 'AB123456', type: 'string', required: true },
+                {
+                    key: 'expirationDate',
+                    value: tomorrowWireDdMmYyyy(),
+                    type: 'string',
+                    required: true,
+                    dateFormat: 'dd/MM/yyyy',
+                },
+            ],
+        };
+        expect(getPostmanRequestValidationIssues(futureExp, null)).toEqual([]);
+    });
+});

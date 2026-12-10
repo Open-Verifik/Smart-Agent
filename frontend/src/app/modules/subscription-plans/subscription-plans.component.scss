@@ -9,7 +9,14 @@
   appearance: none;
   height: 6px;
   border-radius: 999px;
-  background: #e7e5e4; // stone-200 baseline (overridden inline by component for fill %)
+  --slider-fill-pct: 0%;
+  --slider-fill-color: #0c0a09;
+  --slider-track-color: #e7e5e4;
+  background: linear-gradient(
+    to right,
+    var(--slider-fill-color) var(--slider-fill-pct),
+    var(--slider-track-color) var(--slider-fill-pct)
+  );
   outline: none;
   cursor: pointer;
 
@@ -40,7 +47,10 @@
     transform: scale(1.05);
   }
 
-  :host-context(.dark) & {
+  .dark & {
+    --slider-fill-color: #f8fafc;
+    --slider-track-color: #334155;
+
     &::-webkit-slider-thumb {
       background: #ffffff;
       border-color: #0f172a;

@@ -37,6 +37,9 @@ import {
     resolvePostmanIncludeCostForSend,
 } from './postman-include-cost.util';
 import {
+    mergeStaticDateMetadata,
+} from './postman-date-format.util';
+import {
     applyMexicoLicenseTripleInputToEndpoint,
     prepareMexicoLicenseEndpoint,
 } from './postman-mexico-license-input.util';
@@ -657,9 +660,15 @@ export class PostmanService {
                       dependencyGroup: meta?.dependencyGroup,
                       requiredWhen: meta?.requiredWhen,
                       dateFormat: meta?.dateFormat,
+                      allowFutureDate: meta?.allowFutureDate,
+                      maxDate: meta?.maxDate,
                   }))
                 : [];
-        const rawDeps = resolveHumanAuthnDependencies(feature.code, normalizedDeps);
+        const staticEntry = this._findStaticCatalogEntry(feature?.code);
+        const rawDeps = mergeStaticDateMetadata(
+            resolveHumanAuthnDependencies(feature.code, normalizedDeps),
+            staticEntry
+        );
         const dependencies = this._toPostmanDependencyMeta(rawDeps);
         const xorMeta = dependencies.length ? getPostmanXorGroupMetadata(dependencies) : null;
         const listParams = method === 'GET' || shouldListHumanAuthnParams(feature.code);
@@ -710,21 +719,11 @@ export class PostmanService {
                     : undefined;
             if (cachedDocs && typeof cachedDocs === 'object') {
                 created.docs = cachedDocs;
-            } else {
-                const staticEndpoints =
-                    (postmanEndpointsIo as any)?.endpoints ??
-                    (Array.isArray(postmanEndpointsIo) ? postmanEndpointsIo : []);
-                const staticEntry = staticEndpoints.find((e: any) => e.code === created.code);
-                if (staticEntry?.docs && typeof staticEntry.docs === 'object') {
-                    created.docs = staticEntry.docs;
-                }
+            } else if (staticEntry?.docs && typeof staticEntry.docs === 'object') {
+                created.docs = staticEntry.docs;
             }
         }
         if (created.code && (!created.dependencies?.length || !created.params?.length)) {
-            const staticEndpoints =
-                (postmanEndpointsIo as any)?.endpoints ??
-                (Array.isArray(postmanEndpointsIo) ? postmanEndpointsIo : []);
-            const staticEntry = staticEndpoints.find((e: any) => e.code === created.code);
             if (staticEntry?.input?.dependencies?.length) {
                 const staticRawDeps = staticEntry.input.dependencies;
                 const staticDeps = this._toPostmanDependencyMeta(staticRawDeps);
@@ -736,6 +735,9 @@ export class PostmanService {
             }
         }
         const withDocsParams = listParams ? mergeParamsFromDocs(created) : created;
+        if (withDocsParams.params?.length) {
+            withDocsParams.params = mergeStaticDateMetadata(withDocsParams.params, staticEntry);
+        }
         if (!withDocsParams.dependencies?.length && withDocsParams.params?.length) {
             withDocsParams.dependencies = withDocsParams.params.map((p) => ({
                 field: p.key,
@@ -746,9 +748,24 @@ export class PostmanService {
                 dependencyGroup: p.dependencyGroup,
                 requiredWhen: p.requiredWhen,
                 dateFormat: p.dateFormat,
+                allowFutureDate: p.allowFutureDate,
+                maxDate: p.maxDate,
             }));
+        } else if (withDocsParams.dependencies?.length) {
+            withDocsParams.dependencies = mergeStaticDateMetadata(
+                withDocsParams.dependencies,
+                staticEntry
+            );
         }
         return applyMexicoLicenseTripleInputToEndpoint(withDocsParams);
+    }
+
+    private _findStaticCatalogEntry(code: unknown): any | undefined {
+        if (typeof code !== 'string' || !code.trim()) return undefined;
+        const staticEndpoints =
+            (postmanEndpointsIo as any)?.endpoints ??
+            (Array.isArray(postmanEndpointsIo) ? postmanEndpointsIo : []);
+        return staticEndpoints.find((entry: any) => entry?.code === code.trim());
     }
 
     private _toPostmanDependencyMeta(rawDeps: any[]): PostmanDependencyMeta[] {
@@ -761,6 +778,8 @@ export class PostmanService {
             dependencyGroup: dependency.dependencyGroup,
             requiredWhen: dependency.requiredWhen,
             dateFormat: dependency.dateFormat,
+            allowFutureDate: dependency.allowFutureDate,
+            maxDate: dependency.maxDate,
         }));
     }
 
@@ -803,6 +822,10 @@ export class PostmanService {
                 ...(groupId ? { dependencyGroup: groupId } : {}),
                 ...(dependency.requiredWhen ? { requiredWhen: dependency.requiredWhen } : {}),
                 ...(dependency.dateFormat ? { dateFormat: dependency.dateFormat } : {}),
+                ...(dependency.allowFutureDate !== undefined
+                    ? { allowFutureDate: dependency.allowFutureDate }
+                    : {}),
+                ...(dependency.maxDate ? { maxDate: dependency.maxDate } : {}),
             };
         });
     }
@@ -868,6 +891,8 @@ export class PostmanService {
             dependencyGroup: existing.dependencyGroup ?? match.dependencyGroup,
             requiredWhen: existing.requiredWhen ?? match.requiredWhen,
             dateFormat: existing.dateFormat ?? match.dateFormat,
+            allowFutureDate: existing.allowFutureDate ?? match.allowFutureDate,
+            maxDate: existing.maxDate ?? match.maxDate,
         };
     }
 
