@@ -69,6 +69,7 @@ export function patchSmartAccessSetupDevSample(form: FormGroup, options?: SmartA
         },
         projectFlow: {
             loginSettings: {
+                allowDirectHumanIdInput: true,
                 email: true,
                 emailGateway: 'mailgun',
                 faceLiveness: false,
@@ -81,8 +82,11 @@ export function patchSmartAccessSetupDevSample(form: FormGroup, options?: SmartA
                 allowPasskeys: false,
             },
             integrations: {
-                redirectUrl: `${origin}/smart-access/dev-r/${slug}`,
+                redirectUrl: `${origin}/smart-access-callback`,
                 webhook: null,
+            },
+            oauth: {
+                redirectUris: [`${origin}/smart-access-callback`],
             },
             security: {
                 source: null,

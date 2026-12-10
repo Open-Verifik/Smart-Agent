@@ -1,7 +1,9 @@
 <ng-container *transloco="let t">
     @let sg = security();
     @let ig = integrations();
+    @let og = oauth();
     @let redirectCtrl = ig?.get('redirectUrl');
+    @let oauthRedirectUrisCtrl = og?.get('redirectUris');
     @let apiUrlCtrl = sg?.get('apiUrl');
 
     <div class="integrations-journey">
@@ -294,7 +296,7 @@
                                                                 [checked]="selected.length === whitelistRows.length && whitelistRows.length > 0"
                                                                 (change)="toggleSelectAll($any($event.target).checked)"
                                                                 [attr.aria-label]="t('smartAccessProjects.setup.whitelist.list_title')"
-                                                                class="rounded accent-stone-900"
+                                                                class="rounded accent-stone-900 dark:accent-stone-200"
                                                             />
                                                         </th>
                                                         <th scope="col" class="px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
@@ -320,7 +322,7 @@
                                                                     [checked]="isSelected(row)"
                                                                     (change)="toggleSelect(row)"
                                                                     [attr.aria-label]="row['name'] || row['email'] || row['phone']"
-                                                                    class="rounded accent-stone-900"
+                                                                    class="rounded accent-stone-900 dark:accent-stone-200"
                                                                 />
                                                             </td>
                                                             <td class="px-3 py-2.5 font-medium text-stone-800 dark:text-stone-200">{{ row['name'] || '—' }}</td>
@@ -392,14 +394,14 @@
             </li>
 
             <!-- ════════════════════════════════════════
-                 Stage 2: Redirect URL
+                 Stage 2: Redirect URL & OAuth Redirect URIs
             ════════════════════════════════════════ -->
             @if (ig) {
                 <li class="integrations-stage" [formGroup]="ig">
                     <div class="integrations-stage__marker">2</div>
                     <section
                         class="integrations-panel"
-                        [class.border-red-500]="redirectCtrl?.invalid && redirectCtrl?.touched"
+                        [class.border-red-500]="(redirectCtrl?.invalid && redirectCtrl?.touched) || (oauthRedirectUrisCtrl?.invalid && oauthRedirectUrisCtrl?.touched)"
                     >
                         <header class="integrations-panel__header">
                             <div>
@@ -415,20 +417,43 @@
                         </header>
 
                         <div class="panel-body">
-                            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
-                                <mat-label>{{ t('smartAccessProjects.setup.whitelist.redirect_url') }}</mat-label>
-                                <input
-                                    matInput
-                                    formControlName="redirectUrl"
-                                    type="url"
-                                    placeholder="https://"
-                                    autocomplete="off"
-                                    autocorrect="off"
-                                    autocapitalize="none"
-                                    spellcheck="false"
-                                    required
-                                />
-                            </mat-form-field>
+                            <div class="redirect-field-row">
+                                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="redirect-field-input">
+                                    <mat-label>{{ t('smartAccessProjects.setup.whitelist.redirect_url') }}</mat-label>
+                                    <input
+                                        matInput
+                                        formControlName="redirectUrl"
+                                        type="url"
+                                        placeholder="https://"
+                                        autocomplete="off"
+                                        autocorrect="off"
+                                        autocapitalize="none"
+                                        spellcheck="false"
+                                    />
+                                </mat-form-field>
+
+                                <button
+                                    type="button"
+                                    class="action-btn callback-quick-btn"
+                                    [disabled]="loading || saving"
+                                    (click)="useVerifikTestCallbackForRedirect()"
+                                >
+                                    <mat-icon>{{ hasTestCallbackInRedirect ? 'check_circle' : 'bolt' }}</mat-icon>
+                                    <span>Use Verifik Test Callback</span>
+                                </button>
+                            </div>
+
+                            @if (redirectCallbackFeedback) {
+                                <div
+                                    class="callback-feedback"
+                                    [class.callback-feedback--info]="redirectCallbackFeedback.kind === 'exists'"
+                                    role="status"
+                                    aria-live="polite"
+                                >
+                                    <mat-icon>{{ redirectCallbackFeedback.kind === 'added' ? 'check_circle' : 'info_outline' }}</mat-icon>
+                                    <span class="break-all">{{ redirectCallbackFeedback.text }}</span>
+                                </div>
+                            }
 
                             @if (redirectCtrl?.value) {
                                 <div
@@ -455,6 +480,64 @@
                                         {{ t('smartEnrollProjects.setup.integrations.redirect.invalid') }}
                                     }
                                 </p>
+                            }
+
+                            @if (og) {
+                                <div class="oauth-uris-box">
+                                    <div class="oauth-uris-box__header">
+                                        <div>
+                                            <h4 class="api-config-box__title">
+                                                {{ t('smartAccessProjects.detail.oidc.redirectUris') }}
+                                            </h4>
+                                            <p class="api-config-box__subtitle">
+                                                Allowed OAuth 2.0 / OIDC &amp; Step-Up callback URIs (one URI per line).
+                                            </p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            class="action-btn callback-quick-btn callback-quick-btn--compact"
+                                            [disabled]="loading || saving"
+                                            (click)="useVerifikTestCallbackForOauth()"
+                                        >
+                                            <mat-icon>{{ hasTestCallbackInOauth ? 'check_circle' : 'bolt' }}</mat-icon>
+                                            <span>Use Verifik Test Callback</span>
+                                        </button>
+                                    </div>
+
+                                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+                                        <mat-label>{{ t('smartAccessProjects.detail.oidc.redirectUris') }}</mat-label>
+                                        <textarea
+                                            matInput
+                                            rows="3"
+                                            [value]="oauthRedirectUrisText"
+                                            [disabled]="loading || saving"
+                                            (input)="onOauthRedirectUrisInput($any($event.target).value)"
+                                            placeholder="https://yourapp.com/callback"
+                                            autocomplete="off"
+                                            autocorrect="off"
+                                            autocapitalize="none"
+                                            spellcheck="false"
+                                        ></textarea>
+                                    </mat-form-field>
+
+                                    @if (oauthCallbackFeedback) {
+                                        <div
+                                            class="callback-feedback"
+                                            [class.callback-feedback--info]="oauthCallbackFeedback.kind === 'exists'"
+                                            role="status"
+                                            aria-live="polite"
+                                        >
+                                            <mat-icon>{{ oauthCallbackFeedback.kind === 'added' ? 'check_circle' : 'info_outline' }}</mat-icon>
+                                            <span class="break-all">{{ oauthCallbackFeedback.text }}</span>
+                                        </div>
+                                    }
+
+                                    @if (oauthRedirectUrisCtrl?.invalid && oauthRedirectUrisCtrl?.touched) {
+                                        <p class="field-error" role="alert">
+                                            Enter valid http:// or https:// callback URIs, one per line.
+                                        </p>
+                                    }
+                                </div>
                             }
                         </div>
                     </section>
