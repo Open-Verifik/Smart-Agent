@@ -7,6 +7,7 @@
  */
 
 const path = require("path");
+const { hasMalformedOrDoubleEncoding } = require("../utils/canonical-path");
 const {
 	resolveProxyPath,
 	isPerClientCredential,
@@ -50,21 +51,10 @@ const decodeAsciiPercentEscapes = (value) =>
 		String.fromCharCode(parseInt(hexPair, 16))
 	);
 
-const hasMalformedOrDoubleEncoding = (rawPath) => {
-	if (!rawPath || typeof rawPath !== "string") return false;
-	if (/%25/i.test(rawPath)) return true;
-	try {
-		decodeURIComponent(rawPath);
-		return false;
-	} catch {
-		return true;
-	}
-};
-
 /**
  * Validate `x-target-url` usage and encoding before proxy/payment middleware runs.
- * Rejects `x-target-url` on non-`/api/proxy` routes, protocol-relative URLs, external origins,
- * and malformed/double percent-encoding.
+ * Rejects `x-target-url` on non-`/api/proxy` routes, protocol-relative URLs, URL userinfo
+ * (`username`/`password`), backslashes, external origins, and malformed/double percent-encoding.
  */
 const validateProxyTargetSafety = (ctxPath, targetUrlHeader, allowedBaseUrl = "https://api.verifik.co") => {
 	if (hasMalformedOrDoubleEncoding(ctxPath)) {
@@ -80,13 +70,20 @@ const validateProxyTargetSafety = (ctxPath, targetUrlHeader, allowedBaseUrl = "h
 		return { valid: false, reason: "x-target-url header is only permitted on /api/proxy." };
 	}
 
-	if (trimmedTarget.startsWith("//") || hasMalformedOrDoubleEncoding(trimmedTarget)) {
+	if (
+		trimmedTarget.startsWith("//") ||
+		trimmedTarget.includes("\\") ||
+		hasMalformedOrDoubleEncoding(trimmedTarget)
+	) {
 		return { valid: false, reason: "Invalid or unsafe x-target-url header." };
 	}
 
 	try {
 		const allowedOrigin = new URL(allowedBaseUrl).origin;
 		const parsedTarget = new URL(trimmedTarget, allowedOrigin);
+		if (parsedTarget.username || parsedTarget.password) {
+			return { valid: false, reason: "x-target-url must not include credentials." };
+		}
 		if (parsedTarget.origin !== allowedOrigin) {
 			return { valid: false, reason: "x-target-url must target the configured Verifik API origin." };
 		}

@@ -1,4 +1,5 @@
 const defaultManifest = require("../config/tools-manifest.json");
+const { canonicalizePath } = require("./canonical-path");
 
 /**
  * The tools manifest is the allowlist for what the x402 gateway sells and what
@@ -12,22 +13,24 @@ const defaultManifest = require("../config/tools-manifest.json");
  */
 
 const normalizePath = (value) => {
-	const clean = String(value || "").split("?")[0].split("#")[0];
-	if (clean.length > 1 && clean.endsWith("/")) return clean.replace(/\/+$/, "") || "/";
-	return clean;
+	const result = canonicalizePath(value, { lowercase: false });
+	return result.ok ? result.path : "";
 };
 
 const routesForTool = (tool) => {
 	const routes = new Set();
 	try {
-		routes.add(normalizePath(new URL(tool.url).pathname));
+		const publicRoute = normalizePath(new URL(tool.url).pathname);
+		if (publicRoute) routes.add(publicRoute);
 	} catch {
 		// Skip malformed manifest urls.
 	}
 	if (typeof tool.verifikPath === "string" && tool.verifikPath.startsWith("/")) {
 		const verifikPath = normalizePath(tool.verifikPath);
-		routes.add(verifikPath);
-		routes.add(`/api${verifikPath}`);
+		if (verifikPath) {
+			routes.add(verifikPath);
+			routes.add(`/api${verifikPath}`);
+		}
 	}
 	return routes;
 };
@@ -57,7 +60,9 @@ const getIndex = (manifest) => {
  * @returns {object | null} the listed tool, or null when not on the allowlist
  */
 const findListedTool = (pathname, method, manifest = defaultManifest) => {
-	const candidates = getIndex(manifest).get(normalizePath(pathname));
+	const normalized = normalizePath(pathname);
+	if (!normalized) return null;
+	const candidates = getIndex(manifest).get(normalized);
 	if (!candidates || candidates.length === 0) return null;
 	if (!method) return candidates[0];
 	const wanted = String(method).toUpperCase();
