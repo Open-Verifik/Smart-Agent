@@ -112,11 +112,27 @@ export class AuthApiService {
   }
 
   /**
-   * Get user session data
+   * Get user session data.
+   * Pass `bearerToken` to confirm a handoff before that token is persisted.
    */
-  getSession(): Observable<any> {
-    return this._httpWrapper.sendRequest('post', `${this._apiUrl}/v2/auth/session`, {
-      origin: 'app',
-    });
+  getSession(bearerToken?: string): Observable<any> {
+    const token = typeof bearerToken === 'string' ? bearerToken.trim() : '';
+    const options =
+      token !== ''
+        ? {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        : {};
+
+    return this._httpWrapper.sendRequest(
+      'post',
+      `${this._apiUrl}/v2/auth/session`,
+      {
+        origin: 'app',
+      },
+      options,
+    );
   }
 }
