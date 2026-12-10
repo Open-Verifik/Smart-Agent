@@ -280,90 +280,152 @@
                             </button>
                         </div>
                     } @else {
-                        <div class="sa-records-table-card mt-4 overflow-auto rounded-2xl border border-stone-200/90 dark:border-gray-700">
-                            <table
-                                mat-table
-                                [dataSource]="dataSource()"
-                                matSort
-                                [matSortActive]="'createdAt'"
-                                [matSortDirection]="sortDirection()"
-                                matSortDisableClear
-                                (matSortChange)="onSortChange($event)"
-                                class="sa-records-table w-full bg-white dark:bg-gray-900/40"
-                            >
-                                <ng-container matColumnDef="status">
-                                    <th mat-header-cell *matHeaderCellDef>{{ 'smartAccessProjects.colStatus' | transloco }}</th>
-                                    <td
-                                        mat-cell
-                                        *matCellDef="let row"
-                                        [attr.data-label]="'smartAccessProjects.colStatus' | transloco"
-                                    >
-                                        <span
-                                            class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-                                            [ngClass]="statusClass(row.status)"
+                        <div
+                            tabindex="0"
+                            role="region"
+                            aria-labelledby="sa-records-table-heading"
+                            class="sa-records-table-card mt-4 overflow-auto rounded-2xl border border-stone-200/90 bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900/40"
+                        >
+                            <h2 id="sa-records-table-heading" class="sr-only">
+                                {{ 'smartAccessProjects.recordsTitle' | transloco }}
+                            </h2>
+                            <table class="sa-records-table w-full border-collapse text-left text-sm">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">{{ 'smartAccessProjects.colStatus' | transloco }}</th>
+                                        <th scope="col">Identity</th>
+                                        <th scope="col">Method / AMR</th>
+                                        <th scope="col">IP &amp; Geo</th>
+                                        <th scope="col">Device</th>
+                                        <th scope="col">Risk / Bot</th>
+                                        <th scope="col">
+                                            <button
+                                                type="button"
+                                                (click)="toggleCreatedSort()"
+                                                class="inline-flex items-center gap-1 font-semibold text-stone-700 hover:text-stone-950 dark:text-stone-200 dark:hover:text-white"
+                                            >
+                                                <span>{{ 'smartAccessProjects.colCreated' | transloco }}</span>
+                                                <mat-icon aria-hidden="true" class="!h-4 !w-4 !text-sm">
+                                                    {{ sortDirection() === 'asc' ? 'arrow_upward' : 'arrow_downward' }}
+                                                </mat-icon>
+                                            </button>
+                                        </th>
+                                        <th scope="col" class="text-right">Inspect</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (item of enrichedRecords(); track item.row._id) {
+                                        <tr
+                                            class="cursor-pointer transition-colors hover:bg-stone-50/90 dark:hover:bg-gray-800/60"
+                                            (click)="openRecordInspector(item)"
                                         >
-                                            {{ row.status ?? '—' }}
-                                        </span>
-                                    </td>
-                                </ng-container>
-
-                                <ng-container matColumnDef="name">
-                                    <th mat-header-cell *matHeaderCellDef>{{ 'smartAccessProjects.colName' | transloco }}</th>
-                                    <td
-                                        mat-cell
-                                        *matCellDef="let row"
-                                        [attr.data-label]="'smartAccessProjects.colName' | transloco"
-                                    >
-                                        <span class="sa-records-cell-truncate inline-block align-middle" [title]="row.name || ''">
-                                            {{ row.name ?? '—' }}
-                                        </span>
-                                    </td>
-                                </ng-container>
-
-                                <ng-container matColumnDef="email">
-                                    <th mat-header-cell *matHeaderCellDef>{{ 'smartAccessProjects.colEmail' | transloco }}</th>
-                                    <td
-                                        mat-cell
-                                        *matCellDef="let row"
-                                        [attr.data-label]="'smartAccessProjects.colEmail' | transloco"
-                                    >
-                                        <span class="sa-records-cell-truncate inline-block align-middle" [title]="row.email || ''">
-                                            {{ row.email ?? '—' }}
-                                        </span>
-                                    </td>
-                                </ng-container>
-
-                                <ng-container matColumnDef="phone">
-                                    <th mat-header-cell *matHeaderCellDef>{{ 'smartAccessProjects.colPhone' | transloco }}</th>
-                                    <td
-                                        mat-cell
-                                        *matCellDef="let row"
-                                        [attr.data-label]="'smartAccessProjects.colPhone' | transloco"
-                                    >
-                                        <span class="sa-tabular">{{ row.phone ?? '—' }}</span>
-                                    </td>
-                                </ng-container>
-
-                                <ng-container matColumnDef="createdAt">
-                                    <th mat-header-cell *matHeaderCellDef mat-sort-header="createdAt">
-                                        {{ 'smartAccessProjects.colCreated' | transloco }}
-                                    </th>
-                                    <td
-                                        mat-cell
-                                        *matCellDef="let row"
-                                        [attr.data-label]="'smartAccessProjects.colCreated' | transloco"
-                                    >
-                                        <span class="sa-tabular whitespace-nowrap">{{ formatDate(row.createdAt) }}</span>
-                                    </td>
-                                </ng-container>
-
-                                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                                <tr
-                                    mat-row
-                                    *matRowDef="let row; columns: displayedColumns"
-                                    class="cursor-pointer transition-colors hover:bg-stone-50 dark:hover:bg-gray-800/60"
-                                    [routerLink]="['/smart-access/projects', projectId, 'records', row._id]"
-                                ></tr>
+                                            <td [attr.data-label]="'smartAccessProjects.colStatus' | transloco">
+                                                <div class="flex flex-col items-end gap-1 sm:items-start">
+                                                    <span
+                                                        class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                                                        [ngClass]="statusClass(item.row.status)"
+                                                    >
+                                                        {{ item.row.status ?? '—' }}
+                                                    </span>
+                                                    @if (item.failureReason) {
+                                                        <span class="max-w-[200px] truncate text-[11px] text-rose-700 dark:text-rose-300" [title]="item.failureReason">
+                                                            {{ item.failureReason }}
+                                                        </span>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td data-label="Identity">
+                                                <div class="min-w-0">
+                                                    <div class="sa-records-cell-truncate font-medium text-stone-900 dark:text-white" [title]="item.row.name || item.row.email || ''">
+                                                        {{ item.row.name || item.row.email || item.row.phone || '—' }}
+                                                    </div>
+                                                    @if (item.row.email && item.row.name) {
+                                                        <div class="sa-records-cell-truncate text-xs text-stone-500 dark:text-stone-400" [title]="item.row.email">
+                                                            {{ item.row.email }}
+                                                        </div>
+                                                    } @else if (item.row.phone && (item.row.name || item.row.email)) {
+                                                        <div class="sa-tabular text-xs text-stone-500 dark:text-stone-400">
+                                                            {{ item.row.phone }}
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td data-label="Method / AMR">
+                                                <div class="flex flex-wrap items-center justify-end gap-1 sm:justify-start">
+                                                    @if (item.authMethod) {
+                                                        <span class="rounded-md border border-stone-200 bg-stone-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-stone-800 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200">
+                                                            {{ item.authMethod }}
+                                                        </span>
+                                                    } @else {
+                                                        <span class="text-xs text-stone-400">—</span>
+                                                    }
+                                                    @for (claim of item.amr; track claim) {
+                                                        <span class="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                                                            {{ claim }}
+                                                        </span>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td data-label="IP & Geo">
+                                                <div class="min-w-0">
+                                                    <div class="sa-tabular font-mono text-xs text-stone-800 dark:text-stone-200">
+                                                        {{ item.ipAddress || '—' }}
+                                                    </div>
+                                                    @if (item.geoLabel) {
+                                                        <div class="sa-records-cell-truncate text-[11px] text-stone-500 dark:text-stone-400" [title]="item.geoLabel">
+                                                            {{ item.geoLabel }}
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td data-label="Device">
+                                                <div class="min-w-0">
+                                                    <div class="sa-records-cell-truncate text-xs text-stone-800 dark:text-stone-200" [title]="item.userAgent || item.deviceSummary">
+                                                        {{ item.deviceSummary || (item.userAgent ? 'Browser' : '—') }}
+                                                    </div>
+                                                    @if (item.fingerprintHash) {
+                                                        <div class="font-mono text-[10px] text-stone-500 dark:text-stone-400">
+                                                            fp:{{ item.fingerprintHash.slice(0, 10) }}
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td data-label="Risk / Bot">
+                                                <div class="flex flex-wrap items-center justify-end gap-1 sm:justify-start">
+                                                    <span
+                                                        class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                                                        [ngClass]="item.riskBadgeClass"
+                                                    >
+                                                        {{ item.riskDecision ? (item.riskDecision | uppercase) : 'Clear' }}
+                                                        @if (item.botScore !== null) {
+                                                            <span class="ml-1 sa-tabular">({{ formatBotScore(item.botScore) }})</span>
+                                                        }
+                                                    </span>
+                                                    @if (item.attackModeActive) {
+                                                        <span class="rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-800 dark:bg-rose-950/60 dark:text-rose-300">
+                                                            Attack Mode
+                                                        </span>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td [attr.data-label]="'smartAccessProjects.colCreated' | transloco">
+                                                <span class="sa-tabular whitespace-nowrap text-xs text-stone-700 dark:text-stone-300">
+                                                    {{ formatDate(item.row.createdAt) }}
+                                                </span>
+                                            </td>
+                                            <td data-label="Inspect" class="text-right">
+                                                <button
+                                                    type="button"
+                                                    (click)="openRecordInspector(item); $event.stopPropagation()"
+                                                    class="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-medium text-stone-700 transition hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200 dark:hover:bg-gray-700"
+                                                >
+                                                    <mat-icon aria-hidden="true" class="!h-3.5 !w-3.5 !text-sm">visibility</mat-icon>
+                                                    <span>Inspect</span>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
                             </table>
                         </div>
 
@@ -400,6 +462,7 @@
         class="sa-kit-drawer"
         closedby="any"
         aria-labelledby="sa-kit-drawer-title"
+        (close)="onKitDialogClose()"
         (click)="onDrawerBackdropClick($event)"
     >
         <app-smart-access-developer-kit
@@ -421,5 +484,230 @@
             (navigateSection)="handleKitNavigate($event)"
             (closeDrawer)="closeDeveloperKit()"
         ></app-smart-access-developer-kit>
+    </dialog>
+
+    <!-- Native Top-Layer Login Record Inspector Modal -->
+    <dialog
+        #recordDialog
+        class="sa-record-inspector-dialog"
+        aria-labelledby="sa-record-inspector-title"
+        (close)="onInspectorDialogClose()"
+        (click)="onInspectorBackdropClick($event)"
+    >
+        @if (selectedRecord(); as rec) {
+            <div class="flex max-h-[85dvh] flex-col bg-white text-stone-900 dark:bg-gray-900 dark:text-stone-100">
+                <header class="flex items-start justify-between gap-4 border-b border-stone-200 px-6 py-4 dark:border-gray-800">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span
+                                class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                                [ngClass]="statusClass(rec.row.status)"
+                            >
+                                {{ rec.row.status ?? '—' }}
+                            </span>
+                            @if (rec.authMethod) {
+                                <span class="rounded-md border border-stone-200 bg-stone-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-stone-800 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200">
+                                    {{ rec.authMethod }}
+                                </span>
+                            }
+                            @if (rec.acr) {
+                                <span class="rounded-full bg-sky-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-800 dark:bg-sky-950/60 dark:text-sky-300">
+                                    {{ rec.acr | uppercase }}
+                                </span>
+                            }
+                        </div>
+                        <h2 id="sa-record-inspector-title" class="mt-2 truncate text-lg font-semibold tracking-tight text-stone-900 dark:text-white">
+                            Login Record Inspector
+                        </h2>
+                        <p class="mt-0.5 break-all font-mono text-xs text-stone-500 dark:text-stone-400">
+                            {{ rec.row._id }} · {{ formatDate(rec.row.createdAt) }}
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        autofocus
+                        (click)="closeRecordInspector()"
+                        aria-label="Close login record inspector"
+                        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-700 transition hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200 dark:hover:bg-gray-700"
+                    >
+                        <mat-icon aria-hidden="true" class="!h-5 !w-5">close</mat-icon>
+                    </button>
+                </header>
+
+                <div class="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+                    @if (rec.failureReason) {
+                        <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/40 dark:text-rose-200">
+                            <div class="font-semibold uppercase tracking-wide text-[11px]">Failure / Rejection Reason</div>
+                            <p class="mt-1 text-sm font-medium">{{ rec.failureReason }}</p>
+                        </div>
+                    }
+
+                    <!-- Identity & Auth Context -->
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5 dark:border-gray-800 dark:bg-gray-950/50">
+                            <span class="block text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">Identity</span>
+                            <div class="mt-1 space-y-1 text-xs">
+                                <div class="font-medium text-stone-900 dark:text-white">{{ rec.row.name || '—' }}</div>
+                                @if (rec.row.email) {
+                                    <div class="break-all text-stone-700 dark:text-stone-300">{{ rec.row.email }}</div>
+                                }
+                                @if (rec.row.phone) {
+                                    <div class="sa-tabular text-stone-700 dark:text-stone-300">{{ rec.row.phone }}</div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5 dark:border-gray-800 dark:bg-gray-950/50">
+                            <span class="block text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">Auth Method &amp; AMR</span>
+                            <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                                <span class="rounded-md border border-stone-200 bg-white px-2 py-0.5 font-mono text-xs font-semibold text-stone-800 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200">
+                                    {{ rec.authMethod || '—' }}
+                                </span>
+                                @for (claim of rec.amr; track claim) {
+                                    <span class="rounded bg-indigo-50 px-2 py-0.5 font-mono text-xs font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                                        {{ claim }}
+                                    </span>
+                                }
+                                @if (rec.livenessScore !== null) {
+                                    <span class="rounded bg-emerald-50 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                        Liveness: {{ (rec.livenessScore * 100) | number: '1.0-0' }}%
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IP & Geo Location -->
+                    <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5 dark:border-gray-800 dark:bg-gray-950/50">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">IP &amp; Geo Location</span>
+                            @if (rec.ipAddress) {
+                                <button
+                                    type="button"
+                                    (click)="copyInspectorValue('ip', rec.ipAddress)"
+                                    class="rounded-md border border-stone-300 bg-white px-2 py-0.5 text-[11px] font-medium text-stone-700 hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200 dark:hover:bg-gray-700"
+                                >
+                                    {{ inspectorCopiedKey() === 'ip' ? 'Copied' : 'Copy IP' }}
+                                </button>
+                            }
+                        </div>
+                        <div class="mt-2 grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
+                            <div>
+                                <span class="block text-[10px] uppercase text-stone-500 dark:text-stone-400">IP Address</span>
+                                <code class="sa-tabular font-mono font-semibold text-stone-900 dark:text-stone-100">{{ rec.ipAddress || '—' }}</code>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] uppercase text-stone-500 dark:text-stone-400">Location</span>
+                                <span class="text-stone-800 dark:text-stone-200">{{ rec.geoLabel || '—' }}</span>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] uppercase text-stone-500 dark:text-stone-400">Coordinates</span>
+                                <code class="sa-tabular font-mono text-stone-700 dark:text-stone-300">{{ rec.coordinatesLabel || '—' }}</code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Device Fingerprint & User-Agent -->
+                    <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5 dark:border-gray-800 dark:bg-gray-950/50">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">Device Fingerprint &amp; User-Agent</span>
+                            <div class="flex items-center gap-2">
+                                @if (rec.device?.duplicatedDevice) {
+                                    <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                        DUPLICATED DEVICE
+                                    </span>
+                                }
+                                @if (rec.fingerprintHash) {
+                                    <button
+                                        type="button"
+                                        (click)="copyInspectorValue('fp', rec.fingerprintHash)"
+                                        class="rounded-md border border-stone-300 bg-white px-2 py-0.5 text-[11px] font-medium text-stone-700 hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200 dark:hover:bg-gray-700"
+                                    >
+                                        {{ inspectorCopiedKey() === 'fp' ? 'Copied' : 'Copy Fingerprint' }}
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                        <div class="mt-2 space-y-2 text-xs">
+                            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                <div>
+                                    <span class="block text-[10px] uppercase text-stone-500 dark:text-stone-400">Device Summary</span>
+                                    <span class="font-medium text-stone-900 dark:text-stone-100">{{ rec.deviceSummary || '—' }}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[10px] uppercase text-stone-500 dark:text-stone-400">Fingerprint Hash</span>
+                                    <code class="block break-all font-mono text-[11px] text-stone-800 dark:text-stone-200">{{ rec.fingerprintHash || '—' }}</code>
+                                </div>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] uppercase text-stone-500 dark:text-stone-400">User-Agent</span>
+                                <code class="mt-0.5 block break-all rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 font-mono text-[11px] text-stone-700 dark:border-gray-800 dark:bg-gray-900 dark:text-stone-300">
+                                    {{ rec.userAgent || '—' }}
+                                </code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bot & Risk Score -->
+                    <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5 dark:border-gray-800 dark:bg-gray-950/50">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">Bot &amp; Risk Evaluation</span>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span
+                                    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                                    [ngClass]="rec.riskBadgeClass"
+                                >
+                                    {{ rec.riskDecision ? (rec.riskDecision | uppercase) : 'CLEAR' }}
+                                    @if (rec.botScore !== null) {
+                                        <span class="ml-1 sa-tabular">· Bot Score {{ formatBotScore(rec.botScore) }}</span>
+                                    }
+                                </span>
+                                @if (rec.attackModeActive) {
+                                    <span class="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-800 dark:bg-rose-950/60 dark:text-rose-300">
+                                        Attack Mode Active
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                        @if (rec.triggeredPolicies.length > 0) {
+                            <ul class="mt-2.5 space-y-1.5 text-xs">
+                                @for (pol of rec.triggeredPolicies; track pol.policy) {
+                                    <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 dark:border-gray-800 dark:bg-gray-900">
+                                        <span class="font-mono font-semibold text-stone-900 dark:text-stone-100">{{ pol.policy }}</span>
+                                        <span class="text-stone-600 dark:text-stone-300">{{ pol.reason }}</span>
+                                        <span class="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] uppercase text-stone-700 dark:bg-gray-800 dark:text-stone-300">
+                                            {{ pol.action }}
+                                        </span>
+                                    </li>
+                                }
+                            </ul>
+                        } @else {
+                            <p class="mt-2 text-xs text-stone-500 dark:text-stone-400">
+                                No AuthProtection risk policies triggered for this login attempt.
+                            </p>
+                        }
+                    </div>
+                </div>
+
+                <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 px-6 py-4 dark:border-gray-800">
+                    <a
+                        [routerLink]="['/smart-access/projects', projectId, 'records', rec.row._id]"
+                        (click)="closeRecordInspector()"
+                        class="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-800 transition hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200 dark:hover:bg-gray-700"
+                    >
+                        <mat-icon aria-hidden="true" class="!h-4 !w-4 !text-sm">open_in_new</mat-icon>
+                        Open Full Record Page
+                    </a>
+                    <button
+                        type="button"
+                        (click)="closeRecordInspector()"
+                        class="rounded-xl bg-stone-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
+                    >
+                        Close
+                    </button>
+                </footer>
+            </div>
+        }
     </dialog>
 </div>

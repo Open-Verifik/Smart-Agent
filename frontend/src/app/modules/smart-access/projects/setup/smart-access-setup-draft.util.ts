@@ -164,6 +164,32 @@ export const safeIntegrations = (raw: unknown): Record<string, unknown> | null =
 };
 
 const VALID_VERIFY_STYLES = ['', 'a', 'b', 'c', 'd', 'e', 'f'];
+const VALID_OAUTH_SCOPES = new Set(['openid', 'profile', 'email', 'phone', 'offline_access']);
+
+export const safeOauth = (raw: unknown): Record<string, unknown> | null => {
+    const src = asRecord(raw);
+    if (!Object.keys(src).length) return null;
+    const filterUris = (arr: unknown): string[] =>
+        Array.isArray(arr)
+            ? [...new Set(arr.map((u) => `${u ?? ''}`.trim()).filter((u) => isHttpUrl(u)))].slice(0, 50)
+            : [];
+    const allowedScopes = Array.isArray(src['allowedScopes'])
+        ? src['allowedScopes'].map((s) => `${s ?? ''}`).filter((s) => VALID_OAUTH_SCOPES.has(s))
+        : ['openid', 'profile', 'email', 'phone', 'offline_access'];
+    const idTtl = Number(src['idTokenTtlSeconds']);
+    const refreshTtl = Number(src['refreshTokenTtlSeconds']);
+    return {
+        enabled: !!src['enabled'],
+        redirectUris: filterUris(src['redirectUris']),
+        postLogoutRedirectUris: filterUris(src['postLogoutRedirectUris']),
+        allowedScopes,
+        requirePkce: src['requirePkce'] !== false,
+        idTokenTtlSeconds: Number.isFinite(idTtl) ? Math.min(86400, Math.max(60, Math.round(idTtl))) : 3600,
+        refreshTokenTtlSeconds: Number.isFinite(refreshTtl)
+            ? Math.min(7776000, Math.max(300, Math.round(refreshTtl)))
+            : 2592000,
+    };
+};
 
 export const safeOnboardingSettings = (raw: unknown): Record<string, unknown> => {
     const src = asRecord(raw);
@@ -188,6 +214,8 @@ const draftLoginFlow = (rawFlow: unknown): Record<string, unknown> => {
     if (security) flow['security'] = security;
     const integrations = safeIntegrations(pf['integrations']);
     if (integrations) flow['integrations'] = integrations;
+    const oauth = safeOauth(pf['oauth']);
+    if (oauth) flow['oauth'] = oauth;
     return flow;
 };
 
