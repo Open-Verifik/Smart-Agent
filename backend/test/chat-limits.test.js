@@ -6,6 +6,7 @@ const AgentModule = require("../src/modules/agent.module");
 const Controller = require("../src/controllers/agent.controller");
 const ConversationRepository = require("../src/repositories/conversation.repository");
 const { LIMITS, validateChatRequest, trimHistory, decodedBase64Bytes } = require("../src/utils/chat-limits.util");
+const { setSessionVerifierForTests, resetSessionVerifierForTests } = require("../src/utils/session-auth.util");
 
 const png = (bytes) => `data:image/png;base64,${Buffer.alloc(bytes, 1).toString("base64")}`;
 
@@ -68,18 +69,28 @@ describe("chat request validation", () => {
 });
 
 describe("chat route limits", { concurrency: false }, () => {
-	afterEach(() => mock.restoreAll());
+	afterEach(() => {
+		mock.restoreAll();
+		resetSessionVerifierForTests();
+	});
 
 	it("controller trims stored history before calling the model", async () => {
+		setSessionVerifierForTests(async () => ({ authenticated: true, ownerId: "client-owner-1" }));
+		const convId = "11111111-1111-4111-8111-111111111111";
 		const stored = Array.from({ length: 100 }, (_v, i) => ({ role: "user", content: String(i) }));
-		mock.method(ConversationRepository, "get", () => ({ id: "c1", owner_address: null, messages: stored }));
+		mock.method(ConversationRepository, "get", () => ({ id: convId, owner_address: "client-owner-1", messages: stored }));
 		mock.method(ConversationRepository, "appendMessages", () => ({}));
 		let seenHistory = null;
 		mock.method(AgentModule, "chatWithAgent", async (_msg, history) => {
 			seenHistory = history;
 			return { role: "assistant", content: "ok" };
 		});
-		const ctx = { request: { body: { message: "hi", conversationId: "c1" } }, headers: {}, query: {}, params: {} };
+		const ctx = {
+			request: { body: { message: "hi", conversationId: convId } },
+			headers: { authorization: "Bearer valid-session-token" },
+			query: {},
+			params: {},
+		};
 		await Controller.chat(ctx);
 		assert.equal(ctx.status ?? 200, 200);
 		assert.equal(seenHistory.length, 40);
@@ -116,7 +127,7 @@ describe("chat route limits", { concurrency: false }, () => {
 			assert.deepEqual(await chatTooBig.json(), { error: "Request is too large." });
 
 			// Same size on another route is still inside the 2 MB default limit.
-			const other = await post("/api/agent/proof", filler);
+			const other = await post("/mcp", filler);
 			assert.equal(other.status, 400);
 
 			const longMessage = await post("/api/agent/chat", JSON.stringify({ message: "a".repeat(4001) }));
