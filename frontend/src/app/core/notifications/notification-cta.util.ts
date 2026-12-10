@@ -1,6 +1,7 @@
 import { Router } from '@angular/router';
 import { QuickChatService } from 'app/layout/common/quick-chat/quick-chat.service';
 import { NotificationCta } from 'app/core/notifications/app-notifications.models';
+import { isSafeHttpUrl, isSafeInternalPath } from 'app/core/security/safe-url.util';
 
 export interface NotificationCtaOpenDeps {
     router: Router;
@@ -46,6 +47,7 @@ export const shouldShowNotificationCta = (
 ): boolean => {
     const url = cta?.url?.trim();
     if (!url) return false;
+    if (!isSafeInternalPath(url) && !isSafeHttpUrl(url)) return false;
     return !isSelfReferentialSmartAgentCta(url, currentOrigin);
 };
 
@@ -60,7 +62,11 @@ export const resolveInAppCtaPath = (
     if (!raw) return null;
 
     if (raw.startsWith('/')) {
-        return raw;
+        return isSafeInternalPath(raw) ? raw : null;
+    }
+
+    if (!isSafeHttpUrl(raw)) {
+        return null;
     }
 
     try {
@@ -85,6 +91,7 @@ export const openNotificationCta = (
 ): void => {
     const url = cta?.url?.trim();
     if (!url) return;
+    if (!isSafeInternalPath(url) && !isSafeHttpUrl(url)) return;
 
     if (isSelfReferentialSmartAgentCta(url, currentOrigin)) {
         deps.openBell?.();
@@ -107,5 +114,6 @@ export const openNotificationCta = (
     const targetUrl = inAppPath
         ? `${currentOrigin}${inAppPath}`
         : url;
-    window.open(targetUrl, openInNewTab ? '_blank' : '_self', 'noopener');
+    if (!isSafeHttpUrl(targetUrl)) return;
+    window.open(targetUrl, openInNewTab ? '_blank' : '_self', 'noopener,noreferrer');
 };

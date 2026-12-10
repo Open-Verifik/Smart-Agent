@@ -3,6 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
 import { AuthService } from 'app/core/auth/auth.service';
 import { AuthUtils } from 'app/core/auth/auth.utils';
+import { isTrustedApiUrl } from 'app/core/security/safe-url.util';
 import { SessionService } from 'app/core/services/session.service';
 import { UserService } from 'app/core/user/user.service';
 import { AgentWalletService } from 'app/modules/chat/services/agent-wallet.service';
@@ -1099,7 +1100,7 @@ export class PostmanService {
     selectEndpoint(endpoint: ApiEndpoint) {
         const endpointCopy = JSON.parse(JSON.stringify(endpoint));
 
-        if (endpointCopy.headers) {
+        if (endpointCopy.headers && isTrustedApiUrl(endpointCopy.url)) {
             endpointCopy.headers.forEach((h: any) => {
                 if (h.key === 'Authorization' && h.value.includes('<token>')) {
                     const token = localStorage.getItem('accessToken');
@@ -1191,12 +1192,24 @@ export class PostmanService {
             options.headers['x-target-url'] = effectiveUrl;
             options.headers['Content-Type'] = 'application/json';
         } else {
+            const trustedDestination = isTrustedApiUrl(effectiveUrl);
+            const sessionToken = localStorage.getItem('accessToken') || '';
             if (prepared.headers) {
                 prepared.headers.forEach((h) => {
                     let value = h.value;
                     if (value && value.includes('<token>')) {
-                        const token = localStorage.getItem('accessToken') || '';
-                        value = value.replace('<token>', token);
+                        if (trustedDestination) {
+                            value = value.replace('<token>', sessionToken);
+                        }
+                    }
+                    if (
+                        !trustedDestination &&
+                        h.key.toLowerCase() === 'authorization' &&
+                        sessionToken &&
+                        typeof value === 'string' &&
+                        value.includes(sessionToken)
+                    ) {
+                        return;
                     }
                     options.headers[h.key] = value;
                 });

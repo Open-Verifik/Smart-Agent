@@ -28,10 +28,8 @@ export class MarkdownPipe implements PipeTransform {
         html,
         environment.documentationBaseUrl,
       );
-      const safe = this.sanitizer.sanitize(SecurityContext.HTML, withDocBase);
-      /** If sanitizer strips everything (or null), keep marked HTML — docs are server-seeded. */
-      const payload = safe != null && safe.trim().length > 0 ? safe : withDocBase;
-      return this.sanitizer.bypassSecurityTrustHtml(payload);
+      const safe = this.sanitizer.sanitize(SecurityContext.HTML, withDocBase) ?? '';
+      return this.sanitizer.bypassSecurityTrustHtml(safe);
     } catch {
       return this.sanitizer.bypassSecurityTrustHtml(this._plainParagraph(value));
     }

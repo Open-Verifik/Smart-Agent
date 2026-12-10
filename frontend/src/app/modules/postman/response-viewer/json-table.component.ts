@@ -2,6 +2,7 @@ import { Component, Input, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { isSafeRasterImageDataUrl } from 'app/core/security/safe-url.util';
 import { looksLikeImageBase64, normalizeImageDataUrl } from '../postman-audit-image.util';
 import { formatHumanReadableKey } from '../postman-share.util';
 
@@ -353,7 +354,9 @@ export class JsonTableComponent implements OnInit {
     return typeof val === 'string' && looksLikeImageBase64(val);
   }
 
-  imageSrc(val: string): SafeUrl {
-    return this._sanitizer.bypassSecurityTrustUrl(normalizeImageDataUrl(val));
+  imageSrc(val: string): SafeUrl | string {
+    const normalized = normalizeImageDataUrl(val);
+    if (!isSafeRasterImageDataUrl(normalized)) return '';
+    return this._sanitizer.bypassSecurityTrustUrl(normalized);
   }
 }

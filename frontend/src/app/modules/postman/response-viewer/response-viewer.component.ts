@@ -17,6 +17,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
+import { isSafePdfDataUrl, isSafeRasterImageDataUrl } from 'app/core/security/safe-url.util';
 import { PostmanService } from '../postman.service';
 import { JsonTableComponent } from './json-table.component';
 import { extractRuesPrintSummary } from './postman-rues-print.util';
@@ -361,6 +362,7 @@ function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
               <ng-template #productionPdfPreview>
                 <iframe
                   [title]="'postman.responseViewer.pdfPreview' | transloco"
+                  sandbox="allow-downloads"
                   class="min-h-[360px] w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"
                   [src]="sanitizePdfIframeSrc(pdfUrl)"
                 ></iframe>
@@ -1244,15 +1246,25 @@ export class ResponseViewerComponent {
   }
 
   sanitizePdfIframeSrc(dataUrl: string): SafeResourceUrl {
-    return this._sanitizer.bypassSecurityTrustResourceUrl(dataUrl.trim());
+    const trimmed = String(dataUrl || '').trim();
+    if (!isSafePdfDataUrl(trimmed)) {
+      return this._sanitizer.bypassSecurityTrustResourceUrl('about:blank');
+    }
+    return this._sanitizer.bypassSecurityTrustResourceUrl(trimmed);
   }
 
   sanitizeImageSrc(dataUrl: string): SafeUrl {
-    return this._sanitizer.bypassSecurityTrustUrl(dataUrl.trim());
+    const trimmed = String(dataUrl || '').trim();
+    if (!isSafeRasterImageDataUrl(trimmed)) {
+      return this._sanitizer.bypassSecurityTrustUrl('');
+    }
+    return this._sanitizer.bypassSecurityTrustUrl(trimmed);
   }
 
   openImageInNewTab(dataUrl: string): void {
-    window.open(normalizeImageDataUrl(dataUrl), '_blank', 'noopener,noreferrer');
+    const url = normalizeImageDataUrl(dataUrl);
+    if (!isSafeRasterImageDataUrl(url)) return;
+    window.open(url, '_blank', 'noopener,noreferrer');
   }
 
   downloadAuditImage(dataUrl: string): void {
@@ -1283,7 +1295,9 @@ export class ResponseViewerComponent {
   }
 
   openPdfInNewTab(dataUrl: string): void {
-    window.open(this._normalizePdfDataUrl(dataUrl), '_blank', 'noopener,noreferrer');
+    const url = this._normalizePdfDataUrl(dataUrl);
+    if (!isSafePdfDataUrl(url)) return;
+    window.open(url, '_blank', 'noopener,noreferrer');
   }
 
   downloadPdf(dataUrl: string, filename: string): void {

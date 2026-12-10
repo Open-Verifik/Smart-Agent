@@ -143,7 +143,7 @@
                     </ul>
                     <p class="meta">
                         @if (privacyUrl) {
-                            <a [href]="privacyUrl" target="_blank" rel="noopener">{{ t('smart_enroll.verify.privacyPolicy') }}</a>
+                            <a [href]="privacyUrl" target="_blank" rel="noopener noreferrer">{{ t('smart_enroll.verify.privacyPolicy') }}</a>
                         } @else {
                             <a href="javascript:void(0)" role="link">{{ t('smart_enroll.verify.privacyPolicy') }}</a>
                         }
