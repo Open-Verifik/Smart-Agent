@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
@@ -38,6 +38,27 @@ export class DocsConnectComponent implements OnInit {
     readonly sandboxMode = signal<boolean>(false);
     readonly copied = signal<boolean>(false);
     readonly openingAuth = signal<boolean>(false);
+
+    readonly targetHostname = computed(() => {
+        const raw = this.targetOrigin();
+        if (!raw) return 'docs.verifik.co';
+        try {
+            return new URL(raw).host || 'docs.verifik.co';
+        } catch {
+            return 'docs.verifik.co';
+        }
+    });
+
+    readonly accountInitials = computed(() => {
+        const email = this.accountEmail();
+        if (!email) return 'VK';
+        const localPart = email.split('@')[0] || '';
+        const tokens = localPart.split(/[._-]+/).filter(Boolean);
+        if (tokens.length >= 2) {
+            return (tokens[0][0] + tokens[1][0]).toUpperCase();
+        }
+        return (localPart.slice(0, 2) || 'VK').toUpperCase();
+    });
 
     ngOnInit(): void {
         // Defense-in-depth against clickjacking: never render token consent inside an iframe
