@@ -27083,7 +27083,8 @@
             "default": null,
             "min": null,
             "max": null,
-            "description": "Fecha de expedición del documento. Formato válido: DD/MM/YYYY."
+            "description": "Fecha de expedición del documento. Formato válido: DD/MM/YYYY.",
+            "dateFormat": "dd/MM/yyyy"
           }
         ],
         "documentedParams": [
@@ -27097,7 +27098,8 @@
           },
           {
             "field": "date",
-            "description": "Expedition date of the document. Valid format: DD/MM/YYYY."
+            "description": "Expedition date of the document. Valid format: DD/MM/YYYY.",
+            "dateFormat": "dd/MM/yyyy"
           }
         ]
       },
@@ -27199,7 +27201,8 @@
             },
             {
               "field": "date",
-              "description": "Expedition date of the document. Valid format: DD/MM/YYYY."
+              "description": "Expedition date of the document. Valid format: DD/MM/YYYY.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -27279,7 +27282,8 @@
             },
             {
               "field": "date",
-              "description": "Fecha de expedición del documento. Formato válido: DD/MM/YYYY."
+              "description": "Fecha de expedición del documento. Formato válido: DD/MM/YYYY.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -27359,7 +27363,8 @@
             },
             {
               "field": "date",
-              "description": "Date de délivrance du document. Format valide : JJ/MM/AAAA."
+              "description": "Date de délivrance du document. Format valide : JJ/MM/AAAA.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -27439,7 +27444,8 @@
             },
             {
               "field": "date",
-              "description": "Data de expedição do documento. Formato válido: DD/MM/AAAA."
+              "description": "Data de expedição do documento. Formato válido: DD/MM/AAAA.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -27519,7 +27525,8 @@
             },
             {
               "field": "date",
-              "description": "문서 발급일. 형식: DD/MM/YYYY."
+              "description": "문서 발급일. 형식: DD/MM/YYYY.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -27599,7 +27606,8 @@
             },
             {
               "field": "date",
-              "description": "文書の発行日。形式: DD/MM/YYYY。"
+              "description": "文書の発行日。形式: DD/MM/YYYY。",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -27679,7 +27687,8 @@
             },
             {
               "field": "date",
-              "description": "证件签发日期，格式：DD/MM/YYYY。"
+              "description": "证件签发日期，格式：DD/MM/YYYY。",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -27767,7 +27776,8 @@
           "default": null,
           "min": null,
           "max": null,
-          "description": "Fecha de expedición del documento. Formato válido: DD/MM/YYYY."
+          "description": "Fecha de expedición del documento. Formato válido: DD/MM/YYYY.",
+          "dateFormat": "dd/MM/yyyy"
         }
       ]
     },
@@ -30648,7 +30658,8 @@
             "default": null,
             "min": null,
             "max": null,
-            "description": "**Fecha de expedición** del documento en **`DD/MM/AAAA`**."
+            "description": "**Fecha de expedición** del documento en **`DD/MM/AAAA`**.",
+            "dateFormat": "dd/MM/yyyy"
           }
         ],
         "documentedParams": [
@@ -30662,7 +30673,8 @@
           },
           {
             "field": "date",
-            "description": "**Issue date** of the document in **`DD/MM/YYYY`**."
+            "description": "**Issue date** of the document in **`DD/MM/YYYY`**.",
+            "dateFormat": "dd/MM/yyyy"
           }
         ]
       },
@@ -30774,7 +30786,8 @@
             },
             {
               "field": "date",
-              "description": "**Issue date** of the document in **`DD/MM/YYYY`**."
+              "description": "**Issue date** of the document in **`DD/MM/YYYY`**.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -30853,7 +30866,8 @@
             },
             {
               "field": "date",
-              "description": "**Fecha de expedición** del documento en **`DD/MM/AAAA`**."
+              "description": "**Fecha de expedición** del documento en **`DD/MM/AAAA`**.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -30932,7 +30946,8 @@
             },
             {
               "field": "date",
-              "description": "Date de délivrance du document. Format valide : JJ/MM/AAAA."
+              "description": "Date de délivrance du document. Format valide : JJ/MM/AAAA.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -31011,7 +31026,8 @@
             },
             {
               "field": "date",
-              "description": "文書の発行日。形式: DD/MM/YYYY。"
+              "description": "文書の発行日。形式: DD/MM/YYYY。",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -31090,7 +31106,8 @@
             },
             {
               "field": "date",
-              "description": "문서 발급일. 형식: DD/MM/YYYY."
+              "description": "문서 발급일. 형식: DD/MM/YYYY.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -31169,7 +31186,8 @@
             },
             {
               "field": "date",
-              "description": "Data de expedição do documento. Formato válido: DD/MM/AAAA."
+              "description": "Data de expedição do documento. Formato válido: DD/MM/AAAA.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -31248,7 +31266,8 @@
             },
             {
               "field": "date",
-              "description": "证件签发日期，格式：DD/MM/YYYY。"
+              "description": "证件签发日期，格式：DD/MM/YYYY。",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -31335,7 +31354,8 @@
           "default": null,
           "min": null,
           "max": null,
-          "description": "**Fecha de expedición** del documento en **`DD/MM/AAAA`**."
+          "description": "**Fecha de expedición** del documento en **`DD/MM/AAAA`**.",
+          "dateFormat": "dd/MM/yyyy"
         }
       ]
     },
@@ -31394,7 +31414,8 @@
             "default": null,
             "min": null,
             "max": null,
-            "description": "**Fecha de expedición** en **`DD/MM/AAAA`**."
+            "description": "**Fecha de expedición** en **`DD/MM/AAAA`**.",
+            "dateFormat": "dd/MM/yyyy"
           }
         ],
         "documentedParams": [
@@ -31404,7 +31425,8 @@
           },
           {
             "field": "date",
-            "description": "**Issue date** of the document in **`DD/MM/YYYY`**."
+            "description": "**Issue date** of the document in **`DD/MM/YYYY`**.",
+            "dateFormat": "dd/MM/yyyy"
           }
         ]
       },
@@ -31472,7 +31494,8 @@
             },
             {
               "field": "date",
-              "description": "**Issue date** of the document in **`DD/MM/YYYY`**."
+              "description": "**Issue date** of the document in **`DD/MM/YYYY`**.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -31537,7 +31560,8 @@
             },
             {
               "field": "date",
-              "description": "**Fecha de expedición** en **`DD/MM/AAAA`**."
+              "description": "**Fecha de expedición** en **`DD/MM/AAAA`**.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -31602,7 +31626,8 @@
             },
             {
               "field": "date",
-              "description": "**Date d’émission** du document **`DD/MM/YYYY`**."
+              "description": "**Date d’émission** du document **`DD/MM/YYYY`**.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -31665,7 +31690,8 @@
             },
             {
               "field": "date",
-              "description": "**Data de expedição** do documento **`DD/MM/YYYY`**."
+              "description": "**Data de expedição** do documento **`DD/MM/YYYY`**.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -31728,7 +31754,8 @@
             },
             {
               "field": "date",
-              "description": "문서 **발급일** **`DD/MM/YYYY`**."
+              "description": "문서 **발급일** **`DD/MM/YYYY`**.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -31791,7 +31818,8 @@
             },
             {
               "field": "date",
-              "description": "書類 **発行日** **`DD/MM/YYYY`**。"
+              "description": "書類 **発行日** **`DD/MM/YYYY`**。",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -31854,7 +31882,8 @@
             },
             {
               "field": "date",
-              "description": "证件 **签发日期** **`DD/MM/YYYY`**。"
+              "description": "证件 **签发日期** **`DD/MM/YYYY`**。",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -31926,7 +31955,8 @@
           "default": null,
           "min": null,
           "max": null,
-          "description": "**Fecha de expedición** en **`DD/MM/AAAA`**."
+          "description": "**Fecha de expedición** en **`DD/MM/AAAA`**.",
+          "dateFormat": "dd/MM/yyyy"
         }
       ]
     },
@@ -54620,7 +54650,8 @@
             "default": null,
             "min": null,
             "max": null,
-            "description": "**Fecha de expedición** del documento en **`DD/MM/AAAA`**."
+            "description": "**Fecha de expedición** del documento en **`DD/MM/AAAA`**.",
+            "dateFormat": "dd/MM/yyyy"
           }
         ],
         "documentedParams": [
@@ -54634,7 +54665,8 @@
           },
           {
             "field": "date",
-            "description": "**Issue date** of the document in **`DD/MM/YYYY`**."
+            "description": "**Issue date** of the document in **`DD/MM/YYYY`**.",
+            "dateFormat": "dd/MM/yyyy"
           }
         ]
       },
@@ -54714,7 +54746,8 @@
             },
             {
               "field": "date",
-              "description": "**Issue date** of the document in **`DD/MM/YYYY`**."
+              "description": "**Issue date** of the document in **`DD/MM/YYYY`**.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -54783,7 +54816,8 @@
             },
             {
               "field": "date",
-              "description": "**Fecha de expedición** del documento en **`DD/MM/AAAA`**."
+              "description": "**Fecha de expedición** del documento en **`DD/MM/AAAA`**.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -54852,7 +54886,8 @@
             },
             {
               "field": "date",
-              "description": "**Date d’émission** **`JJ/MM/AAAA`**."
+              "description": "**Date d’émission** **`JJ/MM/AAAA`**.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -54919,7 +54954,8 @@
             },
             {
               "field": "date",
-              "description": "**Data de emissão** **`DD/MM/AAAA`**."
+              "description": "**Data de emissão** **`DD/MM/AAAA`**.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -54986,7 +55022,8 @@
             },
             {
               "field": "date",
-              "description": "문서 **발급일** **`DD/MM/YYYY`**."
+              "description": "문서 **발급일** **`DD/MM/YYYY`**.",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -55053,7 +55090,8 @@
             },
             {
               "field": "date",
-              "description": "文書 **発行日** **`DD/MM/YYYY`**。"
+              "description": "文書 **発行日** **`DD/MM/YYYY`**。",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -55120,7 +55158,8 @@
             },
             {
               "field": "date",
-              "description": "证件 **签发日期** **`DD/MM/YYYY`**。"
+              "description": "证件 **签发日期** **`DD/MM/YYYY`**。",
+              "dateFormat": "dd/MM/yyyy"
             }
           ],
           "requestExamples": [
@@ -55192,7 +55231,8 @@
           "default": null,
           "min": null,
           "max": null,
-          "description": "**Fecha de expedición** del documento en **`DD/MM/AAAA`**."
+          "description": "**Fecha de expedición** del documento en **`DD/MM/AAAA`**.",
+          "dateFormat": "dd/MM/yyyy"
         }
       ]
     },
@@ -131042,7 +131082,8 @@
             "default": null,
             "min": null,
             "max": null,
-            "description": "Date of birth in DD/MM/YYYY"
+            "description": "Date of birth in DD/MM/YYYY",
+            "dateFormat": "dd/MM/yyyy"
           },
           {
             "field": "segundoNombre",
@@ -131080,7 +131121,8 @@
           },
           {
             "field": "fecha",
-            "description": "Date of birth in **`DD/MM/YYYY`**"
+            "description": "Date of birth in **`DD/MM/YYYY`**",
+            "dateFormat": "dd/MM/yyyy"
           },
           {
             "field": "segundoNombre",
@@ -131183,7 +131225,8 @@
             },
             {
               "field": "fecha",
-              "description": "Date of birth in **`DD/MM/YYYY`**"
+              "description": "Date of birth in **`DD/MM/YYYY`**",
+              "dateFormat": "dd/MM/yyyy"
             },
             {
               "field": "segundoNombre",
@@ -131264,7 +131307,8 @@
             },
             {
               "field": "fecha",
-              "description": "Fecha de nacimiento en **`DD/MM/YYYY`**"
+              "description": "Fecha de nacimiento en **`DD/MM/YYYY`**",
+              "dateFormat": "dd/MM/yyyy"
             },
             {
               "field": "segundoNombre",
@@ -131345,7 +131389,8 @@
             },
             {
               "field": "fecha",
-              "description": "Date de naissance au format **`DD/MM/YYYY`**"
+              "description": "Date de naissance au format **`DD/MM/YYYY`**",
+              "dateFormat": "dd/MM/yyyy"
             },
             {
               "field": "segundoNombre",
@@ -131426,7 +131471,8 @@
             },
             {
               "field": "fecha",
-              "description": "Data de nascimento em **`DD/MM/YYYY`**"
+              "description": "Data de nascimento em **`DD/MM/YYYY`**",
+              "dateFormat": "dd/MM/yyyy"
             },
             {
               "field": "segundoNombre",
@@ -131507,7 +131553,8 @@
             },
             {
               "field": "fecha",
-              "description": "생년월일 **`DD/MM/YYYY`**"
+              "description": "생년월일 **`DD/MM/YYYY`**",
+              "dateFormat": "dd/MM/yyyy"
             },
             {
               "field": "segundoNombre",
@@ -131588,7 +131635,8 @@
             },
             {
               "field": "fecha",
-              "description": "生年月日 **`DD/MM/YYYY`**"
+              "description": "生年月日 **`DD/MM/YYYY`**",
+              "dateFormat": "dd/MM/yyyy"
             },
             {
               "field": "segundoNombre",
@@ -131669,7 +131717,8 @@
             },
             {
               "field": "fecha",
-              "description": "出生日期，格式 **`DD/MM/YYYY`**"
+              "description": "出生日期，格式 **`DD/MM/YYYY`**",
+              "dateFormat": "dd/MM/yyyy"
             },
             {
               "field": "segundoNombre",
@@ -131764,7 +131813,8 @@
           "default": null,
           "min": null,
           "max": null,
-          "description": "Date of birth in DD/MM/YYYY"
+          "description": "Date of birth in DD/MM/YYYY",
+          "dateFormat": "dd/MM/yyyy"
         },
         {
           "field": "segundoNombre",

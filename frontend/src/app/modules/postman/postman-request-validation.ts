@@ -11,6 +11,11 @@ import {
     PostmanXorParamLayout,
 } from './postman.types';
 import { isPostmanSexoEnumMatch } from './postman-sexo.util';
+import {
+    isPostmanFutureDateRestricted,
+    isPostmanWireDateInFuture,
+    parsePostmanWireDate,
+} from './postman-date-format.util';
 import { getPostmanPathParamKeysForEndpoint } from './postman-url.util';
 
 const DOCUMENT_NUMBER_FIELD = 'documentNumber';
@@ -272,6 +277,9 @@ const valueMatchesDependencyDateFormat = (raw: unknown, format: string): boolean
     if (norm === 'dd/mm/yyyy') {
         return isCalendarDdMmYyyy(s);
     }
+    if (norm === 'yyyy-mm-dd') {
+        return parsePostmanWireDate(s, format) !== null;
+    }
     return true;
 };
 
@@ -370,18 +378,36 @@ const appendEnumIssueIfAny = (
     }
 };
 
+const FUTURE_DATE_NOT_ALLOWED_KEY = 'postman.requestEditor.validation.futureDateNotAllowed';
+
 const appendDateFormatIssueIfAny = (
-    d: PostmanDependencyMeta,
+    d: Pick<PostmanDependencyMeta, 'field' | 'dateFormat' | 'allowFutureDate' | 'maxDate'>,
     raw: unknown,
     issues: PostmanValidationIssue[]
 ): void => {
     if (!d.dateFormat || isEmptyValue(raw)) return;
-    if (valueMatchesDependencyDateFormat(raw, d.dateFormat)) return;
-    issues.push({
-        field: d.field,
-        translationKey: 'createBatch.invalidDateFormat',
-        translationParams: { field: d.field, format: d.dateFormat },
-    });
+    if (!valueMatchesDependencyDateFormat(raw, d.dateFormat)) {
+        issues.push({
+            field: d.field,
+            translationKey: 'createBatch.invalidDateFormat',
+            translationParams: { field: d.field, format: d.dateFormat },
+        });
+        return;
+    }
+    if (
+        isPostmanFutureDateRestricted({
+            field: d.field,
+            allowFutureDate: d.allowFutureDate,
+            maxDate: d.maxDate,
+        }) &&
+        isPostmanWireDateInFuture(raw, d.dateFormat)
+    ) {
+        issues.push({
+            field: d.field,
+            translationKey: FUTURE_DATE_NOT_ALLOWED_KEY,
+            translationParams: { field: d.field },
+        });
+    }
 };
 
 /**
@@ -627,43 +653,46 @@ const legacyParamIssues = (endpoint: ApiEndpoint, stepLabel: string): PostmanVal
                 translationParams: { field: p.key, step: stepLabel },
             });
         }
-        if (!p.enum?.length) continue;
         const raw = p.value;
-        if (isEmptyValue(raw)) continue;
-        if (p.key === SEXO_FIELD) {
-            if (!isPostmanSexoEnumMatch(raw, p.enum.map(String))) {
-                issues.push({
-                    field: p.key,
-                    translationKey: 'postman.requestEditor.validation.invalidEnum',
-                    translationParams: {
+        if (p.enum?.length && !isEmptyValue(raw)) {
+            if (p.key === SEXO_FIELD) {
+                if (!isPostmanSexoEnumMatch(raw, p.enum.map(String))) {
+                    issues.push({
                         field: p.key,
-                        value: String(raw),
-                        expected: p.enum.join(', '),
-                    },
-                });
-            }
-        } else {
-            const normalizedValue = String(raw).trim().toLowerCase();
-            const validValues = p.enum.map((v) => String(v).toLowerCase());
-            if (!validValues.includes(normalizedValue)) {
-                issues.push({
-                    field: p.key,
-                    translationKey: 'postman.requestEditor.validation.invalidEnum',
-                    translationParams: {
+                        translationKey: 'postman.requestEditor.validation.invalidEnum',
+                        translationParams: {
+                            field: p.key,
+                            value: String(raw),
+                            expected: p.enum.join(', '),
+                        },
+                    });
+                }
+            } else {
+                const normalizedValue = String(raw).trim().toLowerCase();
+                const validValues = p.enum.map((v) => String(v).toLowerCase());
+                if (!validValues.includes(normalizedValue)) {
+                    issues.push({
                         field: p.key,
-                        value: String(raw),
-                        expected: p.enum.join(', '),
-                    },
-                });
+                        translationKey: 'postman.requestEditor.validation.invalidEnum',
+                        translationParams: {
+                            field: p.key,
+                            value: String(raw),
+                            expected: p.enum.join(', '),
+                        },
+                    });
+                }
             }
         }
-        if (p.dateFormat && !isEmptyValue(raw) && !valueMatchesDependencyDateFormat(raw, p.dateFormat)) {
-            issues.push({
+        appendDateFormatIssueIfAny(
+            {
                 field: p.key,
-                translationKey: 'createBatch.invalidDateFormat',
-                translationParams: { field: p.key, format: p.dateFormat },
-            });
-        }
+                dateFormat: p.dateFormat,
+                allowFutureDate: p.allowFutureDate,
+                maxDate: p.maxDate,
+            },
+            raw,
+            issues
+        );
     }
     return issues;
 };

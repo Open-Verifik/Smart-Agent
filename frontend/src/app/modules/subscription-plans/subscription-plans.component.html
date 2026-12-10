@@ -207,7 +207,7 @@
                                 class="rounded-xl border border-stone-200 p-3 dark:border-gray-800"
                             >
                                 <span
-                                    class="text-[11px] font-medium uppercase tracking-[0.16em] text-stone-400 dark:text-stone-500"
+                                    class="text-[11px] font-medium uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400"
                                 >
                                     {{ 'subscriptionPlans.started' | transloco }}
                                 </span>
@@ -219,7 +219,7 @@
                                 class="rounded-xl border border-stone-200 p-3 dark:border-gray-800"
                             >
                                 <span
-                                    class="text-[11px] font-medium uppercase tracking-[0.16em] text-stone-400 dark:text-stone-500"
+                                    class="text-[11px] font-medium uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400"
                                 >
                                     {{ 'subscriptionPlans.renews' | transloco }}
                                 </span>
@@ -231,7 +231,7 @@
                                 class="rounded-xl border border-stone-200 p-3 dark:border-gray-800"
                             >
                                 <span
-                                    class="text-[11px] font-medium uppercase tracking-[0.16em] text-stone-400 dark:text-stone-500"
+                                    class="text-[11px] font-medium uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400"
                                 >
                                     {{ 'subscriptionPlans.status' | transloco }}
                                 </span>
@@ -394,7 +394,7 @@
                                 (input)="myListSearchQuery = $any($event.target).value"
                             />
                             <select
-                                class="min-h-10 rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-900 focus:border-stone-400 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                                class="min-h-10 rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-900 focus:border-stone-400 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:[color-scheme:dark]"
                                 [(ngModel)]="myListCountryFilter"
                             >
                                 <option value="">All countries</option>
@@ -403,7 +403,7 @@
                                 </option>
                             </select>
                             <select
-                                class="min-h-10 rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-900 focus:border-stone-400 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                                class="min-h-10 rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-900 focus:border-stone-400 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:[color-scheme:dark]"
                                 [(ngModel)]="myListCategoryFilter"
                             >
                                 <option value="">All categories</option>
@@ -605,7 +605,7 @@
                             <button
                                 type="button"
                                 *ngIf="!isAtUsageBaseline"
-                                class="font-medium text-stone-700 underline-offset-4 hover:underline dark:text-stone-200"
+                                class="font-medium text-sky-700 underline underline-offset-4 transition-colors hover:text-sky-900 dark:text-sky-300 dark:hover:text-sky-200"
                                 (click)="resetToUsageBaseline()"
                             >
                                 {{ 'subscriptionPlans.estimator.resetToUsage' | transloco }}
@@ -622,12 +622,12 @@
                             {{ 'subscriptionPlans.estimator.requestsLabel' | transloco }}
                         </label>
                         <div
-                            class="mt-2 flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-950"
+                            class="mt-2 flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-3 focus-within:border-stone-400 dark:border-gray-700 dark:bg-gray-950 dark:focus-within:border-gray-500"
                         >
                             <input
                                 id="estimator-requests-input"
                                 type="number"
-                                class="w-full bg-transparent text-2xl font-semibold tracking-tight text-stone-950 outline-none dark:text-white"
+                                class="w-full bg-transparent text-2xl font-semibold tracking-tight text-stone-950 outline-none placeholder:text-stone-400 dark:text-white dark:placeholder:text-stone-500 dark:[color-scheme:dark]"
                                 min="0"
                                 [max]="sliderMax"
                                 step="1"
@@ -635,7 +635,7 @@
                                 [value]="sliderValue"
                                 (input)="onRequestsInput($any($event.target).value)"
                             />
-                            <span class="shrink-0 text-xs text-stone-500 dark:text-stone-400">
+                            <span class="shrink-0 text-xs text-stone-500 dark:text-stone-300">
                                 {{
                                     (selectedInterval === 'year'
                                         ? 'subscriptionPlans.requestSlider.requestsPerYear'
@@ -655,13 +655,13 @@
                             {{ 'subscriptionPlans.estimator.budgetLabel' | transloco }}
                         </label>
                         <div
-                            class="mt-2 flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-950"
+                            class="mt-2 flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-3 focus-within:border-stone-400 dark:border-gray-700 dark:bg-gray-950 dark:focus-within:border-gray-500"
                         >
-                            <span class="text-2xl font-semibold text-stone-400">$</span>
+                            <span class="text-2xl font-semibold text-stone-400 dark:text-stone-400">$</span>
                             <input
                                 id="estimator-budget-input"
                                 type="number"
-                                class="w-full bg-transparent text-2xl font-semibold tracking-tight text-stone-950 outline-none dark:text-white"
+                                class="w-full bg-transparent text-2xl font-semibold tracking-tight text-stone-950 outline-none placeholder:text-stone-400 dark:text-white dark:placeholder:text-stone-500 dark:[color-scheme:dark]"
                                 min="0"
                                 step="1"
                                 inputmode="numeric"
@@ -671,7 +671,7 @@
                                 [value]="targetMonthlyBudget"
                                 (input)="onBudgetInput($any($event.target).value)"
                             />
-                            <span class="shrink-0 text-xs text-stone-500 dark:text-stone-400">
+                            <span class="shrink-0 text-xs text-stone-500 dark:text-stone-300">
                                 /{{ 'subscriptionPlans.interval.month' | transloco }}
                             </span>
                         </div>
@@ -687,7 +687,7 @@
                             </label>
                             <select
                                 id="estimator-reference-plan"
-                                class="min-h-9 rounded-lg border border-stone-200 bg-white px-2 text-sm text-stone-900 focus:border-stone-400 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                                class="min-h-9 rounded-lg border border-stone-200 bg-white px-2 text-sm text-stone-900 focus:border-stone-400 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:[color-scheme:dark]"
                                 [ngModel]="budgetReferencePlanId"
                                 (ngModelChange)="onReferencePlanChange($event)"
                             >
@@ -707,12 +707,8 @@
                             [max]="sliderMax"
                             [step]="sliderStep"
                             [value]="sliderValue"
-                            [style.background]="
-                                'linear-gradient(to right, #0c0a09 ' +
-                                (sliderValue / sliderMax) * 100 +
-                                '%, #e7e5e4 ' +
-                                (sliderValue / sliderMax) * 100 +
-                                '%)'
+                            [style.--slider-fill-pct.%]="
+                                sliderMax > 0 ? (sliderValue / sliderMax) * 100 : 0
                             "
                             (input)="onSliderChange($event)"
                         />
@@ -748,7 +744,7 @@
                             </button>
                         </div>
                         <div
-                            class="mt-1.5 flex justify-between text-[11px] text-stone-400 dark:text-stone-500"
+                            class="mt-1.5 flex justify-between text-[11px] font-medium text-stone-500 dark:text-stone-300"
                         >
                             <span>0</span>
                             <span>{{ formatNumber(sliderMax) }}</span>
@@ -937,7 +933,7 @@
                                 (input)="apiBreakdownSearchQuery = $any($event.target).value"
                             />
                             <select
-                                class="min-h-10 rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-900 focus:border-stone-400 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                                class="min-h-10 rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-900 focus:border-stone-400 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:[color-scheme:dark]"
                                 [(ngModel)]="apiBreakdownCountryFilter"
                             >
                                 <option value="">All countries</option>
@@ -946,7 +942,7 @@
                                 </option>
                             </select>
                             <select
-                                class="min-h-10 rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-900 focus:border-stone-400 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                                class="min-h-10 rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-900 focus:border-stone-400 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:[color-scheme:dark]"
                                 [(ngModel)]="apiBreakdownCategoryFilter"
                             >
                                 <option value="">All categories</option>

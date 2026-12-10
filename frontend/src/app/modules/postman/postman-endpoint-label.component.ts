@@ -1,7 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    ElementRef,
+    computed,
+    input,
+    signal,
+    viewChild,
+} from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatTooltip, MatTooltipModule, TooltipPosition } from '@angular/material/tooltip';
 import {
     PostmanCountryFlagUi,
     postmanCountryFlagUi,
@@ -18,9 +26,19 @@ import {
     },
     template: `
         <span
+            #tooltipTrigger="matTooltip"
             class="flex w-full min-w-0 items-center gap-1.5"
             [matTooltip]="tooltipText()"
-            [matTooltipDisabled]="!tooltipText()"
+            [matTooltipPosition]="tooltipPosition()"
+            [matTooltipDisabled]="!shouldShowTooltip()"
+            [matTooltipShowDelay]="350"
+            [matTooltipHideDelay]="0"
+            matTooltipTouchGestures="off"
+            matTooltipClass="postman-endpoint-tooltip"
+            (mouseenter)="refreshTruncation()"
+            (focusin)="refreshTruncation()"
+            (mouseleave)="dismissTooltip()"
+            (click)="dismissTooltip()"
         >
             @if (showFlag() && country()) {
                 @switch (flagUi().k) {
@@ -68,6 +86,7 @@ import {
                 }
             }
             <span
+                #titleEl
                 class="min-w-0 flex-1"
                 [class.truncate]="truncate() && maxLines() < 2"
                 [class.line-clamp-2]="maxLines() >= 2"
@@ -84,6 +103,8 @@ export class PostmanEndpointLabelComponent {
     title = input.required<string>();
     /** Tooltip text; defaults to `title`. Pass catalog/full title when `title` is already stripped. */
     tooltipTitle = input<string | null | undefined>();
+    /** Default `'right'` so sidebar tooltips open beside the list without overlapping adjacent rows below. */
+    tooltipPosition = input<TooltipPosition>('right');
     /** When true, `title` is shown as-is (already resolved/stripped by postman-endpoint-copy). */
     preformatted = input(false);
     country = input<string | null | undefined>();
@@ -92,6 +113,10 @@ export class PostmanEndpointLabelComponent {
     /** Sidebar rows wrap to two lines so a long name stays readable. */
     maxLines = input(1);
     showFlag = input(true);
+
+    private titleElRef = viewChild<ElementRef<HTMLElement>>('titleEl');
+    private tooltipRef = viewChild<MatTooltip>('tooltipTrigger');
+    private _isOverflowing = signal(false);
 
     tooltipText = computed(() => (this.tooltipTitle()?.trim() || this.title()?.trim()) ?? '');
 
@@ -103,6 +128,13 @@ export class PostmanEndpointLabelComponent {
         return stripCountryPrefixFromTitle(raw, this.country() ?? undefined);
     });
 
+    shouldShowTooltip = computed(() => {
+        const tip = this.tooltipText();
+        if (!tip) return false;
+        if (tip !== this.displayTitle()) return true;
+        return this._isOverflowing();
+    });
+
     flagUi = computed((): PostmanCountryFlagUi => {
         const country = this.country();
         if (!country) {
@@ -110,4 +142,19 @@ export class PostmanEndpointLabelComponent {
         }
         return postmanCountryFlagUi(country);
     });
+
+    refreshTruncation(): void {
+        const el = this.titleElRef()?.nativeElement;
+        if (!el) {
+            this._isOverflowing.set(false);
+            return;
+        }
+        this._isOverflowing.set(
+            el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1
+        );
+    }
+
+    dismissTooltip(): void {
+        this.tooltipRef()?.hide(0);
+    }
 }

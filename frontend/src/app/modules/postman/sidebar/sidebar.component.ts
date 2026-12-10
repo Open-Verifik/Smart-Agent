@@ -1,5 +1,6 @@
 import {
     ChangeDetectionStrategy,
+    ChangeDetectorRef,
     Component,
     computed,
     effect,
@@ -10,7 +11,7 @@ import {
     Output,
     signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -58,6 +59,7 @@ import {
     PostmanRenameEndpointDialogData,
 } from '../postman-rename-endpoint-dialog.component';
 import { PostmanEndpointLabelComponent } from '../postman-endpoint-label.component';
+import { formatPostmanCategoryLabel } from '../postman-category.util';
 import { PostmanEndpointActionsComponent } from './postman-endpoint-actions.component';
 import {
     getAppFeatureCatalogCopy,
@@ -1040,10 +1042,12 @@ export class SidebarComponent {
 
     postman = inject(PostmanService);
     private _dialog = inject(MatDialog);
+    private _cdr = inject(ChangeDetectorRef);
     private _transloco = inject(TranslocoService);
     private _activeLang = toSignal(this._transloco.langChanges$, {
         initialValue: this._transloco.getActiveLang(),
     });
+    private _translationTick = signal(0);
 
     searchQuery = signal('');
     selectedCategoryFilter = signal<string | null>(null);
@@ -1103,6 +1107,16 @@ export class SidebarComponent {
     });
 
     constructor() {
+        this._transloco.events$
+            .pipe(
+                filter((event) => event.type === 'translationLoadSuccess' || event.type === 'langChanged'),
+                takeUntilDestroyed()
+            )
+            .subscribe(() => {
+                this._translationTick.update((n) => n + 1);
+                this._cdr.markForCheck();
+            });
+
         effect(() => {
             this.selectedCountry();
             this.collapsedCategories.set(new Set());
@@ -1558,25 +1572,9 @@ export class SidebarComponent {
     }
 
     categoryDisplayTitle(categoryName: string): string {
-        if (!categoryName) return '';
-        const activeTranslations =
-            this._transloco.getTranslation(this._transloco.getActiveLang()) || {};
-        const categoriesObj = activeTranslations['categories'] as
-            | Record<string, string>
-            | undefined;
-        if (categoriesObj && typeof categoriesObj === 'object') {
-            const match =
-                categoriesObj[categoryName] ||
-                categoriesObj[categoryName.toLowerCase()] ||
-                categoriesObj[categoryName.toUpperCase()];
-            if (typeof match === 'string' && match.trim()) {
-                return match.trim();
-            }
-        }
-        return categoryName
-            .toLowerCase()
-            .replace(/_/g, ' ')
-            .replace(/\b\w/g, (c) => c.toUpperCase());
+        this._activeLang();
+        this._translationTick();
+        return formatPostmanCategoryLabel(this._transloco, categoryName, this._activeLang());
     }
 
     private _defaultEndpointCatalogTitle(endpoint: ApiEndpoint): string {

@@ -3775,7 +3775,8 @@
             "menuSecurity": "安全设置",
             "newProjectTitle": "新建 Smart Enroll 项目",
             "newProjectSubtitle": "设置另一个注册流程，包含独立的注册表单、文档、生物识别和品牌配置。",
-            "paused": "已暂停"
+            "paused": "已暂停",
+            "menuDelete": "删除项目"
         },
         "securitySettings": {
             "title": "安全设置",
@@ -5383,7 +5384,16 @@
         "retentionPurgedTooltip": "根据数据保留策略，图像已被清除",
         "retentionNoStorageTooltip": "无存储模式：仅在内存中处理，未保存在云端",
         "retentionBadgeNoStorage": "无存储",
-        "retentionBadgePurged": "已清除"
+        "retentionBadgePurged": "已清除",
+        "deleteDialog": {
+            "title": "删除项目",
+            "message": "确定要删除“{{name}}”吗？删除后将不再显示在活跃的 Smart Enroll 项目列表中。",
+            "preserveNote": "历史注册记录与审计追溯数据将继续保留。",
+            "cancel": "取消",
+            "confirm": "删除项目",
+            "error": "暂时无法删除项目，请重试。",
+            "successToast": "已删除项目“{{name}}”"
+        }
     },
     "smartAccessProjects": {
         "title": "项目",
@@ -6211,7 +6221,19 @@
         "rm": "商业登记",
         "identity_validation": "身份验证",
         "biometrics_apis": "生物识别",
-        "authentication": "身份验证"
+        "authentication": "身份验证",
+        "company": "企业",
+        "COMPANY": "企业",
+        "covid": "COVID-19",
+        "COVID": "COVID-19",
+        "education_verification": "学历核验",
+        "EDUCATION_VERIFICATION": "学历核验",
+        "identity_verification": "身份验证",
+        "IDENTITY_VERIFICATION": "身份验证",
+        "pep": "PEP",
+        "PEP": "PEP",
+        "professional_license": "专业执照",
+        "PROFESSIONAL_LICENSE": "专业执照"
     },
     "settings": {
         "title": "设置",
@@ -7172,7 +7194,8 @@
                 "xorSexoDocumentDescription": "按证件号码搜索时必填（FEMENINO 或 MASCULINO；支持 M/F）。",
                 "xorOptionRequiredSummary": "此选项必填字段：{{fields}}",
                 "requiredInOptionSuffix": "使用此选项时必填。",
-                "removeParam": "移除参数"
+                "removeParam": "移除参数",
+                "openDatePicker": "从日历选择日期"
             },
             "headers": {
                 "key": "键",
@@ -7226,7 +7249,8 @@
                 "groupedModesBodyWithSerial": "只能使用一种方式：按全名搜索（含所列必填项如性别和日期）、按证件号码和性别搜索，或按民事登记序列号搜索。请勿在同一请求中混用这些方式。",
                 "mexicoLicenseModesBody": "只能使用一组：CURP 与证件号码、执照号码与证件类型，或不带证件字段的名字与姓氏。请勿在同一请求中混用多组。",
                 "inlineFieldRequired": "此项为必填。",
-                "errorLabel": "错误"
+                "errorLabel": "错误",
+                "futureDateNotAllowed": "“{{field}}”不能晚于当前日期。"
             },
             "sandboxProfiles": {
                 "title": "Sandbox 测试配置文件",
@@ -7289,7 +7313,16 @@
             "endpointOutOfServiceBody": "官方数据源出现临时中断，目前无法完成此请求。请稍后再试，或使用沙盒模式进行测试。",
             "retryRequest": "重试请求",
             "printReportTooltip": "打印或保存 PDF 核验报告",
-            "noResponseHint": "填写参数（或点击填入示例）后点击发送，结果将显示在这里。"
+            "noResponseHint": "填写参数（或点击填入示例）后点击发送，结果将显示在这里。",
+            "compactSummary": "精简摘要",
+            "fullDetails": "完整详情",
+            "rues": {
+                "commercialRegistry": "商业注册信息",
+                "legalRepresentation": "法定代表与权限",
+                "faculty": "授权范围",
+                "economicActivities": "经济活动 (CIIU)",
+                "establishments": "分支机构"
+            }
         },
         "dynamicQuery": {
             "priceRange": "从 {{standard}} · 最高 {{premium}} 积分",
