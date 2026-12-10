@@ -7,13 +7,41 @@
  * - Non-empty cryptographic `state` nonce is required to prevent CSRF / cross-window injection.
  */
 
-export const ALLOWED_DOCS_CONNECT_ORIGINS: ReadonlySet<string> = new Set([
+export const PRODUCTION_DOCS_CONNECT_ORIGINS: ReadonlySet<string> = new Set([
     'https://docs.verifik.co',
+]);
+
+export const LOCAL_DEV_DOCS_CONNECT_ORIGINS: ReadonlySet<string> = new Set([
     'http://localhost:3000',
     'http://localhost:3001',
     'http://127.0.0.1:3000',
     'http://127.0.0.1:3001',
 ]);
+
+export const ALLOWED_DOCS_CONNECT_ORIGINS: ReadonlySet<string> = new Set([
+    ...PRODUCTION_DOCS_CONNECT_ORIGINS,
+    ...LOCAL_DEV_DOCS_CONNECT_ORIGINS,
+]);
+
+const NON_PROD_SMART_AGENT_HOSTNAMES: ReadonlySet<string> = new Set([
+    'localhost',
+    '127.0.0.1',
+    'staging.verifik.co',
+    'sandbox.verifik.co',
+]);
+
+export function getAllowedDocsConnectOrigins(hostHostname?: string | null): ReadonlySet<string> {
+    const host =
+        typeof hostHostname === 'string'
+            ? hostHostname.trim().toLowerCase()
+            : typeof window !== 'undefined'
+              ? window.location.hostname.toLowerCase()
+              : '';
+    if (host && NON_PROD_SMART_AGENT_HOSTNAMES.has(host)) {
+        return ALLOWED_DOCS_CONNECT_ORIGINS;
+    }
+    return PRODUCTION_DOCS_CONNECT_ORIGINS;
+}
 
 export type DocsConnectValidationResult =
     | {
@@ -35,7 +63,8 @@ export interface DocsAuthMessagePayload {
 
 export function validateDocsConnectParams(
     rawOrigin: string | null | undefined,
-    rawState: string | null | undefined
+    rawState: string | null | undefined,
+    hostHostname?: string | null
 ): DocsConnectValidationResult {
     const trimmedOrigin = typeof rawOrigin === 'string' ? rawOrigin.trim() : '';
     if (!trimmedOrigin) {
@@ -61,7 +90,8 @@ export function validateDocsConnectParams(
         return { ok: false, reason: 'untrusted_origin' };
     }
 
-    if (!ALLOWED_DOCS_CONNECT_ORIGINS.has(parsed.origin)) {
+    const allowedOrigins = getAllowedDocsConnectOrigins(hostHostname);
+    if (!allowedOrigins.has(parsed.origin)) {
         return { ok: false, reason: 'untrusted_origin' };
     }
 
@@ -96,12 +126,13 @@ export function buildDocsAuthPayload(params: {
 export function deliverDocsAuthMessage(
     opener: Pick<Window, 'postMessage'> | null | undefined,
     allowedOrigin: string,
-    payload: DocsAuthMessagePayload
+    payload: DocsAuthMessagePayload,
+    hostHostname?: string | null
 ): boolean {
     if (!opener || typeof opener.postMessage !== 'function') {
         return false;
     }
-    if (!ALLOWED_DOCS_CONNECT_ORIGINS.has(allowedOrigin)) {
+    if (!getAllowedDocsConnectOrigins(hostHostname).has(allowedOrigin)) {
         return false;
     }
     if (!payload.token || !payload.state) {
