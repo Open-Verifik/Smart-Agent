@@ -4,6 +4,7 @@ const { koaBody } = require("koa-body");
 const RouterMod = require("@koa/router");
 const Router = RouterMod.Router || RouterMod.default || RouterMod;
 const config = require("./config");
+const { LIMITS } = require("./utils/chat-limits.util");
 
 const app = new Koa();
 
@@ -18,20 +19,19 @@ app.use(async (ctx, next) => {
 	try {
 		await next();
 	} catch (err) {
-		console.error("Error middleware caught:", err);
+		console.error("Error middleware caught:", err && err.message ? err.message : "unknown");
 		ctx.status = err.status || 500;
-		ctx.body = { error: err.message };
+		ctx.body = { error: ctx.status === 413 ? "Request is too large." : err.message };
 		ctx.app.emit("error", err, ctx);
 	}
 });
 
 app.use(cors());
-app.use(
-	koaBody({
-		jsonLimit: "2mb",
-		formLimit: "2mb",
-	}),
-);
+
+// The chat route calls a paid model, so it gets a smaller body limit than the rest.
+const defaultBody = koaBody({ jsonLimit: "2mb", formLimit: "2mb" });
+const chatBody = koaBody({ jsonLimit: LIMITS.jsonBodyLimit, formLimit: "100kb" });
+app.use((ctx, next) => (ctx.path === "/api/agent/chat" ? chatBody(ctx, next) : defaultBody(ctx, next)));
 
 // Import & register routes using local Router instances (preserves prototype across CJS bundles)
 const { registerUnprotectedRoutes } = require("./routes/unprotected");
