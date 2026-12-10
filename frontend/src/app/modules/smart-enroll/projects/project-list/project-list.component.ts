@@ -3,10 +3,12 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { requiresSmartEnrollSubscription } from 'app/core/client-settings/override-conditions';
@@ -38,6 +40,7 @@ import {
     PROJECT_SECURITY_DIALOG_PANEL_CLASS,
     ProjectSecurityModalComponent,
 } from '../project-security-modal/project-security-modal.component';
+import { ProjectDeleteDialogComponent } from '../dialogs/project-delete-dialog.component';
 import { SmartEnrollProjectsService } from '../smart-enroll-projects.service';
 import type {
     EnrollProject,
@@ -55,10 +58,12 @@ import { isIncompleteSmartAccessWizard, resumeStepIndex } from 'app/modules/smar
         RouterModule,
         MatButtonModule,
         MatDialogModule,
+        MatDividerModule,
         MatIconModule,
         MatMenuModule,
         MatProgressSpinnerModule,
         MatSlideToggleModule,
+        MatSnackBarModule,
         TranslocoModule,
         TeamFilterSelectComponent,
         UsageQuotaPreviewComponent,
@@ -73,6 +78,7 @@ export class ProjectListComponent implements OnInit {
     private _router = inject(Router);
     private _authGate = inject(AuthRequiredGateService);
     private _dialog = inject(MatDialog);
+    private _snackBar = inject(MatSnackBar);
     private _transloco = inject(TranslocoService);
     private _onboardingService = inject(OnboardingService);
     projects = signal<EnrollProject[]>([]);
@@ -159,6 +165,10 @@ export class ProjectListComponent implements OnInit {
         return this._permissions.can('smartEnrollProjects', 'update');
     }
 
+    canDeleteProject(): boolean {
+        return this._permissions.can('smartEnrollProjects', 'delete');
+    }
+
     /** Opens the Smart Enroll setup wizard (`/projects/new/setup/0`). */
     createProject(): void {
         this._router.navigate(['/smart-enroll/projects', 'new', 'setup', '0']);
@@ -207,6 +217,28 @@ export class ProjectListComponent implements OnInit {
         ref.afterClosed().subscribe((saved: boolean) => {
             if (saved) {
                 this._loadProjects();
+            }
+        });
+    }
+
+    openDeleteProjectDialog(project: EnrollProject, event?: Event): void {
+        event?.stopPropagation();
+        if (!project?._id || !this.canDeleteProject()) return;
+        const ref = this._dialog.open(ProjectDeleteDialogComponent, {
+            width: '460px',
+            maxWidth: '95vw',
+            data: { project },
+        });
+        ref.afterClosed().subscribe((result) => {
+            if (result?.deleted) {
+                this.projects.update((list) => list.filter((p) => p._id !== project._id));
+                this._snackBar.open(
+                    this._transloco.translate('smartEnrollProjects.deleteDialog.successToast', {
+                        name: project.name || '',
+                    }),
+                    undefined,
+                    { duration: 2800 }
+                );
             }
         });
     }

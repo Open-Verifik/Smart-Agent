@@ -19,6 +19,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
 import { PostmanService } from '../postman.service';
 import { JsonTableComponent } from './json-table.component';
+import { extractRuesPrintSummary } from './postman-rues-print.util';
 import { environment } from '../../../../environments/environment';
 import {
     COLOMBIA_CEDULA_SLA_URL,
@@ -562,7 +563,7 @@ function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
         >
           <!-- Full Screen Header -->
           <div
-            class="flex flex-shrink-0 items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3 dark:border-slate-800 dark:bg-slate-900 print:hidden"
+            class="flex flex-shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-3 dark:border-slate-800 dark:bg-slate-900 print:hidden"
           >
             <div class="flex items-center gap-3">
               <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -580,12 +581,45 @@ function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
               </span>
             </div>
             <div class="flex items-center gap-2">
+              <div
+                *ngIf="parsedBody()"
+                class="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                role="group"
+                aria-label="Print layout density"
+              >
+                <button
+                  type="button"
+                  (click)="compactPrintView.set(true)"
+                  [attr.aria-pressed]="compactPrintView()"
+                  class="rounded-md px-2.5 py-1 font-medium transition-colors"
+                  [ngClass]="
+                    compactPrintView()
+                      ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                  "
+                >
+                  {{ 'postman.responseViewer.compactSummary' | transloco }}
+                </button>
+                <button
+                  type="button"
+                  (click)="compactPrintView.set(false)"
+                  [attr.aria-pressed]="!compactPrintView()"
+                  class="rounded-md px-2.5 py-1 font-medium transition-colors"
+                  [ngClass]="
+                    !compactPrintView()
+                      ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                  "
+                >
+                  {{ 'postman.responseViewer.fullDetails' | transloco }}
+                </button>
+              </div>
               <button
                 mat-stroked-button
                 color="primary"
                 type="button"
                 (click)="print()"
-                class="!flex !items-center !gap-1.5 !text-xs"
+                class="!flex !items-center !gap-1.5 !text-xs dark:!border-slate-700 dark:!text-blue-400"
               >
                 <mat-icon class="!h-4 !w-4 !text-[16px]">print</mat-icon>
                 {{ 'postman.responseViewer.print' | transloco }}
@@ -594,6 +628,7 @@ function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
                 mat-icon-button
                 type="button"
                 (click)="closeFullScreen()"
+                class="text-slate-600 dark:text-slate-300"
                 aria-label="Close fullscreen inspector"
               >
                 <mat-icon>close</mat-icon>
@@ -603,47 +638,47 @@ function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
 
           <!-- Full Screen Content -->
           <div
-            class="mx-auto w-full max-w-5xl flex-1 overflow-auto p-6 print:overflow-visible print:p-0"
+            class="postman-print-body mx-auto w-full max-w-5xl flex-1 overflow-auto p-6 text-slate-900 dark:text-slate-100 print:overflow-visible print:bg-white print:p-0 print:text-slate-900"
           >
             <!-- Request Info Section -->
             <div
-              class="mb-6 rounded-lg border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-900 print:border-0 print:p-0"
+              class="mb-6 rounded-lg border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-900 print:mb-3 print:border-0 print:bg-white print:p-0"
             >
               <h3
-                class="mb-4 border-b border-slate-200 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800"
+                class="mb-4 border-b border-slate-200 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:border-slate-800 dark:text-slate-400 print:mb-2 print:border-slate-300 print:text-slate-700"
               >
                 {{ 'postman.responseViewer.requestInfo' | transloco }}
               </h3>
 
-              <div class="grid grid-cols-1 gap-4 md:grid-cols-2" *ngIf="selectedEndpoint() as ep">
+              <div class="grid grid-cols-1 gap-4 md:grid-cols-2 print:grid-cols-2 print:gap-2" *ngIf="selectedEndpoint() as ep">
                 <div>
-                  <div class="mb-1 text-xs text-slate-400">
+                  <div class="mb-1 text-xs text-slate-500 dark:text-slate-400 print:text-slate-600">
                     {{ 'postman.responseViewer.endpoint' | transloco }}
                   </div>
-                  <div class="break-all font-mono text-sm font-medium">{{ ep.label }}</div>
+                  <div class="break-all font-mono text-sm font-medium text-slate-900 dark:text-slate-100 print:text-xs print:text-slate-900">{{ ep.label }}</div>
                 </div>
                 <div>
-                  <div class="mb-1 text-xs text-slate-400">
+                  <div class="mb-1 text-xs text-slate-500 dark:text-slate-400 print:text-slate-600">
                     {{ 'postman.responseViewer.method' | transloco }}
                   </div>
                   <div
-                    class="font-mono text-sm font-bold"
+                    class="font-mono text-sm font-bold print:text-xs"
                     [ngClass]="{
-                      'text-emerald-600': ep.method === 'GET',
-                      'text-amber-600': ep.method === 'POST',
-                      'text-blue-600': ep.method === 'PUT',
-                      'text-rose-600': ep.method === 'DELETE',
+                      'text-emerald-600 dark:text-emerald-400 print:text-emerald-700': ep.method === 'GET',
+                      'text-amber-600 dark:text-amber-400 print:text-amber-700': ep.method === 'POST',
+                      'text-blue-600 dark:text-blue-400 print:text-blue-700': ep.method === 'PUT',
+                      'text-rose-600 dark:text-rose-400 print:text-rose-700': ep.method === 'DELETE',
                     }"
                   >
                     {{ ep.method }}
                   </div>
                 </div>
-                <div class="col-span-1 md:col-span-2">
-                  <div class="mb-1 text-xs text-slate-400">
+                <div class="col-span-1 md:col-span-2 print:col-span-2">
+                  <div class="mb-1 text-xs text-slate-500 dark:text-slate-400 print:text-slate-600">
                     {{ 'postman.responseViewer.url' | transloco }}
                   </div>
                   <div
-                    class="break-all rounded border border-slate-200 bg-white p-2 font-mono text-xs text-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-blue-400"
+                    class="break-all rounded border border-slate-200 bg-white p-2 font-mono text-xs text-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-blue-400 print:border-slate-300 print:bg-slate-50 print:p-1.5 print:text-[11px] print:text-slate-800"
                   >
                     {{ ep.url }}
                   </div>
@@ -652,19 +687,19 @@ function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
             </div>
 
             <!-- Response Section -->
-            <div class="mb-6">
+            <div class="mb-6 print:mb-2">
               <h3
-                class="mb-4 flex items-center justify-between border-b border-slate-200 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800"
+                class="mb-4 flex items-center justify-between border-b border-slate-200 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:border-slate-800 dark:text-slate-400 print:mb-2 print:border-slate-300 print:text-slate-700"
               >
                 <span>{{ 'postman.responseViewer.responseBody' | transloco }}</span>
-                <span class="text-xs font-normal normal-case" *ngIf="response()">
+                <span class="text-xs font-normal normal-case text-slate-600 dark:text-slate-300 print:text-slate-700" *ngIf="response()">
                   {{ response().status }} {{ response().statusText }} ({{ responseTime() }}ms)
                 </span>
               </h3>
 
               <div class="print:block">
                 <ng-container *ngIf="normalizedAuditImageUrl() as auditImageUrl">
-                  <div class="mb-6" *ngIf="!showSandboxAuditDemo()">
+                  <div class="mb-6 print:mb-3" *ngIf="!showSandboxAuditDemo()">
                     <img
                       [src]="sanitizeImageSrc(auditImageUrl)"
                       [alt]="'postman.responseViewer.auditPreview' | transloco"
@@ -672,15 +707,139 @@ function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
                     />
                   </div>
                 </ng-container>
-                <ng-container *ngIf="displayBody() as body">
-                  <div class="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
-                    <postman-json-table [data]="body" [expandAll]="isPrinting()"></postman-json-table>
+
+                @if (compactPrintView() && ruesPrintSummary(); as rues) {
+                  <div class="space-y-3 text-xs text-slate-900 dark:text-slate-100 print:space-y-2 print:text-[11px] print:text-slate-900">
+                    @if (rues.registryFields.length) {
+                      <div class="rounded-lg border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-800 dark:bg-slate-900/50 print:border-slate-300 print:bg-white print:p-2">
+                        <div class="mb-2 border-b border-slate-200 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:border-slate-800 dark:text-slate-300 print:border-slate-300 print:text-slate-800">
+                          {{ 'postman.responseViewer.rues.commercialRegistry' | transloco }}
+                        </div>
+                        <div class="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-3 print:gap-y-1">
+                          @for (f of rues.registryFields; track f.key) {
+                            <div class="min-w-0">
+                              <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 print:text-slate-600">
+                                {{ f.label }}
+                              </div>
+                              <div class="break-words font-medium text-slate-900 dark:text-slate-100 print:text-slate-900">
+                                {{ f.value }}
+                              </div>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    }
+
+                    @if (rues.legalFaculty || rues.legalRepresentatives.length) {
+                      <div class="rounded-lg border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-800 dark:bg-slate-900/50 print:border-slate-300 print:bg-white print:p-2">
+                        <div class="mb-2 border-b border-slate-200 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:border-slate-800 dark:text-slate-300 print:border-slate-300 print:text-slate-800">
+                          {{ 'postman.responseViewer.rues.legalRepresentation' | transloco }}
+                        </div>
+                        @if (rues.legalFaculty) {
+                          <div class="mb-2 print:mb-1.5">
+                            <div class="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 print:text-slate-600">
+                              {{ 'postman.responseViewer.rues.faculty' | transloco }}
+                            </div>
+                            <p class="whitespace-pre-wrap break-words leading-relaxed text-slate-800 dark:text-slate-200 print:leading-snug print:text-slate-900">
+                              {{ rues.legalFaculty }}
+                            </p>
+                          </div>
+                        }
+                        @if (rues.legalRepresentatives.length) {
+                          <div class="space-y-1.5">
+                            @for (rep of rues.legalRepresentatives; track $index) {
+                              <div class="grid grid-cols-1 gap-x-4 gap-y-1 rounded border border-slate-200/80 bg-white p-2 sm:grid-cols-3 print:grid-cols-3 dark:border-slate-700 dark:bg-slate-900 print:border-slate-300 print:bg-slate-50/40 print:p-1.5">
+                                @for (rf of rep.fields; track rf.key) {
+                                  <div class="min-w-0">
+                                    <span class="block text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400 print:text-slate-600">{{ rf.label }}</span>
+                                    <span class="break-words text-slate-900 dark:text-slate-100 print:text-slate-900">{{ rf.value }}</span>
+                                  </div>
+                                }
+                              </div>
+                            }
+                          </div>
+                        }
+                      </div>
+                    }
+
+                    @if (rues.economicActivities.length) {
+                      <div class="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800 print:border-slate-300 break-inside-avoid">
+                        <div class="border-b border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300 print:border-slate-300 print:bg-slate-50 print:px-2 print:py-1 print:text-slate-800">
+                          {{ 'postman.responseViewer.rues.economicActivities' | transloco }}
+                        </div>
+                        <table class="w-full border-collapse text-left text-xs print:text-[10.5px]">
+                          <thead>
+                            <tr class="border-b border-slate-200 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-900/30 print:border-slate-300">
+                              <th class="w-20 px-2.5 py-1.5 font-semibold text-slate-600 dark:text-slate-300 print:px-2 print:py-1 print:text-slate-800">CIIU</th>
+                              <th class="w-36 px-2.5 py-1.5 font-semibold text-slate-600 dark:text-slate-300 print:px-2 print:py-1 print:text-slate-800">Type</th>
+                              <th class="px-2.5 py-1.5 font-semibold text-slate-600 dark:text-slate-300 print:px-2 print:py-1 print:text-slate-800">Description</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            @for (act of rues.economicActivities; track $index) {
+                              <tr class="border-b border-slate-200 last:border-0 dark:border-slate-800 print:border-slate-200">
+                                <td class="px-2.5 py-1.5 font-mono font-semibold text-slate-900 dark:text-slate-100 print:px-2 print:py-1 print:text-slate-900">{{ act.code }}</td>
+                                <td class="px-2.5 py-1.5 font-mono text-[11px] text-slate-600 dark:text-slate-400 print:px-2 print:py-1 print:text-slate-700">{{ act.name }}</td>
+                                <td class="px-2.5 py-1.5 text-slate-800 dark:text-slate-200 print:px-2 print:py-1 print:text-slate-900">{{ act.description }}</td>
+                              </tr>
+                            }
+                          </tbody>
+                        </table>
+                      </div>
+                    }
+
+                    @if (rues.establishments.length) {
+                      <div class="rounded-lg border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-800 dark:bg-slate-900/50 print:border-slate-300 print:bg-white print:p-2">
+                        <div class="mb-2 border-b border-slate-200 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:border-slate-800 dark:text-slate-300 print:border-slate-300 print:text-slate-800">
+                          {{ 'postman.responseViewer.rues.establishments' | transloco }} ({{ rues.establishments.length }})
+                        </div>
+                        <div class="space-y-2 print:space-y-1.5">
+                          @for (estFields of rues.establishments; track $index) {
+                            <div class="grid grid-cols-1 gap-x-4 gap-y-1 rounded border border-slate-200/80 bg-white p-2 sm:grid-cols-3 print:grid-cols-3 dark:border-slate-700 dark:bg-slate-900 print:border-slate-300 print:bg-white print:p-1.5 break-inside-avoid">
+                              @for (ef of estFields; track ef.key) {
+                                <div class="min-w-0">
+                                  <span class="block text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400 print:text-slate-600">{{ ef.label }}</span>
+                                  <span class="break-words text-slate-900 dark:text-slate-100 print:text-slate-900">{{ ef.value }}</span>
+                                </div>
+                              }
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    }
+
+                    @if (rues.extraRootFields.length) {
+                      <div class="grid grid-cols-1 gap-x-4 gap-y-1 rounded-lg border border-slate-200 p-2.5 sm:grid-cols-3 print:grid-cols-3 dark:border-slate-800 print:border-slate-300">
+                        @for (ex of rues.extraRootFields; track ex.key) {
+                          <div class="min-w-0">
+                            <span class="block text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400 print:text-slate-600">{{ ex.label }}</span>
+                            <span class="break-words text-slate-900 dark:text-slate-100 print:text-slate-900">{{ ex.value }}</span>
+                          </div>
+                        }
+                      </div>
+                    }
+
+                    @if (rues.signatureText) {
+                      <div class="text-right font-mono text-[10px] text-slate-500 dark:text-slate-400 print:text-slate-600">
+                        {{ rues.signatureText }}
+                      </div>
+                    }
                   </div>
-                </ng-container>
+                } @else {
+                  <ng-container *ngIf="displayBody() as body">
+                    <div class="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800 print:border-slate-300">
+                      <postman-json-table
+                        [data]="body"
+                        [expandAll]="isPrinting()"
+                        [compactPrint]="compactPrintView()"
+                      ></postman-json-table>
+                    </div>
+                  </ng-container>
+                }
 
                 <div
                   *ngIf="!parsedBody() && response()"
-                  class="whitespace-pre-wrap rounded border bg-slate-50 p-4 font-mono text-xs dark:bg-slate-900"
+                  class="whitespace-pre-wrap rounded border border-slate-200 bg-slate-50 p-4 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 print:border-slate-300 print:bg-white print:text-slate-900"
                 >
                   {{ response().body }}
                 </div>
@@ -753,6 +912,9 @@ function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
       }
 
       @media print {
+        @page {
+          margin: 10mm;
+        }
         dialog.postman-fs-dialog {
           position: static;
           width: 100%;
@@ -760,6 +922,14 @@ function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
           border: none;
           box-shadow: none;
           overflow: visible;
+          background: #ffffff !important;
+          color: #0f172a !important;
+          color-scheme: light;
+        }
+        .postman-print-body,
+        .postman-print-body > * {
+          background: #ffffff !important;
+          color: #0f172a !important;
         }
         .print\\:hidden {
           display: none !important;
@@ -792,6 +962,11 @@ export class ResponseViewerComponent {
   selectedEndpoint = this._postmanService.selectedEndpoint;
   paymentMethod = this._postmanService.paymentMethod;
   readonly dynamicQuerySlaUrl = COLOMBIA_CEDULA_SLA_URL;
+  compactPrintView = signal(true);
+
+  ruesPrintSummary = computed(() =>
+    extractRuesPrintSummary(this.displayBody(), this.selectedEndpoint()?.code)
+  );
 
   dynamicQueryBilling = computed(() => {
     if (this.paymentMethod() !== 'credits') {
