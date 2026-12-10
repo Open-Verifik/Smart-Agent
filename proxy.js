@@ -20,7 +20,9 @@
  * The override headers match `@vercel/functions` rewrite()/next().
  */
 
-import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
 
 const EDGE_SECRET_HEADER = 'x-verifik-edge-secret';
 const MAX_SECRET_LENGTH = 4096;
@@ -33,7 +35,7 @@ const sourceCache = new Map();
 
 function loadRewrites() {
     try {
-        const config = JSON.parse(readFileSync(new URL('./vercel.json', import.meta.url), 'utf8'));
+        const config = require('./vercel.json');
         return Array.isArray(config.rewrites) ? config.rewrites : [];
     } catch (error) {
         console.error(`trusted-edge-proxy: could not read vercel.json rewrites (${error?.message || 'unknown'}); existing rewrites stay unchanged`);
