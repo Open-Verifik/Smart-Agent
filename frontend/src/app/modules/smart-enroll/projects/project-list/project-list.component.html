@@ -178,6 +178,23 @@
                                     <button mat-menu-item type="button" (click)="openStaff(project, $event)">
                                         {{ t('smartEnrollProjects.list.menuStaff') }}
                                     </button>
+                                    @if (canDeleteProject()) {
+                                        <mat-divider></mat-divider>
+                                        <button
+                                            mat-menu-item
+                                            type="button"
+                                            class="menu-item-danger"
+                                            (click)="openDeleteProjectDialog(project, $event)"
+                                        >
+                                            <mat-icon
+                                                class="menu-item-icon text-rose-600 dark:text-rose-400"
+                                                svgIcon="heroicons_outline:trash"
+                                            ></mat-icon>
+                                            <span class="text-rose-600 dark:text-rose-400">
+                                                {{ t('smartEnrollProjects.list.menuDelete') }}
+                                            </span>
+                                        </button>
+                                    }
                                 </mat-menu>
                             </div>
 
