@@ -1,1 +1,0 @@
-import"./chunk-WOXRZINP.js";var t=[{path:"",loadComponent:()=>import("./chunk-FJ5CQQ4O.js").then(o=>o.DocumentTemplatesListComponent)},{path:"new",loadComponent:()=>import("./chunk-UO3EGJC4.js").then(o=>o.DocumentTypeWizardComponent)},{path:":id",loadComponent:()=>import("./chunk-UO3EGJC4.js").then(o=>o.DocumentTypeWizardComponent)}];export{t as default};

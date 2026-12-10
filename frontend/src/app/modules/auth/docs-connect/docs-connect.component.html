@@ -1,0 +1,129 @@
+<div class="docs-connect-shell">
+    <main class="docs-connect-card" role="main">
+        <header class="docs-connect-header">
+            <div class="brand-badge">Verifik Smart-Agent</div>
+            <h1>Connect to Verifik Documentation</h1>
+        </header>
+
+        @if (viewState() === 'invalid') {
+            <section class="docs-connect-body">
+                <div class="alert alert--danger" role="alert">
+                    <strong>Connection blocked</strong>
+                    <p>{{ errorMessage() }}</p>
+                </div>
+                <p class="muted-copy">
+                    Only official Verifik Documentation origins are allowed to receive a session handoff.
+                </p>
+                <div class="actions">
+                    <button type="button" class="btn btn--secondary" (click)="cancel()">
+                        Close Window
+                    </button>
+                </div>
+            </section>
+        }
+
+        @if (viewState() === 'sign_in') {
+            <section class="docs-connect-body">
+                <p class="lead-copy">
+                    Sign in to your Verifik Smart-Agent account to authorize
+                    <code class="origin-pill">{{ targetOrigin() }}</code>.
+                </p>
+                <div class="actions">
+                    <button
+                        type="button"
+                        class="btn btn--primary"
+                        [disabled]="openingAuth()"
+                        (click)="openSignIn()"
+                    >
+                        {{ openingAuth() ? 'Opening Sign In…' : 'Sign in to Verifik' }}
+                    </button>
+                    <button type="button" class="btn btn--secondary" (click)="cancel()">
+                        Cancel
+                    </button>
+                </div>
+            </section>
+        }
+
+        @if (viewState() === 'consent') {
+            <section class="docs-connect-body">
+                <p class="lead-copy">
+                    Authorize <code class="origin-pill">{{ targetOrigin() }}</code> to use your
+                    current Verifik session for live API tests and interactive demos.
+                </p>
+
+                <dl class="detail-list">
+                    <div class="detail-row">
+                        <dt>Account</dt>
+                        <dd>{{ accountEmail() || 'Active Verifik session' }}</dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt>Target Origin</dt>
+                        <dd><code>{{ targetOrigin() }}</code></dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt>Storage</dt>
+                        <dd>In-memory only (cleared on tab close or reload)</dd>
+                    </div>
+                </dl>
+
+                @if (sandboxMode()) {
+                    <div class="alert alert--info">
+                        <strong>Sandbox Mode is enabled</strong>
+                        <p>Live requests use sandbox fixtures and will not charge production credits.</p>
+                    </div>
+                } @else {
+                    <div class="alert alert--warning">
+                        <strong>Live API credit notice</strong>
+                        <p>
+                            Live requests executed from documentation may consume account credits
+                            unless Sandbox Mode is enabled in Smart-Agent.
+                        </p>
+                    </div>
+                }
+
+                <div class="actions">
+                    <button type="button" class="btn btn--primary" (click)="authorizeAndConnect()">
+                        Authorize &amp; Connect to Docs
+                    </button>
+                    <button type="button" class="btn btn--secondary" (click)="cancel()">
+                        Cancel
+                    </button>
+                </div>
+            </section>
+        }
+
+        @if (viewState() === 'connected') {
+            <section class="docs-connect-body">
+                <div class="alert alert--success">
+                    <strong>Connected to {{ targetOrigin() }}</strong>
+                    <p>Your session has been shared securely. You can close this window.</p>
+                </div>
+                <div class="actions">
+                    <button type="button" class="btn btn--secondary" (click)="cancel()">
+                        Close Window
+                    </button>
+                </div>
+            </section>
+        }
+
+        @if (viewState() === 'fallback_copy') {
+            <section class="docs-connect-body">
+                <div class="alert alert--info">
+                    <strong>Popup opener unavailable</strong>
+                    <p>
+                        This page was opened directly without a parent Docs window. Copy your active
+                        JWT below and paste it into the Live API bar on Verifik Docs.
+                    </p>
+                </div>
+                <div class="actions">
+                    <button type="button" class="btn btn--primary" (click)="copyFallbackToken()">
+                        {{ copied() ? 'Token Copied!' : 'Copy Session JWT' }}
+                    </button>
+                    <button type="button" class="btn btn--secondary" (click)="cancel()">
+                        Close
+                    </button>
+                </div>
+            </section>
+        }
+    </main>
+</div>

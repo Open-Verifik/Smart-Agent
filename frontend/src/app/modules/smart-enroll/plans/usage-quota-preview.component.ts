@@ -83,8 +83,8 @@ export class UsageQuotaPreviewComponent {
     get docsUrl(): string {
         const path =
             this._transloco.getActiveLang() === 'es'
-                ? '/verifik-es/services/smart-enroll'
-                : '/services/smart-enroll';
+                ? '/verifik-es/smartenroll'
+                : '/smartenroll';
 
         return docsPageUrl(path);
     }
