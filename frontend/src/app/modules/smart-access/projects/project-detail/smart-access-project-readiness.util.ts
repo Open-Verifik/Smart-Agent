@@ -54,7 +54,9 @@ export const resolveDetailTabForFragment = (fragment?: string | null): SmartAcce
     if (clean === 'webhooks' || clean === 'oidc' || clean === 'mcp' || clean === 'post-login-redirect') {
         return 'integrations';
     }
-    if (clean === 'protection' || clean === 'sessions' || clean === 'whitelist') return 'security';
+    if (clean === 'protection' || clean === 'sessions' || clean === 'whitelist' || clean === 'step-up-playground' || clean === 'step-up') {
+        return 'security';
+    }
     if (clean === 'auth' || clean === 'methods' || clean === 'preview' || clean === 'branding') return 'auth';
     if (clean === 'usage' || clean === 'sandbox') return 'usage';
     if (clean === 'overview') return 'overview';

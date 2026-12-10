@@ -23,7 +23,7 @@
         </div>
 
         <ol class="integrations-timeline">
-            <!-- Stage 1: Contact channels (Phone & Email) -->
+            <!-- Stage 1: Unified Login Methods -->
             <li class="integrations-stage">
                 <div class="integrations-stage__marker">1</div>
                 <section
@@ -39,28 +39,29 @@
                             <p>{{ t('smartAccessProjects.setup.login_methods.subtitle') }}</p>
                         </div>
                         <span class="integrations-panel__status">
-                            {{
-                                (phoneOn ? 1 : 0) + (loginSettings.get('email')?.value ? 1 : 0) + (magicLinkOn ? 1 : 0)
-                            }}
-                            / 3
+                            {{ activeMethodsCount }} / 6
                         </span>
                     </header>
 
                     <div class="panel-body">
                         <div class="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-                            <!-- Phone sub-card -->
+                            <!-- Phone OTP sub-card -->
                             <div class="channel-card" [class.channel-card--active]="phoneOn">
                                 <div class="flex items-start justify-between gap-2">
                                     <div class="flex flex-col gap-1">
                                         <h4 class="flex items-center gap-2 text-sm font-semibold text-stone-900 dark:text-white">
-                                            <mat-icon class="!h-4 !w-4 text-stone-600 dark:text-stone-300">phone</mat-icon>
+                                            <mat-icon class="!h-4 !w-4 text-stone-700 dark:text-stone-200">phone</mat-icon>
                                             {{ t('smartAccessProjects.setup.login_methods.phone') }}
                                         </h4>
-                                        <p class="text-xs text-stone-500 dark:text-stone-400">
+                                        <p class="text-xs text-stone-600 dark:text-stone-300">
                                             {{ t('smartAccessProjects.setup.login_methods.phone_subtitle') }}
                                         </p>
                                     </div>
-                                    <mat-slide-toggle formControlName="phone" [disabled]="loading || saving"></mat-slide-toggle>
+                                    <mat-slide-toggle
+                                        formControlName="phone"
+                                        [disabled]="loading || saving"
+                                        [attr.aria-label]="t('smartAccessProjects.setup.login_methods.phone')"
+                                    ></mat-slide-toggle>
                                 </div>
 
                                 @if (phoneOn) {
@@ -90,7 +91,10 @@
                                     </div>
 
                                     @if (phoneGatewayMissing) {
-                                        <div class="mt-2.5 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800" role="alert">
+                                        <div
+                                            class="mt-2.5 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-200"
+                                            role="alert"
+                                        >
                                             <mat-icon class="!h-4 !w-4 shrink-0">info_outline</mat-icon>
                                             <span>{{ t('smartAccessProjects.setup.login_methods.phone_recommendation') }}</span>
                                         </div>
@@ -98,40 +102,48 @@
                                 }
                             </div>
 
-                            <!-- Email sub-card -->
-                            <div class="channel-card" [class.channel-card--active]="!!loginSettings.get('email')?.value">
+                            <!-- Email OTP sub-card -->
+                            <div class="channel-card" [class.channel-card--active]="emailOn">
                                 <div class="flex items-start justify-between gap-2">
                                     <div class="flex flex-col gap-1">
                                         <h4 class="flex items-center gap-2 text-sm font-semibold text-stone-900 dark:text-white">
-                                            <mat-icon class="!h-4 !w-4 text-stone-600 dark:text-stone-300">mail</mat-icon>
+                                            <mat-icon class="!h-4 !w-4 text-stone-700 dark:text-stone-200">mail</mat-icon>
                                             {{ t('smartAccessProjects.setup.login_methods.email') }}
                                         </h4>
-                                        <p class="text-xs text-stone-500 dark:text-stone-400">
+                                        <p class="text-xs text-stone-600 dark:text-stone-300">
                                             {{ t('smartAccessProjects.setup.login_methods.email_subtitle') }}
                                         </p>
                                     </div>
-                                    <mat-slide-toggle formControlName="email" [disabled]="loading || saving"></mat-slide-toggle>
+                                    <mat-slide-toggle
+                                        formControlName="email"
+                                        [disabled]="loading || saving"
+                                        [attr.aria-label]="t('smartAccessProjects.setup.login_methods.email')"
+                                    ></mat-slide-toggle>
                                 </div>
                             </div>
 
                             <!-- Magic Link sub-card -->
-                            <div class="channel-card md:col-span-2" [class.channel-card--active]="magicLinkOn">
+                            <div class="channel-card" [class.channel-card--active]="magicLinkOn">
                                 <div class="flex items-start justify-between gap-2">
                                     <div class="flex flex-col gap-1">
                                         <h4 class="flex items-center gap-2 text-sm font-semibold text-stone-900 dark:text-white">
-                                            <mat-icon class="!h-4 !w-4 text-stone-600 dark:text-stone-300">auto_awesome</mat-icon>
+                                            <mat-icon class="!h-4 !w-4 text-stone-700 dark:text-stone-200">auto_awesome</mat-icon>
                                             {{ t('smartAccessProjects.detail.magicLink.title') }}
                                         </h4>
-                                        <p class="text-xs text-stone-500 dark:text-stone-400">
+                                        <p class="text-xs text-stone-600 dark:text-stone-300">
                                             {{ t('smartAccessProjects.detail.magicLink.subtitle') }}
                                         </p>
                                     </div>
-                                    <mat-slide-toggle formControlName="magicLink" [disabled]="loading || saving"></mat-slide-toggle>
+                                    <mat-slide-toggle
+                                        formControlName="magicLink"
+                                        [disabled]="loading || saving"
+                                        [attr.aria-label]="t('smartAccessProjects.detail.magicLink.title')"
+                                    ></mat-slide-toggle>
                                 </div>
 
                                 @if (magicLinkOn) {
-                                    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 items-center">
-                                        <mat-form-field appearance="outline" class="w-full">
+                                    <div class="mt-4 grid grid-cols-1 gap-3 items-center">
+                                        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
                                             <mat-label>{{ t('smartAccessProjects.detail.magicLink.ttlLabel') }}</mat-label>
                                             <input matInput type="number" min="120" max="3600" formControlName="magicLinkTtlSeconds" />
                                             <mat-hint>{{ t('smartAccessProjects.detail.magicLink.ttlHint') }}</mat-hint>
@@ -145,6 +157,66 @@
                                     </div>
                                 }
                             </div>
+
+                            <!-- Passkeys sub-card -->
+                            <div class="channel-card" [class.channel-card--active]="passkeysOn">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="flex flex-col gap-1">
+                                        <h4 class="flex items-center gap-2 text-sm font-semibold text-stone-900 dark:text-white">
+                                            <mat-icon class="!h-4 !w-4 text-stone-700 dark:text-stone-200">key</mat-icon>
+                                            {{ t('smartAccessProjects.setup.login_methods.allow_passkeys') }}
+                                        </h4>
+                                        <p class="text-xs text-stone-600 dark:text-stone-300">
+                                            {{ t('smartAccessProjects.setup.login_methods.allow_passkeys_subtitle') }}
+                                        </p>
+                                    </div>
+                                    <mat-slide-toggle
+                                        formControlName="allowPasskeys"
+                                        [disabled]="loading || saving"
+                                        [attr.aria-label]="t('smartAccessProjects.setup.login_methods.allow_passkeys')"
+                                    ></mat-slide-toggle>
+                                </div>
+                            </div>
+
+                            <!-- Biometric Liveness sub-card -->
+                            <div class="channel-card" [class.channel-card--active]="faceLivenessOn">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="flex flex-col gap-1">
+                                        <h4 class="flex items-center gap-2 text-sm font-semibold text-stone-900 dark:text-white">
+                                            <mat-icon class="!h-4 !w-4 text-stone-700 dark:text-stone-200">face</mat-icon>
+                                            {{ t('smartAccessProjects.setup.login_methods.face_liveness') }}
+                                        </h4>
+                                        <p class="text-xs text-stone-600 dark:text-stone-300">
+                                            {{ t('smartAccessProjects.setup.login_methods.face_liveness_subtitle') }}
+                                        </p>
+                                    </div>
+                                    <mat-slide-toggle
+                                        formControlName="faceLiveness"
+                                        [disabled]="loading || saving"
+                                        [attr.aria-label]="t('smartAccessProjects.setup.login_methods.face_liveness')"
+                                    ></mat-slide-toggle>
+                                </div>
+                            </div>
+
+                            <!-- HumanAuthn (Zero-Knowledge HumanID) sub-card -->
+                            <div class="channel-card" [class.channel-card--active]="humanAuthnOn">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="flex flex-col gap-1">
+                                        <h4 class="flex items-center gap-2 text-sm font-semibold text-stone-900 dark:text-white">
+                                            <mat-icon class="!h-4 !w-4 text-stone-700 dark:text-stone-200">qr_code_scanner</mat-icon>
+                                            HumanAuthn (Zero-Knowledge HumanID)
+                                        </h4>
+                                        <p class="text-xs text-stone-600 dark:text-stone-300">
+                                            Allow passwordless Zero-Knowledge HumanID authentication via QR code, encrypted proof string, and live facial verification.
+                                        </p>
+                                    </div>
+                                    <mat-slide-toggle
+                                        formControlName="allowDirectHumanIdInput"
+                                        [disabled]="loading || saving"
+                                        aria-label="HumanAuthn (Zero-Knowledge HumanID)"
+                                    ></mat-slide-toggle>
+                                </div>
+                            </div>
                         </div>
 
                         @if (noMethodSelected) {
@@ -156,7 +228,7 @@
                 </section>
             </li>
 
-            <!-- Stage 2: Biometric liveness -->
+            <!-- Stage 2: Biometric liveness threshold -->
             <li class="integrations-stage">
                 <div class="integrations-stage__marker">2</div>
                 <section class="integrations-panel">
@@ -165,10 +237,16 @@
                             <span class="integrations-panel__eyebrow">
                                 {{ t('smartEnrollProjects.setup.documents.journey.stage', { number: 2 }) }}
                             </span>
-                            <h3>{{ t('smartAccessProjects.setup.login_methods.face_liveness') }}</h3>
-                            <p>{{ t('smartAccessProjects.setup.login_methods.face_liveness_subtitle') }}</p>
+                            <h3>{{ t('smartAccessProjects.setup.login_methods.liveness_score') }}</h3>
+                            <p>{{ t('smartAccessProjects.setup.login_methods.liveness_subtitle') }}</p>
                         </div>
-                        <mat-slide-toggle formControlName="faceLiveness" [disabled]="loading || saving"></mat-slide-toggle>
+                        <span class="integrations-panel__status">
+                            {{
+                                faceLivenessOn
+                                    ? livenessPct() + '%'
+                                    : t('smartAccessProjects.setup.whitelist.none')
+                            }}
+                        </span>
                     </header>
 
                     <div class="panel-body">
@@ -190,7 +268,7 @@
                                         <span class="text-3xl font-semibold tabular-nums tracking-tight text-stone-900 dark:text-white">
                                             {{ livenessPct() }}%
                                         </span>
-                                        <span class="pb-1 text-xs text-stone-500 dark:text-stone-400">
+                                        <span class="pb-1 text-xs text-stone-600 dark:text-stone-300">
                                             {{ t('smartAccessProjects.setup.login_methods.actual_score') }}
                                         </span>
                                     </div>
@@ -199,7 +277,7 @@
                                         <input matSliderThumb formControlName="livenessMinScore" />
                                     </mat-slider>
 
-                                    <div class="flex justify-between text-[11px] font-medium tabular-nums text-stone-500 dark:text-stone-400">
+                                    <div class="flex justify-between text-[11px] font-medium tabular-nums text-stone-600 dark:text-stone-300">
                                         <span>52%</span>
                                         <span>89%</span>
                                     </div>
@@ -236,25 +314,11 @@
                                     <h4 class="text-sm font-semibold text-stone-900 dark:text-white">
                                         {{ t('smartAccessProjects.setup.login_methods.face_recommend') }}
                                     </h4>
-                                    <p class="text-xs text-stone-500 dark:text-stone-400">
+                                    <p class="text-xs text-stone-600 dark:text-stone-300">
                                         {{ t('smartAccessProjects.setup.login_methods.face_recommend_subtitle') }}
                                     </p>
                                 </div>
                                 <mat-slide-toggle formControlName="showFaceLivenessRecommendation" [disabled]="loading || saving"></mat-slide-toggle>
-                            </div>
-                        </div>
-
-                        <div class="channel-card">
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="flex flex-col gap-1">
-                                    <h4 class="text-sm font-semibold text-stone-900 dark:text-white">
-                                        {{ t('smartAccessProjects.setup.login_methods.allow_passkeys') }}
-                                    </h4>
-                                    <p class="text-xs text-stone-500 dark:text-stone-400">
-                                        {{ t('smartAccessProjects.setup.login_methods.allow_passkeys_subtitle') }}
-                                    </p>
-                                </div>
-                                <mat-slide-toggle formControlName="allowPasskeys" [disabled]="loading || saving"></mat-slide-toggle>
                             </div>
                         </div>
 
@@ -264,7 +328,7 @@
                                     <h4 class="text-sm font-semibold text-stone-900 dark:text-white">
                                         {{ t('smartAccessProjects.detail.mfa.title') }}
                                     </h4>
-                                    <p class="text-xs text-stone-500 dark:text-stone-400">
+                                    <p class="text-xs text-stone-600 dark:text-stone-300">
                                         {{ t('smartAccessProjects.detail.mfa.subtitle') }}
                                     </p>
                                 </div>
