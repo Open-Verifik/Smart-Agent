@@ -10,6 +10,7 @@
  */
 
 const path = require("path");
+const crypto = require("crypto");
 
 const SMART_LINK_CREATE_TOOL_ID = "smart_link_create_session";
 
@@ -143,14 +144,22 @@ const isSmartLinkPublicStatusPoll = (method, pathname) => {
 	return /^\/v3\/smart-links\/public\/sessions\/[^/]+\/status$/i.test(cleanPath);
 };
 
+const INVALID_TOKEN_LITERALS = new Set(["undefined", "null", "nan", "false", "true", "none"]);
+
+const tokensEqualTimingSafe = (a, b) => {
+	const left = crypto.createHash("sha256").update(String(a), "utf8").digest();
+	const right = crypto.createHash("sha256").update(String(b), "utf8").digest();
+	return crypto.timingSafeEqual(left, right) && String(a).length === String(b).length;
+};
+
 const extractClientBearerToken = (authorization, serviceToken) => {
 	if (!authorization || typeof authorization !== "string") return null;
 	const match = /^Bearer\s+([A-Za-z0-9._~+/=-]{4,})$/i.exec(authorization.trim());
 	if (!match) return null;
 	const token = match[1];
 	const lowerToken = token.toLowerCase();
-	if (lowerToken === "undefined" || lowerToken === "null") return null;
-	if (serviceToken && token === String(serviceToken).trim()) return null;
+	if (INVALID_TOKEN_LITERALS.has(lowerToken)) return null;
+	if (serviceToken && tokensEqualTimingSafe(token, String(serviceToken).trim())) return null;
 	return token;
 };
 

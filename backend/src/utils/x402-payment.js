@@ -13,6 +13,8 @@ const { getChain, resolveChainFromHeaders } = require("../config/chains");
 const TRANSFER_EVENT = "event Transfer(address indexed from, address indexed to, uint256 value)";
 const transferInterface = new ethers.Interface([TRANSFER_EVENT]);
 const TX_HASH_RE = /^0x[0-9a-f]{64}$/;
+const DEFAULT_MAX_TX_AGE_SECONDS = 30 * 60; // 30 minutes
+const MAX_FUTURE_SKEW_SECONDS = 5 * 60; // 5 minutes clock skew tolerance
 
 /** @type {Map<number, ethers.JsonRpcProvider>} */
 const providerCache = new Map();
@@ -121,10 +123,14 @@ const matchAcceptedToken = (chain, contractAddress) =>
  * @returns {Promise<{ amountWei: bigint, amountStr: string }>}
  */
 const computeNativeAmount = async (priceUsd, chain) => {
+    const safePrice = normalizePriceUsd(priceUsd);
+    if (safePrice === null || safePrice <= 0) {
+        throw new Error("Invalid payment price.");
+    }
     const tickerUsd = await pricing.getNativePrice(chain.priceTicker);
     const safe = tickerUsd > 0 ? tickerUsd : chain.priceFallbackUsd;
     const precision = 100000;
-    const float = Math.ceil((priceUsd / safe) * precision) / precision;
+    const float = Math.ceil((safePrice / safe) * precision) / precision;
     const amountStr = float.toFixed(5);
     return { amountWei: ethers.parseEther(amountStr), amountStr };
 };
@@ -135,8 +141,12 @@ const computeNativeAmount = async (priceUsd, chain) => {
  * @returns {{ amountUnits: bigint, amountStr: string }}
  */
 const computeUsdcAmount = (priceUsd, chain) => {
+    const safePrice = normalizePriceUsd(priceUsd);
+    if (safePrice === null || safePrice <= 0) {
+        throw new Error("Invalid payment price.");
+    }
     const decimals = chain.usdcDecimals || 6;
-    return priceToUnits(priceUsd, decimals);
+    return priceToUnits(safePrice, decimals);
 };
 
 /**
@@ -235,9 +245,21 @@ const collectTransferTotal = (receipt, tokenAddress, payTo) => {
 };
 
 const normalizePriceUsd = (requiredPriceUsd) => {
+    if (requiredPriceUsd === undefined || requiredPriceUsd === null || requiredPriceUsd === "") {
+        return 0.05;
+    }
     const price = Number(requiredPriceUsd);
-    if (!Number.isFinite(price)) return 0.05;
+    if (!Number.isFinite(price) || price <= 0) {
+        return null;
+    }
     return price;
+};
+
+const resolveMaxTxAgeSeconds = () => {
+    const raw = process.env.X402_MAX_TX_AGE_SECONDS;
+    if (raw === undefined || raw === "") return DEFAULT_MAX_TX_AGE_SECONDS;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_MAX_TX_AGE_SECONDS;
 };
 
 /**
@@ -285,6 +307,9 @@ const verifyPayment = async ({ txHash, chainId, requiredPriceUsd, claim: shouldC
 
     const provider = getProviderForChain(chain);
     const priceUsd = normalizePriceUsd(requiredPriceUsd);
+    if (priceUsd === null || priceUsd <= 0) {
+        return reject(402, { error: "Invalid payment price.", chainId: chain.chainId });
+    }
 
     let network;
     let tx;
@@ -322,6 +347,33 @@ const verifyPayment = async ({ txHash, chainId, requiredPriceUsd, claim: shouldC
 
     if (Number(receipt.status) !== 1) {
         return reject(402, { error: "Transaction failed.", chainId: chain.chainId });
+    }
+
+    // Enforce max transaction age (default 30 minutes) when provider exposes block metadata
+    if (receipt.blockNumber != null && provider && typeof provider.getBlock === "function") {
+        let block;
+        try {
+            block = await provider.getBlock(receipt.blockNumber);
+        } catch (err) {
+            console.error("[x402] Block timestamp RPC error:", err && err.message ? err.message : "unknown");
+            return reject(503, { error: "Payment verification unavailable", chainId: chain.chainId });
+        }
+        if (!block || block.timestamp == null) {
+            return reject(503, { error: "Payment verification unavailable", chainId: chain.chainId });
+        }
+        const blockTimestamp = Number(block.timestamp);
+        const nowSeconds = Math.floor(Date.now() / 1000);
+        const maxAgeSeconds = resolveMaxTxAgeSeconds();
+        if (
+            !Number.isFinite(blockTimestamp) ||
+            nowSeconds - blockTimestamp > maxAgeSeconds ||
+            blockTimestamp - nowSeconds > MAX_FUTURE_SKEW_SECONDS
+        ) {
+            return reject(402, {
+                error: "Payment transaction has expired.",
+                chainId: chain.chainId,
+            });
+        }
     }
 
     const minConfirmations = resolveMinConfirmations(chain);
@@ -460,5 +512,6 @@ module.exports = {
     acceptedPaymentTokens,
     computeNativeAmount,
     computeUsdcAmount,
+    normalizePriceUsd,
     verifyPayment,
 };

@@ -263,7 +263,7 @@
                                             <span class="optional-label">{{ t("smartenroll.plans.sms_optional") }}</span>
                                             <span class="optional-value">{{ t("smartenroll.plans.using_functionality") }}</span>
                                         </div>
-                                        <a [href]="getSmsWhatsappPricesUrl()" target="_blank" class="optional-link">
+                                        <a [href]="getSmsWhatsappPricesUrl()" target="_blank" rel="noopener noreferrer" class="optional-link">
                                             {{ t("smartenroll.plans.using_functionality_link") }}
                                             <mat-icon>open_in_new</mat-icon>
                                         </a>
@@ -277,7 +277,7 @@
                                             <span class="optional-label">{{ t("smartenroll.plans.whatsapp_optional") }}</span>
                                             <span class="optional-value">{{ t("smartenroll.plans.using_functionality") }}</span>
                                         </div>
-                                        <a [href]="getSmsWhatsappPricesUrl()" target="_blank" class="optional-link">
+                                        <a [href]="getSmsWhatsappPricesUrl()" target="_blank" rel="noopener noreferrer" class="optional-link">
                                             {{ t("smartenroll.plans.using_functionality_link") }}
                                             <mat-icon>open_in_new</mat-icon>
                                         </a>
@@ -753,13 +753,13 @@
                                 </li>
                                 <li>
                                     <span>{{ t("smartenroll.plans.sms_verification") }}</span>
-                                    <a class="extras-link" [href]="getSmsWhatsappPricesUrl()" target="_blank">{{
+                                    <a class="extras-link" [href]="getSmsWhatsappPricesUrl()" target="_blank" rel="noopener noreferrer">{{
                                         t("smartenroll.plans.see_prices")
                                     }}</a>
                                 </li>
                                 <li>
                                     <span>{{ t("smartenroll.plans.whatsapp_verification") }}</span>
-                                    <a class="extras-link" [href]="getSmsWhatsappPricesUrl()" target="_blank">{{
+                                    <a class="extras-link" [href]="getSmsWhatsappPricesUrl()" target="_blank" rel="noopener noreferrer">{{
                                         t("smartenroll.plans.see_prices")
                                     }}</a>
                                 </li>
@@ -807,7 +807,7 @@
                         </button>
                         <p class="checkout-terms">
                             {{ t("smartenroll.plans.by_using_prefix") }}
-                            <a [href]="termsAndConditionsUrl" target="_blank">{{ t("smartenroll.plans.terms_and_conditions") }}</a>
+                            <a [href]="termsAndConditionsUrl" target="_blank" rel="noopener noreferrer">{{ t("smartenroll.plans.terms_and_conditions") }}</a>
                         </p>
                     </div>
                 </div>

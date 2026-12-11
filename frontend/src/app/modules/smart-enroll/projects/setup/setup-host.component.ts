@@ -1034,7 +1034,7 @@ export class SetupHostComponent implements OnInit, OnDestroy {
         const client = readEnrollmentClient(rawFlow);
         const segment = enrollmentSegment(client);
         const url = `${baseUrl}/${segment}/${this.projectId}`;
-        window.open(url, '_blank');
+        window.open(url, '_blank', 'noopener,noreferrer');
     }
 
     returnToProjects(): void {

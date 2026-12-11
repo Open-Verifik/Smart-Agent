@@ -17,6 +17,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { fuseAnimations } from '@fuse/animations';
 import { FuseConfirmationService } from '@fuse/services/confirmation';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { isSafePdfDataUrl } from 'app/core/security/safe-url.util';
 import { firstValueFrom, Subject } from 'rxjs';
 import * as XLSX from 'xlsx';
 import { escapeCsvRow, getBatchInputCsvHeaders, inputDataValueForCsvCell } from '../../batch-input-csv.util';
@@ -1343,11 +1344,16 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
     }
 
     sanitizePdfIframeSrc(dataUrl: string): SafeResourceUrl {
-        return this._sanitizer.bypassSecurityTrustResourceUrl(dataUrl.trim());
+        const trimmed = String(dataUrl || '').trim();
+        if (!isSafePdfDataUrl(trimmed)) {
+            return this._sanitizer.bypassSecurityTrustResourceUrl('about:blank');
+        }
+        return this._sanitizer.bypassSecurityTrustResourceUrl(trimmed);
     }
 
     openPdfInNewTab(dataUrl: string): void {
         const url = this._normalizePdfDataUrl(dataUrl);
+        if (!isSafePdfDataUrl(url)) return;
         window.open(url, '_blank', 'noopener,noreferrer');
     }
 

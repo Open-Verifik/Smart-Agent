@@ -24,6 +24,7 @@ import type {
     AccessProject,
     AuthDeviceRow,
     AuthProtectionPolicyAction,
+    AuthUserRow,
     SmartAccessAuthProtectionConfig,
     SmartAccessFlowIntegrations,
     SmartAccessLoginSettings,
@@ -34,6 +35,9 @@ import type {
     SmartAccessWebhookConnectedEvent,
     SmartAccessWebhookSigningConfig,
     SmartAccessWebhookTestResult,
+    StepUpChallengeResponse,
+    StepUpMethod,
+    VerifyStepUpProofResponse,
 } from '../smart-access-projects.types';
 import { SmartAccessProjectsService } from '../smart-access-projects.service';
 import { AccessSignInPreviewComponent } from '../setup/preview/access-sign-in-preview.component';
@@ -171,6 +175,47 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
     copiedKey = signal<string | null>(null);
     private _copyTimer: ReturnType<typeof setTimeout> | null = null;
 
+    oidcTestCallbackNotice = signal<'added' | 'exists' | null>(null);
+
+    // Step-Up Playground state
+    projectAuthUsers = signal<AuthUserRow[]>([]);
+    stepUpAuthUserId = signal('');
+    stepUpEmail = signal('');
+    stepUpActionType = signal('wire_transfer');
+    stepUpActionMetadataText = signal('{\n  "amount": 2500,\n  "currency": "USD"\n}');
+    stepUpMetadataError = signal<string | null>(null);
+    stepUpAllowedMethods = signal<StepUpMethod[]>(['totp', 'passkey']);
+    stepUpIncludeReturnUrl = signal(true);
+    stepUpCreating = signal(false);
+    stepUpCreateError = signal<string | null>(null);
+    stepUpNeedsCallbackOrigin = signal(false);
+    stepUpChallenge = signal<StepUpChallengeResponse | null>(null);
+    stepUpStatusRefreshing = signal(false);
+
+    stepUpProofTokenInput = signal('');
+    stepUpVerifyMatchAction = signal(true);
+    stepUpVerifying = signal(false);
+    stepUpVerifyError = signal<string | null>(null);
+    stepUpVerifyResult = signal<VerifyStepUpProofResponse | null>(null);
+
+    readonly stepUpActionPresets: ReadonlyArray<{ actionType: string; metadata: Record<string, unknown> }> = [
+        { actionType: 'wire_transfer', metadata: { amount: 2500, currency: 'USD' } },
+        { actionType: 'change_email', metadata: { newEmail: 'security@example.com' } },
+        { actionType: 'delete_account', metadata: { confirmScope: 'permanent' } },
+        { actionType: 'export_keys', metadata: { format: 'pem', scope: 'production' } },
+    ];
+    readonly stepUpMethodOptions: ReadonlyArray<{ id: StepUpMethod; label: string; hint: string }> = [
+        { id: 'totp', label: 'TOTP / Recovery', hint: '6-digit code or 8-char recovery' },
+        { id: 'passkey', label: 'Passkey', hint: 'WebAuthn / FIDO2 credential' },
+        { id: 'face_liveness', label: 'Face Liveness', hint: 'Live selfie + 1:1 face match' },
+        { id: 'human_id', label: 'HumanID (ZKP)', hint: 'Zero-Knowledge HumanAuthn proof' },
+        {
+            id: 'kyc',
+            label: 'Gov KYC',
+            hint: 'Live: fresh KYC within 15 min (single-use); demoMode / sandbox emits sandbox: true',
+        },
+    ];
+
     readonly detailTabs = SMART_ACCESS_DETAIL_TABS;
     readonly policyActions: AuthProtectionPolicyAction[] = ['off', 'log', 'challenge', 'verify', 'block'];
 
@@ -293,6 +338,68 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
         return { redirectUrl: i.redirectUrl ?? '', webhook: i.webhook ?? null };
     });
 
+    testCallbackUrl = computed(() => {
+        if (typeof window !== 'undefined' && window.location?.origin) {
+            return `${window.location.origin}/smart-access-callback`;
+        }
+        return 'https://verifik.app/smart-access-callback';
+    });
+
+    isTestCallbackAuthorized = computed(() => {
+        const callbackUrl = this.testCallbackUrl();
+        let targetOrigin = '';
+        try {
+            targetOrigin = new URL(callbackUrl).origin;
+        } catch {
+            return false;
+        }
+        const candidates: string[] = [];
+        const redirectUrl = this.integrationsPreview().redirectUrl;
+        if (redirectUrl) candidates.push(redirectUrl);
+        const oidcUris = this.oidcConfig()?.redirectUris ?? [];
+        for (const u of oidcUris) {
+            if (u) candidates.push(u);
+        }
+        return candidates.some((raw) => {
+            try {
+                return new URL(raw).origin === targetOrigin;
+            } catch {
+                return false;
+            }
+        });
+    });
+
+    stepUpLaunchUrl = computed(() => {
+        const ch = this.stepUpChallenge();
+        if (!ch?.challengeId) return '';
+        const base = `${environment.kycBaseUrl ?? 'https://access.app'}`.replace(/\/+$/, '');
+        const rawUrl = ch.challengeUrl || `${base}/step-up/${encodeURIComponent(ch.challengeId)}`;
+        try {
+            const parsed = new URL(rawUrl);
+            if (this.stepUpIncludeReturnUrl()) {
+                parsed.searchParams.set('returnUrl', this.testCallbackUrl());
+            }
+            return parsed.toString();
+        } catch {
+            const qs = this.stepUpIncludeReturnUrl()
+                ? `?returnUrl=${encodeURIComponent(this.testCallbackUrl())}`
+                : '';
+            return `${rawUrl}${qs}`;
+        }
+    });
+
+    stepUpDecodedClaims = computed<Record<string, unknown> | null>(() =>
+        this._decodeJwtPayload(this.stepUpProofTokenInput())
+    );
+
+    stepUpActionHashMatch = computed<boolean | null>(() => {
+        const res = this.stepUpVerifyResult();
+        if (!res) return null;
+        const ch = this.stepUpChallenge();
+        if (!ch?.actionHash) return true;
+        return res.actionHash === ch.actionHash;
+    });
+
     otpEmailBranding = computed(() => {
         const b = this.brandingPreview();
         return {
@@ -342,6 +449,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
                         }
                         if (proj._id) {
                             this._loadUsageSummary(proj._id);
+                            this._loadProjectAuthUsers(proj._id);
                         }
                     }
                     this.loading.set(false);
@@ -803,6 +911,39 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
         this.editingRedirectUrl.set(nextOpen);
     }
 
+    useTestCallbackForRedirect(saveImmediately = false): void {
+        const url = this.testCallbackUrl();
+        this.redirectUrlError.set(false);
+        this.redirectUrlDraft.set(url);
+        if (saveImmediately) {
+            this.savePostLoginRedirectUrl();
+        } else {
+            this.editingRedirectUrl.set(true);
+        }
+    }
+
+    useTestCallbackInOidc(): void {
+        const form = this.oidcForm();
+        if (!form) return;
+        const url = this.testCallbackUrl();
+        const currentText = String(form.get('redirectUrisText')?.value || '');
+        const lines = currentText
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter(Boolean);
+        if (lines.includes(url)) {
+            this.oidcTestCallbackNotice.set('exists');
+            this._snack.open('Verifik Test Callback is already in OIDC Redirect URIs.', this._transloco.translate('close'), {
+                duration: 2500,
+            });
+            return;
+        }
+        const updatedText = [...lines, url].join('\n');
+        form.patchValue({ redirectUrisText: updatedText });
+        this.oidcTestCallbackNotice.set('added');
+        this.saveOidcConfig();
+    }
+
     savePostLoginRedirectUrl(): void {
         const flow = this.flow();
         if (!flow?._id || this.redirectSaving()) return;
@@ -976,6 +1117,251 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
 
     toggleStepUpSnippet(): void {
         this.showStepUpSnippet.update((v) => !v);
+    }
+
+    scrollToStepUpPlayground(): void {
+        this._pendingFragment = 'step-up-playground';
+        this._scheduleFragmentScroll();
+    }
+
+    selectStepUpUser(userId: string): void {
+        this.stepUpAuthUserId.set(userId);
+        const match = this.projectAuthUsers().find((u) => u._id === userId);
+        if (match?.email) {
+            this.stepUpEmail.set(match.email);
+        }
+        this.stepUpCreateError.set(null);
+    }
+
+    selectStepUpActionPreset(preset: { actionType: string; metadata: Record<string, unknown> }): void {
+        this.stepUpActionType.set(preset.actionType);
+        this.stepUpActionMetadataText.set(JSON.stringify(preset.metadata, null, 2));
+        this.stepUpMetadataError.set(null);
+        this.stepUpCreateError.set(null);
+    }
+
+    isStepUpMethodSelected(method: StepUpMethod): boolean {
+        return this.stepUpAllowedMethods().includes(method);
+    }
+
+    toggleStepUpMethod(method: StepUpMethod): void {
+        this.stepUpAllowedMethods.update((current) => {
+            if (current.includes(method)) {
+                return current.length > 1 ? current.filter((m) => m !== method) : current;
+            }
+            return [...current, method];
+        });
+        this.stepUpCreateError.set(null);
+    }
+
+    authorizeTestCallbackAndRetry(): void {
+        const flow = this.flow();
+        if (!flow?._id || this.redirectSaving()) return;
+        const cleanUrl = this.testCallbackUrl();
+        this.redirectSaving.set(true);
+        this._projectsService.linkFlowIntegrations(flow._id, { redirectUrl: cleanUrl }).subscribe({
+            next: () => {
+                this.project.update((cur) => {
+                    if (!cur) return cur;
+                    const flows = normalizeProjectFlows(cur.projectFlows).map((f) =>
+                        f._id === flow._id ? { ...f, integrations: { ...f.integrations, redirectUrl: cleanUrl } } : f
+                    );
+                    return { ...cur, projectFlows: flows };
+                });
+                this.redirectSaving.set(false);
+                this.stepUpNeedsCallbackOrigin.set(false);
+                this.stepUpCreateError.set(null);
+                this._snack.open('Test callback URL added to project redirect settings.', this._transloco.translate('close'), {
+                    duration: 2500,
+                });
+            },
+            error: () => {
+                this.redirectSaving.set(false);
+                this._snack.open(
+                    this._transloco.translate('smartAccessProjects.setup.api_error'),
+                    this._transloco.translate('close'),
+                    { duration: 3000 }
+                );
+            },
+        });
+    }
+
+    createStepUpChallenge(): void {
+        const proj = this.project();
+        if (!proj?._id || this.stepUpCreating()) return;
+
+        const actionType = this.stepUpActionType().trim();
+        if (!actionType) {
+            this.stepUpCreateError.set('Action type is required.');
+            return;
+        }
+
+        const authUserId = this.stepUpAuthUserId().trim();
+        const email = this.stepUpEmail().trim();
+        if (!authUserId && !email) {
+            this.stepUpCreateError.set('Provide an AuthUser ID or user email for the step-up subject.');
+            return;
+        }
+
+        const methods = this.stepUpAllowedMethods();
+        if (methods.length === 0) {
+            this.stepUpCreateError.set('Select at least one allowed step-up verification method.');
+            return;
+        }
+
+        let actionMetadata: Record<string, unknown> = {};
+        const rawMeta = this.stepUpActionMetadataText().trim();
+        if (rawMeta) {
+            try {
+                const parsed = JSON.parse(rawMeta);
+                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                    this.stepUpMetadataError.set('Action metadata must be a JSON object.');
+                    return;
+                }
+                actionMetadata = parsed as Record<string, unknown>;
+                this.stepUpMetadataError.set(null);
+            } catch {
+                this.stepUpMetadataError.set('Invalid JSON in Action Metadata.');
+                return;
+            }
+        } else {
+            this.stepUpMetadataError.set(null);
+        }
+
+        this.stepUpCreating.set(true);
+        this.stepUpCreateError.set(null);
+        this.stepUpNeedsCallbackOrigin.set(false);
+
+        this._projectsService
+            .createStepUpChallenge({
+                projectId: proj._id,
+                projectFlowId: this.flow()?._id || undefined,
+                ...(authUserId ? { authUserId } : {}),
+                ...(email ? { email } : {}),
+                actionType,
+                actionMetadata,
+                allowedMethods: methods,
+                ...(this.stepUpIncludeReturnUrl() ? { returnUrl: this.testCallbackUrl() } : {}),
+            })
+            .subscribe({
+                next: (res) => {
+                    this.stepUpChallenge.set(res.data);
+                    this.stepUpCreating.set(false);
+                },
+                error: (err: { error?: { message?: string; code?: string } }) => {
+                    this.stepUpCreating.set(false);
+                    const msg = err?.error?.message || 'Failed to create step-up challenge.';
+                    if (msg.includes('invalid_return_url')) {
+                        this.stepUpNeedsCallbackOrigin.set(true);
+                        this.stepUpCreateError.set(
+                            `Return URL origin is not whitelisted on this project flow yet. Click "Authorize Test Callback" to add ${this.testCallbackUrl()}.`
+                        );
+                    } else {
+                        this.stepUpCreateError.set(msg);
+                    }
+                },
+            });
+    }
+
+    refreshStepUpChallenge(): void {
+        const ch = this.stepUpChallenge();
+        if (!ch?.challengeId || this.stepUpStatusRefreshing()) return;
+        this.stepUpStatusRefreshing.set(true);
+        this._projectsService.getStepUpChallenge(ch.challengeId).subscribe({
+            next: (res) => {
+                this.stepUpChallenge.set(res.data);
+                this.stepUpStatusRefreshing.set(false);
+            },
+            error: () => {
+                this.stepUpStatusRefreshing.set(false);
+            },
+        });
+    }
+
+    verifyStepUpProof(): void {
+        const proofToken = this.stepUpProofTokenInput().trim();
+        if (!proofToken || this.stepUpVerifying()) {
+            if (!proofToken) this.stepUpVerifyError.set('Paste a step_up_proof JWT to verify.');
+            return;
+        }
+
+        this.stepUpVerifying.set(true);
+        this.stepUpVerifyError.set(null);
+        this.stepUpVerifyResult.set(null);
+
+        const activeChallenge = this.stepUpChallenge();
+        const matchAction = this.stepUpVerifyMatchAction();
+
+        let expectedActionMetadata: Record<string, unknown> | undefined;
+        if (matchAction && !activeChallenge?.actionHash && this.stepUpActionMetadataText().trim()) {
+            try {
+                const parsed = JSON.parse(this.stepUpActionMetadataText().trim());
+                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                    expectedActionMetadata = parsed as Record<string, unknown>;
+                }
+            } catch {
+                // Skip metadata check if JSON is invalid
+            }
+        }
+
+        this._projectsService
+            .verifyStepUpProof({
+                proofToken,
+                ...(matchAction && activeChallenge?.actionType
+                    ? { expectedActionType: activeChallenge.actionType }
+                    : matchAction && this.stepUpActionType().trim()
+                      ? { expectedActionType: this.stepUpActionType().trim() }
+                      : {}),
+                ...(matchAction && activeChallenge?.actionHash
+                    ? { expectedActionHash: activeChallenge.actionHash }
+                    : {}),
+                ...(expectedActionMetadata ? { expectedActionMetadata } : {}),
+            })
+            .subscribe({
+                next: (res) => {
+                    this.stepUpVerifyResult.set(res.data);
+                    this.stepUpVerifying.set(false);
+                },
+                error: (err: { error?: { message?: string } }) => {
+                    this.stepUpVerifyError.set(err?.error?.message || 'Step-up proof verification failed.');
+                    this.stepUpVerifying.set(false);
+                },
+            });
+    }
+
+    private _loadProjectAuthUsers(projectId: string): void {
+        this._projectsService.listAuthUsers(projectId, 1, 25).subscribe({
+            next: (res) => {
+                const users = res?.data ?? [];
+                this.projectAuthUsers.set(users);
+                if (!this.stepUpAuthUserId() && !this.stepUpEmail() && users.length > 0) {
+                    const first = users[0];
+                    this.stepUpAuthUserId.set(first._id);
+                    if (first.email) this.stepUpEmail.set(first.email);
+                }
+            },
+            error: () => {
+                this.projectAuthUsers.set([]);
+            },
+        });
+    }
+
+    private _decodeJwtPayload(token: string): Record<string, unknown> | null {
+        const clean = String(token || '').trim();
+        if (!clean) return null;
+        const parts = clean.split('.');
+        if (parts.length !== 3 || !parts[1]) return null;
+        try {
+            const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+            const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+            const binary = atob(padded);
+            const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+            const json = new TextDecoder().decode(bytes);
+            const parsed = JSON.parse(json);
+            return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null;
+        } catch {
+            return null;
+        }
     }
 
     setAttackDuration(hours: number): void {

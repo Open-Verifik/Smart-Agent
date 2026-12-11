@@ -109,16 +109,24 @@ export class AccessWhitelistStepComponent implements OnInit, OnChanges {
     webhooksRefreshing = false;
     showInlineWebhookCreate = false;
 
+    // Redirect & OAuth test callback helpers
+    oauthRedirectUrisText = '';
+    redirectCallbackFeedback: { text: string; kind: 'added' | 'exists' } | null = null;
+    oauthCallbackFeedback: { text: string; kind: 'added' | 'exists' } | null = null;
+    private _editingOauthText = false;
+
     ngOnInit(): void {
         this._loadWhitelist();
         this._loadWebhooks();
         this._ensureWhitelistStrategy();
+        this._syncOauthRedirectUrisText();
         this._bindFormSubscriptions();
     }
 
     ngOnChanges(changes: SimpleChanges): void {
         if (changes['form'] || changes['loading']) {
             if (changes['form']) this._subscriptionsBound = false;
+            this._syncOauthRedirectUrisText();
             this._bindFormSubscriptions();
         }
     }
@@ -128,15 +136,134 @@ export class AccessWhitelistStepComponent implements OnInit, OnChanges {
         this._subscriptionsBound = true;
         this.form.valueChanges
             .pipe(takeUntilDestroyed(this._destroyRef))
-            .subscribe(() => this._cdr.markForCheck());
+            .subscribe(() => {
+                if (!this._editingOauthText) {
+                    this._syncOauthRedirectUrisText();
+                }
+                this._cdr.markForCheck();
+            });
     }
 
     integrations(): FormGroup {
         return this.form.get('projectFlow.integrations') as FormGroup;
     }
 
+    oauth(): FormGroup | null {
+        return (this.form?.get('projectFlow.oauth') as FormGroup | null) ?? null;
+    }
+
     security(): FormGroup {
         return this.form.get('projectFlow.security') as FormGroup;
+    }
+
+    get verifikTestCallbackUrl(): string {
+        if (typeof window === 'undefined') return '';
+        return `${window.location.origin}/smart-access-callback`;
+    }
+
+    get oauthRedirectUrisList(): string[] {
+        const raw = this.oauth()?.get('redirectUris')?.value;
+        return Array.isArray(raw) ? raw.map((u) => `${u ?? ''}`.trim()).filter(Boolean) : [];
+    }
+
+    get hasTestCallbackInRedirect(): boolean {
+        const url = this.verifikTestCallbackUrl;
+        if (!url) return false;
+        return `${this.integrations()?.get('redirectUrl')?.value ?? ''}`.trim() === url;
+    }
+
+    get hasTestCallbackInOauth(): boolean {
+        const url = this.verifikTestCallbackUrl;
+        if (!url) return false;
+        return this.oauthRedirectUrisList.includes(url);
+    }
+
+    onOauthRedirectUrisInput(text: string): void {
+        this._editingOauthText = true;
+        this.oauthRedirectUrisText = text;
+        const parsed = [
+            ...new Set(
+                String(text || '')
+                    .split(/\r?\n/)
+                    .map((l) => l.trim())
+                    .filter(Boolean)
+            ),
+        ];
+        const ctrl = this.oauth()?.get('redirectUris');
+        if (ctrl) {
+            ctrl.setValue(parsed);
+            ctrl.markAsDirty();
+            ctrl.markAsTouched();
+            ctrl.updateValueAndValidity();
+        }
+        this.form.markAsDirty();
+        this.oauthCallbackFeedback = null;
+        this._editingOauthText = false;
+        this._cdr.markForCheck();
+    }
+
+    useVerifikTestCallbackForRedirect(): void {
+        const callbackUrl = this.verifikTestCallbackUrl;
+        if (!callbackUrl || this.loading || this.saving) return;
+
+        const redirectCtrl = this.integrations()?.get('redirectUrl');
+        if (redirectCtrl) {
+            redirectCtrl.setValue(callbackUrl);
+            redirectCtrl.markAsDirty();
+            redirectCtrl.markAsTouched();
+            redirectCtrl.updateValueAndValidity();
+        }
+
+        const appendedToOauth = this._appendOauthRedirectUri(callbackUrl);
+        this.form.markAsDirty();
+        this.redirectCallbackFeedback = appendedToOauth
+            ? {
+                  text: `Redirect URL set to ${callbackUrl} and appended to OAuth Redirect URIs.`,
+                  kind: 'added',
+              }
+            : {
+                  text: `Redirect URL set to ${callbackUrl} (already present in OAuth Redirect URIs).`,
+                  kind: 'exists',
+              };
+        this._cdr.markForCheck();
+    }
+
+    useVerifikTestCallbackForOauth(): void {
+        const callbackUrl = this.verifikTestCallbackUrl;
+        if (!callbackUrl || this.loading || this.saving) return;
+
+        const appended = this._appendOauthRedirectUri(callbackUrl);
+        this.form.markAsDirty();
+        this.oauthCallbackFeedback = appended
+            ? {
+                  text: `Appended ${callbackUrl} to OAuth Redirect URIs.`,
+                  kind: 'added',
+              }
+            : {
+                  text: `${callbackUrl} is already included in OAuth Redirect URIs.`,
+                  kind: 'exists',
+              };
+        this._cdr.markForCheck();
+    }
+
+    private _appendOauthRedirectUri(uri: string): boolean {
+        const current = this.oauthRedirectUrisList;
+        if (current.includes(uri)) return false;
+        const next = [...current, uri];
+        const ctrl = this.oauth()?.get('redirectUris');
+        if (ctrl) {
+            ctrl.setValue(next);
+            ctrl.markAsDirty();
+            ctrl.markAsTouched();
+            ctrl.updateValueAndValidity();
+        }
+        this.oauthRedirectUrisText = next.join('\n');
+        return true;
+    }
+
+    private _syncOauthRedirectUrisText(): void {
+        const list = this.oauthRedirectUrisList;
+        this.oauthRedirectUrisText = list.join('\n');
     }
 
     get source(): string | null {
@@ -286,7 +413,7 @@ export class AccessWhitelistStepComponent implements OnInit, OnChanges {
     }
 
     openWebhookSettings(): void {
-        window.open('/smart-monitor/webhooks', '_blank');
+        window.open('/smart-monitor/webhooks', '_blank', 'noopener,noreferrer');
     }
 
     onWizardWebhookSelected(created: SmartAccessWebhookOption): void {

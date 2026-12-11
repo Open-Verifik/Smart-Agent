@@ -18,6 +18,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule } from '@jsverse/transloco';
 import { DateTime } from 'luxon';
 import { isFaceNoStorage, isFacePurged, pickEnrollmentFaceMedia } from '../app-registration-record.utils';
+import { isSafeRasterImageDataUrl } from 'app/core/security/safe-url.util';
 import { isNumericStepValue } from 'app/modules/smart-access/projects/setup/smart-access-setup-draft.util';
 import { SmartEnrollProjectsService } from '../smart-enroll-projects.service';
 import type {
@@ -257,10 +258,16 @@ export class ProjectRecordsComponent implements OnInit, OnDestroy {
         const f = pickEnrollmentFaceMedia(row);
         if (!f) return null;
         if (f.base64) {
-            const cleaned = (f.base64 || '').replace(/^data:.*;base64,/, '');
-            return this._sanitizer.bypassSecurityTrustUrl(`data:image/jpeg;base64,${cleaned}`);
+            const cleaned = String(f.base64 || '').replace(/^data:.*;base64,/, '').trim();
+            const candidate = `data:image/jpeg;base64,${cleaned}`;
+            if (cleaned && isSafeRasterImageDataUrl(candidate)) {
+                return this._sanitizer.bypassSecurityTrustUrl(candidate);
+            }
+            return null;
         }
-        if (f.url) return this._sanitizer.bypassSecurityTrustUrl(f.url);
+        if (f.url && isSafeRasterImageDataUrl(f.url)) {
+            return this._sanitizer.bypassSecurityTrustUrl(f.url.trim());
+        }
         return null;
     }
 
