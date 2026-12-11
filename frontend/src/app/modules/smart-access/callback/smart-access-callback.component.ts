@@ -327,7 +327,7 @@ export class SmartAccessCallbackComponent implements OnInit {
     signInAgainUrl(): string {
         const projectId = this.claims()?.p || this.stepUpClaims()?.aud;
         if (!projectId) return '';
-        const base = (environment.kycBaseUrl || 'https://access.app').replace(/\/+$/, '');
+        const base = (environment.kycBaseUrl || 'https://access.verifik.co').replace(/\/+$/, '');
         return `${base}/sign-in/${projectId}`;
     }
 

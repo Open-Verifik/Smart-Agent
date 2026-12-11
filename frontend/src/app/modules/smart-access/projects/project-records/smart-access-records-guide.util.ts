@@ -56,7 +56,7 @@ export const resolveRecordsViewState = (input: SmartAccessRecordsViewInput): Sma
 };
 
 export const resolveSmartAccessHostedUrl = (kycBaseUrl: string | undefined, projectId: string): string => {
-    const cleanBase = String(kycBaseUrl || 'https://access.app').replace(/\/+$/, '');
+    const cleanBase = String(kycBaseUrl || 'https://access.verifik.co').replace(/\/+$/, '');
     const cleanId = String(projectId || '').trim();
     return cleanId ? `${cleanBase}/sign-in/${cleanId}` : cleanBase;
 };

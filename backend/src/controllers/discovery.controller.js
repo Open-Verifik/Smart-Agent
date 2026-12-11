@@ -5,6 +5,15 @@ const { buildWellKnownX402 } = require("../utils/buildOpenApiFromManifest");
 
 const isLocalhostHost = (hostname) => hostname === "localhost" || hostname === "127.0.0.1";
 
+/**
+ * verifik.app, *.verifik.app, and access.app are unregistered local-dev hosts.
+ * Trust them only when NODE_ENV is explicitly "development".
+ */
+const isLocalDevAppHost = (host) => {
+	if (process.env.NODE_ENV !== "development") return false;
+	return host === "verifik.app" || host.endsWith(".verifik.app") || host === "access.app";
+};
+
 const getAllowedExtraHosts = () => {
 	const raw = process.env.ALLOWED_ORIGINS || "";
 	const hosts = new Set();
@@ -24,12 +33,7 @@ const isAllowedDiscoveryHost = (hostname) => {
 	const host = String(hostname || "").toLowerCase();
 	if (!host) return false;
 	if (isLocalhostHost(host)) return true;
-	if (
-		host === "verifik.co" ||
-		host.endsWith(".verifik.co") ||
-		host === "verifik.app" ||
-		host.endsWith(".verifik.app")
-	) {
+	if (host === "verifik.co" || host.endsWith(".verifik.co") || isLocalDevAppHost(host)) {
 		return true;
 	}
 	return getAllowedExtraHosts().has(host);
