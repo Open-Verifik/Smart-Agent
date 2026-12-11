@@ -332,6 +332,7 @@ export interface StepUpChallengeResponse {
     amr?: string[];
     expiresAt: string;
     challengeUrl?: string;
+    sandbox?: boolean;
 }
 
 export interface VerifyStepUpProofPayload {
@@ -352,6 +353,7 @@ export interface VerifyStepUpProofResponse {
     amr: string[];
     acr: string;
     verifiedAt: string | null;
+    sandbox?: boolean;
 }
 
 export interface SmartAccessUsageSummary {
