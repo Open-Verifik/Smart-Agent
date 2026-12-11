@@ -1235,7 +1235,7 @@
                                 <div>
                                     <div class="flex flex-wrap items-center gap-2">
                                         <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300">
-                                            AAL2 Step-Up Sandbox
+                                            AAL2 Step-Up Playground
                                         </span>
                                         <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
                                             Interactive Step-Up Playground
@@ -1449,9 +1449,21 @@
                                     @if (stepUpChallenge(); as ch) {
                                         <div class="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs dark:border-emerald-800/70 dark:bg-emerald-950/30">
                                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                                <span class="font-semibold text-emerald-900 dark:text-emerald-200">
-                                                    Challenge Created ({{ ch.status | uppercase }})
-                                                </span>
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <span class="font-semibold text-emerald-900 dark:text-emerald-200">
+                                                        Challenge Created ({{ ch.status | uppercase }})
+                                                    </span>
+                                                    <span
+                                                        class="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+                                                        [ngClass]="
+                                                            ch.sandbox
+                                                                ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700/80 dark:bg-amber-950/60 dark:text-amber-300'
+                                                                : 'border-emerald-300 bg-white text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                                        "
+                                                    >
+                                                        {{ ch.sandbox ? 'Sandbox' : 'Live' }}
+                                                    </span>
+                                                </div>
                                                 <button
                                                     type="button"
                                                     (click)="refreshStepUpChallenge()"
@@ -1570,9 +1582,21 @@
                                                     <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">check_circle</mat-icon>
                                                     {{ vr.valid ? 'Verified AAL2 Proof' : 'Invalid Proof' }}
                                                 </span>
-                                                <span class="rounded-full bg-sky-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-800 dark:bg-sky-950/60 dark:text-sky-200">
-                                                    {{ vr.acr || 'aal2' }}
-                                                </span>
+                                                <div class="flex flex-wrap items-center gap-1.5">
+                                                    <span
+                                                        class="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+                                                        [ngClass]="
+                                                            vr.sandbox
+                                                                ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700/80 dark:bg-amber-950/60 dark:text-amber-300'
+                                                                : 'border-emerald-300 bg-white text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                                        "
+                                                    >
+                                                        {{ vr.sandbox ? 'Sandbox' : 'Live' }}
+                                                    </span>
+                                                    <span class="rounded-full bg-sky-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-800 dark:bg-sky-950/60 dark:text-sky-200">
+                                                        {{ vr.acr || 'aal2' }}
+                                                    </span>
+                                                </div>
                                             </div>
 
                                             <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
