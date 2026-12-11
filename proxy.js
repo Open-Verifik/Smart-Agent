@@ -34,6 +34,7 @@ import { isIP } from 'node:net';
 const require = createRequire(import.meta.url);
 
 const EDGE_SECRET_HEADER = 'x-verifik-edge-secret';
+const CLIENT_IP_HEADER = 'x-verifik-client-ip';
 const MAX_SECRET_LENGTH = 4096;
 const VERIFIK_API_HOST = /^(?:[a-z0-9-]+-)?api\.verifik\.co$/;
 
@@ -41,11 +42,42 @@ const VERIFIK_API_HOST = /^(?:[a-z0-9-]+-)?api\.verifik\.co$/;
 const STRIP_BEFORE_UPSTREAM = ['host', 'connection', 'keep-alive', 'proxy-connection', 'transfer-encoding', 'te', 'trailer', 'upgrade'];
 
 /**
- * Forwarding headers a visitor can set. `x-middleware-override-headers` drops
- * any name we do not put back, so deleting these removes them from the
- * upstream request.
+ * Forwarding, proxy, and platform headers a visitor can set. `x-middleware-override-headers`
+ * drops any name we do not put back, so deleting these removes them from the upstream request.
+ * Any incoming `x-middleware-*` header is also stripped so it cannot inject rewrite instructions.
  */
-const STRIP_VISITOR_IP_HEADERS = ['x-vercel-forwarded-for', 'x-forwarded-for', 'forwarded', 'x-real-ip', 'cf-connecting-ip'];
+const STRIP_VISITOR_IP_HEADERS = [
+    'x-vercel-forwarded-for',
+    'x-forwarded-for',
+    'forwarded',
+    'x-real-ip',
+    'cf-connecting-ip',
+    CLIENT_IP_HEADER,
+    'x-verifik-bridge',
+    'true-client-ip',
+    'x-client-ip',
+    'x-cluster-client-ip',
+    'fastly-client-ip',
+    'x-vercel-trusted-oidc-idp-token',
+    'x-vercel-protection-bypass',
+    'x-vercel-set-bypass-cookie',
+];
+
+const PLATFORM_COOKIE_NAMES = new Set(['_vercel_jwt', '_vercel_session']);
+
+function stripPlatformCookies(headers) {
+    const raw = headers.get('cookie');
+    if (!raw) return;
+    const kept = raw
+        .split(';')
+        .map((part) => part.trim())
+        .filter((part) => {
+            const name = part.split('=')[0]?.trim().toLowerCase();
+            return name && !PLATFORM_COOKIE_NAMES.has(name);
+        });
+    if (kept.length === 0) headers.delete('cookie');
+    else headers.set('cookie', kept.join('; '));
+}
 
 const sourceCache = new Map();
 
@@ -282,9 +314,14 @@ export function proxy(request, env = process.env) {
         requestHeaders = new Headers(request.headers);
         for (const name of STRIP_BEFORE_UPSTREAM) requestHeaders.delete(name);
         for (const name of STRIP_VISITOR_IP_HEADERS) requestHeaders.delete(name);
+        for (const key of [...requestHeaders.keys()]) {
+            if (key.toLowerCase().startsWith('x-middleware-')) requestHeaders.delete(key);
+        }
         requestHeaders.delete(EDGE_SECRET_HEADER);
+        stripPlatformCookies(requestHeaders);
         const clientIp = platformClientIp(request);
         if (clientIp) {
+            requestHeaders.set(CLIENT_IP_HEADER, clientIp);
             requestHeaders.set('x-vercel-forwarded-for', clientIp);
             requestHeaders.set('x-forwarded-for', clientIp);
             requestHeaders.set('x-real-ip', clientIp);
