@@ -1,5 +1,5 @@
 import { DatePipe, NgClass } from '@angular/common';
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -24,7 +24,7 @@ import {
     SupportQuickAction,
     SupportRagService,
 } from '../support-rag.service';
-import { SupportTicketService } from '../support-ticket.service';
+import { clientTicketPriority, SupportTicketService } from '../support-ticket.service';
 import type {
     SupportTicket,
     SupportTicketCategory,
@@ -69,6 +69,7 @@ export class SupportCenterPageComponent implements OnInit {
     private readonly _transloco = inject(TranslocoService);
     private readonly _ragApi = inject(SupportRagService);
     private readonly _ticketsApi = inject(SupportTicketService);
+    readonly canEscalate = this._ticketsApi.canEscalate;
     private readonly _attachments = inject(AttachmentService);
 
     readonly activeSection = signal<'tickets' | 'ask' | 'kb'>('tickets');
@@ -111,6 +112,14 @@ export class SupportCenterPageComponent implements OnInit {
     readonly newAttachments = signal<Attachment[]>([]);
     readonly newBusy = signal(false);
     readonly newError = signal<string | null>(null);
+
+    /** Assistant asked for urgent wording. Applied to the toggle only once escalation is allowed. */
+    private _urgentSuggested = false;
+
+    private readonly _applySuggestedUrgent = effect(() => {
+        if (!this.canEscalate() || !this.composing() || !this._urgentSuggested) return;
+        this.newUrgent.set(true);
+    });
 
     readonly showNewApiPicker = computed(() => ticketCategoryUsesApiPicker(this.newCategory()));
 
@@ -210,6 +219,8 @@ export class SupportCenterPageComponent implements OnInit {
         urgent?: boolean;
     }): void {
         const nextCategory = prefill?.category || 'other';
+        this._urgentSuggested = Boolean(prefill?.urgent);
+        this.newUrgent.set(this.canEscalate() && this._urgentSuggested);
         this.activeSection.set('tickets');
         this.selectedTicket.set(null);
         this.composing.set(true);
@@ -222,7 +233,6 @@ export class SupportCenterPageComponent implements OnInit {
         this.newSubject.set(prefill?.subject || '');
         this.newTitle.set(prefill?.title || '');
         this.newMessage.set(prefill?.message || '');
-        this.newUrgent.set(Boolean(prefill?.urgent));
         this.newAttachments.set([]);
         this.newError.set(null);
     }
@@ -280,7 +290,7 @@ export class SupportCenterPageComponent implements OnInit {
             .createSupportTicket({
                 title,
                 category,
-                priority: this.newUrgent() ? 'critical' : 'normal',
+                ...clientTicketPriority(this.canEscalate(), this.newUrgent()),
                 originApp: 'smart_agent',
                 ...(ticketCategoryUsesApiPicker(category) && selectedApi ? { api: selectedApi } : {}),
                 ...(ticketCategoryUsesApiPicker(category) && trimmedSubject ? { subject: trimmedSubject } : {}),
@@ -347,7 +357,7 @@ export class SupportCenterPageComponent implements OnInit {
 
     escalateSelected(): void {
         const ticket = this.selectedTicket();
-        if (!ticket?._id || this.escalating() || ticket.priority === 'critical') return;
+        if (!this.canEscalate() || !ticket?._id || this.escalating() || ticket.priority === 'critical') return;
 
         this.escalating.set(true);
         this._ticketsApi

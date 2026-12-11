@@ -75,10 +75,14 @@ export interface SupportTicketListResponse {
     page: number;
     pages: number;
     counts?: { all: number; open: number; closed: number };
+    /** Set by the API. Missing means the caller cannot change priority. */
+    canEscalate?: boolean;
 }
 
 export interface SupportTicketResponse {
     data: SupportTicket;
+    /** Set by the API. Missing means the caller cannot change priority. */
+    canEscalate?: boolean;
 }
 
 export type SupportTicketPriority = 'low' | 'normal' | 'high' | 'critical';
