@@ -27,6 +27,7 @@ export type StaffResource =
     | 'smartBusinessProjects'
     | 'smartBusinessRecords'
     | 'humanAuthn'
+    | 'zelfCheck'
     | 'smartAccess'
     | 'smartLinks'
     | 'smartMonitorStatus'

@@ -313,6 +313,15 @@ export const STAFF_RESOURCES: readonly ResourceDefinition[] = [
         applicableActions: ['read', 'create', 'update', 'delete', 'execute'],
     },
     {
+        key: 'zelfCheck',
+        label: 'Sites, Verifications & Dashboard',
+        labelKey: 'staffRbac.resources.zelfCheck',
+        group: 'ZelfCheck',
+        groupKey: 'staffRbac.groups.zelfCheck',
+        navGroup: 'zelf-check',
+        applicableActions: ['read', 'create', 'update', 'delete', 'execute'],
+    },
+    {
         key: 'smartAccess',
         label: 'Access Projects & Logins',
         labelKey: 'staffRbac.resources.smartAccess',
@@ -443,6 +452,7 @@ const DEFAULT_MATRIX_CODES: Record<StaffResource, Record<SystemRoleSlug, string>
     smartBusinessProjects: { admin: 'RCUDE', team_manager: 'RCUDE', compliance_officer: 'R', developer: 'RCUDE', finance: '', operator: 'R', report_builder: '', viewer: 'R' },
     smartBusinessRecords: { admin: 'RUDAX', team_manager: 'RUAX', compliance_officer: 'RUAX', developer: 'R', finance: '', operator: 'R', report_builder: '', viewer: 'R' },
     humanAuthn: { admin: 'RCUDE', team_manager: 'RCUDE', compliance_officer: 'R', developer: 'RCUDE', finance: '', operator: 'R', report_builder: '', viewer: 'R' },
+    zelfCheck: { admin: 'RCUDE', team_manager: 'RCUDE', compliance_officer: 'R', developer: 'RCUDE', finance: '', operator: 'R', report_builder: '', viewer: 'R' },
     smartAccess: { admin: 'RCUD', team_manager: 'RCUD', compliance_officer: 'R', developer: 'RCUD', finance: '', operator: 'R', report_builder: '', viewer: 'R' },
     smartLinks: { admin: 'RCUDE', team_manager: 'RCUDE', compliance_officer: 'R', developer: 'RCUDE', finance: '', operator: 'RCE', report_builder: '', viewer: 'R' },
     smartMonitorStatus: { admin: 'RCUD', team_manager: 'RCUD', compliance_officer: 'R', developer: 'RCUD', finance: '', operator: 'R', report_builder: '', viewer: 'R' },

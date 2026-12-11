@@ -1,0 +1,219 @@
+<ng-container *transloco="let t">
+    <div class="flex w-full flex-col gap-6 p-6 md:p-8">
+        @if (loading()) {
+            <div class="flex justify-center py-16">
+                <mat-progress-spinner diameter="40" mode="indeterminate"></mat-progress-spinner>
+            </div>
+        } @else if (error()) {
+            <div class="rounded-lg border border-red-300 bg-red-50 p-4 text-red-800 dark:border-red-700 dark:bg-red-950 dark:text-red-200">
+                {{ error()! | transloco }}
+            </div>
+        } @else if (dashboard(); as data) {
+            <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <a routerLink="/zelfcheck" class="text-sm text-gray-500 hover:underline dark:text-gray-400">
+                        ← {{ t('zelfCheck.title') }}
+                    </a>
+                    <h1 class="mt-1 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+                        {{ data.site.name }}
+                    </h1>
+                    <p class="mt-1 break-all font-mono text-xs text-gray-500 dark:text-gray-400">
+                        {{ data.site.siteKey }}
+                    </p>
+                </div>
+                <div class="flex gap-2">
+                    <span
+                        class="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                    >
+                        {{ t('zelfCheck.planName.' + data.site.plan) }}
+                    </span>
+                    <span
+                        class="rounded-full px-3 py-1 text-xs font-medium"
+                        [ngClass]="{
+                            'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200':
+                                data.site.billingStatus === 'active',
+                            'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200':
+                                data.site.billingStatus === 'past_due',
+                            'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200':
+                                data.site.billingStatus === 'none' || data.site.billingStatus === 'canceled',
+                        }"
+                    >
+                        {{ t('zelfCheck.billingStatus.' + data.site.billingStatus) }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Usage vs plan -->
+            <section class="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-900">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+                    {{ t('zelfCheck.usageTitle') }}
+                </h2>
+                <div class="mt-4 flex items-end justify-between gap-4">
+                    <p class="text-3xl font-bold text-gray-900 dark:text-white">
+                        {{ data.usage.verificationsThisPeriod | number }}
+                        <span class="text-base font-normal text-gray-500 dark:text-gray-400">
+                            / {{ data.usage.included | number }} {{ t('zelfCheck.included') }}
+                        </span>
+                    </p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">{{ usagePercent() }}%</p>
+                </div>
+                <div class="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
+                    <div class="h-full rounded-full bg-indigo-600" [style.width.%]="usagePercent()"></div>
+                </div>
+                @if (data.usage.overage > 0) {
+                    <p class="mt-3 text-sm text-gray-600 dark:text-gray-300">
+                        {{
+                            t('zelfCheck.overageNote', {
+                                overage: data.usage.overage,
+                                amount: data.usage.overageAmountUsd,
+                            })
+                        }}
+                    </p>
+                } @else {
+                    <p class="mt-3 text-sm text-gray-500 dark:text-gray-400">
+                        {{ t('zelfCheck.withinPlan') }}
+                    </p>
+                }
+            </section>
+
+            <!-- Recent verifications -->
+            <section class="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-900">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+                    {{ t('zelfCheck.recentVerifications') }}
+                </h2>
+                @if (data.recentVerifications.length === 0) {
+                    <p class="mt-3 text-sm text-gray-500 dark:text-gray-400">
+                        {{ t('zelfCheck.noVerifications') }}
+                    </p>
+                } @else {
+                    <div class="mt-3 overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="border-b border-gray-200 text-gray-500 dark:border-gray-700 dark:text-gray-400">
+                                    <th class="py-2 pr-4 font-medium">{{ t('zelfCheck.table.when') }}</th>
+                                    <th class="py-2 pr-4 font-medium">{{ t('zelfCheck.table.action') }}</th>
+                                    <th class="py-2 font-medium">{{ t('zelfCheck.table.reference') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (verification of data.recentVerifications; track verification.nullifier + verification.timestamp) {
+                                    <tr class="border-b border-gray-100 last:border-0 dark:border-gray-800">
+                                        <td class="py-2 pr-4 text-gray-700 dark:text-gray-200">
+                                            {{ verification.timestamp | date: 'medium' }}
+                                        </td>
+                                        <td class="py-2 pr-4 text-gray-700 dark:text-gray-200">
+                                            {{ verification.action }}
+                                        </td>
+                                        <td class="py-2 font-mono text-xs text-gray-500 dark:text-gray-400">
+                                            {{ formatNullifier(verification.nullifier) }}
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+
+            <!-- Embed snippet -->
+            <section class="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-900">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+                    {{ t('zelfCheck.embedTitle') }}
+                </h2>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                    {{ t('zelfCheck.embedBody') }}
+                </p>
+                <div class="mt-4 flex flex-wrap items-center gap-2">
+                    <code class="break-all rounded bg-gray-100 px-3 py-2 font-mono text-sm dark:bg-gray-800">
+                        {{ data.site.siteKey }}
+                    </code>
+                    <button mat-stroked-button type="button" (click)="copyText(data.site.siteKey, 'siteKey')">
+                        <mat-icon svgIcon="heroicons_outline:clipboard"></mat-icon>
+                        {{ siteKeyCopied() ? t('zelfCheck.copied') : t('zelfCheck.copySiteKey') }}
+                    </button>
+                </div>
+                <pre
+                    class="mt-3 overflow-x-auto rounded bg-gray-900 p-4 font-mono text-xs leading-relaxed text-gray-100 dark:bg-black"
+                    >{{ widgetSnippet() }}</pre
+                >
+                <button mat-stroked-button type="button" class="mt-3" (click)="copyText(widgetSnippet(), 'snippet')">
+                    <mat-icon svgIcon="heroicons_outline:clipboard"></mat-icon>
+                    {{ snippetCopied() ? t('zelfCheck.copied') : t('zelfCheck.copySnippet') }}
+                </button>
+            </section>
+
+            <!-- Domains -->
+            <section class="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-900">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+                    {{ t('zelfCheck.domainsTitle') }}
+                </h2>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                    {{ t('zelfCheck.domainsBody') }}
+                </p>
+                <form [formGroup]="domainsForm" (ngSubmit)="saveDomains()">
+                    <mat-form-field class="mt-4 w-full" appearance="outline">
+                        <mat-label>{{ t('zelfCheck.domains') }}</mat-label>
+                        <textarea matInput rows="4" formControlName="domains"></textarea>
+                        <mat-hint>{{ t('zelfCheck.domainsHint') }}</mat-hint>
+                    </mat-form-field>
+                    @if (domainsError()) {
+                        <p class="text-sm text-red-600 dark:text-red-400">{{ domainsError()! | transloco }}</p>
+                    }
+                    @if (domainsSaved()) {
+                        <p class="text-sm text-green-700 dark:text-green-400">{{ t('zelfCheck.domainsSaved') }}</p>
+                    }
+                    <button mat-flat-button color="primary" type="submit" [disabled]="savingDomains()">
+                        {{ t('zelfCheck.saveDomains') }}
+                    </button>
+                </form>
+            </section>
+
+            <!-- Rotate secret -->
+            <section class="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-900">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+                    {{ t('zelfCheck.rotateTitle') }}
+                </h2>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                    {{ t('zelfCheck.rotateBody') }}
+                </p>
+                @if (rotatedSecret()) {
+                    <div
+                        class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-950"
+                        role="alert"
+                    >
+                        <p class="font-semibold text-amber-900 dark:text-amber-100">
+                            {{ t('zelfCheck.secretOnceTitle', { name: data.site.name }) }}
+                        </p>
+                        <p class="mt-1 text-sm text-amber-800 dark:text-amber-200">
+                            {{ t('zelfCheck.secretOnceBody') }}
+                        </p>
+                        <code
+                            class="mt-3 block break-all rounded bg-white px-3 py-2 font-mono text-sm text-gray-900 dark:bg-gray-900 dark:text-gray-100"
+                            >{{ rotatedSecret() }}</code
+                        >
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <button mat-stroked-button type="button" (click)="copyText(rotatedSecret()!, 'secret')">
+                                <mat-icon svgIcon="heroicons_outline:clipboard"></mat-icon>
+                                {{ secretCopied() ? t('zelfCheck.copied') : t('zelfCheck.copySecret') }}
+                            </button>
+                            <button mat-button type="button" (click)="dismissRotatedSecret()">
+                                {{ t('zelfCheck.secretSaved') }}
+                            </button>
+                        </div>
+                    </div>
+                } @else {
+                    <button
+                        mat-stroked-button
+                        color="warn"
+                        type="button"
+                        class="mt-4"
+                        (click)="rotateSecret()"
+                        [disabled]="rotating()"
+                    >
+                        {{ confirmRotate() ? t('zelfCheck.rotateConfirm') : t('zelfCheck.rotateSecret') }}
+                    </button>
+                }
+            </section>
+        }
+    </div>
+</ng-container>

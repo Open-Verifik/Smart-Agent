@@ -188,6 +188,13 @@ export const appRoutes: Route[] = [
                     import('./modules/human-authn/human-authn.routes').then((m) => m.default),
             },
             {
+                path: 'zelfcheck',
+                canActivate: [staffPermissionGuard],
+                data: { permission: { resource: 'zelfCheck' } },
+                loadChildren: () =>
+                    import('./modules/zelfcheck/zelfcheck.routes').then((m) => m.default),
+            },
+            {
                 path: 'smart-monitor',
                 loadChildren: () =>
                     import('app/modules/smart-monitor/smart-monitor.routes').then((m) => m.default),
