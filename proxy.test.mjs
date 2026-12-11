@@ -123,24 +123,46 @@ test('visitor forwarding headers are replaced with the platform client IP', () =
             'x-real-ip': real,
             forwarded: `for=${forged}`,
             'cf-connecting-ip': forged,
+            'x-verifik-client-ip': forged,
+            'x-verifik-bridge': '1',
+            'true-client-ip': forged,
+            'x-client-ip': forged,
+            'x-cluster-client-ip': forged,
+            'fastly-client-ip': forged,
+            'x-vercel-protection-bypass': 'forged-bypass',
+            'x-vercel-trusted-oidc-idp-token': 'forged-oidc',
+            'x-middleware-override-headers': 'x-vercel-forwarded-for',
+            'x-middleware-request-x-vercel-forwarded-for': forged,
+            cookie: '_vercel_jwt=platform-auth; _vercel_session=platform-sess; session=kept',
             'x-vercel-ip-country': 'CO',
         },
     });
+    assert.equal(response.headers.get('x-middleware-request-x-verifik-client-ip'), real);
     assert.equal(response.headers.get('x-middleware-request-x-vercel-forwarded-for'), real);
     assert.equal(response.headers.get('x-middleware-request-x-forwarded-for'), real);
     assert.equal(response.headers.get('x-middleware-request-x-real-ip'), real);
     assert.equal(response.headers.get('x-middleware-request-forwarded'), null);
     assert.equal(response.headers.get('x-middleware-request-cf-connecting-ip'), null);
+    assert.equal(response.headers.get('x-middleware-request-x-verifik-bridge'), null);
+    assert.equal(response.headers.get('x-middleware-request-true-client-ip'), null);
+    assert.equal(response.headers.get('x-middleware-request-x-client-ip'), null);
+    assert.equal(response.headers.get('x-middleware-request-x-cluster-client-ip'), null);
+    assert.equal(response.headers.get('x-middleware-request-fastly-client-ip'), null);
+    assert.equal(response.headers.get('x-middleware-request-x-vercel-protection-bypass'), null);
+    assert.equal(response.headers.get('x-middleware-request-x-vercel-trusted-oidc-idp-token'), null);
+    assert.equal(response.headers.get('x-middleware-request-x-middleware-override-headers'), null);
+    assert.equal(response.headers.get('x-middleware-request-x-middleware-request-x-vercel-forwarded-for'), null);
+    assert.equal(response.headers.get('x-middleware-request-cookie'), 'session=kept');
     assert.equal(response.headers.get('x-middleware-request-x-verifik-edge-secret'), SECRET);
     assert.equal(response.headers.get('x-middleware-request-authorization'), 'Bearer visitor');
     assert.equal(response.headers.get('x-middleware-request-x-vercel-ip-country'), 'CO');
     assert.equal(response.headers.get('x-verifik-edge-secret'), null);
 
     const overridden = response.headers.get('x-middleware-override-headers').split(',');
-    for (const name of ['x-vercel-forwarded-for', 'x-forwarded-for', 'x-real-ip', 'x-verifik-edge-secret']) {
+    for (const name of ['x-verifik-client-ip', 'x-vercel-forwarded-for', 'x-forwarded-for', 'x-real-ip', 'x-verifik-edge-secret']) {
         assert.equal(overridden.includes(name), true, name);
     }
-    for (const name of ['forwarded', 'cf-connecting-ip']) {
+    for (const name of ['forwarded', 'cf-connecting-ip', 'x-verifik-bridge', 'true-client-ip', 'x-middleware-override-headers']) {
         assert.equal(overridden.includes(name), false, name);
     }
     const forwarded = JSON.stringify(headerMap(response));
@@ -165,6 +187,7 @@ test('a forged x-real-ip list does not win over request.ip', () => {
         '2001:db8::10',
     );
     assert.equal(response.headers.get('x-middleware-rewrite'), `${BACKEND_ORIGIN}/v3/clients/me`);
+    assert.equal(response.headers.get('x-middleware-request-x-verifik-client-ip'), '2001:db8::10');
     assert.equal(response.headers.get('x-middleware-request-x-vercel-forwarded-for'), '2001:db8::10');
     assert.equal(response.headers.get('x-middleware-request-x-forwarded-for'), '2001:db8::10');
     assert.equal(response.headers.get('x-middleware-request-x-real-ip'), '2001:db8::10');
@@ -184,7 +207,7 @@ test('without a platform address, visitor IP headers are omitted', () => {
     });
     assert.equal(response.headers.get('x-middleware-rewrite'), `${BACKEND_ORIGIN}/api/clients/me`);
     assert.equal(response.headers.get('x-middleware-request-x-verifik-edge-secret'), SECRET);
-    for (const name of ['x-vercel-forwarded-for', 'x-forwarded-for', 'x-real-ip', 'forwarded', 'cf-connecting-ip']) {
+    for (const name of ['x-verifik-client-ip', 'x-vercel-forwarded-for', 'x-forwarded-for', 'x-real-ip', 'forwarded', 'cf-connecting-ip']) {
         assert.equal(response.headers.get(`x-middleware-request-${name}`), null, name);
     }
     assert.equal(JSON.stringify(headerMap(response)).includes('2.208.200.68'), false);
