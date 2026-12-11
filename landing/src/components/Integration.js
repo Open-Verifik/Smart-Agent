@@ -57,7 +57,7 @@ export const renderIntegration = () => {
                             <div class="request-bar">
                                 <div class="url-box">
                                     <span class="meth get">GET</span>
-                                    <span class="url-path">https://verifik.app/v2/co/rues</span>
+                                    <span class="url-path">https://api.verifik.co/v2/co/rues</span>
                                 </div>
                                 <button class="send-btn-explorer">Send</button>
                             </div>

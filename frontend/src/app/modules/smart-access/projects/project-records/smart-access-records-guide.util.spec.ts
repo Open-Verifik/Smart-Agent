@@ -34,8 +34,11 @@ describe('smart-access-records-guide.util', () => {
     });
 
     it('builds project-scoped Hosted URL, API snippets, OIDC endpoints, and MCP JSON cleanly', () => {
-        expect(resolveSmartAccessHostedUrl('https://access.app/', '69ebc89c')).toBe(
-            'https://access.app/sign-in/69ebc89c'
+        expect(resolveSmartAccessHostedUrl('https://access.verifik.co/', '69ebc89c')).toBe(
+            'https://access.verifik.co/sign-in/69ebc89c'
+        );
+        expect(resolveSmartAccessHostedUrl(undefined, '69ebc89c')).toBe(
+            'https://access.verifik.co/sign-in/69ebc89c'
         );
         expect(resolveSmartAccessMcpUrl('https://ai.verifik.co/')).toBe('https://ai.verifik.co/mcp');
 
