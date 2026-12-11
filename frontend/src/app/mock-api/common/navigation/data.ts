@@ -386,6 +386,24 @@ export const defaultNavigation: FuseNavigationItem[] = [
                 ],
             },
             {
+                id: 'zelfcheck',
+                title: 'nav.zelfcheck',
+                type: 'collapsable',
+                icon: 'heroicons_outline:shield-check',
+                classes: { wrapper: 'nav-product nav-product--zelfcheck' },
+                children: [
+                    {
+                        id: 'zelfcheck-sites',
+                        title: 'nav.zelfcheck',
+                        subtitle: 'nav.zelfcheck_subtitle',
+                        type: 'basic',
+                        icon: 'heroicons_outline:rectangle-stack',
+                        link: '/zelfcheck',
+                        meta: { resource: 'zelfCheck' },
+                    },
+                ],
+            },
+            {
                 id: 'smart-access',
                 title: 'nav.smart_access',
                 type: 'collapsable',
@@ -504,6 +522,23 @@ export const defaultNavigation: FuseNavigationItem[] = [
                         meta: { resource: 'smartTools' },
                     },
                 ],
+            },
+        ],
+    },
+    {
+        id: 'zelfcheck',
+        title: 'nav.zelfcheck',
+        type: 'collapsable',
+        icon: 'heroicons_outline:shield-check',
+        classes: { wrapper: 'nav-product nav-product--zelfcheck' },
+        children: [
+            {
+                id: 'zelfcheck-sites',
+                title: 'nav.zelfcheck',
+                subtitle: 'nav.zelfcheck_subtitle',
+                type: 'basic',
+                icon: 'heroicons_outline:rectangle-stack',
+                link: '/zelfcheck',
             },
         ],
     },
