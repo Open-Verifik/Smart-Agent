@@ -241,14 +241,14 @@
                                 <button
                                     type="button"
                                     class="support-handoff-link"
-                                    [class.support-handoff-link--urgent]="msg.suggestUrgent"
+                                    [class.support-handoff-link--urgent]="showUrgentHandoff(msg)"
                                     (click)="handoffChatToTicket(msg)"
                                     data-testid="support-handoff-ticket-btn"
                                 >
                                     <mat-icon class="icon-size-3.5" svgIcon="heroicons_outline:ticket"></mat-icon>
                                     <span>
                                         {{
-                                            (msg.suggestUrgent
+                                            (showUrgentHandoff(msg)
                                                 ? 'supportHub.ask.handoffUrgent'
                                                 : 'supportHub.ask.handoffTicket') | transloco
                                         }}
@@ -400,22 +400,23 @@
                             />
                         </div>
 
-                        <!-- Urgent 1h SLA Toggle -->
-                        <button
-                            type="button"
-                            class="support-urgent-toggle"
-                            [class.support-urgent-toggle--active]="newTicketUrgent()"
-                            (click)="newTicketUrgent.set(!newTicketUrgent())"
-                            data-testid="support-ticket-urgent-toggle"
-                        >
-                            <mat-icon class="icon-size-4" svgIcon="heroicons_outline:bolt"></mat-icon>
-                            <span class="flex-1 text-left text-xs font-medium">
-                                {{ 'supportHub.tickets.urgentToggle' | transloco }}
-                            </span>
-                            <span class="text-[11px] font-semibold">
-                                {{ (newTicketUrgent() ? 'supportHub.on' : 'supportHub.off') | transloco }}
-                            </span>
-                        </button>
+                        @if (canEscalate()) {
+                            <button
+                                type="button"
+                                class="support-urgent-toggle"
+                                [class.support-urgent-toggle--active]="newTicketUrgent()"
+                                (click)="newTicketUrgent.set(!newTicketUrgent())"
+                                data-testid="support-ticket-urgent-toggle"
+                            >
+                                <mat-icon class="icon-size-4" svgIcon="heroicons_outline:bolt"></mat-icon>
+                                <span class="flex-1 text-left text-xs font-medium">
+                                    {{ 'supportHub.tickets.urgentToggle' | transloco }}
+                                </span>
+                                <span class="text-[11px] font-semibold">
+                                    {{ (newTicketUrgent() ? 'supportHub.on' : 'supportHub.off') | transloco }}
+                                </span>
+                            </button>
+                        }
 
                         @if (newTicketAttachments().length > 0) {
                             <div class="flex flex-wrap gap-1.5">
@@ -523,7 +524,7 @@
                                 </span>
                             </div>
 
-                            @if (ticket.priority !== 'critical') {
+                            @if (canEscalate() && ticket.priority !== 'critical') {
                                 <button
                                     type="button"
                                     class="support-escalate-btn"
