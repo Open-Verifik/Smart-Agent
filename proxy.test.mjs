@@ -39,7 +39,7 @@ test('external rewrites keep the production and sandbox Verifik API origins', ()
         local.map((rule) => rule.source),
         ['/mcp', '/api/mcp', '/api/agent/:path*', '/api/proxy', '/api/uploads/:path*', '/openapi.json', '/.well-known/:path*', '/(.*)'],
     );
-    assert.equal(vercel.headers, undefined);
+    assert.equal(Array.isArray(vercel.headers) && vercel.headers.length > 0, true);
     assert.equal(vercel.proxy.entrypoint, 'proxy.js');
     assert.deepEqual(vercel.routes.map((route) => route.src), ['^/v2(?:/.*)?$', '^/v3(?:/.*)?$', '^/api(?:/.*)?$']);
     for (const route of vercel.routes) {
