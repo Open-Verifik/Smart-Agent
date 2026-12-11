@@ -17,10 +17,19 @@
  * the response. Visitor-supplied values are replaced. Local Smart-Agent
  * service routes and every other path are left untouched.
  *
+ * The rewrite used to copy the incoming forwarding headers onto that upstream
+ * request. With the edge secret, the API trusts the rightmost
+ * `x-vercel-forwarded-for` as the visitor. A client-supplied value therefore
+ * became the client address. `x-vercel-forwarded-for`, `x-forwarded-for`, and
+ * `x-real-ip` on the upstream request are now one platform address, or they
+ * are omitted. Visitor `x-vercel-forwarded-for`, `x-forwarded-for`,
+ * `forwarded`, `x-real-ip`, and `cf-connecting-ip` are removed first.
+ *
  * The override headers match `@vercel/functions` rewrite()/next().
  */
 
 import { createRequire } from 'node:module';
+import { isIP } from 'node:net';
 
 const require = createRequire(import.meta.url);
 
@@ -30,6 +39,13 @@ const VERIFIK_API_HOST = /^(?:[a-z0-9-]+-)?api\.verifik\.co$/;
 
 /** Hop-by-hop headers we must not pin onto the upstream request. */
 const STRIP_BEFORE_UPSTREAM = ['host', 'connection', 'keep-alive', 'proxy-connection', 'transfer-encoding', 'te', 'trailer', 'upgrade'];
+
+/**
+ * Forwarding headers a visitor can set. `x-middleware-override-headers` drops
+ * any name we do not put back, so deleting these removes them from the
+ * upstream request.
+ */
+const STRIP_VISITOR_IP_HEADERS = ['x-vercel-forwarded-for', 'x-forwarded-for', 'forwarded', 'x-real-ip', 'cf-connecting-ip'];
 
 const sourceCache = new Map();
 
@@ -181,6 +197,49 @@ export function isVerifikApiProxy(pathname, host = 'app.verifik.co') {
     }
 }
 
+function singleIp(value) {
+    if (typeof value !== 'string') return null;
+    const ip = value.trim();
+    if (!ip || ip.length > 45 || /[\s,]/.test(ip) || ip.includes('%')) return null;
+    if (isIP(ip) === 0) return null;
+    return ip;
+}
+
+/**
+ * Client address Vercel calculated for this connection.
+ *
+ * Routing Middleware has no socket of its own. `ipAddress()` from
+ * `@vercel/functions` reads `x-real-ip`, which the Vercel proxy sets to the
+ * address its edge accepted and replaces when the visitor sent one. Vercel
+ * also overwrites `x-forwarded-for` and does not forward external IPs.
+ * https://vercel.com/docs/headers/request-headers
+ * https://vercel.com/docs/routing-middleware/js-reference
+ *
+ * `request.ip` is only a fallback when `x-real-ip` is not one address. A
+ * visitor cannot set that property. `x-forwarded-for` and
+ * `x-vercel-forwarded-for` are never the source: a list can keep a
+ * visitor-chosen entry, and this proxy was copying `x-vercel-forwarded-for`
+ * through unchanged.
+ */
+export function platformClientIp(request) {
+    let header = null;
+    try {
+        header = request?.headers?.get?.('x-real-ip');
+    } catch {
+        header = null;
+    }
+    const fromHeader = singleIp(header);
+    if (fromHeader) return fromHeader;
+
+    let runtimeIp = null;
+    try {
+        runtimeIp = request?.ip;
+    } catch {
+        runtimeIp = null;
+    }
+    return singleIp(runtimeIp);
+}
+
 function continueUnchanged() {
     const headers = new Headers();
     headers.set('x-middleware-next', '1');
@@ -222,6 +281,14 @@ export function proxy(request, env = process.env) {
     try {
         requestHeaders = new Headers(request.headers);
         for (const name of STRIP_BEFORE_UPSTREAM) requestHeaders.delete(name);
+        for (const name of STRIP_VISITOR_IP_HEADERS) requestHeaders.delete(name);
+        requestHeaders.delete(EDGE_SECRET_HEADER);
+        const clientIp = platformClientIp(request);
+        if (clientIp) {
+            requestHeaders.set('x-vercel-forwarded-for', clientIp);
+            requestHeaders.set('x-forwarded-for', clientIp);
+            requestHeaders.set('x-real-ip', clientIp);
+        }
         // Replace any visitor-supplied value. Same effect as a routes `set`.
         requestHeaders.set(EDGE_SECRET_HEADER, secret);
     } catch {

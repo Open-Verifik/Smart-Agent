@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { isVerifikApiProxy, proxy, readEdgeSecret, resolveUpstream } from './proxy.js';
+import { isVerifikApiProxy, platformClientIp, proxy, readEdgeSecret, resolveUpstream } from './proxy.js';
 
 const SECRET = 'test-edge-secret-0123456789abcdef';
 const ENV = { TRUSTED_EDGE_PROXY_SECRET: SECRET };
 const API = 'https://api.verifik.co';
 const SANDBOX_API = 'https://sandbox-api.verifik.co';
 
-function run(url, env = ENV, init) {
-    return proxy(new Request(url, init), env);
+function run(url, env = ENV, init, ip) {
+    const request = new Request(url, init);
+    if (ip !== undefined) Object.defineProperty(request, 'ip', { value: ip });
+    return proxy(request, env);
 }
 
 function headerMap(response) {
@@ -125,6 +127,7 @@ test('secret is attached only on the upstream request to the Verifik API', () =>
             authorization: 'Bearer visitor',
             host: 'app.verifik.co',
             'x-verifik-edge-secret': 'visitor-supplied',
+            'x-real-ip': '198.51.100.10',
             'x-forwarded-for': '203.0.113.8',
         },
     });
@@ -133,7 +136,7 @@ test('secret is attached only on the upstream request to the Verifik API', () =>
     assert.equal(response.headers.get('x-verifik-edge-secret'), null);
     assert.equal(response.headers.get('x-middleware-request-x-verifik-edge-secret'), SECRET);
     assert.equal(response.headers.get('x-middleware-request-authorization'), 'Bearer visitor');
-    assert.equal(response.headers.get('x-middleware-request-x-forwarded-for'), '203.0.113.8');
+    assert.equal(response.headers.get('x-middleware-request-x-forwarded-for'), '198.51.100.10');
     assert.equal(response.headers.get('x-middleware-request-host'), null);
 
     const overridden = response.headers.get('x-middleware-override-headers').split(',');
@@ -141,6 +144,91 @@ test('secret is attached only on the upstream request to the Verifik API', () =>
     assert.equal(overridden.includes('x-verifik-edge-secret'), true);
     assert.equal(response.headers.get('x-middleware-rewrite').includes(SECRET), false);
     assert.equal(response.headers.get('x-middleware-rewrite').includes('sandbox-api'), false);
+});
+
+test('visitor forwarding headers are replaced with the platform client IP', () => {
+    const forged = '2.208.200.68';
+    const real = '198.51.100.10';
+    const response = run('https://ai.verifik.co/v2/clients/me', ENV, {
+        headers: {
+            authorization: 'Bearer visitor',
+            'x-verifik-edge-secret': 'visitor-supplied',
+            'x-vercel-forwarded-for': `${forged}, 203.0.113.8`,
+            'x-forwarded-for': forged,
+            'x-real-ip': real,
+            forwarded: `for=${forged}`,
+            'cf-connecting-ip': forged,
+            'x-vercel-ip-country': 'CO',
+        },
+    });
+    assert.equal(response.headers.get('x-middleware-request-x-vercel-forwarded-for'), real);
+    assert.equal(response.headers.get('x-middleware-request-x-forwarded-for'), real);
+    assert.equal(response.headers.get('x-middleware-request-x-real-ip'), real);
+    assert.equal(response.headers.get('x-middleware-request-forwarded'), null);
+    assert.equal(response.headers.get('x-middleware-request-cf-connecting-ip'), null);
+    assert.equal(response.headers.get('x-middleware-request-x-verifik-edge-secret'), SECRET);
+    assert.equal(response.headers.get('x-middleware-request-authorization'), 'Bearer visitor');
+    assert.equal(response.headers.get('x-middleware-request-x-vercel-ip-country'), 'CO');
+    assert.equal(response.headers.get('x-verifik-edge-secret'), null);
+
+    const overridden = response.headers.get('x-middleware-override-headers').split(',');
+    for (const name of ['x-vercel-forwarded-for', 'x-forwarded-for', 'x-real-ip', 'x-verifik-edge-secret']) {
+        assert.equal(overridden.includes(name), true, name);
+    }
+    for (const name of ['forwarded', 'cf-connecting-ip']) {
+        assert.equal(overridden.includes(name), false, name);
+    }
+    const forwarded = JSON.stringify(headerMap(response));
+    assert.equal(forwarded.includes(forged), false);
+    assert.equal(forwarded.includes(SECRET), true);
+    assert.equal(response.headers.get('x-middleware-rewrite').includes(SECRET), false);
+});
+
+test('a forged x-real-ip list does not win over request.ip', () => {
+    const response = run(
+        'https://ai.verifik.co/v3/clients/me',
+        ENV,
+        {
+            headers: {
+                'x-real-ip': '2.208.200.68, 203.0.113.8',
+                'x-vercel-forwarded-for': '2.208.200.68',
+                'x-forwarded-for': '2.208.200.68',
+                forwarded: 'for=2.208.200.68',
+            },
+        },
+        '2001:db8::10',
+    );
+    assert.equal(response.headers.get('x-middleware-rewrite'), `${API}/v3/clients/me`);
+    assert.equal(response.headers.get('x-middleware-request-x-vercel-forwarded-for'), '2001:db8::10');
+    assert.equal(response.headers.get('x-middleware-request-x-forwarded-for'), '2001:db8::10');
+    assert.equal(response.headers.get('x-middleware-request-x-real-ip'), '2001:db8::10');
+    assert.equal(JSON.stringify(headerMap(response)).includes('2.208.200.68'), false);
+});
+
+test('without a platform address, visitor IP headers are omitted', () => {
+    const response = run('https://app.verifik.co/api/clients/me', ENV, {
+        headers: {
+            'x-vercel-forwarded-for': '2.208.200.68',
+            'x-forwarded-for': '203.0.113.8, 2.208.200.68',
+            'x-real-ip': 'not-an-ip',
+            forwarded: 'for=2.208.200.68',
+            'cf-connecting-ip': '2.208.200.68',
+            'x-verifik-edge-secret': 'visitor-supplied',
+        },
+    });
+    assert.equal(response.headers.get('x-middleware-rewrite'), `${API}/api/clients/me`);
+    assert.equal(response.headers.get('x-middleware-request-x-verifik-edge-secret'), SECRET);
+    for (const name of ['x-vercel-forwarded-for', 'x-forwarded-for', 'x-real-ip', 'forwarded', 'cf-connecting-ip']) {
+        assert.equal(response.headers.get(`x-middleware-request-${name}`), null, name);
+    }
+    assert.equal(JSON.stringify(headerMap(response)).includes('2.208.200.68'), false);
+    assert.equal(platformClientIp(new Request('https://app.verifik.co/v2', { headers: { 'x-real-ip': ' 198.51.100.10 ' } })), '198.51.100.10');
+    const withRuntimeIp = new Request('https://app.verifik.co/v2');
+    Object.defineProperty(withRuntimeIp, 'ip', { value: '203.0.113.50' });
+    assert.equal(platformClientIp(withRuntimeIp), '203.0.113.50');
+    const headerWins = new Request('https://app.verifik.co/v2', { headers: { 'x-real-ip': '198.51.100.10' } });
+    Object.defineProperty(headerWins, 'ip', { value: '203.0.113.50' });
+    assert.equal(platformClientIp(headerWins), '198.51.100.10');
 });
 
 test('sandbox host uses the sandbox rewrite from vercel.json', () => {
