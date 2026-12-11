@@ -230,7 +230,7 @@ export class SmartBusinessService {
                       : ['Onboarding session in progress'],
         };
 
-        const basePortalUrl = (environment.kycBaseUrl || 'https://access.app').replace(/\/+$/, '');
+        const basePortalUrl = (environment.kycBaseUrl || 'https://access.verifik.co').replace(/\/+$/, '');
         const resolvedProjectId =
             typeof src?.project === 'object' && src?.project?._id
                 ? String(src.project._id)

@@ -149,15 +149,15 @@ describe('isSafeHref & protocol-relative URL hardening', () => {
 
 describe('AttachmentService backend-origin check (Authorization header gate)', () => {
     it('only treats the exact API origin as the backend', () => {
-        const api = 'https://verifik.app';
-        expect(isBackendDownloadUrl('https://verifik.app/v2/attachments/signed/abc.def', api)).toBe(true);
+        const api = 'https://api.verifik.co';
+        expect(isBackendDownloadUrl('https://api.verifik.co/v2/attachments/signed/abc.def', api)).toBe(true);
         expect(isBackendDownloadUrl('/v2/attachments/signed/abc.def', api)).toBe(true);
 
-        expect(isBackendDownloadUrl('https://verifik.app.evil.net/steal', api)).toBe(false);
-        expect(isBackendDownloadUrl('https://verifik.appevil.net/steal', api)).toBe(false);
+        expect(isBackendDownloadUrl('https://api.verifik.co.evil.net/steal', api)).toBe(false);
+        expect(isBackendDownloadUrl('https://api.verifikco.evil.net/steal', api)).toBe(false);
         expect(isBackendDownloadUrl('//evil.net/steal', api)).toBe(false);
         expect(isBackendDownloadUrl('https://cdn.verifik.co/pdf/project/logo.png', api)).toBe(false);
-        expect(isBackendDownloadUrl('http://verifik.app/v2/attachments/signed/x', api)).toBe(false);
+        expect(isBackendDownloadUrl('http://api.verifik.co/v2/attachments/signed/x', api)).toBe(false);
     });
 });
 

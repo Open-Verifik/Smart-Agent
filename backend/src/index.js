@@ -21,6 +21,16 @@ const parseAllowedOriginsEnv = () => {
 	);
 };
 
+/**
+ * verifik.app, *.verifik.app, and access.app are unregistered local-dev hosts.
+ * Trust them only when NODE_ENV is explicitly "development" — never by default,
+ * and never in production or staging.
+ */
+const isLocalDevAppHost = (host) => {
+	if (process.env.NODE_ENV !== "development") return false;
+	return host === "verifik.app" || host.endsWith(".verifik.app") || host === "access.app";
+};
+
 const isAllowedCorsOrigin = (origin) => {
 	if (!origin || typeof origin !== "string") return false;
 	const normalized = origin.trim().replace(/\/$/, "");
@@ -36,11 +46,7 @@ const isAllowedCorsOrigin = (origin) => {
 	if (parsed.username || parsed.password) return false;
 
 	const host = parsed.hostname.toLowerCase();
-	const isVerifikHost =
-		host === "verifik.co" ||
-		host.endsWith(".verifik.co") ||
-		host === "verifik.app" ||
-		host.endsWith(".verifik.app");
+	const isVerifikHost = host === "verifik.co" || host.endsWith(".verifik.co") || isLocalDevAppHost(host);
 	if (parsed.protocol === "https:" && isVerifikHost) {
 		return true;
 	}

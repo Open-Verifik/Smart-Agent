@@ -342,7 +342,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
         if (typeof window !== 'undefined' && window.location?.origin) {
             return `${window.location.origin}/smart-access-callback`;
         }
-        return 'https://verifik.app/smart-access-callback';
+        return 'https://ai.verifik.co/smart-access-callback';
     });
 
     isTestCallbackAuthorized = computed(() => {
@@ -372,7 +372,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
     stepUpLaunchUrl = computed(() => {
         const ch = this.stepUpChallenge();
         if (!ch?.challengeId) return '';
-        const base = `${environment.kycBaseUrl ?? 'https://access.app'}`.replace(/\/+$/, '');
+        const base = `${environment.kycBaseUrl ?? 'https://access.verifik.co'}`.replace(/\/+$/, '');
         const rawUrl = ch.challengeUrl || `${base}/step-up/${encodeURIComponent(ch.challengeId)}`;
         try {
             const parsed = new URL(rawUrl);

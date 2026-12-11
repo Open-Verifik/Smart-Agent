@@ -16,7 +16,7 @@ import {
 import { RequestAccessDialogComponent } from 'app/core/permissions/request-access-dialog/request-access-dialog.component';
 import { StaffPermissionService } from 'app/core/permissions/staff-permission.service';
 import { StaffAction, StaffResource } from 'app/core/permissions/staff-permission.types';
-import { isTrustedApiUrl } from 'app/core/security/safe-url.util';
+import { isLocalDevAppUrl, isTrustedApiUrl } from 'app/core/security/safe-url.util';
 import { SessionService } from 'app/core/services/session.service';
 import { environment } from 'environments/environment';
 import { Observable, catchError, throwError } from 'rxjs';
@@ -112,7 +112,7 @@ export const authInterceptor = (
                         req.url.includes('api/') ||
                         req.url.includes('sandbox-api.verifik.co') ||
                         req.url.includes('api.verifik.co') ||
-                        req.url.includes('verifik.app') ||
+                        isLocalDevAppUrl(req.url) ||
                         req.url.includes('localhost:3006') ||
                         req.url.includes('127.0.0.1:3006') ||
                         req.url.includes('localhost:3001') ||
