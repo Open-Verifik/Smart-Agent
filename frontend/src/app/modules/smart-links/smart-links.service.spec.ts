@@ -120,7 +120,7 @@ describe('SmartLinksService', () => {
                 data: {
                     sessionId: 'sess_1',
                     shortCode: 'AbC1234567',
-                    url: 'https://access.app/l/AbC1234567?t=sl_tok',
+                    url: 'https://access.verifik.co/l/AbC1234567?t=sl_tok',
                     qrDataUrl: 'data:image/png;base64,AAA',
                     expiresAt: '2026-12-01T00:00:00Z',
                     state: 'CREATED',

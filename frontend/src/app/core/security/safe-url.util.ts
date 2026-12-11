@@ -21,14 +21,49 @@ function extractOrigin(rawUrl: string | null | undefined): string | null {
     }
 }
 
+/**
+ * True only for https URLs on verifik.app, *.verifik.app, or access.app while a
+ * non-production build is itself served from one of those hosts. Production builds
+ * never trust them, and a localhost session does not either.
+ */
+export function isLocalDevAppUrl(url: string | null | undefined): boolean {
+    if (typeof url !== 'string' || environment.production || typeof window === 'undefined') {
+        return false;
+    }
+    const pageHost = window.location.hostname.toLowerCase();
+    const pageIsLocalDevApp =
+        pageHost === 'verifik.app' || pageHost.endsWith('.verifik.app') || pageHost === 'access.app';
+    if (!pageIsLocalDevApp) {
+        return false;
+    }
+    try {
+        const parsed = new URL(url, window.location.origin);
+        if (parsed.protocol !== 'https:') {
+            return false;
+        }
+        return isLocalDevAppHost(parsed.hostname);
+    } catch {
+        return false;
+    }
+}
+
+function isLocalDevAppHost(hostname: string): boolean {
+    if (environment.production || typeof window === 'undefined') {
+        return false;
+    }
+    const pageHost = window.location.hostname.toLowerCase();
+    const pageIsLocalDevApp =
+        pageHost === 'verifik.app' || pageHost.endsWith('.verifik.app') || pageHost === 'access.app';
+    if (!pageIsLocalDevApp) {
+        return false;
+    }
+    const host = hostname.toLowerCase();
+    return host === 'verifik.app' || host.endsWith('.verifik.app') || host === 'access.app';
+}
+
 function isVerifikDomain(hostname: string): boolean {
     const host = hostname.toLowerCase();
-    return (
-        host === 'verifik.co' ||
-        host.endsWith('.verifik.co') ||
-        host === 'verifik.app' ||
-        host.endsWith('.verifik.app')
-    );
+    return host === 'verifik.co' || host.endsWith('.verifik.co') || isLocalDevAppHost(host);
 }
 
 function isSafeBlobUrl(url: string): boolean {
@@ -97,7 +132,9 @@ export function isSafeHttpsUrl(url: string | null | undefined): boolean {
  * - Relative `/` paths (excluding `//` and `/\`)
  * - Origins matching `environment.apiUrl`, `environment.baseUrl`, `environment.smartAgentUrl`,
  *   or `window.location.origin`
- * - `https:` URLs on `verifik.co`, `*.verifik.co`, `verifik.app`, or `*.verifik.app`
+ * - `https:` URLs on `verifik.co` or `*.verifik.co`
+ * - `https:` URLs on `verifik.app`, `*.verifik.app`, or `access.app` only while a
+ *   non-production build is itself served from one of those local-dev hosts
  */
 export function isTrustedApiUrl(url: string | null | undefined): boolean {
     if (typeof url !== 'string') {

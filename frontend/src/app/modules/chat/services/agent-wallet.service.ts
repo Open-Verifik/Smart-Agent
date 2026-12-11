@@ -437,7 +437,7 @@ export class AgentWalletService {
                         address,
                         symbol,
                         decimals,
-                        image: 'https://verifik.app/vka-logo.png',
+                        image: 'https://ai.verifik.co/images/logo/logo.svg',
                     },
                 },
             });

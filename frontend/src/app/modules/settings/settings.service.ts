@@ -197,7 +197,7 @@ export interface NotificationSettingsResponse {
 export class SettingsService {
     /**
      * The Verifik API URL for authentication endpoints
-     * Uses apiUrl from environment (e.g., https://verifik.app)
+     * Uses apiUrl from environment (e.g., https://api.verifik.co)
      */
     private readonly apiUrl = environment.apiUrl;
     private _httpWrapper = inject(HttpWrapperService);
