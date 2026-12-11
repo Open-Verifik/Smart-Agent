@@ -209,7 +209,11 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
         { id: 'passkey', label: 'Passkey', hint: 'WebAuthn / FIDO2 credential' },
         { id: 'face_liveness', label: 'Face Liveness', hint: 'Live selfie + 1:1 face match' },
         { id: 'human_id', label: 'HumanID (ZKP)', hint: 'Zero-Knowledge HumanAuthn proof' },
-        { id: 'kyc', label: 'Gov KYC', hint: 'Verified government ID registration' },
+        {
+            id: 'kyc',
+            label: 'Gov KYC',
+            hint: 'Live: fresh KYC within 15 min (single-use); demoMode / sandbox emits sandbox: true',
+        },
     ];
 
     readonly detailTabs = SMART_ACCESS_DETAIL_TABS;
