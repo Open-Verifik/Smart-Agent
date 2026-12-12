@@ -8148,7 +8148,7 @@
                 "saveSettings": "Save Settings",
                 "errors": {
                     "selectCard": "Please select a payment method for auto-recharge",
-                    "rechargeRange": "Recharge amount must be between $49 and $2000",
+                    "rechargeRange": "Recharge amount must be between $10 and $2000",
                     "thresholdRange": "Threshold amount must be between $10 and $1990",
                     "saveFailed": "Failed to update auto-recharge settings"
                 }
@@ -8191,7 +8191,10 @@
             "change": "Change",
             "customAmount": "Custom Amount",
             "enterAmount": "Enter amount",
-            "minimum": "Minimum $49",
+            "minimum": "Minimum $10",
+            "promoNudge": "Add ${{missingUsd}} more to get double credits",
+            "promoNudgeMultiplier": "Add ${{missingUsd}} more to get {{multiplier}}x credits",
+            "promoFrom": "Top-ups of ${{minUsd}} or more get double credits. Smaller top-ups get no bonus credits.",
             "paymentMethod": "Payment Method",
             "summary": "Summary",
             "subtotal": "Subtotal",
@@ -8202,7 +8205,7 @@
             "cancel": "Cancel",
             "success": "Credits purchased successfully!",
             "errors": {
-                "minimumAmount": "Minimum purchase amount is $49",
+                "minimumAmount": "Minimum purchase amount is $10",
                 "invalidAmount": "Please enter a valid amount",
                 "purchaseFailed": "Purchase failed. Please try again.",
                 "kycRequired": "KYC verification required",

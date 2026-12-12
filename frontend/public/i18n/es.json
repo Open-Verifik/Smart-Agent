@@ -8148,7 +8148,7 @@
                 "saveSettings": "Guardar Configuración",
                 "errors": {
                     "selectCard": "Por favor selecciona un método de pago para la recarga automática",
-                    "rechargeRange": "El monto de recarga debe estar entre $49 y $2000",
+                    "rechargeRange": "El monto de recarga debe estar entre $10 y $2000",
                     "thresholdRange": "El umbral debe estar entre $10 y $1990",
                     "saveFailed": "Error al actualizar la configuración de recarga automática"
                 }
@@ -8191,7 +8191,10 @@
             "change": "Cambiar",
             "customAmount": "Monto Personalizado",
             "enterAmount": "Ingresar monto",
-            "minimum": "Mínimo $49",
+            "minimum": "Mínimo $10",
+            "promoNudge": "Agrega ${{missingUsd}} más para recibir el doble de créditos",
+            "promoNudgeMultiplier": "Agrega ${{missingUsd}} más para recibir {{multiplier}}x créditos",
+            "promoFrom": "Las recargas de ${{minUsd}} o más reciben el doble de créditos. Las recargas menores no reciben créditos de bonificación.",
             "paymentMethod": "Método de Pago",
             "summary": "Resumen",
             "subtotal": "Subtotal",
@@ -8202,7 +8205,7 @@
             "cancel": "Cancelar",
             "success": "¡Créditos comprados exitosamente!",
             "errors": {
-                "minimumAmount": "El monto mínimo de compra es $49",
+                "minimumAmount": "El monto mínimo de compra es $10",
                 "invalidAmount": "Por favor ingresa un monto válido",
                 "purchaseFailed": "Compra fallida. Intenta de nuevo.",
                 "kycRequired": "Verificación KYC requerida",

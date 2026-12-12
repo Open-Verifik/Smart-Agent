@@ -8,7 +8,11 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { loadStripe } from '@stripe/stripe-js';
 import { environment } from 'environments/environment';
-import { MAX_CREDIT_PURCHASE_USD, MIN_CREDIT_PURCHASE_USD } from '../add-credits.constants';
+import {
+    DOUBLE_PROMO_MIN_USD,
+    MAX_CREDIT_PURCHASE_USD,
+    MIN_CREDIT_PURCHASE_USD,
+} from '../add-credits.constants';
 import type { BringBackOffer, SmartAgentWeekOneUsd50Promotion } from 'app/core/user/user.types';
 import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
 import { PaymentCard } from '../services/credits.service';
@@ -86,6 +90,8 @@ export class PurchaseCreditsDialogComponent implements OnInit {
     data = inject<PurchaseCreditsDialogData>(MAT_DIALOG_DATA);
 
     readonly minPurchaseUsd = MIN_CREDIT_PURCHASE_USD;
+    /** Top-ups below this earn no bonus credits. */
+    readonly promoMinUsd = DOUBLE_PROMO_MIN_USD;
     readonly maxPurchaseUsd = MAX_CREDIT_PURCHASE_USD;
 
     selectedAmount: number | null = null;
@@ -125,7 +131,7 @@ export class PurchaseCreditsDialogComponent implements OnInit {
     customAmountValue: number | null = null;
 
     /** Preset amounts; minimum purchasable USD is `MIN_CREDIT_PURCHASE_USD` (custom input included). */
-    creditAmounts = [49, 50, 100, 150, 200, 250, 500];
+    creditAmounts = [10, 20, 25, 30, 40, 49, 100, 200, 500];
 
     // KYC Requirement support
     kycRequired = false;
@@ -376,7 +382,7 @@ export class PurchaseCreditsDialogComponent implements OnInit {
 
         const active = this.isCustomAmount ? Number(this.customAmountValue) : this.selectedAmount;
 
-        return Number.isFinite(active) && active >= this.minPurchaseUsd;
+        return Number.isFinite(active) && active >= this.promoMinUsd;
     }
 
     bringBackReceivedAmount(): number {
@@ -397,10 +403,43 @@ export class PurchaseCreditsDialogComponent implements OnInit {
             return false;
         }
 
-        const min = p.minPurchaseUsd ?? this.minPurchaseUsd;
+        // Never below the promo floor, even if the API reports a lower value.
+        const min = Math.max(p.minPurchaseUsd ?? this.promoMinUsd, this.promoMinUsd);
         const active = this._activePurchaseUsd();
 
         return Number.isFinite(active) && active >= min;
+    }
+
+    /** A bonus promo (welcome-back or first-week double) is available to this client. */
+    isDoublePromoAvailable(): boolean {
+        return Boolean(this.data?.bringBackOffer?.eligible || this.data?.promotion?.eligible) && !this.loading;
+    }
+
+    /** 2x (or the welcome-back multiplier) shown on the promo preset. */
+    promoMultiplier(): number {
+        return this.data?.bringBackOffer?.eligible ? (this.data?.bringBackOffer?.multiplier ?? 2) : 2;
+    }
+
+    /** Valid amount that is under the promo floor, while a promo is available. */
+    showPromoNudge(): boolean {
+        if (!this.isDoublePromoAvailable()) {
+            return false;
+        }
+
+        const active = this._activePurchaseUsd();
+
+        return Number.isFinite(active) && active >= this.minPurchaseUsd && active < this.promoMinUsd;
+    }
+
+    /** Dollars still missing to reach the promo floor, rounded up to the cent. */
+    promoMissingUsd(): string {
+        const missing = Math.ceil((this.promoMinUsd - this._activePurchaseUsd()) * 100) / 100;
+
+        return Number.isInteger(missing) ? String(missing) : missing.toFixed(2);
+    }
+
+    isPromoPreset(amount: number): boolean {
+        return amount === this.promoMinUsd && this.isDoublePromoAvailable();
     }
 
     /** Pay amount currently in the dialog, whether a preset or a typed custom value. */

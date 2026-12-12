@@ -7865,7 +7865,7 @@
                 "saveSettings": "Salvar Configurações",
                 "errors": {
                     "selectCard": "Por favor, selecione um método de pagamento para recarga automática",
-                    "rechargeRange": "O valor da recarga deve estar entre $49 e $2000",
+                    "rechargeRange": "O valor da recarga deve estar entre $10 e $2000",
                     "thresholdRange": "O limite deve estar entre $10 e $1990",
                     "saveFailed": "Falha ao atualizar as configurações de recarga automática"
                 }
@@ -7908,7 +7908,10 @@
             "change": "Alterar",
             "customAmount": "Valor Personalizado",
             "enterAmount": "Digite o valor",
-            "minimum": "Mínimo $49",
+            "minimum": "Mínimo $10",
+            "promoNudge": "Adicione US$ {{missingUsd}} para receber o dobro de créditos",
+            "promoNudgeMultiplier": "Adicione US$ {{missingUsd}} para receber {{multiplier}}x créditos",
+            "promoFrom": "Recargas de US$ {{minUsd}} ou mais recebem o dobro de créditos. Recargas menores não recebem créditos de bônus.",
             "paymentMethod": "Método de Pagamento",
             "savedCard": "Cartão salvo",
             "addCardButton": "Adicionar cartão",
@@ -7939,7 +7942,7 @@
             "cancel": "Cancelar",
             "success": "Créditos comprados com sucesso!",
             "errors": {
-                "minimumAmount": "O valor mínimo de compra é $49",
+                "minimumAmount": "O valor mínimo de compra é $10",
                 "invalidAmount": "Por favor, digite um valor válido",
                 "purchaseFailed": "Compra falhou. Tente novamente.",
                 "kycRequired": "Verificação KYC necessária",

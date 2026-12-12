@@ -7865,7 +7865,7 @@
                 "saveSettings": "설정 저장",
                 "errors": {
                     "selectCard": "자동 충전을 위한 결제 수단을 선택하세요",
-                    "rechargeRange": "충전 금액은 $49에서 $2000 사이여야 합니다",
+                    "rechargeRange": "충전 금액은 $10에서 $2000 사이여야 합니다",
                     "thresholdRange": "임계값은 에서  사이여야 합니다",
                     "saveFailed": "자동 충전 설정 업데이트 실패"
                 }
@@ -7908,7 +7908,10 @@
             "change": "변경",
             "customAmount": "사용자 지정 금액",
             "enterAmount": "금액 입력",
-            "minimum": "최소 $49",
+            "minimum": "최소 $10",
+            "promoNudge": "${{missingUsd}}를 더 추가하면 크레딧이 두 배가 됩니다",
+            "promoNudgeMultiplier": "${{missingUsd}}를 더 추가하면 크레딧이 {{multiplier}}배가 됩니다",
+            "promoFrom": "${{minUsd}} 이상 충전 시 크레딧이 두 배가 됩니다. 그보다 적은 금액에는 보너스 크레딧이 없습니다.",
             "paymentMethod": "결제 수단",
             "savedCard": "저장된 카드",
             "addCardButton": "카드 추가",
@@ -7939,7 +7942,7 @@
             "cancel": "취소",
             "success": "크레딧 구매 성공!",
             "errors": {
-                "minimumAmount": "최소 구매 금액은 $49입니다",
+                "minimumAmount": "최소 구매 금액은 $10입니다",
                 "invalidAmount": "유효한 금액을 입력하세요",
                 "purchaseFailed": "구매 실패. 다시 시도하세요.",
                 "kycRequired": "KYC 인증 필요",
