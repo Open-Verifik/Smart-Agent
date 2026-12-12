@@ -68,6 +68,11 @@
                             [disabled]="loading"
                         >
                             <span>${{ amount }}</span>
+                            <span
+                                *ngIf="isPromoPreset(amount)"
+                                class="ml-2 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white"
+                                >{{ promoMultiplier() }}x</span
+                            >
                         </button>
                     </div>
 
@@ -105,7 +110,31 @@
                         {{ 'addCredits.purchaseDialog.maximum' | transloco }}
                         ${{ maxPurchaseUsd | number: '1.0-0' }}
                     </p>
+                    <p *ngIf="isDoublePromoAvailable()" class="text-xs text-emerald-700 dark:text-emerald-400">
+                        {{ 'addCredits.purchaseDialog.promoFrom' | transloco: { minUsd: promoMinUsd } }}
+                    </p>
                 </ng-container>
+
+                <div
+                    *ngIf="showPromoNudge()"
+                    class="flex gap-3 rounded-xl border border-emerald-200/90 bg-emerald-50 px-4 py-3 text-sm dark:border-emerald-800 dark:bg-emerald-950/40"
+                >
+                    <mat-icon
+                        class="shrink-0 text-emerald-700 dark:text-emerald-400"
+                        style="width: 22px; height: 22px; font-size: 22px"
+                        >bolt</mat-icon
+                    >
+                    <p class="m-0 flex-1 leading-relaxed text-emerald-950 dark:text-emerald-50">
+                        {{
+                            (promoMultiplier() === 2
+                                ? 'addCredits.purchaseDialog.promoNudge'
+                                : 'addCredits.purchaseDialog.promoNudgeMultiplier'
+                            )
+                                | transloco
+                                    : { missingUsd: promoMissingUsd(), multiplier: promoMultiplier() }
+                        }}
+                    </p>
+                </div>
 
                 <div
                     *ngIf="showBringBackCreditsHint()"

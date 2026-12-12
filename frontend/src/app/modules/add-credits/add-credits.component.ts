@@ -27,6 +27,7 @@ import { SubscriptionService } from '../subscription-plans/subscription.service'
 import { AutoRechargeSettingsComponent } from './auto-recharge-settings/auto-recharge-settings.component';
 import { PaymentCardComponent } from './payment-card/payment-card.component';
 import { PurchaseCreditsDialogComponent } from './purchase-credits-dialog/purchase-credits-dialog.component';
+import { DOUBLE_PROMO_MIN_USD } from './add-credits.constants';
 import { CreditsService } from './services/credits.service';
 import {
     BoldConfirmData,
@@ -119,7 +120,7 @@ export class AddCreditsComponent implements OnInit {
     });
 
     weekOneUsd50PromoMinLabel = computed(
-        () => `$${this.weekOneUsd50Promotion()?.minPurchaseUsd ?? 49}`,
+        () => `${Math.max(this.weekOneUsd50Promotion()?.minPurchaseUsd ?? DOUBLE_PROMO_MIN_USD, DOUBLE_PROMO_MIN_USD)}`,
     );
 
     weekOneUsd50PromoMaxBonusLabel = computed(

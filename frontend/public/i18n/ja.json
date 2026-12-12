@@ -7865,7 +7865,7 @@
                 "saveSettings": "設定を保存",
                 "errors": {
                     "selectCard": "自動チャージの支払い方法を選択してください",
-                    "rechargeRange": "チャージ金額は $49 から $2000 の間である必要があります",
+                    "rechargeRange": "チャージ金額は $10 から $2000 の間である必要があります",
                     "thresholdRange": "しきい値はからの間である必要があります",
                     "saveFailed": "自動チャージ設定の更新に失敗しました"
                 }
@@ -7908,7 +7908,10 @@
             "change": "変更",
             "customAmount": "カスタム金額",
             "enterAmount": "金額を入力",
-            "minimum": "最小 $49",
+            "minimum": "最小 $10",
+            "promoNudge": "あと${{missingUsd}}追加すると、クレジットが2倍になります",
+            "promoNudgeMultiplier": "あと${{missingUsd}}追加すると、クレジットが{{multiplier}}倍になります",
+            "promoFrom": "${{minUsd}}以上のチャージでクレジットが2倍になります。それ未満のチャージにはボーナスクレジットは付きません。",
             "paymentMethod": "支払い方法",
             "savedCard": "保存済みカード",
             "addCardButton": "カードを追加",
@@ -7939,7 +7942,7 @@
             "cancel": "キャンセル",
             "success": "クレジットの購入に成功しました！",
             "errors": {
-                "minimumAmount": "最小購入金額は $49 です",
+                "minimumAmount": "最小購入金額は $10 です",
                 "invalidAmount": "有効な金額を入力してください",
                 "purchaseFailed": "購入に失敗しました。もう一度お試しください。",
                 "kycRequired": "KYC認証が必要です",

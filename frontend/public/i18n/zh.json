@@ -7865,7 +7865,7 @@
                 "saveSettings": "保存设置",
                 "errors": {
                     "selectCard": "请选择自动充值的支付方式",
-                    "rechargeRange": "充值金额必须在 $49 到 $2000 之间",
+                    "rechargeRange": "充值金额必须在 $10 到 $2000 之间",
                     "thresholdRange": "阈值必须在到之间",
                     "saveFailed": "更新自动充值设置失败"
                 }
@@ -7908,7 +7908,10 @@
             "change": "更改",
             "customAmount": "自定义金额",
             "enterAmount": "输入金额",
-            "minimum": "最低 $49",
+            "minimum": "最低 $10",
+            "promoNudge": "再增加 ${{missingUsd}}，即可获得双倍积分",
+            "promoNudgeMultiplier": "再增加 ${{missingUsd}}，即可获得 {{multiplier}} 倍积分",
+            "promoFrom": "充值 ${{minUsd}} 或以上可获得双倍积分；低于该金额不赠送奖励积分。",
             "paymentMethod": "支付方式",
             "savedCard": "已保存的卡",
             "addCardButton": "添加银行卡",
@@ -7939,7 +7942,7 @@
             "cancel": "取消",
             "success": "积分购买成功！",
             "errors": {
-                "minimumAmount": "最低购买金额为 $49",
+                "minimumAmount": "最低购买金额为 $10",
                 "invalidAmount": "请输入有效金额",
                 "purchaseFailed": "购买失败。请重试。",
                 "kycRequired": "需要KYC验证",

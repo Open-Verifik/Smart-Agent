@@ -7865,7 +7865,7 @@
                 "saveSettings": "Enregistrer les paramètres",
                 "errors": {
                     "selectCard": "Veuillez sélectionner une méthode de paiement pour le rechargement automatique",
-                    "rechargeRange": "Le montant de la recharge doit être entre 49$ et 2000$",
+                    "rechargeRange": "Le montant de la recharge doit être entre 10$ et 2000$",
                     "thresholdRange": "Le seuil doit être entre 10$ et 1990$",
                     "saveFailed": "Échec de la mise à jour des paramètres de rechargement automatique"
                 }
@@ -7908,7 +7908,10 @@
             "change": "Modifier",
             "customAmount": "Montant personnalisé",
             "enterAmount": "Entrer le montant",
-            "minimum": "Minimum 49$",
+            "minimum": "Minimum 10$",
+            "promoNudge": "Ajoutez {{missingUsd}} $ pour obtenir le double de crédits",
+            "promoNudgeMultiplier": "Ajoutez {{missingUsd}} $ pour obtenir {{multiplier}}x crédits",
+            "promoFrom": "Les recharges de {{minUsd}} $ ou plus reçoivent le double de crédits. Les recharges inférieures ne donnent pas de crédits bonus.",
             "paymentMethod": "Méthode de paiement",
             "savedCard": "Carte enregistrée",
             "addCardButton": "Ajouter une carte",
@@ -7939,7 +7942,7 @@
             "cancel": "Annuler",
             "success": "Crédits achetés avec succès !",
             "errors": {
-                "minimumAmount": "Le montant minimum d'achat est de 49$",
+                "minimumAmount": "Le montant minimum d'achat est de 10$",
                 "invalidAmount": "Veuillez entrer un montant valide",
                 "purchaseFailed": "L'achat a échoué. Veuillez réessayer.",
                 "kycRequired": "Vérification KYC requise",
