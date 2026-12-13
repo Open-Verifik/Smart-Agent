@@ -153,6 +153,62 @@
                     </div>
                 </div>
             </section>
+
+            <!-- UX-8: Dismissible "What's New: One Global Subscription & Lower Biometric Pricing" Card -->
+            <section
+                *ngIf="showWhatsNewBillingCard"
+                data-testid="whats-new-billing-card"
+                class="relative overflow-hidden rounded-2xl border border-sky-200/90 bg-gradient-to-r from-sky-50 via-blue-50/75 to-indigo-50/80 px-5 py-4 shadow-sm dark:border-sky-900/60 dark:from-sky-950/50 dark:via-blue-950/40 dark:to-indigo-950/40 md:px-6"
+            >
+                <div class="flex items-start justify-between gap-4">
+                    <div class="flex min-w-0 items-start gap-3">
+                        <div
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-600/15 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300"
+                        >
+                            <mat-icon>auto_awesome</mat-icon>
+                        </div>
+                        <div class="min-w-0 space-y-1.5">
+                            <span
+                                class="inline-flex items-center rounded-full border border-sky-200 bg-white/80 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-sky-800 dark:border-sky-800 dark:bg-sky-950/70 dark:text-sky-200"
+                            >
+                                What's New in Your Billing
+                            </span>
+                            <h2 class="text-base font-semibold text-sky-950 dark:text-sky-50">
+                                What's New: One Global Subscription &amp; Lower Biometric Pricing
+                            </h2>
+                            <p class="text-sm leading-relaxed text-sky-900/85 dark:text-sky-100/85">
+                                One plan now unlocks discounts across SmartCheck, SmartEnroll, SmartAccess, HumanID, and SmartBusiness — with zero separate per-product subscriptions.
+                            </p>
+                            <div class="flex flex-wrap gap-2 pt-1 text-xs font-medium text-sky-900 dark:text-sky-100">
+                                <span class="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 ring-1 ring-sky-200/80 dark:bg-gray-900/60 dark:ring-sky-800/70">
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-sky-600 dark:text-sky-300">savings</mat-icon>
+                                    Lower HumanID (from $0.070) &amp; Scan Agent OCR (from $0.025)
+                                </span>
+                                <span class="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 ring-1 ring-sky-200/80 dark:bg-gray-900/60 dark:ring-sky-800/70">
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-sky-600 dark:text-sky-300">verified</mat-icon>
+                                    Zero double-billing MAU waiver for HumanID Active Users
+                                </span>
+                                <span class="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 ring-1 ring-sky-200/80 dark:bg-gray-900/60 dark:ring-sky-800/70">
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-sky-600 dark:text-sky-300">event_available</mat-icon>
+                                    Top-up credits valid for 12 months
+                                </span>
+                                <span class="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 ring-1 ring-sky-200/80 dark:bg-gray-900/60 dark:ring-sky-800/70">
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-sky-600 dark:text-sky-300">shield</mat-icon>
+                                    60-day face-storage grace for legacy accounts
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sky-700/80 transition hover:bg-sky-100 hover:text-sky-950 dark:text-sky-300 dark:hover:bg-sky-900/60"
+                        aria-label="Dismiss billing update"
+                        (click)="dismissWhatsNewBillingCard()"
+                    >
+                        <mat-icon class="!h-4 !w-4 !text-[18px]">close</mat-icon>
+                    </button>
+                </div>
+            </section>
             <!-- ================================================== -->
             <!-- CURRENT PLAN VIEW                                   -->
             <!-- ================================================== -->
@@ -1129,71 +1185,53 @@
                                 </p>
                             </div>
 
-                            <!-- Pricing block -->
-                            <div class="plan-card-content mb-2">
-                                <ng-container
-                                    *ngIf="requestsPerMonth <= 0; else planPricingWhenEstimating"
-                                >
-                                    <div class="flex items-baseline gap-1">
-                                        <span
-                                            class="text-lg font-semibold text-stone-700 dark:text-stone-200"
-                                            >$</span
-                                        >
-                                        <span
-                                            class="text-4xl font-bold tracking-tight text-stone-950 dark:text-white"
-                                            >{{ plan.amount | number: '1.0-0' }}</span
-                                        >
-                                        <span class="text-sm text-stone-500 dark:text-stone-400"
-                                            >/{{
-                                                'subscriptionPlans.interval.' + plan.interval
-                                                    | transloco
-                                            }}</span
-                                        >
-                                    </div>
-                                    <p
-                                        *ngIf="plan.interval === 'year'"
-                                        class="mt-2 text-xs text-stone-500 dark:text-stone-400"
-                                    >
-                                        ${{ getAmountByMonth(plan) }}/{{
-                                            'subscriptionPlans.interval.month' | transloco
-                                        }}
-                                        {{ 'subscriptionPlans.billedAnnually' | transloco }}
-                                    </p>
-                                </ng-container>
-                                <ng-template #planPricingWhenEstimating>
+                            <!-- Pricing block (UX-1: True monthly price + included credits & unit rate hero) -->
+                            <div
+                                class="plan-card-content mb-2"
+                                *ngIf="getTierHighlights(plan) as tier"
+                            >
+                                <div class="flex items-baseline gap-1">
                                     <span
-                                        class="block text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400"
+                                        class="text-lg font-semibold text-stone-700 dark:text-stone-200"
+                                        >$</span
                                     >
-                                        {{
-                                            'subscriptionPlans.requestSlider.estimatedTotal'
+                                    <span
+                                        class="text-4xl font-bold tracking-tight text-stone-950 dark:text-white"
+                                        >{{ plan.amount | number: '1.0-0' }}</span
+                                    >
+                                    <span class="text-sm text-stone-500 dark:text-stone-400"
+                                        >/{{
+                                            'subscriptionPlans.interval.' + plan.interval
                                                 | transloco
-                                        }}
-                                    </span>
-                                    <div class="mt-2 flex items-baseline gap-1">
-                                        <span
-                                            class="text-lg font-semibold text-stone-700 dark:text-stone-200"
-                                            >$</span
-                                        >
-                                        <span
-                                            class="text-4xl font-bold tracking-tight text-stone-950 dark:text-white"
-                                            >{{
-                                                getDisplayEstimatedTotal(plan) | number: '1.0-0'
-                                            }}</span
-                                        >
-                                        <span class="text-sm text-stone-500 dark:text-stone-400"
-                                            >/{{
-                                                (selectedInterval === 'year'
-                                                    ? 'subscriptionPlans.interval.year'
-                                                    : 'subscriptionPlans.interval.month'
-                                                ) | transloco
-                                            }}</span
-                                        >
-                                    </div>
-                                </ng-template>
+                                        }}</span
+                                    >
+                                </div>
+                                <p
+                                    *ngIf="plan.interval === 'year'"
+                                    class="mt-1.5 text-xs text-stone-500 dark:text-stone-400"
+                                >
+                                    ${{ getAmountByMonth(plan) }}/{{
+                                        'subscriptionPlans.interval.month' | transloco
+                                    }}
+                                    {{ 'subscriptionPlans.billedAnnually' | transloco }}
+                                </p>
+                                <p
+                                    class="mt-2 inline-flex items-center gap-1 rounded-full border border-emerald-200/90 bg-emerald-50/90 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300"
+                                >
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">bolt</mat-icon>
+                                    <ng-container *ngIf="getBaseMonthlyAmount(plan) > 0; else paygCreditsPill">
+                                        100% converts to Unified Credits (${{
+                                            getBaseMonthlyAmount(plan) | number: '1.0-0'
+                                        }}/mo)
+                                    </ng-container>
+                                    <ng-template #paygCreditsPill>
+                                        Pay-as-you-go Unified Credits
+                                    </ng-template>
+                                </p>
 
-                                <!-- Per-request panel -->
+                                <!-- True Unit Rate & Included Perks Panel -->
                                 <div
-                                    class="relative mt-5 overflow-hidden rounded-xl p-4"
+                                    class="relative mt-4 overflow-hidden rounded-xl p-4"
                                     [ngClass]="
                                         isRecommendedPlan(plan)
                                             ? 'plan-rate border border-indigo-100/80 dark:border-indigo-900/40'
@@ -1219,26 +1257,13 @@
                                                     : 'text-stone-500 dark:text-stone-400'
                                             "
                                         >
-                                            {{
-                                                (requestsPerMonth > 0
-                                                    ? 'subscriptionPlans.card.avgPerRequest'
-                                                    : 'subscriptionPlans.card.ratePerRequest'
-                                                ) | transloco
-                                            }}
+                                            {{ 'subscriptionPlans.card.ratePerRequest' | transloco }}
                                             <mat-icon
                                                 class="!h-3.5 !w-3.5 cursor-help !text-[14px] opacity-70"
                                                 tabindex="0"
                                                 [matTooltip]="
-                                                    requestsPerMonth > 0
-                                                        ? ('subscriptionPlans.card.avgPerRequestHint'
-                                                          | transloco
-                                                              : {
-                                                                    requests:
-                                                                        (requestsPerMonth
-                                                                        | number: '1.0-0'),
-                                                                })
-                                                        : ('subscriptionPlans.card.pricePerRequestHint'
-                                                          | transloco)
+                                                    'subscriptionPlans.card.pricePerRequestHint'
+                                                        | transloco
                                                 "
                                                 >info</mat-icon
                                             >
@@ -1247,7 +1272,8 @@
                                             <span
                                                 class="text-3xl font-bold tabular-nums tracking-tight text-stone-950 dark:text-white"
                                                 >${{
-                                                    getAverageCostPerRequest(plan) | number: '1.2-3'
+                                                    getEffectiveCostPerRequest(plan)
+                                                        | number: '1.2-3'
                                                 }}</span
                                             >
                                             <span
@@ -1258,9 +1284,14 @@
                                                 }}</span
                                             >
                                         </div>
+                                        <p
+                                            class="mt-1 text-xs font-medium text-emerald-700 dark:text-emerald-300"
+                                        >
+                                            {{ tier.smartCheckDiscountLabel }}
+                                        </p>
 
                                         <ul
-                                            class="mt-3 space-y-2 border-t pt-3 text-sm text-stone-700 dark:text-stone-300"
+                                            class="mt-3 space-y-2 border-t pt-3 text-xs text-stone-700 dark:text-stone-300"
                                             [ngClass]="
                                                 isRecommendedPlan(plan)
                                                     ? 'border-indigo-200/70 dark:border-indigo-800/50'
@@ -1269,17 +1300,17 @@
                                         >
                                             <li
                                                 *ngIf="getIncludedRequestsDisplay(plan) as included"
-                                                class="flex gap-2"
+                                                class="flex items-start gap-2"
                                             >
                                                 <span
-                                                    class="flex h-5 w-4 shrink-0 items-center justify-center text-emerald-600 dark:text-emerald-400"
+                                                    class="flex h-4 w-4 shrink-0 items-center justify-center text-emerald-600 dark:text-emerald-400"
                                                 >
                                                     <mat-icon
-                                                        class="!h-4 !w-4 !text-[16px] !leading-none"
+                                                        class="!h-4 !w-4 !text-[15px] !leading-none"
                                                         >check_circle</mat-icon
                                                     >
                                                 </span>
-                                                <span class="leading-5">{{
+                                                <span class="leading-4">{{
                                                     'subscriptionPlans.card.includedRequests'
                                                         | transloco
                                                             : {
@@ -1288,27 +1319,56 @@
                                                               }
                                                 }}</span>
                                             </li>
-                                            <li *ngIf="requestsPerMonth > 0" class="flex gap-2">
+                                            <li class="flex items-start gap-2">
                                                 <span
-                                                    class="flex h-5 w-4 shrink-0 items-center justify-center text-stone-400"
+                                                    class="flex h-4 w-4 shrink-0 items-center justify-center text-sky-600 dark:text-sky-400"
                                                 >
                                                     <mat-icon
-                                                        class="!h-4 !w-4 !text-[16px] !leading-none"
-                                                        >add_circle_outline</mat-icon
+                                                        class="!h-4 !w-4 !text-[15px] !leading-none"
+                                                        >face</mat-icon
                                                     >
                                                 </span>
-                                                <span class="leading-5">{{
-                                                    'subscriptionPlans.card.extraRate'
-                                                        | transloco
-                                                            : {
-                                                                  price:
-                                                                      (getEffectiveCostPerRequest(
-                                                                          plan
-                                                                      ) | number: '1.2-4'),
-                                                              }
-                                                }}</span>
+                                                <span class="leading-4">
+                                                    <strong>{{ tier.humanIdPrice }}</strong> HumanID
+                                                    · <strong>{{ tier.scanAgentPrice }}</strong>
+                                                    Scan Agent OCR
+                                                </span>
+                                            </li>
+                                            <li class="flex items-start gap-2">
+                                                <span
+                                                    class="flex h-4 w-4 shrink-0 items-center justify-center text-indigo-600 dark:text-indigo-400"
+                                                >
+                                                    <mat-icon
+                                                        class="!h-4 !w-4 !text-[15px] !leading-none"
+                                                        >groups</mat-icon
+                                                    >
+                                                </span>
+                                                <span class="leading-4">
+                                                    <strong>{{ tier.freeMauLabel }}</strong>
+                                                    SmartAccess / mo
+                                                </span>
                                             </li>
                                         </ul>
+
+                                        <!-- Subtle helper note ONLY when slider exceeds included credits -->
+                                        <p
+                                            *ngIf="getBlendedCostWhenOverIncluded(plan) as blended"
+                                            class="mt-3 border-t border-dashed border-stone-200/90 pt-2.5 text-[11px] leading-4 text-stone-500 dark:border-gray-700 dark:text-stone-400"
+                                        >
+                                            At {{ requestsPerMonth | number: '1.0-0' }} req/mo:
+                                            est.
+                                            <strong class="text-stone-800 dark:text-stone-200"
+                                                >${{
+                                                    getDisplayEstimatedTotal(plan) | number: '1.0-0'
+                                                }}/{{
+                                                    (selectedInterval === 'year'
+                                                        ? 'subscriptionPlans.interval.year'
+                                                        : 'subscriptionPlans.interval.month'
+                                                    ) | transloco
+                                                }}</strong
+                                            >
+                                            (~${{ blended | number: '1.2-3' }}/req blended)
+                                        </p>
                                     </div>
                                 </div>
                             </div>
@@ -1373,6 +1433,136 @@
                     </button>
                 </div>
             </ng-container>
+
+            <!-- UX-6: How Your Unified Credits Work Explainer Card -->
+            <section
+                data-testid="unified-credits-explainer"
+                class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70 md:p-6"
+            >
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <span
+                            class="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-800 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-300"
+                        >
+                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">account_balance_wallet</mat-icon>
+                            Unified Wallet
+                        </span>
+                        <h2 class="mt-1.5 text-lg font-semibold text-stone-950 dark:text-white">
+                            How Your Unified Credits Work
+                        </h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span
+                            *ngIf="userCredits !== null"
+                            class="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-semibold text-stone-800 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-100"
+                        >
+                            Available Balance:
+                            <span class="tabular-nums text-sky-700 dark:text-sky-300"
+                                >${{ userCredits | number: '1.2-2' }}</span
+                            >
+                        </span>
+                        <a
+                            routerLink="/add-credits"
+                            class="inline-flex items-center gap-1.5 rounded-xl bg-stone-950 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-stone-800 dark:bg-white dark:text-stone-950 dark:hover:bg-stone-200"
+                        >
+                            <mat-icon class="!h-4 !w-4 !text-[16px]">autorenew</mat-icon>
+                            {{
+                                autoRechargeEnabled
+                                    ? 'Manage Auto-Recharge & Top-Ups'
+                                    : 'Top Up or Enable Auto-Recharge'
+                            }}
+                        </a>
+                    </div>
+                </div>
+
+                <div class="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+                    <div
+                        class="rounded-xl border border-stone-200/80 bg-stone-50/80 p-4 dark:border-gray-800 dark:bg-gray-950/60"
+                    >
+                        <div class="flex items-center gap-2 text-stone-950 dark:text-white">
+                            <mat-icon class="!h-5 !w-5 !text-[20px] text-indigo-600 dark:text-indigo-400"
+                                >calendar_month</mat-icon
+                            >
+                            <h3 class="text-sm font-semibold">Monthly Plan Credits</h3>
+                        </div>
+                        <p class="mt-1.5 text-xs leading-5 text-stone-600 dark:text-stone-400">
+                            100% of your plan fee converts to credits. Monthly credits
+                            <strong>burn first</strong> and refresh automatically every billing cycle.
+                        </p>
+                    </div>
+
+                    <div
+                        class="rounded-xl border border-stone-200/80 bg-stone-50/80 p-4 dark:border-gray-800 dark:bg-gray-950/60"
+                    >
+                        <div class="flex items-center gap-2 text-stone-950 dark:text-white">
+                            <mat-icon class="!h-5 !w-5 !text-[20px] text-sky-600 dark:text-sky-400"
+                                >event_available</mat-icon
+                            >
+                            <h3 class="text-sm font-semibold">Top-Up Credits (12 Months)</h3>
+                        </div>
+                        <p class="mt-1.5 text-xs leading-5 text-stone-600 dark:text-stone-400">
+                            Extra top-ups stay valid for <strong>12 months</strong> and work across
+                            SmartCheck, SmartEnroll, SmartAccess, HumanID, and SmartBusiness.
+                        </p>
+                    </div>
+
+                    <div
+                        class="rounded-xl border border-stone-200/80 bg-stone-50/80 p-4 dark:border-gray-800 dark:bg-gray-950/60"
+                    >
+                        <div class="flex items-center justify-between gap-2 text-stone-950 dark:text-white">
+                            <div class="flex items-center gap-2">
+                                <mat-icon class="!h-5 !w-5 !text-[20px] text-emerald-600 dark:text-emerald-400"
+                                    >autorenew</mat-icon
+                                >
+                                <h3 class="text-sm font-semibold">Auto-Recharge</h3>
+                            </div>
+                            <span
+                                class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase"
+                                [ngClass]="
+                                    autoRechargeEnabled
+                                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                        : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                                "
+                            >
+                                {{ autoRechargeEnabled ? 'ON' : 'OFF' }}
+                            </span>
+                        </div>
+                        <p class="mt-1.5 text-xs leading-5 text-stone-600 dark:text-stone-400">
+                            Keeps live KYC &amp; API flows running without interruption when balance dips.
+                            <a
+                                routerLink="/add-credits"
+                                class="font-medium text-sky-700 underline-offset-4 hover:underline dark:text-sky-300"
+                                >Configure in Wallet →</a
+                            >
+                        </p>
+                    </div>
+
+                    <div
+                        class="rounded-xl border border-stone-200/80 bg-stone-50/80 p-4 dark:border-gray-800 dark:bg-gray-950/60"
+                    >
+                        <div class="flex items-center justify-between gap-2 text-stone-950 dark:text-white">
+                            <div class="flex items-center gap-2">
+                                <mat-icon class="!h-5 !w-5 !text-[20px] text-violet-600 dark:text-violet-400"
+                                    >science</mat-icon
+                                >
+                                <h3 class="text-sm font-semibold">Sandbox Mode</h3>
+                            </div>
+                            <span
+                                class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                            >
+                                $0.00
+                            </span>
+                        </div>
+                        <p class="mt-1.5 text-xs leading-5 text-stone-600 dark:text-stone-400">
+                            Sandbox Mode is always <strong>$0.00</strong> — test every API endpoint,
+                            KYC flow, and biometric check before spending credits.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Unified Global Per-Item Credit Pricing Matrix (All 4 Core Products) -->
+            <app-unified-pricing-matrix [focus]="pricingFocus"></app-unified-pricing-matrix>
         </div>
     </main>
 </div>

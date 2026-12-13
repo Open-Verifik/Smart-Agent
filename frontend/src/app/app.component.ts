@@ -8,12 +8,13 @@ import { AuthApiService } from 'app/core/services/auth-api.service';
 import { SessionService } from 'app/core/services/session.service';
 import { UserService } from 'app/core/user/user.service';
 import { OnboardingService } from 'app/core/services/onboarding.service';
+import { OnboardingWizardComponent } from 'app/modules/onboarding-wizard/onboarding-wizard.component';
 
 @Component({
     selector: 'app-root',
     templateUrl: './app.component.html',
     styleUrls: ['./app.component.scss'],
-    imports: [RouterOutlet],
+    imports: [RouterOutlet, OnboardingWizardComponent],
 })
 export class AppComponent implements OnInit {
     private _authService = inject(AuthService);

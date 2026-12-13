@@ -101,6 +101,10 @@ export interface InvoiceSettings {
 export interface ClientSettings {
     _id?: string;
     accountType: string;
+    billingVersion?: 'v1_legacy' | 'v2_unified_credits';
+    biometricStorageEnabled?: boolean;
+    biometricStorageGraceEndsAt?: string | null;
+    biometricStorageGbBilled?: number;
     testAccount: boolean;
     invoiceSettings: InvoiceSettings;
     sendEmailNotifications: boolean;

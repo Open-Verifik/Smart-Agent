@@ -8,7 +8,11 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
-import { requiresHumanAuthnSubscription } from 'app/core/client-settings/override-conditions';
+import {
+    hasActiveUnmigratedLegacyPlan,
+    type UnifiedBillingSettingsSnapshot,
+} from '../../smart-enroll/projects/unified-billing.util';
+import { UnifiedCreditChipComponent } from '../../smart-enroll/projects/unified-credit-chip.component';
 import {
     TeamFilterSelectComponent,
     extractProjectTeam,
@@ -42,6 +46,7 @@ import { isIncompleteSmartAccessWizard, resumeStepIndex } from 'app/modules/smar
         RouterLink,
         TranslocoModule,
         TeamFilterSelectComponent,
+        UnifiedCreditChipComponent,
     ],
     templateUrl: './human-authn-projects.component.html',
     styleUrls: ['./human-authn-projects.component.scss'],
@@ -56,6 +61,7 @@ export class HumanAuthnProjectsComponent implements OnInit {
     loading = signal(true);
     error = signal<string | null>(null);
     noActivePlan = signal(false);
+    hasLegacyQuotaPlan = signal(false);
     selectedTeam = signal('');
     availableTeams = signal<TeamDto[]>([]);
 
@@ -84,21 +90,25 @@ export class HumanAuthnProjectsComponent implements OnInit {
         }
 
         forkJoin({
-            plans: this._projectsService.getActiveHumanAuthnPlans(),
-            settings: this._projectsService.getClientSettings(),
+            plans: this._projectsService
+                .getActiveHumanAuthnPlans()
+                .pipe(catchError(() => of({ data: [] }))),
+            settings: this._projectsService
+                .getClientSettings()
+                .pipe(catchError(() => of({ data: undefined }))),
         }).subscribe({
             next: ({ plans, settings }) => {
                 const rows = plans?.data ?? [];
-                if (!rows.length && requiresHumanAuthnSubscription(settings?.data)) {
-                    this.noActivePlan.set(true);
-                    this.loading.set(false);
-                    return;
-                }
+                const settingsData = settings?.data as UnifiedBillingSettingsSnapshot | undefined;
+                this.hasLegacyQuotaPlan.set(hasActiveUnmigratedLegacyPlan(settingsData, rows.length));
+                // UX-2: Never block project creation with a legacy HumanID subscription wall.
+                this.noActivePlan.set(false);
                 this._loadProjects();
             },
             error: () => {
-                this.error.set('humanAuthnProjects.plansLoadError');
-                this.loading.set(false);
+                this.hasLegacyQuotaPlan.set(false);
+                this.noActivePlan.set(false);
+                this._loadProjects();
             },
         });
     }
@@ -143,7 +153,7 @@ export class HumanAuthnProjectsComponent implements OnInit {
     }
 
     goToPlans(): void {
-        this._router.navigate(['/human-authn/plans']);
+        this._router.navigate(['/subscription-plans'], { queryParams: { focus: 'human-id' } });
     }
 
     createProject(): void {

@@ -51,6 +51,7 @@ interface SettingsPanel {
     badge?: string;
     staffOnly?: boolean;
     locked?: boolean;
+    route?: string;
     permission?: { resource: StaffResource; action?: StaffAction };
 }
 
@@ -177,6 +178,22 @@ export class SettingsComponent implements OnInit, OnDestroy {
             id: 'billing',
             title: 'settings.sections.billing',
             panels: [
+                {
+                    id: 'subscription_plans',
+                    icon: 'heroicons_outline:sparkles',
+                    title: 'nav.subscription_plans',
+                    description: 'nav.manage_subscription',
+                    route: '/subscription-plans',
+                    permission: { resource: 'billingSubscriptions', action: 'read' },
+                },
+                {
+                    id: 'add_credits',
+                    icon: 'heroicons_outline:plus-circle',
+                    title: 'nav.add_credits',
+                    description: 'nav.purchase_credits',
+                    route: '/add-credits',
+                    permission: { resource: 'billingCredits', action: 'read' },
+                },
                 {
                     id: 'billing_details',
                     icon: 'heroicons_outline:credit-card',
@@ -376,6 +393,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
                     from: `/settings/${slug}`,
                 },
             });
+            return;
+        }
+
+        if (panel?.route) {
+            void this._router.navigate([panel.route]);
             return;
         }
 

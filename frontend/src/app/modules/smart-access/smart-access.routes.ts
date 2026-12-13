@@ -5,10 +5,8 @@ export default [
     { path: '', redirectTo: 'projects', pathMatch: 'full' },
     {
         path: 'plans',
-        canActivate: [staffPermissionGuard],
-        data: { permission: { resource: 'billingSubscriptions' } },
-        loadComponent: () =>
-            import('./plans/smart-access-plans.component').then((m) => m.SmartAccessPlansComponent),
+        redirectTo: '/subscription-plans',
+        pathMatch: 'full',
     },
     {
         path: 'projects',
