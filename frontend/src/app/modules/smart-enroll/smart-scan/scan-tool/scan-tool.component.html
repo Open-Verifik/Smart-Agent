@@ -705,6 +705,72 @@
                         </div>
                     }
 
+                    <!-- UX-4: OCR Engine Selector (defaults to Scan Agent ★) -->
+                    <div
+                        class="rounded-2xl border border-stone-200/90 bg-stone-50/70 p-4 dark:border-gray-700 dark:bg-gray-800/40"
+                        data-testid="smart-scan-ocr-engine-selector"
+                    >
+                        <div class="mb-3 flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-300">
+                                OCR Engine
+                            </span>
+                            <span class="text-xs text-stone-500 dark:text-stone-400">
+                                Default: Scan Agent ★
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <button
+                                type="button"
+                                (click)="ocrEngine = 'SCAN_AGENT'"
+                                class="flex flex-col items-start gap-1.5 rounded-xl border p-3.5 text-left transition"
+                                [ngClass]="
+                                    ocrEngine === 'SCAN_AGENT'
+                                        ? 'border-sky-500 bg-sky-50/80 ring-1 ring-sky-500 dark:border-sky-400 dark:bg-sky-950/40 dark:ring-sky-400'
+                                        : 'border-stone-200 bg-white hover:border-stone-300 dark:border-gray-700 dark:bg-gray-900/60 dark:hover:border-gray-600'
+                                "
+                            >
+                                <div class="flex w-full items-center justify-between gap-2">
+                                    <span class="text-sm font-semibold text-stone-950 dark:text-white">
+                                        Scan Agent ★
+                                    </span>
+                                    <span
+                                        class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                    >
+                                        Recommended · from $0.025
+                                    </span>
+                                </div>
+                                <p class="text-xs leading-4 text-stone-600 dark:text-stone-400">
+                                    Fast AI extraction for IDs, passports &amp; custom documents ($0.070 PAYG).
+                                </p>
+                            </button>
+
+                            <button
+                                type="button"
+                                (click)="ocrEngine = 'SCAN_STUDIO'"
+                                class="flex flex-col items-start gap-1.5 rounded-xl border p-3.5 text-left transition"
+                                [ngClass]="
+                                    ocrEngine === 'SCAN_STUDIO'
+                                        ? 'border-sky-500 bg-sky-50/80 ring-1 ring-sky-500 dark:border-sky-400 dark:bg-sky-950/40 dark:ring-sky-400'
+                                        : 'border-stone-200 bg-white hover:border-stone-300 dark:border-gray-700 dark:bg-gray-900/60 dark:hover:border-gray-600'
+                                "
+                            >
+                                <div class="flex w-full items-center justify-between gap-2">
+                                    <span class="text-sm font-semibold text-stone-950 dark:text-white">
+                                        Scan Studio v3
+                                    </span>
+                                    <span
+                                        class="rounded-full bg-stone-200/80 px-2 py-0.5 text-[10px] font-semibold text-stone-700 dark:bg-gray-700 dark:text-stone-200"
+                                    >
+                                        Specialized MRZ/PDF417 · from $0.125
+                                    </span>
+                                </div>
+                                <p class="text-xs leading-4 text-stone-600 dark:text-stone-400">
+                                    Specialized MRZ &amp; PDF417 barcode extraction engine ($0.200 PAYG).
+                                </p>
+                            </button>
+                        </div>
+                    </div>
+
                     <div class="flex flex-wrap gap-3 pt-2">
                         <button
                             mat-flat-button

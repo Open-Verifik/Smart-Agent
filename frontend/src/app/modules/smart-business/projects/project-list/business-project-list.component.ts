@@ -23,6 +23,7 @@ import { SmartBusinessService } from '../../smart-business.service';
 import { BusinessProject, BusinessProjectFlow } from '../../smart-business.types';
 import { BUSINESS_VERIFY_STYLES } from '../setup/business-setup.types';
 import { isIncompleteSmartAccessWizard, resumeStepIndex } from 'app/modules/smart-access/projects/setup/smart-access-setup-draft.util';
+import { UnifiedCreditChipComponent } from 'app/modules/smart-enroll/projects/unified-credit-chip.component';
 
 @Component({
     selector: 'business-project-list',
@@ -40,6 +41,7 @@ import { isIncompleteSmartAccessWizard, resumeStepIndex } from 'app/modules/smar
         TranslocoModule,
         HasStaffPermissionDirective,
         TeamFilterSelectComponent,
+        UnifiedCreditChipComponent,
     ],
     templateUrl: './business-project-list.component.html',
     styleUrls: ['./business-project-list.component.scss'],

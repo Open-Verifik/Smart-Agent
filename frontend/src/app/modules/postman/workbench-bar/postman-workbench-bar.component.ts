@@ -16,6 +16,7 @@ import {
     localizedCatalogFallbackTitle,
     resolvePostmanEndpointCopy,
 } from '../postman-endpoint-copy.util';
+import type { PostmanExplorerMode } from '../postman-explorer-scope.util';
 import { ApiEndpoint } from '../postman.types';
 
 @Component({
@@ -115,6 +116,21 @@ import { ApiEndpoint } from '../postman.types';
                             </div>
                         }
                     </nav>
+                } @else if (explorerMode() !== 'smartcheck') {
+                    <div class="flex min-w-0 items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                        <mat-icon
+                            class="!h-4 !w-4 !text-[16px] text-indigo-600 dark:text-sky-400"
+                            aria-hidden="true"
+                            >{{ explorerMode() === 'human-id' ? 'fingerprint' : 'verified_user' }}</mat-icon
+                        >
+                        <span class="truncate font-semibold text-slate-800 dark:text-slate-100">
+                            {{
+                                explorerMode() === 'human-id'
+                                    ? 'HumanID API Explorer'
+                                    : 'SmartEnroll & Biometrics API Explorer'
+                            }}
+                        </span>
+                    </div>
                 } @else if (selectedCountry()) {
                     @let flag = countryFlag(selectedCountry()!);
                     <div class="flex min-w-0 items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -554,6 +570,7 @@ export class PostmanWorkbenchBarComponent {
     readonly isSandbox = input(false);
     readonly isAuthenticated = input(false);
     readonly selectedCountry = input<string | null>(null);
+    readonly explorerMode = input<PostmanExplorerMode>('smartcheck');
     readonly tourSeen = input(false);
 
     readonly openMobileSidebar = output<void>();

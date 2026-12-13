@@ -25,6 +25,7 @@ import {
 import {
     CatalogCountryRow,
     DEFAULT_POSTMAN_COUNTRY,
+    WORLD_CATALOG_COUNTRY,
     catalogCountryScope,
     catalogNeedsDetailHydration,
     countryCacheKey,
@@ -33,6 +34,13 @@ import {
     extractFeatureRows,
     isCatalogTransportFailure,
 } from './postman-catalog.util';
+import {
+    PostmanExplorerMode,
+    endpointMatchesExplorerMode,
+    explorerEndpointRank,
+    explorerSectionSortOrder,
+    resolveExplorerSection,
+} from './postman-explorer-scope.util';
 import {
     canonicalPostmanCountryName,
     expandPostmanCountryQueryVariants,
@@ -109,15 +117,53 @@ export class PostmanService {
 
     endpoints = signal<ApiEndpoint[]>(API_ENDPOINTS);
 
+    /** Product explorer scope: smartcheck (default country catalog), smartenroll (world biometrics/OCR/HumanID/OTP), or human-id. */
+    explorerMode = signal<PostmanExplorerMode>('smartcheck');
+
     /** When set, sidebar and explorer only show endpoints in these categories (or face_recognition codes). */
     categoryFilter = signal<string[] | null>(null);
 
     visibleEndpoints = computed(() => {
         const all = this.endpoints();
+        const mode = this.explorerMode();
+        if (mode !== 'smartcheck') {
+            return all
+                .filter((ep) => endpointMatchesExplorerMode(ep, mode))
+                .map((ep) => {
+                    const sec = resolveExplorerSection(ep, mode);
+                    return sec ? { ...ep, category: sec.label } : ep;
+                })
+                .sort(
+                    (a, b) =>
+                        explorerSectionSortOrder(a.category || '') - explorerSectionSortOrder(b.category || '') ||
+                        explorerEndpointRank(a) - explorerEndpointRank(b) ||
+                        (a.label || '').localeCompare(b.label || '')
+                );
+        }
         const categories = this.categoryFilter();
         if (!categories?.length) return all;
         return all.filter((ep) => isBiometricsEndpoint(ep.category, ep.code));
     });
+
+    setExplorerMode(mode: PostmanExplorerMode): void {
+        const prev = this.explorerMode();
+        this.explorerMode.set(mode);
+
+        if (mode !== 'smartcheck') {
+            const currentSelected = this.selectedEndpoint();
+            if (currentSelected && !endpointMatchesExplorerMode(currentSelected, mode)) {
+                this.selectedEndpoint.set(null);
+            }
+            this.selectedCountry.set(WORLD_CATALOG_COUNTRY);
+            this.loadFeaturesForCountries([WORLD_CATALOG_COUNTRY]);
+            return;
+        }
+
+        if (prev !== 'smartcheck' && this.selectedCountry() === WORLD_CATALOG_COUNTRY) {
+            this.selectedCountry.set(DEFAULT_POSTMAN_COUNTRY);
+            this.loadFeaturesForCountries(catalogCountryScope(DEFAULT_POSTMAN_COUNTRY));
+        }
+    }
 
     setCategoryFilter(categories: readonly string[] | null): void {
         this.categoryFilter.set(categories?.length ? [...categories] : null);
@@ -137,8 +183,11 @@ export class PostmanService {
     /** Transloco key for layout GET failure (optional toast copy) */
     layoutError = signal<string | null>(null);
 
-    /** When true, sidebar uses folder tree + Library; catalog-only grouping for guests. */
+    /** When true, sidebar uses folder tree + Library; catalog-only grouping for guests & product-scoped explorers. */
     useLayoutSidebar = computed(() => {
+        if (this.explorerMode() !== 'smartcheck') {
+            return false;
+        }
         if (!this.layoutLoaded()) {
             return false;
         }
