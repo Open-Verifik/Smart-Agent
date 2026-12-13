@@ -15,6 +15,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
@@ -40,6 +41,7 @@ import { getBusinessUserClientId } from '../utils/settings-business-user.util';
         MatButtonModule,
         MatIconModule,
         MatProgressSpinnerModule,
+        MatSlideToggleModule,
         MatSnackBarModule,
         TranslocoModule,
         SettingsBusinessAccountEmptyStateComponent,
@@ -59,7 +61,11 @@ export class DataRetentionSettingsComponent implements OnInit, OnChanges, OnDest
 
     loading = true;
     saving = false;
+    savingBiometricStorage = false;
     loaded = false;
+    settingsDocId: string | null = null;
+    biometricStorageEnabled = false;
+    biometricStorageGraceEndsAt: string | null = null;
     policy: RetentionPolicy = defaultRetentionPolicy();
 
     constructor(
@@ -115,7 +121,17 @@ export class DataRetentionSettingsComponent implements OnInit, OnChanges, OnDest
             )
             .subscribe({
                 next: (res) => {
-                    const doc = res?.data as { data?: StoredRetention } | undefined;
+                    const doc = res?.data as
+                        | {
+                              _id?: string;
+                              data?: StoredRetention;
+                              biometricStorageEnabled?: boolean;
+                              biometricStorageGraceEndsAt?: string | null;
+                          }
+                        | undefined;
+                    this.settingsDocId = doc?._id || null;
+                    this.biometricStorageEnabled = doc?.biometricStorageEnabled === true;
+                    this.biometricStorageGraceEndsAt = doc?.biometricStorageGraceEndsAt || null;
                     this.applyLoadedPolicy(doc?.data);
                 },
                 error: () => this.notify('settings.dataRetention.loadError', 4000),
@@ -156,6 +172,54 @@ export class DataRetentionSettingsComponent implements OnInit, OnChanges, OnDest
     onPolicyChange(policy: RetentionPolicy): void {
         this.policy = policy;
         this._cdr.markForCheck();
+    }
+
+    /** Toggle optional $10/GB/month biometric face storage (disabled by default; HumanID requires zero storage). */
+    onToggleBiometricStorage(enabled: boolean): void {
+        const clientId = this.userClientId;
+        if (!clientId || this.savingBiometricStorage) return;
+
+        const previous = this.biometricStorageEnabled;
+        this.biometricStorageEnabled = enabled;
+        this.savingBiometricStorage = true;
+        this._cdr.markForCheck();
+
+        const req$ = this.settingsDocId
+            ? this._settingsService.updateClientSettings(this.settingsDocId, {
+                  biometricStorageEnabled: enabled,
+              })
+            : this._settingsService.saveBillingConfig({
+                  client: clientId,
+                  biometricStorageEnabled: enabled,
+              });
+
+        req$
+            .pipe(
+                takeUntil(this._destroy$),
+                finalize(() => {
+                    this.savingBiometricStorage = false;
+                    this._cdr.markForCheck();
+                })
+            )
+            .subscribe({
+                next: (res) => {
+                    if (res?.data?._id) this.settingsDocId = res.data._id;
+                    this.biometricStorageEnabled = res?.data?.biometricStorageEnabled === true;
+                    this._snackBar.open(
+                        this.biometricStorageEnabled
+                            ? 'Biometric face storage enabled ($10/GB/month billed from Credits).'
+                            : 'Zero-face-storage mode active (recommended with HumanID).',
+                        'OK',
+                        { duration: 3500 }
+                    );
+                },
+                error: () => {
+                    this.biometricStorageEnabled = previous;
+                    this._snackBar.open('Could not update biometric storage setting.', 'OK', {
+                        duration: 4000,
+                    });
+                },
+            });
     }
 
     private applyLoadedPolicy(stored: StoredRetention | undefined): void {

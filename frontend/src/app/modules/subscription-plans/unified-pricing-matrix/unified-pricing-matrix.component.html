@@ -1,0 +1,158 @@
+<section
+    class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900"
+>
+    <!-- Unified Architecture & Cool Gradient Callout Header -->
+    <div
+        class="flex flex-col gap-4 border-b border-stone-200/80 px-5 py-5 dark:border-gray-800 md:px-6"
+    >
+        <div class="space-y-1">
+            <div
+                class="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-gradient-to-r from-indigo-50 via-blue-50 to-sky-50 px-3 py-1 text-[11px] font-semibold text-indigo-800 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-blue-950/50 dark:to-sky-950/50 dark:text-sky-200"
+            >
+                <span class="h-1.5 w-1.5 rounded-full bg-indigo-600 dark:bg-sky-400"></span>
+                <span>One Global Subscription · Unified Credits · Zero Face Storage</span>
+            </div>
+            <h2 class="text-lg font-semibold tracking-tight text-stone-950 dark:text-white">
+                Unified Per-Item Credit Pricing
+            </h2>
+            <p class="text-xs leading-5 text-stone-500 dark:text-stone-400">
+                Your single Global Subscription unlocks volume credit rates across
+                <strong class="font-medium text-stone-700 dark:text-stone-200">SmartCheck</strong>,
+                <strong class="font-medium text-stone-700 dark:text-stone-200">SmartEnroll</strong>,
+                <strong class="font-medium text-stone-700 dark:text-stone-200">SmartAccess</strong>,
+                and <strong class="font-medium text-stone-700 dark:text-stone-200">HumanID</strong>.
+                Top-up credits are valid for 12 months; Sandbox Mode is always $0.00.
+            </p>
+        </div>
+
+        <div
+            class="inline-flex w-fit max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-stone-200/90 bg-stone-100/80 p-1 dark:border-gray-700 dark:bg-gray-800/80"
+        >
+            <button
+                *ngFor="let tab of tabs"
+                type="button"
+                (click)="setTab(tab.id)"
+                class="shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all"
+                [ngClass]="
+                    activeTab === tab.id
+                        ? 'bg-white text-stone-950 shadow-sm dark:bg-gray-900 dark:text-white'
+                        : 'text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white'
+                "
+            >
+                {{ tab.label }}
+            </button>
+        </div>
+    </div>
+
+    <!-- Per-Item Table -->
+    <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+            <thead>
+                <tr
+                    class="border-b border-stone-200/80 bg-stone-50/90 text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:border-gray-800 dark:bg-gray-950/60 dark:text-stone-400"
+                >
+                    <th class="px-5 py-3">Billable Step / Feature</th>
+                    <th class="px-3 py-3 font-mono">Pay-as-you-go</th>
+                    <th class="px-3 py-3 font-mono">SmartBasic</th>
+                    <th class="px-3 py-3 font-mono">SmartPlus</th>
+                    <th class="px-3 py-3 font-mono">SmartBusiness</th>
+                    <th class="px-4 py-3 font-mono">SmartEnterprise</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-200/70 dark:divide-gray-800/80">
+                <tr
+                    *ngFor="let row of activeRows"
+                    class="transition-colors hover:bg-stone-50/70 dark:hover:bg-gray-800/40"
+                >
+                    <td class="px-5 py-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-medium text-stone-900 dark:text-stone-100">
+                                {{ row.label }}
+                            </span>
+                            <span
+                                *ngIf="row.badge"
+                                class="rounded-full border border-indigo-200/80 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-200"
+                            >
+                                {{ row.badge }}
+                            </span>
+                        </div>
+                        <code
+                            *ngIf="row.code"
+                            class="mt-0.5 block font-mono text-[11px] text-stone-400 dark:text-stone-500"
+                        >
+                            {{ row.code }}
+                        </code>
+                    </td>
+                    <td
+                        class="px-3 py-3 font-mono tabular-nums"
+                        [ngClass]="
+                            isFreeValue(row.payg)
+                                ? 'font-semibold text-emerald-700 dark:text-emerald-400'
+                                : 'text-stone-600 dark:text-stone-300'
+                        "
+                    >
+                        {{ row.payg }}
+                    </td>
+                    <td
+                        class="px-3 py-3 font-mono tabular-nums"
+                        [ngClass]="
+                            isFreeValue(row.basic)
+                                ? 'font-semibold text-emerald-700 dark:text-emerald-400'
+                                : 'text-stone-600 dark:text-stone-300'
+                        "
+                    >
+                        {{ row.basic }}
+                    </td>
+                    <td
+                        class="px-3 py-3 font-mono tabular-nums"
+                        [ngClass]="
+                            isFreeValue(row.plus)
+                                ? 'font-semibold text-emerald-700 dark:text-emerald-400'
+                                : 'text-stone-600 dark:text-stone-300'
+                        "
+                    >
+                        {{ row.plus }}
+                    </td>
+                    <td
+                        class="px-3 py-3 font-mono tabular-nums"
+                        [ngClass]="
+                            isFreeValue(row.business)
+                                ? 'font-semibold text-emerald-700 dark:text-emerald-400'
+                                : 'text-stone-600 dark:text-stone-300'
+                        "
+                    >
+                        {{ row.business }}
+                    </td>
+                    <td
+                        class="px-4 py-3 font-mono font-semibold tabular-nums"
+                        [ngClass]="
+                            isFreeValue(row.enterprise)
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : 'text-stone-950 dark:text-white'
+                        "
+                    >
+                        {{ row.enterprise }}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Footer Note (Cool Blue Gradient — No Yellow Warning Box) -->
+    <div
+        class="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200/80 bg-gradient-to-r from-indigo-50/70 via-blue-50/50 to-sky-50/70 px-5 py-3.5 text-xs text-stone-700 dark:border-gray-800 dark:from-indigo-950/40 dark:via-blue-950/30 dark:to-sky-950/30 dark:text-stone-300 md:px-6"
+    >
+        <span>
+            <strong>Privacy-First Default:</strong> Face templates are never stored when using
+            <strong>HumanID</strong>. Need legacy 1:N face storage? Opt in anytime ($10/GB/mo)
+            under Settings.
+        </span>
+        <a
+            routerLink="/settings/data-retention"
+            class="inline-flex items-center gap-1 font-semibold text-indigo-700 underline-offset-4 hover:underline dark:text-sky-300"
+        >
+            <span>Manage Biometric Storage</span>
+            <mat-icon class="!h-3.5 !w-3.5 !text-sm">arrow_forward</mat-icon>
+        </a>
+    </div>
+</section>

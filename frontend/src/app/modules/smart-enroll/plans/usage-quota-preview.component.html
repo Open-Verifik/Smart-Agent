@@ -67,7 +67,7 @@
         ></usage-quota-bar>
     </div>
 
-    <a mat-flat-button color="primary" routerLink="/smart-enroll/plans" class="usage-preview__button">
+    <a mat-flat-button color="primary" routerLink="/subscription-plans" [queryParams]="{ focus: 'smart-enroll' }" class="usage-preview__button">
         {{ demo ? t("smartEnrollProjects.goToPlans") : t("smartenroll.plans.usage.preview_cta") }}
     </a>
     <a

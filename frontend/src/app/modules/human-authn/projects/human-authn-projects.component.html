@@ -19,6 +19,10 @@
                 <span class="crumb-here">{{ t('humanAuthnProjects.title') }}</span>
             </div>
 
+            @if (!hasLegacyQuotaPlan() && !loading()) {
+                <unified-credit-chip product="humanId"></unified-credit-chip>
+            }
+
             <div class="mb-4 flex flex-wrap items-center justify-end gap-3">
                 <app-team-filter-select
                     [value]="selectedTeam()"

@@ -75,6 +75,12 @@
                                     >
                                         lock
                                     </mat-icon>
+                                    <mat-icon
+                                        *ngIf="panel.route && !panel.locked"
+                                        class="ml-auto !w-4 !h-4 !text-[16px] text-gray-400"
+                                    >
+                                        chevron_right
+                                    </mat-icon>
                                 </button>
                             </div>
                         </div>

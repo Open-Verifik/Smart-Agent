@@ -20,6 +20,63 @@
 
         <app-retention-policy-form [policy]="policy" (policyChange)="onPolicyChange($event)"></app-retention-policy-form>
 
+        <!-- Zero-Face-Storage & Opt-In Biometric Face Storage ($10/GB/mo) -->
+        <section
+            class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+        >
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-semibold text-stone-950 dark:text-white">
+                            Biometric Face Storage (Optional 1:N Face Search)
+                        </h3>
+                        <span
+                            class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                            [ngClass]="
+                                biometricStorageEnabled
+                                    ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-200'
+                                    : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                            "
+                        >
+                            {{ biometricStorageEnabled ? 'Opted In ($10/GB/mo)' : 'Zero Face Storage (Default)' }}
+                        </span>
+                    </div>
+                    <p class="max-w-2xl text-xs leading-5 text-stone-500 dark:text-stone-400">
+                        Verifik runs in <strong>Zero-Face-Storage mode</strong> by default using
+                        <strong>HumanID</strong> (zero-knowledge encrypted proofs) and stateless 1:1
+                        comparison. Only enable this if you explicitly need stored face templates for
+                        legacy 1:N Face Search.
+                    </p>
+                </div>
+
+                <div class="flex shrink-0 items-center gap-2 pt-0.5">
+                    <mat-slide-toggle
+                        color="primary"
+                        [checked]="biometricStorageEnabled"
+                        [disabled]="savingBiometricStorage"
+                        (change)="onToggleBiometricStorage($event.checked)"
+                    >
+                        <span class="text-xs font-medium text-stone-700 dark:text-stone-200">
+                            {{ biometricStorageEnabled ? 'Enabled' : 'Disabled' }}
+                        </span>
+                    </mat-slide-toggle>
+                </div>
+            </div>
+
+            <div
+                class="mt-4 rounded-xl border border-indigo-200/70 bg-gradient-to-r from-indigo-50 via-blue-50/70 to-sky-50 px-4 py-3 text-xs leading-5 text-indigo-950 dark:border-indigo-800/60 dark:from-indigo-950/50 dark:via-blue-950/40 dark:to-sky-950/40 dark:text-sky-100"
+            >
+                <strong>Billing Notice:</strong> When enabled, stored biometric templates are billed
+                at a flat recurring <strong>$10.00 USD / GB / month</strong> (1 GB minimum) from your
+                unified Credits wallet. Switch to <strong>HumanID (human-ids)</strong> for zero
+                biometric storage fees.
+                <span *ngIf="biometricStorageGraceEndsAt" class="mt-1 block font-medium">
+                    Legacy storage grace window active until
+                    {{ biometricStorageGraceEndsAt | date: 'mediumDate' }}.
+                </span>
+            </div>
+        </section>
+
         <div class="flex justify-end pt-2">
             <button
                 *hasStaffPermission="'workspaceSettings.update'"

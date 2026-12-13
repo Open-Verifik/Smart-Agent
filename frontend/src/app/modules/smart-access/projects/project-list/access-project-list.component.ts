@@ -9,7 +9,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslocoModule } from '@jsverse/transloco';
 import { DateTime } from 'luxon';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { environment } from 'environments/environment';
 import {
     StaffPermissionService,
@@ -19,7 +20,11 @@ import {
     type TeamDto,
 } from 'app/core/permissions';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
-import { requiresSmartAccessSubscription } from 'app/core/client-settings/override-conditions';
+import {
+    hasActiveUnmigratedLegacyPlan,
+    type UnifiedBillingSettingsSnapshot,
+} from '../../../smart-enroll/projects/unified-billing.util';
+import { UnifiedCreditChipComponent } from '../../../smart-enroll/projects/unified-credit-chip.component';
 import { smartAccessLoginFlow } from '../login-flow.util';
 import { isIncompleteSmartAccessWizard, resumeStepIndex } from '../setup/smart-access-setup-draft.util';
 import type { AccessProject, AccessProjectFlow } from '../smart-access-projects.types';
@@ -40,6 +45,7 @@ import { SmartAccessProjectsService } from '../smart-access-projects.service';
         MatSlideToggleModule,
         TranslocoModule,
         TeamFilterSelectComponent,
+        UnifiedCreditChipComponent,
     ],
     templateUrl: './access-project-list.component.html',
     styleUrls: ['./access-project-list.component.scss'],
@@ -54,6 +60,7 @@ export class AccessProjectListComponent implements OnInit {
     loading = signal(true);
     error = signal<string | null>(null);
     noActivePlan = signal(false);
+    hasLegacyQuotaPlan = signal(false);
     selectedTeam = signal('');
     availableTeams = signal<TeamDto[]>([]);
 
@@ -81,27 +88,31 @@ export class AccessProjectListComponent implements OnInit {
             return;
         }
         forkJoin({
-            plans: this._projectsService.getActiveSmartAccessPlans(),
-            settings: this._projectsService.getClientSettings(),
+            plans: this._projectsService
+                .getActiveSmartAccessPlans()
+                .pipe(catchError(() => of({ data: [] }))),
+            settings: this._projectsService
+                .getClientSettings()
+                .pipe(catchError(() => of({ data: undefined }))),
         }).subscribe({
             next: ({ plans, settings }) => {
                 const rows = plans?.data ?? [];
-                if (!rows.length && requiresSmartAccessSubscription(settings?.data)) {
-                    this.noActivePlan.set(true);
-                    this.loading.set(false);
-                    return;
-                }
+                const settingsData = settings?.data as UnifiedBillingSettingsSnapshot | undefined;
+                this.hasLegacyQuotaPlan.set(hasActiveUnmigratedLegacyPlan(settingsData, rows.length));
+                // UX-2: Never block project creation with a legacy SmartAccess subscription wall.
+                this.noActivePlan.set(false);
                 this._loadProjects();
             },
             error: () => {
-                this.error.set('smartAccessProjects.plansLoadError');
-                this.loading.set(false);
+                this.hasLegacyQuotaPlan.set(false);
+                this.noActivePlan.set(false);
+                this._loadProjects();
             },
         });
     }
 
     goToPlans(): void {
-        this._router.navigate(['/smart-access/plans']);
+        this._router.navigate(['/subscription-plans'], { queryParams: { focus: 'smart-access' } });
     }
 
     isWorkspaceStaff(): boolean {
