@@ -19,6 +19,10 @@
                 <span class="crumb-here">{{ t('smartBusiness.list.title') }}</span>
             </div>
 
+            @if (!loading()) {
+                <unified-credit-chip product="smartBusiness"></unified-credit-chip>
+            }
+
             <div class="mb-4 flex flex-wrap items-center justify-end gap-3">
                 <app-team-filter-select
                     [value]="selectedTeam()"

@@ -40,6 +40,7 @@ export const BUSINESS_SCAN_CATEGORIES = [
 ] as const;
 
 export type ScanTargetMode = 'personal' | 'business';
+export type SmartScanOcrEngine = 'SCAN_AGENT' | 'SCAN_STUDIO';
 
 @Injectable({
     providedIn: 'root',
@@ -433,7 +434,8 @@ export class SmartScanService {
         image: string,
         backImage?: string,
         promptTemplateId?: string,
-        colombianBarcodeValidation?: boolean
+        colombianBarcodeValidation?: boolean,
+        ocrEngine: SmartScanOcrEngine = 'SCAN_AGENT'
     ) {
         this.scanLoading.set(true);
         this.scanResult.set(null);
@@ -446,15 +448,20 @@ export class SmartScanService {
         if (backImage) {
             body['backImage'] = backImage;
         }
-        if (promptTemplateId) {
+        if (promptTemplateId && ocrEngine === 'SCAN_AGENT') {
             body['promptTemplateId'] = promptTemplateId;
         }
         if (colombianBarcodeValidation) {
             body['colombianBarcodeValidation'] = 'true';
         }
 
+        const endpoint =
+            ocrEngine === 'SCAN_STUDIO'
+                ? `${this.apiUrl}/v3/ocr/scan-studio`
+                : `${this.apiUrl}/v2/ocr/scan-agent`;
+
         return this._httpClient
-            .post<{ data: ScanResult; creditsCharged?: number }>(`${this.apiUrl}/v2/ocr/scan-agent`, body, {
+            .post<{ data: ScanResult; creditsCharged?: number }>(endpoint, body, {
                 headers: { ...this.authHeaders, 'Content-Type': 'application/json' },
             })
             .pipe(

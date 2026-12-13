@@ -33,6 +33,11 @@ import {
 } from '../../subscription-plans/subscription-plan.types';
 import { SubscriptionService } from '../../subscription-plans/subscription.service';
 import { PostmanService } from '../postman.service';
+import {
+    EXPLORER_QUICK_STARTS,
+    QuickStartCard,
+    findQuickStartEndpoint,
+} from '../postman-explorer-scope.util';
 import { ApiEndpoint } from '../postman.types';
 import {
     clearMexicoLicenseInputMode,
@@ -1932,6 +1937,70 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
         </ng-template>
 
         <ng-template #noSelection>
+            <!-- Product-Scoped Quick Start Launcher (SmartEnroll & HumanID) -->
+            @if (explorerMode() !== 'smartcheck') {
+                <div
+                    class="flex h-full min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto bg-white p-5 sm:p-8 dark:bg-slate-900"
+                >
+                    <div class="w-full max-w-2xl space-y-5">
+                        <div class="space-y-2">
+                            <div
+                                class="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-gradient-to-r from-indigo-50 via-blue-50 to-sky-50 px-3 py-1 text-[11px] font-semibold text-indigo-800 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-blue-950/50 dark:to-sky-950/50 dark:text-sky-200"
+                            >
+                                <span class="h-1.5 w-1.5 rounded-full bg-indigo-600 dark:bg-sky-400"></span>
+                                <span>
+                                    {{
+                                        explorerMode() === 'human-id'
+                                            ? 'HumanID · Zero-Knowledge Biometrics'
+                                            : 'SmartEnroll · HumanID · Document Liveness · OCR · Biometrics'
+                                    }}
+                                </span>
+                            </div>
+                            <h2 class="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                                {{
+                                    explorerMode() === 'human-id'
+                                        ? 'Test HumanID Zero-Knowledge APIs'
+                                        : 'Test SmartEnroll, HumanID & Biometric APIs'
+                                }}
+                            </h2>
+                            <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                                Pick an endpoint from the left sidebar or launch a core flow below.
+                                {{
+                                    isSandboxActive()
+                                        ? 'Sandbox Mode is active — test freely with $0.00 credit usage.'
+                                        : 'All flows bill from your unified Verifik Credits wallet.'
+                                }}
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            @for (card of scopedQuickStartCards(); track card.title) {
+                                <button
+                                    type="button"
+                                    (click)="openScopedQuickStart(card)"
+                                    class="group flex flex-col items-start gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-left transition-all hover:border-indigo-400 hover:bg-white hover:shadow-sm dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-sky-500/70 dark:hover:bg-slate-900"
+                                >
+                                    <div class="flex w-full items-center justify-between gap-2">
+                                        <span class="text-xs font-semibold text-slate-900 group-hover:text-indigo-700 dark:text-slate-100 dark:group-hover:text-sky-300">
+                                            {{ card.title }}
+                                        </span>
+                                        @if (card.badge) {
+                                            <span
+                                                class="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950/80 dark:text-sky-300"
+                                            >
+                                                {{ card.badge }}
+                                            </span>
+                                        }
+                                    </div>
+                                    <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                                        {{ card.subtitle }}
+                                    </p>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            } @else {
             <!-- Quick Start Guided Launcher (replaces blank empty state) -->
             <div
                 class="flex h-full min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto bg-white p-5 sm:p-8 dark:bg-slate-900"
@@ -2118,6 +2187,7 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                     }
                 </div>
             </div>
+            }
         </ng-template>
 
         <!-- x402 Payment Confirmation Modal -->
@@ -2242,6 +2312,24 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
 })
 export class RequestEditorComponent {
     private _postmanService = inject(PostmanService);
+    readonly explorerMode = this._postmanService.explorerMode;
+    readonly scopedQuickStartCards = computed(() => {
+        const mode = this.explorerMode();
+        if (mode === 'smartcheck') return [];
+        return EXPLORER_QUICK_STARTS[mode] || [];
+    });
+
+    openScopedQuickStart(card: QuickStartCard): void {
+        const match = findQuickStartEndpoint(this._postmanService.visibleEndpoints(), card);
+        if (match) {
+            this._postmanService.selectEndpoint(match);
+            return;
+        }
+        const fallbackCode = card.codeCandidates[0];
+        if (fallbackCode) {
+            this._postmanService.openEndpointByCode(fallbackCode);
+        }
+    }
     private _httpClient = inject(HttpClient);
     private _walletService = inject(AgentWalletService);
     private _subscriptionService = inject(SubscriptionService);

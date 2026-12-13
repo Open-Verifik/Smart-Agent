@@ -17,6 +17,10 @@ import { provideIcons } from 'app/core/icons/icons.provider';
 import { MockApiService } from 'app/mock-api';
 import { firstValueFrom } from 'rxjs';
 import { TranslocoHttpLoader } from './core/transloco/transloco.http-loader';
+import {
+    resolveInitialLanguage,
+    SUPPORTED_APP_LANGS,
+} from './core/transloco/initial-language.util';
 
 export const appConfig: ApplicationConfig = {
     providers: [
@@ -72,6 +76,10 @@ export const appConfig: ApplicationConfig = {
                         label: 'Português',
                     },
                     {
+                        id: 'fr',
+                        label: 'Français',
+                    },
+                    {
                         id: 'ko',
                         label: '한국어',
                     },
@@ -85,17 +93,16 @@ export const appConfig: ApplicationConfig = {
         }),
         provideAppInitializer(() => {
             const translocoService = inject(TranslocoService);
-            let initialLang = translocoService.getDefaultLang();
-            try {
-                const saved = localStorage.getItem('app.lang');
-                if (
-                    saved &&
-                    ['en', 'es', 'zh', 'ja', 'pt', 'ko'].includes(saved)
-                ) {
-                    initialLang = saved;
-                }
-            } catch (e) {
-                // Error reading language from localStorage - silently fail
+            const initialLang = resolveInitialLanguage(
+                typeof localStorage !== 'undefined' ? localStorage : null,
+                typeof navigator !== 'undefined' ? navigator.languages : null,
+                typeof navigator !== 'undefined' ? navigator.language : null,
+                SUPPORTED_APP_LANGS,
+                translocoService.getDefaultLang() || 'en'
+            );
+
+            if (typeof document !== 'undefined' && document.documentElement) {
+                document.documentElement.lang = initialLang;
             }
 
             translocoService.setActiveLang(initialLang);
