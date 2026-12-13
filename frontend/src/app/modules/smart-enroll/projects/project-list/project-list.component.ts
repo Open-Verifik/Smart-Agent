@@ -11,7 +11,11 @@ import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/sl
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { requiresSmartEnrollSubscription } from 'app/core/client-settings/override-conditions';
+import {
+    hasActiveUnmigratedLegacyPlan,
+    type UnifiedBillingSettingsSnapshot,
+} from '../unified-billing.util';
+import { UnifiedCreditChipComponent } from '../unified-credit-chip.component';
 import {
     StaffPermissionService,
     TeamFilterSelectComponent,
@@ -66,6 +70,7 @@ import { isIncompleteSmartAccessWizard, resumeStepIndex } from 'app/modules/smar
         MatSnackBarModule,
         TranslocoModule,
         TeamFilterSelectComponent,
+        UnifiedCreditChipComponent,
         UsageQuotaPreviewComponent,
     ],
     templateUrl: './project-list.component.html',
@@ -86,6 +91,7 @@ export class ProjectListComponent implements OnInit {
     error = signal<string | null>(null);
     noActivePlan = signal(false);
     activePlan = signal<EnrollUsagePlanPreview | null>(null);
+    hasLegacyQuotaPlan = signal(false);
     teaserPlan = signal<EnrollUsagePlanPreview | null>(null);
     selectedTeam = signal('');
     availableTeams = signal<TeamDto[]>([]);
@@ -114,40 +120,43 @@ export class ProjectListComponent implements OnInit {
             return;
         }
         forkJoin({
-            plans: this._projectsService.getActiveSmartEnrollPlans(),
-            settings: this._projectsService.getClientSettings(),
+            plans: this._projectsService
+                .getActiveSmartEnrollPlans()
+                .pipe(catchError(() => of({ data: [] }))),
+            settings: this._projectsService
+                .getClientSettings()
+                .pipe(catchError(() => of({ data: undefined }))),
         }).subscribe({
             next: ({ plans, settings }) => {
                 const rows = plans?.data ?? [];
-                this.activePlan.set((rows[0] as EnrollUsagePlanPreview) ?? null);
+                const settingsData = settings?.data as UnifiedBillingSettingsSnapshot | undefined;
+                const showLegacyQuota = hasActiveUnmigratedLegacyPlan(settingsData, rows.length);
+
+                this.hasLegacyQuotaPlan.set(showLegacyQuota);
+                this.activePlan.set(
+                    showLegacyQuota ? ((rows[0] as EnrollUsagePlanPreview) ?? null) : null
+                );
+                this.noActivePlan.set(false);
 
                 if (rows.length > 0) {
                     this._onboardingService.markTaskCompletedLocally('subscribe_smart_enroll');
                 }
 
-                if (!rows.length && requiresSmartEnrollSubscription(settings?.data)) {
-                    this._enrollPlansService
-                        .getCatalogPlans()
-                        .pipe(catchError(() => of({ data: [] })))
-                        .subscribe((catalog) => {
-                            this.teaserPlan.set(this._buildTeaserPlan(catalog?.data ?? []));
-                            this.noActivePlan.set(true);
-                            this.loading.set(false);
-                        });
-                    return;
-                }
-
+                // UX-2: Unified Credits accounts (and default new accounts) can create projects
+                // immediately without a per-product SmartEnroll subscription wall.
                 this._loadProjects();
             },
             error: () => {
-                this.error.set('smartEnrollProjects.plansLoadError');
-                this.loading.set(false);
+                this.hasLegacyQuotaPlan.set(false);
+                this.activePlan.set(null);
+                this.noActivePlan.set(false);
+                this._loadProjects();
             },
         });
     }
 
     goToPlans(): void {
-        this._router.navigate(['/smart-enroll/plans']);
+        this._router.navigate(['/subscription-plans'], { queryParams: { focus: 'smart-enroll' } });
     }
 
     private readonly _permissions = inject(StaffPermissionService);

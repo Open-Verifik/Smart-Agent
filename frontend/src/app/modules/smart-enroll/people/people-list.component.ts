@@ -20,9 +20,14 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { DateTime } from 'luxon';
-import { Subject } from 'rxjs';
-import { debounceTime, takeUntil } from 'rxjs/operators';
+import { Subject, forkJoin, of } from 'rxjs';
+import { catchError, debounceTime, takeUntil } from 'rxjs/operators';
 import * as XLSX from 'xlsx';
+import { SmartEnrollProjectsService } from '../projects/smart-enroll-projects.service';
+import {
+    isZeroFaceStorageActive,
+    type UnifiedBillingSettingsSnapshot,
+} from '../projects/unified-billing.util';
 import { DEFAULT_FACE_SEARCH_MIN_SCORE, SMART_ENROLL_PROJECT_TYPE } from '../biometrics/biometrics.constants';
 import { PeopleService } from '../biometrics/people.service';
 import type { Person } from '../biometrics/people.types';
@@ -61,6 +66,7 @@ export class PeopleListComponent implements OnInit, OnDestroy {
     @ViewChild('imageInput') imageInput?: ElementRef<HTMLInputElement>;
 
     private _peopleService = inject(PeopleService);
+    private _enrollProjectsService = inject(SmartEnrollProjectsService);
     private _dialog = inject(MatDialog);
     private _snackBar = inject(MatSnackBar);
     private _transloco = inject(TranslocoService);
@@ -78,14 +84,38 @@ export class PeopleListComponent implements OnInit, OnDestroy {
     searchMode: 'fast' | 'accurate' = 'fast';
     selectedImagePreview: string | null = null;
     scopeFilter: PeopleScopeFilter = 'onboarding';
+    zeroFaceStorageActive = signal(false);
 
     readonly projectType = SMART_ENROLL_PROJECT_TYPE;
 
     ngOnInit(): void {
+        this._loadZeroFaceStorageStatus();
         this._fetchRecords();
         this._minScoreChange$.pipe(debounceTime(300), takeUntil(this._destroy$)).subscribe(() => {
             if (this.selectedImagePreview) this._fetchRecords();
         });
+    }
+
+    private _loadZeroFaceStorageStatus(): void {
+        forkJoin({
+            settings: this._enrollProjectsService
+                .getClientSettings()
+                .pipe(catchError(() => of({ data: undefined }))),
+            plans: this._enrollProjectsService
+                .getActiveSmartEnrollPlans()
+                .pipe(catchError(() => of({ data: [] }))),
+        })
+            .pipe(takeUntil(this._destroy$))
+            .subscribe(({ settings, plans }) => {
+                const settingsData = settings?.data as UnifiedBillingSettingsSnapshot | undefined;
+                const hasActiveLegacyPlan = (plans?.data?.length ?? 0) > 0;
+                this.zeroFaceStorageActive.set(
+                    isZeroFaceStorageActive(settingsData, {
+                        hasActiveLegacySmartEnrollPlan: hasActiveLegacyPlan,
+                    })
+                );
+                this._cdr.markForCheck();
+            });
     }
 
     ngOnDestroy(): void {

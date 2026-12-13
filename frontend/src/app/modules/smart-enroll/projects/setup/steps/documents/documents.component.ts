@@ -157,6 +157,9 @@ export class SetupDocumentsComponent implements OnInit {
         { value: 'scan', labelKey: 'smartEnrollProjects.setup.documents.method.scan', icon: 'photo_camera' },
     ];
 
+    /** UX-4: Default OCR engine recommendation shown in SmartEnroll project setup. */
+    selectedOcrEngine: 'SCAN_AGENT' | 'SCAN_STUDIO' = 'SCAN_AGENT';
+
     localApiFeatures: LocalApiFeature[] = [];
     loadingFeatures = false;
     selectedCheck: CriminalCheckOption | null = null;
