@@ -1,6 +1,8 @@
+import '@angular/compiler';
 import { readFileSync } from 'fs';
 import path from 'path';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { of, throwError } from 'rxjs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     APP_LANG_STORAGE_KEY,
     normalizeToSupportedLang,
@@ -53,6 +55,18 @@ import {
     saveGuestOnboardingDraft,
     shouldShowOnboardingGate,
 } from './onboarding-wizard.logic';
+import {
+    buildZeroPiiFunnelEventPayload,
+    dispatchOnboardingFunnelEvent,
+    generateOnboardingFunnelSessionId,
+    getOrCreateOnboardingFunnelSessionId,
+    ONBOARDING_FUNNEL_SID_STORAGE_KEY,
+    ONBOARDING_FUNNEL_STARTED_STORAGE_KEY,
+    OnboardingFunnelEventInput,
+    OnboardingFunnelEventName,
+    OnboardingFunnelEventPayload,
+    OnboardingWizardService,
+} from './onboarding-wizard.service';
 import { OnboardingGateInput } from './onboarding-wizard.types';
 
 function makeBaseGateInput(overrides: Partial<OnboardingGateInput> = {}): OnboardingGateInput {
@@ -1080,5 +1094,338 @@ describe('Onboarding Wizard — Step 5 Real-Time USD Equivalent, Savings & 5-Tie
         expect(scss).toContain('prefers-reduced-motion: no-preference');
         expect(scss).toContain('color-mix(in oklab');
         expect(scss).not.toContain('color-mix(in oklch');
+    });
+});
+
+describe('Onboarding Wizard — Zero-PII Anonymous Guest Funnel Telemetry', () => {
+    function makeMemoryStorage(): Storage {
+        const store = new Map<string, string>();
+        return {
+            get length() {
+                return store.size;
+            },
+            clear: () => store.clear(),
+            getItem: (key: string) => (store.has(key) ? store.get(key)! : null),
+            key: (index: number) => Array.from(store.keys())[index] ?? null,
+            removeItem: (key: string) => store.delete(key),
+            setItem: (key: string, value: string) => store.set(String(key), String(value)),
+        };
+    }
+
+    it('generates and persists a random non-PII session ID in sessionStorage under verifik_onboarding_funnel_sid', () => {
+        const storage = makeMemoryStorage();
+        const sid1 = getOrCreateOnboardingFunnelSessionId(storage);
+        const sid2 = getOrCreateOnboardingFunnelSessionId(storage);
+
+        expect(sid1).toBeTruthy();
+        expect(sid1).toBe(sid2);
+        expect(storage.getItem(ONBOARDING_FUNNEL_SID_STORAGE_KEY)).toBe(sid1);
+        expect(sid1).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+
+        // Distinct random IDs when generating fresh sessions
+        const freshA = generateOnboardingFunnelSessionId();
+        const freshB = generateOnboardingFunnelSessionId();
+        expect(freshA).not.toBe(freshB);
+
+        // Survives throwing / unavailable sessionStorage cleanly without blocking
+        const throwingStorage = {
+            getItem: () => {
+                throw new Error('SecurityError');
+            },
+            setItem: () => {
+                throw new Error('QuotaExceededError');
+            },
+        };
+        const fallbackSid = getOrCreateOnboardingFunnelSessionId(throwingStorage);
+        expect(fallbackSid.length).toBeGreaterThanOrEqual(32);
+        expect(getOrCreateOnboardingFunnelSessionId(null).length).toBeGreaterThanOrEqual(32);
+    });
+
+    it('enforces exact zero-PII payload shape and strips any PII or unknown fields', () => {
+        const sid = '11111111-2222-4333-8444-555555555555';
+        const allowedKeys = new Set([
+            'sessionHash',
+            'event',
+            'step',
+            'primaryGoal',
+            'primaryCountry',
+            'recommendedTier',
+            'isGuest',
+            'lang',
+        ]);
+
+        // Attempt to sneak PII fields via unsafe cast
+        const dirtyInput = {
+            event: 'step_completed',
+            step: 5,
+            primaryGoal: 'full_kyc',
+            primaryCountry: 'Colombia',
+            recommendedTier: 'smartPlus',
+            isGuest: true,
+            lang: 'es-CO',
+            email: 'founder@acme.com',
+            phone: '+573001112233',
+            name: 'Jane Founder',
+            fullName: 'Jane Founder',
+            ip: '190.24.10.2',
+            ipAddress: '190.24.10.2',
+            clientId: 'client_12345',
+            userId: 'user_999',
+            token: 'eyJhbGciOiJIUzI1NiJ9',
+        } as unknown as OnboardingFunnelEventInput;
+
+        const payload = buildZeroPiiFunnelEventPayload(dirtyInput, {
+            sessionHash: sid,
+            defaultIsGuest: true,
+            defaultLang: 'en',
+        });
+
+        expect(payload).toEqual({
+            sessionHash: sid,
+            event: 'step_completed',
+            step: 5,
+            primaryGoal: 'full_kyc',
+            primaryCountry: 'Colombia',
+            recommendedTier: 'smartPlus',
+            isGuest: true,
+            lang: 'es',
+        });
+
+        for (const key of Object.keys(payload!)) {
+            expect(allowedKeys.has(key)).toBe(true);
+        }
+
+        const serialized = JSON.stringify(payload);
+        expect(serialized).not.toContain('founder@acme.com');
+        expect(serialized).not.toContain('3001112233');
+        expect(serialized).not.toContain('Jane Founder');
+        expect(serialized).not.toContain('190.24.10.2');
+        expect(serialized).not.toContain('client_12345');
+
+        // Rejects email-like primaryCountry or sessionHash, invalid event, out-of-range step
+        expect(
+            buildZeroPiiFunnelEventPayload(
+                {
+                    event: 'step_completed',
+                    step: 99,
+                    primaryGoal: 'invalid_goal' as any,
+                    primaryCountry: 'user@example.com',
+                    recommendedTier: 'unknown_tier' as any,
+                    isGuest: false,
+                    lang: 'de-DE',
+                },
+                { sessionHash: sid }
+            )
+        ).toEqual({
+            sessionHash: sid,
+            event: 'step_completed',
+            isGuest: false,
+        });
+
+        expect(
+            buildZeroPiiFunnelEventPayload(
+                { event: 'unknown_event' as OnboardingFunnelEventName },
+                { sessionHash: sid }
+            )
+        ).toBeNull();
+
+        expect(
+            buildZeroPiiFunnelEventPayload(
+                { event: 'wizard_started' },
+                { sessionHash: 'alice@company.com' }
+            )
+        ).toBeNull();
+    });
+
+    it('supports all 5 funnel event types and dispatches non-blocking POST /v2/onboarding/funnel-event', () => {
+        const sid = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+        const events: OnboardingFunnelEventName[] = [
+            'wizard_started',
+            'step_completed',
+            'clicked_smart_enroll',
+            'clicked_reports_b2c',
+            'synced_authenticated',
+        ];
+
+        const posted: Array<{ url: string; body: OnboardingFunnelEventPayload }> = [];
+        const okPost = vi.fn((url: string, body: OnboardingFunnelEventPayload) => {
+            posted.push({ url, body });
+            return of({ ok: true });
+        });
+
+        for (const ev of events) {
+            const payload = buildZeroPiiFunnelEventPayload(
+                {
+                    event: ev,
+                    step: ev === 'wizard_started' ? 1 : 5,
+                    primaryGoal: ev === 'clicked_reports_b2c' ? 'vehicle_report_b2c' : 'smart_check_api',
+                    primaryCountry: 'Mexico',
+                    recommendedTier: 'smartBusiness',
+                    isGuest: ev !== 'synced_authenticated',
+                    lang: 'pt-BR',
+                },
+                { sessionHash: sid }
+            )!;
+
+            let emitted: null | undefined;
+            let errored = false;
+            dispatchOnboardingFunnelEvent(okPost, 'https://api.verifik.co/', payload).subscribe({
+                next: (val) => (emitted = val),
+                error: () => (errored = true),
+            });
+
+            expect(errored).toBe(false);
+            expect(emitted).toBeNull();
+        }
+
+        expect(okPost).toHaveBeenCalledTimes(5);
+        expect(posted.every((p) => p.url === 'https://api.verifik.co/v2/onboarding/funnel-event')).toBe(true);
+        expect(posted.map((p) => p.body.event)).toEqual(events);
+        expect(posted.every((p) => p.body.sessionHash === sid)).toBe(true);
+        expect(posted.every((p) => p.body.lang === 'pt')).toBe(true);
+        expect(posted[4].body.isGuest).toBe(false);
+    });
+
+    it('strictly swallows async HTTP errors and synchronous throws without blocking UI or tests', () => {
+        const payload = buildZeroPiiFunnelEventPayload(
+            {
+                event: 'clicked_smart_enroll',
+                step: 5,
+                primaryGoal: 'full_kyc',
+                primaryCountry: 'Colombia',
+                recommendedTier: 'smartPlus',
+                isGuest: true,
+                lang: 'en',
+            },
+            { sessionHash: '12345678-1234-4123-8123-123456789abc' }
+        )!;
+
+        // Async HTTP failure (e.g. 500 / offline / rate-limited)
+        let asyncResult: null | undefined;
+        let asyncError = false;
+        dispatchOnboardingFunnelEvent(
+            () => throwError(() => new Error('Network offline')),
+            'https://api.verifik.co',
+            payload
+        ).subscribe({
+            next: (v) => (asyncResult = v),
+            error: () => (asyncError = true),
+        });
+        expect(asyncError).toBe(false);
+        expect(asyncResult).toBeNull();
+
+        // Synchronous exception inside transport
+        let syncResult: null | undefined;
+        let syncError = false;
+        dispatchOnboardingFunnelEvent(
+            () => {
+                throw new Error('Transport unavailable');
+            },
+            'https://api.verifik.co',
+            payload
+        ).subscribe({
+            next: (v) => (syncResult = v),
+            error: () => (syncError = true),
+        });
+        expect(syncError).toBe(false);
+        expect(syncResult).toBeNull();
+    });
+
+    it('wires all 5 anonymous funnel events across service and component with once-per-session wizard_started guard', () => {
+        const serviceSrc = readFileSync(
+            path.resolve(__dirname, 'onboarding-wizard.service.ts'),
+            'utf-8'
+        );
+        const componentSrc = readFileSync(
+            path.resolve(__dirname, 'onboarding-wizard.component.ts'),
+            'utf-8'
+        );
+
+        expect(ONBOARDING_FUNNEL_SID_STORAGE_KEY).toBe('verifik_onboarding_funnel_sid');
+        expect(ONBOARDING_FUNNEL_STARTED_STORAGE_KEY).toBe('verifik_onboarding_funnel_started');
+
+        expect(serviceSrc).toContain('/v2/onboarding/funnel-event');
+        expect(serviceSrc).toContain('catchError(() => of(null))');
+        expect(serviceSrc).toContain("event: 'wizard_started'");
+        expect(serviceSrc).toContain("event: 'synced_authenticated'");
+        expect(serviceSrc).toContain('trackWizardStartedOnce');
+
+        expect(componentSrc).toContain('trackWizardStartedOnce');
+        expect(componentSrc).toContain("event: 'step_completed'");
+        expect(componentSrc).toContain('step: 1');
+        expect(componentSrc).toContain('step: 3');
+        expect(componentSrc).toContain('step: 4');
+        expect(componentSrc).toContain('step: 5');
+        expect(componentSrc).toContain("event: 'clicked_smart_enroll'");
+        expect(componentSrc).toContain("event: 'clicked_reports_b2c'");
+        expect(componentSrc).toContain('https://reports.verifik.co');
+    });
+
+    it('OnboardingWizardService.trackWizardStartedOnce and trackFunnelEvent fire once per session and swallow errors', () => {
+        const sessionStore = makeMemoryStorage();
+        Object.defineProperty(globalThis, 'sessionStorage', {
+            configurable: true,
+            writable: true,
+            value: sessionStore,
+        });
+
+        const calls: Array<{ method: string; url: string; body: OnboardingFunnelEventPayload }> = [];
+        const mockService = Object.create(OnboardingWizardService.prototype) as OnboardingWizardService & {
+            _httpWrapper: { sendRequest: (m: string, u: string, b: any) => any };
+            _funnelSessionId: string | null;
+            _wizardStartedTracked: boolean;
+            isGuest: () => boolean;
+        };
+
+        mockService._funnelSessionId = null;
+        mockService._wizardStartedTracked = false;
+        mockService.isGuest = () => true;
+        mockService._httpWrapper = {
+            sendRequest: (method: string, url: string, body: OnboardingFunnelEventPayload) => {
+                calls.push({ method, url, body });
+                // Simulate backend error on 2nd call to prove non-blocking catchError
+                return calls.length === 2
+                    ? throwError(() => new Error('503 Service Unavailable'))
+                    : of({ ok: true });
+            },
+        };
+
+        // First open emits wizard_started once
+        expect(mockService.trackWizardStartedOnce('es-CO')).toBe(true);
+        // Repeated opens in the same session are no-ops
+        expect(mockService.trackWizardStartedOnce('es-CO')).toBe(false);
+        expect(sessionStore.getItem(ONBOARDING_FUNNEL_STARTED_STORAGE_KEY)).toBe('1');
+
+        // Second event with backend 503 error does not throw
+        expect(() =>
+            mockService.trackFunnelEvent({
+                event: 'step_completed',
+                step: 3,
+                primaryGoal: 'vehicle_api',
+                primaryCountry: 'Colombia',
+                isGuest: true,
+                lang: 'es',
+                email: 'should-be-stripped@example.com',
+            } as unknown as OnboardingFunnelEventInput)
+        ).not.toThrow();
+
+        expect(calls.length).toBe(2);
+        expect(calls[0].method).toBe('post');
+        expect(calls[0].url.endsWith('/v2/onboarding/funnel-event')).toBe(true);
+        expect(calls[0].body.event).toBe('wizard_started');
+        expect(calls[0].body.lang).toBe('es');
+        expect(calls[0].body.isGuest).toBe(true);
+        expect(calls[0].body.sessionHash).toBe(sessionStore.getItem(ONBOARDING_FUNNEL_SID_STORAGE_KEY));
+
+        expect(calls[1].body).toEqual({
+            sessionHash: calls[0].body.sessionHash,
+            event: 'step_completed',
+            step: 3,
+            primaryGoal: 'vehicle_api',
+            primaryCountry: 'Colombia',
+            isGuest: true,
+            lang: 'es',
+        });
+        expect('email' in calls[1].body).toBe(false);
     });
 });
