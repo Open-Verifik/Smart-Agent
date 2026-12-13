@@ -6,6 +6,10 @@ import { AccountEnvironmentService } from 'app/core/account/account-environment.
 import { AuthUtils } from 'app/core/auth/auth.utils';
 import { HttpWrapperService } from 'app/core/services/http-wrapper.service';
 import { SessionService } from 'app/core/services/session.service';
+import {
+    APP_LANG_STORAGE_KEY,
+    normalizeToSupportedLang,
+} from 'app/core/transloco/initial-language.util';
 import { UserService } from 'app/core/user/user.service';
 import { environment } from 'environments/environment';
 import { Observable, of } from 'rxjs';
@@ -24,9 +28,222 @@ import {
 } from './onboarding-wizard.logic';
 import {
     OnboardingClientSettingsLike,
+    OnboardingPrimaryGoal,
     OnboardingProfilePayload,
     OnboardingProfileRecord,
+    OnboardingRecommendedTierKey,
 } from './onboarding-wizard.types';
+
+export const ONBOARDING_FUNNEL_SID_STORAGE_KEY = 'verifik_onboarding_funnel_sid';
+export const ONBOARDING_FUNNEL_STARTED_STORAGE_KEY = 'verifik_onboarding_funnel_started';
+
+export type OnboardingFunnelEventName =
+    | 'wizard_started'
+    | 'step_completed'
+    | 'clicked_smart_enroll'
+    | 'clicked_reports_b2c'
+    | 'synced_authenticated';
+
+export interface OnboardingFunnelEventInput {
+    event: OnboardingFunnelEventName;
+    step?: number | null;
+    primaryGoal?: OnboardingPrimaryGoal | string | null;
+    primaryCountry?: string | null;
+    recommendedTier?: OnboardingRecommendedTierKey | string | null;
+    isGuest?: boolean;
+    lang?: string | null;
+}
+
+export interface OnboardingFunnelEventPayload {
+    sessionHash: string;
+    event: OnboardingFunnelEventName;
+    step?: number;
+    primaryGoal?: OnboardingPrimaryGoal;
+    primaryCountry?: string;
+    recommendedTier?: OnboardingRecommendedTierKey;
+    isGuest: boolean;
+    lang?: string;
+}
+
+const ALLOWED_FUNNEL_EVENTS = new Set<OnboardingFunnelEventName>([
+    'wizard_started',
+    'step_completed',
+    'clicked_smart_enroll',
+    'clicked_reports_b2c',
+    'synced_authenticated',
+]);
+
+const ALLOWED_FUNNEL_GOALS = new Set<OnboardingPrimaryGoal>([
+    'smart_check_api',
+    'full_kyc',
+    'full_kyb',
+    'vehicle_api',
+    'vehicle_report_b2c',
+    'smart_access_auth',
+]);
+
+const ALLOWED_FUNNEL_TIERS = new Set<OnboardingRecommendedTierKey>([
+    'free_plan',
+    'smartBasic',
+    'smartPlus',
+    'smartBusiness',
+    'smartEnterprise',
+]);
+
+/**
+ * Generates a random, zero-PII anonymous funnel session identifier (UUID v4).
+ * Never derives from email, phone, name, user ID, or IP.
+ */
+export function generateOnboardingFunnelSessionId(): string {
+    const cryptoObj = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
+    if (cryptoObj) {
+        if (typeof cryptoObj.randomUUID === 'function') {
+            return cryptoObj.randomUUID();
+        }
+        if (typeof cryptoObj.getRandomValues === 'function') {
+            const bytes = new Uint8Array(16);
+            cryptoObj.getRandomValues(bytes);
+            bytes[6] = (bytes[6] & 0x0f) | 0x40;
+            bytes[8] = (bytes[8] & 0x3f) | 0x80;
+            const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+            return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+        }
+    }
+    const randHex = (len: number) =>
+        Array.from({ length: len }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+    return `${randHex(8)}-${randHex(4)}-4${randHex(3)}-8${randHex(3)}-${randHex(12)}`;
+}
+
+/**
+ * Reads or creates the anonymous funnel session ID in sessionStorage
+ * (`verifik_onboarding_funnel_sid`). Safe when sessionStorage is unavailable or throws.
+ */
+export function getOrCreateOnboardingFunnelSessionId(
+    storage?: Pick<Storage, 'getItem' | 'setItem'> | null
+): string {
+    const resolvedStorage =
+        storage !== undefined
+            ? storage
+            : typeof sessionStorage !== 'undefined'
+              ? sessionStorage
+              : null;
+
+    if (resolvedStorage) {
+        try {
+            const existing = resolvedStorage.getItem(ONBOARDING_FUNNEL_SID_STORAGE_KEY)?.trim();
+            if (existing && existing.length >= 8 && existing.length <= 128 && !existing.includes('@')) {
+                return existing;
+            }
+        } catch {
+            // ignore storage errors
+        }
+    }
+
+    const created = generateOnboardingFunnelSessionId();
+
+    if (resolvedStorage) {
+        try {
+            resolvedStorage.setItem(ONBOARDING_FUNNEL_SID_STORAGE_KEY, created);
+        } catch {
+            // ignore storage errors
+        }
+    }
+
+    return created;
+}
+
+/**
+ * Strictly constructs a zero-PII funnel telemetry payload containing ONLY the
+ * allowlisted schema keys: `{ sessionHash, event, step, primaryGoal, primaryCountry, recommendedTier, isGuest, lang }`.
+ */
+export function buildZeroPiiFunnelEventPayload(
+    input: OnboardingFunnelEventInput,
+    options: {
+        sessionHash: string;
+        defaultIsGuest?: boolean;
+        defaultLang?: string | null;
+    }
+): OnboardingFunnelEventPayload | null {
+    if (!input || !ALLOWED_FUNNEL_EVENTS.has(input.event)) {
+        return null;
+    }
+
+    const sessionHash = String(options.sessionHash || '').trim();
+    if (!sessionHash || sessionHash.length > 128 || sessionHash.includes('@')) {
+        return null;
+    }
+
+    const payload: OnboardingFunnelEventPayload = {
+        sessionHash,
+        event: input.event,
+        isGuest: typeof input.isGuest === 'boolean' ? input.isGuest : Boolean(options.defaultIsGuest),
+    };
+
+    if (
+        typeof input.step === 'number' &&
+        Number.isInteger(input.step) &&
+        input.step >= 1 &&
+        input.step <= 5
+    ) {
+        payload.step = input.step;
+    }
+
+    if (
+        typeof input.primaryGoal === 'string' &&
+        ALLOWED_FUNNEL_GOALS.has(input.primaryGoal as OnboardingPrimaryGoal)
+    ) {
+        payload.primaryGoal = input.primaryGoal as OnboardingPrimaryGoal;
+    }
+
+    if (typeof input.primaryCountry === 'string') {
+        const trimmedCountry = input.primaryCountry.trim();
+        if (
+            trimmedCountry.length > 0 &&
+            trimmedCountry.length <= 80 &&
+            !trimmedCountry.includes('@') &&
+            !/\d/.test(trimmedCountry)
+        ) {
+            payload.primaryCountry = trimmedCountry;
+        }
+    }
+
+    if (
+        typeof input.recommendedTier === 'string' &&
+        ALLOWED_FUNNEL_TIERS.has(input.recommendedTier as OnboardingRecommendedTierKey)
+    ) {
+        payload.recommendedTier = input.recommendedTier as OnboardingRecommendedTierKey;
+    }
+
+    const normalizedLang = normalizeToSupportedLang(input.lang ?? options.defaultLang ?? null);
+    if (normalizedLang) {
+        payload.lang = normalizedLang;
+    }
+
+    return payload;
+}
+
+/**
+ * Fire-and-forget dispatcher to POST ${apiUrl}/v2/onboarding/funnel-event.
+ * Strictly swallows both synchronous throws and async Observable errors.
+ */
+export function dispatchOnboardingFunnelEvent(
+    postFn: (url: string, body: OnboardingFunnelEventPayload) => Observable<unknown>,
+    apiUrl: string,
+    payload: OnboardingFunnelEventPayload
+): Observable<null> {
+    const base = String(apiUrl || '').replace(/\/+$/, '');
+    const url = `${base}/v2/onboarding/funnel-event`;
+
+    try {
+        return postFn(url, payload).pipe(
+            take(1),
+            map(() => null),
+            catchError(() => of(null))
+        );
+    } catch {
+        return of(null);
+    }
+}
 
 @Injectable({ providedIn: 'root' })
 export class OnboardingWizardService {
@@ -40,6 +257,8 @@ export class OnboardingWizardService {
     private _settingsFetchedForClientId: string | null = null;
     private _draftSyncAttemptedForClientId: string | null = null;
     private _authModalPending = false;
+    private _funnelSessionId: string | null = null;
+    private _wizardStartedTracked = false;
 
     readonly currentUrl = signal<string>(
         typeof window !== 'undefined' ? window.location.pathname : this._router.url || '/'
@@ -193,6 +412,15 @@ export class OnboardingWizardService {
                 next: () => {
                     clearGuestOnboardingDraft();
                     this.autoSyncingDraft.set(false);
+                    this.trackFunnelEvent({
+                        event: 'synced_authenticated',
+                        step: 5,
+                        primaryGoal: draft.payload.primaryGoal,
+                        primaryCountry: draft.payload.primaryCountry ?? null,
+                        recommendedTier: draft.payload.recommendedTier ?? null,
+                        isGuest: false,
+                        lang: this._readCurrentLang(),
+                    });
                     const target = resolveSmartLandingRoute(
                         draft.payload.primaryGoal,
                         draft.payload.primaryCountry
@@ -207,6 +435,80 @@ export class OnboardingWizardService {
                 },
             });
         });
+    }
+
+    /**
+     * Returns (or lazily generates) the anonymous, zero-PII session ID stored in
+     * sessionStorage under `verifik_onboarding_funnel_sid`.
+     */
+    getFunnelSessionId(): string {
+        if (!this._funnelSessionId) {
+            this._funnelSessionId = getOrCreateOnboardingFunnelSessionId();
+        }
+        return this._funnelSessionId;
+    }
+
+    /**
+     * Fire-and-forget anonymous funnel telemetry helper posting to
+     * POST ${apiUrl}/v2/onboarding/funnel-event. Never sends PII and strictly
+     * swallows all errors so it never blocks UI or tests.
+     */
+    trackFunnelEvent(payload: OnboardingFunnelEventInput): void {
+        const sanitized = buildZeroPiiFunnelEventPayload(payload, {
+            sessionHash: this.getFunnelSessionId(),
+            defaultIsGuest: this.isGuest(),
+            defaultLang: this._readCurrentLang(),
+        });
+
+        if (!sanitized) {
+            return;
+        }
+
+        dispatchOnboardingFunnelEvent(
+            (url, body) => this._httpWrapper.sendRequest('post', url, body),
+            environment.apiUrl,
+            sanitized
+        ).subscribe();
+    }
+
+    /**
+     * Emits `wizard_started` at most once per browser session when the onboarding
+     * wizard opens for a guest or unprofiled client.
+     */
+    trackWizardStartedOnce(lang?: string | null): boolean {
+        if (this._wizardStartedTracked) {
+            return false;
+        }
+
+        if (typeof sessionStorage !== 'undefined') {
+            try {
+                if (sessionStorage.getItem(ONBOARDING_FUNNEL_STARTED_STORAGE_KEY) === '1') {
+                    this._wizardStartedTracked = true;
+                    return false;
+                }
+            } catch {
+                // ignore storage errors
+            }
+        }
+
+        this._wizardStartedTracked = true;
+
+        if (typeof sessionStorage !== 'undefined') {
+            try {
+                sessionStorage.setItem(ONBOARDING_FUNNEL_STARTED_STORAGE_KEY, '1');
+            } catch {
+                // ignore storage errors
+            }
+        }
+
+        this.trackFunnelEvent({
+            event: 'wizard_started',
+            step: 1,
+            isGuest: this.isGuest(),
+            lang: lang ?? this._readCurrentLang(),
+        });
+
+        return true;
     }
 
     /**
@@ -444,6 +746,28 @@ export class OnboardingWizardService {
         } catch {
             return null;
         }
+    }
+
+    private _readCurrentLang(): string {
+        if (typeof localStorage !== 'undefined') {
+            try {
+                const stored = normalizeToSupportedLang(localStorage.getItem(APP_LANG_STORAGE_KEY));
+                if (stored) {
+                    return stored;
+                }
+            } catch {
+                // ignore storage errors
+            }
+        }
+
+        if (typeof document !== 'undefined' && document.documentElement?.lang) {
+            const docLang = normalizeToSupportedLang(document.documentElement.lang);
+            if (docLang) {
+                return docLang;
+            }
+        }
+
+        return 'en';
     }
 
     private _resetState(): void {
