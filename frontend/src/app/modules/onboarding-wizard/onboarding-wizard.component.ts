@@ -4,11 +4,13 @@ import {
     Component,
     computed,
     DestroyRef,
+    effect,
     ElementRef,
     HostBinding,
     HostListener,
     inject,
     signal,
+    untracked,
     viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -314,6 +316,12 @@ export class OnboardingWizardComponent {
 
     constructor() {
         this._destroyRef.onDestroy(() => this._clearTimers());
+
+        effect(() => {
+            if (this.visible()) {
+                this._wizardService.trackWizardStartedOnce(untracked(() => this.activeLang()));
+            }
+        });
     }
 
     /**
@@ -346,6 +354,39 @@ export class OnboardingWizardComponent {
             return;
         }
         this.langMenuOpen.set(false);
+    }
+
+    /**
+     * Track clicks on the external "Continue to reports.verifik.co ↗" CTA
+     * inside the reports_handoff branch without interfering with navigation.
+     */
+    @HostListener('click', ['$event'])
+    onHostClick(event: MouseEvent): void {
+        if (!this.visible() || this.step() !== 'reports_handoff') {
+            return;
+        }
+        const target = event.target as Element | null;
+        const anchor = target?.closest?.('a[href]');
+        const href =
+            anchor?.getAttribute('href') ||
+            (anchor as HTMLAnchorElement | null)?.href ||
+            '';
+        if (href.startsWith('https://reports.verifik.co')) {
+            this.trackReportsB2cClick();
+        }
+    }
+
+    trackReportsB2cClick(): void {
+        const fromStep5 = this.reportsSource() === 'step5_b2b_guardrail';
+        this._wizardService.trackFunnelEvent({
+            event: 'clicked_reports_b2c',
+            step: fromStep5 ? 5 : 1,
+            primaryGoal: 'vehicle_report_b2c',
+            primaryCountry: this.countries()[0] ?? null,
+            recommendedTier: fromStep5 ? this.recommendedTier().key : null,
+            isGuest: this.isGuest(),
+            lang: this.activeLang(),
+        });
     }
 
     toggleLangMenu(event: MouseEvent): void {
@@ -427,6 +468,15 @@ export class OnboardingWizardComponent {
     saveGuestDraftForSignup(): void {
         const payload = this._buildCurrentPayload();
         this._wizardService.saveGuestDraft(payload);
+        this._wizardService.trackFunnelEvent({
+            event: 'clicked_smart_enroll',
+            step: 5,
+            primaryGoal: payload.primaryGoal,
+            primaryCountry: payload.primaryCountry ?? null,
+            recommendedTier: payload.recommendedTier ?? this.recommendedTier().key,
+            isGuest: this.isGuest(),
+            lang: this.activeLang(),
+        });
     }
 
     signInWithSavedDraft(): void {
@@ -437,6 +487,16 @@ export class OnboardingWizardComponent {
     chooseGoal(id: OnboardingPrimaryGoal): void {
         this.goal.set(id);
         this._clearTimers();
+
+        this._wizardService.trackFunnelEvent({
+            event: 'step_completed',
+            step: 1,
+            primaryGoal: id,
+            primaryCountry: this.countries()[0] ?? null,
+            recommendedTier: null,
+            isGuest: this.isGuest(),
+            lang: this.activeLang(),
+        });
 
         if (id === 'vehicle_report_b2c') {
             this.reportsSource.set('step1_goal');
@@ -487,6 +547,15 @@ export class OnboardingWizardComponent {
         if (!this.countries().length) {
             return;
         }
+        this._wizardService.trackFunnelEvent({
+            event: 'step_completed',
+            step: 3,
+            primaryGoal: this.goal(),
+            primaryCountry: this.countries()[0] ?? null,
+            recommendedTier: null,
+            isGuest: this.isGuest(),
+            lang: this.activeLang(),
+        });
         const preferred = defaultCategoryForGoal(this.goal());
         const preferredPool = getCategoryEndpoints(this.countries(), this.goal(), preferred);
         this.activeEndpointCat.set(preferredPool.length > 0 ? preferred : 'all');
@@ -532,6 +601,15 @@ export class OnboardingWizardComponent {
         if (!this.meetsEndpointMin()) {
             return;
         }
+        this._wizardService.trackFunnelEvent({
+            event: 'step_completed',
+            step: 4,
+            primaryGoal: this.goal(),
+            primaryCountry: this.countries()[0] ?? null,
+            recommendedTier: null,
+            isGuest: this.isGuest(),
+            lang: this.activeLang(),
+        });
         this.step.set(5);
     }
 
@@ -562,6 +640,15 @@ export class OnboardingWizardComponent {
     }
 
     startPersonalizing(): void {
+        this._wizardService.trackFunnelEvent({
+            event: 'step_completed',
+            step: 5,
+            primaryGoal: this.goal(),
+            primaryCountry: this.countries()[0] ?? null,
+            recommendedTier: this.recommendedTier().key,
+            isGuest: this.isGuest(),
+            lang: this.activeLang(),
+        });
         this._clearTimers();
         this.buildingStage.set(0);
         this.step.set('building');
