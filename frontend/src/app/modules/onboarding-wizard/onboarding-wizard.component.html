@@ -1,0 +1,770 @@
+@if (visible()) {
+    <div
+        class="wizard-overlay"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="copy().dialogAriaLabel"
+        data-testid="onboarding-wizard-gate"
+    >
+        <!-- Full-Width Top Progress Bar -->
+        <div class="progress-rail" aria-hidden="true">
+            <div class="progress-fill" [style.width.%]="progressPct()"></div>
+        </div>
+
+        <!-- Minimal Distraction-Free Header -->
+        <header class="nav">
+            <div class="nav-left">
+                <button
+                    type="button"
+                    class="back-btn"
+                    [class.invisible]="!showBackButton()"
+                    [disabled]="!showBackButton() || isSaving()"
+                    (click)="goBack()"
+                >
+                    {{ copy().nav.back }}
+                </button>
+            </div>
+
+            <div class="brand-center">
+                <img
+                    class="brand-logo"
+                    [src]="logoSrc()"
+                    alt="Verifik"
+                />
+            </div>
+
+            <div class="nav-right">
+                @if (isGuest()) {
+                    <button
+                        type="button"
+                        class="signin-pill"
+                        data-testid="guest-header-signin"
+                        (click)="openSignInFromHeader()"
+                    >
+                        <span class="signin-pill-prefix">{{ copy().nav.alreadyHaveAccount }}</span>
+                        <span class="signin-pill-action">{{ copy().nav.signIn }}</span>
+                    </button>
+                }
+
+                <span class="step-counter">{{ stepCounterLabel() }}</span>
+
+                <!-- 7-Locale Language Switcher -->
+                <div class="lang-switcher" #langSwitcher>
+                    <button
+                        type="button"
+                        class="lang-btn"
+                        data-testid="wizard-lang-switcher"
+                        [attr.aria-label]="copy().nav.languageAriaLabel"
+                        [attr.aria-expanded]="langMenuOpen()"
+                        aria-haspopup="menu"
+                        (click)="toggleLangMenu($event)"
+                    >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        <span>{{ activeLangCode() }}</span>
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+
+                    @if (langMenuOpen()) {
+                        <div class="lang-menu" role="menu" data-testid="wizard-lang-menu">
+                            @for (lang of langOptions; track lang.id) {
+                                <button
+                                    type="button"
+                                    role="menuitemradio"
+                                    class="lang-option"
+                                    [class.active]="activeLang() === lang.id"
+                                    [attr.aria-checked]="activeLang() === lang.id"
+                                    [attr.data-testid]="'wizard-lang-option-' + lang.id"
+                                    (click)="selectLanguage(lang.id)"
+                                >
+                                    <span class="lang-option-code">{{ lang.code }}</span>
+                                    <span class="lang-option-label">{{ lang.label }}</span>
+                                    @if (activeLang() === lang.id) {
+                                        <span class="lang-option-check" aria-hidden="true">✓</span>
+                                    }
+                                </button>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <button
+                    type="button"
+                    class="theme-btn"
+                    [attr.title]="isDark() ? copy().nav.switchToLight : copy().nav.switchToDark"
+                    [attr.aria-label]="isDark() ? copy().nav.switchToLight : copy().nav.switchToDark"
+                    (click)="toggleTheme()"
+                >
+                    {{ isDark() ? '☀' : '☾' }}
+                </button>
+            </div>
+        </header>
+
+        <!-- Centered Conversational Stage -->
+        <main class="stage">
+            @switch (step()) {
+                <!-- STEP 1: Primary Goal -->
+                @case (1) {
+                    <div class="step-screen">
+                        <div class="q-header">
+                            <div class="q-kicker">{{ copy().step1.kicker }}</div>
+                            <h1 class="q-title">{{ copy().step1.title }}</h1>
+                            <p class="q-sub">{{ copy().step1.subtitle }}</p>
+                        </div>
+
+                        <div class="option-stack">
+                            @for (item of goals; track item.id) {
+                                <button
+                                    type="button"
+                                    class="option-row"
+                                    [class.selected]="goal() === item.id"
+                                    (click)="chooseGoal(item.id)"
+                                >
+                                    <div class="row-icon" aria-hidden="true">
+                                        @switch (item.icon) {
+                                            @case ('bolt') {
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                            }
+                                            @case ('shield') {
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                                            }
+                                            @case ('building') {
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M8 10h.01M16 10h.01"/></svg>
+                                            }
+                                            @case ('car') {
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+                                            }
+                                            @case ('report') {
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                                            }
+                                            @case ('key') {
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+                                            }
+                                        }
+                                    </div>
+                                    <div class="row-body">
+                                        <div class="row-title-line">
+                                            <span class="row-title">{{ copy().step1.goals[item.id].title }}</span>
+                                            @if (copy().step1.goals[item.id].badge) {
+                                                <span class="row-badge">{{ copy().step1.goals[item.id].badge }}</span>
+                                            }
+                                        </div>
+                                        <div class="row-desc">{{ copy().step1.goals[item.id].desc }}</div>
+                                    </div>
+                                    <div class="radio-ring" aria-hidden="true">✓</div>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <!-- SPECIAL BRANCH: Instant Vehicle / Personal Report Handoff -->
+                @case ('reports_handoff') {
+                    <div class="step-screen">
+                        <div class="q-header">
+                            <div class="q-kicker">{{ copy().reports.kicker }}</div>
+                            <h1 class="q-title">{{ copy().reports.title }}</h1>
+                            <p class="q-sub">{{ copy().reports.subtitle }}</p>
+                        </div>
+
+                        <div class="report-preview">
+                            <div class="plate-head">
+                                <span class="plate-tag">ABC · 123</span>
+                                <span class="row-badge">{{ copy().reports.instantPdfBadge }}</span>
+                            </div>
+                            <div class="report-row">
+                                <span>{{ copy().reports.rowRunt }}</span>
+                                <span class="row-badge">{{ copy().reports.includedBadge }}</span>
+                            </div>
+                            <div class="report-row">
+                                <span>{{ copy().reports.rowSimit }}</span>
+                                <span class="row-badge">{{ copy().reports.includedBadge }}</span>
+                            </div>
+                            <div class="report-row">
+                                <span>{{ copy().reports.rowLiens }}</span>
+                                <span class="row-badge">{{ copy().reports.includedBadge }}</span>
+                            </div>
+                            <div class="report-row">
+                                <span>{{ copy().reports.rowPayPerReport }}</span>
+                                <span class="row-badge">{{ copy().reports.instantBadge }}</span>
+                            </div>
+                        </div>
+
+                        <div class="cta-wrap">
+                            <a
+                                [href]="reportsUrl()"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="btn-main"
+                            >
+                                {{ copy().reports.continueCta }}
+                            </a>
+                            <button
+                                type="button"
+                                class="btn-outline"
+                                (click)="switchToCompanyVehicleApis()"
+                            >
+                                {{ copy().reports.companyEscapeCta }}
+                            </button>
+                        </div>
+                    </div>
+                }
+
+                <!-- STEP 2: User Stage -->
+                @case (2) {
+                    <div class="step-screen">
+                        <div class="q-header">
+                            <div class="q-kicker">{{ copy().step2.kicker }}</div>
+                            <h1 class="q-title">{{ copy().step2.title }}</h1>
+                            <p class="q-sub">{{ copy().step2.subtitle }}</p>
+                        </div>
+
+                        <div class="option-stack">
+                            @for (item of stages; track item.id) {
+                                <button
+                                    type="button"
+                                    class="option-row"
+                                    [class.selected]="stage() === item.id"
+                                    (click)="chooseStage(item.id)"
+                                >
+                                    <div class="row-body">
+                                        <div class="row-title-line">
+                                            <span class="row-title">{{ copy().step2.stages[item.id].title }}</span>
+                                            @if (copy().step2.stages[item.id].badge) {
+                                                <span class="row-badge">{{ copy().step2.stages[item.id].badge }}</span>
+                                            }
+                                        </div>
+                                        <div class="row-desc">{{ copy().step2.stages[item.id].desc }}</div>
+                                    </div>
+                                    <div class="radio-ring" aria-hidden="true">✓</div>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <!-- STEP 3: Target Countries (ALL 49 countries/regions) -->
+                @case (3) {
+                    <div class="step-screen">
+                        <div class="q-header">
+                            <div class="q-kicker">{{ fmt(copy().step3.kicker, { count: totalCountries }) }}</div>
+                            <h1 class="q-title">{{ copy().step3.title }}</h1>
+                            <p class="q-sub">{{ copy().step3.subtitle }}</p>
+                        </div>
+
+                        <div class="search-wrap">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            <input
+                                type="text"
+                                class="input-pill search"
+                                [value]="countryFilter()"
+                                (input)="onCountryFilterInput($event)"
+                                [placeholder]="fmt(copy().step3.searchPlaceholder, { count: totalCountries })"
+                                [attr.aria-label]="copy().step3.searchAria"
+                            />
+                        </div>
+
+                        <div class="country-grid">
+                            @for (country of visibleCountries(); track country.id) {
+                                <button
+                                    type="button"
+                                    class="country-pill"
+                                    [class.selected]="isCountrySelected(country.id)"
+                                    (click)="toggleCountry(country.id)"
+                                >
+                                    <span class="country-pill-label">
+                                        <span class="iso-chip">{{ country.iso }}</span>
+                                        <span class="country-name-truncate">{{ country.label }}</span>
+                                    </span>
+                                    <span class="country-count">{{ country.count }}</span>
+                                </button>
+                            }
+                        </div>
+
+                        @if (canToggleShowAllCountries()) {
+                            <div class="show-all-wrap">
+                                <button
+                                    type="button"
+                                    class="cat-pill"
+                                    (click)="toggleShowAllCountries()"
+                                >
+                                    {{ showAllCountries() ? copy().step3.showTop9 : fmt(copy().step3.showAll, { count: totalCountries }) }}
+                                </button>
+                            </div>
+                        }
+
+                        <div class="cta-wrap">
+                            <button
+                                type="button"
+                                class="btn-main"
+                                [disabled]="countries().length === 0"
+                                (click)="goToEndpointStep()"
+                            >
+                                {{ copy().step3.cta }}
+                            </button>
+                            <span class="footnote">{{ copy().step3.footnote }}</span>
+                        </div>
+                    </div>
+                }
+
+                <!-- STEP 4: Full Real Country-Specific Endpoints -->
+                @case (4) {
+                    <div class="step-screen">
+                        <div class="q-header">
+                            <div class="q-kicker">{{ fmt(copy().step4.kicker, { countries: selectedCountryNamesLabel() }) }}</div>
+                            <h1 class="q-title">{{ fmt(copy().step4.title, { countries: selectedCountryNamesLabel() }) }}</h1>
+                            <p class="q-sub">
+                                {{ copy().step4.subtitlePrefix }}<strong>{{ fmt(copy().step4.subtitleAtLeast, { min: requiredEndpointMin(), unit: endpointUnit(requiredEndpointMin()) }) }}</strong>{{ copy().step4.subtitleSuffix }}
+                            </p>
+                        </div>
+
+                        <div class="cat-bar">
+                            @for (cat of visibleCategories(); track cat.id) {
+                                <button
+                                    type="button"
+                                    class="cat-pill"
+                                    [class.active]="activeEndpointCat() === cat.id"
+                                    (click)="setEndpointCat(cat.id)"
+                                >
+                                    <span>{{ categoryLabel(cat.id) }}</span>
+                                    <span class="cat-count">{{ categoryCounts()[cat.id] }}</span>
+                                </button>
+                            }
+                        </div>
+
+                        <div class="search-wrap search-wrap--compact">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            <input
+                                type="text"
+                                class="input-pill search"
+                                [value]="endpointSearch()"
+                                (input)="onEndpointSearchInput($event)"
+                                [placeholder]="fmt(copy().step4.searchPlaceholder, { count: countryEndpointPoolCount() })"
+                                [attr.aria-label]="copy().step4.searchAria"
+                            />
+                        </div>
+
+                        <div class="ep-toolbar">
+                            <span>
+                                <strong>{{ fmt(copy().step4.showingText, { count: visibleEndpoints().length, unit: endpointUnit(visibleEndpoints().length) }) }}</strong>
+                                · {{ copy().step4.showingDocsHint }}
+                            </span>
+                            <span class="ep-quota-pill" [class.ready]="meetsEndpointMin()">
+                                @if (meetsEndpointMin()) {
+                                    {{ fmt(copy().step4.quotaSelected, { count: endpoints().length }) }}
+                                } @else {
+                                    {{ fmt(copy().step4.quotaPick, { min: requiredEndpointMin(), selected: endpoints().length }) }}
+                                }
+                            </span>
+                        </div>
+
+                        <div class="ep-list">
+                            @for (ep of visibleEndpoints(); track ep.id) {
+                                <div
+                                    class="ep-card"
+                                    [class.selected]="isEndpointSelected(ep.id)"
+                                    (click)="toggleEndpoint(ep.id)"
+                                >
+                                    <div class="ep-check" aria-hidden="true">✓</div>
+                                    <div class="row-body">
+                                        <div class="row-title-line">
+                                            <span class="row-title row-title--ep">{{ ep.name }}</span>
+                                            @if (ep.isPopular) {
+                                                <span class="ep-popular-badge" data-testid="ep-popular-badge">
+                                                    {{ copy().step4.popularBadge }}
+                                                </span>
+                                            }
+                                        </div>
+                                        <div class="ep-meta">
+                                            <span class="ep-tag">{{ ep.iso }}</span>
+                                            <span class="ep-tag">{{ categoryLabel(ep.cat) }}</span>
+                                            <span class="ep-code">{{ ep.path }}</span>
+                                        </div>
+                                    </div>
+                                    <a
+                                        class="docs-btn"
+                                        [href]="ep.docsUrl"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        [attr.title]="copy().step4.docsTitle"
+                                        (click)="$event.stopPropagation()"
+                                    >
+                                        {{ copy().step4.docsLabel }}
+                                    </a>
+                                </div>
+                            } @empty {
+                                <div class="ep-empty">
+                                    {{ fmt(copy().step4.emptyState, { query: endpointSearch() }) }}
+                                </div>
+                            }
+                        </div>
+
+                        <div class="cta-wrap">
+                            <button
+                                type="button"
+                                class="btn-main"
+                                [disabled]="!meetsEndpointMin()"
+                                (click)="goToVolumeStep()"
+                            >
+                                @if (meetsEndpointMin()) {
+                                    {{ fmt(copy().step4.ctaContinue, { count: endpoints().length, unit: endpointUnit(endpoints().length) }) }}
+                                } @else {
+                                    {{ fmt(copy().step4.ctaSelectMore, { remaining: remainingEndpointsNeeded(), unit: endpointUnit(remainingEndpointsNeeded()) }) }}
+                                }
+                            </button>
+                            <span class="footnote">{{ copy().step4.footnote }}</span>
+                        </div>
+                    </div>
+                }
+
+                <!-- STEP 5: Expected Monthly Volume + B2B Guardrail -->
+                @case (5) {
+                    <div class="step-screen">
+                        <div class="q-header">
+                            <div class="q-kicker">{{ copy().step5.kicker }}</div>
+                            <h1 class="q-title">{{ copy().step5.title }}</h1>
+                            <p class="q-sub">{{ copy().step5.subtitle }}</p>
+                        </div>
+
+                        <div class="vol-box">
+                            <div class="vol-top">
+                                <div class="vol-readout">
+                                    <output for="volSlider" class="vol-big">{{ formattedVolume() }}</output>
+                                    <span class="vol-unit">{{ copy().step5.checksPerMonth }}</span>
+                                </div>
+                                <span class="row-badge" data-testid="step5-tier-badge">{{ recommendedTier().name }}</span>
+                            </div>
+
+                            <input
+                                id="volSlider"
+                                type="range"
+                                class="vol-slider"
+                                min="10"
+                                max="20000"
+                                step="10"
+                                [value]="volume()"
+                                [style.--slider-progress.%]="volumeSliderProgressPct()"
+                                [attr.aria-label]="copy().step5.sliderAria"
+                                [attr.aria-valuetext]="volumeAriaValueText()"
+                                (input)="onVolumeInput($event)"
+                            />
+
+                            <div class="preset-grid">
+                                @for (preset of volumePresets; track preset) {
+                                    <button
+                                        type="button"
+                                        class="preset"
+                                        [class.selected]="volume() === preset"
+                                        (click)="setVolumePreset(preset)"
+                                    >
+                                        {{ formatPreset(preset) }} {{ copy().step5.perMo }}
+                                    </button>
+                                }
+                            </div>
+
+                            <!-- Live Real-Time USD Equivalent, Savings Pill & 5-Tier Discount Ladder -->
+                            <div class="cost-strip" data-testid="step5-cost-breakdown">
+                                <div class="cost-main-row">
+                                    <div class="cost-headline-group">
+                                        <span class="cost-label">{{ copy().step5.estMonthlyLabel }}</span>
+                                        <div class="cost-value-line">
+                                            <output
+                                                for="volSlider"
+                                                class="cost-total"
+                                                data-testid="step5-est-cost"
+                                            >
+                                                {{ estimatedCostHeadline() }}
+                                            </output>
+                                            <span class="cost-unit-pill" data-testid="step5-unit-rate">
+                                                {{ unitRateBadgeText() }}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    @if (volumeCostEstimate().monthlySavings > 0) {
+                                        <div class="cost-savings-group">
+                                            <s class="cost-payg-strike" data-testid="step5-payg-strike">
+                                                {{ fmt(copy().step5.paygCompare, { amount: formattedPaygTotal() }) }}
+                                            </s>
+                                            <span class="cost-save-pill" data-testid="step5-savings-pill">
+                                                {{ fmt(copy().step5.savePill, { amount: formattedMonthlySavings(), pct: volumeCostEstimate().savingsPercent }) }}
+                                            </span>
+                                        </div>
+                                    }
+                                </div>
+
+                                <p class="cost-credit-line" data-testid="step5-credit-breakdown">
+                                    {{ creditBreakdownText() }}
+                                </p>
+
+                                <div
+                                    class="tier-ladder"
+                                    role="list"
+                                    [attr.aria-label]="copy().step5.ladderLabel"
+                                    data-testid="step5-discount-ladder"
+                                >
+                                    @for (stepItem of volumeCostEstimate().ladder; track stepItem.key) {
+                                        <div
+                                            class="ladder-step"
+                                            role="listitem"
+                                            [class.active]="stepItem.active"
+                                            [attr.aria-current]="stepItem.active ? 'true' : null"
+                                            [attr.data-tier]="stepItem.key"
+                                        >
+                                            <span class="ladder-name">
+                                                @if (stepItem.active) {
+                                                    <span class="ladder-dot" aria-hidden="true">✓</span>
+                                                }
+                                                {{ stepItem.shortName }}
+                                            </span>
+                                            <span class="ladder-rate">{{ stepItem.unitRateLabel }}</span>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- B2B vs Personal Check Guardrail -->
+                        <div class="b2b-card" [class.highlighted]="isLowVolume()">
+                            <div class="b2b-head">
+                                <span class="b2b-title">{{ copy().step5.b2bTitle }}</span>
+                                <span class="row-badge blue">
+                                    {{ isLowVolume() ? copy().step5.b2bBadgeLow : copy().step5.b2bBadgeDefault }}
+                                </span>
+                            </div>
+                            <p class="b2b-desc">
+                                {{ copy().step5.b2bDescBefore }}<strong>{{ copy().step5.b2bDescStrong }}</strong>{{ copy().step5.b2bDescAfter }}
+                            </p>
+                            <div class="b2b-actions">
+                                <span class="b2b-chip">{{ copy().step5.b2bChip }}</span>
+                                <button
+                                    type="button"
+                                    class="b2b-link-btn"
+                                    (click)="openPersonalReportsHandoffFromStep5()"
+                                >
+                                    {{ copy().step5.b2bCta }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="cta-wrap">
+                            <button
+                                type="button"
+                                class="btn-main"
+                                (click)="startPersonalizing()"
+                            >
+                                {{ copy().step5.cta }}
+                            </button>
+                            <span class="footnote">{{ copy().step5.footnote }}</span>
+                        </div>
+                    </div>
+                }
+
+                <!-- INTERSTITIAL: Animated Personalizing Screen -->
+                @case ('building') {
+                    <div class="step-screen">
+                        <div class="builder-card">
+                            <div class="spinner-ring" aria-hidden="true"></div>
+                            <h1 class="q-title" style="font-size: 24px;">{{ copy().building.title }}</h1>
+                            <p class="q-sub">{{ copy().building.subtitle }}</p>
+
+                            <div class="check-steps">
+                                <div class="check-step" [class.done]="buildingStage() >= 1">
+                                    <span class="check-dot" aria-hidden="true">✓</span>
+                                    <span>{{ fmt(copy().building.step1, { countries: selectedCountryNamesLabel(), count: endpoints().length }) }}</span>
+                                </div>
+                                <div class="check-step" [class.done]="buildingStage() >= 2">
+                                    <span class="check-dot" aria-hidden="true">✓</span>
+                                    <span>{{ copy().building.step2 }}</span>
+                                </div>
+                                <div class="check-step" [class.done]="buildingStage() >= 3">
+                                    <span class="check-dot" aria-hidden="true">✓</span>
+                                    <span>{{ copy().building.step3 }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <!-- FINAL REVEAL: Tailored Pricing & Workspace Reveal -->
+                @case ('reveal') {
+                    <div class="step-screen">
+                        <div class="q-header">
+                            <div class="q-kicker">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+                                {{ copy().reveal.kicker }}
+                            </div>
+                            <h1 class="q-title">{{ copy().reveal.title }}</h1>
+                            <p class="q-sub">{{ copy().reveal.subtitle }}</p>
+                        </div>
+
+                        <div class="reveal-card">
+                            <div class="reveal-top">
+                                <div>
+                                    <div class="reveal-eyebrow">{{ copy().reveal.recommendedFit }}</div>
+                                    <div class="reveal-tier">{{ recommendedTier().name }}</div>
+                                </div>
+                                <span class="reveal-price">{{ localizedTierSub() }}</span>
+                            </div>
+
+                            <div class="rate-grid">
+                                <div class="rate-tile">
+                                    <div class="rate-lbl">{{ copy().reveal.smartCheckApi }}</div>
+                                    <div class="rate-num">{{ recommendedTier().api }}</div>
+                                </div>
+                                <div class="rate-tile">
+                                    <div class="rate-lbl">{{ copy().reveal.coreKycStack }}</div>
+                                    <div class="rate-num">{{ recommendedTier().kyc }}</div>
+                                </div>
+                                <div class="rate-tile">
+                                    <div class="rate-lbl">{{ copy().reveal.humanIdLiveness }}</div>
+                                    <div class="rate-num">{{ recommendedTier().human }}</div>
+                                </div>
+                            </div>
+
+                            <div class="summary-list">
+                                <div>✓ <strong>{{ copy().reveal.focusLabel }}</strong> {{ selectedGoalTitle() }}</div>
+                                <div>✓ <strong>{{ copy().reveal.pinnedCountriesLabel }}</strong> {{ selectedCountryNamesLabel() }}</div>
+                                <div>✓ <strong>{{ copy().reveal.unifiedCreditsLabel }}</strong> {{ copy().reveal.unifiedCreditsDesc }}</div>
+                                <div>✓ <strong>{{ copy().reveal.zeroFaceLabel }}</strong> {{ fmt(copy().reveal.zeroFaceDesc, { mau: localizedTierMau() }) }}</div>
+                                <div>
+                                    ✓ <strong>{{ fmt(copy().reveal.pinnedEndpointsLabel, { count: selectedEndpointObjects().length }) }}</strong>
+                                    <div class="ep-chip-wrap">
+                                        @for (ep of selectedEndpointObjects(); track ep.id) {
+                                            <a
+                                                class="ep-summary-chip"
+                                                [href]="ep.docsUrl"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
+                                                {{ ep.iso }} · {{ ep.name }} ↗
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Free Sandbox Mode ($0.00) Toggle -->
+                        <div
+                            class="sandbox-toggle-bar"
+                            [class.active]="enableSandboxMode()"
+                            role="switch"
+                            tabindex="0"
+                            [attr.aria-checked]="enableSandboxMode()"
+                            (click)="toggleSandboxMode()"
+                            (keydown.enter)="toggleSandboxMode()"
+                            (keydown.space)="$event.preventDefault(); toggleSandboxMode()"
+                        >
+                            <div>
+                                <div class="sandbox-toggle-title">{{ copy().reveal.sandboxTitle }}</div>
+                                <div class="sandbox-toggle-sub">{{ copy().reveal.sandboxSubtitle }}</div>
+                            </div>
+                            <div class="sandbox-switch" [class.on]="enableSandboxMode()" aria-hidden="true"></div>
+                        </div>
+
+                        <div class="cta-wrap">
+                            @if (saveError()) {
+                                <div class="error-banner" role="alert">{{ saveError() }}</div>
+                            }
+                            @if (isGuest()) {
+                                <button
+                                    type="button"
+                                    class="btn-main"
+                                    data-testid="guest-continue-create-account"
+                                    (click)="proceedToCreateAccount()"
+                                >
+                                    {{ copy().reveal.guestCta }}
+                                </button>
+                                <span class="footnote">{{ copy().reveal.guestFootnote }}</span>
+                            } @else {
+                                <button
+                                    type="button"
+                                    class="btn-main"
+                                    [disabled]="isSaving()"
+                                    (click)="completeAndEnterWorkspace()"
+                                >
+                                    @if (isSaving()) {
+                                        {{ copy().reveal.authSaving }}
+                                    } @else {
+                                        {{ copy().reveal.authCta }}
+                                    }
+                                </button>
+                                <span class="footnote">
+                                    {{ fmt(copy().reveal.authFootnote, { path: landingTarget().displayPath }) }}
+                                </span>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <!-- GUEST FINAL STEP: Create Your Account -> SmartEnroll web-sdk Redirect -->
+                @case ('create_account') {
+                    <div class="step-screen" data-testid="guest-create-account-screen">
+                        <div class="q-header">
+                            <div class="q-kicker">{{ copy().createAccount.kicker }}</div>
+                            <h1 class="q-title">{{ copy().createAccount.title }}</h1>
+                            <p class="q-sub">{{ copy().createAccount.subtitle }}</p>
+                        </div>
+
+                        <div class="create-account-card">
+                            <div class="create-account-head">
+                                <div>
+                                    <div class="reveal-eyebrow">{{ copy().createAccount.cardEyebrow }}</div>
+                                    <div class="reveal-tier">{{ selectedGoalTitle() }}</div>
+                                </div>
+                                <span class="row-badge">{{ copy().createAccount.draftSavedBadge }}</span>
+                            </div>
+
+                            <div class="ready-grid">
+                                <div class="ready-tile">
+                                    <div class="rate-lbl">{{ copy().createAccount.tileCountriesLabel }}</div>
+                                    <div class="ready-val">
+                                        {{ fmt(copy().createAccount.tileCountriesVal, { countries: selectedCountryNamesLabel(), count: endpoints().length, unit: endpointUnit(endpoints().length) }) }}
+                                    </div>
+                                </div>
+                                <div class="ready-tile">
+                                    <div class="rate-lbl">{{ copy().createAccount.tileTierLabel }}</div>
+                                    <div class="ready-val">{{ recommendedTier().name }} ({{ localizedTierSub() }})</div>
+                                </div>
+                                <div class="ready-tile">
+                                    <div class="rate-lbl">{{ copy().createAccount.tilePrivacyLabel }}</div>
+                                    <div class="ready-val">{{ copy().createAccount.tilePrivacyVal }}</div>
+                                </div>
+                                <div class="ready-tile">
+                                    <div class="rate-lbl">{{ copy().createAccount.tileEnvLabel }}</div>
+                                    <div class="ready-val">
+                                        {{ enableSandboxMode() ? copy().createAccount.tileEnvSandbox : copy().createAccount.tileEnvUnified }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="draft-note">
+                                {{ copy().createAccount.draftNoteBefore }}<strong>{{ landingTarget().displayPath }}</strong>{{ copy().createAccount.draftNoteAfter }}
+                            </div>
+                        </div>
+
+                        <div class="cta-wrap">
+                            <a
+                                class="btn-main"
+                                data-testid="create-account-smartenroll-cta"
+                                [href]="smartEnrollSignupUrl()"
+                                (click)="saveGuestDraftForSignup()"
+                            >
+                                {{ copy().createAccount.primaryCta }}
+                            </a>
+                            <button
+                                type="button"
+                                class="btn-outline"
+                                data-testid="create-account-signin-cta"
+                                (click)="signInWithSavedDraft()"
+                            >
+                                {{ copy().createAccount.secondaryCta }}
+                            </button>
+                            <span class="footnote">{{ copy().createAccount.footnote }}</span>
+                        </div>
+                    </div>
+                }
+            }
+        </main>
+    </div>
+}

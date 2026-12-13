@@ -29,7 +29,7 @@ import {
     type CedulaBarcodeValidation,
 } from '../../projects/barcode-validation-panel.component';
 import { ImagePreviewDialogComponent } from '../../projects/image-preview-dialog.component';
-import { SmartScanService } from '../smart-scan.service';
+import { SmartScanService, type SmartScanOcrEngine } from '../smart-scan.service';
 import { ScanToolReviewStepComponent } from './scan-tool-review-step.component';
 import { ScanToolSmartCheckResultComponent } from './scan-tool-smart-check-result.component';
 import type {
@@ -102,6 +102,8 @@ export class ScanToolComponent implements OnInit, OnDestroy {
     private _destroyRef = inject(DestroyRef);
 
     step: ScanToolStep = 'select';
+    /** UX-4: Default OCR engine is Scan Agent ★ (from $0.025). */
+    ocrEngine: SmartScanOcrEngine = 'SCAN_AGENT';
     /** Review or upload requested in the URL before the document type has loaded. */
     private pendingStep: ScanToolStep | null = null;
 
@@ -729,7 +731,7 @@ export class ScanToolComponent implements OnInit, OnDestroy {
         const barcodeCheck =
             this.colombianBarcodeValidation && this.offersColombianBarcodeValidation();
         this._scanService
-            .scanDocument(docType.code, image, backImage, templateId, barcodeCheck)
+            .scanDocument(docType.code, image, backImage, templateId, barcodeCheck, this.ocrEngine)
             .subscribe({
             next: () => {
                 this.writeStep('results', true);

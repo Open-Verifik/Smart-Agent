@@ -36,11 +36,7 @@ export default [
     },
     {
         path: 'plans',
-        canActivate: [staffPermissionGuard],
-        data: { permission: { resource: 'billingSubscriptions' } },
-        loadComponent: () =>
-            import('../smart-enroll/plans/smart-enroll-plans.component').then(
-                (m) => m.SmartEnrollPlansComponent
-            ),
+        redirectTo: '/subscription-plans',
+        pathMatch: 'full',
     },
 ] as Routes;

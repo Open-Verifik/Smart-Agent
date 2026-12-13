@@ -6,6 +6,7 @@ import {
     effect,
     HostListener,
     inject,
+    input,
     NgZone,
     signal,
     untracked,
@@ -37,6 +38,7 @@ import {
     PostmanHistoryPrefillPayload,
 } from './postman-history-prefill';
 import { PostmanService } from './postman.service';
+import { PostmanExplorerMode } from './postman-explorer-scope.util';
 import { ApiEndpoint } from './postman.types';
 import { RequestEditorComponent } from './request-editor/request-editor.component';
 import { ResponseViewerComponent } from './response-viewer/response-viewer.component';
@@ -45,6 +47,12 @@ import { PostmanTourComponent, PostmanTourStep } from './postman-tour/postman-to
 import { PostmanWorkbenchBarComponent } from './workbench-bar/postman-workbench-bar.component';
 import { SeasonalThemeService } from 'app/core/appearance/seasonal-theme.service';
 import { VerifikSnowfallComponent } from 'app/shared/components/snowfall/snowfall.component';
+import {
+    matchOnboardingEndpointToPostman,
+    readCachedOnboardingProfile,
+    readPinnedOnboardingEndpoints,
+} from 'app/modules/onboarding-wizard/onboarding-wizard.logic';
+import { OnboardingProfileRecord } from 'app/modules/onboarding-wizard/onboarding-wizard.types';
 
 const PINNED_COUNTRIES_KEY = 'postman.pinnedCountries';
 const MAX_OPEN_TABS = 6;
@@ -138,6 +146,7 @@ const _readPinnedCountries = (): string[] => {
                         [pinnedCountries]="pinnedNames()"
                         [countryAtlasPopoverId]="countryPickerPopoverId"
                         [countryAtlasOpen]="countryPickerOpen()"
+                        [hideCountryPicker]="explorerMode() !== 'smartcheck'"
                         (toggleCollapsed)="toggleSidebar()"
                         (selectCountry)="toggleCountry($event)"
                         (countryAtlasTriggerClick)="onAtlasTriggerClick($event)"
@@ -210,6 +219,7 @@ const _readPinnedCountries = (): string[] => {
                     [isSandbox]="isSandboxModeActive()"
                     [isAuthenticated]="isAuthenticated()"
                     [selectedCountry]="selectedCountry()"
+                    [explorerMode]="explorerMode()"
                     [tourSeen]="tourSeen()"
                     (openMobileSidebar)="mobileSidebarOpen.set(true)"
                     (selectTab)="activateTab($event)"
@@ -387,6 +397,8 @@ const _readPinnedCountries = (): string[] => {
     ],
 })
 export class PostmanComponent {
+    readonly explorerMode = input<PostmanExplorerMode>('smartcheck');
+
     private static readonly SIDEBAR_COLLAPSED_WIDTH = 56;
     private static readonly SIDEBAR_MIN_WIDTH = 240;
     private static readonly SIDEBAR_DEFAULT_WIDTH = 310;
@@ -428,6 +440,9 @@ export class PostmanComponent {
     dragMode: 'sidebar' | 'horizontal' | 'vertical' | null = null;
 
     private _openedCodeFromUrl: string | null = null;
+    private _onboardingCountryApplied = false;
+    private _onboardingEndpointApplied = false;
+    private _onboardingPinsSeededKey: string | null = null;
     private _wasLoading = false;
     private _lastSelectedCodeForMobile: string | null = null;
     private _activeDrag: 'sidebar' | 'horizontal' | 'vertical' | null = null;
@@ -466,6 +481,113 @@ export class PostmanComponent {
             const tour = this.postmanTour();
             if (tour) {
                 this.tourSeen.set(tour.tourSeen());
+            }
+        });
+
+        // Seed initial Postman country, pinned countries, and pinned endpoint from onboardingProfile
+        effect(() => {
+            if (this.explorerMode() !== 'smartcheck') {
+                return;
+            }
+            const user = this._accountEnv.accountSnapshot() as
+                | {
+                      settings?: { onboardingProfile?: OnboardingProfileRecord | null };
+                      clientSettings?: { onboardingProfile?: OnboardingProfileRecord | null };
+                  }
+                | null;
+            const profile =
+                user?.settings?.onboardingProfile ??
+                user?.clientSettings?.onboardingProfile ??
+                readCachedOnboardingProfile();
+
+            if (!profile) {
+                return;
+            }
+
+            const targetCountries = (profile.targetCountries ?? [])
+                .map((name) => canonicalPostmanCountryName(name) || name.trim())
+                .filter(Boolean);
+
+            if (targetCountries.length > 0) {
+                const seedKey = targetCountries.join('|');
+                if (this._onboardingPinsSeededKey !== seedKey) {
+                    this._onboardingPinsSeededKey = seedKey;
+                    untracked(() => {
+                        const existing = this.pinnedNames();
+                        const merged = [...new Set([...targetCountries, ...existing])];
+                        if (merged.length !== existing.length || merged.some((v, i) => v !== existing[i])) {
+                            this._storePins(merged);
+                        }
+                    });
+                }
+            }
+
+            const params = this._queryParamMap();
+            const hasUrlCountry = Boolean(params?.get('country')?.trim());
+            const hasUrlCode = Boolean(params?.get('code')?.trim());
+            const primaryRaw = profile.primaryCountry || targetCountries[0] || null;
+
+            if (!this._onboardingCountryApplied && !hasUrlCountry && !hasUrlCode && primaryRaw) {
+                const resolvedPrimary = canonicalPostmanCountryName(primaryRaw) || primaryRaw.trim();
+                this._onboardingCountryApplied = true;
+                untracked(() => {
+                    const current = this._postmanService.selectedCountry();
+                    if (resolvedPrimary && !areSamePostmanCountry(current, resolvedPrimary)) {
+                        this._postmanService.selectedCountry.set(resolvedPrimary);
+                        this._postmanService.loadFeaturesForCountries(
+                            catalogCountryScope(resolvedPrimary)
+                        );
+                    }
+                });
+            }
+        });
+
+        // Pre-select the first matching onboarding target endpoint when catalog loads and no code is set
+        effect(() => {
+            if (this.explorerMode() !== 'smartcheck' || this._onboardingEndpointApplied) {
+                return;
+            }
+            const params = this._queryParamMap();
+            if (params?.get('code')?.trim()) {
+                this._onboardingEndpointApplied = true;
+                return;
+            }
+            const user = this._accountEnv.accountSnapshot() as
+                | {
+                      settings?: { onboardingProfile?: OnboardingProfileRecord | null };
+                      clientSettings?: { onboardingProfile?: OnboardingProfileRecord | null };
+                  }
+                | null;
+            const profile =
+                user?.settings?.onboardingProfile ??
+                user?.clientSettings?.onboardingProfile ??
+                readCachedOnboardingProfile();
+            const targetEndpoints =
+                profile?.targetEndpoints && profile.targetEndpoints.length > 0
+                    ? profile.targetEndpoints
+                    : readPinnedOnboardingEndpoints();
+            if (!targetEndpoints.length) {
+                return;
+            }
+
+            const endpoints = this._postmanService.visibleEndpoints();
+            if (!endpoints.length) {
+                return;
+            }
+
+            const selectedCountry = this._postmanService.selectedCountry();
+            const match = endpoints.find(
+                (ep) =>
+                    (!selectedCountry || endpointMatchesCountryFilter(ep.country, selectedCountry)) &&
+                    matchOnboardingEndpointToPostman(targetEndpoints, ep)
+            );
+            if (match) {
+                this._onboardingEndpointApplied = true;
+                untracked(() => {
+                    if (!this._postmanService.selectedEndpoint()) {
+                        this._postmanService.selectEndpoint(match);
+                    }
+                });
             }
         });
 
@@ -545,8 +667,25 @@ export class PostmanComponent {
             }
         });
 
+        // Effect: Sync product explorer mode (`smartcheck` | `smartenroll` | `human-id`) -> PostmanService
+        effect(() => {
+            const mode = this.explorerMode();
+            untracked(() => {
+                this._postmanService.setExplorerMode(mode);
+            });
+        });
+
+        this._destroyRef.onDestroy(() => {
+            if (this.explorerMode() !== 'smartcheck') {
+                this._postmanService.setExplorerMode('smartcheck');
+            }
+        });
+
         // Effect: Sync URL `country` param -> selectedCountry + load slim catalog
         effect(() => {
+            if (this.explorerMode() !== 'smartcheck') {
+                return;
+            }
             const params = this._queryParamMap();
             const isoParam = params?.get('country')?.trim().toLowerCase() || null;
             const countryRows = this._postmanService.catalogCountries();
