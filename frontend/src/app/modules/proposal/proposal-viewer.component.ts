@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -38,27 +38,20 @@ import {
 
 const TIERS: ProposalTier[] = ['starter', 'basic', 'plus', 'business', 'enterprise'];
 
-const PROPOSAL_LANGUAGES = ['en', 'es', 'zh', 'ja', 'pt', 'ko'] as const;
+const PROPOSAL_LANGUAGES = ['en', 'es', 'pt', 'fr', 'zh', 'ja', 'ko'] as const;
 
-const SLA_RESPONSE_ROW_KEYS = ['critical', 'urgent', 'medium', 'normal'] as const;
+const SLA_RESPONSE_ROW_KEYS = ['critical', 'high', 'low'] as const;
 const SLA_AVAILABILITY_ROW_KEYS = [
-    'smartCheck',
-    'smartAccessComm',
-    'smartAccessBio',
-    'smartEnrollComm',
-    'smartEnrollBio',
-    'smartEnrollDoc',
-    'smartEnrollDataApi',
+    'databases',
+    'communication',
+    'biometrics',
+    'documentScanning',
 ] as const;
 const SLA_COMPENSATION_ROW_KEYS = [
-    'dataApiHigh',
-    'dataApiLow',
-    'emailTelHigh',
-    'emailTelLow',
-    'biometricsHigh',
-    'biometricsLow',
-    'docScanHigh',
-    'docScanLow',
+    'databases',
+    'communication',
+    'biometrics',
+    'documentScanning',
 ] as const;
 const SLA_BILLING_ROW_KEYS = ['codes'] as const;
 
@@ -85,6 +78,7 @@ export class ProposalViewerComponent implements OnInit, OnDestroy {
     counterDraftPrices: Record<string, number> = {};
     activeLang = 'en';
     shareToken = '';
+    allSlaDetailsExpanded = false;
 
     readonly availableLanguages = PROPOSAL_LANGUAGES;
     readonly slaResponseRowKeys = SLA_RESPONSE_ROW_KEYS;
@@ -95,26 +89,37 @@ export class ProposalViewerComponent implements OnInit, OnDestroy {
     readonly flagCodes: Record<ProposalLanguage, string> = {
         en: 'us',
         es: 'es',
+        pt: 'br',
+        fr: 'fr',
         zh: 'cn',
         ja: 'jp',
-        pt: 'br',
         ko: 'kr',
     };
 
     readonly languageLabels: Record<ProposalLanguage, string> = {
         en: 'English',
         es: 'Español',
+        pt: 'Português',
+        fr: 'Français',
         zh: '中文',
         ja: '日本語',
-        pt: 'Português',
         ko: '한국어',
+    };
+
+    private _detailsForcedOpenForPrint: HTMLDetailsElement[] = [];
+    private readonly _handleBeforePrint = (): void => {
+        this._openAllDisclosuresForPrint();
+    };
+    private readonly _handleAfterPrint = (): void => {
+        this._restoreDisclosuresAfterPrint();
     };
 
     constructor(
         private readonly _route: ActivatedRoute,
         private readonly _proposalService: ProposalPublicService,
         private readonly _fb: FormBuilder,
-        private readonly _translocoService: TranslocoService
+        private readonly _translocoService: TranslocoService,
+        private readonly _hostRef: ElementRef<HTMLElement>
     ) {
         this.counterForm = this._fb.group({
             message: ['', Validators.required],
@@ -122,6 +127,11 @@ export class ProposalViewerComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
+        if (typeof window !== 'undefined') {
+            window.addEventListener('beforeprint', this._handleBeforePrint);
+            window.addEventListener('afterprint', this._handleAfterPrint);
+        }
+
         this.shareToken = this._route.snapshot.paramMap.get('token') || '';
 
         if (!this.shareToken) {
@@ -289,7 +299,46 @@ export class ProposalViewerComponent implements OnInit, OnDestroy {
     }
 
     printPdf(): void {
+        this._openAllDisclosuresForPrint();
         window.print();
+    }
+
+    scrollToSection(event: Event, sectionId: string): void {
+        event.preventDefault();
+
+        if (typeof document === 'undefined') return;
+
+        const target = document.getElementById(sectionId);
+        if (!target) return;
+
+        const reducedMotion =
+            typeof window !== 'undefined' &&
+            window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+        target.scrollIntoView({
+            behavior: reducedMotion ? 'auto' : 'smooth',
+            block: 'start',
+        });
+
+        if (typeof window !== 'undefined' && window.history?.replaceState) {
+            window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#${sectionId}`);
+        }
+    }
+
+    toggleAllSlaDetails(): void {
+        const disclosures = this._getSlaDisclosures();
+        const nextOpen = !this.allSlaDetailsExpanded;
+
+        for (const el of disclosures) {
+            el.open = nextOpen;
+        }
+
+        this.allSlaDetailsExpanded = nextOpen;
+    }
+
+    onSlaDetailsToggle(): void {
+        const disclosures = this._getSlaDisclosures();
+        this.allSlaDetailsExpanded = disclosures.length > 0 && disclosures.every((el) => el.open);
     }
 
     getEffectiveTier(): ProposalTier {
@@ -430,6 +479,36 @@ export class ProposalViewerComponent implements OnInit, OnDestroy {
 
     ngOnDestroy(): void {
         this._pendingLangLoad?.unsubscribe();
+
+        if (typeof window !== 'undefined') {
+            window.removeEventListener('beforeprint', this._handleBeforePrint);
+            window.removeEventListener('afterprint', this._handleAfterPrint);
+        }
+    }
+
+    private _getSlaDisclosures(): HTMLDetailsElement[] {
+        const root = this._hostRef.nativeElement;
+        return Array.from(root.querySelectorAll<HTMLDetailsElement>('details.proposal-disclosure'));
+    }
+
+    private _openAllDisclosuresForPrint(): void {
+        const closed = this._getSlaDisclosures().filter((el) => !el.open);
+        if (!closed.length) return;
+
+        for (const el of closed) {
+            el.open = true;
+        }
+        this._detailsForcedOpenForPrint = [...this._detailsForcedOpenForPrint, ...closed];
+    }
+
+    private _restoreDisclosuresAfterPrint(): void {
+        if (!this._detailsForcedOpenForPrint.length) return;
+
+        for (const el of this._detailsForcedOpenForPrint) {
+            el.open = false;
+        }
+        this._detailsForcedOpenForPrint = [];
+        this.onSlaDetailsToggle();
     }
 
     private _pendingLangLoad?: { unsubscribe: () => void };
