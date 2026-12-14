@@ -1,3 +1,223 @@
+.proposal-scroll-target,
+:target {
+    scroll-margin-top: 4.5rem;
+}
+
+.proposal-jump-nav {
+    position: sticky;
+    top: 0.75rem;
+    z-index: 20;
+    margin-inline: auto;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.25rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(214, 211, 209, 0.85);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 2px 10px rgba(28, 25, 23, 0.06);
+}
+
+:host-context(.dark) .proposal-jump-nav {
+    border-color: rgba(63, 63, 70, 0.9);
+    background: rgba(24, 24, 27, 0.9);
+}
+
+.proposal-jump-nav__link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.375rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: #57534e;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+        background-color: #f5f5f4;
+        color: #1c1917;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #2b3af0;
+        outline-offset: 2px;
+    }
+}
+
+:host-context(.dark) .proposal-jump-nav__link {
+    color: #d4d4d8;
+
+    &:hover,
+    &:focus-visible {
+        background-color: #27272a;
+        color: #ffffff;
+    }
+}
+
+/* Sticky responsive pricing table (Modern Web Guidance: responsive-table) */
+.proposal-table-scroll {
+    overflow: auto;
+    max-inline-size: 100%;
+    max-block-size: min(640px, 75vh);
+    container-type: inline-size;
+
+    &:focus-visible {
+        outline: 2px solid #2b3af0;
+        outline-offset: -2px;
+    }
+}
+
+.proposal-pricing-table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.proposal-pricing-table__head {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+
+    th {
+        background-color: #f5f5f4;
+        border-bottom: 1px solid #e7e5e4;
+        white-space: nowrap;
+    }
+}
+
+:host-context(.dark) .proposal-pricing-table__head th {
+    background-color: #18181b;
+    border-bottom-color: #27272a;
+}
+
+.proposal-pricing-table__sticky-col {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    min-inline-size: 12rem;
+    background-color: #ffffff;
+    box-shadow: inset -1px 0 0 #e7e5e4;
+}
+
+:host-context(.dark) .proposal-pricing-table__sticky-col {
+    background-color: #18181b;
+    box-shadow: inset -1px 0 0 #27272a;
+}
+
+.proposal-pricing-table__sticky-corner {
+    z-index: 3;
+    background-color: #f5f5f4;
+}
+
+:host-context(.dark) .proposal-pricing-table__sticky-corner {
+    background-color: #18181b;
+}
+
+.proposal-pricing-table__sticky-col--foot {
+    background-color: #fafaf9;
+}
+
+:host-context(.dark) .proposal-pricing-table__sticky-col--foot {
+    background-color: #18181b;
+}
+
+/* Native <details>/<summary> progressive disclosure (Modern Web Guidance: accordion & content-first-noise-reduction) */
+.proposal-disclosure {
+    border: 1px solid #e7e5e4;
+    border-radius: 0.75rem;
+    background-color: #fafaf9;
+    overflow: hidden;
+}
+
+:host-context(.dark) .proposal-disclosure {
+    border-color: #27272a;
+    background-color: rgba(24, 24, 27, 0.6);
+}
+
+.proposal-disclosure__summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #292524;
+    cursor: pointer;
+    user-select: none;
+
+    &::-webkit-details-marker {
+        display: none;
+    }
+
+    &::before {
+        content: '';
+        inline-size: 0.95em;
+        block-size: 0.95em;
+        flex-shrink: 0;
+        background-color: currentColor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E")
+            no-repeat center / contain;
+        rotate: -90deg;
+    }
+
+    &:hover {
+        background-color: rgba(231, 229, 228, 0.55);
+    }
+
+    &:focus-visible {
+        outline: 2px solid #2b3af0;
+        outline-offset: -2px;
+    }
+}
+
+:host-context(.dark) .proposal-disclosure__summary {
+    color: #f4f4f5;
+
+    &:hover {
+        background-color: rgba(39, 39, 42, 0.85);
+    }
+}
+
+.proposal-disclosure[open] > .proposal-disclosure__summary::before {
+    rotate: 0deg;
+}
+
+.proposal-disclosure__body {
+    padding: 0 1rem 1rem 1rem;
+    border-top: 1px solid #e7e5e4;
+    padding-top: 0.875rem;
+    color: #57534e;
+}
+
+:host-context(.dark) .proposal-disclosure__body {
+    border-top-color: #27272a;
+    color: #d4d4d8;
+}
+
+.proposal-disclosure::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+}
+
+.proposal-disclosure:not([open])::details-content {
+    block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .proposal-disclosure__summary::before {
+        transition: rotate 0.2s ease;
+    }
+
+    .proposal-disclosure::details-content {
+        transition: block-size 0.25s ease, content-visibility 0.25s ease, display 0.25s ease;
+        transition-behavior: allow-discrete;
+    }
+}
+
 .proposal-letterhead__scope,
 .proposal-letterhead__validity,
 .proposal-letterhead__generalities,
@@ -170,8 +390,45 @@
         page-break-inside: auto;
     }
 
-    .overflow-x-auto {
+    .overflow-x-auto,
+    .proposal-table-scroll {
         overflow: visible !important;
+        max-block-size: none !important;
+        container-type: normal !important;
+    }
+
+    .proposal-pricing-table__head,
+    .proposal-pricing-table__sticky-col,
+    .proposal-pricing-table__sticky-corner {
+        position: static !important;
+        box-shadow: none !important;
+    }
+
+    .proposal-jump-nav {
+        display: none !important;
+    }
+
+    .proposal-disclosure {
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+        background: #fff !important;
+        border-color: #e7e5e4 !important;
+    }
+
+    .proposal-disclosure::details-content,
+    .proposal-disclosure:not([open])::details-content {
+        display: block !important;
+        content-visibility: visible !important;
+        block-size: auto !important;
+        overflow: visible !important;
+    }
+
+    .proposal-disclosure__summary::before {
+        display: none !important;
+    }
+
+    .proposal-disclosure__body {
+        display: block !important;
     }
 
     .dark\:bg-zinc-900\/70,
