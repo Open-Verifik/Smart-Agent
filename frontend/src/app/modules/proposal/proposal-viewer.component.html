@@ -36,12 +36,53 @@
                                 [value]="activeLang"
                                 (change)="setLanguage($any($event.target).value)"
                             >
-                                <option *ngFor="let lang of availableLanguages" [value]="lang">
+                                <option
+                                    *ngFor="let lang of availableLanguages"
+                                    [value]="lang"
+                                    [selected]="lang === activeLang"
+                                >
                                     {{ languageLabels[lang] }}
                                 </option>
                             </select>
                         </label>
                     </div>
+
+                    <nav
+                        class="proposal-jump-nav mb-6 flex flex-wrap items-center justify-center gap-1.5 print:hidden"
+                        [attr.aria-label]="'proposal.nav.ariaLabel' | transloco"
+                    >
+                        <a
+                            *ngIf="showScopeSection() && scopeSummary"
+                            class="proposal-jump-nav__link"
+                            href="#proposal-scope"
+                            (click)="scrollToSection($event, 'proposal-scope')"
+                        >
+                            {{ 'proposal.nav.scope' | transloco }}
+                        </a>
+                        <a
+                            class="proposal-jump-nav__link"
+                            href="#proposal-pricing"
+                            (click)="scrollToSection($event, 'proposal-pricing')"
+                        >
+                            {{ 'proposal.nav.pricing' | transloco }}
+                        </a>
+                        <a
+                            *ngIf="activePaymentOptions.length"
+                            class="proposal-jump-nav__link"
+                            href="#proposal-payment"
+                            (click)="scrollToSection($event, 'proposal-payment')"
+                        >
+                            {{ 'proposal.nav.payment' | transloco }}
+                        </a>
+                        <a
+                            *ngIf="showSlaSection()"
+                            class="proposal-jump-nav__link"
+                            href="#proposal-sla"
+                            (click)="scrollToSection($event, 'proposal-sla')"
+                        >
+                            {{ 'proposal.nav.sla' | transloco }}
+                        </a>
+                    </nav>
 
                     <div class="proposal-letterhead__print-banner hidden print:block">
                         <div class="proposal-letterhead__accent proposal-letterhead__accent--print h-1" aria-hidden="true"></div>
@@ -160,8 +201,9 @@
             </div>
 
             <section
+                id="proposal-scope"
                 *ngIf="showScopeSection() && scopeSummary as scope"
-                class="proposal-letterhead__section proposal-letterhead__scope proposal-letterhead__section--print mb-6 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm print:mb-4 print:p-4 print:shadow-none dark:border-zinc-800 dark:bg-zinc-900/70"
+                class="proposal-letterhead__section proposal-letterhead__scope proposal-letterhead__section--print proposal-scroll-target mb-6 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm print:mb-4 print:p-4 print:shadow-none dark:border-zinc-800 dark:bg-zinc-900/70"
             >
                 <p class="text-xs font-semibold uppercase tracking-wide text-stone-500">{{ 'proposal.sections.scope' | transloco }}</p>
                 <p class="mt-3 text-sm leading-relaxed text-stone-600 dark:text-stone-300">{{ 'proposal.scope.intro' | transloco }}</p>
@@ -195,127 +237,249 @@
             </section>
 
             <section
+                id="proposal-sla"
                 *ngIf="showSlaSection()"
-                class="proposal-letterhead__section proposal-letterhead__sla proposal-letterhead__section--breakable mb-6 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm print:mb-4 print:p-4 print:shadow-none dark:border-zinc-800 dark:bg-zinc-900/70"
+                class="proposal-letterhead__section proposal-letterhead__sla proposal-letterhead__section--breakable proposal-scroll-target mb-6 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm print:mb-4 print:p-4 print:shadow-none dark:border-zinc-800 dark:bg-zinc-900/70"
             >
                 <p class="text-xs font-semibold uppercase tracking-wide text-stone-500">{{ 'proposal.sections.sla' | transloco }}</p>
 
                 <div class="mt-4 space-y-6 text-sm text-stone-600 dark:text-stone-300">
-                    <div>
-                        <h3 class="font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.channelsTitle' | transloco }}</h3>
-                        <ul class="mt-2 list-disc space-y-1 pl-5">
-                            <li *ngFor="let channel of getTranslationArray('proposal.sla.channels')">{{ channel }}</li>
-                        </ul>
-                    </div>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div class="rounded-xl border border-stone-200/80 bg-stone-50/70 p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
+                            <h3 class="font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.channelsTitle' | transloco }}</h3>
+                            <ul class="mt-2 list-disc space-y-1.5 pl-5 text-xs leading-relaxed sm:text-sm">
+                                <li *ngFor="let channel of getTranslationArray('proposal.sla.channels')">{{ channel }}</li>
+                            </ul>
+                            <a
+                                class="mt-3 inline-flex text-xs font-medium text-verifikBrand-600 hover:text-verifikBrand-700 print:hidden dark:text-verifikBrand-400"
+                                href="https://ai.verifik.co/support"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                {{ 'proposal.sla.supportCenterLabel' | transloco }} →
+                            </a>
+                        </div>
 
-                    <div>
-                        <h3 class="font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.hoursTitle' | transloco }}</h3>
-                        <p class="mt-2">{{ 'proposal.sla.hours' | transloco }}</p>
-                    </div>
-
-                    <div>
-                        <h3 class="font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.severityTitle' | transloco }}</h3>
-                        <ul class="mt-2 list-disc space-y-1 pl-5">
-                            <li *ngFor="let severity of getTranslationArray('proposal.sla.severities')">{{ severity }}</li>
-                        </ul>
+                        <div class="rounded-xl border border-stone-200/80 bg-stone-50/70 p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
+                            <h3 class="font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.hoursTitle' | transloco }}</h3>
+                            <p class="mt-2 text-xs leading-relaxed sm:text-sm">{{ 'proposal.sla.hours' | transloco }}</p>
+                        </div>
                     </div>
 
                     <div>
                         <h3 class="font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.responseTitle' | transloco }}</h3>
-                        <p class="mt-2 text-xs font-medium text-stone-500">{{ 'proposal.sla.definitionsTitle' | transloco }}</p>
-                        <ul class="mt-2 list-disc space-y-1 pl-5">
-                            <li *ngFor="let definition of getTranslationArray('proposal.sla.definitions')">{{ definition }}</li>
-                        </ul>
-                        <div class="proposal-letterhead__sla-table mt-4 overflow-x-auto">
-                            <table class="mt-2 min-w-full text-left text-xs">
+                        <div class="proposal-letterhead__sla-table mt-3 overflow-x-auto rounded-xl border border-stone-200/80 dark:border-zinc-800">
+                            <table class="min-w-full text-left text-xs">
                                 <thead class="border-b border-stone-200 bg-stone-50 text-stone-500 dark:border-zinc-800 dark:bg-zinc-900/40">
                                     <tr>
-                                        <th *ngFor="let header of getTranslationArray('proposal.sla.responseHeaders')" class="px-3 py-2">{{ header }}</th>
+                                        <th *ngFor="let header of getTranslationArray('proposal.sla.responseHeaders')" scope="col" class="px-3 py-2.5 font-semibold">{{ header }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr *ngFor="let rowKey of slaResponseRowKeys" class="border-b border-stone-100 dark:border-zinc-800">
-                                        <td *ngFor="let cell of getSlaResponseRow(rowKey)" class="px-3 py-2">{{ cell }}</td>
+                                    <tr *ngFor="let rowKey of slaResponseRowKeys" class="border-b border-stone-100 last:border-b-0 dark:border-zinc-800">
+                                        <ng-container *ngFor="let cell of getSlaResponseRow(rowKey); let isFirst = first">
+                                            <th *ngIf="isFirst" scope="row" class="px-3 py-2.5 font-semibold text-stone-900 dark:text-white">{{ cell }}</th>
+                                            <td *ngIf="!isFirst" class="px-3 py-2.5 tabular-nums">{{ cell }}</td>
+                                        </ng-container>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
-                        <p class="mt-3 text-sm text-stone-600 dark:text-stone-300">{{ 'proposal.sla.responseNote' | transloco }}</p>
                     </div>
 
-                    <div class="proposal-letterhead__sla-table overflow-x-auto">
+                    <div>
                         <h3 class="font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.availabilityTitle' | transloco }}</h3>
-                        <table class="mt-2 min-w-full text-left text-xs">
-                            <thead class="border-b border-stone-200 bg-stone-50 text-stone-500 dark:border-zinc-800 dark:bg-zinc-900/40">
-                                <tr>
-                                    <th *ngFor="let header of getTranslationArray('proposal.sla.availabilityHeaders')" class="px-3 py-2">{{ header }}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr *ngFor="let rowKey of slaAvailabilityRowKeys" class="border-b border-stone-100 dark:border-zinc-800">
-                                    <td *ngFor="let cell of getSlaAvailabilityRow(rowKey)" class="px-3 py-2">{{ cell }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="proposal-letterhead__sla-table overflow-x-auto">
-                        <h3 class="font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.compensationTitle' | transloco }}</h3>
-                        <p class="mt-2 text-sm text-stone-600 dark:text-stone-300">{{ 'proposal.sla.compensationIntro' | transloco }}</p>
-                        <table class="mt-3 min-w-full text-left text-xs">
-                            <thead class="border-b border-stone-200 bg-stone-50 text-stone-500 dark:border-zinc-800 dark:bg-zinc-900/40">
-                                <tr>
-                                    <th *ngFor="let header of getTranslationArray('proposal.sla.compensationHeaders')" class="px-3 py-2">{{ header }}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr *ngFor="let rowKey of slaCompensationRowKeys" class="border-b border-stone-100 dark:border-zinc-800">
-                                    <td *ngFor="let cell of getSlaCompensationRow(rowKey)" class="px-3 py-2">{{ cell }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        <p class="mt-3 text-sm text-stone-600 dark:text-stone-300">{{ 'proposal.sla.compensationDisclaimer' | transloco }}</p>
+                        <div class="proposal-letterhead__sla-table mt-3 overflow-x-auto rounded-xl border border-stone-200/80 dark:border-zinc-800">
+                            <table class="min-w-full text-left text-xs">
+                                <thead class="border-b border-stone-200 bg-stone-50 text-stone-500 dark:border-zinc-800 dark:bg-zinc-900/40">
+                                    <tr>
+                                        <th *ngFor="let header of getTranslationArray('proposal.sla.availabilityHeaders')" scope="col" class="px-3 py-2.5 font-semibold">{{ header }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let rowKey of slaAvailabilityRowKeys" class="border-b border-stone-100 last:border-b-0 dark:border-zinc-800">
+                                        <ng-container *ngFor="let cell of getSlaAvailabilityRow(rowKey); let isFirst = first">
+                                            <th *ngIf="isFirst" scope="row" class="px-3 py-2.5 font-semibold text-stone-900 dark:text-white">{{ cell }}</th>
+                                            <td *ngIf="!isFirst" class="px-3 py-2.5 tabular-nums">{{ cell }}</td>
+                                        </ng-container>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
                     <div>
                         <h3 class="font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.billingTitle' | transloco }}</h3>
-                        <p class="mt-2 text-sm text-stone-600 dark:text-stone-300">{{ 'proposal.sla.billingIntro' | transloco }}</p>
-                        <div class="proposal-letterhead__sla-table mt-3 overflow-x-auto">
-                            <h4 class="text-sm font-medium text-stone-800 dark:text-stone-200">{{ 'proposal.sla.billingTableTitle' | transloco }}</h4>
-                            <table class="mt-2 min-w-full text-left text-xs">
+                        <p class="mt-2 text-xs leading-relaxed text-stone-600 sm:text-sm dark:text-stone-300">{{ 'proposal.sla.billingIntro' | transloco }}</p>
+                        <div class="proposal-letterhead__sla-table mt-3 overflow-x-auto rounded-xl border border-stone-200/80 dark:border-zinc-800">
+                            <table class="min-w-full text-left text-xs">
                                 <thead class="border-b border-stone-200 bg-stone-50 text-stone-500 dark:border-zinc-800 dark:bg-zinc-900/40">
                                     <tr>
-                                        <th *ngFor="let header of getTranslationArray('proposal.sla.billingHeaders')" class="px-3 py-2">{{ header }}</th>
+                                        <th *ngFor="let header of getTranslationArray('proposal.sla.billingHeaders')" scope="col" class="px-3 py-2.5 font-semibold">{{ header }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr *ngFor="let rowKey of slaBillingRowKeys" class="border-b border-stone-100 dark:border-zinc-800">
-                                        <td *ngFor="let cell of getSlaBillingRow(rowKey)" class="px-3 py-2">{{ cell }}</td>
+                                    <tr *ngFor="let rowKey of slaBillingRowKeys" class="border-b border-stone-100 last:border-b-0 dark:border-zinc-800">
+                                        <td *ngFor="let cell of getSlaBillingRow(rowKey)" class="px-3 py-2.5 tabular-nums">{{ cell }}</td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
                     </div>
 
-                    <div>
-                        <h3 class="font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.maintenanceTitle' | transloco }}</h3>
-                        <p class="mt-2">{{ 'proposal.sla.maintenance' | transloco }}</p>
+                    <div class="proposal-disclosures space-y-2.5 pt-1">
+                        <div class="flex justify-end print:hidden">
+                            <button
+                                type="button"
+                                class="text-xs font-medium text-stone-500 underline-offset-2 hover:text-stone-900 hover:underline dark:text-stone-400 dark:hover:text-white"
+                                [attr.aria-expanded]="allSlaDetailsExpanded"
+                                (click)="toggleAllSlaDetails()"
+                            >
+                                {{ (allSlaDetailsExpanded ? 'proposal.nav.collapseAllDetails' : 'proposal.nav.expandAllDetails') | transloco }}
+                            </button>
+                        </div>
+
+                        <details class="proposal-disclosure" (toggle)="onSlaDetailsToggle()">
+                            <summary class="proposal-disclosure__summary">
+                                <span>{{ 'proposal.sla.detailsConditionsSummary' | transloco }}</span>
+                            </summary>
+                            <div class="proposal-disclosure__body space-y-4">
+                                <div>
+                                    <p class="text-xs font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.severityTitle' | transloco }}</p>
+                                    <ul class="mt-1.5 list-disc space-y-1 pl-5 text-xs leading-relaxed">
+                                        <li *ngFor="let severity of getTranslationArray('proposal.sla.severities')">{{ severity }}</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.definitionsTitle' | transloco }}</p>
+                                    <ul class="mt-1.5 list-disc space-y-1 pl-5 text-xs leading-relaxed">
+                                        <li *ngFor="let definition of getTranslationArray('proposal.sla.definitions')">{{ definition }}</li>
+                                    </ul>
+                                </div>
+                                <p class="text-xs leading-relaxed text-stone-600 dark:text-stone-300">{{ 'proposal.sla.responseNote' | transloco }}</p>
+                            </div>
+                        </details>
+
+                        <details class="proposal-disclosure" (toggle)="onSlaDetailsToggle()">
+                            <summary class="proposal-disclosure__summary">
+                                <span>{{ 'proposal.sla.detailsAvailabilitySummary' | transloco }}</span>
+                            </summary>
+                            <div class="proposal-disclosure__body space-y-4">
+                                <div>
+                                    <p class="text-xs font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.exclusionsTitle' | transloco }}</p>
+                                    <ul class="mt-1.5 list-disc space-y-1 pl-5 text-xs leading-relaxed">
+                                        <li *ngFor="let exclusion of getTranslationArray('proposal.sla.exclusions')">{{ exclusion }}</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.measurementTitle' | transloco }}</p>
+                                    <p class="mt-1.5 rounded-lg bg-stone-100 px-3 py-1.5 font-mono text-xs text-stone-800 dark:bg-zinc-800 dark:text-zinc-200">{{ 'proposal.sla.measurementFormula' | transloco }}</p>
+                                    <p class="mt-1.5 text-xs leading-relaxed">{{ 'proposal.sla.measurementBody' | transloco }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.latencyTitle' | transloco }}</p>
+                                    <ul class="mt-1.5 list-disc space-y-1 pl-5 text-xs leading-relaxed">
+                                        <li *ngFor="let target of getTranslationArray('proposal.sla.latencyTargets')">{{ target }}</li>
+                                    </ul>
+                                    <p class="mt-1.5 text-xs leading-relaxed text-stone-500 dark:text-stone-400">{{ 'proposal.sla.latencyNote' | transloco }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.dynamicQueryTitle' | transloco }}</p>
+                                    <p class="mt-1.5 text-xs leading-relaxed">{{ 'proposal.sla.dynamicQuery' | transloco }}</p>
+                                </div>
+                            </div>
+                        </details>
+
+                        <details class="proposal-disclosure" (toggle)="onSlaDetailsToggle()">
+                            <summary class="proposal-disclosure__summary">
+                                <span>{{ 'proposal.sla.detailsBillingSummary' | transloco }}</span>
+                            </summary>
+                            <div class="proposal-disclosure__body space-y-3">
+                                <p class="text-xs font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.colombia404Title' | transloco }}</p>
+                                <p class="text-xs leading-relaxed">{{ 'proposal.sla.colombia404Intro' | transloco }}</p>
+                                <ul class="list-disc space-y-1.5 pl-5 text-xs leading-relaxed">
+                                    <li *ngFor="let item of getTranslationArray('proposal.sla.colombia404Items')">{{ item }}</li>
+                                </ul>
+                                <p class="text-xs leading-relaxed text-stone-500 dark:text-stone-400">{{ 'proposal.sla.colombia404Note' | transloco }}</p>
+                            </div>
+                        </details>
+
+                        <details class="proposal-disclosure" (toggle)="onSlaDetailsToggle()">
+                            <summary class="proposal-disclosure__summary">
+                                <span>{{ 'proposal.sla.detailsCompensationSummary' | transloco }}</span>
+                            </summary>
+                            <div class="proposal-disclosure__body space-y-4">
+                                <div>
+                                    <p class="text-xs font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.compensationTitle' | transloco }}</p>
+                                    <p class="mt-1.5 text-xs leading-relaxed">{{ 'proposal.sla.compensationIntro' | transloco }}</p>
+                                    <div class="proposal-letterhead__sla-table mt-2.5 overflow-x-auto rounded-lg border border-stone-200/80 dark:border-zinc-800">
+                                        <table class="min-w-full text-left text-xs">
+                                            <thead class="border-b border-stone-200 bg-stone-50 text-stone-500 dark:border-zinc-800 dark:bg-zinc-900/40">
+                                                <tr>
+                                                    <th *ngFor="let header of getTranslationArray('proposal.sla.compensationHeaders')" scope="col" class="px-3 py-2 font-semibold">{{ header }}</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr *ngFor="let rowKey of slaCompensationRowKeys" class="border-b border-stone-100 last:border-b-0 dark:border-zinc-800">
+                                                    <ng-container *ngFor="let cell of getSlaCompensationRow(rowKey); let isFirst = first">
+                                                        <th *ngIf="isFirst" scope="row" class="px-3 py-2 font-medium text-stone-900 dark:text-white">{{ cell }}</th>
+                                                        <td *ngIf="!isFirst" class="px-3 py-2 tabular-nums">{{ cell }}</td>
+                                                    </ng-container>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <p class="mt-2 text-xs leading-relaxed text-stone-500 dark:text-stone-400">{{ 'proposal.sla.compensationDisclaimer' | transloco }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.maintenanceTitle' | transloco }}</p>
+                                    <p class="mt-1 text-xs leading-relaxed">{{ 'proposal.sla.maintenance' | transloco }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.adaptationsTitle' | transloco }}</p>
+                                    <p class="mt-1 text-xs leading-relaxed">{{ 'proposal.sla.adaptations' | transloco }}</p>
+                                </div>
+                            </div>
+                        </details>
                     </div>
 
-                    <div>
-                        <h3 class="font-semibold text-stone-900 dark:text-white">{{ 'proposal.sla.adaptationsTitle' | transloco }}</h3>
-                        <p class="mt-2">{{ 'proposal.sla.adaptations' | transloco }}</p>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-stone-200/80 pt-4 text-xs dark:border-zinc-800">
+                        <span class="font-medium text-stone-500">{{ 'proposal.sla.legalLinksTitle' | transloco }}:</span>
+                        <a
+                            class="font-medium text-verifikBrand-600 hover:text-verifikBrand-700 hover:underline dark:text-verifikBrand-400"
+                            href="https://docs.verifik.co/legal/service-level-agreement"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {{ 'proposal.sla.slaDocLink' | transloco }} ↗
+                        </a>
+                        <a
+                            class="font-medium text-verifikBrand-600 hover:text-verifikBrand-700 hover:underline dark:text-verifikBrand-400"
+                            href="https://docs.verifik.co/resources/sla-ans-policy"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {{ 'proposal.sla.ansPolicyLink' | transloco }} ↗
+                        </a>
+                        <a
+                            class="font-medium text-verifikBrand-600 hover:text-verifikBrand-700 hover:underline dark:text-verifikBrand-400"
+                            href="https://docs.verifik.co/legal/billing-policy"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {{ 'proposal.sla.billingPolicyLink' | transloco }} ↗
+                        </a>
                     </div>
                 </div>
             </section>
 
-            <section class="proposal-letterhead__section proposal-letterhead__commercial mb-6">
+            <section id="proposal-pricing" class="proposal-letterhead__section proposal-letterhead__commercial proposal-scroll-target mb-6">
                 <p class="mb-4 text-xs font-semibold uppercase tracking-wide text-stone-500">{{ 'proposal.sections.commercial' | transloco }}</p>
 
             <div class="mb-6 grid gap-4 sm:grid-cols-2">
                 <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/70">
                     <p class="text-xs text-stone-500">{{ 'proposal.volume' | transloco }}</p>
-                    <p class="text-2xl font-semibold text-stone-900 dark:text-white">{{ proposal.monthlyVolume | number }}</p>
+                    <p class="text-2xl font-semibold tabular-nums text-stone-900 dark:text-white">{{ proposal.monthlyVolume | number }}</p>
                 </div>
                 <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm ring-1 ring-stone-300 dark:border-zinc-800 dark:bg-zinc-900/70 dark:ring-zinc-600">
                     <p class="text-xs text-stone-500">{{ 'proposal.recommendedPlan' | transloco }}</p>
@@ -324,29 +488,34 @@
             </div>
 
             <div class="proposal-letterhead__pricing overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm print:overflow-visible print:shadow-none dark:border-zinc-800 dark:bg-zinc-900/70">
-                <div class="overflow-x-auto">
-                    <table class="min-w-full text-left text-sm">
-                        <thead class="border-b border-stone-200 bg-stone-100/80 text-xs uppercase text-stone-600 dark:border-zinc-800 dark:bg-zinc-900">
+                <div
+                    class="proposal-table-scroll"
+                    tabindex="0"
+                    role="region"
+                    [attr.aria-label]="'proposal.nav.pricingTableLabel' | transloco"
+                >
+                    <table class="proposal-pricing-table min-w-full text-left text-sm">
+                        <thead class="proposal-pricing-table__head text-xs uppercase text-stone-600 dark:text-stone-300">
                             <tr>
-                                <th class="px-4 py-3">{{ 'proposal.table.service' | transloco }}</th>
-                                <th *ngIf="isPerEndpointVolume()" class="px-4 py-3">{{ 'proposal.table.endpointVolume' | transloco }}</th>
-                                <th class="px-4 py-3" *ngFor="let tier of displayTiers" [class.bg-stone-200]="isTierRecommended(tier)" [ngClass]="{'dark:bg-zinc-800': isTierRecommended(tier)}">
+                                <th scope="col" class="proposal-pricing-table__sticky-col proposal-pricing-table__sticky-corner px-4 py-3 text-left font-semibold">{{ 'proposal.table.service' | transloco }}</th>
+                                <th *ngIf="isPerEndpointVolume()" scope="col" class="px-4 py-3 font-semibold">{{ 'proposal.table.endpointVolume' | transloco }}</th>
+                                <th scope="col" class="px-4 py-3 font-semibold" *ngFor="let tier of displayTiers" [class.bg-stone-200]="isTierRecommended(tier)" [ngClass]="{'dark:bg-zinc-800': isTierRecommended(tier)}">
                                     {{ getTierLabel(tier) }}
                                 </th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr *ngFor="let item of getSelectedLineItems()" class="border-b border-stone-100 dark:border-zinc-800">
-                                <td class="px-4 py-3">
-                                    <p class="font-medium">{{ item.serviceName }}</p>
-                                    <p *ngIf="item.url" class="mt-0.5 truncate font-mono text-xs text-stone-400">{{ item.url }}</p>
+                                <th scope="row" class="proposal-pricing-table__sticky-col px-4 py-3 text-left font-normal">
+                                    <p class="font-medium text-stone-900 dark:text-white">{{ item.serviceName }}</p>
+                                    <p *ngIf="item.url" class="mt-0.5 max-w-[240px] truncate font-mono text-xs text-stone-400">{{ item.url }}</p>
                                     <p class="text-xs text-stone-500">{{ getCategoryLabel(item.category) }} · {{ item.country }}</p>
-                                </td>
+                                </th>
                                 <td *ngIf="isPerEndpointVolume()" class="px-4 py-3 tabular-nums text-stone-500">
                                     {{ item.monthlyVolume | number }}
                                 </td>
                                 <ng-container *ngFor="let tier of displayTiers">
-                                    <td class="px-4 py-3" [class.bg-stone-50]="isTierRecommended(tier)" [ngClass]="{'dark:bg-zinc-900/50': isTierRecommended(tier)}">
+                                    <td class="px-4 py-3 tabular-nums" [class.bg-stone-50]="isTierRecommended(tier)" [ngClass]="{'dark:bg-zinc-900/50': isTierRecommended(tier)}">
                                         <ng-container *ngIf="showCounterForm && isTierRecommended(tier); else readOnlyCell">
                                             <p class="text-xs text-stone-400">
                                                 <span class="font-medium">{{ 'proposal.table.original' | transloco }}:</span>
@@ -390,9 +559,9 @@
                                 </ng-container>
                             </tr>
                         </tbody>
-                        <tfoot *ngIf="activePricingSummary" class="border-t bg-stone-50 text-xs dark:bg-zinc-900/40">
+                        <tfoot *ngIf="activePricingSummary" class="proposal-pricing-table__foot border-t bg-stone-50 text-xs dark:bg-zinc-900/40">
                             <tr *ngIf="proposal.includePlanMinimum !== false">
-                                <td [attr.colspan]="isPerEndpointVolume() ? 2 : 1" class="px-4 py-2 font-medium text-stone-500">{{ 'proposal.table.planMinimum' | transloco }}</td>
+                                <th scope="row" [attr.colspan]="isPerEndpointVolume() ? 2 : 1" class="proposal-pricing-table__sticky-col proposal-pricing-table__sticky-col--foot px-4 py-2 text-left font-medium text-stone-500">{{ 'proposal.table.planMinimum' | transloco }}</th>
                                 <ng-container *ngFor="let tier of displayTiers">
                                     <td class="px-4 py-2 tabular-nums text-stone-500" [class.bg-stone-100]="isTierRecommended(tier)">
                                         {{ formatPrice(getSummaryValue(tier, 'planSubscriptionFee')) }}
@@ -400,12 +569,12 @@
                                 </ng-container>
                             </tr>
                             <tr>
-                                <td [attr.colspan]="isPerEndpointVolume() ? 2 : 1" class="px-4 py-2 font-medium text-stone-500">
+                                <th scope="row" [attr.colspan]="isPerEndpointVolume() ? 2 : 1" class="proposal-pricing-table__sticky-col proposal-pricing-table__sticky-col--foot px-4 py-2 text-left font-medium text-stone-500">
                                     <span>{{ getUsageCostLabelKey() | transloco }}</span>
                                     <span class="mt-0.5 block font-normal text-stone-400">{{
                                         'proposal.table.usageCostVolumeHint' | transloco: { volume: (proposal.monthlyVolume | number) || '' }
                                     }}</span>
-                                </td>
+                                </th>
                                 <ng-container *ngFor="let tier of displayTiers">
                                     <td class="px-4 py-2 tabular-nums text-stone-500" [class.bg-stone-100]="isTierRecommended(tier)">
                                         <span>{{ formatPrice(getSummaryValue(tier, 'usageCost')) }}</span>
@@ -417,10 +586,10 @@
                                 </ng-container>
                             </tr>
                             <tr>
-                                <td [attr.colspan]="isPerEndpointVolume() ? 2 : 1" class="px-4 py-2 font-medium text-stone-900 dark:text-white">
+                                <th scope="row" [attr.colspan]="isPerEndpointVolume() ? 2 : 1" class="proposal-pricing-table__sticky-col proposal-pricing-table__sticky-col--foot px-4 py-2 text-left font-medium text-stone-900 dark:text-white">
                                     <span>{{ 'proposal.table.quotedTotal' | transloco }}</span>
                                     <span class="mt-0.5 block font-normal text-stone-400">{{ 'proposal.table.quotedTotalHint' | transloco }}</span>
-                                </td>
+                                </th>
                                 <ng-container *ngFor="let tier of displayTiers">
                                     <td class="px-4 py-2 text-sm font-semibold tabular-nums" [class.bg-stone-200]="isTierRecommended(tier)" [ngClass]="{'dark:bg-zinc-800': isTierRecommended(tier)}">
                                         {{ formatPrice(getSummaryValue(tier, 'quotedMonthlyTotal')) }}
@@ -433,8 +602,9 @@
             </div>
 
             <div
+                id="proposal-payment"
                 *ngIf="activePaymentOptions.length"
-                class="proposal-letterhead__payment mt-6 overflow-hidden rounded-2xl border border-stone-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/70"
+                class="proposal-letterhead__payment proposal-scroll-target mt-6 overflow-hidden rounded-2xl border border-stone-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/70"
             >
                 <div class="border-b border-stone-200 px-5 py-4 dark:border-zinc-800">
                     <h3 class="text-sm font-semibold text-stone-900 dark:text-white">
@@ -444,22 +614,27 @@
                         {{ 'proposal.paymentOptions.basedOnMonthly' | transloco: { tier: getTierLabel(getEffectiveTier()) } }}
                     </p>
                 </div>
-                <div class="overflow-x-auto">
+                <div
+                    class="overflow-x-auto"
+                    tabindex="0"
+                    role="region"
+                    [attr.aria-label]="'proposal.nav.paymentTableLabel' | transloco"
+                >
                     <table class="min-w-full text-left text-sm">
                         <thead class="border-b border-stone-200 bg-stone-50 text-xs uppercase text-stone-500 dark:border-zinc-800 dark:bg-zinc-900/40">
                             <tr>
-                                <th class="px-4 py-3">{{ 'proposal.paymentOptions.plan' | transloco }}</th>
-                                <th class="px-4 py-3">{{ 'proposal.paymentOptions.period' | transloco }}</th>
-                                <th class="px-4 py-3">{{ 'proposal.paymentOptions.total' | transloco }}</th>
-                                <th class="px-4 py-3">{{ 'proposal.paymentOptions.notes' | transloco }}</th>
+                                <th scope="col" class="px-4 py-3">{{ 'proposal.paymentOptions.plan' | transloco }}</th>
+                                <th scope="col" class="px-4 py-3">{{ 'proposal.paymentOptions.period' | transloco }}</th>
+                                <th scope="col" class="px-4 py-3">{{ 'proposal.paymentOptions.total' | transloco }}</th>
+                                <th scope="col" class="px-4 py-3">{{ 'proposal.paymentOptions.notes' | transloco }}</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr *ngFor="let option of activePaymentOptions" class="border-b border-stone-100 dark:border-zinc-800">
-                                <td class="px-4 py-3 font-medium text-stone-900 dark:text-white">
+                                <th scope="row" class="px-4 py-3 text-left font-medium text-stone-900 dark:text-white">
                                     {{ ('proposal.paymentOptions.types.' + option.type) | transloco }}
-                                </td>
-                                <td class="px-4 py-3 text-stone-600 dark:text-stone-300">
+                                </th>
+                                <td class="px-4 py-3 tabular-nums text-stone-600 dark:text-stone-300">
                                     {{ 'proposal.paymentOptions.months' | transloco: { count: option.monthsInPeriod } }}
                                 </td>
                                 <td class="px-4 py-3 font-semibold tabular-nums text-stone-900 dark:text-white">
@@ -468,7 +643,7 @@
                                 <td class="px-4 py-3 text-xs text-stone-500 dark:text-stone-400">
                                     <span
                                         *ngIf="getPromoDiscount(option) as discount"
-                                        class="inline-flex rounded-full bg-emerald-50 px-2 py-1 font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
+                                        class="inline-flex rounded-full bg-emerald-50 px-2 py-1 font-medium tabular-nums text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
                                     >
                                         {{ 'proposal.paymentOptions.promoOff' | transloco: { amount: formatPrice(discount) } }}
                                     </span>

@@ -12254,39 +12254,40 @@
             "apiRequest": "DB Screening"
         },
         "commercial": {
-            "monthlyOptionTitle": "オプション 1：月額プラン",
-            "monthlySubtitle": "以下の料金は月額プランに適用されます。",
+            "monthlyOptionTitle": "オプション1：月額プラン契約",
+            "monthlySubtitle": "月額プランに適用される料金です。",
             "monthlyNotes": [
-                "Verifik サービスはモジュール単位で提供され、必要に応じて API を追加・削除できます。",
-                "月額サブスクリプションは毎月同額で残高が更新されます。",
-                "すべての金額は米ドル表示です。",
-                "クレジットを使い切った場合、合意単価および有効プランに基づき最低 USD 100 のチャージが可能です。",
-                "請求期間内に未使用のクレジットは繰越されず、承認された月額プランに従って更新されます。"
+                "Verifik のサービスは API 単位で柔軟に選択でき、必要に応じて追加・削除できます。",
+                "月額プラン料金の 100% が毎サイクル統合クレジット（Unified Credits）に変換され、プランクレジットが先に消費された後、チャージクレジットが消費されます。",
+                "すべての金額は米ドル（USD）表記です。",
+                "クレジットを使い切った場合は、合意単価および有効プランに基づき最低 USD 10 からチャージできます。チャージクレジットの有効期限は 12 ヶ月で、オプションの自動チャージ（Auto-Recharge）も利用可能です。",
+                "月額プランの未使用クレジットは翌月へ繰り越されず、毎月の更新時に再付与されます。",
+                "HumanID 生体認証はデフォルトで Zero-Face-Storage で動作し、顔画像や生の生体テンプレートは保存されません。"
             ],
-            "annualOptionTitle": "オプション 2：年間プラン",
-            "annualSubtitle": "以下の料金は年間プランに適用されます。",
+            "annualOptionTitle": "オプション2：年間プラン",
+            "annualSubtitle": "年間プランに適用される料金です。",
             "annualNotes": [
-                "Verifik サービスはモジュール単位で提供され、必要に応じて API を追加・削除できます。",
-                "すべての金額は米ドル表示です。",
-                "年間プランは一括払いで、全額がクライアント口座に計上され、365 日間必要に応じてクレジットを使用できます。",
-                "クレジットを使い切った場合、合意単価および有効プランに基づき最低 USD 100 のチャージが可能です。",
-                "期限前にクレジットを使い切った場合、新たな年間交渉が可能です。",
-                "期間内にクレジットを使い切れない場合、残クレジット利用のため 1 か月の延長が付与される場合があります。"
+                "Verifik のサービスは API 単位で柔軟に選択でき、必要に応じて追加・削除できます。",
+                "すべての金額は米ドル（USD）表記です。",
+                "年間プランは一括前払いで、プラン金額の 100% が 365 日間利用可能な統合クレジット（Unified Credits）に変換されます。",
+                "年間クレジットを使い切った場合は、合意単価および有効プランに基づき最低 USD 10 からチャージ可能（チャージクレジット有効期限 12 ヶ月、自動チャージ対応）です。",
+                "期間満了前に全クレジットを消費した場合、新たな年間契約を再協議できます。",
+                "HumanID 生体認証はデフォルトで Zero-Face-Storage で動作し、顔画像や生の生体テンプレートは保存されません。"
             ],
             "additionalsTitle": "追加サービス",
             "additionals": [
-                "Verifik 開発チーム支援による実装・統合費用：USD 30/時間、USD 2,000/週、USD 5,000/月。",
-                "実装期間は貴社技術チームの工数と Verifik から必要な支援により異なります。経験上、毎日相当の工数を投入すれば約 1 週間かかる場合があります。Code 統合（貴社が API を組み込む）か No-code（既存ツール利用）かをご検討ください。",
-                "営業時間内のサポート・コンサルティングは無料：月–金 8:00–17:00。",
-                "24/7 サポート・コンサルティング：USD 1,000/月。",
-                "ライセンス料は年間契約額の 10%（年間プランに適用）。"
+                "Verifik エンジニアリングチームによる導入・統合支援：USD 30/時間、USD 2,000/週間、または USD 5,000/月。",
+                "導入期間は貴社技術チームの稼働状況および API 連携（Code）かホスト型 No-code かの選択によって異なります。",
+                "標準サポートおよびコンサルティングは通常サポート時間内（月〜金 08:00–17:00 America/Bogota UTC-5、コロンビア・米国・カナダの法定祝日を除く）で無償提供され、レベル 1（重大）インシデントには 24/7 オンコール対応が含まれます。",
+                "24/7 プレミアムサポート（全優先度で祝日除外なしの 24/7 連続 SLA クロック）：USD 1,000/月。"
             ]
         },
         "generalities": {
             "items": [
-                "Say Shannon Colombia SAS (Verifik) は ISO 27001 認証プロセスの最終段階にあります。",
-                "データ処理ポリシーが適用されます。",
-                "サービスレベル契約が適用されます。"
+                "Say Shannon Colombia SAS（Verifik）は ISO 27001 認証取得の最終段階にあります。",
+                "HumanID 生体認証はデフォルトで Zero-Face-Storage アーキテクチャを採用しており、エンドユーザーの顔画像や生体テンプレート原本は保存しません。",
+                "すべての金額は米ドル（USD）表記であり、特記がない限り適用税は含まれません。",
+                "Verifik のデータ処理ポリシー、サービスレベル合意書（docs.verifik.co/legal/service-level-agreement）、および課金ポリシー（docs.verifik.co/legal/billing-policy）が適用されます。"
             ]
         },
         "validitySection": {
@@ -12296,182 +12297,179 @@
         "sla": {
             "channelsTitle": "サポートチャネル",
             "channels": [
-                "verifik.co チャット",
-                "メール：support@verifik.co",
-                "WhatsApp カスタマーサービス",
-                "Discord カスタマーサービス"
+                "公式サポートセンター（サポートチケット）：https://ai.verifik.co/support",
+                "予備連絡先メール（クライアントパネル利用不可時）：support@mg.verifik.co"
             ],
-            "hoursTitle": "対応時間",
-            "hours": "月曜–金曜、コロンビア時間 8:00–17:00。",
-            "severityTitle": "重要度レベル",
+            "supportCenterLabel": "サポートセンターを開く（ai.verifik.co/support）",
+            "hoursTitle": "サポート営業時間と対応範囲",
+            "hours": "標準サポートは月曜〜金曜 08:00–17:00（America/Bogota、UTC-5）に提供されます（コロンビア、米国、カナダの法定銀行祝日を除く「通常サポート時間」）。レベル 1（重大）インシデントは夜間・週末・祝日を含む 24/7 連続オンコール対応が適用されます。プレミアムサポート契約のお客様は全優先度で 24/7 連続 SLA クロックが適用されます。",
+            "severityTitle": "優先度レベルとサービス条件",
             "severities": [
-                "重大：サービス完全停止。",
-                "緊急：全ユースケースで特定機能の喪失。",
-                "中：特定ケースでの機能喪失。",
-                "通常：可用性に影響しない一般的な問い合わせ。"
+                "レベル 1 — 重大（Critical）：プラットフォームの全面停止、中核機能への深刻な影響、または重大なセキュリティ脆弱性（24/7 連続オンコール対応）。",
+                "レベル 2 — 高（High）：全面停止ではないものの、サービスの著しい劣化または重要機能への影響。",
+                "レベル 3 — 低（Low）：影響が限定的な不具合、軽微なエラー、および業務運用を著しく妨げない技術的問い合わせ。"
             ],
-            "responseTitle": "応答時間",
+            "responseTitle": "インシデント応答・解決目標時間",
             "responseHeaders": [
-                "重要度",
-                "受付",
+                "優先度",
                 "初回応答",
-                "エスカレーション",
-                "解決"
+                "解決目標",
+                "対応時間帯"
             ],
             "responseRows": {
                 "critical": [
-                    "重大",
-                    "0.5 時間",
-                    "0.5 時間",
-                    "15 分",
-                    "48 時間"
+                    "レベル 1 — 重大",
+                    "< 1 時間",
+                    "< 24 時間",
+                    "24/7 連続（オンコール）"
                 ],
-                "urgent": [
-                    "緊急",
-                    "0.5 時間",
-                    "0.5 時間",
-                    "15 分",
-                    "48 時間"
+                "high": [
+                    "レベル 2 — 高",
+                    "< 4 営業時間",
+                    "< 2 営業日（18時間）",
+                    "営業時間内（UTC-5）"
                 ],
-                "medium": [
-                    "中",
-                    "1 時間",
-                    "1 時間",
-                    "0.5 時間",
-                    "96 時間"
-                ],
-                "normal": [
-                    "通常",
-                    "1 時間",
-                    "1 時間",
-                    "0.5 時間",
-                    "96 時間"
+                "low": [
+                    "レベル 3 — 低",
+                    "< 8 営業時間",
+                    "< 5 営業日（45時間）",
+                    "営業時間内（UTC-5）"
                 ]
             },
-            "availabilityTitle": "プラットフォーム可用性",
+            "definitionsTitle": "サービス条件",
+            "definitions": [
+                "自動受付返信は初回応答に含まれません。初回応答とは、インシデントを受領し対応中であることを担当者が確認・連絡する時点を指します。",
+                "高・低優先度チケットが 17:00 以降または週末・祝日に起票された場合、SLA クロックは翌営業日 08:00（America/Bogota）から開始します。レベル 1 重大およびプレミアムサポートは 24/7 連続計測されます。",
+                "解決時間は商業上合理的な努力に基づく運用目標であり保証ではありません。政府データソースや外部サービスの影響を受ける場合があります。",
+                "Verifik は重要度と技術的影響に基づきインシデント分類を決定し、状況に応じて見直すことがあります。"
+            ],
+            "responseNote": "注：プレミアムサポート契約の Enterprise 顧客には全優先度で 24/7 連続クロックが適用されます。Verifik スタッフ起点のアウトバウンドチケットは顧客返信まで SLA クロックが停止したままとなります。",
+            "availabilityTitle": "プラットフォーム稼働率",
             "availabilityHeaders": [
-                "製品",
-                "可用性",
-                "備考"
+                "サービス",
+                "月間稼働率",
+                "対象製品・備考"
             ],
             "availabilityRows": {
-                "smartCheck": [
-                    "SmartCheck",
-                    "90.0%",
-                    "DB Screening — 政府ソースに依存"
+                "databases": [
+                    "データベース照会",
+                    "90.00% 以上",
+                    "smartCHECK, DB Screening — 政府ソース依存；メキシコ INE および車両ナンバー照会は除外"
                 ],
-                "smartAccessComm": [
-                    "SmartAccess（メール/電話）",
-                    "99.0%",
-                    ""
+                "communication": [
+                    "メール / 電話",
+                    "99.00% 以上",
+                    "smartACCESS, smartENROLL"
                 ],
-                "smartAccessBio": [
-                    "SmartAccess（生体認証）",
-                    "98.0%",
-                    ""
+                "biometrics": [
+                    "生体認証（HumanID）",
+                    "99.00% 以上",
+                    "smartACCESS, smartENROLL"
                 ],
-                "smartEnrollComm": [
-                    "SmartEnroll（メール/電話）",
-                    "99.0%",
-                    ""
-                ],
-                "smartEnrollBio": [
-                    "SmartEnroll（生体認証）",
-                    "98.0%",
-                    ""
-                ],
-                "smartEnrollDoc": [
-                    "SmartEnroll（書類スキャン）",
-                    "98.0%",
-                    ""
-                ],
-                "smartEnrollDataApi": [
-                    "SmartEnroll（DB Screening）",
-                    "90.0%",
-                    "DB Screening — 政府ソースに依存"
+                "documentScanning": [
+                    "書類スキャン（Scan Agent）",
+                    "99.00% 以上",
+                    "smartENROLL, smartACCESS"
                 ]
             },
-            "definitionsTitle": "定義",
-            "definitions": [
-                "受付：リクエストから担当エージェント割り当てまでの時間。",
-                "初回応答：エージェント挨拶からリクエストへの最初の回答までの時間。",
-                "エスカレーション：エージェントによるエスカレーションから担当者による確認までの時間（必要な場合のみ）。",
-                "解決：エージェント挨拶から案件解決までの時間。"
+            "exclusionsTitle": "§3.1 稼働率対象外エンドポイント（DB Screening / smartCHECK）",
+            "exclusions": [
+                "メキシコ INE 検証およびメキシコ車両ナンバー検証は、外部データソースの稼働が不安定なため、稼働率目標およびダウンタイム補償の対象外です。",
+                "これらエンドポイントの停止や遅延はプラットフォーム障害とはみなされずサービスクレジット対象外ですが、Verifik は接続維持に向け商業上合理的な努力を継続します。"
             ],
-            "responseNote": "注：48 時間は、インシデントの複雑さに応じて最大 48 時間かかる場合があることを意味します。応答時間はユーザーの最終メッセージからカウントされます。",
-            "compensationTitle": "ダウンタイム補償",
-            "compensationIntro": "影響を受けた月には、無効なサービス呼び出しコストに相当するクレジット補償が提供されます。Verifik 内部問題（DB、サーバー、内部 API）による不可用で有効に解決されない場合、以下のとおり補償します：",
-            "compensationHeaders": [
-                "サービス可用性",
-                "クレジット補償",
-                "製品"
+            "measurementTitle": "§3.2 月間稼働率の計算式（UTC）",
+            "measurementFormula": "稼働率 = 成功リクエスト数 / (成功リクエスト数 + サービス障害数)",
+            "measurementBody": "UTC 基準の各暦月ごとにアカウント単位で算出します。サービス障害はタイムアウト、5xx、408、504、またはサービス停止応答です。クライアント起因の 4xx エラー（パラメータ不正、該当データなし、認証/権限エラー）は除外されます。月次実績はクライアントパネルおよび Usage API で確認できます。",
+            "latencyTitle": "§3.3 クエリ応答時間の運用目標",
+            "latencyTargets": [
+                "目標応答時間：通常稼働時 1 秒以内。",
+                "月間平均目標：1 クエリあたり 3 秒以下（<= 3秒）。",
+                "個別クエリ最大目標：10 秒以下（<= 10秒）。"
             ],
-            "compensationRows": {
-                "dataApiHigh": [
-                    "DB Screening — 90.0% 以上",
-                    "補償なし",
-                    "SmartCheck"
-                ],
-                "dataApiLow": [
-                    "DB Screening — 89.99% 以下",
-                    "補償",
-                    "SmartCheck"
-                ],
-                "emailTelHigh": [
-                    "メール/電話 — 99.00% 以上",
-                    "補償なし",
-                    "SmartAccess, SmartEnroll"
-                ],
-                "emailTelLow": [
-                    "メール/電話 — 98.99% 以下",
-                    "補償",
-                    "SmartAccess, SmartEnroll"
-                ],
-                "biometricsHigh": [
-                    "生体認証 — 99.00% 以上",
-                    "補償なし",
-                    "SmartAccess, SmartEnroll"
-                ],
-                "biometricsLow": [
-                    "生体認証 — 98.99% 以下",
-                    "補償",
-                    "SmartAccess, SmartEnroll"
-                ],
-                "docScanHigh": [
-                    "書類スキャン — 99.00% 以上",
-                    "補償なし",
-                    "SmartAccess, SmartEnroll"
-                ],
-                "docScanLow": [
-                    "書類スキャン — 98.99% 以下",
-                    "補償",
-                    "SmartAccess, SmartEnroll"
-                ]
-            },
-            "compensationDisclaimer": "DB Screening の内部問題には不可抗力（移行、切断、政府による外部介入）は含まれません。Verifik は仲介者であり、照会する政府データベースを管理・更新しません。",
-            "billingTitle": "SmartCheck 課金方式",
-            "billingIntro": "本方式は smartCHECK（政府 DB 照会）に適用されます。Verifik は各国政府 DB の所有者・管理者ではなく、応答時間、平均稼働率、データ精度を保証しません。",
-            "billingTableTitle": "課金対象/非対象 HTTP コード",
+            "latencyNote": "DB Screening / smartCHECK 単一リクエスト処理の参考運用目標（性能保証ではありません）であり、外部インターネット遅延および政府・第三者ソースの遅延を除きます。",
+            "dynamicQueryTitle": "§5 Dynamic Query 冗長化（smartCHECK）",
+            "dynamicQuery": "対応する smartCHECK エンドポイントでデフォルト有効です。一次政府ソースが不満足な応答または Not Found を返した場合、認可済み代替ソースへ自動的に順次問い合わせを行い稼働率とカバレッジを最大化します。カスケード照会により応答時間が延びる場合があり、/v2/co/cedula がプレミアムソースへエスカレーションされた場合は動的料金が適用されます。",
+            "billingTitle": "標準課金ルール（smartCHECK）",
+            "billingIntro": "政府データベースを照会する smartCHECK（DB Screening）に適用されます。一般原則：HTTP 200 のみ課金され、HTTP 403、404（コロンビア以外の全エンドポイントおよび標準ルート）、409、412、422、500、Timeout は課金されません。対象リクエストで includeCost=true を指定すると消費クレジットを確認できます。",
+            "billingTableTitle": "HTTP ステータス別課金概要",
             "billingHeaders": [
                 "課金対象",
                 "非課金"
             ],
             "billingRows": {
                 "codes": [
-                    "200, 404",
-                    "403, 409, 412, 422, 500"
+                    "200（およびコロンビア §1.2 例外）",
+                    "403, 404（コロンビア以外の全エンドポイントおよび標準ルート）, 409, 412, 422, 500, Timeout"
                 ]
             },
-            "maintenanceTitle": "計画メンテナンス",
-            "maintenance": "計画メンテナンスは夜間および週末に実施し、事前にメールで通知します。",
-            "adaptationsTitle": "適応または新規開発",
-            "adaptations": "API 統合システムの予期しない変更による新規適応の期間は変更内容により異なり、プラットフォームダウンタイムには含まれません。"
+            "colombia404Title": "§1.2 コロンビア HTTP 404 課金例外",
+            "colombia404Intro": "コロンビア以外のエンドポイントで HTTP 404 が課金されることはありません。以下のコロンビア専用ルートのみ HTTP 404 が課金対象です（HTTP 409 ソース障害およびタイムアウトは一切非課金）：",
+            "colombia404Items": [
+                "RUNT（レスポンスコード NotFound の HTTP 404 のみ）：/v2/co/runt/conductor, /v3/co/runt/conductor, /v2/co/runt/vehiculo, /v2/co/runt/vehiculo-completo, /v2/co/runt/vehiculo-soat, /v2/co/runt/vehicle-by-plate, /v2/co/runt/vehicle-by-vin, /v2/co/runt/vehicle-by-plate-simplified。",
+                "社会保障加入照会：GET /v2/co/afiliaciones（すべての HTTP 404；HTTP 409 は非課金）。",
+                "SIBGA 車両評価：GET /v2/co/sibga/valuation（NotFound の HTTP 404 のみ）。",
+                "コロンビア国民ID（Cédula）：GET / POST /v2/co/cedula（メッセージが CEDULA NO EXISTE の HTTP 404 のみ有効性確認レートで課金；/v2/co/cedula/vigencia は 404 非課金）。"
+            ],
+            "colombia404Note": "対象 API 呼び出しで includeCost=true を指定すると正確なクレジット消費を確認できます。詳細は公式課金ポリシーをご参照ください。",
+            "compensationTitle": "§4 稼働率未達時の補償",
+            "compensationIntro": "Verifik 内部障害により稼働率基準を下回り、未処理クエリに対して実際に課金が発生した場合に限り補償が適用されます。実際に控除されたクレジットを将来の利用に充当可能なサービスクレジットとして返還します（現金返金不可）。",
+            "compensationHeaders": [
+                "サービス",
+                "補償なし",
+                "クレジット返還対象"
+            ],
+            "compensationRows": {
+                "databases": [
+                    "データベース（smartCHECK, DB Screening）",
+                    "90.00% 以上",
+                    "89.99% 以下"
+                ],
+                "communication": [
+                    "メール / 電話（smartACCESS, smartENROLL）",
+                    "99.00% 以上",
+                    "98.99% 以下"
+                ],
+                "biometrics": [
+                    "生体認証（smartACCESS, smartENROLL）",
+                    "99.00% 以上",
+                    "98.99% 以下"
+                ],
+                "documentScanning": [
+                    "書類スキャン（smartENROLL, smartACCESS）",
+                    "99.00% 以上",
+                    "98.99% 以下"
+                ]
+            },
+            "compensationDisclaimer": "不可抗力、政府データベースの移行・遮断・外部介入、および §3.1 対象外エンドポイントは除外されます。Verifik は仲介者として動作し政府データベースを所有・管理しません。",
+            "maintenanceTitle": "定期・計画メンテナンス",
+            "maintenance": "公開済みの定期メンテナンス枠外で計画メンテナンスを実施する場合、Verifik は少なくとも 7 暦日前までに書面で事前通知します（セキュリティや継続性確保のための緊急対応を除く）。原則として夜間または週末に実施します。",
+            "adaptationsTitle": "個別カスタマイズ対応",
+            "adaptations": "クライアント側システムの予期しない変更に伴う API 連携改修は別途見積もりとなり、プラットフォームのダウンタイムには含まれません。",
+            "detailsConditionsSummary": "優先度定義およびサービス条件",
+            "detailsAvailabilitySummary": "稼働率除外（§3.1）、UTC 計算式（§3.2）、応答目標（§3.3）および Dynamic Query（§5）",
+            "detailsBillingSummary": "コロンビア HTTP 404 例外（§1.2）および includeCost=true 透明性",
+            "detailsCompensationSummary": "ダウンタイム補償（§4）、7 日前メンテナンス通知および個別改修",
+            "legalLinksTitle": "公式法務・SLA ドキュメント",
+            "slaDocLink": "サービスレベル合意書（SLA）",
+            "ansPolicyLink": "SLA / ANS サポートポリシー",
+            "billingPolicyLink": "課金・クレジット消費ポリシー"
         },
         "footer": {
             "tagline": "本人確認とデータサービス",
             "legalEntity": "VERIFIK LLC — デジタル信頼を加速",
             "email": "info@verifik.co",
             "website": "verifik.co"
+        },
+        "nav": {
+            "ariaLabel": "提案書セクション",
+            "scope": "対象範囲",
+            "sla": "SLA",
+            "pricing": "料金",
+            "payment": "お支払い",
+            "pricingTableLabel": "プラン別のサービス単価および月額合計比較表",
+            "paymentTableLabel": "請求期間別のお支払いオプション",
+            "expandAllDetails": "法的詳細をすべて展開",
+            "collapseAllDetails": "法的詳細を折りたたむ"
         }
     },
     "communication_messages": {
