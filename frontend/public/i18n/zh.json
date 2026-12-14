@@ -12254,39 +12254,40 @@
             "apiRequest": "DB Screening"
         },
         "commercial": {
-            "monthlyOptionTitle": "选项 1：月度订阅方案",
-            "monthlySubtitle": "以下费率适用于月度方案。",
+            "monthlyOptionTitle": "方案一：月度套餐订阅",
+            "monthlySubtitle": "以下费率适用于月度套餐。",
             "monthlyNotes": [
-                "Verifik 服务可按模块灵活增减 API。",
-                "月度订阅每月按相同金额续费并刷新余额。",
-                "所有金额均以美元计价。",
-                "若额度用尽，可按约定单价及当前生效方案最低充值 100 美元。",
-                "账期内未使用的额度不可累计，将按已接受的月度方案续期。"
+                "Verifik 服务支持按 API 粒度灵活组合，您可按需增减接口。",
+                "月度套餐费用的 100% 在每个账期自动转换为统一额度（Unified Credits）；优先消耗套餐额度，再消耗充值额度。",
+                "所有金额均以美元（USD）计价。",
+                "如额度用尽，可按约定单价及当前套餐进行充值，最低充值金额为 USD 10。充值额度有效期为 12 个月，并支持可选自动充值（Auto-Recharge）。",
+                "月度套餐内未用完的额度不结转至下月，随月度订阅周期自动更新。",
+                "HumanID 生物识别默认采用零人脸存储（Zero-Face-Storage）机制——不存储终端用户人脸图像或原始生物特征模板。"
             ],
-            "annualOptionTitle": "选项 2：年度方案",
-            "annualSubtitle": "以下费率适用于年度方案。",
+            "annualOptionTitle": "方案二：年度套餐",
+            "annualSubtitle": "以下费率适用于年度套餐。",
             "annualNotes": [
-                "Verifik 服务可按模块灵活增减 API。",
-                "所有金额均以美元计价。",
-                "年度方案一次性支付全年费用；全额计入客户账户，可在 365 天有效期内按需使用额度。",
-                "若额度用尽，可按约定单价及当前生效方案最低充值 100 美元。",
-                "若在到期前用尽额度，可重新协商年度方案。",
-                "若到期时仍有剩余额度，可额外赠送 1 个月使用期。"
+                "Verifik 服务支持按 API 粒度灵活组合，您可按需增减接口。",
+                "所有金额均以美元（USD）计价。",
+                "年度套餐采用一次性预付，套餐金额的 100% 转换为统一额度（Unified Credits），可在 365 天内按需使用。",
+                "如年度额度用尽，可按约定单价及当前套餐进行充值，最低充值金额为 USD 10（充值额度有效期 12 个月，支持可选自动充值）。",
+                "如在到期前用完全部额度，可重新协商签署新的年度方案。",
+                "HumanID 生物识别默认采用零人脸存储（Zero-Face-Storage）机制——不存储终端用户人脸图像或原始生物特征模板。"
             ],
-            "additionalsTitle": "附加服务",
+            "additionalsTitle": "增值与附加服务",
             "additionals": [
-                "在 Verifik 开发团队支持下实施与集成的费用：30 美元/小时、2,000 美元/周、5,000 美元/月。",
-                "实施周期取决于贵方技术团队投入及所需 Verifik 支持。根据经验，若每日投入较多，约需一周。请考虑 Code 集成（由贵方团队对接 API）或 No-code（使用现成工具）。",
-                "办公时间内的支持与咨询免费：周一至周五 8:00–17:00。",
-                "7×24 支持与咨询：1,000 美元/月。",
-                "许可费用为年度合同金额的 10%（适用于年度方案）。"
+                "Verifik 工程团队实施与集成支持费用：USD 30/小时、USD 2,000/周 或 USD 5,000/月。",
+                "实施周期取决于贵方技术团队投入程度，以及选择 API 代码集成（Code）或托管式无代码流程（No-code）。",
+                "标准支持与咨询在常规支持时间内免费提供：周一至周五 08:00–17:00（America/Bogota，UTC-5），不含哥伦比亚、美国及加拿大法定银行节假日，并包含一级（严重）故障 24/7 值班响应。",
+                "24/7 高级支持（全优先级 24/7 连续 SLA 计时，无节假日暂停）：USD 1,000/月。"
             ]
         },
         "generalities": {
             "items": [
-                "Say Shannon Colombia SAS (Verifik) 正处于 ISO 27001 认证流程的最后阶段。",
-                "适用数据处理政策。",
-                "适用服务级别协议。"
+                "Say Shannon Colombia SAS（Verifik）正处于 ISO 27001 认证的最后阶段。",
+                "HumanID 生物识别默认采用零人脸存储（Zero-Face-Storage）架构——Verifik 不存储终端用户人脸图像或原始生物特征模板。",
+                "除非另有说明，所有金额均以美元（USD）计价且不含适用税费。",
+                "适用 Verifik 数据处理政策、服务级别协议（docs.verifik.co/legal/service-level-agreement）与计费政策（docs.verifik.co/legal/billing-policy）。"
             ]
         },
         "validitySection": {
@@ -12296,182 +12297,179 @@
         "sla": {
             "channelsTitle": "支持渠道",
             "channels": [
-                "verifik.co 在线聊天",
-                "邮箱：support@verifik.co",
-                "WhatsApp 客服",
-                "Discord 客服"
+                "官方支持中心（支持工单）：https://ai.verifik.co/support",
+                "备用联系邮箱（仅当客户面板不可用时）：support@mg.verifik.co"
             ],
-            "hoursTitle": "服务时间",
-            "hours": "周一至周五，哥伦比亚时间 8:00–17:00。",
-            "severityTitle": "严重级别",
+            "supportCenterLabel": "打开官方支持中心（ai.verifik.co/support）",
+            "hoursTitle": "支持时间与覆盖范围",
+            "hours": "标准支持时间为周一至周五 08:00–17:00（America/Bogota，UTC-5），不含哥伦比亚、美国及加拿大法定银行节假日（“常规支持时间”）。一级（严重）事件享有 24/7 连续值班支持（含夜间、周末及节假日）。购买高级支持的客户在所有优先级均享有 24/7 连续 SLA 计时。",
+            "severityTitle": "优先级定义与服务条款",
             "severities": [
-                "严重：服务完全不可用。",
-                "紧急：所有用例中特定功能失效。",
-                "中等：特定用例中功能失效。",
-                "一般：不影响服务可用性的一般咨询。"
+                "一级 — 严重（Critical）：平台完全中断、核心功能遭受严重影响或存在严重安全漏洞（24/7 连续值班支持）。",
+                "二级 — 高（High）：服务性能显著下降或重要功能受损，但未导致完全中断。",
+                "三级 — 低（Low）：影响范围有限的问题、轻微错误以及不显著影响业务运行的技术咨询。"
             ],
-            "responseTitle": "响应时间",
+            "responseTitle": "事件响应与解决目标时间",
             "responseHeaders": [
-                "严重级别",
-                "受理",
-                "初审",
-                "升级",
-                "解决"
+                "优先级",
+                "首次响应",
+                "目标解决时间",
+                "覆盖窗口"
             ],
             "responseRows": {
                 "critical": [
-                    "严重",
-                    "0.5 小时",
-                    "0.5 小时",
-                    "15 分钟",
-                    "48 小时"
+                    "一级 — 严重",
+                    "< 1 小时",
+                    "< 24 小时",
+                    "24/7 连续（值班）"
                 ],
-                "urgent": [
-                    "紧急",
-                    "0.5 小时",
-                    "0.5 小时",
-                    "15 分钟",
-                    "48 小时"
+                "high": [
+                    "二级 — 高",
+                    "< 4 工作小时",
+                    "< 2 个工作日（18小时）",
+                    "工作时间（UTC-5）"
                 ],
-                "medium": [
-                    "中等",
-                    "1 小时",
-                    "1 小时",
-                    "0.5 小时",
-                    "96 小时"
-                ],
-                "normal": [
-                    "一般",
-                    "1 小时",
-                    "1 小时",
-                    "0.5 小时",
-                    "96 小时"
+                "low": [
+                    "三级 — 低",
+                    "< 8 工作小时",
+                    "< 5 个工作日（45小时）",
+                    "工作时间（UTC-5）"
                 ]
             },
+            "definitionsTitle": "服务条款",
+            "definitions": [
+                "自动收件确认不计入首次响应；首次响应指支持人员人工确认已收到事件并正在处理。",
+                "在 17:00 后或周末/节假日提交的高、低优先级工单，SLA 计时从下一个工作日 08:00（America/Bogota）开始；一级严重事件和高级支持采用 24/7 连续计时。",
+                "解决时间是基于商业合理努力的运营目标，不构成绝对保证，并可能受政府数据源或第三方服务影响。",
+                "Verifik 根据严重程度与技术影响确定事件分级，并可在情况需要时调整。"
+            ],
+            "responseNote": "注：签约高级支持的企业客户在所有优先级均适用 24/7 连续计时。由 Verifik 团队主动发起的外呼工单在客户回复前不启动 SLA 计时。",
             "availabilityTitle": "平台可用性",
             "availabilityHeaders": [
-                "产品",
-                "可用性",
-                "备注"
+                "服务类别",
+                "月度可用性",
+                "对应产品与说明"
             ],
             "availabilityRows": {
-                "smartCheck": [
-                    "SmartCheck",
-                    "90.0%",
-                    "DB Screening — 依赖政府数据源"
+                "databases": [
+                    "数据库核验",
+                    "90.00% 或以上",
+                    "smartCHECK, DB Screening — 依赖政府数据源；不含墨西哥 INE 及墨西哥车牌核验"
                 ],
-                "smartAccessComm": [
-                    "SmartAccess（邮箱/电话）",
-                    "99.0%",
-                    ""
+                "communication": [
+                    "邮件 / 电话",
+                    "99.00% 或以上",
+                    "smartACCESS, smartENROLL"
                 ],
-                "smartAccessBio": [
-                    "SmartAccess（生物识别）",
-                    "98.0%",
-                    ""
+                "biometrics": [
+                    "生物识别（HumanID）",
+                    "99.00% 或以上",
+                    "smartACCESS, smartENROLL"
                 ],
-                "smartEnrollComm": [
-                    "SmartEnroll（邮箱/电话）",
-                    "99.0%",
-                    ""
-                ],
-                "smartEnrollBio": [
-                    "SmartEnroll（生物识别）",
-                    "98.0%",
-                    ""
-                ],
-                "smartEnrollDoc": [
-                    "SmartEnroll（文档扫描）",
-                    "98.0%",
-                    ""
-                ],
-                "smartEnrollDataApi": [
-                    "SmartEnroll（DB Screening）",
-                    "90.0%",
-                    "DB Screening — 依赖政府数据源"
+                "documentScanning": [
+                    "证件扫描（Scan Agent）",
+                    "99.00% 或以上",
+                    "smartENROLL, smartACCESS"
                 ]
             },
-            "definitionsTitle": "定义",
-            "definitions": [
-                "受理：从提交请求到分配客服专员的时间。",
-                "初审：从客服问候到首次针对请求的回复的时间。",
-                "升级：从客服升级案件到被升级人员审核的时间；仅在需要升级时适用。",
-                "解决：从客服问候到案件解决的时间。"
+            "exclusionsTitle": "§3.1 可用性排除项（DB Screening / smartCHECK）",
+            "exclusions": [
+                "墨西哥 INE 核验与墨西哥车牌核验因外部数据源可用性不可预测，不纳入平台可用性承诺及停机补偿范围。",
+                "上述接口的中断或延迟不视为平台宕机，亦不产生服务额度补偿；Verifik 仍将尽商业合理努力维持连接。"
             ],
-            "responseNote": "说明：48 小时表示我们可能根据事件复杂度，最多用 48 小时解决。响应时间从用户最后一条消息起算。",
-            "compensationTitle": "停机补偿",
-            "compensationIntro": "受影响月份将按无效服务调用成本提供等值额度补偿。若因 Verifik 内部问题（数据库、服务器、内部 API）导致不可用且未有效解决，Verifik 将按以下方式补偿：",
-            "compensationHeaders": [
-                "服务可用性",
-                "额度补偿",
-                "产品"
+            "measurementTitle": "§3.2 月度可用性计算公式（UTC）",
+            "measurementFormula": "可用性 = 成功请求数 / (成功请求数 + 服务故障数)",
+            "measurementBody": "按账户以 UTC 自然月计算。服务故障包括超时、5xx、408、504 或服务不可用响应；客户端 4xx 错误（参数无效、记录未找到、认证/权限错误）不计入故障。月度指标可在客户面板及 Usage API 中查看。",
+            "latencyTitle": "§3.3 运营查询响应时间目标",
+            "latencyTargets": [
+                "目标响应时间：正常运营条件下 1 秒。",
+                "月度平均目标：单次查询 <= 3 秒。",
+                "单次查询最大目标：<= 10 秒。"
             ],
-            "compensationRows": {
-                "dataApiHigh": [
-                    "DB Screening — 90.0% 及以上",
-                    "无补偿",
-                    "SmartCheck"
-                ],
-                "dataApiLow": [
-                    "DB Screening — 89.99% 及以下",
-                    "补偿",
-                    "SmartCheck"
-                ],
-                "emailTelHigh": [
-                    "邮箱/电话 — 99.00% 及以上",
-                    "无补偿",
-                    "SmartAccess, SmartEnroll"
-                ],
-                "emailTelLow": [
-                    "邮箱/电话 — 98.99% 及以下",
-                    "补偿",
-                    "SmartAccess, SmartEnroll"
-                ],
-                "biometricsHigh": [
-                    "生物识别 — 99.00% 及以上",
-                    "无补偿",
-                    "SmartAccess, SmartEnroll"
-                ],
-                "biometricsLow": [
-                    "生物识别 — 98.99% 及以下",
-                    "补偿",
-                    "SmartAccess, SmartEnroll"
-                ],
-                "docScanHigh": [
-                    "文档扫描 — 99.00% 及以上",
-                    "无补偿",
-                    "SmartAccess, SmartEnroll"
-                ],
-                "docScanLow": [
-                    "文档扫描 — 98.99% 及以下",
-                    "补偿",
-                    "SmartAccess, SmartEnroll"
-                ]
-            },
-            "compensationDisclaimer": "DB Screening 内部服务问题不包括不可抗力（迁移、断连或托管数据库政府外部干预）。Verifik 为中间方，不控制或更新所查询的政府数据库。",
-            "billingTitle": "SmartCheck 计费方案",
-            "billingIntro": "本计费方案适用于 smartCHECK 政府数据库查询服务。Verifik 并非所服务国家政府数据库的所有者、管理者或责任方；因此不保证响应时间、平均可用性或数据准确性。",
-            "billingTableTitle": "可计费与不可计费 HTTP 状态码",
+            "latencyNote": "以上为 DB Screening / smartCHECK 单次请求处理的参考运营目标（非性能保证），不含外部公网传输及政府/第三方数据源延迟。",
+            "dynamicQueryTitle": "§5 Dynamic Query 动态多源冗余（smartCHECK）",
+            "dynamicQuery": "在兼容的 smartCHECK 接口默认启用。当主政府数据源返回不理想结果或 Not Found 时，Dynamic Query 会自动依次查询经授权的备选数据源，以最大化可用性与覆盖率。级联查询可能增加响应耗时；当 /v2/co/cedula 升级至扩展/高级数据源时适用动态定价。",
+            "billingTitle": "标准计费规则（smartCHECK）",
+            "billingIntro": "适用于 smartCHECK（DB Screening）政府数据库查询。通用规则：HTTP 200 计费；HTTP 403、404（哥伦比亚以外全部接口及标准路由）、409、412、422、500 及 Timeout 均不计费。在支持请求中传入 includeCost=true 可查看每次调用实际扣减额度。",
+            "billingTableTitle": "HTTP 状态码计费汇总",
             "billingHeaders": [
-                "可计费",
-                "不可计费"
+                "计费",
+                "不计费"
             ],
             "billingRows": {
                 "codes": [
-                    "200, 404",
-                    "403, 409, 412, 422, 500"
+                    "200（及哥伦比亚 §1.2 例外）",
+                    "403, 404（哥伦比亚以外全部接口及标准路由）, 409, 412, 422, 500, Timeout"
                 ]
             },
+            "colombia404Title": "§1.2 哥伦比亚 HTTP 404 计费例外",
+            "colombia404Intro": "哥伦比亚以外没有任何接口对 HTTP 404 收费。仅以下哥伦比亚指定路由对 HTTP 404 计费（HTTP 409 源端故障及超时一律不收费）：",
+            "colombia404Items": [
+                "RUNT（仅响应码为 NotFound 的 HTTP 404）：/v2/co/runt/conductor, /v3/co/runt/conductor, /v2/co/runt/vehiculo, /v2/co/runt/vehiculo-completo, /v2/co/runt/vehiculo-soat, /v2/co/runt/vehicle-by-plate, /v2/co/runt/vehicle-by-vin, /v2/co/runt/vehicle-by-plate-simplified。",
+                "社保参保查询：GET /v2/co/afiliaciones（任意 HTTP 404；HTTP 409 不计费）。",
+                "SIBGA 车辆估值：GET /v2/co/sibga/valuation（仅 NotFound 的 HTTP 404）。",
+                "哥伦比亚公民身份证（Cédula）：GET / POST /v2/co/cedula（仅当 HTTP 404 消息为 CEDULA NO EXISTE 时按有效性核验费率计费；/v2/co/cedula/vigencia 不对 404 收费）。"
+            ],
+            "colombia404Note": "在支持的 API 请求中传递 includeCost=true 即可核查精确扣费。完整条款请见官方计费政策。",
+            "compensationTitle": "§4 可用性未达标补偿",
+            "compensationIntro": "仅当不可用由 Verifik 内部故障引起且对未成功处理的查询产生了实际扣费时适用补偿。补偿形式为返还实际扣除的额度，作为未来消费可用的服务额度（不支持现金退款）。",
+            "compensationHeaders": [
+                "服务",
+                "无补偿",
+                "额度返还区间"
+            ],
+            "compensationRows": {
+                "databases": [
+                    "数据库（smartCHECK, DB Screening）",
+                    "90.00% 或以上",
+                    "89.99% 或以下"
+                ],
+                "communication": [
+                    "邮件 / 电话（smartACCESS, smartENROLL）",
+                    "99.00% 或以上",
+                    "98.99% 或以下"
+                ],
+                "biometrics": [
+                    "生物识别（smartACCESS, smartENROLL）",
+                    "99.00% 或以上",
+                    "98.99% 或以下"
+                ],
+                "documentScanning": [
+                    "证件扫描（smartENROLL, smartACCESS）",
+                    "99.00% 或以上",
+                    "98.99% 或以下"
+                ]
+            },
+            "compensationDisclaimer": "不含不可抗力、政府数据库迁移/断开/外部干预及 §3.1 排除项。Verifik 仅作为中介方，不拥有亦不控制政府数据库。",
             "maintenanceTitle": "计划维护",
-            "maintenance": "计划维护在夜间及周末进行，并提前通过邮件通知用户。",
-            "adaptationsTitle": "适配或新开发",
-            "adaptations": "因用户通过 API 集成的系统发生意外变更而需新适配的开发时间，将依所需变更而定，不计入平台停机时间。"
+            "maintenance": "对于已公布周期性维护窗口之外的计划维护，Verifik 将至少提前 7 个自然日书面通知（保障安全或服务连续性的紧急维护除外），并优先安排在夜间或周末执行。",
+            "adaptationsTitle": "定制适配开发",
+            "adaptations": "因客户系统意外变更引发的 API 集成定制开发周期另行评估，不计入平台停机时间。",
+            "detailsConditionsSummary": "优先级定义与服务条款",
+            "detailsAvailabilitySummary": "可用性排除（§3.1）、UTC 公式（§3.2）、延迟目标（§3.3）与 Dynamic Query（§5）",
+            "detailsBillingSummary": "哥伦比亚 HTTP 404 计费例外（§1.2）与 includeCost=true 透明度",
+            "detailsCompensationSummary": "停机补偿（§4）、7 天维护通知与定制适配",
+            "legalLinksTitle": "官方合法条款与 SLA 文档",
+            "slaDocLink": "服务级别协议（SLA）",
+            "ansPolicyLink": "SLA / ANS 支持政策",
+            "billingPolicyLink": "计费与额度消耗政策"
         },
         "footer": {
             "tagline": "身份验证与数据服务",
             "legalEntity": "VERIFIK LLC — 加速数字信任",
             "email": "info@verifik.co",
             "website": "verifik.co"
+        },
+        "nav": {
+            "ariaLabel": "方案章节导航",
+            "scope": "服务范围",
+            "sla": "SLA",
+            "pricing": "价格",
+            "payment": "付款",
+            "pricingTableLabel": "各套餐服务单价与月度合计对比表",
+            "paymentTableLabel": "按结算周期划分的付款选项",
+            "expandAllDetails": "展开全部法律细则",
+            "collapseAllDetails": "收起全部法律细则"
         }
     },
     "communication_messages": {

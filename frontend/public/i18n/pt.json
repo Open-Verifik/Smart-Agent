@@ -12254,39 +12254,40 @@
             "apiRequest": "DB Screening"
         },
         "commercial": {
-            "monthlyOptionTitle": "Opção 1: Assinatura do plano mensal",
+            "monthlyOptionTitle": "Opção 1: Assinatura de plano mensal",
             "monthlySubtitle": "Estas tarifas aplicam-se a planos mensais.",
             "monthlyNotes": [
-                "Os serviços Verifik são oferecidos de forma granular — você pode adicionar ou remover APIs conforme necessário.",
-                "A assinatura mensal renova o saldo a cada mês pelo mesmo valor.",
-                "Todos os valores estão expressos em dólares americanos.",
-                "Se esgotar todos os créditos, aplica-se recarga mínima de USD 100 aos preços acordados e plano ativo.",
-                "Créditos não utilizados no período de faturamento não são cumulativos e renovam conforme o plano mensal aceito."
+                "Os serviços da Verifik são oferecidos de forma granular — você pode adicionar ou remover APIs conforme necessário.",
+                "100% do valor do plano mensal é convertido em Créditos Unificados a cada ciclo; os créditos do plano são consumidos primeiro, seguidos pelos créditos de recarga.",
+                "Todos os valores são expressos em dólares americanos (USD).",
+                "Se os créditos do plano se esgotarem, aplica-se recarga mínima de USD 10 aos preços unitários acordados e plano ativo. Os créditos de recarga são válidos por 12 meses e há opção de Recarga Automática (Auto-Recharge).",
+                "Créditos mensais não utilizados dentro do ciclo não acumulam e são renovados com a assinatura mensal.",
+                "A verificação biométrica HumanID opera com Zero-Face-Storage por padrão — nenhuma imagem facial ou modelo biométrico bruto é armazenado."
             ],
             "annualOptionTitle": "Opção 2: Plano anual",
             "annualSubtitle": "Esta tarifa aplica-se a planos anuais.",
             "annualNotes": [
-                "Os serviços Verifik são oferecidos de forma granular — você pode adicionar ou remover APIs conforme necessário.",
-                "Todos os valores estão expressos em dólares americanos.",
-                "Planos anuais são contratados com pagamento único; o total é creditado na conta do cliente e consumido conforme a necessidade ao longo de 365 dias.",
-                "Se esgotar todos os créditos, aplica-se recarga mínima de USD 100 aos preços acordados e plano ativo.",
-                "Se todos os créditos forem consumidos antes do vencimento, pode ser feita nova negociação anual.",
-                "Se os créditos não forem consumidos no prazo, pode ser concedido um mês adicional para utilização."
+                "Os serviços da Verifik são oferecidos de forma granular — você pode adicionar ou remover APIs conforme necessário.",
+                "Todos os valores são expressos em dólares americanos (USD).",
+                "Os planos anuais são pagos em pagamento único antecipado; 100% do plano é convertido em Créditos Unificados para consumo ao longo de 365 dias.",
+                "Se os créditos anuais se esgotarem, aplica-se recarga mínima de USD 10 aos preços unitários acordados e plano ativo, com validade de 12 meses e Recarga Automática opcional.",
+                "Se todos os créditos forem consumidos antes do vencimento, uma nova negociação anual poderá ser realizada.",
+                "A verificação biométrica HumanID opera com Zero-Face-Storage por padrão — nenhuma imagem facial ou modelo biométrico bruto é armazenado."
             ],
             "additionalsTitle": "Serviços adicionais",
             "additionals": [
-                "Custos de implementação e integração com apoio da equipe de desenvolvimento Verifik: USD 30/hora, USD 2.000/semana, USD 5.000/mês.",
-                "O prazo de implementação depende do esforço da sua equipe técnica e do suporte necessário da Verifik. Em nossa experiência, pode levar cerca de uma semana com dedicação diária significativa. Considere integração Code (sua equipe integra as APIs) ou No-code (ferramenta pronta).",
-                "Suporte e consultoria gratuitos em horário comercial: segunda a sexta, 8:00–17:00.",
-                "Suporte e consultoria 24/7: USD 1.000/mês.",
-                "Taxa de licenciamento equivalente a 10% do contrato anual (aplica-se a planos anuais)."
+                "Suporte de implementação e integração com a engenharia da Verifik: USD 30/hora, USD 2.000/semana ou USD 5.000/mês.",
+                "O prazo de implementação depende da dedicação da sua equipe técnica e da escolha entre integração via API (Code) ou fluxos hospedados No-code.",
+                "Suporte e consultoria padrão estão incluídos sem custo adicional no Horário Normal de Suporte: segunda a sexta, 08:00–17:00 (America/Bogota, UTC-5), exceto feriados bancários nacionais da Colômbia, Estados Unidos e Canadá, além de plantão 24/7 para incidentes Nível 1 Críticos.",
+                "Suporte Premium 24/7 (relógios SLA contínuos em todos os níveis de prioridade sem exclusão de feriados): USD 1.000/mês."
             ]
         },
         "generalities": {
             "items": [
-                "Say Shannon Colombia SAS (Verifik) está na fase final da certificação ISO 27001.",
-                "Aplica-se a política de tratamento de dados.",
-                "Aplicam-se os acordos de nível de serviço."
+                "Say Shannon Colombia SAS (Verifik) está na fase final de certificação ISO 27001.",
+                "A verificação biométrica HumanID usa arquitetura Zero-Face-Storage por padrão — a Verifik não armazena imagens faciais nem modelos biométricos brutos.",
+                "Todos os valores são expressos em dólares americanos (USD) e excluem impostos aplicáveis, salvo indicação contrária.",
+                "Aplicam-se a Política de Tratamento de Dados, o Acordo de Nível de Serviço (docs.verifik.co/legal/service-level-agreement) e a Política de Faturamento (docs.verifik.co/legal/billing-policy)."
             ]
         },
         "validitySection": {
@@ -12294,184 +12295,181 @@
             "noExpiration": "Esta proposta não tem data de expiração."
         },
         "sla": {
-            "channelsTitle": "Canais de atendimento",
+            "channelsTitle": "Canais de suporte",
             "channels": [
-                "Chat em verifik.co",
-                "E-mail: support@verifik.co",
-                "WhatsApp de atendimento",
-                "Discord de atendimento"
+                "Central de Suporte oficial (Tickets de suporte): https://ai.verifik.co/support",
+                "E-mail secundário de contingência (quando o Painel do Cliente estiver indisponível): support@mg.verifik.co"
             ],
-            "hoursTitle": "Horário de atendimento",
-            "hours": "Segunda a sexta, 8:00–17:00 (horário da Colômbia).",
-            "severityTitle": "Níveis de criticidade",
+            "supportCenterLabel": "Abrir Central de Suporte (ai.verifik.co/support)",
+            "hoursTitle": "Horários e cobertura de suporte",
+            "hours": "O suporte padrão funciona de segunda a sexta, das 08:00 às 17:00 (America/Bogota, UTC-5), excluindo feriados bancários nacionais da Colômbia, Estados Unidos e Canadá (\"Horário Normal de Suporte\"). Incidentes Nível 1 (Crítico) têm plantão contínuo 24/7, incluindo noites, fins de semana e feriados. Clientes com Suporte Premium contam com relógios SLA contínuos 24/7 em todos os níveis.",
+            "severityTitle": "Níveis de prioridade e condições de serviço",
             "severities": [
-                "Crítico: Indisponibilidade total do serviço.",
-                "Urgente: Perda de funcionalidade específica em todos os casos de uso.",
-                "Médio: Perda de funcionalidade em casos específicos.",
-                "Normal: Solicitações gerais que não afetam a disponibilidade."
+                "Nível 1 — Crítico: Interrupção total da plataforma, impacto severo em funções essenciais ou vulnerabilidade crítica de segurança (plantão contínuo 24/7).",
+                "Nível 2 — Alto: Degradação significativa do serviço ou impacto em funções importantes sem interrupção total.",
+                "Nível 3 — Baixo: Incidentes de impacto limitado, erros menores e dúvidas técnicas que não comprometem significativamente a operação."
             ],
-            "responseTitle": "Tempos de resposta",
+            "responseTitle": "Metas de resposta e resolução de incidentes",
             "responseHeaders": [
-                "Criticidade",
-                "Atendimento",
-                "Revisão",
-                "Escalonamento",
-                "Solução"
+                "Prioridade",
+                "Primeira resposta",
+                "Meta de resolução",
+                "Cobertura"
             ],
             "responseRows": {
                 "critical": [
-                    "Crítico",
-                    "0,5 h",
-                    "0,5 h",
-                    "15 min",
-                    "48 h"
+                    "Nível 1 — Crítico",
+                    "< 1 hora",
+                    "< 24 horas",
+                    "24/7 Contínuo (Plantão)"
                 ],
-                "urgent": [
-                    "Urgente",
-                    "0,5 h",
-                    "0,5 h",
-                    "15 min",
-                    "48 h"
+                "high": [
+                    "Nível 2 — Alto",
+                    "< 4 horas úteis",
+                    "< 2 dias úteis (18h)",
+                    "Horário comercial (UTC-5)"
                 ],
-                "medium": [
-                    "Médio",
-                    "1 h",
-                    "1 h",
-                    "0,5 h",
-                    "96 h"
-                ],
-                "normal": [
-                    "Normal",
-                    "1 h",
-                    "1 h",
-                    "0,5 h",
-                    "96 h"
+                "low": [
+                    "Nível 3 — Baixo",
+                    "< 8 horas úteis",
+                    "< 5 dias úteis (45h)",
+                    "Horário comercial (UTC-5)"
                 ]
             },
+            "definitionsTitle": "Condições de serviço",
+            "definitions": [
+                "Respostas automáticas de recebimento não contam como primeira resposta; a primeira resposta é a confirmação humana de que o incidente foi recebido e está em tratamento.",
+                "Para tickets Alto e Baixo enviados após 17:00 ou em fins de semana/feriados, o relógio SLA inicia às 08:00 America/Bogota do próximo dia útil. Relógios de Nível 1 Crítico e Suporte Premium rodam 24/7 continuamente.",
+                "Os prazos de resolução são objetivos operacionais sujeitos a esforços comercialmente razoáveis, não garantias absolutas, e podem ser afetados por fontes governamentais ou serviços de terceiros.",
+                "A Verifik classifica incidentes por severidade e impacto técnico e pode ajustar a classificação quando justificado."
+            ],
+            "responseNote": "Nota: Clientes Enterprise com Suporte Premium possuem relógios contínuos 24/7 em todos os níveis. Tickets proativos abertos pela equipe Verifik mantêm o relógio SLA inativo até a resposta do cliente.",
             "availabilityTitle": "Disponibilidade da plataforma",
             "availabilityHeaders": [
-                "Produto",
-                "Disponibilidade",
-                "Notas"
+                "Serviço",
+                "Disponibilidade mensal",
+                "Produtos e notas"
             ],
             "availabilityRows": {
-                "smartCheck": [
-                    "SmartCheck",
-                    "90,0%",
-                    "DB Screening — depende de fontes governamentais"
+                "databases": [
+                    "Bancos de dados",
+                    "90.00% ou superior",
+                    "smartCHECK, DB Screening — depende de fontes governamentais; exclui MX INE e placas MX"
                 ],
-                "smartAccessComm": [
-                    "SmartAccess (E-mail/Tel)",
-                    "99,0%",
-                    ""
+                "communication": [
+                    "E-mail / Telefone",
+                    "99.00% ou superior",
+                    "smartACCESS, smartENROLL"
                 ],
-                "smartAccessBio": [
-                    "SmartAccess (Biometria)",
-                    "98,0%",
-                    ""
+                "biometrics": [
+                    "Biometria (HumanID)",
+                    "99.00% ou superior",
+                    "smartACCESS, smartENROLL"
                 ],
-                "smartEnrollComm": [
-                    "SmartEnroll (E-mail/Tel)",
-                    "99,0%",
-                    ""
-                ],
-                "smartEnrollBio": [
-                    "SmartEnroll (Biometria)",
-                    "98,0%",
-                    ""
-                ],
-                "smartEnrollDoc": [
-                    "SmartEnroll (Digitalização)",
-                    "98,0%",
-                    ""
-                ],
-                "smartEnrollDataApi": [
-                    "SmartEnroll (DB Screening)",
-                    "90,0%",
-                    "DB Screening — depende de fontes governamentais"
+                "documentScanning": [
+                    "Leitura de documentos (Scan Agent)",
+                    "99.00% ou superior",
+                    "smartENROLL, smartACCESS"
                 ]
             },
-            "definitionsTitle": "Definições",
-            "definitions": [
-                "Atendimento: Tempo entre a solicitação e a atribuição de um agente.",
-                "Revisão: Tempo entre a saudação do agente e a primeira resposta à solicitação.",
-                "Escalonamento: Tempo entre o escalonamento pelo agente e a revisão do caso. Aplica-se apenas quando necessário.",
-                "Solução: Tempo entre a saudação do agente e a resolução do caso."
+            "exclusionsTitle": "§3.1 Exclusões de disponibilidade (DB Screening / smartCHECK)",
+            "exclusions": [
+                "México – validação INE e México – validação de placas veiculares são excluídos dos compromissos de disponibilidade e compensação devido à imprevisibilidade das fontes externas.",
+                "Interrupções ou lentidão nesses endpoints não são tratadas como indisponibilidade da plataforma nem geram créditos de serviço; a Verifik mantém esforços comercialmente razoáveis para preservar a conectividade."
             ],
-            "responseNote": "Nota: 48 h significa que podemos levar até 48 horas para resolver o incidente conforme a complexidade. Os tempos contam a partir da última mensagem do usuário.",
-            "compensationTitle": "Compensação por indisponibilidade",
-            "compensationIntro": "A compensação em crédito do mês afetado será equivalente ao custo da chamada ineficaz. Se a indisponibilidade for causada por problemas internos da Verifik e não for resolvida, a Verifik compensará da seguinte forma:",
-            "compensationHeaders": [
-                "Disponibilidade do serviço",
-                "Compensação em crédito",
-                "Produto"
+            "measurementTitle": "§3.2 Fórmula de medição mensal (UTC)",
+            "measurementFormula": "disponibilidade = requisições bem-sucedidas / (requisições bem-sucedidas + falhas de serviço)",
+            "measurementBody": "Calculada por conta em cada mês calendário em UTC. Falhas de serviço incluem timeouts, 5xx, 408, 504 ou fora de serviço. Erros de cliente 4xx (parâmetros inválidos, registro não encontrado, autenticação/permissão) são excluídos. Métricas disponíveis no Painel do Cliente e na API de Uso.",
+            "latencyTitle": "§3.3 Objetivos operacionais de tempo de resposta",
+            "latencyTargets": [
+                "Tempo-alvo de resposta: 1 segundo em condições normais.",
+                "Média mensal alvo: <= 3 segundos por consulta.",
+                "Tempo máximo alvo: <= 10 segundos por consulta individual."
             ],
-            "compensationRows": {
-                "dataApiHigh": [
-                    "DB Screening — 90,0% ou superior",
-                    "Sem crédito",
-                    "SmartCheck"
-                ],
-                "dataApiLow": [
-                    "DB Screening — 89,99% ou inferior",
-                    "Compensação",
-                    "SmartCheck"
-                ],
-                "emailTelHigh": [
-                    "E-mail/Tel — 99,00% ou superior",
-                    "Sem crédito",
-                    "SmartAccess, SmartEnroll"
-                ],
-                "emailTelLow": [
-                    "E-mail/Tel — 98,99% ou inferior",
-                    "Compensação",
-                    "SmartAccess, SmartEnroll"
-                ],
-                "biometricsHigh": [
-                    "Biometria — 99,00% ou superior",
-                    "Sem crédito",
-                    "SmartAccess, SmartEnroll"
-                ],
-                "biometricsLow": [
-                    "Biometria — 98,99% ou inferior",
-                    "Compensação",
-                    "SmartAccess, SmartEnroll"
-                ],
-                "docScanHigh": [
-                    "Digitalização — 99,00% ou superior",
-                    "Sem crédito",
-                    "SmartAccess, SmartEnroll"
-                ],
-                "docScanLow": [
-                    "Digitalização — 98,99% ou inferior",
-                    "Compensação",
-                    "SmartAccess, SmartEnroll"
-                ]
-            },
-            "compensationDisclaimer": "Problemas internos do DB Screening excluem força maior (migração, desconexão ou intervenção governamental externa). A Verifik é intermediária e não controla as bases consultadas.",
-            "billingTitle": "Esquema de cobrança SmartCheck",
-            "billingIntro": "Este esquema aplica-se ao smartCHECK para consulta de bases governamentais. A Verifik não é proprietária nem responsável por essas bases; portanto não garante tempo de resposta, uptime médio ou precisão dos dados.",
-            "billingTableTitle": "Códigos HTTP faturáveis e não faturáveis",
+            "latencyNote": "Objetivos operacionais de referência (não garantias de desempenho) para processamento de consulta única em DB Screening / smartCHECK, excluindo trânsito de Internet e latência de fontes governamentais.",
+            "dynamicQueryTitle": "§5 Dynamic Query — redundância (smartCHECK)",
+            "dynamicQuery": "Ativado por padrão em endpoints compatíveis do smartCHECK. Quando a fonte primária retorna resposta insatisfatória ou Not Found, o Dynamic Query consulta sequencialmente fontes alternativas autorizadas para maximizar disponibilidade e cobertura. Consultas em cascata podem elevar a latência; precificação dinâmica aplica-se a /v2/co/cedula quando escalado para fonte premium.",
+            "billingTitle": "Esquema canônico de cobrança (smartCHECK)",
+            "billingIntro": "Aplica-se às consultas de bancos de dados governamentais no smartCHECK (DB Screening). Regra geral: HTTP 200 é cobrado; HTTP 403, 404 (todos os endpoints fora da Colômbia e rotas padrão), 409, 412, 422, 500 e Timeout não são cobrados. Use includeCost=true em requisições elegíveis para inspecionar créditos cobrados.",
+            "billingTableTitle": "Resumo de códigos HTTP faturáveis",
             "billingHeaders": [
                 "Faturável",
-                "Não faturável"
+                "Não cobrado"
             ],
             "billingRows": {
                 "codes": [
-                    "200, 404",
-                    "403, 409, 412, 422, 500"
+                    "200 (mais exceções Colômbia §1.2)",
+                    "403, 404 (todos os endpoints fora da Colômbia e rotas padrão), 409, 412, 422, 500, Timeout"
                 ]
             },
+            "colombia404Title": "§1.2 Exceções de cobrança HTTP 404 na Colômbia",
+            "colombia404Intro": "Nenhum endpoint fora da Colômbia cobra HTTP 404. Apenas as rotas colombianas abaixo cobram HTTP 404 (falhas HTTP 409 e timeouts nunca são cobrados):",
+            "colombia404Items": [
+                "RUNT (somente HTTP 404 com NotFound): /v2/co/runt/conductor, /v3/co/runt/conductor, /v2/co/runt/vehiculo, /v2/co/runt/vehiculo-completo, /v2/co/runt/vehiculo-soat, /v2/co/runt/vehicle-by-plate, /v2/co/runt/vehicle-by-vin, /v2/co/runt/vehicle-by-plate-simplified.",
+                "Afiliações à seguridade social: GET /v2/co/afiliaciones (qualquer HTTP 404; HTTP 409 não é cobrado).",
+                "Avaliação veicular SIBGA: GET /v2/co/sibga/valuation (somente HTTP 404 com NotFound).",
+                "Cédula colombiana: GET / POST /v2/co/cedula (apenas quando a mensagem HTTP 404 for CEDULA NO EXISTE, cobrada à tarifa de vigência; /v2/co/cedula/vigencia não cobra 404)."
+            ],
+            "colombia404Note": "Use includeCost=true em chamadas elegíveis para verificar o consumo exato de créditos. Consulte a Política de Faturamento oficial para regras completas.",
+            "compensationTitle": "§4 Compensação por indisponibilidade",
+            "compensationIntro": "A compensação aplica-se apenas quando a indisponibilidade for atribuível a falhas internas da Verifik e tiver gerado cobranças reais por consultas falhas. Consiste na restauração dos créditos deduzidos como créditos de serviço para consumo futuro (não reembolso em dinheiro).",
+            "compensationHeaders": [
+                "Serviço",
+                "Sem compensação",
+                "Restauração de créditos"
+            ],
+            "compensationRows": {
+                "databases": [
+                    "Bancos de dados (smartCHECK, DB Screening)",
+                    "90.00% ou superior",
+                    "89.99% ou inferior"
+                ],
+                "communication": [
+                    "E-mail / Telefone (smartACCESS, smartENROLL)",
+                    "99.00% ou superior",
+                    "98.99% ou inferior"
+                ],
+                "biometrics": [
+                    "Biometria (smartACCESS, smartENROLL)",
+                    "99.00% ou superior",
+                    "98.99% ou inferior"
+                ],
+                "documentScanning": [
+                    "Leitura de documentos (smartENROLL, smartACCESS)",
+                    "99.00% ou superior",
+                    "98.99% ou inferior"
+                ]
+            },
+            "compensationDisclaimer": "Exclui força maior, migrações, desconexões ou intervenções de governos detentores de bases de dados e as exclusões de §3.1. A Verifik atua como intermediária sem controle sobre bases governamentais.",
             "maintenanceTitle": "Manutenção programada",
-            "maintenance": "A manutenção programada ocorre à noite e nos fins de semana, com aviso prévio por e-mail.",
-            "adaptationsTitle": "Adaptações ou novos desenvolvimentos",
-            "adaptations": "Prazos para novas adaptações por mudanças inesperadas nos sistemas integrados via API variam conforme as alterações exigidas e não contam como indisponibilidade da plataforma."
+            "maintenance": "A Verifik enviará aviso prévio por escrito com pelo menos 7 dias corridos de antecedência para manutenções programadas fora das janelas recorrentes publicadas (exceto emergências de segurança ou continuidade), preferencialmente à noite ou nos fins de semana.",
+            "adaptationsTitle": "Adaptações personalizadas",
+            "adaptations": "Prazos para adaptações decorrentes de mudanças inesperadas nos sistemas do cliente integrados via API são orçados separadamente e não contam como indisponibilidade da plataforma.",
+            "detailsConditionsSummary": "Definições de prioridade e condições de serviço",
+            "detailsAvailabilitySummary": "Exclusões (§3.1), fórmula UTC (§3.2), metas de latência (§3.3) e Dynamic Query (§5)",
+            "detailsBillingSummary": "Exceções HTTP 404 da Colômbia (§1.2) e transparência com includeCost=true",
+            "detailsCompensationSummary": "Compensação por indisponibilidade (§4), aviso de 7 dias de manutenção e adaptações",
+            "legalLinksTitle": "Documentação legal e SLA oficial",
+            "slaDocLink": "Acordo de Nível de Serviço (SLA)",
+            "ansPolicyLink": "Política de Suporte SLA / ANS",
+            "billingPolicyLink": "Política de Faturamento e Consumo de Créditos"
         },
         "footer": {
             "tagline": "Verificação de identidade e serviços de dados",
             "legalEntity": "VERIFIK LLC — Acelerando a confiança digital",
             "email": "info@verifik.co",
             "website": "verifik.co"
+        },
+        "nav": {
+            "ariaLabel": "Seções da proposta",
+            "scope": "Escopo",
+            "sla": "SLA",
+            "pricing": "Preços",
+            "payment": "Pagamento",
+            "pricingTableLabel": "Comparação de preços unitários e totais mensais por plano",
+            "paymentTableLabel": "Opções de pagamento por período de cobrança",
+            "expandAllDetails": "Expandir detalhes legais",
+            "collapseAllDetails": "Recolher detalhes legais"
         }
     },
     "communication_messages": {
