@@ -2954,7 +2954,9 @@
         },
         "events": {
             "section_title": "配信ログ",
-            "sent": "送信日時"
+            "sent": "送信日時",
+            "delivery_col": "配信",
+            "copy_event_id": "イベント ID をコピー"
         },
         "list": {
             "title": "Webhooks",
@@ -3033,6 +3035,54 @@
             "balance_details": "期間内の成功と失敗",
             "errorRate": "失敗率",
             "activity": "アクティビティ"
+        },
+        "events_filter": {
+            "label": "購読イベント",
+            "all_events": "すべてのイベント",
+            "specific_events": "選択したイベント",
+            "selected_count": "{{ count }} 件選択中",
+            "all_hint": "リンクされたフローおよびアカウント製品から送信されるすべてのイベントを受信します。",
+            "groups_label": "イベントグループ（ワイルドカード）",
+            "individual_label": "主な個別イベント",
+            "custom_label": "カスタムパターン",
+            "select_at_least_one": "イベントを1つ以上選択するか、「すべてのイベント」に切り替えてください。"
+        },
+        "timeout": {
+            "label": "リクエストタイムアウト (ms)",
+            "short_label": "タイムアウト",
+            "range_hint": "2,000 – 15,000 ms（既定: 10,000）",
+            "invalid": "タイムアウトは 2,000〜15,000 ms の範囲で指定してください。"
+        },
+        "signing": {
+            "title": "署名とセキュリティ",
+            "subtitle": "Webhook 署名シークレットを使い、HMAC-SHA256 で受信ペイロードを検証します。",
+            "status_active": "HMAC-SHA256 有効",
+            "status_legacy": "未署名レガシー",
+            "secret_preview_label": "有効な署名シークレット",
+            "grace_window": "移行猶予 · 残り {{ remaining }}",
+            "legacy_title": "未署名のレガシー Webhook",
+            "legacy_description": "署名シークレットを生成して、X-Verifik-Signature による HMAC-SHA256 検証を有効にしてください。",
+            "one_time_title": "署名シークレットを今すぐコピーしてください",
+            "one_time_description": "セキュリティのため、このシークレットは1回のみ表示され、後から再表示することはできません。",
+            "header_hint": "送信形式: X-Verifik-Signature: t=<unix>,v1=<hex>",
+            "copy_secret": "シークレットをコピー",
+            "copied_short": "コピー済み",
+            "dismiss": "閉じる",
+            "hmac_signed": "HMAC 署名済み",
+            "rotate_btn": "シークレットをローテーション",
+            "generate_btn": "シークレットを生成",
+            "rotate_confirm_title": "署名シークレットをローテーションしますか？",
+            "rotate_confirm_message": "新しい署名シークレットが生成されます。無停止で移行できるよう、24時間は新旧両方の署名が X-Verifik-Signature に含まれます。",
+            "generate_confirm_title": "署名シークレットを生成しますか？",
+            "generate_confirm_message": "この Webhook 用の新しい HMAC-SHA256 署名シークレットを作成します。表示は1回限りですので直ちに保存してください。",
+            "rotated_toast": "署名シークレットを更新しました"
+        },
+        "test": {
+            "title": "テストイベントを送信",
+            "subtitle": "この Webhook のシークレットで署名されたサンプルペイロードを送信し、受信処理を検証します。",
+            "event_type_label": "サンプルイベント種別",
+            "send_btn": "テスト送信",
+            "headers_sent": "送信ヘッダー"
         }
     },
     "smartReduce": {
@@ -14214,7 +14264,8 @@
             "smartEnrollRecords": "SmartEnrollレコードとコンプライアンス概要のドキュメント",
             "smartEnrollWebhooks": "SmartEnroll Webhookとイベントのドキュメント",
             "smartEnrollSelfHosted": "SmartEnroll統合・導入ガイド",
-            "documentLivenessScoring": "書類ライブネススコア、キャリブレーション閾値、フォレンジック分析の解説"
+            "documentLivenessScoring": "書類ライブネススコア、キャリブレーション閾値、フォレンジック分析の解説",
+            "webhooks": "Webhook ドキュメント"
         },
         "scoringLabel": "スコアと閾値"
     }

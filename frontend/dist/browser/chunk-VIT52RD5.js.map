@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/smart-enroll/biometrics-api/biometrics-api.component.ts"],
-  "sourcesContent": ["import { Component } from '@angular/core';\nimport { PostmanComponent } from 'app/modules/postman/postman.component';\n\n@Component({\n    selector: 'app-biometrics-api',\n    standalone: true,\n    imports: [PostmanComponent],\n    template: `<app-postman explorerMode=\"smartenroll\" class=\"flex min-h-0 min-w-0 flex-1\"></app-postman>`,\n    styles: [\n        `\n            :host {\n                display: flex;\n                flex: 1 1 auto;\n                width: 100%;\n                min-width: 0;\n                min-height: 0;\n                height: 100%;\n            }\n        `,\n    ],\n})\nexport class BiometricsApiComponent {}\n"],
-  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;AAqBM,IAAO,yBAAP,MAAO,wBAAsB;;;uCAAtB,yBAAsB;IAAA;EAAA;;yEAAtB,yBAAsB,WAAA,CAAA,CAAA,oBAAA,CAAA,GAAA,OAAA,GAAA,MAAA,GAAA,QAAA,CAAA,CAAA,gBAAA,eAAA,GAAA,QAAA,WAAA,WAAA,QAAA,CAAA,GAAA,UAAA,SAAA,gCAAA,IAAA,KAAA;AAAA,UAAA,KAAA,GAAA;AAdpB,QAAA,oBAAA,GAAA,eAAA,CAAA;;sBADD,gBAAgB,GAAA,QAAA,CAAA,8LAAA,EAAA,CAAA;EAAA;;;sEAejB,wBAAsB,CAAA;UAlBlC;uBACa,sBAAoB,YAClB,MAAI,SACP,CAAC,gBAAgB,GAAC,UACjB,8FAA4F,QAAA,CAAA,uZAAA,EAAA,CAAA;;;;6EAc7F,wBAAsB,EAAA,WAAA,0BAAA,UAAA,2EAAA,YAAA,GAAA,CAAA;AAAA,GAAA;",
-  "names": []
-}

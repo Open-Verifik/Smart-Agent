@@ -22,18 +22,30 @@
             <div class="field">
                 <div class="field-row-label">
                     <label class="field-label">{{ t('webhooks.new.url') }}</label>
-                    <button
-                        type="button"
-                        class="text-link"
-                        (click)="testWebhook()"
-                        [disabled]="testingWebhook || !fieldsForm.get('url')?.value || fieldsForm.get('url')?.invalid || urlError"
-                    >
-                        <span *ngIf="!testingWebhook">{{ t('webhooks.new.test_webhook') }}</span>
-                        <span *ngIf="testingWebhook" class="inline-flex items-center gap-2">
-                            <mat-progress-spinner diameter="14" mode="indeterminate"></mat-progress-spinner>
-                            {{ t('webhooks.new.testing') }}
-                        </span>
-                    </button>
+                    <div class="test-inline-controls">
+                        <select
+                            class="test-type-select"
+                            [(ngModel)]="testEventType"
+                            [ngModelOptions]="{ standalone: true }"
+                            [attr.aria-label]="t('webhooks.test.event_type_label')"
+                        >
+                            <option *ngFor="let sampleType of sampleEventTypes" [value]="sampleType">
+                                {{ sampleType }}
+                            </option>
+                        </select>
+                        <button
+                            type="button"
+                            class="text-link"
+                            (click)="testWebhook()"
+                            [disabled]="testingWebhook || !fieldsForm.get('url')?.value || fieldsForm.get('url')?.invalid || urlError"
+                        >
+                            <span *ngIf="!testingWebhook">{{ t('webhooks.new.test_webhook') }}</span>
+                            <span *ngIf="testingWebhook" class="inline-flex items-center gap-2">
+                                <mat-progress-spinner diameter="14" mode="indeterminate"></mat-progress-spinner>
+                                {{ t('webhooks.new.testing') }}
+                            </span>
+                        </button>
+                    </div>
                 </div>
                 <input
                     type="url"
@@ -47,23 +59,44 @@
                 <span class="field-hint" *ngIf="!fieldsForm.get('url')?.touched || !urlError">{{ t('webhooks.new.url_description') }}</span>
                 <span class="field-error" *ngIf="fieldsForm.get('url')?.touched && urlError">{{ t('webhooks.new.url_format') }}</span>
 
-                <div *ngIf="testResult" class="test-result" [class.test-ok]="testResult.status === 'success'" [class.test-fail]="testResult.status === 'fail'">
+                <div
+                    *ngIf="testResult"
+                    class="test-result"
+                    [class.test-ok]="testResult.status === 'success' || testResult.reachable === true"
+                    [class.test-fail]="testResult.status === 'fail' || testResult.reachable === false"
+                >
                     <mat-icon
                         class="test-icon"
-                        [svgIcon]="testResult.status === 'success' ? 'heroicons_outline:check-circle' : 'heroicons_outline:x-circle'"
+                        [svgIcon]="
+                            testResult.status === 'success' || testResult.reachable === true
+                                ? 'heroicons_outline:check-circle'
+                                : 'heroicons_outline:x-circle'
+                        "
                     ></mat-icon>
                     <div class="test-body">
                         <div class="test-msg">
                             {{
-                                testResult.status === 'success'
+                                testResult.status === 'success' || testResult.reachable === true
                                     ? t('webhooks.new.test_success_message')
                                     : t('webhooks.new.test_failed_message')
                             }}
                         </div>
-                        <div class="test-meta" *ngIf="testResult.statusCode || testResult.message">
-                            <span *ngIf="testResult.statusCode">HTTP {{ testResult.statusCode }}</span>
-                            <span *ngIf="testResult.message"> — {{ testResult.message }}</span>
+                        <div class="test-badges">
+                            <span *ngIf="testResult.statusCode != null" class="test-badge">
+                                HTTP {{ testResult.statusCode }}
+                            </span>
+                            <span *ngIf="testResult.latencyMs != null" class="test-badge">
+                                {{ testResult.latencyMs }} ms
+                            </span>
+                            <span *ngIf="testResult.signed === true" class="test-badge test-badge-signed">
+                                <mat-icon class="test-badge-ic" svgIcon="heroicons_outline:shield-check"></mat-icon>
+                                {{ t('webhooks.signing.hmac_signed') }}
+                            </span>
+                            <span *ngIf="testResult.errorCode" class="test-badge test-badge-err">
+                                {{ testResult.errorCode }}
+                            </span>
                         </div>
+                        <div class="test-meta" *ngIf="testResult.message">{{ testResult.message }}</div>
                         <pre *ngIf="testResult.body" class="test-json">{{ testResult.body | json }}</pre>
                     </div>
                 </div>
@@ -73,12 +106,128 @@
                 <label class="field-label">{{ t('webhooks.new.description1') }}</label>
                 <textarea
                     formControlName="description"
-                    rows="4"
+                    rows="3"
                     class="field-textarea"
                     [class.field-input-invalid]="fieldsForm.get('description')?.invalid && fieldsForm.get('description')?.touched"
                 ></textarea>
                 <span class="field-error" *ngIf="fieldsForm.get('description')?.hasError('required') && fieldsForm.get('description')?.touched">
                     {{ t('webhooks.new.description_required') }}
+                </span>
+            </div>
+
+            <div class="field">
+                <div class="field-row-label">
+                    <label class="field-label">{{ t('webhooks.events_filter.label') }}</label>
+                    <span class="field-hint">
+                        {{
+                            eventsMode === 'all'
+                                ? t('webhooks.events_filter.all_events')
+                                : t('webhooks.events_filter.selected_count', { count: selectedEvents.length })
+                        }}
+                    </span>
+                </div>
+
+                <div class="mode-segmented" role="radiogroup">
+                    <button
+                        type="button"
+                        class="mode-btn"
+                        [class.active]="eventsMode === 'all'"
+                        (click)="setEventsMode('all')"
+                    >
+                        {{ t('webhooks.events_filter.all_events') }}
+                    </button>
+                    <button
+                        type="button"
+                        class="mode-btn"
+                        [class.active]="eventsMode === 'custom'"
+                        (click)="setEventsMode('custom')"
+                    >
+                        {{ t('webhooks.events_filter.specific_events') }}
+                    </button>
+                </div>
+
+                <span class="field-hint" *ngIf="eventsMode === 'all'">
+                    {{ t('webhooks.events_filter.all_hint') }}
+                </span>
+
+                <div class="events-picker" *ngIf="eventsMode === 'custom'">
+                    <div class="picker-group">
+                        <span class="picker-group-label">{{ t('webhooks.events_filter.groups_label') }}</span>
+                        <div class="pattern-chips">
+                            <button
+                                *ngFor="let pattern of eventFamilyPatterns"
+                                type="button"
+                                class="pattern-chip"
+                                [class.selected]="isEventSelected(pattern)"
+                                (click)="toggleEventPattern(pattern)"
+                            >
+                                <mat-icon
+                                    *ngIf="isEventSelected(pattern)"
+                                    class="pattern-check"
+                                    svgIcon="heroicons_outline:check"
+                                ></mat-icon>
+                                <span>{{ pattern }}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="picker-group">
+                        <span class="picker-group-label">{{ t('webhooks.events_filter.individual_label') }}</span>
+                        <div class="pattern-chips">
+                            <button
+                                *ngFor="let eventName of individualEventOptions"
+                                type="button"
+                                class="pattern-chip"
+                                [class.selected]="isEventSelected(eventName)"
+                                (click)="toggleEventPattern(eventName)"
+                            >
+                                <mat-icon
+                                    *ngIf="isEventSelected(eventName)"
+                                    class="pattern-check"
+                                    svgIcon="heroicons_outline:check"
+                                ></mat-icon>
+                                <span>{{ eventName }}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="picker-group" *ngIf="extraCustomEvents.length">
+                        <span class="picker-group-label">{{ t('webhooks.events_filter.custom_label') }}</span>
+                        <div class="pattern-chips">
+                            <button
+                                *ngFor="let customEvent of extraCustomEvents"
+                                type="button"
+                                class="pattern-chip selected"
+                                (click)="toggleEventPattern(customEvent)"
+                            >
+                                <mat-icon class="pattern-check" svgIcon="heroicons_outline:check"></mat-icon>
+                                <span>{{ customEvent }}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <span class="field-error" *ngIf="isEventsSelectionInvalid">
+                        {{ t('webhooks.events_filter.select_at_least_one') }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="field">
+                <div class="field-row-label">
+                    <label class="field-label">{{ t('webhooks.timeout.label') }}</label>
+                    <span class="field-hint">{{ t('webhooks.timeout.range_hint') }}</span>
+                </div>
+                <input
+                    type="number"
+                    formControlName="timeoutMs"
+                    min="2000"
+                    max="15000"
+                    step="500"
+                    class="field-input field-input-sm"
+                    [class.field-input-invalid]="fieldsForm.get('timeoutMs')?.invalid && fieldsForm.get('timeoutMs')?.touched"
+                />
+                <span class="field-error" *ngIf="fieldsForm.get('timeoutMs')?.invalid && fieldsForm.get('timeoutMs')?.touched">
+                    {{ t('webhooks.timeout.invalid') }}
                 </span>
             </div>
         </form>
@@ -87,7 +236,12 @@
             <button *ngIf="data" type="button" class="btn-danger-ghost" (click)="delete()">{{ t('webhooks.new.delete') }}</button>
             <span class="flex-1"></span>
             <button type="button" mat-dialog-close class="btn-secondary">{{ t('webhooks.new.cancel') }}</button>
-            <button type="button" class="btn-primary" [disabled]="fieldsForm.invalid" (click)="data ? update() : create()">
+            <button
+                type="button"
+                class="btn-primary"
+                [disabled]="fieldsForm.invalid || isEventsSelectionInvalid"
+                (click)="data ? update() : create()"
+            >
                 {{ t(data ? 'webhooks.new.update' : 'webhooks.new.create') }}
             </button>
         </div>

@@ -2,14 +2,67 @@
     <div class="page">
         <div class="inner">
             <header class="hero">
-                <div class="hero-icon">
-                    <mat-icon svgIcon="heroicons_outline:link"></mat-icon>
+                <div class="hero-left">
+                    <div class="hero-icon">
+                        <mat-icon svgIcon="heroicons_outline:link"></mat-icon>
+                    </div>
+                    <div>
+                        <h1 class="title">{{ t('webhooks.list.title') }}</h1>
+                        <p class="subtitle">{{ t('webhooks.list.subtitle') }}</p>
+                    </div>
                 </div>
-                <div>
-                    <h1 class="title">{{ t('webhooks.list.title') }}</h1>
-                    <p class="subtitle">{{ t('webhooks.list.subtitle') }}</p>
-                </div>
+                <verifik-docs-link topic="webhooks"></verifik-docs-link>
             </header>
+
+            <section class="secret-banner" *ngIf="newlyCreatedSecret" role="status" aria-live="polite">
+                <div class="secret-banner-head">
+                    <div class="secret-banner-title-wrap">
+                        <div class="secret-banner-icon">
+                            <mat-icon svgIcon="heroicons_outline:shield-check"></mat-icon>
+                        </div>
+                        <div>
+                            <h2 class="secret-banner-title">
+                                {{ t('webhooks.signing.one_time_title') }}
+                                <span *ngIf="newlyCreatedSecret.webhookName" class="secret-banner-name">
+                                    · {{ newlyCreatedSecret.webhookName }}
+                                </span>
+                            </h2>
+                            <p class="secret-banner-desc">{{ t('webhooks.signing.one_time_description') }}</p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        class="secret-dismiss-btn"
+                        (click)="dismissNewSecret()"
+                        [attr.aria-label]="t('webhooks.signing.dismiss')"
+                    >
+                        <mat-icon svgIcon="heroicons_outline:x-mark"></mat-icon>
+                    </button>
+                </div>
+
+                <div class="secret-code-row">
+                    <code class="secret-code">{{ newlyCreatedSecret.secret }}</code>
+                    <button type="button" class="btn-copy-secret" (click)="copyNewSecret()">
+                        <mat-icon
+                            class="btn-ic-sm"
+                            [svgIcon]="secretCopied ? 'heroicons_outline:check' : 'heroicons_outline:clipboard-document'"
+                        ></mat-icon>
+                        {{ secretCopied ? t('webhooks.signing.copied_short') : t('webhooks.signing.copy_secret') }}
+                    </button>
+                </div>
+
+                <div class="secret-banner-foot">
+                    <span class="secret-header-note">{{ t('webhooks.signing.header_hint') }}</span>
+                    <button
+                        *ngIf="newlyCreatedSecret.webhookId"
+                        type="button"
+                        class="secret-open-link"
+                        (click)="openNewlyCreatedDetail()"
+                    >
+                        {{ t('webhooks.list.view') }}
+                    </button>
+                </div>
+            </section>
 
             <div *ngIf="loading" class="state-loading">
                 <mat-progress-spinner diameter="40" mode="indeterminate"></mat-progress-spinner>
@@ -20,18 +73,31 @@
                     <div class="card-top">
                         <div class="card-heading">
                             <h2 class="card-title">{{ webhook.name }}</h2>
-                            <span
-                                class="pill"
-                                [class.pill-on]="webhook.isActive"
-                                [class.pill-off]="!webhook.isActive"
-                            >
-                                <span class="pill-dot"></span>
-                                {{
-                                    webhook.isActive
-                                        ? t('webhooks.list.card.active')
-                                        : t('webhooks.list.card.disabled')
-                                }}
-                            </span>
+                            <div class="pill-strip">
+                                <span
+                                    class="pill"
+                                    [class.pill-on]="webhook.isActive"
+                                    [class.pill-off]="!webhook.isActive"
+                                >
+                                    <span class="pill-dot"></span>
+                                    {{
+                                        webhook.isActive
+                                            ? t('webhooks.list.card.active')
+                                            : t('webhooks.list.card.disabled')
+                                    }}
+                                </span>
+                                <span class="pill pill-hmac" *ngIf="webhook.signingSecretPreview">
+                                    <mat-icon class="pill-mini-ic" svgIcon="heroicons_outline:shield-check"></mat-icon>
+                                    HMAC
+                                </span>
+                                <span class="pill pill-events">
+                                    {{
+                                        webhook.events?.length
+                                            ? t('webhooks.events_filter.selected_count', { count: webhook.events.length })
+                                            : t('webhooks.events_filter.all_events')
+                                    }}
+                                </span>
+                            </div>
                         </div>
                         <mat-slide-toggle
                             *hasStaffPermission="'smartMonitorWebhooks.update'"
@@ -76,10 +142,10 @@
                                     <span class="chip-kind">{{ t('webhooks.details.batch_configuration') }}</span>
                                 </a>
                             </ng-container>
-                            <span class="chip-warn" *ngIf="!hasLinkedSources(webhook)">
+                            <span class="chip-muted" *ngIf="!hasLinkedSources(webhook)">
                                 <mat-icon
                                     class="chip-ic"
-                                    svgIcon="heroicons_outline:exclamation-triangle"
+                                    svgIcon="heroicons_outline:information-circle"
                                 ></mat-icon>
                                 {{ t('webhooks.list.card.not_related_projects') }}
                             </span>

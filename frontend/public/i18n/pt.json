@@ -2954,7 +2954,9 @@
         },
         "events": {
             "section_title": "Registo de entregas",
-            "sent": "Enviado"
+            "sent": "Enviado",
+            "delivery_col": "Entrega",
+            "copy_event_id": "Copiar ID do evento"
         },
         "list": {
             "title": "Webhooks",
@@ -3033,6 +3035,54 @@
             "balance_details": "Sucessos vs falhas no período",
             "errorRate": "quota de falhas",
             "activity": "Atividade"
+        },
+        "events_filter": {
+            "label": "Eventos assinados",
+            "all_events": "Todos os eventos",
+            "specific_events": "Eventos selecionados",
+            "selected_count": "{{ count }} selecionados",
+            "all_hint": "Recebe todos os eventos emitidos pelos fluxos vinculados e produtos da conta.",
+            "groups_label": "Famílias de eventos (curingas)",
+            "individual_label": "Principais eventos individuais",
+            "custom_label": "Padrões personalizados",
+            "select_at_least_one": "Selecione ao menos um evento ou altere para Todos os eventos."
+        },
+        "timeout": {
+            "label": "Tempo limite (ms)",
+            "short_label": "Timeout",
+            "range_hint": "2.000 – 15.000 ms (padrão 10.000)",
+            "invalid": "O tempo limite deve ficar entre 2.000 e 15.000 ms."
+        },
+        "signing": {
+            "title": "Assinatura e segurança",
+            "subtitle": "Valide payloads recebidos com HMAC-SHA256 usando o segredo de assinatura do seu webhook.",
+            "status_active": "HMAC-SHA256 ativo",
+            "status_legacy": "Legado sem assinatura",
+            "secret_preview_label": "Segredo de assinatura ativo",
+            "grace_window": "Chave dupla · {{ remaining }} restantes",
+            "legacy_title": "Webhook legado sem assinatura",
+            "legacy_description": "Gere um segredo de assinatura para habilitar a verificação HMAC-SHA256 em X-Verifik-Signature.",
+            "one_time_title": "Copie seu segredo de assinatura agora",
+            "one_time_description": "Por segurança, este segredo é exibido apenas uma vez e não poderá ser recuperado depois.",
+            "header_hint": "Enviado como X-Verifik-Signature: t=<unix>,v1=<hex>",
+            "copy_secret": "Copiar segredo",
+            "copied_short": "Copiado",
+            "dismiss": "Fechar",
+            "hmac_signed": "Assinado HMAC",
+            "rotate_btn": "Rotacionar segredo",
+            "generate_btn": "Gerar segredo",
+            "rotate_confirm_title": "Rotacionar segredo de assinatura?",
+            "rotate_confirm_message": "Um novo segredo será gerado. As assinaturas anterior e nova serão enviadas em X-Verifik-Signature por 24 horas para migração sem indisponibilidade.",
+            "generate_confirm_title": "Gerar segredo de assinatura?",
+            "generate_confirm_message": "Um novo segredo HMAC-SHA256 será criado para este webhook. Copie e guarde imediatamente — ele será exibido apenas uma vez.",
+            "rotated_toast": "Segredo de assinatura atualizado"
+        },
+        "test": {
+            "title": "Enviar evento de teste",
+            "subtitle": "Envie um payload de exemplo assinado com o segredo deste webhook para validar seu servidor.",
+            "event_type_label": "Tipo de evento de exemplo",
+            "send_btn": "Enviar teste",
+            "headers_sent": "Cabeçalhos enviados"
         }
     },
     "smartReduce": {
@@ -14214,7 +14264,8 @@
             "smartEnrollRecords": "Documentação de registros e dossiês do SmartEnroll",
             "smartEnrollWebhooks": "Documentação de webhooks e eventos do SmartEnroll",
             "smartEnrollSelfHosted": "Guia de integração do SmartEnroll",
-            "documentLivenessScoring": "Como funcionam os escores, limiares de calibração e análise forense"
+            "documentLivenessScoring": "Como funcionam os escores, limiares de calibração e análise forense",
+            "webhooks": "Docs de webhooks"
         },
         "scoringLabel": "Pontuação e Calibração"
     }
