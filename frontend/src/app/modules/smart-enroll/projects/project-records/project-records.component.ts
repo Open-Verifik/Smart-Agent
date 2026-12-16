@@ -20,6 +20,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import { DateTime } from 'luxon';
 import { StaffPermissionService } from 'app/core/permissions';
 import { isSafeRasterImageDataUrl } from 'app/core/security/safe-url.util';
@@ -141,6 +142,7 @@ export interface ReviewDialogState {
         MatInputModule,
         MatTooltipModule,
         TranslocoModule,
+        VerifikDocsLinkComponent,
     ],
     templateUrl: './project-records.component.html',
     styleUrl: './project-records.component.scss',
