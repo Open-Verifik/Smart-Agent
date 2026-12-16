@@ -3257,7 +3257,9 @@
         },
         "events": {
             "section_title": "Registro de entregas",
-            "sent": "Enviado"
+            "sent": "Enviado",
+            "delivery_col": "Entrega",
+            "copy_event_id": "Copiar ID de evento"
         },
         "list": {
             "title": "Webhooks",
@@ -3336,6 +3338,54 @@
             "balance_details": "Correctos vs fallos en el periodo",
             "errorRate": "parte de fallos",
             "activity": "Actividad"
+        },
+        "events_filter": {
+            "label": "Eventos suscritos",
+            "all_events": "Todos los eventos",
+            "specific_events": "Eventos seleccionados",
+            "selected_count": "{{ count }} seleccionados",
+            "all_hint": "Recibe todos los eventos emitidos por los flujos vinculados y productos de la cuenta.",
+            "groups_label": "Familias de eventos (comodines)",
+            "individual_label": "Eventos individuales clave",
+            "custom_label": "Patrones personalizados",
+            "select_at_least_one": "Selecciona al menos un evento o cambia a Todos los eventos."
+        },
+        "timeout": {
+            "label": "Tiempo de espera (ms)",
+            "short_label": "Timeout",
+            "range_hint": "2,000 – 15,000 ms (predeterminado 10,000)",
+            "invalid": "El tiempo de espera debe estar entre 2,000 y 15,000 ms."
+        },
+        "signing": {
+            "title": "Firma y seguridad",
+            "subtitle": "Verifica las cargas entrantes con HMAC-SHA256 usando el secreto de firma de tu webhook.",
+            "status_active": "HMAC-SHA256 activo",
+            "status_legacy": "Heredado sin firma",
+            "secret_preview_label": "Secreto de firma activo",
+            "grace_window": "Gracia dual · {{ remaining }} restantes",
+            "legacy_title": "Webhook heredado sin firma",
+            "legacy_description": "Genera un secreto de firma para activar la verificación HMAC-SHA256 en X-Verifik-Signature.",
+            "one_time_title": "Copia tu secreto de firma ahora",
+            "one_time_description": "Por seguridad, este secreto se muestra una sola vez y no podrá recuperarse después.",
+            "header_hint": "Enviado como X-Verifik-Signature: t=<unix>,v1=<hex>",
+            "copy_secret": "Copiar secreto",
+            "copied_short": "Copiado",
+            "dismiss": "Cerrar",
+            "hmac_signed": "Firmado HMAC",
+            "rotate_btn": "Rotar secreto",
+            "generate_btn": "Generar secreto",
+            "rotate_confirm_title": "¿Rotar el secreto de firma?",
+            "rotate_confirm_message": "Se generará un nuevo secreto de firma. Ambas firmas (anterior y nueva) se enviarán en X-Verifik-Signature durante 24 horas para rotar sin interrupciones.",
+            "generate_confirm_title": "¿Generar secreto de firma?",
+            "generate_confirm_message": "Se creará un nuevo secreto HMAC-SHA256 para este webhook. Cópialo y guárdalo de inmediato; solo se mostrará una vez.",
+            "rotated_toast": "Secreto de firma actualizado"
+        },
+        "test": {
+            "title": "Enviar evento de prueba",
+            "subtitle": "Envía una carga de ejemplo firmada con el secreto de este webhook para validar tu receptor.",
+            "event_type_label": "Tipo de evento de ejemplo",
+            "send_btn": "Enviar prueba",
+            "headers_sent": "Encabezados enviados"
         }
     },
     "smartReduce": {
@@ -14146,7 +14196,8 @@
             "smartEnrollRecords": "Documentación de registros y expediente de SmartEnroll",
             "smartEnrollWebhooks": "Documentación de webhooks y eventos de SmartEnroll",
             "smartEnrollSelfHosted": "Guía de integración y despliegue de SmartEnroll",
-            "documentLivenessScoring": "Cómo funcionan los puntajes, umbrales de calibración y análisis forense"
+            "documentLivenessScoring": "Cómo funcionan los puntajes, umbrales de calibración y análisis forense",
+            "webhooks": "Docs de webhooks"
         },
         "scoringLabel": "Puntuación y Calibración"
     }
