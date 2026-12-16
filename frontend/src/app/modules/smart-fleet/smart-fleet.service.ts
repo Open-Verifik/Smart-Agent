@@ -367,16 +367,30 @@ export interface FleetReadinessSummary {
     driversActive: number;
 }
 
+export interface FleetBillingSummary {
+    mode: 'unified_credits';
+    tierKey: string;
+    tierLabel: string;
+    isPaidPlan: boolean;
+    overdraftGraceUsd: number;
+    endDate?: string | null;
+}
+
 export interface FleetDashboard {
     sandboxMode?: boolean;
     assets: { total: number; active: number; limit: number; remaining: number };
     readiness?: FleetReadinessSummary;
+    billing?: FleetBillingSummary;
     plan: {
         _id: string;
+        name?: string;
+        code?: string;
         status: string;
         assetLimit: number;
         billedQuantity: number;
-        endDate?: string;
+        endDate?: string | null;
+        cancelAtPeriodEnd?: boolean;
+        paymentFailedAt?: string | null;
     } | null;
     rules: { active: number };
     alerts: {
@@ -635,9 +649,6 @@ export class SmartFleetService {
     /** Increments whenever sandbox demo data is seeded or reset so views can reload local state. */
     sandboxRevision = signal<number>(0);
 
-    /** True on the free plan, where rules can be set up but never run; null until known. */
-    onFreePlan = signal<boolean | null>(null);
-    private _planStatusRequested = false;
     private _dashboardRequested = false;
 
     constructor(private _httpClient: HttpClient) {}
@@ -656,19 +667,10 @@ export class SmartFleetService {
             .pipe(tap(() => this.sandboxRevision.update((value) => value + 1)));
     }
 
-    // ── Subscription ─────────────────────────────────────────────
+    // ── Unified Billing Overview ─────────────────────────────────
 
     getPlanOverview() {
-        return this._httpClient
-            .get<{ data: FleetPlanOverview }>(`${environment.apiUrl}/v2/fleet/plan`)
-            .pipe(tap((response) => this.onFreePlan.set(!response.data?.plan)));
-    }
-
-    /** Loads the plan status once per session for the free-plan notice. */
-    ensurePlanStatus(): void {
-        if (this._planStatusRequested) return;
-        this._planStatusRequested = true;
-        this.getPlanOverview().subscribe({ error: () => (this._planStatusRequested = false) });
+        return this._httpClient.get<{ data: FleetPlanOverview }>(`${environment.apiUrl}/v2/fleet/plan`);
     }
 
     /** Loads dashboard summary once per session for shared nav alert counts. */
@@ -676,30 +678,6 @@ export class SmartFleetService {
         if (this.dashboard() || this.isLoadingDashboard() || this._dashboardRequested) return;
         this._dashboardRequested = true;
         this.getDashboard().subscribe({ error: () => (this._dashboardRequested = false) });
-    }
-
-    /** Stripe Checkout for the first subscription; redirect to `data.url`. */
-    startPlanCheckout(tier: FleetPlanTierKey, assetCount: number) {
-        return this._httpClient.post<{ data: { id: string; url: string; quantity: number } }>(
-            `${environment.apiUrl}/v2/fleet/plan/checkout`,
-            { tier, assetCount, source: 'smart_agent' }
-        );
-    }
-
-    /** Change slots, and the tier too when `tier` differs from the current one. */
-    updatePlanQuantity(tier: FleetPlanTierKey, assetCount: number) {
-        return this._httpClient.put<{ data: { plan: FleetSubscription; changed: boolean } }>(
-            `${environment.apiUrl}/v2/fleet/plan/quantity`,
-            { tier, assetCount }
-        );
-    }
-
-    cancelPlan() {
-        return this._httpClient.post<{ data: FleetSubscription }>(`${environment.apiUrl}/v2/fleet/plan/cancel`, {});
-    }
-
-    resumePlan() {
-        return this._httpClient.post<{ data: FleetSubscription }>(`${environment.apiUrl}/v2/fleet/plan/resume`, {});
     }
 
     // ── Dashboard ────────────────────────────────────────────────

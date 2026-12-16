@@ -11,19 +11,21 @@ import {
 } from 'rxjs';
 import type {
     AppFeatureOption,
+    DocumentLivenessResult,
     DocumentType,
     DocumentTypeField,
     DocumentValidation,
     DocumentValidationResponse,
     PromptTemplate,
     RecentDocumentType,
+    RunDocumentLivenessRequest,
     ScanResult,
 } from './smart-scan.types';
 
 const SCAN_METHODS = ['SCAN_AGENT', 'SCAN_STUDIO', 'SCAN_PROMPT'];
 
 const SCAN_LIST_COLUMNS =
-    '_id url backUrl documentType documentNumber documentCategory status validationMethod country createdAt OCRExtraction retention';
+    '_id url backUrl documentType documentNumber documentCategory status validationMethod country createdAt OCRExtraction retention documentLiveness';
 
 export const PERSONAL_SCAN_CATEGORIES = [
     'government_id',
@@ -480,6 +482,23 @@ export class SmartScanService {
                 }),
                 finalize(() => this.scanLoading.set(false))
             );
+    }
+
+    runDocumentLiveness(body: RunDocumentLivenessRequest) {
+        return this._httpClient.post<{ data: DocumentLivenessResult }>(
+            `${this.apiUrl}/v2/document-liveness`,
+            body,
+            {
+                headers: { ...this.authHeaders, 'Content-Type': 'application/json' },
+            }
+        );
+    }
+
+    getDocumentLiveness(id: string) {
+        return this._httpClient.get<{ data: DocumentLivenessResult }>(
+            `${this.apiUrl}/v2/document-liveness/${id}`,
+            { headers: this.authHeaders }
+        );
     }
 
     resetScanState() {

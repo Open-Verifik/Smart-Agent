@@ -46,11 +46,99 @@ export interface DocumentValidation {
     smartCheck?: SmartCheckResult | null;
     scoreValidation?: (Partial<SmartCheckResult> & { ocrCreditsCharged?: number; creditsCharged?: number }) | null;
     retention?: DocumentValidationRetention;
+    documentLiveness?: DocumentLivenessResult | string | null;
+}
+
+export type DocumentLivenessCalibration = 'SOFT' | 'REGULAR' | 'HARD';
+
+export interface DocumentLivenessForensicRegion {
+    region: string;
+    finding: string;
+    severity: 'LOW' | 'MEDIUM' | 'HIGH' | string;
+}
+
+export interface DocumentLivenessForensicAnalysis {
+    summary?: string;
+    suspiciousRegions?: DocumentLivenessForensicRegion[];
+    visualIndicators?: string[];
+    recommendation?: 'APPROVE' | 'MANUAL_REVIEW' | 'REJECT' | string;
+}
+
+export interface DocumentLivenessResult {
+    _id?: string;
+    documentValidation?: string;
+    imageSaved?: boolean;
+    imageUrl?: string | null;
+    validateScreenReplay?: boolean;
+    validatePrintedCopy?: boolean;
+    validatePortraitSubstitution?: boolean;
+    validateDigitalManipulation?: boolean;
+    sreenReplayScore?: number;
+    printedCopyScore?: number;
+    portraitSubstitutionScore?: number;
+    digitalManipulationScore?: number;
+    screenReplayProbability?: number;
+    printedCopyProbability?: number;
+    portraitSubstitutionProbability?: number;
+    digitalManipulationProbability?: number;
+    sreenReplayCalibration?: DocumentLivenessCalibration;
+    screenReplayCalibration?: DocumentLivenessCalibration;
+    printedCopyCalibration?: DocumentLivenessCalibration;
+    portraitSubstitutionCalibration?: DocumentLivenessCalibration;
+    digitalManipulationCalibration?: DocumentLivenessCalibration;
+    ignoreDocumentCroppedValidation?: boolean;
+    ignoreColourLessValidation?: boolean;
+    screenReplayWarnings?: string[];
+    printedCopyWarnings?: string[];
+    portraitSubstitutionWarnings?: string[];
+    digitalManipulationWarnings?: string[];
+    screenReplayErrors?: string[];
+    printedCopyErrors?: string[];
+    portraitSubstitutionErrors?: string[];
+    digitalManipulationErrors?: string[];
+    aggregatedScore?: number;
+    isLive?: boolean;
+    aggregateWarnings?: string[];
+    decisionConfidence?: Record<string, number>;
+    forensicAnalysis?: DocumentLivenessForensicAnalysis | null;
+    chargesCount?: number;
+    createdAt?: string;
+    updatedAt?: string;
+}
+
+export interface DocumentLivenessRunConfig {
+    enabled: boolean;
+    validateScreenReplay: boolean;
+    validatePrintedCopy: boolean;
+    validatePortraitSubstitution: boolean;
+    validateDigitalManipulation: boolean;
+    calibration: DocumentLivenessCalibration;
+    includeForensicReport: boolean;
+    ignoreDocumentCroppedValidation: boolean;
+    ignoreColourLessValidation: boolean;
+}
+
+export interface RunDocumentLivenessRequest {
+    image: string;
+    documentValidationId?: string;
+    saveImage?: boolean;
+    validateScreenReplay: boolean;
+    validatePrintedCopy: boolean;
+    validatePortraitSubstitution: boolean;
+    validateDigitalManipulation: boolean;
+    screenReplayCalibration: DocumentLivenessCalibration;
+    printedCopyCalibration: DocumentLivenessCalibration;
+    portraitSubstitutionCalibration: DocumentLivenessCalibration;
+    digitalManipulationCalibration: DocumentLivenessCalibration;
+    ignoreDocumentCroppedValidation?: boolean;
+    ignoreColourLessValidation?: boolean;
+    includeForensicReport?: boolean;
 }
 
 export interface ScanCostBreakdown {
     ocr?: number;
     smartCheck?: number;
+    documentLiveness?: number;
     total?: number;
 }
 
@@ -204,4 +292,5 @@ export interface ScanResult {
         back?: Record<string, boolean>;
     };
     retention?: DocumentValidationRetention;
+    documentLiveness?: DocumentLivenessResult | string | null;
 }

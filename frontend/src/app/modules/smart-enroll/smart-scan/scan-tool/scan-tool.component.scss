@@ -41,12 +41,12 @@
 
 /* Primary surface (preview / panels) */
 .scan-tool-panel {
-    @apply bg-white rounded-3xl border border-stone-200/90 shadow-sm overflow-hidden dark:bg-gray-900/50 dark:border-gray-700;
+    @apply bg-white rounded-2xl border border-zinc-200/85 shadow-sm overflow-hidden dark:bg-zinc-900 dark:border-zinc-800;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .scan-tool-panel__header {
-    @apply border-b border-stone-100 dark:border-gray-800;
+    @apply border-b border-zinc-200/80 dark:border-zinc-800;
 }
 
 /* Pills (country / category) */
@@ -88,15 +88,15 @@
 
 /* Drop zones */
 .scan-tool-dropzone {
-    @apply rounded-3xl border-2 border-dashed border-stone-200 bg-stone-50/50 overflow-hidden cursor-pointer transition-all duration-200 dark:border-gray-700 dark:bg-gray-950/30;
+    @apply rounded-2xl border-2 border-dashed border-zinc-200 bg-zinc-50/60 overflow-hidden cursor-pointer transition-all duration-200 dark:border-zinc-800 dark:bg-zinc-950/40;
 
     &:hover {
-        @apply border-stone-400 bg-stone-50 dark:border-gray-500 dark:bg-gray-900/40;
+        @apply border-zinc-400 bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-900/60;
     }
 }
 
 .scan-tool-strip {
-    @apply flex items-center gap-3 p-4 rounded-2xl border border-stone-200/90 bg-stone-50/80 dark:border-gray-700 dark:bg-gray-900/40;
+    @apply flex items-center gap-3 p-4 rounded-xl border border-zinc-200/85 bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-950/60;
 }
 
 /* Material outline field — lighter chrome */
@@ -140,6 +140,30 @@
 :host ::ng-deep .scan-tool-mat-btn-pill.mat-mdc-unelevated-button,
 :host ::ng-deep .scan-tool-mat-btn-pill.mat-mdc-outlined-button {
     border-radius: 9999px;
+}
+
+:host ::ng-deep .mat-mdc-slide-toggle.mat-mdc-slide-toggle-checked {
+    --mdc-switch-selected-track-color: #18181b;
+    --mdc-switch-selected-hover-track-color: #27272a;
+    --mdc-switch-selected-focus-track-color: #18181b;
+    --mdc-switch-selected-pressed-track-color: #27272a;
+    --mdc-switch-selected-handle-color: #ffffff;
+    --mdc-switch-selected-hover-handle-color: #ffffff;
+    --mdc-switch-selected-focus-handle-color: #ffffff;
+    --mdc-switch-selected-pressed-handle-color: #ffffff;
+    --mdc-switch-selected-icon-color: #18181b;
+}
+
+:host-context(.dark) ::ng-deep .mat-mdc-slide-toggle.mat-mdc-slide-toggle-checked {
+    --mdc-switch-selected-track-color: #f4f4f5;
+    --mdc-switch-selected-hover-track-color: #e4e4e7;
+    --mdc-switch-selected-focus-track-color: #f4f4f5;
+    --mdc-switch-selected-pressed-track-color: #e4e4e7;
+    --mdc-switch-selected-handle-color: #18181b;
+    --mdc-switch-selected-hover-handle-color: #18181b;
+    --mdc-switch-selected-focus-handle-color: #18181b;
+    --mdc-switch-selected-pressed-handle-color: #18181b;
+    --mdc-switch-selected-icon-color: #f4f4f5;
 }
 
 .doc-type-card {

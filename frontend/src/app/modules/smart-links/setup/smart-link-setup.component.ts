@@ -195,9 +195,13 @@ export class SmartLinkSetupComponent implements OnInit, OnDestroy {
 
     get isAutoResolveAll(): boolean {
         const lp = this.form?.get('projectFlow.routing.linkedProjects')?.value as
-            | { smartAccessProject?: string | null; smartEnrollProject?: string | null }
+            | {
+                  smartAccessProject?: string | null;
+                  smartEnrollProject?: string | null;
+                  humanAuthnProject?: string | null;
+              }
             | undefined;
-        return !lp?.smartAccessProject && !lp?.smartEnrollProject;
+        return !lp?.smartAccessProject && !lp?.smartEnrollProject && !lp?.humanAuthnProject;
     }
 
     get hasNoEngineFlows(): boolean {
@@ -625,7 +629,7 @@ export class SmartLinkSetupComponent implements OnInit, OnDestroy {
                     autoDetectExisting: [true],
                     allowPasskeys: [routing.allowPasskeys ?? true],
                     linkedProjects: this._fb.group({
-                        smartEnrollProject: [linked.smartEnrollProject ?? null],
+                        smartEnrollProject: [linked.smartEnrollProject ?? linked.humanAuthnProject ?? null],
                         smartBusinessProject: [linked.smartBusinessProject ?? null],
                         humanAuthnProject: [linked.humanAuthnProject ?? null],
                         smartAccessProject: [linked.smartAccessProject ?? null],
@@ -695,6 +699,19 @@ export class SmartLinkSetupComponent implements OnInit, OnDestroy {
         const redirectUrl = `${completion['redirectUrl'] ?? ''}`.trim();
         const rawFlowOrder = `${pf['onboardingSettings']?.['flowOrder'] ?? ''}`.trim();
         const rawRouting = pf['routing'] || {};
+        const rawLinked = rawRouting['linkedProjects'] || {};
+        const selectedEnrollId = rawLinked['smartEnrollProject'] || null;
+        const selectedOption = selectedEnrollId
+            ? this.engines().smartEnroll.find((item) => item._id === selectedEnrollId)
+            : undefined;
+        const isLegacyHumanAuthn =
+            selectedOption?.flowType === 'humanAuthn' ||
+            (!selectedOption && selectedEnrollId && selectedEnrollId === rawLinked['humanAuthnProject']);
+        const normalizedLinkedProjects = {
+            ...rawLinked,
+            smartEnrollProject: isLegacyHumanAuthn ? null : selectedEnrollId,
+            humanAuthnProject: isLegacyHumanAuthn ? selectedEnrollId : null,
+        };
         const rawStepUp = rawRouting['stepUpPolicy'] || {};
         const rawReverify = rawStepUp['reverifyFaceAfterDays'];
         const parsedReverify =
@@ -725,6 +742,7 @@ export class SmartLinkSetupComponent implements OnInit, OnDestroy {
                     slug: `${pf['slug'] ?? ''}`.trim(),
                     routing: {
                         ...rawRouting,
+                        linkedProjects: normalizedLinkedProjects,
                         stepUpPolicy: {
                             enabled: Boolean(rawStepUp['enabled']),
                             requireFreshDocOnExpiry: Boolean(rawStepUp['requireFreshDocOnExpiry']),

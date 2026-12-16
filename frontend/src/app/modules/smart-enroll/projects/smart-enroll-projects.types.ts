@@ -1,5 +1,20 @@
 export type ProjectMemberRole = 'viewer' | 'editor' | 'admin' | 'owner';
 
+export interface HumanAuthnFlowConfig {
+    enabled?: boolean;
+    mode?: 'standard' | 'active_user' | string;
+    livenessAtCreation?: boolean;
+    outputFormat?: 'string' | 'qrCode' | string;
+    tolerance?: 'SOFT' | 'REGULAR' | 'HARDENED' | 'REGULAR_HARD' | 'REGULAR_SOFT' | string;
+    compareMinScore?: number;
+    verifierKey?: string;
+    publicDataKeys?: string[];
+}
+
+export interface HumanAuthnStorageConfig {
+    provider?: 'none' | 'cloud' | 'ipfs' | string;
+}
+
 export interface EnrollProjectFlow {
     _id: string;
     name?: string;
@@ -18,6 +33,8 @@ export interface EnrollProjectFlow {
     steps?: Record<string, unknown>;
     onboardingSettings?: unknown;
     liveness?: Record<string, unknown>;
+    humanAuthn?: HumanAuthnFlowConfig;
+    storage?: HumanAuthnStorageConfig;
 }
 
 export interface EnrollProjectBranding {
@@ -145,6 +162,13 @@ export interface AppRegistrationRow {
     _id: string;
     status?: string;
     createdAt?: string;
+    updatedAt?: string;
+    name?: string;
+    email?: string;
+    phone?: string;
+    countryCode?: string;
+    notes?: string;
+    redFlags?: number;
     /**
      * Last step the enrollee reached. Records start on the literal `'1'` before any step is
      * reported, which reads as "never started".
@@ -161,7 +185,30 @@ export interface AppRegistrationRow {
         response?: unknown;
         face?: { base64?: string; url?: string; retention?: RecordRetentionInfo } | null;
     };
+    compareFaceVerification?:
+        | ({
+              status?: string;
+              result?: {
+                  score?: number;
+                  passed?: boolean;
+                  compare_min_score?: number;
+              } | null;
+          } & Record<string, unknown>)
+        | Record<string, unknown>
+        | null;
     informationValidation?: Record<string, unknown> | null;
+    documentValidation?: string | Record<string, unknown> | null;
+    failedDocumentValidations?: Array<string | Record<string, unknown>> | null;
+    failedBiometricValidations?: Array<string | Record<string, unknown>> | null;
+    zelfKey?:
+        | ({
+              issued?: boolean;
+              recordId?: string;
+              storage?: string;
+              publicData?: Record<string, unknown>;
+          } & Record<string, unknown>)
+        | Record<string, unknown>
+        | null;
     consentSession?: ConsentSessionDetail | null;
     retention?: RecordRetentionInfo | null;
 }
@@ -235,6 +282,10 @@ export interface AppRegistrationListFilters {
     createdTo?: string;
     /** MongoORM sort string, e.g. '-createdAt' */
     sort?: string;
+    /** Filter to records with a zero-knowledge HumanID issued */
+    humanIdOnly?: boolean;
+    /** Filter to records needing review, failed, or with red flags */
+    flaggedOnly?: boolean;
 }
 
 /**

@@ -17,7 +17,7 @@ import { FuseHighlightService } from '../../../../../../../../@fuse/components/h
 import {
     DEFAULT_ENROLL_LOOKUP_DISCOUNT_PERCENT,
     discountedOveragePrice,
-} from '../../../../../plans/smart-enroll-usage.util';
+} from '../../../../legacy-quota/smart-enroll-usage.util';
 import {
     CriminalCheckCodeExample,
     CriminalCheckDetail,

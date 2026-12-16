@@ -25,11 +25,6 @@ export default [
             ),
     },
     {
-        path: 'plans',
-        redirectTo: '/subscription-plans',
-        pathMatch: 'full',
-    },
-    {
         path: 'projects',
         loadChildren: () =>
             import('./projects/smart-enroll-projects.routes').then((m) => m.default),

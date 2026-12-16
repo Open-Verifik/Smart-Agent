@@ -12,6 +12,10 @@
 }
 
 .screen-nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    flex-shrink: 0;
     display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -330,6 +334,32 @@ select {
     background: var(--style-input-bg, var(--style-card, #fff));
 }
 
+select {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    cursor: pointer;
+    padding-right: 36px;
+    padding-inline-end: 36px;
+    background-color: var(--style-input-bg, var(--style-card, #fff));
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 15px 15px;
+
+    &::picker-icon {
+        display: none !important;
+    }
+
+    &::-ms-expand {
+        display: none;
+    }
+}
+
+.style-d select {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+}
+
 input:focus,
 select:focus {
     outline: none;
@@ -397,7 +427,10 @@ select:focus {
 }
 
 .phone-row select {
-    max-width: 96px;
+    max-width: 108px;
+    padding-right: 32px;
+    padding-inline-end: 32px;
+    background-position: right 10px center;
 }
 
 .sheet-rows button {

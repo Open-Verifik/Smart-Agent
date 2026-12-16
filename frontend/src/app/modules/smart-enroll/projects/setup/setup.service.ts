@@ -210,12 +210,18 @@ export class SetupService {
             'projectFlow.liveness.minScore',
             'projectFlow.liveness.compareMinScore',
             'projectFlow.liveness.searchMode',
+            'projectFlow.humanAuthn.mode',
+            'projectFlow.humanAuthn.outputFormat',
+            'projectFlow.humanAuthn.tolerance',
+            'projectFlow.humanAuthn.compareMinScore',
+            'projectFlow.humanAuthn.verifierKey',
+            'projectFlow.storage.provider',
         ];
     }
 
     get personalPreviewViews(): Record<number, PreviewView[]> {
         return {
-            0: [],
+            0: ['signup'],
             1: ['signup'],
             2: ['document-scan', 'document-upload', 'document-result'],
             3: ['liveness', 'liveness-result'],
@@ -410,6 +416,7 @@ export class SetupService {
                 attemptLimit: 3,
                 colombianBarcodeValidation: false,
                 criminalHistoryVerification: false,
+                documentLiveness: false,
                 documentTypes: [],
                 informationVerification: false,
                 screening: false,
@@ -560,7 +567,7 @@ export class SetupService {
             .pipe(catchError((err) => throwError(() => err)));
     }
 
-    createProject(data: Partial<Project> & { projectFlowType?: 'onboarding' }): Observable<{ data: Project }> {
+    createProject(data: Partial<Project> & { projectFlowType?: 'onboarding' | 'humanAuthn' }): Observable<{ data: Project }> {
         return this._http
             .post<{ data: Project }>(`${this.baseUrl}/projects`, data, {
                 headers: this.authHeaders,
@@ -570,7 +577,7 @@ export class SetupService {
 
     updateProject(
         id: string,
-        data: Partial<Project> & { projectFlowType?: 'onboarding' }
+        data: Partial<Project> & { projectFlowType?: 'onboarding' | 'humanAuthn' }
     ): Observable<{ data: Project }> {
         return this._http
             .put<{ data: Project }>(`${this.baseUrl}/projects/${id}`, data, {

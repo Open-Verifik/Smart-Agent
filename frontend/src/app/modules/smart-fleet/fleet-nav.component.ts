@@ -16,6 +16,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
+import { UnifiedCreditChipComponent } from 'app/modules/smart-enroll/projects/unified-credit-chip.component';
 import { catchError, firstValueFrom, forkJoin, of } from 'rxjs';
 import { FleetAssetFilters, SmartFleetService } from './smart-fleet.service';
 
@@ -36,6 +37,7 @@ interface FleetNavItem {
         TranslocoModule,
         MatIconModule,
         MatProgressSpinnerModule,
+        UnifiedCreditChipComponent,
     ],
     encapsulation: ViewEncapsulation.None,
     styles: [
@@ -220,21 +222,8 @@ interface FleetNavItem {
                         </button>
                     </div>
                 </div>
-            } @else if (onFreePlan() && !isActive(plansItem)) {
-                <div
-                    class="fleet-free-plan-banner flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200"
-                >
-                    <div class="flex items-center gap-2">
-                        <mat-icon class="icon-size-5 shrink-0 text-current">info</mat-icon>
-                        <span>{{ 'smartFleet.freePlanNotice' | transloco }}</span>
-                    </div>
-                    <a
-                        routerLink="/smart-fleet/plans"
-                        class="fleet-tactile-btn rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700"
-                    >
-                        {{ 'smartFleet.freePlanCta' | transloco }}
-                    </a>
-                </div>
+            } @else {
+                <unified-credit-chip product="smartFleet" class="block [&>div]:!mb-0" />
             }
         </div>
     `,
@@ -248,7 +237,6 @@ export class FleetNavComponent implements OnInit {
 
     @Output() sandboxDemoAction = new EventEmitter<'seeded' | 'reset'>();
 
-    readonly onFreePlan = this._fleet.onFreePlan;
     readonly sandboxAction = signal<'seed' | 'reset' | null>(null);
     readonly sandboxWorking = computed(() => this.sandboxAction() !== null);
 
@@ -284,19 +272,16 @@ export class FleetNavComponent implements OnInit {
             showAlertBadge: true,
         },
         {
-            link: '/smart-fleet/plans',
+            link: '/smart-fleet/live-demo',
             exact: false,
-            icon: 'credit_card',
-            label: 'smartFleet.nav.plans',
+            icon: 'view_in_ar',
+            label: 'smartFleet.nav.liveDemo',
         },
     ];
-
-    readonly plansItem = this.items[this.items.length - 1];
 
     constructor() {
         effect(() => {
             if (this.env.isAuthenticated()) {
-                this._fleet.ensurePlanStatus();
                 this._fleet.ensureDashboard();
             }
         });
@@ -304,7 +289,6 @@ export class FleetNavComponent implements OnInit {
 
     ngOnInit(): void {
         if (this.env.isAuthenticated()) {
-            this._fleet.ensurePlanStatus();
             this._fleet.ensureDashboard();
         }
     }

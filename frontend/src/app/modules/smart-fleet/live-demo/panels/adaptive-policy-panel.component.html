@@ -1,0 +1,318 @@
+<section
+    class="policy-panel"
+    [class.is-paused]="isPaused()"
+    aria-labelledby="policy-builder-heading"
+>
+    <!-- Header matching Mockup 2 -->
+    <header class="policy-header">
+        <span class="policy-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none">
+                <path d="M3 6H17M3 10H17M3 14H17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                <circle cx="7" cy="6" r="2" fill="#EDE9FE" stroke="currentColor" stroke-width="1.6" />
+                <circle cx="13" cy="10" r="2" fill="#EDE9FE" stroke="currentColor" stroke-width="1.6" />
+                <circle cx="9" cy="14" r="2" fill="#EDE9FE" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+        </span>
+        <div class="policy-header__copy">
+            <h2 id="policy-builder-heading" class="policy-title">
+                {{ t('policy.title') }}
+            </h2>
+            <span class="policy-sub tabular-nums">
+                {{ scenario().driverName }} · {{ t('timeline.day') }} {{ store.currentDay() }} · Score {{ stats().trustScore }}
+            </span>
+        </div>
+    </header>
+
+    <!-- Compact Live Mini Phone Status Indicator (Mockup 2) -->
+    <div
+        class="mini-phone-stage"
+        [attr.data-state]="
+            isBlocked()
+                ? 'blocked'
+                : decryptOutcome() === 'scanning'
+                  ? 'scanning'
+                  : 'verified'
+        "
+    >
+        <div class="mini-phone">
+            <div class="mini-phone__bar" aria-hidden="true">
+                <span class="tabular-nums">9:41</span>
+                <span class="mini-phone__notch"></span>
+                <span>5G</span>
+            </div>
+
+            <div class="mini-phone__body">
+                <div class="mini-face-ring">
+                    <img
+                        [src]="activeScanPhotoUrl()"
+                        [alt]="
+                            isBlocked()
+                                ? t('driver.selfie.mismatch')
+                                : scenario().driverName + ' live verification selfie'
+                        "
+                        class="mini-face-ring__photo"
+                        width="58"
+                        height="58"
+                    />
+                    <svg viewBox="0 0 88 88" class="mini-face-ring__svg" aria-hidden="true">
+                        <circle cx="44" cy="44" r="41" class="mini-ring-outer" />
+                        <circle cx="44" cy="44" r="35" class="mini-ring-inner" />
+                        <path
+                            d="M23 31V22H32M56 22H65V31M65 57V66H56M32 66H23V57"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.4"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+                </div>
+
+                @if (isBlocked()) {
+                    <div class="mini-status-box mini-status-box--blocked" role="status">
+                        <div class="mini-status-box__head">
+                            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                <path d="M8 2.2L14 13H2L8 2.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                                <path d="M8 6.2V9.2M8 11.1V11.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                            </svg>
+                            <span>{{ t('driver.phone.failedTitle') }}</span>
+                        </div>
+                        <p>· {{ t('driver.phone.failedSub1') }}</p>
+                        <p>· {{ t('driver.phone.failedSub2') }}</p>
+                    </div>
+                } @else if (decryptOutcome() === 'scanning') {
+                    <div class="mini-status-box mini-status-box--scanning" role="status">
+                        <div class="mini-status-box__head">
+                            <span>{{ t('driver.phone.scanning') }}</span>
+                        </div>
+                        <p>secp256k1 · RAM-only</p>
+                    </div>
+                } @else {
+                    <div class="mini-status-box mini-status-box--verified" role="status">
+                        <div class="mini-status-box__head">
+                            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5" />
+                                <path d="M5.2 8.2L7.2 10.2L11 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <span>{{ t('driver.phone.verifiedTitle') }}</span>
+                        </div>
+                        <p>· {{ t('driver.phone.verifiedSub1') }}</p>
+                        <p>· {{ t('driver.phone.verifiedSub2') }}</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- New / Flagged Cadence Selector -->
+    <div class="policy-row">
+        <label for="policy-cadence-select" class="policy-label">
+            {{ t('policy.cadenceLabel') }}:
+        </label>
+        <div class="select-wrap">
+            <select
+                id="policy-cadence-select"
+                class="policy-select"
+                [value]="policy().newDriverCadence"
+                (change)="onCadenceChange($event)"
+            >
+                <option value="daily">{{ t('tier.daily') }}</option>
+                <option value="every-shift">{{ t('tier.every-shift') }}</option>
+                <option value="every-2-days">{{ t('tier.every-2-days') }}</option>
+                <option value="weekly">{{ t('tier.weekly') }}</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Clean Streak to Step Down Slider (3-14 Days) -->
+    <div class="policy-block">
+        <div class="policy-block__head">
+            <label for="clean-streak-slider" class="policy-label">
+                {{ t('policy.cleanStreakLabel') }}:
+            </label>
+            <span class="value-chip tabular-nums">
+                {{ policy().cleanStreakDays }} {{ t('policy.daysUnit') }}
+            </span>
+        </div>
+        <div class="slider-track-wrap">
+            <input
+                id="clean-streak-slider"
+                type="range"
+                min="3"
+                max="14"
+                step="1"
+                class="policy-slider"
+                [value]="policy().cleanStreakDays"
+                [style.--slider-pct.%]="cleanStreakPct()"
+                (input)="onCleanStreakChange($event)"
+            />
+        </div>
+        <div class="slider-scale tabular-nums" aria-hidden="true">
+            <span>3d</span>
+            <span>7d</span>
+            <span>14d</span>
+        </div>
+    </div>
+
+    <!-- Trust Score Step-Down Thresholds (65 -> 80 -> 92) -->
+    <div class="policy-block">
+        <div class="policy-block__head">
+            <span class="policy-label">{{ t('policy.thresholdsLabel') }}</span>
+            <span class="threshold-summary tabular-nums">
+                {{ policy().twoDayThreshold }} → {{ policy().weeklyThreshold }} → {{ policy().monthlyThreshold }}
+            </span>
+        </div>
+        <div class="threshold-grid">
+            <label class="threshold-card">
+                <span class="threshold-card__head">
+                    <span>{{ t('tier.every-2-days') }}</span>
+                    <strong class="tabular-nums">{{ policy().twoDayThreshold }}</strong>
+                </span>
+                <input
+                    type="range"
+                    min="50"
+                    max="78"
+                    step="1"
+                    class="mini-range"
+                    [attr.aria-label]="t('policy.twoDayThreshold')"
+                    [value]="policy().twoDayThreshold"
+                    (input)="onTwoDayThresholdChange($event)"
+                />
+            </label>
+
+            <label class="threshold-card">
+                <span class="threshold-card__head">
+                    <span>{{ t('tier.weekly') }}</span>
+                    <strong class="tabular-nums">{{ policy().weeklyThreshold }}</strong>
+                </span>
+                <input
+                    type="range"
+                    min="65"
+                    max="88"
+                    step="1"
+                    class="mini-range"
+                    [attr.aria-label]="t('policy.weeklyThreshold')"
+                    [value]="policy().weeklyThreshold"
+                    (input)="onWeeklyThresholdChange($event)"
+                />
+            </label>
+
+            <label class="threshold-card">
+                <span class="threshold-card__head">
+                    <span>{{ t('tier.monthly') }}</span>
+                    <strong class="tabular-nums">{{ policy().monthlyThreshold }}</strong>
+                </span>
+                <input
+                    type="range"
+                    min="78"
+                    max="98"
+                    step="1"
+                    class="mini-range"
+                    [attr.aria-label]="t('policy.monthlyThreshold')"
+                    [value]="policy().monthlyThreshold"
+                    (input)="onMonthlyThresholdChange($event)"
+                />
+            </label>
+        </div>
+    </div>
+
+    <!-- Visual Tier Ladder Chips (Mockup 2) -->
+    <div class="policy-block">
+        <div class="policy-block__head">
+            <span class="policy-label">{{ t('policy.tierLadderLabel') }}:</span>
+            @if (isBlocked()) {
+                <span class="locked-chip">
+                    <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                        <path d="M4.2 6.2V4.8a2.8 2.8 0 0 1 5.6 0v1.4M3.5 6.2h7a1 1 0 0 1 1 1v4.1a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V7.2a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.3" />
+                    </svg>
+                    <span>{{ t('tier.locked') }}</span>
+                </span>
+            }
+        </div>
+        <div class="tier-ladder" role="list" aria-label="Adaptive verification tiers">
+            @for (chip of tierLadder; track chip.tier; let last = $last) {
+                <span
+                    role="listitem"
+                    class="tier-chip"
+                    [class.is-active]="!isBlocked() && tier() === chip.tier"
+                    [attr.aria-current]="!isBlocked() && tier() === chip.tier ? 'step' : null"
+                >
+                    @if (!isBlocked() && tier() === chip.tier) {
+                        <span class="tier-chip__dot" aria-hidden="true"></span>
+                    }
+                    <span>{{ t(chip.labelKey) }}</span>
+                </span>
+                @if (!last) {
+                    <span class="tier-arrow" aria-hidden="true">→</span>
+                }
+            }
+        </div>
+    </div>
+
+    <!-- Auto-Escalate on Anomaly Switch Toggle (Mockup 2) -->
+    <div class="policy-toggle-card">
+        <div class="policy-toggle-card__copy">
+            <span id="auto-escalate-label" class="policy-label">
+                {{ t('policy.autoEscalateLabel') }}:
+            </span>
+            <p class="policy-toggle-card__desc">
+                {{ t('policy.autoEscalateDesc') }}
+            </p>
+        </div>
+
+        <button
+            type="button"
+            role="switch"
+            aria-labelledby="auto-escalate-label"
+            class="toggle-switch"
+            [class.is-on]="policy().autoEscalateOnAnomaly"
+            [attr.aria-checked]="policy().autoEscalateOnAnomaly"
+            (click)="toggleAutoEscalate()"
+        >
+            <span class="toggle-switch__text">
+                {{ policy().autoEscalateOnAnomaly ? t('policy.on') : t('policy.off') }}
+            </span>
+            <span class="toggle-switch__thumb" aria-hidden="true"></span>
+        </button>
+    </div>
+
+    <!-- Quick Simulation Triggers -->
+    <div class="sim-triggers" role="group" aria-label="Policy simulation controls">
+        <button
+            type="button"
+            class="sim-btn sim-btn--primary"
+            (click)="simulateCleanDay()"
+        >
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 3.2V12.8M3.2 8H12.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <span>{{ triggerLabels().plusDay }}</span>
+        </button>
+
+        <div class="sim-triggers__row">
+            <button
+                type="button"
+                class="sim-btn sim-btn--danger"
+                [disabled]="decryptOutcome() === 'scanning'"
+                (click)="simulateImpostor()"
+            >
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M8 2.2L14 13H2L8 2.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                    <path d="M8 6.2V9.2M8 11.2V11.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+                <span>{{ triggerLabels().impostor }}</span>
+            </button>
+
+            <button
+                type="button"
+                class="sim-btn sim-btn--ghost"
+                (click)="resetJourney()"
+            >
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M13.2 8A5.2 5.2 0 1 1 11.7 4.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    <path d="M11.8 2V4.7H9.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>{{ triggerLabels().reset }}</span>
+            </button>
+        </div>
+    </div>
+</section>

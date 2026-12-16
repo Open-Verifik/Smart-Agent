@@ -1,0 +1,233 @@
+<section class="flows-panel" aria-labelledby="flows-comparison-heading">
+    <!-- Header -->
+    <header class="flows-header">
+        <div class="flows-header__copy">
+            <h2 id="flows-comparison-heading" class="flows-title">
+                {{ t('flows.title') }}
+            </h2>
+            <p class="flows-subtitle">{{ t('flows.subtitle') }}</p>
+        </div>
+        <span
+            class="crypto-engine-pill"
+            [class.is-ready]="cryptoReady()"
+        >
+            <span class="crypto-engine-pill__dot" aria-hidden="true"></span>
+            <span>{{ cryptoReady() ? t('crypto.realBadge') : t('crypto.connecting') }}</span>
+        </span>
+    </header>
+
+    <!-- Mode Switcher (Linked | SmartEnroll Only | HumanAuthn Only) -->
+    <div class="mode-switcher" role="tablist" aria-label="Architecture flow mode">
+        <button
+            type="button"
+            role="tab"
+            class="mode-btn"
+            [class.is-active]="mode() === 'linked'"
+            [attr.aria-selected]="mode() === 'linked'"
+            (click)="setMode('linked')"
+        >
+            <span>{{ t('flows.mode.linked') }}</span>
+            <span class="mode-btn__badge">{{ t('flows.mode.linkedBadge') }}</span>
+        </button>
+
+        <button
+            type="button"
+            role="tab"
+            class="mode-btn"
+            [class.is-active]="mode() === 'smart-enroll'"
+            [attr.aria-selected]="mode() === 'smart-enroll'"
+            (click)="setMode('smart-enroll')"
+        >
+            <span>{{ t('flows.mode.smartEnroll') }}</span>
+        </button>
+
+        <button
+            type="button"
+            role="tab"
+            class="mode-btn"
+            [class.is-active]="mode() === 'human-authn'"
+            [attr.aria-selected]="mode() === 'human-authn'"
+            (click)="setMode('human-authn')"
+        >
+            <span>{{ t('flows.mode.humanAuthn') }}</span>
+        </button>
+    </div>
+
+    <p class="mode-hint" aria-live="polite">{{ copy().modeHint }}</p>
+
+    <!-- Side-by-Side Architecture Comparison Cards -->
+    <div class="architecture-stack">
+        <!-- SmartEnroll Card -->
+        <article
+            class="arch-card arch-card--enroll"
+            [class.is-dimmed]="mode() === 'human-authn'"
+            [class.is-highlighted]="mode() === 'linked' || mode() === 'smart-enroll'"
+        >
+            <div class="arch-card__head">
+                <div class="arch-card__title-row">
+                    <span class="arch-badge arch-badge--indigo" aria-hidden="true">01</span>
+                    <div>
+                        <h3 class="arch-card__title">{{ t('flows.smartEnrollTitle') }}</h3>
+                        <code class="arch-card__type">{{ t('flows.smartEnrollType') }}</code>
+                    </div>
+                </div>
+                <span class="arch-tag">1× KYC</span>
+            </div>
+
+            <ul class="arch-list">
+                @for (item of copy().smartEnrollBullets; track item) {
+                    <li>{{ item }}</li>
+                }
+            </ul>
+
+            <p class="arch-card__foot">{{ copy().smartEnrollFoot }}</p>
+        </article>
+
+        <!-- Cross-Link Bridge Pill -->
+        @if (mode() === 'linked') {
+            <div class="bridge-connector" role="note">
+                <div class="bridge-connector__head">
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M6.5 9.5L9.5 6.5M5.2 6.8L3.7 8.3a2.5 2.5 0 0 0 3.5 3.5l1.5-1.5M10.8 9.2l1.5-1.5a2.5 2.5 0 0 0-3.5-3.5L7.3 5.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                    <strong>{{ copy().bridgeLabel }}</strong>
+                </div>
+                <p>{{ copy().bridgeDetail }}</p>
+            </div>
+        }
+
+        <!-- HumanAuthn Card -->
+        <article
+            class="arch-card arch-card--human"
+            [class.is-dimmed]="mode() === 'smart-enroll'"
+            [class.is-highlighted]="mode() === 'linked' || mode() === 'human-authn'"
+        >
+            <div class="arch-card__head">
+                <div class="arch-card__title-row">
+                    <span class="arch-badge arch-badge--emerald" aria-hidden="true">02</span>
+                    <div>
+                        <h3 class="arch-card__title">{{ t('flows.humanAuthnTitle') }}</h3>
+                        <code class="arch-card__type">{{ t('flows.humanAuthnType') }}</code>
+                    </div>
+                </div>
+                <span class="arch-tag arch-tag--emerald">0 Biometrics</span>
+            </div>
+
+            <ul class="arch-list">
+                @for (item of copy().humanAuthnBullets; track item) {
+                    <li>{{ item }}</li>
+                }
+            </ul>
+
+            <p class="arch-card__foot">{{ copy().humanAuthnFoot }}</p>
+        </article>
+    </div>
+
+    <!-- Live Workspace Records & Seeder Card -->
+    <div class="workspace-card">
+        <div class="workspace-card__head">
+            <h3 class="workspace-card__title">{{ t('flows.workspaceTitle') }}</h3>
+            <span class="workspace-driver-tag">
+                {{ scenario().driverName }} · {{ scenario().plate }}
+            </span>
+        </div>
+
+        <dl class="record-ids-grid">
+            <div>
+                <dt>{{ copy().recordIdLabel }}</dt>
+                <dd class="mono-id">{{ activeRecordId() }}</dd>
+            </div>
+            <div>
+                <dt>{{ copy().humanIdProofLabel }}</dt>
+                <dd class="mono-id">{{ activeHumanIdPreview() }}</dd>
+            </div>
+            <div>
+                <dt>{{ t('crypto.smartEnrollRegId') }}</dt>
+                <dd class="mono-id">{{ smartEnrollAppRegId() }}</dd>
+            </div>
+            <div>
+                <dt>{{ t('crypto.humanAuthnRegId') }}</dt>
+                <dd class="mono-id">{{ humanAuthnAppRegId() }}</dd>
+            </div>
+        </dl>
+
+        @if (isAuthenticated()) {
+            <button
+                type="button"
+                class="seed-btn"
+                [disabled]="seedingProjects()"
+                (click)="seedWorkspace()"
+            >
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M8 2.5V13.5M2.5 8H13.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span>
+                    @if (seedingProjects()) {
+                        {{ t('flows.seedingButton') }}
+                    } @else if (seededWorkspace()?.seeded) {
+                        {{ t('flows.reseedButton') }}
+                    } @else {
+                        {{ t('flows.seedButton') }}
+                    }
+                </span>
+            </button>
+
+            @if (seedError(); as err) {
+                <p class="seed-error" role="alert">{{ err }}</p>
+            }
+
+            @if (seededWorkspace(); as ws) {
+                @if (ws.seeded) {
+                    <div class="seeded-links-box" role="status">
+                        <p class="seeded-links-box__msg">
+                            ✓ {{ t('flows.seededSuccess') }}
+                        </p>
+                        <div class="seeded-links-row">
+                            @if (ws.smartEnrollProjectId) {
+                                <a
+                                    class="project-link-badge project-link-badge--indigo"
+                                    [routerLink]="['/smart-enroll/projects', ws.smartEnrollProjectId]"
+                                >
+                                    <span>{{ t('flows.openSmartEnroll') }}</span>
+                                    <span aria-hidden="true">↗</span>
+                                </a>
+                                <a
+                                    class="project-link-badge project-link-badge--emerald"
+                                    [routerLink]="['/smart-enroll/projects', ws.smartEnrollProjectId, 'records']"
+                                >
+                                    <span>{{ ws.smartEnrollProjectName || t('flows.openHumanAuthn') }} · Records</span>
+                                    <span aria-hidden="true">↗</span>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+        } @else {
+            <div class="signin-note" role="note">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5" />
+                    <path d="M8 7.2V11M8 4.8V5.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+                <p>{{ t('flows.signInNote') }}</p>
+            </div>
+        }
+
+        <div class="workspace-actions">
+            <button
+                type="button"
+                class="ws-action-btn ws-action-btn--primary"
+                (click)="openDriverSimulator()"
+            >
+                {{ copy().testDecryptCta }}
+            </button>
+            <button
+                type="button"
+                class="ws-action-btn ws-action-btn--ghost"
+                (click)="openCryptoInspector()"
+            >
+                {{ t('header.inspectCrypto') }}
+            </button>
+        </div>
+    </div>
+</section>
