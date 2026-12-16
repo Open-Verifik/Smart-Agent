@@ -1,0 +1,493 @@
+:host {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 440px;
+}
+
+.stage-3d-shell {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 440px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: radial-gradient(
+        circle at 50% 42%,
+        #ffffff 0%,
+        #f4f6fa 62%,
+        #ebeef5 100%
+    );
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    user-select: none;
+    touch-action: none;
+    cursor: grab;
+
+    &.is-dragging {
+        cursor: grabbing;
+    }
+
+    &.is-impostor {
+        border-color: rgba(249, 115, 22, 0.42);
+        box-shadow:
+            inset 0 0 0 1px rgba(249, 115, 22, 0.16),
+            0 8px 28px -12px rgba(249, 115, 22, 0.25);
+    }
+
+    &.is-high-watch {
+        border-color: rgba(245, 158, 11, 0.35);
+    }
+}
+
+.stage-3d-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.stage-3d-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(244, 246, 250, 0.94);
+    z-index: 4;
+}
+
+.fallback-card {
+    max-width: 360px;
+    text-align: center;
+    padding: 22px 24px;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+
+    h3 {
+        margin: 8px 0 6px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    p {
+        margin: 0 0 14px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #475569;
+    }
+}
+
+.fallback-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: #10b981;
+}
+
+.fallback-btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffffff;
+    background: #7145d6;
+    cursor: pointer;
+
+    &:hover {
+        background: #5f34c2;
+    }
+}
+
+/* Floating Studio HUD */
+.stage-3d-hud {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 14px 16px;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.hud-top-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.hud-top-left-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.hud-top-right-stack {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(203, 213, 225, 0.72);
+    box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.12);
+    font-size: 12px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.hud-status-chip {
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: #10b981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    &.status-warn {
+        border-color: rgba(245, 158, 11, 0.45);
+        color: #92400e;
+
+        .status-dot {
+            background: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+        }
+    }
+
+    &.status-alert {
+        border-color: rgba(249, 115, 22, 0.55);
+        background: rgba(255, 247, 237, 0.95);
+        color: #c2410c;
+
+        .status-dot {
+            background: #f97316;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.25);
+        }
+    }
+}
+
+.hud-telemetry-chip {
+    pointer-events: auto;
+    cursor: pointer;
+    transition:
+        transform 150ms ease,
+        box-shadow 150ms ease,
+        border-color 150ms ease;
+
+    .telemetry-wave {
+        color: #10b981;
+        font-size: 13px;
+        line-height: 1;
+    }
+
+    &:hover {
+        transform: translateY(-1px);
+        border-color: rgba(113, 69, 214, 0.45);
+        box-shadow: 0 8px 20px -6px rgba(113, 69, 214, 0.18);
+    }
+}
+
+/* Camera Zoom Controls (+ / - / Reset) */
+.hud-zoom-group {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    border-radius: 11px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(203, 213, 225, 0.78);
+    box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.12);
+}
+
+.zoom-btn {
+    width: 32px;
+    height: 30px;
+    border: 0;
+    background: transparent;
+    color: #334155;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease;
+
+    & + .zoom-btn {
+        border-top: 1px solid rgba(226, 232, 240, 0.9);
+    }
+
+    &:hover {
+        background: #f1f5f9;
+        color: #7145d6;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #7145d6;
+        outline-offset: -2px;
+    }
+
+    &--reset {
+        font-size: 14px;
+    }
+}
+
+/* Top-Center Floating Verifik HumanID Status Card (Mockup 1) */
+.hud-humanid-card {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 15px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(203, 213, 225, 0.75);
+    box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.16);
+    text-align: left;
+    cursor: pointer;
+    transition:
+        transform 150ms ease,
+        border-color 150ms ease,
+        box-shadow 150ms ease;
+
+    &:hover {
+        transform: translateY(-1px);
+        border-color: rgba(16, 185, 129, 0.5);
+    }
+
+    &.status-warn {
+        border-color: rgba(245, 158, 11, 0.5);
+
+        .humanid-orb {
+            background: rgba(245, 158, 11, 0.16);
+            border-color: rgba(245, 158, 11, 0.45);
+        }
+
+        .humanid-orb-core {
+            background: #f59e0b;
+        }
+    }
+
+    &.status-alert {
+        background: rgba(255, 247, 237, 0.96);
+        border-color: rgba(249, 115, 22, 0.55);
+
+        .humanid-orb {
+            background: rgba(249, 115, 22, 0.16);
+            border-color: rgba(249, 115, 22, 0.5);
+        }
+
+        .humanid-orb-core {
+            background: #f97316;
+        }
+
+        .humanid-sub {
+            color: #c2410c;
+        }
+    }
+}
+
+.humanid-orb {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1.5px solid rgba(16, 185, 129, 0.4);
+    flex-shrink: 0;
+}
+
+.humanid-orb-core {
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    background: #10b981;
+}
+
+.humanid-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.humanid-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+}
+
+.humanid-sub {
+    font-size: 11px;
+    font-weight: 500;
+    color: #475569;
+}
+
+/* Destination Tag (Mockup 1) */
+.hud-destination-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(203, 213, 225, 0.72);
+    box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.12);
+}
+
+.dest-pin {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: #fef3c7;
+    color: #d97706;
+    font-size: 10px;
+}
+
+.dest-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.dest-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.dest-value {
+    font-size: 11px;
+    color: #475569;
+}
+
+/* Bottom Row: Active Vehicle Callout + Controls Hint */
+.hud-bottom-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.hud-vehicle-callout {
+    padding: 9px 13px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(203, 213, 225, 0.78);
+    box-shadow: 0 8px 22px -8px rgba(15, 23, 42, 0.14);
+
+    &.status-warn {
+        border-color: rgba(245, 158, 11, 0.5);
+
+        .callout-badge {
+            background: #f59e0b;
+        }
+    }
+
+    &.status-alert {
+        background: rgba(255, 247, 237, 0.96);
+        border-color: rgba(249, 115, 22, 0.58);
+
+        .callout-badge {
+            background: #f97316;
+        }
+    }
+}
+
+.callout-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #0f172a;
+
+    strong {
+        font-weight: 700;
+    }
+}
+
+.callout-badge {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #10b981;
+    flex-shrink: 0;
+}
+
+.callout-sep {
+    color: #94a3b8;
+}
+
+.callout-gate {
+    font-weight: 500;
+    color: #475569;
+}
+
+.callout-meta {
+    margin-top: 2px;
+    padding-left: 14px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #059669;
+
+    .meta-alert {
+        color: #c2410c;
+        font-weight: 600;
+    }
+}
+
+.hud-hint-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(203, 213, 225, 0.65);
+    font-size: 11px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+.hint-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #10b981;
+
+    &--paused {
+        background: #f59e0b;
+    }
+}
+
+@media (max-width: 640px) {
+    .hud-destination-card,
+    .hud-hint-pill {
+        display: none;
+    }
+}

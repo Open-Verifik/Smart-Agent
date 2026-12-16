@@ -2448,15 +2448,15 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
                 const detail = (err as { error?: { message?: string; code?: string } })?.error;
                 const code = detail?.message || detail?.code || '';
 
-                if (String(code).includes('fleet_plan_required')) {
+                if (String(code).includes('fleet_plan_required') || String(code).includes('insufficient_credits')) {
                     this._snackBar
                         .open(
-                            this._transloco.translate('smartFleet.assets.checkSkipped.fleet_plan_required'),
-                            this._transloco.translate('smartFleet.assets.viewPlans'),
+                            this._transloco.translate('smartFleet.assets.checkSkipped.insufficient_credits'),
+                            this._transloco.translate('smartFleet.dashboard.addCredits'),
                             { duration: 8000 }
                         )
                         .onAction()
-                        .subscribe(() => void this._router.navigate(['/smart-fleet/plans']));
+                        .subscribe(() => void this._router.navigate(['/add-credits']));
                     return;
                 }
 
@@ -2648,7 +2648,11 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
                     { duration: 8000 }
                 )
                 .onAction()
-                .subscribe(() => void this._router.navigate(['/smart-fleet/plans']));
+                .subscribe(() =>
+                    void this._router.navigate(['/subscription-plans'], {
+                        queryParams: { focus: 'smart-fleet' },
+                    })
+                );
             return;
         }
 

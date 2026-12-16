@@ -3,7 +3,15 @@ import { Injectable, inject } from '@angular/core';
 import { environment } from 'environments/environment';
 import { Observable, map } from 'rxjs';
 import { FACE_RECOGNITION_CODES, isFaceRecognitionCode } from '../biometrics/biometrics.constants';
+import {
+    HUMAN_AUTHN_FEATURE_CODES,
+    isHumanAuthnFeatureCode,
+} from '../../human-authn/history/human-authn-history.constants';
 import { toHttpParams } from '../biometrics/http-params.util';
+
+export const UNIFIED_USAGE_HISTORY_CODES = Array.from(
+    new Set<string>([...FACE_RECOGNITION_CODES, ...HUMAN_AUTHN_FEATURE_CODES])
+);
 
 export interface ApiRequestRow {
     _id: string;
@@ -51,6 +59,7 @@ export interface ApiRequestDetail {
 
 export interface UsageHistoryListParams {
     columns?: string;
+    in_code?: string[];
     in_group?: string;
     lean?: boolean | number;
     like_code?: string;
@@ -82,7 +91,7 @@ export class SmartEnrollUsageHistoryService {
 
         const query: Record<string, unknown> = {
             columns: USAGE_HISTORY_LIST_COLUMNS,
-            in_group: where_code ? undefined : 'faceRecognition',
+            in_code: where_code ? undefined : UNIFIED_USAGE_HISTORY_CODES,
             lean: true,
             sort: '-createdAt',
             ...rest,
@@ -112,7 +121,10 @@ export class SmartEnrollUsageHistoryService {
             .pipe(
                 map((res) => {
                     const rows = Array.isArray(res) ? res : res?.data || [];
-                    return rows.filter((r) => isFaceRecognitionCode(r._id || r.feature?.code));
+                    return rows.filter((r) => {
+                        const code = r._id || r.feature?.code;
+                        return isFaceRecognitionCode(code) || isHumanAuthnFeatureCode(code);
+                    });
                 })
             );
     }

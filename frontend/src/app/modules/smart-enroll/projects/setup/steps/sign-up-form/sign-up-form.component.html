@@ -1,316 +1,558 @@
 <ng-container *transloco="let t">
-    <form [formGroup]="form" *ngIf="isFormReady" class="flex w-full flex-col gap-6">
-        <!-- Target picker (top-level only, hidden inside representatives sub-form) -->
-        <ng-container [formGroup]="formGroup">
-            <!-- 1. Full name -->
-            <section
-                class="rounded-2xl border bg-white px-6 py-6 dark:bg-gray-900/40"
-                [ngClass]="
-                    formGroup?.get('fullName')?.errors
-                        ? 'border-red-500'
-                        : 'border-stone-200 dark:border-gray-700'
-                "
-                [class.opacity-50]="isNotRequired"
-                [class.pointer-events-none]="isNotRequired"
-            >
-                <header class="mb-4">
-                    <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
-                        {{ t('smartEnrollProjects.setup.signupForm.fullName.title') }}
-                    </h2>
-                    <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                        {{ t('smartEnrollProjects.setup.signupForm.fullName.subtitle') }}
-                    </p>
-                </header>
+    <form [formGroup]="form" *ngIf="isFormReady" class="signup-journey">
+        @if (!subForm) {
+            <div class="signup-intro">
+                <span class="signup-intro__icon" aria-hidden="true">
+                    <mat-icon>assignment_ind</mat-icon>
+                </span>
+                <div>
+                    <h2>{{ t('smartEnrollProjects.setup.signupForm.journey.title') }}</h2>
+                    <p>{{ t('smartEnrollProjects.setup.signupForm.journey.subtitle') }}</p>
+                </div>
+            </div>
+        }
 
-                <mat-radio-group formControlName="fullNameStyle" class="flex flex-wrap gap-4">
-                    <mat-radio-button value="separate">
-                        {{ t('smartEnrollProjects.setup.signupForm.fullName.separate') }}
-                    </mat-radio-button>
-                    <mat-radio-button value="together">
-                        {{ t('smartEnrollProjects.setup.signupForm.fullName.together') }}
-                    </mat-radio-button>
-                </mat-radio-group>
-            </section>
-
-            <!-- 2. Phone -->
-            <section
-                class="rounded-2xl border bg-white px-6 py-6 dark:bg-gray-900/40"
-                [ngClass]="
-                    formGroup?.errors?.['atLeastOneContactMethodRequired']
-                        ? 'border-red-500'
-                        : 'border-stone-200 dark:border-gray-700'
-                "
-                [class.opacity-50]="isNotRequired"
-                [class.pointer-events-none]="isNotRequired"
-            >
-                <header class="mb-4 flex items-start justify-between gap-4">
-                    <div>
-                        <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
-                            {{ t('smartEnrollProjects.setup.signupForm.phone.title') }}
-                        </h2>
-                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                            {{ t('smartEnrollProjects.setup.signupForm.phone.subtitle') }}
-                        </p>
-                    </div>
-                    <mat-slide-toggle formControlName="phone"></mat-slide-toggle>
-                </header>
-
-                @if (formGroup?.get('phone')?.value) {
-                    <div class="flex flex-col gap-4">
-                        <div class="flex flex-col gap-2">
-                            <mat-checkbox
-                                [checked]="phoneWhatsappChecked"
-                                (change)="onPhoneChannelChange('whatsapp', $event.checked)"
-                            >
-                                {{ t('smartEnrollProjects.setup.signupForm.phone.whatsapp') }}
-                            </mat-checkbox>
-                            <mat-checkbox
-                                [checked]="phoneSmsChecked"
-                                (change)="onPhoneChannelChange('sms', $event.checked)"
-                            >
-                                {{ t('smartEnrollProjects.setup.signupForm.phone.sms') }}
-                            </mat-checkbox>
-                            <mat-checkbox
-                                [checked]="phoneDoNotValidateChecked"
-                                (change)="onPhoneChannelChange('none', $event.checked)"
-                            >
-                                {{ t('smartEnrollProjects.setup.signupForm.phone.doNotValidate') }}
-                            </mat-checkbox>
-                        </div>
-
-                        <div class="flex flex-col gap-2">
-                            <label class="text-xs font-medium text-stone-600 dark:text-stone-300">
-                                {{ t('smartEnrollProjects.setup.signupForm.phone.countryCode') }}
-                            </label>
-                            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="max-w-md">
-                                <mat-select
-                                    formControlName="countryCode"
-                                    panelClass="country-code-search-panel"
-                                    (openedChange)="$event ? onCountryCodeSelectOpened() : onCountryCodeSelectClosed()"
-                                >
-                                    <mat-select-trigger>
-                                        <span class="font-semibold">{{ formGroup?.get('countryCode')?.value }}</span>
-                                        <span class="ml-2 text-stone-500 dark:text-stone-400">{{ selectedCountryName }}</span>
-                                    </mat-select-trigger>
-
-                                    <!-- Search row, kept inside the panel like client-panel -->
-                                    <div
-                                        class="sticky top-0 z-10 flex items-center gap-2 bg-white px-3 py-2 dark:bg-gray-900"
-                                        (click)="$event.stopPropagation()"
-                                        (keydown)="$event.stopPropagation()"
-                                        (mousedown)="$event.stopPropagation()"
-                                    >
-                                        <mat-icon class="!h-4 !w-4 text-stone-400">search</mat-icon>
-                                        <input
-                                            #countryCodeSearchInput
-                                            type="text"
-                                            class="w-full bg-transparent text-sm text-stone-900 outline-none placeholder:text-stone-400 dark:text-white"
-                                            [placeholder]="t('smartEnrollProjects.setup.signupForm.phone.searchCountry')"
-                                            [value]="countryCodeSearchTerm"
-                                            (click)="$event.stopPropagation()"
-                                            (input)="onCountryCodeSearchChange($any($event.target).value)"
-                                            (keydown)="$event.stopPropagation()"
-                                        />
-                                        <button
-                                            *ngIf="countryCodeSearchTerm"
-                                            mat-icon-button
-                                            type="button"
-                                            class="!h-6 !w-6 !min-w-0"
-                                            (click)="clearCountryCodeSearch($event)"
-                                        >
-                                            <mat-icon class="!h-4 !w-4">close</mat-icon>
-                                        </button>
-                                    </div>
-
-                                    @for (c of filteredPhoneCountryCodes; track trackByPhoneCountryCode($index, c)) {
-                                        <mat-option [value]="c.code">
-                                            <span class="font-semibold">{{ c.code }}</span>
-                                            <span class="ml-2 text-stone-500 dark:text-stone-400">{{ c.name }}</span>
-                                        </mat-option>
-                                    }
-                                </mat-select>
-                            </mat-form-field>
-                        </div>
-                    </div>
-                }
-
-                @if (formGroup?.errors?.['atLeastOneContactMethodRequired']) {
-                    <p class="mt-3 text-sm text-red-600 dark:text-red-400">
-                        {{ t('smartEnrollProjects.setup.signupForm.atLeastOneContactMethod') }}
-                    </p>
-                }
-            </section>
-
-            <!-- 3. Email -->
-            <section
-                class="rounded-2xl border bg-white px-6 py-6 dark:bg-gray-900/40"
-                [ngClass]="
-                    formGroup?.errors?.['atLeastOneContactMethodRequired']
-                        ? 'border-red-500'
-                        : 'border-stone-200 dark:border-gray-700'
-                "
-                [class.opacity-50]="isNotRequired"
-                [class.pointer-events-none]="isNotRequired"
-            >
-                <header class="mb-4 flex items-start justify-between gap-4">
-                    <div>
-                        <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
-                            {{
-                                formType === 'business'
-                                    ? t('smartEnrollProjects.setup.signupForm.email.businessTitle')
-                                    : t('smartEnrollProjects.setup.signupForm.email.title')
-                            }}
-                        </h2>
-                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                            {{ t('smartEnrollProjects.setup.signupForm.email.subtitle') }}
-                        </p>
-                    </div>
-                    <mat-slide-toggle formControlName="email"></mat-slide-toggle>
-                </header>
-
-                @if (formGroup?.get('email')?.value) {
-                    <div class="flex flex-col gap-2">
-                        <mat-checkbox
-                            [checked]="emailOtpChecked"
-                            (change)="onEmailChannelChange('mailgun', $event.checked)"
-                        >
-                            {{ t('smartEnrollProjects.setup.signupForm.email.mailgun') }}
-                        </mat-checkbox>
-                        <mat-checkbox
-                            [checked]="emailDoNotValidateChecked"
-                            (change)="onEmailChannelChange('none', $event.checked)"
-                        >
-                            {{ t('smartEnrollProjects.setup.signupForm.email.doNotValidate') }}
-                        </mat-checkbox>
-                    </div>
-                }
-            </section>
-
-            <!-- 4. Additional fields (personal only) -->
-            @if (formType === 'personal') {
+        <ol class="signup-timeline" [formGroup]="formGroup">
+            <!-- Stage 1: Full name presentation -->
+            <li class="signup-stage">
+                <span class="signup-stage__marker" aria-hidden="true">1</span>
                 <section
-                    class="rounded-2xl border bg-white px-6 py-6 dark:bg-gray-900/40"
-                    [ngClass]="
-                        formGroup?.get('allowAdditionalFields')?.errors?.['additionalFieldsRequired']
-                            ? 'border-red-500'
-                            : 'border-stone-200 dark:border-gray-700'
-                    "
+                    class="signup-panel"
                     [class.opacity-50]="isNotRequired"
                     [class.pointer-events-none]="isNotRequired"
                 >
-                    <header class="mb-4 flex items-start justify-between gap-4">
+                    <header class="signup-panel__header">
                         <div>
-                            <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
-                                {{ t('smartEnrollProjects.setup.signupForm.additionalFields.title') }}
-                            </h2>
-                            <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                                {{ t('smartEnrollProjects.setup.signupForm.additionalFields.subtitle') }}
-                            </p>
+                            <span class="signup-panel__eyebrow">
+                                {{ t('smartEnrollProjects.setup.documents.journey.stage', { number: 1 }) }}
+                            </span>
+                            <h3>{{ t('smartEnrollProjects.setup.signupForm.fullName.title') }}</h3>
+                            <p>{{ t('smartEnrollProjects.setup.signupForm.fullName.subtitle') }}</p>
                         </div>
-                        <mat-slide-toggle formControlName="allowAdditionalFields"></mat-slide-toggle>
+                        <span class="signup-panel__status">
+                            {{ t('smartEnrollProjects.setup.signupForm.fullName.' + fullNameStyleValue) }}
+                        </span>
                     </header>
 
-                    @if (formGroup?.get('allowAdditionalFields')?.value) {
-                        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                            @for (opt of additionalFieldOptions; track opt.value) {
-                                <mat-checkbox
-                                    [checked]="additionalFieldChecked(opt.value)"
-                                    (change)="toggleAdditionalField(opt.value, $event.checked)"
+                    <div class="signup-panel__body">
+                        <fieldset class="choice-fieldset">
+                            <legend class="sr-only">
+                                {{ t('smartEnrollProjects.setup.signupForm.fullName.title') }}
+                            </legend>
+                            <div class="choice-grid">
+                                <label class="choice-card" [class.is-checked]="fullNameStyleValue === 'separate'">
+                                    <input
+                                        type="radio"
+                                        class="choice-card__input"
+                                        formControlName="fullNameStyle"
+                                        value="separate"
+                                    />
+                                    <span class="choice-card__lead">
+                                        <span class="choice-card__icon" aria-hidden="true">
+                                            <mat-icon>view_column</mat-icon>
+                                        </span>
+                                        <span class="choice-card__copy">
+                                            <strong>{{ t('smartEnrollProjects.setup.signupForm.fullName.separate') }}</strong>
+                                        </span>
+                                    </span>
+                                    <span class="choice-card__check" aria-hidden="true">
+                                        <mat-icon>check</mat-icon>
+                                    </span>
+                                </label>
+
+                                <label class="choice-card" [class.is-checked]="fullNameStyleValue === 'together'">
+                                    <input
+                                        type="radio"
+                                        class="choice-card__input"
+                                        formControlName="fullNameStyle"
+                                        value="together"
+                                    />
+                                    <span class="choice-card__lead">
+                                        <span class="choice-card__icon" aria-hidden="true">
+                                            <mat-icon>person</mat-icon>
+                                        </span>
+                                        <span class="choice-card__copy">
+                                            <strong>{{ t('smartEnrollProjects.setup.signupForm.fullName.together') }}</strong>
+                                        </span>
+                                    </span>
+                                    <span class="choice-card__check" aria-hidden="true">
+                                        <mat-icon>check</mat-icon>
+                                    </span>
+                                </label>
+                            </div>
+                        </fieldset>
+                    </div>
+                </section>
+            </li>
+
+            <!-- Stage 2: Phone number -->
+            <li class="signup-stage">
+                <span class="signup-stage__marker" aria-hidden="true">2</span>
+                <section
+                    class="signup-panel"
+                    [class.opacity-50]="isNotRequired"
+                    [class.pointer-events-none]="isNotRequired"
+                >
+                    <header class="signup-panel__header signup-panel__header--with-toggle">
+                        <div>
+                            <span class="signup-panel__eyebrow">
+                                {{ t('smartEnrollProjects.setup.documents.journey.stage', { number: 2 }) }}
+                            </span>
+                            <h3>{{ t('smartEnrollProjects.setup.signupForm.phone.title') }}</h3>
+                            <p>{{ t('smartEnrollProjects.setup.signupForm.phone.subtitle') }}</p>
+                        </div>
+                        <div class="signup-panel__controls">
+                            <span
+                                class="signup-panel__status"
+                                [class.signup-panel__status--active]="formGroup?.get('phone')?.value"
+                            >
+                                {{
+                                    formGroup?.get('phone')?.value
+                                        ? t('smartEnrollProjects.setup.signupForm.journey.enabled')
+                                        : t('smartEnrollProjects.setup.signupForm.journey.disabled')
+                                }}
+                            </span>
+                            <mat-slide-toggle
+                                formControlName="phone"
+                                color="primary"
+                                (change)="markContactInteracted()"
+                            ></mat-slide-toggle>
+                        </div>
+                    </header>
+
+                    @if (formGroup?.get('phone')?.value || contactMethodMissing) {
+                        <div class="signup-panel__body">
+                            @if (formGroup?.get('phone')?.value) {
+                                <div class="choice-grid choice-grid--three">
+                                    <label
+                                        class="choice-card"
+                                        [class.is-checked]="phoneWhatsappChecked"
+                                    >
+                                        <mat-checkbox
+                                            class="sr-only"
+                                            [checked]="phoneWhatsappChecked"
+                                            (change)="onPhoneChannelChange('whatsapp', $event.checked)"
+                                        ></mat-checkbox>
+                                        <span class="choice-card__lead">
+                                            <span class="choice-card__icon" aria-hidden="true">
+                                                <mat-icon>chat</mat-icon>
+                                            </span>
+                                            <span class="choice-card__copy">
+                                                <strong>{{ t('smartEnrollProjects.setup.signupForm.phone.whatsapp') }}</strong>
+                                            </span>
+                                        </span>
+                                        <span class="choice-card__check" aria-hidden="true">
+                                            <mat-icon>check</mat-icon>
+                                        </span>
+                                    </label>
+
+                                    <label
+                                        class="choice-card"
+                                        [class.is-checked]="phoneSmsChecked"
+                                    >
+                                        <mat-checkbox
+                                            class="sr-only"
+                                            [checked]="phoneSmsChecked"
+                                            (change)="onPhoneChannelChange('sms', $event.checked)"
+                                        ></mat-checkbox>
+                                        <span class="choice-card__lead">
+                                            <span class="choice-card__icon" aria-hidden="true">
+                                                <mat-icon>sms</mat-icon>
+                                            </span>
+                                            <span class="choice-card__copy">
+                                                <strong>{{ t('smartEnrollProjects.setup.signupForm.phone.sms') }}</strong>
+                                            </span>
+                                        </span>
+                                        <span class="choice-card__check" aria-hidden="true">
+                                            <mat-icon>check</mat-icon>
+                                        </span>
+                                    </label>
+
+                                    <label
+                                        class="choice-card"
+                                        [class.is-checked]="phoneDoNotValidateChecked"
+                                    >
+                                        <mat-checkbox
+                                            class="sr-only"
+                                            [checked]="phoneDoNotValidateChecked"
+                                            (change)="onPhoneChannelChange('none', $event.checked)"
+                                        ></mat-checkbox>
+                                        <span class="choice-card__lead">
+                                            <span class="choice-card__icon" aria-hidden="true">
+                                                <mat-icon>phonelink_off</mat-icon>
+                                            </span>
+                                            <span class="choice-card__copy">
+                                                <strong>{{ t('smartEnrollProjects.setup.signupForm.phone.doNotValidate') }}</strong>
+                                            </span>
+                                        </span>
+                                        <span class="choice-card__check" aria-hidden="true">
+                                            <mat-icon>check</mat-icon>
+                                        </span>
+                                    </label>
+                                </div>
+
+                                <div class="setting-box">
+                                    <label
+                                        for="signup-country-code"
+                                        class="setting-box__label"
+                                    >
+                                        {{ t('smartEnrollProjects.setup.signupForm.phone.countryCode') }}
+                                    </label>
+                                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full max-w-md">
+                                        <mat-select
+                                            id="signup-country-code"
+                                            formControlName="countryCode"
+                                            panelClass="country-code-search-panel"
+                                            (openedChange)="$event ? onCountryCodeSelectOpened() : onCountryCodeSelectClosed()"
+                                        >
+                                            <mat-select-trigger>
+                                                <span class="font-semibold">{{ formGroup?.get('countryCode')?.value }}</span>
+                                                <span class="ml-2 text-stone-500 dark:text-stone-400">{{ selectedCountryName }}</span>
+                                            </mat-select-trigger>
+
+                                            <div
+                                                class="sticky top-0 z-10 flex items-center gap-2 bg-white px-3 py-2 dark:bg-gray-900"
+                                                (click)="$event.stopPropagation()"
+                                                (keydown)="$event.stopPropagation()"
+                                                (mousedown)="$event.stopPropagation()"
+                                            >
+                                                <mat-icon class="!h-4 !w-4 text-stone-400">search</mat-icon>
+                                                <input
+                                                    #countryCodeSearchInput
+                                                    type="text"
+                                                    class="w-full bg-transparent text-sm text-stone-900 outline-none placeholder:text-stone-400 dark:text-white"
+                                                    [placeholder]="t('smartEnrollProjects.setup.signupForm.phone.searchCountry')"
+                                                    [value]="countryCodeSearchTerm"
+                                                    (click)="$event.stopPropagation()"
+                                                    (input)="onCountryCodeSearchChange($any($event.target).value)"
+                                                    (keydown)="$event.stopPropagation()"
+                                                />
+                                                <button
+                                                    *ngIf="countryCodeSearchTerm"
+                                                    mat-icon-button
+                                                    type="button"
+                                                    class="!h-6 !w-6 !min-w-0"
+                                                    (click)="clearCountryCodeSearch($event)"
+                                                >
+                                                    <mat-icon class="!h-4 !w-4">close</mat-icon>
+                                                </button>
+                                            </div>
+
+                                            @for (c of filteredPhoneCountryCodes; track trackByPhoneCountryCode($index, c)) {
+                                                <mat-option [value]="c.code">
+                                                    <span class="font-semibold">{{ c.code }}</span>
+                                                    <span class="ml-2 text-stone-500 dark:text-stone-400">{{ c.name }}</span>
+                                                </mat-option>
+                                            }
+                                        </mat-select>
+                                    </mat-form-field>
+                                </div>
+                            }
+
+                            @if (contactMethodMissing) {
+                                <div
+                                    class="gradient-notice"
+                                    [class.gradient-notice--danger]="showContactMethodError"
+                                    [attr.role]="showContactMethodError ? 'alert' : 'status'"
                                 >
-                                    {{ t(opt.labelKey) }}
-                                </mat-checkbox>
+                                    <mat-icon aria-hidden="true">
+                                        {{ showContactMethodError ? 'error_outline' : 'info_outline' }}
+                                    </mat-icon>
+                                    <span>
+                                        {{
+                                            showContactMethodError
+                                                ? t('smartEnrollProjects.setup.signupForm.atLeastOneContactMethod')
+                                                : t('smartEnrollProjects.setup.signupForm.journey.contactHint')
+                                        }}
+                                    </span>
+                                </div>
                             }
                         </div>
-                        @if (formGroup?.get('allowAdditionalFields')?.errors?.['additionalFieldsRequired']) {
-                            <p class="mt-2 text-sm text-red-600 dark:text-red-400">
-                                {{ t('smartEnrollProjects.setup.signupForm.additionalFields.error') }}
-                            </p>
-                        }
                     }
                 </section>
+            </li>
+
+            <!-- Stage 3: Email address -->
+            <li class="signup-stage">
+                <span class="signup-stage__marker" aria-hidden="true">3</span>
+                <section
+                    class="signup-panel"
+                    [class.opacity-50]="isNotRequired"
+                    [class.pointer-events-none]="isNotRequired"
+                >
+                    <header class="signup-panel__header signup-panel__header--with-toggle">
+                        <div>
+                            <span class="signup-panel__eyebrow">
+                                {{ t('smartEnrollProjects.setup.documents.journey.stage', { number: 3 }) }}
+                            </span>
+                            <h3>
+                                {{
+                                    formType === 'business'
+                                        ? t('smartEnrollProjects.setup.signupForm.email.businessTitle')
+                                        : t('smartEnrollProjects.setup.signupForm.email.title')
+                                }}
+                            </h3>
+                            <p>{{ t('smartEnrollProjects.setup.signupForm.email.subtitle') }}</p>
+                        </div>
+                        <div class="signup-panel__controls">
+                            <span
+                                class="signup-panel__status"
+                                [class.signup-panel__status--active]="formGroup?.get('email')?.value"
+                            >
+                                {{
+                                    formGroup?.get('email')?.value
+                                        ? t('smartEnrollProjects.setup.signupForm.journey.enabled')
+                                        : t('smartEnrollProjects.setup.signupForm.journey.disabled')
+                                }}
+                            </span>
+                            <mat-slide-toggle
+                                formControlName="email"
+                                color="primary"
+                                (change)="markContactInteracted()"
+                            ></mat-slide-toggle>
+                        </div>
+                    </header>
+
+                    @if (formGroup?.get('email')?.value) {
+                        <div class="signup-panel__body">
+                            <div class="choice-grid">
+                                <label
+                                    class="choice-card"
+                                    [class.is-checked]="emailOtpChecked"
+                                >
+                                    <mat-checkbox
+                                        class="sr-only"
+                                        [checked]="emailOtpChecked"
+                                        (change)="onEmailChannelChange('mailgun', $event.checked)"
+                                    ></mat-checkbox>
+                                    <span class="choice-card__lead">
+                                        <span class="choice-card__icon" aria-hidden="true">
+                                            <mat-icon>mark_email_read</mat-icon>
+                                        </span>
+                                        <span class="choice-card__copy">
+                                            <strong>{{ t('smartEnrollProjects.setup.signupForm.email.mailgun') }}</strong>
+                                        </span>
+                                    </span>
+                                    <span class="choice-card__check" aria-hidden="true">
+                                        <mat-icon>check</mat-icon>
+                                    </span>
+                                </label>
+
+                                <label
+                                    class="choice-card"
+                                    [class.is-checked]="emailDoNotValidateChecked"
+                                >
+                                    <mat-checkbox
+                                        class="sr-only"
+                                        [checked]="emailDoNotValidateChecked"
+                                        (change)="onEmailChannelChange('none', $event.checked)"
+                                    ></mat-checkbox>
+                                    <span class="choice-card__lead">
+                                        <span class="choice-card__icon" aria-hidden="true">
+                                            <mat-icon>unsubscribe</mat-icon>
+                                        </span>
+                                        <span class="choice-card__copy">
+                                            <strong>{{ t('smartEnrollProjects.setup.signupForm.email.doNotValidate') }}</strong>
+                                        </span>
+                                    </span>
+                                    <span class="choice-card__check" aria-hidden="true">
+                                        <mat-icon>check</mat-icon>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    }
+                </section>
+            </li>
+
+            <!-- Stage 4: Additional information (personal only) -->
+            @if (formType === 'personal') {
+                <li class="signup-stage">
+                    <span class="signup-stage__marker" aria-hidden="true">4</span>
+                    <section
+                        class="signup-panel"
+                        [class.opacity-50]="isNotRequired"
+                        [class.pointer-events-none]="isNotRequired"
+                    >
+                        <header class="signup-panel__header signup-panel__header--with-toggle">
+                            <div>
+                                <span class="signup-panel__eyebrow">
+                                    {{ t('smartEnrollProjects.setup.documents.journey.stage', { number: 4 }) }}
+                                </span>
+                                <h3>{{ t('smartEnrollProjects.setup.signupForm.additionalFields.title') }}</h3>
+                                <p>{{ t('smartEnrollProjects.setup.signupForm.additionalFields.subtitle') }}</p>
+                            </div>
+                            <div class="signup-panel__controls">
+                                <span
+                                    class="signup-panel__status"
+                                    [class.signup-panel__status--active]="formGroup?.get('allowAdditionalFields')?.value"
+                                >
+                                    {{
+                                        formGroup?.get('allowAdditionalFields')?.value
+                                            ? t('smartEnrollProjects.setup.signupForm.journey.selectedCount', { count: additionalFieldsCount })
+                                            : t('smartEnrollProjects.setup.signupForm.journey.disabled')
+                                    }}
+                                </span>
+                                <mat-slide-toggle
+                                    formControlName="allowAdditionalFields"
+                                    color="primary"
+                                ></mat-slide-toggle>
+                            </div>
+                        </header>
+
+                        @if (formGroup?.get('allowAdditionalFields')?.value) {
+                            <div class="signup-panel__body">
+                                <div class="choice-grid choice-grid--three">
+                                    @for (opt of additionalFieldOptions; track opt.value) {
+                                        <label
+                                            class="choice-card"
+                                            [class.is-checked]="additionalFieldChecked(opt.value)"
+                                        >
+                                            <mat-checkbox
+                                                class="sr-only"
+                                                [checked]="additionalFieldChecked(opt.value)"
+                                                (change)="toggleAdditionalField(opt.value, $event.checked)"
+                                            ></mat-checkbox>
+                                            <span class="choice-card__lead">
+                                                <span class="choice-card__icon" aria-hidden="true">
+                                                    <mat-icon>{{ opt.icon }}</mat-icon>
+                                                </span>
+                                                <span class="choice-card__copy">
+                                                    <strong>{{ t(opt.labelKey) }}</strong>
+                                                </span>
+                                            </span>
+                                            <span class="choice-card__check" aria-hidden="true">
+                                                <mat-icon>check</mat-icon>
+                                            </span>
+                                        </label>
+                                    }
+                                </div>
+
+                                @if (formGroup?.get('allowAdditionalFields')?.errors?.['additionalFieldsRequired']) {
+                                    <div class="gradient-notice gradient-notice--danger" role="alert">
+                                        <mat-icon aria-hidden="true">error_outline</mat-icon>
+                                        <span>{{ t('smartEnrollProjects.setup.signupForm.additionalFields.error') }}</span>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </section>
+                </li>
             }
 
+            <!-- Stage 5: Legal disclosures -->
+            <li class="signup-stage">
+                <span class="signup-stage__marker" aria-hidden="true">{{ formType === 'personal' ? 5 : 4 }}</span>
+                <section
+                    class="signup-panel"
+                    [class.opacity-50]="isNotRequired"
+                    [class.pointer-events-none]="isNotRequired"
+                >
+                    <header class="signup-panel__header">
+                        <div>
+                            <span class="signup-panel__eyebrow">
+                                {{ t('smartEnrollProjects.setup.documents.journey.stage', { number: formType === 'personal' ? 5 : 4 }) }}
+                            </span>
+                            <h3>{{ t('smartEnrollProjects.setup.signupForm.legal.title') }}</h3>
+                            <p>{{ t('smartEnrollProjects.setup.signupForm.legal.subtitle') }}</p>
+                        </div>
+                        <span
+                            class="signup-panel__status"
+                            [class.signup-panel__status--active]="legalDisclosuresCount > 0"
+                        >
+                            {{ legalDisclosuresCount }}/2
+                        </span>
+                    </header>
 
+                    <div class="signup-panel__body">
+                        <div class="legal-grid">
+                            <!-- Terms & conditions -->
+                            <div
+                                class="legal-subcard"
+                                [class.legal-subcard--active]="formGroup?.get('showTermsAndConditions')?.value"
+                            >
+                                <div class="legal-subcard__top">
+                                    <strong>{{ t('smartEnrollProjects.setup.signupForm.legal.terms') }}</strong>
+                                    <mat-slide-toggle
+                                        formControlName="showTermsAndConditions"
+                                        color="primary"
+                                    ></mat-slide-toggle>
+                                </div>
 
-            <!-- 6. Terms & conditions -->
-            <section
-                class="flex flex-col gap-4 rounded-2xl border border-stone-200/90 bg-white px-6 py-6 dark:border-gray-700 dark:bg-gray-900/40"
-                [class.opacity-50]="isNotRequired"
-                [class.pointer-events-none]="isNotRequired"
-            >
-                <header class="flex items-start justify-between gap-4">
-                    <div>
-                        <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
-                            {{ t('smartEnrollProjects.setup.signupForm.legal.terms') }}
-                        </h2>
-                    </div>
-                    <mat-slide-toggle formControlName="showTermsAndConditions"></mat-slide-toggle>
-                </header>
-                @if (formGroup?.get('showTermsAndConditions')?.value) {
-                    @let tcu = form.get('termsAndConditionsUrl');
-                    @if (tcu) {
-                        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full max-w-2xl">
-                            <mat-label>{{ t('smartEnrollProjects.setup.basicSetup.compliance.termsUrl') }}</mat-label>
-                            <input
-                                matInput
-                                type="url"
-                                placeholder="https://"
-                                autocomplete="off"
-                                [formControl]="$any(tcu)"
-                            />
-                            @if (tcu.touched && tcu.invalid) {
-                                <mat-error>
-                                    @if (tcu.hasError('required')) {
-                                        {{ t('smartEnrollProjects.setup.signupForm.legal.urlRequired') }}
-                                    } @else if (tcu.hasError('pattern')) {
-                                        {{ t('smartEnrollProjects.setup.signupForm.legal.urlInvalid') }}
+                                @if (formGroup?.get('showTermsAndConditions')?.value) {
+                                    @let tcu = form.get('termsAndConditionsUrl');
+                                    @if (tcu) {
+                                        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+                                            <mat-label>{{ t('smartEnrollProjects.setup.basicSetup.compliance.termsUrl') }}</mat-label>
+                                            <input
+                                                matInput
+                                                type="url"
+                                                placeholder="https://"
+                                                autocomplete="url"
+                                                autocorrect="off"
+                                                autocapitalize="none"
+                                                spellcheck="false"
+                                                [formControl]="$any(tcu)"
+                                            />
+                                            @if (tcu.touched && tcu.invalid) {
+                                                <mat-error>
+                                                    @if (tcu.hasError('required')) {
+                                                        {{ t('smartEnrollProjects.setup.signupForm.legal.urlRequired') }}
+                                                    } @else if (tcu.hasError('pattern')) {
+                                                        {{ t('smartEnrollProjects.setup.signupForm.legal.urlInvalid') }}
+                                                    }
+                                                </mat-error>
+                                            }
+                                        </mat-form-field>
                                     }
-                                </mat-error>
-                            }
-                        </mat-form-field>
-                    }
-                }
-            </section>
+                                }
+                            </div>
 
-            <!-- 7. Privacy notice -->
-            <section
-                class="flex flex-col gap-4 rounded-2xl border border-stone-200/90 bg-white px-6 py-6 dark:border-gray-700 dark:bg-gray-900/40"
-                [class.opacity-50]="isNotRequired"
-                [class.pointer-events-none]="isNotRequired"
-            >
-                <header class="flex items-start justify-between gap-4">
-                    <div>
-                        <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
-                            {{ t('smartEnrollProjects.setup.signupForm.legal.privacy') }}
-                        </h2>
-                    </div>
-                    <mat-slide-toggle formControlName="showPrivacyNotice"></mat-slide-toggle>
-                </header>
-                @if (formGroup?.get('showPrivacyNotice')?.value) {
-                    @let pu = form.get('privacyUrl');
-                    @if (pu) {
-                        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full max-w-2xl">
-                            <mat-label>{{ t('smartEnrollProjects.setup.basicSetup.compliance.privacyUrl') }}</mat-label>
-                            <input
-                                matInput
-                                type="url"
-                                placeholder="https://"
-                                autocomplete="off"
-                                [formControl]="$any(pu)"
-                            />
-                            @if (pu.touched && pu.invalid) {
-                                <mat-error>
-                                    @if (pu.hasError('required')) {
-                                        {{ t('smartEnrollProjects.setup.signupForm.legal.urlRequired') }}
-                                    } @else if (pu.hasError('pattern')) {
-                                        {{ t('smartEnrollProjects.setup.signupForm.legal.urlInvalid') }}
+                            <!-- Privacy notice -->
+                            <div
+                                class="legal-subcard"
+                                [class.legal-subcard--active]="formGroup?.get('showPrivacyNotice')?.value"
+                            >
+                                <div class="legal-subcard__top">
+                                    <strong>{{ t('smartEnrollProjects.setup.signupForm.legal.privacy') }}</strong>
+                                    <mat-slide-toggle
+                                        formControlName="showPrivacyNotice"
+                                        color="primary"
+                                    ></mat-slide-toggle>
+                                </div>
+
+                                @if (formGroup?.get('showPrivacyNotice')?.value) {
+                                    @let pu = form.get('privacyUrl');
+                                    @if (pu) {
+                                        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+                                            <mat-label>{{ t('smartEnrollProjects.setup.basicSetup.compliance.privacyUrl') }}</mat-label>
+                                            <input
+                                                matInput
+                                                type="url"
+                                                placeholder="https://"
+                                                autocomplete="url"
+                                                autocorrect="off"
+                                                autocapitalize="none"
+                                                spellcheck="false"
+                                                [formControl]="$any(pu)"
+                                            />
+                                            @if (pu.touched && pu.invalid) {
+                                                <mat-error>
+                                                    @if (pu.hasError('required')) {
+                                                        {{ t('smartEnrollProjects.setup.signupForm.legal.urlRequired') }}
+                                                    } @else if (pu.hasError('pattern')) {
+                                                        {{ t('smartEnrollProjects.setup.signupForm.legal.urlInvalid') }}
+                                                    }
+                                                </mat-error>
+                                            }
+                                        </mat-form-field>
                                     }
-                                </mat-error>
-                            }
-                        </mat-form-field>
-                    }
-                }
-            </section>
-        </ng-container>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </li>
+        </ol>
     </form>
 </ng-container>

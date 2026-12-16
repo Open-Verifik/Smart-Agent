@@ -96,7 +96,7 @@ describe('parseSmartAgentRouteContext', () => {
         expect(billingCtx.ticketCategory).toBe('billing');
         expect(billingCtx.suggestedPromptsEn.some((p) => /plan/i.test(p))).toBe(true);
 
-        const enrollCtx = parseSmartAgentRouteContext('/smart-enroll/plans');
+        const enrollCtx = parseSmartAgentRouteContext('/smart-enroll/projects');
         expect(enrollCtx.contextKey).toBe('smart_enroll');
         expect(enrollCtx.suggestedPromptsEn.some((p) => /SmartEnroll plans/i.test(p))).toBe(true);
 

@@ -216,6 +216,7 @@ export class FleetDashboardComponent implements OnInit {
     spend = computed(() => this.dashboard()?.spend ?? null);
     projected = computed(() => this.dashboard()?.projectedMonthlyCredits ?? null);
     plan = computed(() => this.dashboard()?.plan ?? null);
+    billing = computed(() => this.dashboard()?.billing ?? null);
     expiring = computed(() => this.dashboard()?.expiringSoon?.entries ?? []);
 
     isSandboxMode = computed(
