@@ -57,8 +57,6 @@ export interface DocumentTypeSuggestion {
     source?: string;
 }
 
-const ONBOARDING_TYPE = 'onboarding';
-
 const CLIENT_LIST_PARAMS: Record<string, string | string[]> = {
     with: ['projectFlows'],
     sort: '-updatedAt',
@@ -202,10 +200,20 @@ export class SmartEnrollProjectsService {
         return this._getProjectsClient(team);
     }
 
+    /** Idempotently creates or restores the unified SmartEnroll + HumanID demo project (12 sample enrollments). */
+    seedDemoProject(): Observable<{ created: boolean; projectId: string; projectName: string }> {
+        return this._http
+            .post<{ data: { created: boolean; projectId: string; projectName: string } }>(
+                `${this.apiUrl}/v3/projects/demo/seed`,
+                {},
+                { headers: this.authHeaders }
+            )
+            .pipe(map((res) => res.data));
+    }
+
     getProject(id: string): Observable<EnrollProject | null> {
         const params: Record<string, string | string[]> = {
             with: ['projectFlows'],
-            type: ONBOARDING_TYPE,
             populates: ['client', 'projectMembers', 'projectMembers.staff'],
         };
         return this._http
@@ -535,6 +543,7 @@ export class SmartEnrollProjectsService {
                 'biometricValidation.face',
                 'face',
                 'informationValidation',
+                'compareFaceVerification',
             ],
         };
 
@@ -557,6 +566,8 @@ export class SmartEnrollProjectsService {
 
         if (filters.createdFrom) params.whereGTE_createdAt = filters.createdFrom;
         if (filters.createdTo) params.whereLTE_createdAt = filters.createdTo;
+        if (filters.humanIdOnly) params.humanIdOnly = 'true';
+        if (filters.flaggedOnly) params.flaggedOnly = 'true';
 
         return this._http
             .get<PaginatedResponse<AppRegistrationRow>>(`${this.apiUrl}/v2/app-registrations`, {
@@ -603,7 +614,7 @@ export class SmartEnrollProjectsService {
 
     updateProjectFlow(flowId: string, payload: Record<string, unknown>): Observable<{ data: EnrollProjectFlow }> {
         return this._http.put<{ data: EnrollProjectFlow }>(
-            `${this.apiUrl}/v2/project-flows/${flowId}`,
+            `${this.apiUrl}/v3/project-flows/${flowId}`,
             payload,
             { headers: this.authHeaders }
         );

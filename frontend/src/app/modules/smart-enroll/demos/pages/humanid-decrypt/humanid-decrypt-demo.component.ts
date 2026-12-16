@@ -273,7 +273,7 @@ export class HumanidDecryptDemoComponent implements OnInit, OnDestroy {
     }
 
     backToDemos(): void {
-        void this._router.navigate(['/human-authn/demos']);
+        void this._router.navigate(['/smart-enroll/demos']);
     }
 
     private buildRelatedDocs(): DemoRelatedDocItem[] {

@@ -281,7 +281,9 @@
                                                                     <mat-select formControlName="smartEnrollProject">
                                                                         <mat-option [value]="null">{{ t('smartLinks.setup.step1.autoResolve') }}</mat-option>
                                                                         @for (item of engines().smartEnroll; track item._id) {
-                                                                            <mat-option [value]="item._id">{{ item.name }}</mat-option>
+                                                                            <mat-option [value]="item._id">
+                                                                                {{ item.name }}@if (item.modeLabel) { ({{ item.modeLabel }})}
+                                                                            </mat-option>
                                                                         }
                                                                     </mat-select>
                                                                 </mat-form-field>

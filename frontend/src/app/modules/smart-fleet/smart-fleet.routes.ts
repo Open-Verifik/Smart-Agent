@@ -42,10 +42,12 @@ export default [
             import('./alerts/fleet-alerts.component').then((m) => m.FleetAlertsComponent),
     },
     {
-        path: 'plans',
+        path: 'live-demo',
         canActivate: [staffPermissionGuard],
-        data: { permission: { resource: 'billingSubscriptions' } },
+        data: { permission: { resource: 'smartFleetAssets' } },
         loadComponent: () =>
-            import('./plans/fleet-plans.component').then((m) => m.FleetPlansComponent),
+            import('./live-demo/fleet-live-demo.component').then(
+                (m) => m.FleetLiveDemoComponent
+            ),
     },
 ] as Routes;

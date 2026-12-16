@@ -1,4 +1,10 @@
-export type UnifiedPricingTab = 'smartcheck' | 'human' | 'liveness' | 'enroll' | 'access';
+export type UnifiedPricingTab =
+    | 'smartcheck'
+    | 'smartfleet'
+    | 'human'
+    | 'liveness'
+    | 'enroll'
+    | 'access';
 
 export interface UnifiedPricingRow {
     label: string;
@@ -78,7 +84,71 @@ export const UNIFIED_PRICING_TABLES: Record<UnifiedPricingTab, UnifiedPricingRow
             enterprise: '$0.050',
         },
         {
-            label: 'SmartBatch & SmartReports Orchestration Fee',
+            label: 'SmartBatch, SmartReports & SmartFleet Orchestration Fee',
+            payg: '$0.00',
+            basic: '$0.00',
+            plus: '$0.00',
+            business: '$0.00',
+            enterprise: '$0.00',
+        },
+    ],
+    smartfleet: [
+        {
+            label: 'Global Plan API Discount (Applied Automatically — Zero Double-Billing)',
+            code: 'group: apiRequest',
+            badge: 'Same as SmartCheck',
+            payg: 'List price',
+            basic: '−$0.05 / req',
+            plus: '−$0.10 / req',
+            business: '−$0.15 / req',
+            enterprise: '−$0.20 / req',
+        },
+        {
+            label: 'SmartFleet Monitoring, Scheduling & Alerting Fee',
+            badge: 'Included',
+            payg: '$0.00',
+            basic: '$0.00',
+            plus: '$0.00',
+            business: '$0.00',
+            enterprise: '$0.00',
+        },
+        {
+            label: 'Vehicle SOAT & RTM Complete Check (by Plate)',
+            code: 'colombia_api_vehicle_complete_by_plate',
+            payg: '$0.400',
+            basic: '$0.350',
+            plus: '$0.300',
+            business: '$0.250',
+            enterprise: '$0.200',
+        },
+        {
+            label: 'Traffic Fines Check (by Plate or Driver Document)',
+            code: 'colombia_api_simit_plate',
+            payg: '$0.300',
+            basic: '$0.250',
+            plus: '$0.200',
+            business: '$0.150',
+            enterprise: '$0.100',
+        },
+        {
+            label: 'Driver License Verification (Official Registry)',
+            code: 'colombia_api_driver',
+            payg: '$0.600',
+            basic: '$0.550',
+            plus: '$0.500',
+            business: '$0.450',
+            enterprise: '$0.400',
+        },
+        {
+            label: 'Monitored Vehicles & Drivers Allowance',
+            payg: '50 assets',
+            basic: '100 assets',
+            plus: '500 assets',
+            business: '2,500 assets',
+            enterprise: '10,000 assets',
+        },
+        {
+            label: 'Sandbox Mobility Lab (Simulated Fleet Monitoring)',
             payg: '$0.00',
             basic: '$0.00',
             plus: '$0.00',
@@ -309,6 +379,7 @@ export const UNIFIED_PRICING_TABLES: Record<UnifiedPricingTab, UnifiedPricingRow
 
 export function normalizeUnifiedPricingTab(focus?: string | null): UnifiedPricingTab {
     const raw = String(focus || '').toLowerCase();
+    if (raw.includes('fleet')) return 'smartfleet';
     if (raw.includes('enroll') || raw.includes('business') || raw.includes('kyc')) return 'enroll';
     if (raw.includes('access') || raw.includes('mau')) return 'access';
     if (raw.includes('ocr') || raw.includes('scan') || raw.includes('liveness')) return 'liveness';

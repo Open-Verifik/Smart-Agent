@@ -208,11 +208,11 @@ export class AppComponent implements OnInit {
             this._onboardingService.updateTaskStatus('test_humanauthn_creation', 'VISITED').subscribe();
             this._onboardingService.updateTaskStatus('test_humanauthn_decryption', 'VISITED').subscribe();
             this._onboardingService.updateTaskStatus('test_humanauthn_preview', 'VISITED').subscribe();
-        } else if (path === '/subscription-plans' || path === '/smart-enroll/plans' || path === '/smart-enroll/projects' || path === '/smart-access/plans' || path === '/smart-access/projects') {
-            if (path === '/subscription-plans' || path === '/smart-enroll/plans' || path === '/smart-enroll/projects') {
+        } else if (path === '/subscription-plans' || path === '/smart-enroll/projects' || path === '/smart-access/projects') {
+            if (path === '/subscription-plans' || path === '/smart-enroll/projects') {
                 this._onboardingService.updateTaskStatus('subscribe_smart_enroll', 'VISITED').subscribe();
             }
-            if (path === '/subscription-plans' || path === '/smart-access/plans' || path === '/smart-access/projects') {
+            if (path === '/subscription-plans' || path === '/smart-access/projects') {
                 this._onboardingService.updateTaskStatus('subscribe_smart_access', 'VISITED').subscribe();
             }
         } else if (path === '/settings/billing-details') {

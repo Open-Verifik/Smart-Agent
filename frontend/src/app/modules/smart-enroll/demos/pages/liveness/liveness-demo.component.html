@@ -1,4 +1,4 @@
-<app-demo-page-shell sectionLink="/human-authn/demos" sectionLabelKey="nav.human_authn" demosLink="/human-authn/demos">
+<app-demo-page-shell sectionLink="/smart-enroll/demos" sectionLabelKey="nav.smart_enroll" demosLink="/smart-enroll/demos">
     <app-demo-stage-hero
         [eyebrow]="'smartEnrollDemos.demoStage.humanAuthn' | transloco"
         [title]="
@@ -162,7 +162,7 @@
                     <app-demo-result-actions
                         [secondaryLabel]="'smartEnrollDemos.liveness.tryAgain' | transloco"
                         [primaryLabel]="'smartEnrollDemos.common.backToDemos' | transloco"
-                        primaryRouterLink="/human-authn/demos"
+                        primaryRouterLink="/smart-enroll/demos"
                         (secondary)="reset()"
                     />
                 </div>
@@ -191,7 +191,7 @@
                             {{ 'smartEnrollDemos.common.addCredits' | transloco }}
                         </a>
                     } @else {
-                        <a routerLink="/human-authn/demos" class="demo-btn-primary demo-btn-inline">
+                        <a routerLink="/smart-enroll/demos" class="demo-btn-primary demo-btn-inline">
                             {{ 'smartEnrollDemos.common.backToDemos' | transloco }}
                             <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
                         </a>
