@@ -6,44 +6,44 @@ import {
   resolveSupportTicketEndpointPrefill,
   ticketCategoryUsesApiPicker,
   ticketSubjectSubtitle
-} from "./chunk-74RM3UWH.js";
+} from "./chunk-6DW5ACAC.js";
 import {
   SafeHtmlDirective,
   SupportRagService,
   formatSupportMarkdown,
   parseSmartAgentRouteContext
-} from "./chunk-DMQ7V7Q2.js";
+} from "./chunk-4XDNLK3S.js";
 import {
   isInsufficientCreditsError
 } from "./chunk-SMRM7GCJ.js";
 import {
   AttachmentService
-} from "./chunk-AKTBLLCD.js";
+} from "./chunk-SOX4WR4C.js";
 import {
   AllCommunityModule,
   ModuleRegistry
-} from "./chunk-KNVKUZYN.js";
+} from "./chunk-THEFABPY.js";
 import {
   FuseSplashScreenService
-} from "./chunk-RVACQQFN.js";
-import "./chunk-TEI7Q6TU.js";
+} from "./chunk-JI2GL5KN.js";
+import "./chunk-ZWPJH7TT.js";
 import {
   MatProgressBar,
   MatProgressBarModule
-} from "./chunk-W6VJZROB.js";
+} from "./chunk-YXATRM7L.js";
 import {
   AppNotificationsService,
   isSelfReferentialSmartAgentCta,
   openNotificationCta,
   resolveInAppCtaPath,
   shouldShowNotificationCta
-} from "./chunk-43PT7MZP.js";
+} from "./chunk-EZBHH2FY.js";
 import {
   QuickChatService
-} from "./chunk-G2MEG7JC.js";
+} from "./chunk-UC7VMUGC.js";
 import {
   OnboardingService
-} from "./chunk-3UIRMRUO.js";
+} from "./chunk-4OQALQ5Z.js";
 import {
   ONBOARDING_CATEGORIES,
   ONBOARDING_COUNTRIES,
@@ -78,14 +78,14 @@ import {
 } from "./chunk-74QTVVA5.js";
 import {
   MatDividerModule
-} from "./chunk-TRR3CQRF.js";
+} from "./chunk-OGSXOHSK.js";
 import {
   ResolvedSchemeService,
   SeasonalThemeService
-} from "./chunk-RVIRKJXS.js";
+} from "./chunk-XNCQJYRG.js";
 import {
   AgentWalletService
-} from "./chunk-5WNURDTU.js";
+} from "./chunk-ZY32KXI6.js";
 import {
   resolveStaffSeatLimit
 } from "./chunk-RAQ6FA2I.js";
@@ -97,14 +97,14 @@ import {
   MatAutocomplete,
   MatAutocompleteModule,
   MatAutocompleteTrigger
-} from "./chunk-WJY6FE6N.js";
+} from "./chunk-JZUTOTKB.js";
 import {
   SettingsService
-} from "./chunk-LWMA7QLG.js";
+} from "./chunk-VQ5EJGKF.js";
 import {
   MatSlideToggle,
   MatSlideToggleModule
-} from "./chunk-FPQIH32V.js";
+} from "./chunk-NFH7LBMG.js";
 import {
   extractClientSettingsPayload
 } from "./chunk-RVJA5PAN.js";
@@ -113,77 +113,77 @@ import {
 } from "./chunk-LLKZBS5Z.js";
 import {
   FuseMediaWatcherService
-} from "./chunk-AO37Y7OS.js";
+} from "./chunk-N5E2KRKS.js";
 import {
   FUSE_CONFIG,
   FuseConfigService
-} from "./chunk-LIPXAAYD.js";
+} from "./chunk-BX5XS3V5.js";
 import {
   DateTime,
   Info
-} from "./chunk-KEGR3TMU.js";
+} from "./chunk-6QCC24DR.js";
 import {
   DateAdapter,
   MAT_DATE_FORMATS,
   MAT_DATE_LOCALE
-} from "./chunk-UNVOLIH7.js";
+} from "./chunk-KAOY3D2J.js";
 import {
   FuseConfirmationService
-} from "./chunk-VDLNCPTX.js";
+} from "./chunk-OMLPKAVD.js";
 import {
   cloneDeep_default,
   compact_default,
   fromPairs_default,
   merge_default
-} from "./chunk-TM4RY5TI.js";
+} from "./chunk-QI2XHE3E.js";
 import {
   MatCheckbox,
   MatCheckboxModule
-} from "./chunk-B2QXEJLA.js";
-import "./chunk-ISZHKXZG.js";
+} from "./chunk-434WJCSD.js";
+import "./chunk-2CBYOEVB.js";
 import {
   RequestAccessDialogComponent,
   staffPermissionGuard
-} from "./chunk-SQ3TT54P.js";
+} from "./chunk-UZJNZTZO.js";
 import {
   MatMenu,
   MatMenuItem,
   MatMenuModule,
   MatMenuTrigger
-} from "./chunk-JJVQJFFO.js";
-import "./chunk-FQKE4M5F.js";
+} from "./chunk-JEW63HMO.js";
+import "./chunk-QNPQGPNL.js";
 import {
   MatTooltip,
   MatTooltipModule
-} from "./chunk-OF3FUPUM.js";
-import "./chunk-E4YIVMB3.js";
+} from "./chunk-RSNAJTRJ.js";
+import "./chunk-IR5K5GDB.js";
 import {
   AuthModalComponent
-} from "./chunk-CKLT5GVB.js";
+} from "./chunk-SMAPNJYI.js";
 import {
   WalletEncryptionService
-} from "./chunk-O7K2LS6W.js";
+} from "./chunk-263XHUXA.js";
 import {
   MatInput,
   MatInputModule
-} from "./chunk-J2FMUI47.js";
-import "./chunk-XQDXYOXK.js";
-import "./chunk-K65S2TGO.js";
+} from "./chunk-V5O5XDRI.js";
+import "./chunk-RA3CX753.js";
+import "./chunk-4XNUWOE4.js";
 import {
   MatOptgroup,
   MatOption,
   MatOptionModule
-} from "./chunk-7F66QTAM.js";
-import "./chunk-BTYSPUED.js";
+} from "./chunk-WF4LQYBZ.js";
+import "./chunk-LIVZONM4.js";
 import {
   MAT_FORM_FIELD_DEFAULT_OPTIONS,
   MatFormField,
   MatFormFieldModule,
   MatPrefix
-} from "./chunk-IA6ACO6P.js";
+} from "./chunk-KIDCOZ6S.js";
 import {
   fuseAnimations
-} from "./chunk-ECX4FIAF.js";
+} from "./chunk-ASPKA7US.js";
 import {
   AUTO_STYLE,
   AnimationBuilder,
@@ -194,10 +194,10 @@ import {
   sequence,
   style,
   ɵPRE_STYLE
-} from "./chunk-7CRCEUZP.js";
+} from "./chunk-FOHL7BMX.js";
 import {
   AuthApiService
-} from "./chunk-5VYFXFIO.js";
+} from "./chunk-XS3YI2SQ.js";
 import {
   isEndpointRestrictedRejection,
   isStaffRbacDeniedRejection,
@@ -208,38 +208,38 @@ import {
 import {
   MatProgressSpinner,
   MatProgressSpinnerModule
-} from "./chunk-UEDUUJ4L.js";
+} from "./chunk-LW5VPDEG.js";
 import {
   MatIcon,
   MatIconModule,
   MatIconRegistry
-} from "./chunk-QDSYXO72.js";
+} from "./chunk-KPJIDDLL.js";
 import {
   AccountEnvironmentService
-} from "./chunk-ORYHISME.js";
-import "./chunk-A5BJDLHN.js";
+} from "./chunk-TKHSV5E7.js";
+import "./chunk-ZGJZPJFV.js";
 import {
   MatSnackBar,
   MatSnackBarModule
-} from "./chunk-HO2MG2BD.js";
+} from "./chunk-IEDGIT2X.js";
 import {
   AuthService
-} from "./chunk-XEDYYBMH.js";
+} from "./chunk-YVHMLHMU.js";
 import {
   UserService
-} from "./chunk-SDA2GAT2.js";
+} from "./chunk-DWI6MM5S.js";
 import {
   AuthUtils,
   SessionService
-} from "./chunk-ZR4PLY7J.js";
+} from "./chunk-4RMNSJRL.js";
 import {
   SYSTEM_ROLE_METADATA,
   StaffPermissionService,
   defaultPermissionsForRole
-} from "./chunk-D2LQ7SSP.js";
+} from "./chunk-Y3TYLV2M.js";
 import {
   HttpWrapperService
-} from "./chunk-VSMCVSAC.js";
+} from "./chunk-3TKOBACE.js";
 import {
   isSafeHttpUrl,
   isSafeInternalPath,
@@ -254,24 +254,24 @@ import {
   MatDialogModule,
   MatDialogRef,
   MatDialogTitle
-} from "./chunk-VI4P22AJ.js";
-import "./chunk-QVB4GSRH.js";
+} from "./chunk-Q6MQA5OI.js";
+import "./chunk-RIXASSWT.js";
 import {
   MatButton,
   MatButtonModule,
   MatIconButton
-} from "./chunk-ZL5LUXBN.js";
+} from "./chunk-MRSOK62J.js";
 import {
   Overlay,
   ScrollStrategyOptions
-} from "./chunk-ZYJCHLOK.js";
+} from "./chunk-MKGZMPVI.js";
 import {
   coerceBooleanProperty
-} from "./chunk-5ZLMNQ7X.js";
+} from "./chunk-M4TWH46J.js";
 import {
   MATERIAL_SANITY_CHECKS,
   Platform
-} from "./chunk-HLKARXJJ.js";
+} from "./chunk-VQSFOSSA.js";
 import {
   DefaultValueAccessor,
   FormControlDirective,
@@ -280,7 +280,7 @@ import {
   NgModel,
   ReactiveFormsModule,
   UntypedFormControl
-} from "./chunk-XSG62WKF.js";
+} from "./chunk-2WYJ6R7E.js";
 import {
   TranslocoModule,
   TranslocoPipe,
@@ -288,7 +288,7 @@ import {
   provideTransloco,
   takeUntilDestroyed,
   toSignal
-} from "./chunk-QWSFT3VT.js";
+} from "./chunk-MTVFKSFA.js";
 import {
   ActivatedRoute,
   NavigationEnd,
@@ -298,7 +298,7 @@ import {
   RouterOutlet,
   provideRouter,
   withInMemoryScrolling
-} from "./chunk-3IWEH3PB.js";
+} from "./chunk-6EMV4K5Y.js";
 import {
   environment
 } from "./chunk-E7WJJ6NH.js";
@@ -440,7 +440,7 @@ import {
   ɵɵtextInterpolate2,
   ɵɵviewQuery,
   ɵɵviewQuerySignal
-} from "./chunk-QFOMXKRG.js";
+} from "./chunk-ZLFIHVQ6.js";
 import {
   __async,
   __objRest,
@@ -2403,7 +2403,7 @@ var OnboardingWizardService = class _OnboardingWizardService {
     }
     this._authModalPending = true;
     this.authModalOpen.set(true);
-    void import("./chunk-UA2QBMYI.js").then(({ AuthModalComponent: AuthModalComponent2 }) => {
+    void import("./chunk-NLOOWXOQ.js").then(({ AuthModalComponent: AuthModalComponent2 }) => {
       this._authModalPending = false;
       const dialogRef = this._matDialog.open(AuthModalComponent2, {
         id: "verifik-onboarding-auth-modal",
@@ -5524,7 +5524,7 @@ var AppComponent = class _AppComponent {
   (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(AppComponent, { className: "AppComponent", filePath: "src/app/app.component.ts", lineNumber: 19 });
 })();
 
-// ../../../../../Users/user1/verifik/Smart-Agent/frontend/node_modules/@angular/material-luxon-adapter/fesm2022/material-luxon-adapter.mjs
+// ../../../../../../Users/user1/verifik/Smart-Agent/frontend/node_modules/@angular/material-luxon-adapter/fesm2022/material-luxon-adapter.mjs
 var MAT_LUXON_DATE_ADAPTER_OPTIONS = new InjectionToken("MAT_LUXON_DATE_ADAPTER_OPTIONS", {
   providedIn: "root",
   factory: MAT_LUXON_DATE_ADAPTER_OPTIONS_FACTORY
@@ -5841,7 +5841,7 @@ function provideLuxonDateAdapter(formats = MAT_LUXON_DATE_FORMATS) {
   }];
 }
 
-// ../../../../../Users/user1/verifik/Smart-Agent/frontend/node_modules/@angular/animations/fesm2022/util-D9FfmVnv.mjs
+// ../../../../../../Users/user1/verifik/Smart-Agent/frontend/node_modules/@angular/animations/fesm2022/util-D9FfmVnv.mjs
 var LINE_START = "\n - ";
 function invalidTimingValue(exp) {
   return new RuntimeError(3e3, ngDevMode && `The provided timing value "${exp}" is invalid.`);
@@ -6297,7 +6297,7 @@ function computeStyle(element, prop) {
   return window.getComputedStyle(element)[prop];
 }
 
-// ../../../../../Users/user1/verifik/Smart-Agent/frontend/node_modules/@angular/animations/fesm2022/browser.mjs
+// ../../../../../../Users/user1/verifik/Smart-Agent/frontend/node_modules/@angular/animations/fesm2022/browser.mjs
 var NoopAnimationDriver = class _NoopAnimationDriver {
   /**
    * @returns Whether `prop` is a valid CSS property
@@ -9846,7 +9846,7 @@ var AnimationRendererFactory = class {
   }
 };
 
-// ../../../../../Users/user1/verifik/Smart-Agent/frontend/node_modules/@angular/platform-browser/fesm2022/animations.mjs
+// ../../../../../../Users/user1/verifik/Smart-Agent/frontend/node_modules/@angular/platform-browser/fesm2022/animations.mjs
 var InjectableAnimationEngine = class _InjectableAnimationEngine extends AnimationEngine {
   // The `ApplicationRef` is injected here explicitly to force the dependency ordering.
   // Since the `ApplicationRef` should be created earlier before the `AnimationEngine`, they
@@ -11768,7 +11768,7 @@ var SettingsComponent = class _SettingsComponent {
       MatTooltip,
       TranslocoModule,
       TranslocoPipe
-    ], styles: ["/* angular:styles/component:scss;b15028c51fade7e1b34dce133b2d4ac47bcb143f44d3acfeff9e308479b827c3;/private/tmp/promote-wave/Smart-Agent-dev-dist/frontend/src/app/layout/common/settings/settings.component.ts */\nsettings {\n  position: static;\n  display: block;\n  flex: none;\n  width: auto;\n}\n/*# sourceMappingURL=settings.component.css.map */\n"], encapsulation: 2 });
+    ], styles: ["/* angular:styles/component:scss;b15028c51fade7e1b34dce133b2d4ac47bcb143f44d3acfeff9e308479b827c3;/private/tmp/promote-scan-list/smart-agent/dev/frontend/src/app/layout/common/settings/settings.component.ts */\nsettings {\n  position: static;\n  display: block;\n  flex: none;\n  width: auto;\n}\n/*# sourceMappingURL=settings.component.css.map */\n"], encapsulation: 2 });
   }
 };
 (() => {
@@ -12429,7 +12429,7 @@ var SettingsComponent = class _SettingsComponent {
         </div>
     </div>
 </fuse-drawer>
-`, styles: ["/* angular:styles/component:scss;b15028c51fade7e1b34dce133b2d4ac47bcb143f44d3acfeff9e308479b827c3;/private/tmp/promote-wave/Smart-Agent-dev-dist/frontend/src/app/layout/common/settings/settings.component.ts */\nsettings {\n  position: static;\n  display: block;\n  flex: none;\n  width: auto;\n}\n/*# sourceMappingURL=settings.component.css.map */\n"] }]
+`, styles: ["/* angular:styles/component:scss;b15028c51fade7e1b34dce133b2d4ac47bcb143f44d3acfeff9e308479b827c3;/private/tmp/promote-scan-list/smart-agent/dev/frontend/src/app/layout/common/settings/settings.component.ts */\nsettings {\n  position: static;\n  display: block;\n  flex: none;\n  width: auto;\n}\n/*# sourceMappingURL=settings.component.css.map */\n"] }]
   }], () => [{ type: Router }, { type: FuseConfigService }], null);
 })();
 (() => {
@@ -15853,7 +15853,7 @@ var ScrollbarPosition = class {
   }
 };
 
-// ../../../../../Users/user1/verifik/Smart-Agent/frontend/node_modules/perfect-scrollbar/dist/perfect-scrollbar.esm.js
+// ../../../../../../Users/user1/verifik/Smart-Agent/frontend/node_modules/perfect-scrollbar/dist/perfect-scrollbar.esm.js
 function get(element) {
   return getComputedStyle(element);
 }
@@ -23429,7 +23429,7 @@ var AccountVerificationStripComponent = class _AccountVerificationStripComponent
                 </div>
             </section>
         }
-    `, styles: ["/* angular:styles/component:scss;7dc573952f3521f0e769c99cb9d1cb4ac421bb9dbbd3646bfec564998dbab44c;/private/tmp/promote-wave/Smart-Agent-dev-dist/frontend/src/app/layout/common/account-strips/account-verification-strip.component.ts */\n:host {\n  display: contents;\n}\n.verification-strip {\n  --strip-ink: #f8fafc;\n  --strip-muted: #cbd5e1;\n  position: relative;\n  isolation: isolate;\n  display: grid;\n  grid-template-columns: minmax(170px, 0.7fr) minmax(420px, 1.6fr) auto;\n  align-items: center;\n  gap: 20px;\n  width: 100%;\n  min-height: 72px;\n  overflow: hidden;\n  border-bottom: 1px solid rgba(125, 211, 252, 0.18);\n  background:\n    linear-gradient(\n      110deg,\n      rgba(14, 116, 144, 0.22),\n      transparent 32%),\n    linear-gradient(\n      90deg,\n      #07111f 0%,\n      #0b1728 52%,\n      #07111f 100%);\n  padding: 10px 20px;\n  color: var(--strip-ink);\n  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);\n}\n.verification-strip__glow {\n  position: absolute;\n  z-index: -1;\n  top: -70px;\n  right: 12%;\n  width: 260px;\n  height: 150px;\n  border-radius: 999px;\n  background: rgba(34, 211, 238, 0.12);\n  filter: blur(42px);\n  pointer-events: none;\n}\n.verification-strip__intro,\n.journey-step__copy {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n}\n.verification-strip__intro {\n  gap: 2px;\n}\n.verification-strip__eyebrow {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  color: #67e8f9;\n  font-size: 10px;\n  font-weight: 800;\n  letter-spacing: 0.12em;\n  line-height: 1;\n  text-transform: uppercase;\n}\n.verification-strip__eyebrow mat-icon {\n  width: 14px;\n  height: 14px;\n  font-size: 14px;\n}\n.verification-strip__title {\n  overflow: hidden;\n  color: white;\n  font-size: 15px;\n  font-weight: 750;\n  line-height: 1.25;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.verification-strip__journey {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  justify-content: center;\n  gap: 10px;\n}\n.journey-step {\n  display: flex;\n  min-width: 0;\n  max-width: 290px;\n  align-items: center;\n  gap: 9px;\n}\n.journey-step__number {\n  display: inline-flex;\n  width: 30px;\n  height: 30px;\n  flex: 0 0 30px;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid rgba(103, 232, 249, 0.38);\n  border-radius: 10px;\n  background: rgba(8, 145, 178, 0.16);\n  color: #a5f3fc;\n  font-size: 12px;\n  font-weight: 800;\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);\n}\n.journey-step__number mat-icon {\n  width: 16px;\n  height: 16px;\n  font-size: 16px;\n}\n.journey-step--pending .journey-step__number {\n  border-color: rgba(251, 191, 36, 0.4);\n  background: rgba(245, 158, 11, 0.14);\n  color: #fde68a;\n}\n.journey-step--warn .journey-step__number {\n  border-color: rgba(249, 115, 22, 0.45);\n  background: rgba(234, 88, 12, 0.18);\n  color: #fed7aa;\n}\n.verification-strip--tier1 {\n  min-height: 58px;\n  border-bottom-color: rgba(52, 211, 153, 0.22);\n  background:\n    linear-gradient(\n      110deg,\n      rgba(16, 185, 129, 0.16),\n      transparent 34%),\n    linear-gradient(\n      90deg,\n      #071419 0%,\n      #0b1f26 52%,\n      #071419 100%);\n}\n.verification-strip__eyebrow--emerald {\n  color: #6ee7b7;\n}\n.verification-strip__tier1-copy {\n  color: var(--strip-muted);\n  font-size: 12px;\n  line-height: 1.35;\n  text-align: center;\n}\n.verification-strip__ghost {\n  display: inline-flex;\n  min-height: 34px;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid rgba(148, 163, 184, 0.35);\n  border-radius: 10px;\n  padding: 0 12px;\n  color: #e2e8f0;\n  font-size: 11px;\n  font-weight: 700;\n  line-height: 1;\n  text-decoration: none;\n  transition: border-color 150ms ease, background 150ms ease;\n}\n.verification-strip__ghost:hover {\n  border-color: rgba(226, 232, 240, 0.65);\n  background: rgba(255, 255, 255, 0.08);\n}\n.verification-strip__dismiss {\n  width: 30px !important;\n  height: 30px !important;\n  color: #94a3b8 !important;\n}\n.verification-strip__dismiss:hover {\n  color: #f8fafc !important;\n}\n.journey-step--credits .journey-step__number {\n  border-color: rgba(52, 211, 153, 0.38);\n  background: rgba(16, 185, 129, 0.14);\n  color: #a7f3d0;\n}\n.journey-step__copy {\n  gap: 1px;\n}\n.journey-step__copy strong {\n  overflow: hidden;\n  color: #f8fafc;\n  font-size: 12px;\n  font-weight: 750;\n  line-height: 1.25;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.journey-step__copy span {\n  display: -webkit-box;\n  overflow: hidden;\n  color: var(--strip-muted);\n  font-size: 10.5px;\n  line-height: 1.25;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 2;\n}\n.verification-strip__arrow {\n  width: 16px;\n  height: 16px;\n  flex: 0 0 16px;\n  color: #475569;\n  font-size: 16px;\n}\n.verification-strip__actions {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  white-space: nowrap;\n}\n.verification-strip__secondary {\n  display: inline-flex;\n  min-height: 36px;\n  align-items: center;\n  justify-content: center;\n  gap: 7px;\n  border: 1px solid rgba(103, 232, 249, 0.75);\n  border-radius: 10px;\n  background: rgba(207, 250, 254, 0.96);\n  padding: 0 15px;\n  color: #083344;\n  font-size: 11px;\n  font-weight: 800;\n  line-height: 1;\n  text-decoration: none;\n  box-shadow: 0 6px 18px rgba(6, 182, 212, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7);\n  transition:\n    background 150ms ease,\n    border-color 150ms ease,\n    transform 150ms ease;\n}\n.verification-strip__secondary:hover {\n  border-color: #a5f3fc;\n  background: #ecfeff;\n  color: #083344;\n  transform: translateY(-1px);\n}\n.verification-strip__secondary:focus-visible {\n  outline: 2px solid #67e8f9;\n  outline-offset: 2px;\n}\n.verification-strip__primary {\n  border-radius: 10px;\n  background: #f8fafc !important;\n  color: #0f172a !important;\n  font-size: 11px;\n  font-weight: 800;\n  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.18);\n}\n.verification-strip__primary:not(:disabled):hover {\n  background: #cffafe !important;\n}\n.verification-strip__primary mat-icon,\n.verification-strip__secondary mat-icon {\n  width: 16px;\n  height: 16px;\n  font-size: 16px;\n}\n@media (max-width: 1100px) {\n  .verification-strip {\n    grid-template-columns: minmax(150px, 0.7fr) minmax(330px, 1.3fr) auto;\n    gap: 12px;\n    padding-inline: 14px;\n  }\n  .journey-step__copy span,\n  .verification-strip__secondary mat-icon {\n    display: none;\n  }\n}\n@media (max-width: 760px) {\n  .verification-strip {\n    grid-template-columns: 1fr auto;\n    min-height: 64px;\n  }\n  .verification-strip__intro {\n    display: none;\n  }\n  .verification-strip__journey {\n    justify-content: flex-start;\n  }\n}\n@media (max-width: 560px) {\n  .verification-strip {\n    grid-template-columns: 1fr;\n    gap: 8px;\n    padding-block: 10px;\n  }\n  .verification-strip__journey {\n    justify-content: center;\n  }\n  .verification-strip__actions {\n    justify-content: stretch;\n  }\n  .verification-strip__actions > * {\n    flex: 1 1 0;\n  }\n}\n/*# sourceMappingURL=account-verification-strip.component.css.map */\n"] }]
+    `, styles: ["/* angular:styles/component:scss;7dc573952f3521f0e769c99cb9d1cb4ac421bb9dbbd3646bfec564998dbab44c;/private/tmp/promote-scan-list/smart-agent/dev/frontend/src/app/layout/common/account-strips/account-verification-strip.component.ts */\n:host {\n  display: contents;\n}\n.verification-strip {\n  --strip-ink: #f8fafc;\n  --strip-muted: #cbd5e1;\n  position: relative;\n  isolation: isolate;\n  display: grid;\n  grid-template-columns: minmax(170px, 0.7fr) minmax(420px, 1.6fr) auto;\n  align-items: center;\n  gap: 20px;\n  width: 100%;\n  min-height: 72px;\n  overflow: hidden;\n  border-bottom: 1px solid rgba(125, 211, 252, 0.18);\n  background:\n    linear-gradient(\n      110deg,\n      rgba(14, 116, 144, 0.22),\n      transparent 32%),\n    linear-gradient(\n      90deg,\n      #07111f 0%,\n      #0b1728 52%,\n      #07111f 100%);\n  padding: 10px 20px;\n  color: var(--strip-ink);\n  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);\n}\n.verification-strip__glow {\n  position: absolute;\n  z-index: -1;\n  top: -70px;\n  right: 12%;\n  width: 260px;\n  height: 150px;\n  border-radius: 999px;\n  background: rgba(34, 211, 238, 0.12);\n  filter: blur(42px);\n  pointer-events: none;\n}\n.verification-strip__intro,\n.journey-step__copy {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n}\n.verification-strip__intro {\n  gap: 2px;\n}\n.verification-strip__eyebrow {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  color: #67e8f9;\n  font-size: 10px;\n  font-weight: 800;\n  letter-spacing: 0.12em;\n  line-height: 1;\n  text-transform: uppercase;\n}\n.verification-strip__eyebrow mat-icon {\n  width: 14px;\n  height: 14px;\n  font-size: 14px;\n}\n.verification-strip__title {\n  overflow: hidden;\n  color: white;\n  font-size: 15px;\n  font-weight: 750;\n  line-height: 1.25;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.verification-strip__journey {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  justify-content: center;\n  gap: 10px;\n}\n.journey-step {\n  display: flex;\n  min-width: 0;\n  max-width: 290px;\n  align-items: center;\n  gap: 9px;\n}\n.journey-step__number {\n  display: inline-flex;\n  width: 30px;\n  height: 30px;\n  flex: 0 0 30px;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid rgba(103, 232, 249, 0.38);\n  border-radius: 10px;\n  background: rgba(8, 145, 178, 0.16);\n  color: #a5f3fc;\n  font-size: 12px;\n  font-weight: 800;\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);\n}\n.journey-step__number mat-icon {\n  width: 16px;\n  height: 16px;\n  font-size: 16px;\n}\n.journey-step--pending .journey-step__number {\n  border-color: rgba(251, 191, 36, 0.4);\n  background: rgba(245, 158, 11, 0.14);\n  color: #fde68a;\n}\n.journey-step--warn .journey-step__number {\n  border-color: rgba(249, 115, 22, 0.45);\n  background: rgba(234, 88, 12, 0.18);\n  color: #fed7aa;\n}\n.verification-strip--tier1 {\n  min-height: 58px;\n  border-bottom-color: rgba(52, 211, 153, 0.22);\n  background:\n    linear-gradient(\n      110deg,\n      rgba(16, 185, 129, 0.16),\n      transparent 34%),\n    linear-gradient(\n      90deg,\n      #071419 0%,\n      #0b1f26 52%,\n      #071419 100%);\n}\n.verification-strip__eyebrow--emerald {\n  color: #6ee7b7;\n}\n.verification-strip__tier1-copy {\n  color: var(--strip-muted);\n  font-size: 12px;\n  line-height: 1.35;\n  text-align: center;\n}\n.verification-strip__ghost {\n  display: inline-flex;\n  min-height: 34px;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid rgba(148, 163, 184, 0.35);\n  border-radius: 10px;\n  padding: 0 12px;\n  color: #e2e8f0;\n  font-size: 11px;\n  font-weight: 700;\n  line-height: 1;\n  text-decoration: none;\n  transition: border-color 150ms ease, background 150ms ease;\n}\n.verification-strip__ghost:hover {\n  border-color: rgba(226, 232, 240, 0.65);\n  background: rgba(255, 255, 255, 0.08);\n}\n.verification-strip__dismiss {\n  width: 30px !important;\n  height: 30px !important;\n  color: #94a3b8 !important;\n}\n.verification-strip__dismiss:hover {\n  color: #f8fafc !important;\n}\n.journey-step--credits .journey-step__number {\n  border-color: rgba(52, 211, 153, 0.38);\n  background: rgba(16, 185, 129, 0.14);\n  color: #a7f3d0;\n}\n.journey-step__copy {\n  gap: 1px;\n}\n.journey-step__copy strong {\n  overflow: hidden;\n  color: #f8fafc;\n  font-size: 12px;\n  font-weight: 750;\n  line-height: 1.25;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.journey-step__copy span {\n  display: -webkit-box;\n  overflow: hidden;\n  color: var(--strip-muted);\n  font-size: 10.5px;\n  line-height: 1.25;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 2;\n}\n.verification-strip__arrow {\n  width: 16px;\n  height: 16px;\n  flex: 0 0 16px;\n  color: #475569;\n  font-size: 16px;\n}\n.verification-strip__actions {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  white-space: nowrap;\n}\n.verification-strip__secondary {\n  display: inline-flex;\n  min-height: 36px;\n  align-items: center;\n  justify-content: center;\n  gap: 7px;\n  border: 1px solid rgba(103, 232, 249, 0.75);\n  border-radius: 10px;\n  background: rgba(207, 250, 254, 0.96);\n  padding: 0 15px;\n  color: #083344;\n  font-size: 11px;\n  font-weight: 800;\n  line-height: 1;\n  text-decoration: none;\n  box-shadow: 0 6px 18px rgba(6, 182, 212, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7);\n  transition:\n    background 150ms ease,\n    border-color 150ms ease,\n    transform 150ms ease;\n}\n.verification-strip__secondary:hover {\n  border-color: #a5f3fc;\n  background: #ecfeff;\n  color: #083344;\n  transform: translateY(-1px);\n}\n.verification-strip__secondary:focus-visible {\n  outline: 2px solid #67e8f9;\n  outline-offset: 2px;\n}\n.verification-strip__primary {\n  border-radius: 10px;\n  background: #f8fafc !important;\n  color: #0f172a !important;\n  font-size: 11px;\n  font-weight: 800;\n  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.18);\n}\n.verification-strip__primary:not(:disabled):hover {\n  background: #cffafe !important;\n}\n.verification-strip__primary mat-icon,\n.verification-strip__secondary mat-icon {\n  width: 16px;\n  height: 16px;\n  font-size: 16px;\n}\n@media (max-width: 1100px) {\n  .verification-strip {\n    grid-template-columns: minmax(150px, 0.7fr) minmax(330px, 1.3fr) auto;\n    gap: 12px;\n    padding-inline: 14px;\n  }\n  .journey-step__copy span,\n  .verification-strip__secondary mat-icon {\n    display: none;\n  }\n}\n@media (max-width: 760px) {\n  .verification-strip {\n    grid-template-columns: 1fr auto;\n    min-height: 64px;\n  }\n  .verification-strip__intro {\n    display: none;\n  }\n  .verification-strip__journey {\n    justify-content: flex-start;\n  }\n}\n@media (max-width: 560px) {\n  .verification-strip {\n    grid-template-columns: 1fr;\n    gap: 8px;\n    padding-block: 10px;\n  }\n  .verification-strip__journey {\n    justify-content: center;\n  }\n  .verification-strip__actions {\n    justify-content: stretch;\n  }\n  .verification-strip__actions > * {\n    flex: 1 1 0;\n  }\n}\n/*# sourceMappingURL=account-verification-strip.component.css.map */\n"] }]
   }], null, null);
 })();
 (() => {
@@ -23507,7 +23507,7 @@ var SandboxNoticeStripComponent = class _SandboxNoticeStripComponent {
                 </button>
             </div>
         }
-    `, styles: ["/* angular:styles/component:scss;c56154a65d2f25aeb30f9e3d4fddc8d29a75b1cfe211ec52ebd65b8c2849fb61;/private/tmp/promote-wave/Smart-Agent-dev-dist/frontend/src/app/layout/common/account-strips/sandbox-notice-strip.component.ts */\n:host {\n  display: contents;\n}\n/*# sourceMappingURL=sandbox-notice-strip.component.css.map */\n"] }]
+    `, styles: ["/* angular:styles/component:scss;c56154a65d2f25aeb30f9e3d4fddc8d29a75b1cfe211ec52ebd65b8c2849fb61;/private/tmp/promote-scan-list/smart-agent/dev/frontend/src/app/layout/common/account-strips/sandbox-notice-strip.component.ts */\n:host {\n  display: contents;\n}\n/*# sourceMappingURL=sandbox-notice-strip.component.css.map */\n"] }]
   }], null, null);
 })();
 (() => {
@@ -23625,7 +23625,7 @@ var ProductionModeToggleComponent = class _ProductionModeToggleComponent {
                 ></mat-slide-toggle>
             </div>
         }
-    `, styles: ["/* angular:styles/component:scss;c56154a65d2f25aeb30f9e3d4fddc8d29a75b1cfe211ec52ebd65b8c2849fb61;/private/tmp/promote-wave/Smart-Agent-dev-dist/frontend/src/app/layout/common/account-strips/production-mode-toggle.component.ts */\n:host {\n  display: contents;\n}\n/*# sourceMappingURL=production-mode-toggle.component.css.map */\n"] }]
+    `, styles: ["/* angular:styles/component:scss;c56154a65d2f25aeb30f9e3d4fddc8d29a75b1cfe211ec52ebd65b8c2849fb61;/private/tmp/promote-scan-list/smart-agent/dev/frontend/src/app/layout/common/account-strips/production-mode-toggle.component.ts */\n:host {\n  display: contents;\n}\n/*# sourceMappingURL=production-mode-toggle.component.css.map */\n"] }]
   }], null, null);
 })();
 (() => {
@@ -25362,7 +25362,7 @@ var SupportNavButtonComponent = class _SupportNavButtonComponent {
         >
             <mat-icon [svgIcon]="'heroicons_outline:lifebuoy'"></mat-icon>
         </button>
-    `, styles: ["/* angular:styles/component:scss;c56154a65d2f25aeb30f9e3d4fddc8d29a75b1cfe211ec52ebd65b8c2849fb61;/private/tmp/promote-wave/Smart-Agent-dev-dist/frontend/src/app/layout/common/support-nav-button/support-nav-button.component.ts */\n:host {\n  display: contents;\n}\n/*# sourceMappingURL=support-nav-button.component.css.map */\n"] }]
+    `, styles: ["/* angular:styles/component:scss;c56154a65d2f25aeb30f9e3d4fddc8d29a75b1cfe211ec52ebd65b8c2849fb61;/private/tmp/promote-scan-list/smart-agent/dev/frontend/src/app/layout/common/support-nav-button/support-nav-button.component.ts */\n:host {\n  display: contents;\n}\n/*# sourceMappingURL=support-nav-button.component.css.map */\n"] }]
   }], null, null);
 })();
 (() => {
@@ -27472,7 +27472,7 @@ var VerifikSeasonalLogoComponent = class _VerifikSeasonalLogoComponent {
                 </svg>
             }
         </span>
-    `, styles: ["/* angular:styles/component:scss;a7fb534676d3280c6c9022bbfd8ec90a86857fafee594b1d505c9c02b5212075;/private/tmp/promote-wave/Smart-Agent-dev-dist/frontend/src/app/layout/common/seasonal-logo/seasonal-logo.component.ts */\n:host {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n.seasonal-logo__hat {\n  position: absolute;\n  height: auto;\n  aspect-ratio: 64/56;\n  filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.28));\n  transform-origin: center center;\n  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);\n}\n:host-context(.dark) .seasonal-logo__hat {\n  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));\n}\n.seasonal-logo:hover .seasonal-logo__hat {\n  transform: rotate(6deg) translateY(-1px);\n}\n.seasonal-logo__hat--icon {\n  top: -27%;\n  right: -27%;\n  width: 70%;\n}\n.seasonal-logo__hat--wordmark {\n  top: -32%;\n  left: 14.5%;\n  width: 21%;\n}\n@media (prefers-reduced-motion: reduce) {\n  .seasonal-logo__hat {\n    transition: none;\n  }\n}\n/*# sourceMappingURL=seasonal-logo.component.css.map */\n"] }]
+    `, styles: ["/* angular:styles/component:scss;a7fb534676d3280c6c9022bbfd8ec90a86857fafee594b1d505c9c02b5212075;/private/tmp/promote-scan-list/smart-agent/dev/frontend/src/app/layout/common/seasonal-logo/seasonal-logo.component.ts */\n:host {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n.seasonal-logo__hat {\n  position: absolute;\n  height: auto;\n  aspect-ratio: 64/56;\n  filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.28));\n  transform-origin: center center;\n  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);\n}\n:host-context(.dark) .seasonal-logo__hat {\n  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));\n}\n.seasonal-logo:hover .seasonal-logo__hat {\n  transform: rotate(6deg) translateY(-1px);\n}\n.seasonal-logo__hat--icon {\n  top: -27%;\n  right: -27%;\n  width: 70%;\n}\n.seasonal-logo__hat--wordmark {\n  top: -32%;\n  left: 14.5%;\n  width: 21%;\n}\n@media (prefers-reduced-motion: reduce) {\n  .seasonal-logo__hat {\n    transition: none;\n  }\n}\n/*# sourceMappingURL=seasonal-logo.component.css.map */\n"] }]
   }], null, null);
 })();
 (() => {
@@ -31561,37 +31561,37 @@ var appRoutes = [
   // Bridge route for SSO authentication (no layout wrapper)
   {
     path: "bridge",
-    loadChildren: () => import("./chunk-TDZUHIQ7.js").then((m) => m.default)
+    loadChildren: () => import("./chunk-TWSJNTK7.js").then((m) => m.default)
   },
   // Consent popup handoff for Verifik Docs live API testing (no layout wrapper)
   {
     path: "auth/docs-connect",
-    loadComponent: () => import("./chunk-XZIHXZEV.js").then((m) => m.DocsConnectComponent)
+    loadComponent: () => import("./chunk-LMNRB4GE.js").then((m) => m.DocsConnectComponent)
   },
   {
     path: "proposal",
-    loadChildren: () => import("./chunk-KXQHGVKE.js").then((m) => m.default)
+    loadChildren: () => import("./chunk-IDLMIKDX.js").then((m) => m.default)
   },
   {
     path: "pay/return",
-    loadComponent: () => import("./chunk-QXEEESIR.js").then((m) => m.PaymentReturnComponent)
+    loadComponent: () => import("./chunk-GRVH4SZ7.js").then((m) => m.PaymentReturnComponent)
   },
   {
     path: "smart-access-callback",
-    loadComponent: () => import("./chunk-6JFN2SPM.js").then((m) => m.SmartAccessCallbackComponent)
+    loadComponent: () => import("./chunk-AIZUGREQ.js").then((m) => m.SmartAccessCallbackComponent)
   },
   {
     path: "smart-access-preview",
-    loadComponent: () => import("./chunk-6JFN2SPM.js").then((m) => m.SmartAccessCallbackComponent)
+    loadComponent: () => import("./chunk-AIZUGREQ.js").then((m) => m.SmartAccessCallbackComponent)
   },
   /** Standalone plate report (no Verifik shell — for public / white-label domains). */
   {
     path: "reporte-placa",
-    loadChildren: () => import("./chunk-ABTN53J7.js").then((m) => m.default)
+    loadChildren: () => import("./chunk-KKEXT6BW.js").then((m) => m.default)
   },
   {
     path: "informe-vehicular",
-    loadChildren: () => import("./chunk-ABTN53J7.js").then((m) => m.default)
+    loadChildren: () => import("./chunk-KKEXT6BW.js").then((m) => m.default)
   },
   // Redirect empty path to '/home'
   { path: "", pathMatch: "full", redirectTo: "home" },
@@ -31605,65 +31605,65 @@ var appRoutes = [
     children: [
       {
         path: "access-restricted",
-        loadComponent: () => import("./chunk-GVQUF3RV.js").then((m) => m.AccessRestrictedComponent)
+        loadComponent: () => import("./chunk-XC5D4SFH.js").then((m) => m.AccessRestrictedComponent)
       },
       {
         path: "home",
         canActivate: [staffPermissionGuard],
         data: { permission: { resource: "home" } },
-        loadChildren: () => import("./chunk-C7KBGB65.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-DLSXVQFE.js").then((m) => m.default)
       },
       {
         path: "chat",
         canActivate: [staffPermissionGuard],
         data: { permission: { resource: "smartCheckPlayground" } },
-        loadChildren: () => import("./chunk-G5MIIM7X.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-GNS2XMSJ.js").then((m) => m.default)
       },
       {
         path: "postman",
         canActivate: [staffPermissionGuard],
         data: { permission: { resource: "smartCheckPlayground" } },
-        loadChildren: () => import("./chunk-RELGKJOA.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-52N3FVHD.js").then((m) => m.default)
       },
       {
         path: "check-list",
         canActivate: [staffPermissionGuard],
         data: { permission: { resource: "smartCheckLists" } },
-        loadChildren: () => import("./chunk-6TLXKHDW.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-2BIBWC27.js").then((m) => m.default)
       },
       {
         path: "zelf-id",
         canActivate: [staffPermissionGuard],
         data: { permission: { resource: "humanAuthn" } },
-        loadChildren: () => import("./chunk-A5OHJ3Q5.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-3BOJ3KWD.js").then((m) => m.default)
       },
       {
         path: "history",
         canActivate: [staffPermissionGuard],
         data: { permission: { resource: "smartCheckHistory" } },
-        loadChildren: () => import("./chunk-FXDQFTZC.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-NLVSOCU3.js").then((m) => m.default)
       },
       {
         path: "settings",
-        loadChildren: () => import("./chunk-HI5TKWXW.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-Y2BVWUOT.js").then((m) => m.default)
       },
       {
         path: "smart-batch",
-        loadChildren: () => import("./chunk-TSPHEAKT.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-QAW3XSZD.js").then((m) => m.default)
       },
       {
         path: "smart-reports",
-        loadChildren: () => import("./chunk-TSPHEAKT.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-QAW3XSZD.js").then((m) => m.default)
       },
       {
         path: "smart-fleet",
-        loadChildren: () => import("./chunk-ZPPMZ2SY.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-AGTILBSJ.js").then((m) => m.default)
       },
       {
         path: "subscription-plans",
         canActivate: [staffPermissionGuard],
         data: { permission: { resource: "billingSubscriptions" } },
-        loadChildren: () => import("./chunk-Z4RGRC73.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-VU6LU2U5.js").then((m) => m.default)
       },
       {
         path: "billing",
@@ -31674,23 +31674,23 @@ var appRoutes = [
         path: "add-credits",
         canActivate: [staffPermissionGuard],
         data: { permission: { resource: "billingCredits" } },
-        loadChildren: () => import("./chunk-H4SN67Y6.js").then((m) => m.ADD_CREDITS_ROUTES)
+        loadChildren: () => import("./chunk-462AQGTM.js").then((m) => m.ADD_CREDITS_ROUTES)
       },
       {
         path: "smart-access",
-        loadChildren: () => import("./chunk-T6STKQRJ.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-ZSOGBBT4.js").then((m) => m.default)
       },
       {
         path: "smart-links",
-        loadChildren: () => import("./chunk-RTZUWATO.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-RMAMNGZU.js").then((m) => m.default)
       },
       {
         path: "smart-enroll",
-        loadChildren: () => import("./chunk-2LOCTNW3.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-EA6QVJVW.js").then((m) => m.default)
       },
       {
         path: "smart-business",
-        loadChildren: () => import("./chunk-RANGTLEB.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-TBGXNLJ4.js").then((m) => m.default)
       },
       {
         path: "human-authn",
@@ -31698,29 +31698,29 @@ var appRoutes = [
       },
       {
         path: "smart-monitor",
-        loadChildren: () => import("./chunk-CDZWOO7I.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-F6R2BABK.js").then((m) => m.default)
       },
       {
         path: "smart-tools",
-        loadChildren: () => import("./chunk-M5WMHR37.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-6HTA2IRS.js").then((m) => m.default)
       },
       {
         path: "support",
         canActivate: [staffPermissionGuard],
         data: { permission: { resource: "supportTickets", action: "read" } },
-        loadComponent: () => import("./chunk-YHDWILKQ.js").then((m) => m.SupportCenterPageComponent)
+        loadComponent: () => import("./chunk-OFYRJDMB.js").then((m) => m.SupportCenterPageComponent)
       },
       {
         path: "support/guides/:articleId",
         canActivate: [staffPermissionGuard],
         data: { permission: { resource: "supportTickets", action: "read" } },
-        loadComponent: () => import("./chunk-SHDZCHTT.js").then((m) => m.SupportGuideDetailPageComponent)
+        loadComponent: () => import("./chunk-YKFZIVWY.js").then((m) => m.SupportGuideDetailPageComponent)
       },
       {
         path: "support/:ticketId",
         canActivate: [staffPermissionGuard],
         data: { permission: { resource: "supportTickets", action: "read" } },
-        loadComponent: () => import("./chunk-YHDWILKQ.js").then((m) => m.SupportCenterPageComponent)
+        loadComponent: () => import("./chunk-OFYRJDMB.js").then((m) => m.SupportCenterPageComponent)
       }
     ]
   },
