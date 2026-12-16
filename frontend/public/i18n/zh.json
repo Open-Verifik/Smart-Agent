@@ -13111,6 +13111,10 @@
     "reportTheme": {
         "title": "Report theme",
         "hint": "请先选择视觉主题样式，然后点击或拖放数据区块到页面中。颜色、字体与品牌标志会自动同步到所有区块。",
+        "language": "报告语言",
+        "languageHint": "设置生成报告所用的语言。预览中的封面、分类、发现和日期也会随之切换。",
+        "languageEn": "English",
+        "languageEs": "Español",
         "useStarter": "重置为主题布局",
         "score": "Verification score",
         "includeScore": "Include the verification score",

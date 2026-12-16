@@ -251,7 +251,7 @@ export class ReportThemeBlockComponent {
     }
 
     shortVerdictLabel(decision: string): string {
-        const isEn = (this._transloco.getActiveLang() || '').toLowerCase().startsWith('en');
+        const isEn = this.tokens().locale === 'en';
         if (decision === 'approve') return isEn ? 'Approved' : 'Aprobado';
         if (decision === 'reject') return isEn ? 'Rejected' : 'Rechazado';
         return isEn ? 'Manual review' : 'Revisión manual';

@@ -13111,6 +13111,10 @@
     "reportTheme": {
         "title": "Report theme",
         "hint": "Escolha primeiro um estilo visual e depois clique ou arraste blocos de dados para a página. Cores, fontes e logotipo atualizam todos os blocos.",
+        "language": "Idioma do relatório",
+        "languageHint": "Define o idioma do relatório gerado. A capa, as categorias, os achados e as datas da pré-visualização seguem esta escolha.",
+        "languageEn": "English",
+        "languageEs": "Español",
         "useStarter": "Restaurar layout do tema",
         "score": "Verification score",
         "includeScore": "Include the verification score",
