@@ -5,6 +5,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslocoModule } from '@jsverse/transloco';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import { ImagePreviewDialogComponent } from '../../projects/image-preview-dialog.component';
 import {
     buildDefaultLivenessConfig,
@@ -28,6 +29,7 @@ import type {
         MatIconModule,
         MatSlideToggleModule,
         TranslocoModule,
+        VerifikDocsLinkComponent,
     ],
     templateUrl: './scan-tool-review-step.component.html',
     styleUrls: ['./scan-tool-review-step.component.scss'],

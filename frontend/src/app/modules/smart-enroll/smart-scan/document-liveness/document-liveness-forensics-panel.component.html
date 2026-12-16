@@ -9,9 +9,12 @@
                 <mat-icon class="!h-5 !w-5 !text-[20px]">verified_user</mat-icon>
             </div>
             <div class="min-w-0">
-                <h2 class="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-                    {{ 'smartScan.liveness.title' | transloco }}
-                </h2>
+                <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+                        {{ 'smartScan.liveness.title' | transloco }}
+                    </h2>
+                    <verifik-docs-link topic="documentLiveness"></verifik-docs-link>
+                </div>
                 <p class="text-xs text-zinc-500 dark:text-zinc-400">
                     {{ 'smartScan.liveness.subtitle' | transloco }}
                 </p>
@@ -232,13 +235,20 @@
 
             <!-- 4-Pipeline Forensics Grid -->
             <div>
-                <div class="mb-2.5 flex items-center justify-between">
+                <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                     <h3 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                         {{ 'smartScan.liveness.pipelinesTitle' | transloco }}
                     </h3>
-                    <span class="text-[11px] text-zinc-500 dark:text-zinc-400">
-                        {{ 'smartScan.liveness.thresholdLegend' | transloco }}
-                    </span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] text-zinc-500 dark:text-zinc-400">
+                            {{ 'smartScan.liveness.thresholdLegend' | transloco }}
+                        </span>
+                        <verifik-docs-link
+                            topic="documentLivenessScoring"
+                            variant="inline"
+                            labelKey="docsLink.scoringLabel"
+                        ></verifik-docs-link>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">

@@ -14202,5 +14202,23 @@
         "snowToggle": "Neve festiva",
         "snowOn": "ON",
         "snowOff": "OFF"
+    },
+    "docsLink": {
+        "label": "Docs",
+        "apiLabel": "Docs API",
+        "defaultTooltip": "Ler documentação",
+        "topics": {
+            "docsHome": "Abrir documentação da Verifik",
+            "documentLiveness": "Saiba como funcionam os escores de Prova de Vida Documental e os detectores anti-fraude",
+            "documentLivenessCreate": "Parâmetros de API e limiares de calibração de Prova de Vida Documental",
+            "smartScan": "Documentação do SmartScan OCR e extração documental",
+            "biometricsLiveness": "Documentação de detecção biométrica de prova de vida",
+            "biometricsCompare": "Documentação de comparação facial e limiares de correspondência",
+            "smartEnrollRecords": "Documentação de registros e dossiês do SmartEnroll",
+            "smartEnrollWebhooks": "Documentação de webhooks e eventos do SmartEnroll",
+            "smartEnrollSelfHosted": "Guia de integração do SmartEnroll",
+            "documentLivenessScoring": "Como funcionam os escores, limiares de calibração e análise forense"
+        },
+        "scoringLabel": "Pontuação e Calibração"
     }
 }

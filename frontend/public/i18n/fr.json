@@ -14202,5 +14202,23 @@
         "snowToggle": "Neige festive",
         "snowOn": "ON",
         "snowOff": "OFF"
+    },
+    "docsLink": {
+        "label": "Docs",
+        "apiLabel": "Docs API",
+        "defaultTooltip": "Lire la documentation",
+        "topics": {
+            "docsHome": "Ouvrir la documentation Verifik",
+            "documentLiveness": "Comprendre les scores de vivacité documentaire et les détecteurs anti-usurpation",
+            "documentLivenessCreate": "Paramètres API et seuils de calibration de vivacité documentaire",
+            "smartScan": "Documentation SmartScan OCR et extraction documentaire",
+            "biometricsLiveness": "Documentation sur la détection de vivacité biométrique",
+            "biometricsCompare": "Documentation sur la comparaison faciale et les seuils",
+            "smartEnrollRecords": "Documentation sur les dossiers et résumés SmartEnroll",
+            "smartEnrollWebhooks": "Documentation sur les webhooks SmartEnroll",
+            "smartEnrollSelfHosted": "Guide d’intégration SmartEnroll",
+            "documentLivenessScoring": "Fonctionnement des scores, seuils de calibration et analyse forensique"
+        },
+        "scoringLabel": "Score & Calibration"
     }
 }

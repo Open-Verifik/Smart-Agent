@@ -21,6 +21,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSliderModule } from '@angular/material/slider';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslocoModule } from '@jsverse/transloco';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import { RetentionPolicyFormComponent } from 'app/core/data-retention/retention-policy-form.component';
 import type { RetentionPolicy } from 'app/core/data-retention/retention.model';
 import {
@@ -83,6 +84,7 @@ export interface StorageProviderOption {
         MatSlideToggleModule,
         TranslocoModule,
         RetentionPolicyFormComponent,
+        VerifikDocsLinkComponent,
     ],
     templateUrl: './liveness.component.html',
     styleUrl: './liveness.component.scss',

@@ -6,7 +6,7 @@ vi.mock('environments/environment', () => ({
     },
 }));
 
-import { docsPageUrl, getVerifikDocsUrls } from './verifik-docs-urls';
+import { docsPageUrl, getVerifikDocsTopicUrl, getVerifikDocsUrls } from './verifik-docs-urls';
 
 describe('getVerifikDocsUrls', () => {
     it('should point docsHome to each locale intro page', () => {
@@ -64,6 +64,66 @@ describe('getVerifikDocsUrls', () => {
     it('should prefix docsPageUrl with the environment documentation base', () => {
         expect(docsPageUrl('/smartenroll/resume')).toBe(
             'https://docs.verifik.co/smartenroll/resume'
+        );
+    });
+
+    it('should resolve locale-aware topic URLs for contextual Docs links', () => {
+        expect(getVerifikDocsTopicUrl('documentLiveness', 'en', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/resources/document-liveness'
+        );
+        expect(getVerifikDocsTopicUrl('documentLiveness', 'es', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/verifik-es/resources/vivacidad-documentos'
+        );
+        expect(getVerifikDocsTopicUrl('documentLivenessScoring', 'en', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/resources/document-liveness/scoring-and-forensics'
+        );
+        expect(getVerifikDocsTopicUrl('documentLivenessScoring', 'es', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/verifik-es/resources/vivacidad-documentos/puntuacion-y-analisis-forense'
+        );
+        expect(getVerifikDocsTopicUrl('documentLivenessCreate', 'es', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/verifik-es/resources/crear-una-vivacidad-documento'
+        );
+        expect(getVerifikDocsTopicUrl('documentLiveness', 'fr', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/verifik-fr/resources/document-liveness'
+        );
+        expect(getVerifikDocsTopicUrl('smartScan', 'es', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/verifik-es/escaneo-inteligente'
+        );
+        expect(getVerifikDocsTopicUrl('biometricsLiveness', 'es', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/verifik-es/deteccion-vitalidad'
+        );
+        expect(getVerifikDocsTopicUrl('biometricsCompare', 'es', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/verifik-es/comparar-con-deteccion-vitalidad'
+        );
+        expect(getVerifikDocsTopicUrl('smartEnrollRecords', 'es', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/verifik-es/smartenroll/reanudar'
+        );
+        expect(getVerifikDocsTopicUrl('smartEnrollSelfHosted', 'en', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/smart-enroll-self-hosted'
+        );
+        expect(getVerifikDocsTopicUrl('smartEnrollSelfHosted', 'es', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/verifik-es/smart-enroll-auto-alojado'
+        );
+        expect(getVerifikDocsTopicUrl('biometricsLiveness', 'unknown', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/biometrics/liveness'
+        );
+    });
+
+    it('should route to local documentation (localhost:3001) when running on verifik.app or localhost', () => {
+        expect(getVerifikDocsTopicUrl('documentLiveness', 'es', 'verifik.app')).toBe(
+            'http://localhost:3001/verifik-es/resources/vivacidad-documentos'
+        );
+        expect(getVerifikDocsTopicUrl('documentLiveness', 'en', 'localhost')).toBe(
+            'http://localhost:3001/resources/document-liveness'
+        );
+        expect(getVerifikDocsTopicUrl('smartScan', 'es', 'dev.verifik.app')).toBe(
+            'http://localhost:3001/verifik-es/escaneo-inteligente'
+        );
+        expect(getVerifikDocsUrls('es', 'verifik.app').docsHome).toBe(
+            'http://localhost:3001/verifik-es/intro/'
+        );
+        expect(docsPageUrl('/smartenroll/resume', 'localhost')).toBe(
+            'http://localhost:3001/smartenroll/resume'
         );
     });
 });
