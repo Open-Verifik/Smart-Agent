@@ -3257,7 +3257,9 @@
         },
         "events": {
             "section_title": "Delivery log",
-            "sent": "Sent"
+            "sent": "Sent",
+            "delivery_col": "Delivery",
+            "copy_event_id": "Copy event ID"
         },
         "list": {
             "title": "Webhooks",
@@ -3336,6 +3338,54 @@
             "balance_details": "Success vs failures over the period",
             "errorRate": "failure share",
             "activity": "Activity"
+        },
+        "events_filter": {
+            "label": "Subscribed events",
+            "all_events": "All events",
+            "specific_events": "Selected events",
+            "selected_count": "{{ count }} selected",
+            "all_hint": "Receives every event emitted for linked flows and account products.",
+            "groups_label": "Event families (wildcards)",
+            "individual_label": "Key individual events",
+            "custom_label": "Custom patterns",
+            "select_at_least_one": "Select at least one event or switch to All events."
+        },
+        "timeout": {
+            "label": "Request timeout (ms)",
+            "short_label": "Timeout",
+            "range_hint": "2,000 – 15,000 ms (default 10,000)",
+            "invalid": "Timeout must be between 2,000 and 15,000 ms."
+        },
+        "signing": {
+            "title": "Signing & security",
+            "subtitle": "Verify incoming payloads with HMAC-SHA256 using your webhook signing secret.",
+            "status_active": "HMAC-SHA256 active",
+            "status_legacy": "Unsigned legacy",
+            "secret_preview_label": "Active signing secret",
+            "grace_window": "Dual-key grace · {{ remaining }} left",
+            "legacy_title": "Unsigned legacy webhook",
+            "legacy_description": "Generate a signing secret to enable X-Verifik-Signature HMAC-SHA256 verification.",
+            "one_time_title": "Copy your signing secret now",
+            "one_time_description": "For security, this secret is displayed only once and cannot be retrieved later.",
+            "header_hint": "Sent as X-Verifik-Signature: t=<unix>,v1=<hex>",
+            "copy_secret": "Copy secret",
+            "copied_short": "Copied",
+            "dismiss": "Dismiss",
+            "hmac_signed": "HMAC Signed",
+            "rotate_btn": "Rotate secret",
+            "generate_btn": "Generate secret",
+            "rotate_confirm_title": "Rotate signing secret?",
+            "rotate_confirm_message": "A new signing secret will be generated. Both the previous and new signatures will be sent in X-Verifik-Signature for 24 hours so you can roll over without downtime.",
+            "generate_confirm_title": "Generate signing secret?",
+            "generate_confirm_message": "A new HMAC-SHA256 signing secret will be created for this webhook. Copy and store it immediately—it will only be shown once.",
+            "rotated_toast": "Signing secret updated"
+        },
+        "test": {
+            "title": "Send test event",
+            "subtitle": "Dispatch a realistic sample payload signed with this webhook secret to verify your receiver.",
+            "event_type_label": "Sample event type",
+            "send_btn": "Send test",
+            "headers_sent": "Headers sent"
         }
     },
     "smartReduce": {
@@ -14149,7 +14199,8 @@
             "smartEnrollRecords": "SmartEnroll records & compliance dossier documentation",
             "smartEnrollWebhooks": "SmartEnroll webhooks & event payloads documentation",
             "smartEnrollSelfHosted": "SmartEnroll integration & deployment guide",
-            "documentLivenessScoring": "How Document Liveness scores, calibration thresholds & forensics work"
+            "documentLivenessScoring": "How Document Liveness scores, calibration thresholds & forensics work",
+            "webhooks": "Webhooks docs"
         },
         "scoringLabel": "Scoring & Calibration"
     }

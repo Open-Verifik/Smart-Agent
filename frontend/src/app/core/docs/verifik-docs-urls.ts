@@ -9,6 +9,7 @@ export type VerifikDocsTopic =
     | 'biometricsLiveness'
     | 'biometricsCompare'
     | 'smartEnrollRecords'
+    | 'webhooks'
     | 'smartEnrollWebhooks'
     | 'smartEnrollSelfHosted';
 
@@ -57,6 +58,9 @@ const TOPIC_PATHS: Record<VerifikDocsTopic, { default: string; es?: string }> = 
     smartEnrollRecords: {
         default: '/smartenroll/resume',
         es: '/smartenroll/reanudar',
+    },
+    webhooks: {
+        default: '/resources/webhooks',
     },
     smartEnrollWebhooks: {
         default: '/resources/smart-enroll-kyc-webhooks',

@@ -3,6 +3,59 @@ import { HttpWrapperService } from 'app/core/services/http-wrapper.service';
 import { environment } from 'environments/environment';
 import { Observable } from 'rxjs';
 
+export interface WebhookTestParams {
+    url?: string;
+    webhookId?: string;
+    type?: string;
+}
+
+export interface WebhookTestResult {
+    reachable?: boolean;
+    status?: string;
+    statusCode?: number | null;
+    latencyMs?: number | null;
+    signed?: boolean;
+    headersSent?: string[];
+    errorCode?: string | null;
+    message?: string;
+    body?: unknown;
+}
+
+export interface WebhookRotateSecretResponse {
+    _id: string;
+    signingSecret: string;
+    signingSecretPreview: string;
+    previousSecretExpiresAt: string | null;
+}
+
+export const WEBHOOK_SAMPLE_EVENT_TYPES = [
+    'health_check',
+    'onboarding_app_registration_completed',
+    'onboarding_document_liveness_failed',
+    'document_liveness_completed',
+    'document_liveness_failed',
+    'smart_batch_batch_completed',
+    'fleet_alert',
+] as const;
+
+export type WebhookSampleEventType = (typeof WEBHOOK_SAMPLE_EVENT_TYPES)[number];
+
+export const WEBHOOK_EVENT_FAMILY_PATTERNS = [
+    'onboarding_*',
+    'document_liveness_*',
+    'fleet_*',
+    'smart_batch_*',
+] as const;
+
+export const WEBHOOK_INDIVIDUAL_EVENT_OPTIONS = [
+    'onboarding_app_registration_completed',
+    'onboarding_document_liveness_failed',
+    'document_liveness_completed',
+    'document_liveness_failed',
+    'smart_batch_batch_completed',
+    'fleet_alert',
+] as const;
+
 /**
  * Outgoing webhooks API (parity with verifik-client-panel WebhooksService).
  */
@@ -95,9 +148,22 @@ export class WebhooksService {
         return this._http.sendRequest('delete', `${this.baseUrl}/v2/webhooks/${webhookId}`);
     }
 
-    test(url: string, type?: string): Observable<any> {
-        const body: Record<string, string> = { url };
-        if (type) body.type = type;
+    rotateSecret(webhookId: string): Observable<{ data: WebhookRotateSecretResponse }> {
+        return this._http.sendRequest('post', `${this.baseUrl}/v2/webhooks/${webhookId}/rotate-secret`, {});
+    }
+
+    test(url: string, type?: string): Observable<any>;
+    test(params: WebhookTestParams): Observable<any>;
+    test(urlOrParams: string | WebhookTestParams, type?: string): Observable<any> {
+        const body: Record<string, string> = {};
+        if (typeof urlOrParams === 'string') {
+            body.url = urlOrParams;
+            if (type) body.type = type;
+        } else {
+            if (urlOrParams.url) body.url = urlOrParams.url;
+            if (urlOrParams.webhookId) body.webhookId = urlOrParams.webhookId;
+            if (urlOrParams.type) body.type = urlOrParams.type;
+        }
         return this._http.sendRequest('post', `${this.baseUrl}/v2/webhooks/test`, body);
     }
 }
