@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/smart-access/callback/smart-access-callback.component.ts"],
-  "sourcesContent": [":host { display: block; width: 100%; min-height: 100vh; }"],
-  "mappings": ";AAAA;AAAQ,WAAA;AAAgB,SAAA;AAAa,cAAA;;",
-  "names": []
-}

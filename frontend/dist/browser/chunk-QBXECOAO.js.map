@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/postman/postman.routes.ts"],
-  "sourcesContent": ["import { Routes } from '@angular/router';\nimport { PostmanComponent } from 'app/modules/postman/postman.component';\n\nexport default [\n  {\n    path: '',\n    component: PostmanComponent,\n  },\n] as Routes;\n"],
-  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;AAGA,IAAA,yBAAe;EACb;IACE,MAAM;IACN,WAAW;;;",
-  "names": []
-}

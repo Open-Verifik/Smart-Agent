@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/smart-batch/report-theme/report-theme-block.component.ts"],
-  "sourcesContent": ["\n            :host {\n                display: block;\n                height: 100%;\n                min-height: 0;\n                box-sizing: border-box;\n            }\n            .rt-editable {\n                cursor: text;\n                border-radius: 4px;\n                transition: outline-color 120ms ease, background-color 120ms ease;\n            }\n            .rt-editable:hover {\n                outline: 1px dashed rgba(129, 140, 248, 0.8);\n                outline-offset: 2px;\n            }\n            .rt-inline-input {\n                width: 100%;\n                min-width: 80px;\n                background: rgba(15, 23, 42, 0.85);\n                color: #ffffff;\n                border: 1px solid #818cf8;\n                border-radius: 6px;\n                padding: 2px 6px;\n                font: inherit;\n                line-height: inherit;\n                letter-spacing: inherit;\n                outline: none;\n            }\n        "],
-  "mappings": ";AACY;AACI,WAAA;AACA,UAAA;AACA,cAAA;AACA,cAAA;;AAEJ,CAAA;AACI,UAAA;AACA,iBAAA;AACA,cAAA,cAAA,MAAA,IAAA,EAAA,iBAAA,MAAA;;AAEJ,CALA,WAKA;AACI,WAAA,IAAA,OAAA,KAAA,GAAA,EAAA,GAAA,EAAA,GAAA,EAAA;AACA,kBAAA;;AAEJ,CAAA;AACI,SAAA;AACA,aAAA;AACA,cAAA,KAAA,EAAA,EAAA,EAAA,EAAA,EAAA,EAAA;AACA,SAAA;AACA,UAAA,IAAA,MAAA;AACA,iBAAA;AACA,WAAA,IAAA;AACA,QAAA;AACA,eAAA;AACA,kBAAA;AACA,WAAA;;",
-  "names": []
-}

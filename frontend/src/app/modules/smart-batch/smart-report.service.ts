@@ -15,7 +15,14 @@ import {
     type ThemeStarterPayload,
     type VerificationRequestInput,
 } from './report-theme/report-score-api.adapter';
-import type { ReportThemeId, ReportThemePayload, ReportThemeTokens, ScoreSettings, VerificationScoreModel } from './report-theme/report-theme.model';
+import {
+    extractReportThemeConfig,
+    type ReportThemeId,
+    type ReportThemePayload,
+    type ReportThemeTokens,
+    type ScoreSettings,
+    type VerificationScoreModel,
+} from './report-theme/report-theme.model';
 import type { ReportCustomFont, ReportFontWeight } from './report-fonts.util';
 import type { ReportValueRule } from './report-value-rules.util';
 
@@ -1169,7 +1176,12 @@ export class SmartReportService {
                 scoreSettings,
                 structuredTheme: true,
             }),
-            sampleData: ensureVerificationSample(sampleData, scoreSettings),
+            sampleData: ensureVerificationSample(
+                sampleData,
+                scoreSettings,
+                extractReportThemeConfig(template.reportTheme, template.themeTokens, scoreSettings, template.scoreScale).tokens
+                    .locale
+            ),
             ...(options?.preview === false ? { preview: false } : {}),
         };
         const execute = (body: Record<string, unknown>) =>
@@ -1273,7 +1285,11 @@ export class SmartReportService {
             subject: options.subject,
             language: options.language,
             printHtml: options.printHtml,
-            sampleData: ensureVerificationSample(options.sampleData, options.scoreSettings),
+            sampleData: ensureVerificationSample(
+                options.sampleData,
+                options.scoreSettings,
+                extractReportThemeConfig(options.theme, options.themeTokens, options.scoreSettings).tokens.locale
+            ),
             ...verificationRequestFields(options),
         });
     }
@@ -1290,7 +1306,11 @@ export class SmartReportService {
             `${environment.apiUrl}/v2/smart-report-templates/${id}/download-sample`,
             {
                 printHtml: body.printHtml,
-                sampleData: ensureVerificationSample(body.sampleData, body.scoreSettings),
+                sampleData: ensureVerificationSample(
+                    body.sampleData,
+                    body.scoreSettings,
+                    extractReportThemeConfig(body.theme, body.themeTokens, body.scoreSettings).tokens.locale
+                ),
                 ...verificationRequestFields(body),
             },
             { responseType: 'blob' }

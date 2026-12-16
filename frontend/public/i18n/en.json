@@ -13357,6 +13357,10 @@
     "reportTheme": {
         "title": "Report theme",
         "hint": "Choose a visual style first, then click or drag data blocks onto the page. Colors, fonts, and logo update every block automatically.",
+        "language": "Report language",
+        "languageHint": "Sets the language of the generated report. The preview cover, categories, findings, and dates follow it.",
+        "languageEn": "English",
+        "languageEs": "Español",
         "useStarter": "Reset to theme layout",
         "score": "Verification score",
         "includeScore": "Include the verification score",

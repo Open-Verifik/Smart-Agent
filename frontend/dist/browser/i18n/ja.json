@@ -13108,6 +13108,10 @@
     "reportTheme": {
         "title": "Report theme",
         "hint": "最初にデザインテーマを選び、データブロックをクリックまたはページへ配置してください。色・フォント・ロゴは全ブロックに自動反映されます。",
+        "language": "レポートの言語",
+        "languageHint": "生成されるレポートの言語を設定します。プレビューの表紙、区分、所見、日付もこれに従います。",
+        "languageEn": "English",
+        "languageEs": "Español",
         "useStarter": "テーマレイアウトを初期化",
         "score": "Verification score",
         "includeScore": "Include the verification score",
