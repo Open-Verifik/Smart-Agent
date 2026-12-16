@@ -14202,5 +14202,23 @@
         "snowToggle": "雪エフェクト",
         "snowOn": "ON",
         "snowOff": "OFF"
+    },
+    "docsLink": {
+        "label": "ドキュメント",
+        "apiLabel": "APIドキュメント",
+        "defaultTooltip": "ドキュメントを読む",
+        "topics": {
+            "docsHome": "Verifikドキュメントを開く",
+            "documentLiveness": "書類ライブネススコアと不正検知エンジンの仕組みを見る",
+            "documentLivenessCreate": "書類ライブネスAPIパラメータとキャリブレーション閾値",
+            "smartScan": "SmartScan OCRと書類抽出のドキュメント",
+            "biometricsLiveness": "生体ライブネス検知のドキュメント",
+            "biometricsCompare": "顔照合と一致スコア閾値のドキュメント",
+            "smartEnrollRecords": "SmartEnrollレコードとコンプライアンス概要のドキュメント",
+            "smartEnrollWebhooks": "SmartEnroll Webhookとイベントのドキュメント",
+            "smartEnrollSelfHosted": "SmartEnroll統合・導入ガイド",
+            "documentLivenessScoring": "書類ライブネススコア、キャリブレーション閾値、フォレンジック分析の解説"
+        },
+        "scoringLabel": "スコアと閾値"
     }
 }
