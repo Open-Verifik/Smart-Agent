@@ -13360,6 +13360,10 @@
     "reportTheme": {
         "title": "Tema del informe",
         "hint": "Elige primero un estilo visual y luego haz clic o arrastra bloques de datos a la página. Colores, fuentes y logotipo se actualizan en todos los bloques.",
+        "language": "Idioma del informe",
+        "languageHint": "Define el idioma del informe generado. La portada, las categorías, los hallazgos y las fechas de la vista previa lo siguen.",
+        "languageEn": "English",
+        "languageEs": "Español",
         "useStarter": "Restablecer diseño del tema",
         "score": "Puntaje de verificación",
         "includeScore": "Incluir el puntaje de verificación",

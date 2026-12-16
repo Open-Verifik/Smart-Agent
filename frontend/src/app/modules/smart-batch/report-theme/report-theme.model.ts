@@ -268,6 +268,16 @@ export const normalizeScoreSettings = (value: Partial<ScoreSettings> | null | un
     };
 };
 
+const isReportLocale = (value: unknown): value is 'es' | 'en' => value === 'en' || value === 'es';
+
+/** First explicit `en` or `es`. A missing or unknown value stays unset so callers keep Spanish. */
+const firstReportLocale = (...values: unknown[]): 'es' | 'en' | undefined => {
+    for (const value of values) {
+        if (isReportLocale(value)) return value;
+    }
+    return undefined;
+};
+
 const sharedDefaults = {
     logoText: 'verifik',
     showVerifiedBadge: true,
@@ -411,9 +421,7 @@ export const extractReportThemeConfig = (
             (obj?.['density'] === 'compact' || obj?.['density'] === 'balanced' || obj?.['density'] === 'full'
                 ? (obj['density'] as ReportDensity)
                 : base.density),
-        locale:
-            rawTokens?.locale ??
-            (obj?.['locale'] === 'en' || obj?.['locale'] === 'es' ? (obj['locale'] as 'es' | 'en') : base.locale),
+        locale: firstReportLocale(rawTokens?.locale, obj?.['locale'], objTokens?.['locale']) ?? base.locale,
         coverTitle: str(rawTokens?.coverTitle) || str(obj?.['coverTitle']) || base.coverTitle,
         eyebrow: str(rawTokens?.eyebrow) || str(obj?.['eyebrow']) || base.eyebrow,
         headlineApprove: str(rawTokens?.headlineApprove) || str(headlines?.['approve']) || base.headlineApprove,
@@ -482,7 +490,7 @@ export const toBackendReportThemePayload = (
 
     return {
         id: themeId,
-        locale: tokens.locale || 'es',
+        locale: firstReportLocale(tokens.locale) ?? 'es',
         scoreScale: scoreSettings.format,
         scoreEnabled: scoreSettings.enabled,
         scoreProfile: scoreSettings.profile,

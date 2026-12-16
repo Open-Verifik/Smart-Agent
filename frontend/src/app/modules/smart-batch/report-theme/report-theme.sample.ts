@@ -415,6 +415,134 @@ export const buildScoreModelFromSampleData = (
     };
 };
 
+const SAMPLE_COPY: Record<'en' | 'es', Record<string, string>> = {
+    en: {
+        catIdentity: 'Identity',
+        catBackground: 'Judicial records',
+        catDriving: 'Driving',
+        catLists: 'Lists and PEP',
+        catVehicle: 'Vehicle',
+        catCompanies: 'Companies',
+        fieldDocument: 'Document',
+        fieldDocumentNumber: 'Number',
+        fieldName: 'Name',
+        fieldRecords: 'Records',
+        fieldCompanyRecords: 'Company records',
+        fieldClass: 'Class',
+        fieldValidUntil: 'Valid until',
+        fieldRestriction: 'Restriction',
+        fieldMatch: 'Match',
+        fieldPlate: 'Plate',
+        fieldInsurance: 'Insurance',
+        findingListsTitle: 'Name-only match',
+        findingListsDetail: 'An international list returned a namesake with no document number.',
+        findingInsuranceTitle: 'Mandatory insurance expired',
+        findingInsuranceDetail: 'It expired on Oct 31, 2026.',
+        findingIdentityTitle: 'Identity confirmed',
+        findingIdentityDetail: 'Valid document and the name matches the civil registry.',
+        sourceRegistry: 'Civil registry',
+        sourceLicense: 'Driver license',
+        sourceLists: 'International lists',
+        sourceInsurance: 'Mandatory insurance',
+        sourceVehicle: 'Vehicle registry',
+        sourceCompanies: 'Company registry',
+        eyebrowChile: 'Verification report · drivers · Chile',
+        titleDriver: 'Driver verification',
+        headlineApprove: 'Driver approved',
+        headlineReview: 'Manual review',
+        headlineReject: 'Driver rejected',
+        summaryApprove:
+            'Every category responded and no check needs review. The license has a minor restriction (corrective lenses) and the vehicle is registered to someone else, which is common for fleets.',
+        summaryReview:
+            'Two checks need a manual review. An international list returned a name-only match, and the mandatory insurance has expired. The civil registry confirms the document.',
+    },
+    es: {
+        catIdentity: 'Identidad',
+        catBackground: 'Antecedentes',
+        catDriving: 'Conducción',
+        catLists: 'Listas y PEP',
+        catVehicle: 'Vehículo',
+        catCompanies: 'Empresas',
+        fieldDocument: 'Documento',
+        fieldDocumentNumber: 'Número',
+        fieldName: 'Nombre',
+        fieldRecords: 'Anotaciones',
+        fieldCompanyRecords: 'Registros de empresa',
+        fieldClass: 'Clase',
+        fieldValidUntil: 'Vigencia',
+        fieldRestriction: 'Restricción',
+        fieldMatch: 'Coincidencia',
+        fieldPlate: 'Patente',
+        fieldInsurance: 'Seguro',
+        findingListsTitle: 'Coincidencia solo por nombre',
+        findingListsDetail: 'Una lista internacional devolvió un homónimo sin número de documento.',
+        findingInsuranceTitle: 'Seguro obligatorio vencido',
+        findingInsuranceDetail: 'Venció el 31/10/2026.',
+        findingIdentityTitle: 'Identidad confirmada',
+        findingIdentityDetail: 'Documento vigente y el nombre coincide con el registro civil.',
+        sourceRegistry: 'Registro civil',
+        sourceLicense: 'Licencia de conducir',
+        sourceLists: 'Listas internacionales',
+        sourceInsurance: 'Seguro obligatorio',
+        sourceVehicle: 'Registro de vehículos',
+        sourceCompanies: 'Registro de empresas',
+        eyebrowChile: 'Informe de verificación · conductores · Chile',
+        titleDriver: 'Verificación de conductor',
+        headlineApprove: 'Conductor aprobado',
+        headlineReview: 'Revisión manual',
+        headlineReject: 'Conductor rechazado',
+        summaryApprove:
+            'Todas las categorías respondieron y ningún chequeo requiere revisión. La licencia tiene una restricción leve (uso de lentes) y el vehículo figura a nombre de otra persona, lo que es habitual en flotas.',
+        summaryReview:
+            'Dos chequeos requieren revisión. Una lista internacional devolvió un homónimo sin número de documento y el seguro obligatorio está vencido. El registro civil confirma el documento.',
+    },
+};
+
+const sampleCopy = (language: 'en' | 'es', key?: string): string | undefined => {
+    if (!key) return undefined;
+    const id = key.slice(key.lastIndexOf('.') + 1);
+    return SAMPLE_COPY[language][id];
+};
+
+/** Fills the strings the theme preview already prefers over editor-language translations. */
+const withSampleLocale = (model: VerificationScoreModel, language: 'en' | 'es'): VerificationScoreModel => {
+    const headlineKey =
+        model.decision === 'approve'
+            ? 'reportTheme.sample.headlineApprove'
+            : model.decision === 'reject'
+              ? 'reportTheme.sample.headlineReject'
+              : 'reportTheme.sample.headlineReview';
+    const summaryKey = model.decision === 'approve' ? 'reportTheme.sample.summaryApprove' : 'reportTheme.sample.summaryReview';
+    return {
+        ...model,
+        eyebrowText: model.eyebrowText || sampleCopy(language, 'reportTheme.sample.eyebrowChile'),
+        coverTitleText: model.coverTitleText || sampleCopy(language, 'reportTheme.sample.titleDriver'),
+        headlineText: model.headlineText || sampleCopy(language, headlineKey),
+        summaryText: model.summaryText || sampleCopy(language, summaryKey),
+        categories: model.categories.map((category) => ({
+            ...category,
+            label: category.label || sampleCopy(language, category.labelKey),
+        })),
+        checks: model.checks.map((check) => ({
+            ...check,
+            label: check.label || sampleCopy(language, check.labelKey),
+            fields: check.fields.map((field) => ({
+                ...field,
+                label: field.label || sampleCopy(language, field.labelKey),
+            })),
+        })),
+        findings: model.findings.map((finding) => ({
+            ...finding,
+            title: finding.title || sampleCopy(language, finding.titleKey),
+            detail: finding.detail || sampleCopy(language, finding.detailKey),
+        })),
+        sources: model.sources.map((source) => ({
+            ...source,
+            name: source.name || sampleCopy(language, source.nameKey),
+        })),
+    };
+};
+
 /**
  * Synthetic Cabify Chile driver built only from API lookups.
  * Document, license, background, lists, vehicle, and company records.
@@ -422,7 +550,7 @@ export const buildScoreModelFromSampleData = (
  */
 export const syntheticVerificationScore = (profile: string, language: 'en' | 'es' = 'es'): VerificationScoreModel => {
     const value = 0.89;
-    return {
+    const model: VerificationScoreModel = {
         profile,
         rulesVersion: '1.1.0',
         value,
@@ -542,6 +670,7 @@ export const syntheticVerificationScore = (profile: string, language: 'en' | 'es
             { nameKey: 'reportTheme.sample.sourceCompanies', status: 'ok', reference: 'SII', consultedAt: '15:42' },
         ],
     };
+    return withSampleLocale(model, language);
 };
 
 const withDisplayFields = (

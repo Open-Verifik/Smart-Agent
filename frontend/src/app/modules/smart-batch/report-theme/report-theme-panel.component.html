@@ -28,6 +28,45 @@
         </div>
     </div>
 
+    <div class="mt-3 flex flex-col gap-2 rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800 dark:bg-gray-900/50">
+        <div class="min-w-0">
+            <p class="m-0 text-[11px] font-semibold text-stone-800 dark:text-stone-100">{{ 'reportTheme.language' | transloco }}</p>
+            <p class="m-0 mt-0.5 text-[10px] leading-snug text-stone-500 dark:text-stone-400">
+                {{ 'reportTheme.languageHint' | transloco }}
+            </p>
+        </div>
+        <div class="grid w-full grid-cols-2 gap-1 sm:w-auto sm:min-w-[15.5rem]" role="radiogroup" [attr.aria-label]="'reportTheme.language' | transloco">
+            <label
+                class="inline-flex min-h-8 cursor-pointer items-center justify-center rounded-lg border px-2 py-1.5 text-xs font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-500/40"
+                [ngClass]="tokens().locale === 'en' ? selectedFormatClass : idleFormatClass"
+            >
+                <input
+                    class="sr-only"
+                    type="radio"
+                    name="reportThemeLocale"
+                    value="en"
+                    [checked]="tokens().locale === 'en'"
+                    (change)="patchTokens({ locale: 'en' })"
+                />
+                {{ 'reportTheme.languageEn' | transloco }}
+            </label>
+            <label
+                class="inline-flex min-h-8 cursor-pointer items-center justify-center rounded-lg border px-2 py-1.5 text-xs font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-500/40"
+                [ngClass]="tokens().locale !== 'en' ? selectedFormatClass : idleFormatClass"
+            >
+                <input
+                    class="sr-only"
+                    type="radio"
+                    name="reportThemeLocale"
+                    value="es"
+                    [checked]="tokens().locale !== 'en'"
+                    (change)="patchTokens({ locale: 'es' })"
+                />
+                {{ 'reportTheme.languageEs' | transloco }}
+            </label>
+        </div>
+    </div>
+
     <!-- 4 visual theme starters -->
     <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="listbox" [attr.aria-label]="'reportTheme.title' | transloco">
         @for (theme of themes; track theme) {
