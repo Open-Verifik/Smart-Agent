@@ -27,7 +27,7 @@ export const getRetentionBadge = (
     if (isPurged(retention)) {
         return {
             label: 'smartScan.retentionPurged',
-            class: 'bg-stone-200/90 text-stone-700 dark:bg-stone-800 dark:text-stone-300',
+            class: 'border border-zinc-200/90 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300',
             icon: 'heroicons_outline:shield-check',
             tooltip: 'smartScan.retentionPurgedTooltip',
         };
@@ -36,7 +36,7 @@ export const getRetentionBadge = (
     if (isNoStorage(retention)) {
         return {
             label: 'smartScan.retentionNoStorage',
-            class: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300',
+            class: 'border border-zinc-200/90 bg-zinc-50 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200',
             icon: 'heroicons_outline:shield-exclamation',
             tooltip: 'smartScan.retentionNoStorageTooltip',
         };
@@ -45,7 +45,7 @@ export const getRetentionBadge = (
     if (isEphemeral(retention)) {
         return {
             label: 'smartScan.retentionEphemeral',
-            class: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+            class: 'border border-zinc-200/90 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200',
             icon: 'heroicons_outline:clock',
             tooltip: 'smartScan.retentionEphemeralTooltip',
         };
