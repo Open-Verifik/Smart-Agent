@@ -2954,7 +2954,9 @@
         },
         "events": {
             "section_title": "Journal de livraison",
-            "sent": "Envoyé"
+            "sent": "Envoyé",
+            "delivery_col": "Livraison",
+            "copy_event_id": "Copier l’ID d’événement"
         },
         "list": {
             "title": "Webhooks",
@@ -3033,6 +3035,54 @@
             "balance_details": "Succès vs échecs sur la période",
             "errorRate": "part d'échecs",
             "activity": "Activité"
+        },
+        "events_filter": {
+            "label": "Événements abonnés",
+            "all_events": "Tous les événements",
+            "specific_events": "Événements sélectionnés",
+            "selected_count": "{{ count }} sélectionnés",
+            "all_hint": "Reçoit tous les événements émis par les flux liés et les produits du compte.",
+            "groups_label": "Familles d’événements (jokers)",
+            "individual_label": "Événements individuels clés",
+            "custom_label": "Motifs personnalisés",
+            "select_at_least_one": "Sélectionnez au moins un événement ou passez à Tous les événements."
+        },
+        "timeout": {
+            "label": "Délai d’attente (ms)",
+            "short_label": "Délai",
+            "range_hint": "2 000 – 15 000 ms (par défaut 10 000)",
+            "invalid": "Le délai doit être compris entre 2 000 et 15 000 ms."
+        },
+        "signing": {
+            "title": "Signature et sécurité",
+            "subtitle": "Vérifiez les requêtes entrantes avec HMAC-SHA256 à l’aide du secret de signature de votre webhook.",
+            "status_active": "HMAC-SHA256 actif",
+            "status_legacy": "Ancien non signé",
+            "secret_preview_label": "Secret de signature actif",
+            "grace_window": "Double clé · {{ remaining }} restants",
+            "legacy_title": "Webhook hérité non signé",
+            "legacy_description": "Générez un secret de signature pour activer la vérification HMAC-SHA256 via X-Verifik-Signature.",
+            "one_time_title": "Copiez votre secret de signature maintenant",
+            "one_time_description": "Par sécurité, ce secret n’est affiché qu’une seule fois et ne pourra pas être récupéré ultérieurement.",
+            "header_hint": "Envoyé dans X-Verifik-Signature: t=<unix>,v1=<hex>",
+            "copy_secret": "Copier le secret",
+            "copied_short": "Copié",
+            "dismiss": "Fermer",
+            "hmac_signed": "Signé HMAC",
+            "rotate_btn": "Renouveler le secret",
+            "generate_btn": "Générer un secret",
+            "rotate_confirm_title": "Renouveler le secret de signature ?",
+            "rotate_confirm_message": "Un nouveau secret sera généré. Les deux signatures (ancienne et nouvelle) seront envoyées dans X-Verifik-Signature pendant 24 heures pour une transition sans interruption.",
+            "generate_confirm_title": "Générer un secret de signature ?",
+            "generate_confirm_message": "Un nouveau secret HMAC-SHA256 sera créé pour ce webhook. Copiez-le immédiatement — il ne sera affiché qu’une seule fois.",
+            "rotated_toast": "Secret de signature mis à jour"
+        },
+        "test": {
+            "title": "Envoyer un événement de test",
+            "subtitle": "Envoyez une charge utile d’exemple signée avec le secret de ce webhook pour tester votre serveur.",
+            "event_type_label": "Type d’événement d’exemple",
+            "send_btn": "Envoyer un test",
+            "headers_sent": "En-têtes envoyés"
         }
     },
     "smartReduce": {
@@ -14217,7 +14267,8 @@
             "smartEnrollRecords": "Documentation sur les dossiers et résumés SmartEnroll",
             "smartEnrollWebhooks": "Documentation sur les webhooks SmartEnroll",
             "smartEnrollSelfHosted": "Guide d’intégration SmartEnroll",
-            "documentLivenessScoring": "Fonctionnement des scores, seuils de calibration et analyse forensique"
+            "documentLivenessScoring": "Fonctionnement des scores, seuils de calibration et analyse forensique",
+            "webhooks": "Docs webhooks"
         },
         "scoringLabel": "Score & Calibration"
     }
