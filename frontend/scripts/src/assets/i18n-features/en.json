@@ -297,8 +297,8 @@
       "description": "Query Colombian ADRES (Administradora de los Recursos del Sistema General de Seguridad Social en Salud) / BDUA affiliation status by document type and number via GET /v2/co/adres."
     },
     "colombia_api_adverse_media": {
-      "title": "Colombia - Adverse Media Screening via Google News RSS",
-      "description": "Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources via Google RSS."
+      "title": "Colombia - Adverse Media Screening",
+      "description": "Screen a person or company for adverse media. Send documentType with documentNumber, or fullName. Do not send both groups."
     },
     "colombia_api_affiliations": {
       "title": "Colombia — Health & social security affiliations",
@@ -1615,6 +1615,10 @@
     "world_api_occ_actions": {
       "title": "Watchlist — US OCC Enforcement Actions",
       "description": "Screen entities and individuals against US OCC Enforcement Actions for anti-money laundering (AML), counter-terrorist financing (CFT), and regulatory enforcement compliance."
+    },
+    "world_api_adverse_media": {
+      "title": "Global - Adverse Media Screening",
+      "description": "Global adverse-media screening. Send documentType with documentNumber, or fullName. Do not send both groups. country and lang are optional."
     },
     "world_api_ofac": {
       "title": "Global - OFAC Background Check",
