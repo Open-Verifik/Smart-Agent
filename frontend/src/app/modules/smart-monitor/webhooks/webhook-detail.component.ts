@@ -1,3 +1,4 @@
+import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -18,17 +19,24 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { FuseConfirmationService } from '@fuse/services/confirmation';
 import { FuseSplashScreenService } from '@fuse/services/splash-screen';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import { Subject, takeUntil } from 'rxjs';
 import { LinkProjectDialogComponent } from './dialogs/link-project-dialog.component';
 import { NewWebhookDialogComponent, WebhookDialogCloseResult } from './dialogs/new-webhook-dialog.component';
 import { WebhookEventsComponent } from './webhook-events.component';
 import { WebhookStatsBarsComponent } from './webhook-stats-bars.component';
-import { WebhooksService } from './webhooks.service';
+import {
+    WEBHOOK_SAMPLE_EVENT_TYPES,
+    WebhookSampleEventType,
+    WebhookTestResult,
+    WebhooksService,
+} from './webhooks.service';
 
 @Component({
     selector: 'webhook-detail',
     standalone: true,
     imports: [
+        ClipboardModule,
         CommonModule,
         FormsModule,
         RouterModule,
@@ -39,6 +47,7 @@ import { WebhooksService } from './webhooks.service';
         MatSlideToggleModule,
         WebhookStatsBarsComponent,
         WebhookEventsComponent,
+        VerifikDocsLinkComponent,
     ],
     templateUrl: './webhook-detail.component.html',
     styleUrls: ['./webhook-detail.component.scss'],
@@ -54,7 +63,10 @@ export class WebhookDetailComponent implements OnInit, OnDestroy {
     private _confirm = inject(FuseConfirmationService);
     private _snack = inject(MatSnackBar);
     private _transloco = inject(TranslocoService);
+    private _clipboard = inject(Clipboard);
     private _unsub = new Subject<void>();
+
+    readonly sampleEventTypes = WEBHOOK_SAMPLE_EVENT_TYPES;
 
     loading = true;
     webhookId = '';
@@ -64,11 +76,23 @@ export class WebhookDetailComponent implements OnInit, OnDestroy {
     projectFlows: any[] = [];
     projectFlowSelected = '';
 
+    // Signing & Secret rotation state
+    rotatingSecret = false;
+    revealedSecret: string | null = null;
+    secretCopied = false;
+
+    // Signed test webhook state
+    selectedTestType: WebhookSampleEventType = 'health_check';
+    testingWebhook = false;
+    testResult: WebhookTestResult | null = null;
+
     ngOnInit(): void {
         this._route.paramMap.pipe(takeUntil(this._unsub)).subscribe((pm) => {
             const id = pm.get('id');
             if (id) {
                 this.webhookId = id;
+                this.revealedSecret = null;
+                this.testResult = null;
                 this._load();
             }
         });
@@ -81,6 +105,36 @@ export class WebhookDetailComponent implements OnInit, OnDestroy {
 
     back(): void {
         this._router.navigate(['/smart-monitor/webhooks']);
+    }
+
+    get subscribedEvents(): string[] {
+        const raw = this.webhookData?.events;
+        return Array.isArray(raw) ? raw.filter((e: unknown): e is string => typeof e === 'string' && e.length > 0) : [];
+    }
+
+    get effectiveTimeoutMs(): number {
+        const val = Number(this.webhookData?.timeoutMs);
+        return Number.isFinite(val) && val > 0 ? val : 10000;
+    }
+
+    get hasSigningSecret(): boolean {
+        return Boolean(this.webhookData?.signingSecretPreview);
+    }
+
+    /** Human-readable remaining grace window (e.g. "23h 40m") if previous secret is still valid. */
+    get graceWindowRemaining(): string | null {
+        const raw = this.webhookData?.previousSigningSecretExpiresAt;
+        if (!raw) return null;
+        const expiresAt = new Date(raw).getTime();
+        if (!Number.isFinite(expiresAt)) return null;
+        const diffMs = expiresAt - Date.now();
+        if (diffMs <= 0) return null;
+        const totalMinutes = Math.ceil(diffMs / 60000);
+        const hours = Math.floor(totalMinutes / 60);
+        const minutes = totalMinutes % 60;
+        if (hours > 0 && minutes > 0) return `${hours}h ${minutes}m`;
+        if (hours > 0) return `${hours}h`;
+        return `${minutes}m`;
     }
 
     private _load(): void {
@@ -182,13 +236,127 @@ export class WebhookDetailComponent implements OnInit, OnDestroy {
         this._dialog
             .open(NewWebhookDialogComponent, {
                 data: this.webhookData,
-                width: '600px',
-                maxWidth: '92vw',
+                width: '640px',
+                maxWidth: '94vw',
                 panelClass: 'webhook-dialog-panel',
             })
             .afterClosed()
             .subscribe((result: unknown) => {
                 this._mergeWebhookEditDialogResult(result);
+            });
+    }
+
+    confirmRotateSecret(): void {
+        if (!this.webhookData?._id || this.rotatingSecret) return;
+        const isGenerate = !this.hasSigningSecret;
+
+        this._confirm
+            .open({
+                title: this._transloco.translate(
+                    isGenerate ? 'webhooks.signing.generate_confirm_title' : 'webhooks.signing.rotate_confirm_title'
+                ),
+                message: this._transloco.translate(
+                    isGenerate ? 'webhooks.signing.generate_confirm_message' : 'webhooks.signing.rotate_confirm_message'
+                ),
+                icon: {
+                    show: true,
+                    name: 'heroicons_outline:shield-check',
+                    color: 'primary',
+                },
+                actions: {
+                    confirm: {
+                        label: this._transloco.translate(
+                            isGenerate ? 'webhooks.signing.generate_btn' : 'webhooks.signing.rotate_btn'
+                        ),
+                        color: 'primary',
+                    },
+                    cancel: { label: this._transloco.translate('webhooks.new.cancel') },
+                },
+            })
+            .afterClosed()
+            .subscribe((choice) => {
+                if (choice !== 'confirmed') return;
+                this._executeRotateSecret();
+            });
+    }
+
+    private _executeRotateSecret(): void {
+        if (!this.webhookData?._id) return;
+        this.rotatingSecret = true;
+        this._cdr.markForCheck();
+
+        this._service.rotateSecret(this.webhookData._id).subscribe({
+            next: (response) => {
+                const data = response?.data;
+                this.rotatingSecret = false;
+                if (data) {
+                    this.webhookData = {
+                        ...this.webhookData,
+                        signingSecretPreview: data.signingSecretPreview,
+                        previousSigningSecretExpiresAt: data.previousSecretExpiresAt,
+                    };
+                    this.revealedSecret = data.signingSecret || null;
+                    this.secretCopied = false;
+                }
+                this._snack.open(this._transloco.translate('webhooks.signing.rotated_toast'), undefined, { duration: 3000 });
+                this._cdr.markForCheck();
+            },
+            error: () => {
+                this.rotatingSecret = false;
+                this._snack.open(this._transloco.translate('webhooks.messages.request_failed'), undefined, { duration: 3000 });
+                this._cdr.markForCheck();
+            },
+        });
+    }
+
+    copyRevealedSecret(): void {
+        if (!this.revealedSecret) return;
+        this._clipboard.copy(this.revealedSecret);
+        this.secretCopied = true;
+        this._snack.open(this._transloco.translate('webhooks.details.copied'), undefined, { duration: 2500 });
+        this._cdr.markForCheck();
+    }
+
+    dismissRevealedSecret(): void {
+        this.revealedSecret = null;
+        this.secretCopied = false;
+        this._cdr.markForCheck();
+    }
+
+    runSignedTest(): void {
+        if (!this.webhookData?._id || this.testingWebhook) return;
+        this.testingWebhook = true;
+        this.testResult = null;
+        this._cdr.markForCheck();
+
+        this._service
+            .test({
+                webhookId: this.webhookData._id,
+                type: this.selectedTestType,
+            })
+            .subscribe({
+                next: (response) => {
+                    this.testingWebhook = false;
+                    this.testResult = response?.data || null;
+                    const ok = this.testResult?.status === 'success' || this.testResult?.reachable === true;
+                    this._snack.open(
+                        this._transloco.translate(ok ? 'webhooks.new.test_success' : 'webhooks.new.test_failed'),
+                        undefined,
+                        { duration: 3000 }
+                    );
+                    this._cdr.markForCheck();
+                },
+                error: (error) => {
+                    this.testingWebhook = false;
+                    this.testResult = {
+                        status: 'fail',
+                        reachable: false,
+                        errorCode: error?.error?.errorCode || null,
+                        message: error?.error?.message || this._transloco.translate('webhooks.new.test_error'),
+                    };
+                    this._snack.open(this._transloco.translate('webhooks.new.test_error'), undefined, { duration: 3000 });
+                    this._cdr.markForCheck();
+                },
             });
     }
 
