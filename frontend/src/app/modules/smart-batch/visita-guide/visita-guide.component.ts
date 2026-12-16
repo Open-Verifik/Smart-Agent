@@ -6193,7 +6193,17 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         return normalizeReportThemeId(this.selectedTemplate()?.reportTheme) != null && this.layoutSections().length === 0;
     }
 
+    /** Report copy. A themed sheet follows `tokens.locale` (Spanish when unset). */
     private _activeReportLang(): 'en' | 'es' {
+        if (this._themedLayout()) {
+            const locale = this.themeTokens().locale;
+            if (locale === 'en' || locale === 'es') return locale;
+        }
+        return this._editorLang();
+    }
+
+    /** Editor chrome, such as the ungroup confirmation. */
+    private _editorLang(): 'en' | 'es' {
         return this._reportLang() === 'es' ? 'es' : 'en';
     }
 
@@ -6217,7 +6227,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
      * in for that theme's starter (cover, score, categories, findings, checks, sources).
      */
     applyReportTheme(theme: ReportThemeId, replaceLayout = false): void {
-        const tokens = defaultThemeTokens(theme);
+        const locale: 'en' | 'es' = this.themeTokens().locale === 'en' ? 'en' : 'es';
+        const tokens = { ...defaultThemeTokens(theme), locale };
         this._state.reportTheme.set(theme);
         this._state.themeTokens.set(tokens);
         this._state.pageBackgroundColor.set(tokens.page);
@@ -6427,7 +6438,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this.selectedLayoutSectionIds.set(nextSections[0] ? [nextSections[0].id] : []);
         this._preferCompactFormatBar();
         const msg =
-            this._activeReportLang() === 'en'
+            this._editorLang() === 'en'
                 ? 'Ungrouped into free-form blocks — every text, card, and table is now independently editable (Ctrl+Z to undo).'
                 : 'Plantilla desagrupada a diseño libre — ahora puedes editar cada texto, tarjeta y tabla por separado (Ctrl+Z para deshacer).';
         this._snack.open(msg, undefined, { duration: 4500 });
