@@ -37,6 +37,7 @@ export type SubscriptionPlan = {
     changesInPrices: ChangesInPrice[];
     changesLeft?: any[]; // Formatted changes for display
     changesRight?: any[]; // Formatted changes for display
+    fleetAssetLimit?: number;
     projects: {
         smartLinkLimit: number;
         smartAccessLimit: number;

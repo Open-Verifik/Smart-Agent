@@ -3,6 +3,7 @@ import 'zone.js';
 import { describe, expect, it } from 'vitest';
 import { filterNavigationForStaff } from 'app/core/navigation/navigation.service';
 import { Navigation } from 'app/core/navigation/navigation.types';
+import { defaultNavigation, futuristicNavigation } from 'app/mock-api/common/navigation/data';
 import { DEFAULT_STAFF_ACCESS_POLICY, defaultPermissionsForRole } from './staff-permission.constants';
 import { StaffPermissionState } from './staff-permission.types';
 
@@ -126,5 +127,34 @@ describe('filterNavigationForStaff', () => {
         for (let i = 1; i < out.default.length; i++) {
             expect(out.default[i].type === 'divider' && out.default[i - 1].type === 'divider').toBe(false);
         }
+    });
+
+    it('consolidates HumanAuthn into SmartEnroll navigation and grants access via humanAuthn or smartEnrollProjects', () => {
+        const productsSection = defaultNavigation.find((item) => item.id === 'group-products');
+        const children = productsSection?.children ?? [];
+        expect(children.some((item) => item.id === 'human-authn')).toBe(false);
+        expect(futuristicNavigation.some((item) => item.id === 'human-authn')).toBe(false);
+
+        const smartEnroll = children.find((item) => item.id === 'smart-enroll');
+        const projectsItem = smartEnroll?.children?.find((item) => item.id === 'smart-enroll-projects');
+        expect(projectsItem?.meta?.anyResources).toEqual(['smartEnrollProjects', 'humanAuthn']);
+
+        const humanAuthnOnlyState = viewerState(true);
+        humanAuthnOnlyState.permissions = {
+            humanAuthn: { read: true },
+            smartEnrollProjects: { read: false },
+        };
+        const out = filterNavigationForStaff(
+            {
+                default: defaultNavigation,
+                compact: defaultNavigation,
+                futuristic: futuristicNavigation,
+                horizontal: defaultNavigation,
+            },
+            humanAuthnOnlyState
+        );
+        const filteredProducts = out.default.find((item) => item.id === 'group-products');
+        const filteredEnroll = filteredProducts?.children?.find((item) => item.id === 'smart-enroll');
+        expect(filteredEnroll?.children?.some((item) => item.id === 'smart-enroll-projects')).toBe(true);
     });
 });

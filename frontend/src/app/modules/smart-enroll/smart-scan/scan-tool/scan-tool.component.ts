@@ -7,6 +7,7 @@ import {
     inject,
     OnDestroy,
     OnInit,
+    signal,
     ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -30,9 +31,22 @@ import {
 } from '../../projects/barcode-validation-panel.component';
 import { ImagePreviewDialogComponent } from '../../projects/image-preview-dialog.component';
 import { SmartScanService, type SmartScanOcrEngine } from '../smart-scan.service';
+import { DocumentLivenessForensicsPanelComponent } from '../document-liveness/document-liveness-forensics-panel.component';
+import {
+    buildDefaultLivenessConfig,
+    buildLivenessRequestPayload,
+    CALIBRATION_THRESHOLDS,
+    countEnabledPipelines,
+    ForensicPipelineKey,
+    resolveDocumentLivenessObject,
+    sanitizeLivenessForRawJson,
+} from '../document-liveness/document-liveness-forensics.util';
 import { ScanToolReviewStepComponent } from './scan-tool-review-step.component';
 import { ScanToolSmartCheckResultComponent } from './scan-tool-smart-check-result.component';
 import type {
+    DocumentLivenessCalibration,
+    DocumentLivenessResult,
+    DocumentLivenessRunConfig,
     DocumentType,
     DocumentClassification,
     DocumentTypeField,
@@ -83,6 +97,7 @@ const COUNTRY_FLAGS: Record<string, string> = {
         ScanToolReviewStepComponent,
         ScanToolSmartCheckResultComponent,
         BarcodeValidationPanelComponent,
+        DocumentLivenessForensicsPanelComponent,
     ],
     templateUrl: './scan-tool.component.html',
     styleUrls: ['./scan-tool.component.scss'],
@@ -141,6 +156,21 @@ export class ScanToolComponent implements OnInit, OnDestroy {
     scanResult = this._scanService.scanResult;
     scanLoading = this._scanService.scanLoading;
     errorMessage: string | null = null;
+
+    livenessConfig = signal<DocumentLivenessRunConfig>(buildDefaultLivenessConfig(false));
+    livenessLoading = signal(false);
+    livenessError = signal<string | null>(null);
+    private lastFrontImageBase64: string | null = null;
+
+    readonly livenessCalibrationOptions: ReadonlyArray<{
+        value: DocumentLivenessCalibration;
+        threshold: number;
+        labelKey: string;
+    }> = [
+        { value: 'SOFT', threshold: CALIBRATION_THRESHOLDS.SOFT, labelKey: 'smartScan.liveness.calibration.soft' },
+        { value: 'REGULAR', threshold: CALIBRATION_THRESHOLDS.REGULAR, labelKey: 'smartScan.liveness.calibration.regular' },
+        { value: 'HARD', threshold: CALIBRATION_THRESHOLDS.HARD, labelKey: 'smartScan.liveness.calibration.hard' },
+    ];
 
     showRawJson = false;
     showClassificationReason = false;
@@ -542,6 +572,7 @@ export class ScanToolComponent implements OnInit, OnDestroy {
                     creditsCharged: ocrCost,
                     smartCheck: savedSmartCheck,
                     fieldMapping: scan.fieldMapping,
+                    documentLiveness: scan.documentLiveness ?? null,
                 });
                 const cls = this.getClassification();
                 this.showClassificationReason = cls ? !cls.isMatch : false;
@@ -645,6 +676,9 @@ export class ScanToolComponent implements OnInit, OnDestroy {
         this.frontUrl = null;
         this.backFile = null;
         this.backUrl = null;
+        this.lastFrontImageBase64 = null;
+        this.livenessLoading.set(false);
+        this.livenessError.set(null);
         this._scanService.scanResult.set(null);
         this._scanService.selectedDocumentType.set(null);
         this._scanService.selectedPromptTemplate.set(null);
@@ -724,7 +758,9 @@ export class ScanToolComponent implements OnInit, OnDestroy {
         if (!docType || !this.frontFile) return;
 
         this.errorMessage = null;
+        this.livenessError.set(null);
         const image = await this.fileToBase64(this.frontFile);
+        this.lastFrontImageBase64 = image;
         const backImage = this.backFile ? await this.fileToBase64(this.backFile) : undefined;
 
         const templateId = this._scanService.selectedPromptTemplate()?._id;
@@ -737,6 +773,9 @@ export class ScanToolComponent implements OnInit, OnDestroy {
                 this.writeStep('results', true);
                 const cls = this.getClassification();
                 this.showClassificationReason = cls ? !cls.isMatch : false;
+                if (this.livenessConfig().enabled) {
+                    this.runDocumentLivenessOnResult(this.livenessConfig());
+                }
                 this._cdr.markForCheck();
             },
             error: (err) => {
@@ -744,6 +783,96 @@ export class ScanToolComponent implements OnInit, OnDestroy {
                 this._cdr.markForCheck();
             },
         });
+    }
+
+    onLivenessConfigChange(next: DocumentLivenessRunConfig): void {
+        this.livenessConfig.set(next);
+    }
+
+    toggleUploadLiveness(enabled: boolean): void {
+        this.livenessConfig.update((cfg) => ({ ...cfg, enabled }));
+    }
+
+    toggleUploadLivenessPipeline(key: ForensicPipelineKey): void {
+        const current = this.livenessConfig();
+        const next: DocumentLivenessRunConfig = { ...current };
+        if (key === 'screenReplay') next.validateScreenReplay = !current.validateScreenReplay;
+        if (key === 'printedCopy') next.validatePrintedCopy = !current.validatePrintedCopy;
+        if (key === 'portraitSubstitution') next.validatePortraitSubstitution = !current.validatePortraitSubstitution;
+        if (key === 'digitalManipulation') next.validateDigitalManipulation = !current.validateDigitalManipulation;
+        if (countEnabledPipelines(next) === 0) return;
+        this.livenessConfig.set(next);
+    }
+
+    isUploadLivenessPipelineEnabled(key: ForensicPipelineKey): boolean {
+        const cfg = this.livenessConfig();
+        if (key === 'screenReplay') return cfg.validateScreenReplay;
+        if (key === 'printedCopy') return cfg.validatePrintedCopy;
+        if (key === 'portraitSubstitution') return cfg.validatePortraitSubstitution;
+        return cfg.validateDigitalManipulation;
+    }
+
+    setUploadLivenessCalibration(calibration: DocumentLivenessCalibration): void {
+        this.livenessConfig.update((cfg) => ({ ...cfg, calibration }));
+    }
+
+    toggleUploadForensicReport(): void {
+        this.livenessConfig.update((cfg) => ({
+            ...cfg,
+            includeForensicReport: !cfg.includeForensicReport,
+        }));
+    }
+
+    enabledLivenessPipelinesCount(): number {
+        return countEnabledPipelines(this.livenessConfig());
+    }
+
+    currentResultLiveness(): DocumentLivenessResult | null {
+        return resolveDocumentLivenessObject(this.scanResult()?.documentLiveness);
+    }
+
+    hasLivenessImageSource(): boolean {
+        return Boolean(this.scanResult()?.url || this.lastFrontImageBase64);
+    }
+
+    runDocumentLivenessOnResult(cfg: DocumentLivenessRunConfig): void {
+        const currentResult = this.scanResult();
+        const imageSource = currentResult?.url || this.lastFrontImageBase64;
+        if (!currentResult || !imageSource || this.livenessLoading()) return;
+
+        this.livenessConfig.set({ ...cfg, enabled: true });
+        this.livenessLoading.set(true);
+        this.livenessError.set(null);
+
+        const payload = buildLivenessRequestPayload(imageSource, cfg, currentResult._id);
+        this._scanService.runDocumentLiveness(payload).subscribe({
+            next: (res) => {
+                const livenessData = res?.data ?? null;
+                this._scanService.scanResult.update((prev) =>
+                    prev ? { ...prev, documentLiveness: livenessData } : prev
+                );
+                this.livenessLoading.set(false);
+                this._cdr.markForCheck();
+            },
+            error: (err) => {
+                const rawMsg =
+                    err?.error?.message || err?.message || 'Document liveness verification failed';
+                this.livenessError.set(String(rawMsg).replace(/^\d{3}:\s*/, ''));
+                this.livenessLoading.set(false);
+                this._cdr.markForCheck();
+            },
+        });
+    }
+
+    sanitizedScanResultForJson(): Record<string, unknown> | null {
+        const result = this.scanResult();
+        if (!result) return null;
+        const copy: Record<string, unknown> = { ...result };
+        const liv = resolveDocumentLivenessObject(result.documentLiveness);
+        if (liv) {
+            copy['documentLiveness'] = sanitizeLivenessForRawJson(liv);
+        }
+        return copy;
     }
 
     reset() {
@@ -754,7 +883,10 @@ export class ScanToolComponent implements OnInit, OnDestroy {
         this.frontUrl = null;
         this.backFile = null;
         this.backUrl = null;
+        this.lastFrontImageBase64 = null;
         this.colombianBarcodeValidation = false;
+        this.livenessLoading.set(false);
+        this.livenessError.set(null);
         this.clearCountrySelection();
         this.lastCountry = '';
         this.lastCategory = '';

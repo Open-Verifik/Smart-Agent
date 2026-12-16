@@ -1,73 +1,114 @@
 <ng-container *transloco="let t">
-    <div class="flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
+    <div class="flex min-h-screen min-w-0 flex-auto flex-col bg-[#F6F7FB] dark:bg-gray-950">
         <header
-            class="border-b border-stone-200/90 bg-white/90 px-5 py-6 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90 md:px-8 md:py-8"
+            class="border-b border-stone-200/80 bg-white/95 px-5 py-5 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/95 md:px-8 md:py-6"
         >
-            <div class="mx-auto max-w-5xl">
-                <div class="flex flex-wrap items-center text-xs font-medium leading-none text-stone-500 dark:text-stone-400">
-                    <a routerLink="/chat" class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300">
+            <div class="mx-auto max-w-6xl">
+                <nav
+                    aria-label="Breadcrumb"
+                    class="flex flex-wrap items-center text-xs font-medium leading-none text-stone-500 dark:text-stone-400"
+                >
+                    <a
+                        routerLink="/chat"
+                        class="cursor-pointer text-stone-600 underline-offset-4 transition-colors hover:text-stone-900 hover:underline dark:text-stone-400 dark:hover:text-white"
+                    >
                         Verifik
                     </a>
-                    <mat-icon class="icon-size-4 mx-2 text-stone-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
+                    <mat-icon class="icon-size-4 mx-1.5 text-stone-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
                     <a
                         routerLink="/smart-enroll/projects"
-                        class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
+                        class="cursor-pointer text-stone-600 underline-offset-4 transition-colors hover:text-stone-900 hover:underline dark:text-stone-400 dark:hover:text-white"
                     >
                         {{ t('smartEnrollProjects.title') }}
                     </a>
-                    <mat-icon class="icon-size-4 mx-2 text-stone-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
-                    <span class="cursor-default text-stone-600 dark:text-stone-300">{{ t(sectionTitleKey()) }}</span>
-                </div>
-                <div class="mt-5 flex flex-wrap items-start justify-between gap-4">
-                    <div class="flex min-w-0 items-start gap-3">
+                    <mat-icon class="icon-size-4 mx-1.5 text-stone-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
+                    <span class="cursor-default font-semibold text-stone-900 dark:text-white">{{ t(sectionTitleKey()) }}</span>
+                </nav>
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-4 lg:flex-nowrap">
+                    <div class="flex min-w-0 flex-1 items-center gap-3">
                         <button
-                            mat-icon-button
                             type="button"
                             (click)="section() ? clearSection() : goToList()"
-                            class="shrink-0 !text-stone-600 dark:!text-stone-300"
+                            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stone-200/90 bg-white text-stone-600 shadow-xs transition-colors hover:border-stone-300 hover:bg-stone-50 hover:text-stone-900 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-300 dark:hover:bg-gray-800 dark:hover:text-white"
                             [attr.aria-label]="
                                 section() ? t('smartEnrollProjects.detail.backToOverview') : t('smartEnrollProjects.backToList')
                             "
                         >
-                            <mat-icon>arrow_back</mat-icon>
+                            <mat-icon class="!h-4.5 !w-4.5 !text-[18px]">arrow_back</mat-icon>
                         </button>
                         <div class="min-w-0">
-                            <div class="flex items-center gap-3">
-                                <h1 class="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white md:text-3xl">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h1 class="truncate text-xl font-semibold tracking-tight text-stone-900 dark:text-white md:text-2xl">
                                     {{ project()?.name || project()?._id }}
                                 </h1>
+                                @if (project()) {
+                                    @let badge = modeBadge();
+                                    <span
+                                        class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
+                                        [ngClass]="{
+                                            'border-stone-200 bg-stone-50 text-stone-700 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200': badge === 'full_kyc',
+                                            'border-indigo-200/80 bg-indigo-50 text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300': badge === 'kyc_human_id' || badge === 'biometric_only',
+                                            'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300': badge === 'legacy_human_id'
+                                        }"
+                                    >
+                                        {{ t('smartEnrollProjects.list.modeBadge.' + badge) }}
+                                    </span>
+                                    @if (isActiveUser()) {
+                                        <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+                                            {{ t('smartEnrollProjects.list.modeBadge.active_user') }}
+                                        </span>
+                                    }
+                                }
                                 @if (isV2()) {
-                                    <span class="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-950/40 dark:text-emerald-300">
+                                    <span class="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-950/40 dark:text-emerald-300">
                                         V2@if (verifyStyleLabel(); as style) { · {{ style }} }
                                     </span>
                                 } @else if (project()) {
-                                    <span class="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300">
+                                    <span class="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-2 py-0.5 text-[11px] font-semibold text-stone-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300">
                                         V1
                                     </span>
                                 }
                             </div>
                             @if (project()?._id) {
-                                <p class="mt-1 font-mono text-xs text-stone-500 dark:text-stone-400">{{ project()!._id }}</p>
+                                <div class="mt-1 flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        (click)="copyProjectId()"
+                                        [attr.title]="t('smartEnrollProjects.detail.copy')"
+                                        class="inline-flex items-center gap-1 rounded-md bg-stone-100/90 px-2 py-0.5 font-mono text-[11px] text-stone-500 transition-colors hover:bg-stone-200/80 hover:text-stone-800 dark:bg-gray-800/90 dark:text-stone-400 dark:hover:bg-gray-700 dark:hover:text-stone-200"
+                                    >
+                                        <span>{{ project()!._id }}</span>
+                                        <mat-icon class="!h-3 !w-3 !text-[12px]">{{ copiedProjectId() ? 'check' : 'content_copy' }}</mat-icon>
+                                    </button>
+                                </div>
                             }
                         </div>
                     </div>
                     @if (project() && !loading() && !section()) {
-                        <div class="flex flex-wrap gap-2">
-                            <button mat-stroked-button type="button" class="shrink-0 rounded-xl" (click)="goToStaff()">
-                                {{ t('smartEnrollProjects.list.menuStaff') }}
-                            </button>
-                            <button mat-stroked-button type="button" class="shrink-0 rounded-xl" (click)="goToRecords()">
-                                {{ t('smartEnrollProjects.viewRecords') }}
+                        <div class="flex shrink-0 flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                (click)="goToStaff()"
+                                class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 shadow-xs transition-colors hover:bg-stone-50 hover:text-stone-900 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:bg-gray-800"
+                            >
+                                <mat-icon class="!h-4 !w-4 !text-[16px]">group</mat-icon>
+                                <span>{{ t('smartEnrollProjects.list.menuStaff') }}</span>
                             </button>
                             <button
-                                mat-flat-button
-                                color="primary"
                                 type="button"
-                                class="shrink-0 rounded-xl"
-                                (click)="incompleteWizard() ? continueSetup() : openSetup(0)"
+                                (click)="goToRecords()"
+                                class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 shadow-xs transition-colors hover:bg-stone-50 hover:text-stone-900 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:bg-gray-800"
                             >
-                                <mat-icon class="!h-4 !w-4 mr-1">tune</mat-icon>
-                                {{ t(incompleteWizard() ? 'smartEnrollProjects.setup.continue_setup' : 'smartEnrollProjects.setup.openSetup') }}
+                                <mat-icon class="!h-4 !w-4 !text-[16px]">fact_check</mat-icon>
+                                <span>{{ t('smartEnrollProjects.viewRecords') }}</span>
+                            </button>
+                            <button
+                                type="button"
+                                (click)="incompleteWizard() ? continueSetup() : openSetup(0)"
+                                class="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-600 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                            >
+                                <mat-icon class="!h-4 !w-4 !text-[16px] !text-white">tune</mat-icon>
+                                <span>{{ t(incompleteWizard() ? 'smartEnrollProjects.setup.continue_setup' : 'smartEnrollProjects.setup.openSetup') }}</span>
                             </button>
                         </div>
                     }
@@ -76,7 +117,7 @@
         </header>
 
         <main class="flex flex-auto flex-col px-5 py-8 md:px-8 md:py-10">
-            <div class="mx-auto w-full max-w-5xl">
+            <div class="mx-auto w-full max-w-6xl">
                 @if (loading()) {
                     <div class="flex justify-center py-20">
                         <mat-spinner diameter="40"></mat-spinner>
@@ -186,42 +227,53 @@
                         @let integ = integrationsPreview();
 
                         <div class="flex flex-col gap-6">
-                            <!-- 1. Brand-themed hero -->
-                            <section
-                                class="overflow-hidden rounded-3xl border border-stone-200/90 dark:border-gray-700 dark:!bg-gradient-to-b dark:!from-[#11122a] dark:!to-[#161828]"
-                                [style.background-color]="brand.backgroundColor"
+                            <!-- 1. Clean High-Contrast Project Overview Card (with subtle brand accent & framed swatches) -->
+                            <article
+                                class="overflow-hidden rounded-2xl border border-stone-200/85 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900/90"
                             >
-                                <div class="flex flex-wrap items-start justify-between gap-6 p-6 md:p-8">
-                                    <div class="flex items-start gap-4">
+                                <!-- 3px Brand Accent Bar (visual nod to customer branding without compromising readability) -->
+                                <div
+                                    class="h-1 w-full"
+                                    [style.background]="'linear-gradient(90deg, ' + brand.buttonColor + ', ' + brand.backgroundColor + ')'"
+                                    aria-hidden="true"
+                                ></div>
+
+                                <div class="flex flex-wrap items-center justify-between gap-5 p-6">
+                                    <div class="flex min-w-0 items-center gap-4">
                                         <div
-                                            class="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-black/5 dark:border-white/10 dark:!bg-white/5"
-                                            [style.background-color]="brand.imageBackgroundColor"
+                                            class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-stone-200/90 bg-stone-50 shadow-xs dark:border-gray-700 dark:bg-gray-800"
+                                            [style.background-color]="brand.logo ? brand.imageBackgroundColor : null"
                                         >
                                             @if (brand.logo) {
-                                                <img [src]="brand.logo" alt="" class="h-full w-full object-contain" />
+                                                <img [src]="brand.logo" alt="" class="h-full w-full object-contain p-1.5" />
                                             } @else {
-                                                <mat-icon class="!h-7 !w-7 dark:!text-stone-300" [style.color]="brand.titleColor">business</mat-icon>
+                                                <mat-icon class="!h-6 !w-6 text-indigo-600 dark:text-indigo-400">verified_user</mat-icon>
                                             }
                                         </div>
                                         <div class="min-w-0">
-                                            <p class="text-2xl font-semibold leading-tight dark:!text-white" [style.color]="brand.titleColor">
+                                            <h2 class="truncate text-lg font-semibold leading-snug text-stone-900 dark:text-white md:text-xl">
                                                 {{ project()!.name || t('smartEnrollProjects.detail.untitledProject') }}
-                                            </p>
-                                            <p class="mt-1 text-sm dark:!text-stone-400" [style.color]="brand.textColor">
+                                            </h2>
+                                            <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400 sm:text-sm">
                                                 {{ t('smartEnrollProjects.detail.summary.target.' + target()) }}
                                                 @if (project()!.updatedAt) {
                                                     · {{ t('smartEnrollProjects.updated') }} {{ formatDate(project()!.updatedAt) }}
                                                 }
                                             </p>
-                                            <div class="mt-3 flex flex-wrap items-center gap-2">
+                                            <div class="mt-2.5 flex flex-wrap items-center gap-2">
                                                 <span
-                                                    class="rounded-full px-3 py-1 text-xs font-semibold"
+                                                    class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset"
                                                     [ngClass]="
                                                         flow()?.status === 'active'
-                                                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
-                                                            : 'bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200'
+                                                            ? 'bg-emerald-50 text-emerald-700 ring-emerald-200/90 dark:bg-emerald-950/50 dark:text-emerald-300 dark:ring-emerald-800/70'
+                                                            : 'bg-indigo-50 text-indigo-700 ring-indigo-200/90 dark:bg-indigo-950/60 dark:text-indigo-300 dark:ring-indigo-800/70'
                                                     "
                                                 >
+                                                    <span
+                                                        class="h-1.5 w-1.5 rounded-full"
+                                                        [ngClass]="flow()?.status === 'active' ? 'bg-emerald-500' : 'bg-indigo-500'"
+                                                        aria-hidden="true"
+                                                    ></span>
                                                     @if (flowStatusKey(); as statusKey) {
                                                         {{ t(statusKey) }}
                                                     } @else {
@@ -230,66 +282,179 @@
                                                 </span>
                                                 <button
                                                     type="button"
-                                                    class="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold shadow-sm"
-                                                    [style.background-color]="brand.buttonColor"
-                                                    [style.color]="brand.buttonTextColor"
+                                                    class="inline-flex items-center gap-1.5 rounded-full border border-stone-200/90 bg-white px-3 py-0.5 text-xs font-semibold text-stone-700 shadow-xs transition-colors hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200 dark:hover:border-indigo-700 dark:hover:text-indigo-300"
                                                     (click)="openSetup(5)"
                                                 >
-                                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">palette</mat-icon>
-                                                    {{ t('smartEnrollProjects.detail.brand.editBrand') }}
+                                                    <span
+                                                        class="h-2.5 w-2.5 rounded-full ring-1 ring-black/15 dark:ring-white/25"
+                                                        [style.background-color]="brand.buttonColor"
+                                                        aria-hidden="true"
+                                                    ></span>
+                                                    <span>{{ t('smartEnrollProjects.detail.brand.editBrand') }}</span>
                                                 </button>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div class="flex items-center gap-1">
+                                    <!-- Framed Brand Swatches (WCAG 1.4.11 non-text contrast safe on every swatch color) -->
+                                    <div
+                                        class="flex items-center gap-1.5 rounded-xl border border-stone-200/80 bg-stone-50/80 px-3 py-2 dark:border-gray-800 dark:bg-gray-950/70"
+                                    >
                                         @for (sw of swatchEntries(); track sw.key) {
                                             <span
-                                                class="h-6 w-6 rounded-full border border-black/10 dark:border-white/20"
+                                                class="h-5 w-5 rounded-full ring-1 ring-black/20 dark:ring-white/25"
                                                 [style.background-color]="sw.value"
                                                 [attr.title]="t(sw.labelKey) + ' · ' + sw.value"
+                                                [matTooltip]="t(sw.labelKey) + ' · ' + sw.value"
                                             ></span>
                                         }
                                     </div>
                                 </div>
-                            </section>
+
+                                <!-- Live Enrollment Link Quick Footer -->
+                                @if (liveEnrollmentUrl(); as liveUrl) {
+                                    <footer
+                                        class="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 bg-stone-50/60 px-6 py-3 dark:border-gray-800/80 dark:bg-gray-950/40"
+                                    >
+                                        <div class="flex min-w-0 items-center gap-2 text-xs">
+                                            <mat-icon class="!h-4 !w-4 shrink-0 !text-[16px] text-indigo-600 dark:text-indigo-400">link</mat-icon>
+                                            <span class="truncate font-mono text-stone-600 dark:text-stone-300">{{ liveUrl }}</span>
+                                        </div>
+                                        <div class="flex shrink-0 items-center gap-1.5">
+                                            <button
+                                                type="button"
+                                                (click)="copyLiveEnrollmentUrl()"
+                                                class="inline-flex items-center gap-1 rounded-lg border border-stone-200/90 bg-white px-2.5 py-1 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-50 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:bg-gray-800"
+                                            >
+                                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">{{ copiedLiveUrl() ? 'check' : 'content_copy' }}</mat-icon>
+                                                <span>{{ copiedLiveUrl() ? t('smartEnrollProjects.records.copied') : t('smartEnrollProjects.records.copyLink') }}</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                (click)="openLiveEnrollment()"
+                                                class="inline-flex items-center gap-1 rounded-lg bg-stone-900 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-indigo-600 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                                            >
+                                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px] !text-white">open_in_new</mat-icon>
+                                                <span>{{ t('smartEnrollProjects.records.openLive') }}</span>
+                                            </button>
+                                        </div>
+                                    </footer>
+                                }
+                            </article>
 
                             <!-- 1b. Funnel: where enrollees stop -->
                             @if (funnel(); as fn) {
                                 @if (fn.total) {
                                     <section
-                                        class="rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40"
+                                        class="rounded-2xl border border-stone-200/85 bg-white p-6 shadow-xs dark:border-gray-800 dark:bg-gray-900/90"
                                     >
-                                        <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
+                                        <header class="mb-5 flex flex-wrap items-start justify-between gap-3">
                                             <div>
                                                 <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
                                                     {{ t('smartEnrollProjects.detail.funnel.title') }}
                                                 </h2>
-                                                <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                                <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
                                                     {{ t('smartEnrollProjects.detail.funnel.subtitle', { total: fn.total }) }}
                                                 </p>
                                             </div>
-                                            <button mat-stroked-button type="button" class="rounded-full" (click)="goToRecords()">
-                                                {{ t('smartEnrollProjects.viewRecords') }}
+                                            <button
+                                                type="button"
+                                                (click)="goToRecords()"
+                                                class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-stone-700 shadow-xs transition-colors hover:bg-stone-50 hover:text-indigo-700 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200 dark:hover:bg-gray-700"
+                                            >
+                                                <span>{{ t('smartEnrollProjects.viewRecords') }}</span>
+                                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">arrow_forward</mat-icon>
                                             </button>
                                         </header>
+
+                                        <!-- Clickable 4-KPI Summary Strip (matches Records Insights Rail) -->
+                                        <div class="mb-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                                            <button
+                                                type="button"
+                                                (click)="goToRecordsByStatus('all')"
+                                                class="flex flex-col rounded-xl border border-stone-100 bg-stone-50/75 p-3 text-left transition-colors hover:border-stone-200 hover:bg-stone-50 dark:border-gray-800 dark:bg-gray-950/60 dark:hover:bg-gray-800/80"
+                                            >
+                                                <div class="flex items-center gap-2">
+                                                    <span class="h-3.5 w-1 rounded-full bg-blue-500"></span>
+                                                    <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                                                        {{ t('smartEnrollProjects.records.kpiTotal') }}
+                                                    </span>
+                                                </div>
+                                                <span class="mt-1 pl-3 text-xl font-bold tabular-nums text-stone-900 dark:text-white">
+                                                    {{ funnelMetrics().total }}
+                                                </span>
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                (click)="goToRecordsByStatus('COMPLETED')"
+                                                class="flex flex-col rounded-xl border border-stone-100 bg-stone-50/75 p-3 text-left transition-colors hover:border-emerald-200 hover:bg-emerald-50/40 dark:border-gray-800 dark:bg-gray-950/60 dark:hover:bg-emerald-950/25"
+                                            >
+                                                <div class="flex items-center gap-2">
+                                                    <span class="h-3.5 w-1 rounded-full bg-emerald-500"></span>
+                                                    <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                                                        {{ t('smartEnrollProjects.records.kpiVerified') }}
+                                                    </span>
+                                                </div>
+                                                <div class="mt-1 flex items-baseline gap-1.5 pl-3">
+                                                    <span class="text-xl font-bold tabular-nums text-stone-900 dark:text-white">
+                                                        {{ funnelMetrics().completed }}
+                                                    </span>
+                                                    <span class="text-xs font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+                                                        {{ funnelMetrics().completionRatePercent }}%
+                                                    </span>
+                                                </div>
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                (click)="goToRecordsByStatus('NEEDS_MANUAL_VERIFICATION')"
+                                                class="flex flex-col rounded-xl border border-stone-100 bg-stone-50/75 p-3 text-left transition-colors hover:border-indigo-200 hover:bg-indigo-50/40 dark:border-gray-800 dark:bg-gray-950/60 dark:hover:bg-indigo-950/25"
+                                            >
+                                                <div class="flex items-center gap-2">
+                                                    <span class="h-3.5 w-1 rounded-full bg-indigo-500"></span>
+                                                    <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                                                        {{ t('smartEnrollProjects.records.kpiReview') }}
+                                                    </span>
+                                                </div>
+                                                <span class="mt-1 pl-3 text-xl font-bold tabular-nums text-stone-900 dark:text-white">
+                                                    {{ funnelMetrics().needsReview }}
+                                                </span>
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                (click)="goToRecordsByStatus('FAILED')"
+                                                class="flex flex-col rounded-xl border border-stone-100 bg-stone-50/75 p-3 text-left transition-colors hover:border-rose-200 hover:bg-rose-50/40 dark:border-gray-800 dark:bg-gray-950/60 dark:hover:bg-rose-950/25"
+                                            >
+                                                <div class="flex items-center gap-2">
+                                                    <span class="h-3.5 w-1 rounded-full bg-rose-500"></span>
+                                                    <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                                                        {{ t('smartEnrollProjects.records.kpiFailed') }}
+                                                    </span>
+                                                </div>
+                                                <span class="mt-1 pl-3 text-xl font-bold tabular-nums text-stone-900 dark:text-white">
+                                                    {{ funnelMetrics().failed }}
+                                                </span>
+                                            </button>
+                                        </div>
 
                                         <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                                             <div>
                                                 <h3
-                                                    class="mb-3 text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400"
+                                                    class="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400"
                                                 >
                                                     {{ t('smartEnrollProjects.detail.funnel.byStep') }}
                                                 </h3>
-                                                <div class="flex flex-col gap-2">
+                                                <div class="flex flex-col gap-1.5">
                                                     @for (bucket of fn.byCurrentStep; track bucket.label) {
                                                         <button
                                                             type="button"
-                                                            class="group flex flex-col gap-1 rounded-xl px-3 py-2 text-left transition-colors hover:bg-stone-50 dark:hover:bg-gray-800/60"
+                                                            class="group flex flex-col gap-1.5 rounded-xl px-3 py-2 text-left transition-colors hover:bg-stone-50 dark:hover:bg-gray-800/60"
                                                             (click)="goToRecords(bucket.label)"
                                                         >
-                                                            <span class="flex items-baseline justify-between gap-3 text-sm">
-                                                                <span class="text-stone-800 dark:text-stone-100">
+                                                            <span class="flex items-baseline justify-between gap-3 text-xs sm:text-sm">
+                                                                <span class="font-medium text-stone-800 group-hover:text-indigo-600 dark:text-stone-100 dark:group-hover:text-indigo-400">
                                                                     @if (stepLabelKey(bucket.label); as key) {
                                                                         {{ t(key) }}
                                                                     } @else if (isNumericStep(bucket.label)) {
@@ -298,13 +463,13 @@
                                                                         {{ bucket.label }}
                                                                     }
                                                                 </span>
-                                                                <span class="shrink-0 tabular-nums text-stone-500 dark:text-stone-400">
+                                                                <span class="shrink-0 font-medium tabular-nums text-stone-500 dark:text-stone-400">
                                                                     {{ bucket.count }} · {{ funnelShare(bucket.count) }}%
                                                                 </span>
                                                             </span>
                                                             <span class="h-1.5 overflow-hidden rounded-full bg-stone-100 dark:bg-gray-800">
                                                                 <span
-                                                                    class="block h-full rounded-full bg-primary-500"
+                                                                    class="block h-full rounded-full bg-gradient-to-r from-indigo-500 to-blue-500"
                                                                     [style.width.%]="funnelBarWidth(bucket.count, fn.byCurrentStep)"
                                                                 ></span>
                                                             </span>
@@ -315,28 +480,35 @@
 
                                             <div>
                                                 <h3
-                                                    class="mb-3 text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400"
+                                                    class="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400"
                                                 >
                                                     {{ t('smartEnrollProjects.detail.funnel.byStatus') }}
                                                 </h3>
-                                                <div class="flex flex-col gap-2">
+                                                <div class="flex flex-col gap-1.5">
                                                     @for (bucket of fn.byStatus; track bucket.label) {
-                                                        <div class="flex flex-col gap-1 px-3 py-2">
-                                                            <span class="flex items-baseline justify-between gap-3 text-sm">
-                                                                <span class="text-stone-800 dark:text-stone-100">
-                                                                    {{ t('smartEnrollProjects.status.' + bucket.label) }}
+                                                        @let tone = statusTone(bucket.label);
+                                                        <button
+                                                            type="button"
+                                                            class="group flex flex-col gap-1.5 rounded-xl px-3 py-2 text-left transition-colors hover:bg-stone-50 dark:hover:bg-gray-800/60"
+                                                            (click)="goToRecordsByStatus(bucket.label)"
+                                                        >
+                                                            <span class="flex items-center justify-between gap-3 text-xs sm:text-sm">
+                                                                <span class="inline-flex items-center gap-2 font-medium text-stone-800 group-hover:text-indigo-600 dark:text-stone-100 dark:group-hover:text-indigo-400">
+                                                                    <span class="h-2 w-2 shrink-0 rounded-full" [ngClass]="tone.dotClass" aria-hidden="true"></span>
+                                                                    <span>{{ t('smartEnrollProjects.status.' + bucket.label) }}</span>
                                                                 </span>
-                                                                <span class="shrink-0 tabular-nums text-stone-500 dark:text-stone-400">
+                                                                <span class="shrink-0 font-medium tabular-nums text-stone-500 dark:text-stone-400">
                                                                     {{ bucket.count }} · {{ funnelShare(bucket.count) }}%
                                                                 </span>
                                                             </span>
                                                             <span class="h-1.5 overflow-hidden rounded-full bg-stone-100 dark:bg-gray-800">
                                                                 <span
-                                                                    class="block h-full rounded-full bg-stone-400 dark:bg-stone-500"
+                                                                    class="block h-full rounded-full"
+                                                                    [ngClass]="tone.barClass"
                                                                     [style.width.%]="funnelBarWidth(bucket.count, fn.byStatus)"
                                                                 ></span>
                                                             </span>
-                                                        </div>
+                                                        </button>
                                                     }
                                                 </div>
                                             </div>
@@ -756,6 +928,60 @@
                                 </div>
                             </section>
 
+                            <!-- 5a. HumanID & Encrypted Storage (when enabled or legacy HumanAuthn) -->
+                            @if (humanAuthnPreview(); as ha) {
+                                <section class="rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40">
+                                    <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
+                                        <div class="flex items-start gap-3">
+                                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-400">
+                                                <mat-icon class="!h-5 !w-5 !text-[20px] !text-current">fingerprint</mat-icon>
+                                            </span>
+                                            <div>
+                                                <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                                                    {{ t('smartEnrollProjects.setup.liveness.humanId.title') }}
+                                                </h2>
+                                                <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                                    {{ t('humanAuthnProjects.detail.humanAuthn.subtitle') }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <button mat-stroked-button type="button" class="rounded-full" (click)="openSetup(3)">
+                                            <mat-icon class="!h-4 !w-4">edit</mat-icon>
+                                            {{ t('smartEnrollProjects.detail.editSection') }}
+                                        </button>
+                                    </header>
+
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-semibold text-stone-700 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200">
+                                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">tune</mat-icon>
+                                            {{ t('humanAuthnProjects.detail.humanAuthn.modeLabel') }}:
+                                            {{
+                                                ha.mode === 'active_user'
+                                                    ? t('humanAuthnProjects.detail.humanAuthn.modeActive')
+                                                    : t('humanAuthnProjects.detail.humanAuthn.modeStandard')
+                                            }}
+                                        </span>
+                                        <span class="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-semibold text-stone-700 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200">
+                                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">security</mat-icon>
+                                            {{ t('humanAuthnProjects.setup.humanAuthn.toleranceTitle') }}:
+                                            {{ t('humanAuthnProjects.setup.humanAuthn.tolerance.' + ha.tolerance) }}
+                                        </span>
+                                        <span class="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-semibold text-stone-700 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200">
+                                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">qr_code</mat-icon>
+                                            {{
+                                                ha.outputFormat === 'qrCode'
+                                                    ? t('humanAuthnProjects.setup.humanAuthn.outputQr')
+                                                    : t('humanAuthnProjects.setup.humanAuthn.outputString')
+                                            }}
+                                        </span>
+                                        <span class="inline-flex items-center gap-1 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-600 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
+                                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px] !text-current">hub</mat-icon>
+                                            {{ t('humanAuthnProjects.setup.storage.' + ha.storageProvider + 'Title') }}
+                                        </span>
+                                    </div>
+                                </section>
+                            }
+
                             <!-- 5b. Representatives (business only) -->
                             @if (reps) {
                                 <section
@@ -973,15 +1199,15 @@
                             <section class="rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40">
                                 <header class="mb-5 flex flex-wrap items-start justify-between gap-3">
                                     <div class="flex items-start gap-3">
-                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
-                                            <mat-icon class="icon-size-5" svgIcon="heroicons_outline:shield-check"></mat-icon>
+                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 dark:border-blue-900/60 dark:bg-blue-950/60 dark:text-blue-300">
+                                            <mat-icon class="icon-size-5 !text-current" svgIcon="heroicons_outline:shield-check"></mat-icon>
                                         </div>
                                         <div>
                                             <div class="flex items-center gap-2">
                                                 <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
                                                     {{ t('smartEnrollProjects.detail.retention.title') }}
                                                 </h2>
-                                                <span class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800/60">
+                                                <span class="inline-flex items-center gap-1 rounded-full border border-blue-100 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-600 dark:border-blue-800/60 dark:bg-blue-950/60 dark:text-blue-300">
                                                     {{ t('smartEnrollProjects.detail.retention.applyToAllBadge') }}
                                                 </span>
                                             </div>
@@ -1005,7 +1231,7 @@
                                         <div
                                             class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4"
                                             [ngClass]="{
-                                                'border-sky-200 bg-sky-50/50 dark:border-sky-900/40 dark:bg-sky-950/20': effectiveRetentionIsOverride(),
+                                                'border-blue-200 bg-blue-50/50 dark:border-blue-900/40 dark:bg-blue-950/20': effectiveRetentionIsOverride(),
                                                 'border-stone-200/80 bg-stone-50/80 dark:border-gray-800 dark:bg-gray-800/40': !effectiveRetentionIsOverride()
                                             }"
                                         >
@@ -1013,7 +1239,7 @@
                                                 <span
                                                     class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
                                                     [ngClass]="{
-                                                        'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300 border border-sky-300/60': effectiveRetentionIsOverride(),
+                                                        'border border-blue-200 bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300': effectiveRetentionIsOverride(),
                                                         'bg-stone-200 text-stone-700 dark:bg-stone-800 dark:text-stone-300': !effectiveRetentionIsOverride()
                                                     }"
                                                 >
@@ -1050,7 +1276,7 @@
                                                         </h3>
                                                         <span
                                                             *ngIf="effectiveIsCustomized()"
-                                                            class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60"
+                                                            class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/60"
                                                         >
                                                             {{ t('smartEnrollProjects.detail.retention.granularCustomized') }}
                                                         </span>
@@ -1105,7 +1331,7 @@
                                                                 {{ t('smartEnrollProjects.detail.retention.faceImagesDesc') }}
                                                             </p>
                                                             @if (effectiveFaceHeldUntilHold()) {
-                                                                <p class="mt-1 text-xs text-sky-800 dark:text-sky-200">
+                                                                <p class="mt-1 text-xs text-blue-700 dark:text-blue-300">
                                                                     {{ t('settings.dataRetention.faceNoneWarning') }}
                                                                 </p>
                                                             }

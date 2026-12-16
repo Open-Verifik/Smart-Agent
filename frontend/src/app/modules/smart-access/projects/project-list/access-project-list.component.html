@@ -37,17 +37,6 @@
                 </div>
             } @else if (error()) {
                 <div class="banner-error">{{ error()! | transloco }}</div>
-            } @else if (noActivePlan()) {
-                <div class="plan-gate">
-                    <div class="plan-gate-body">
-                        <h2 class="plan-gate-title">{{ t('smartAccessProjects.noPlanCardTitle') }}</h2>
-                        <p class="plan-gate-text">{{ t('smartAccessProjects.noPlanBannerSubtitle') }}</p>
-                        <p class="plan-gate-muted">{{ t('smartAccessProjects.noPlanCardBody') }}</p>
-                    </div>
-                    <button mat-flat-button color="primary" type="button" class="plan-gate-cta" (click)="goToPlans()">
-                        {{ t('smartAccessProjects.goToPlans') }}
-                    </button>
-                </div>
             } @else if (projects().length === 0) {
                 <div class="empty-hero-card">
                     <div class="empty-hero-icon" [class.empty-hero-icon--muted]="!canCreateProject()">

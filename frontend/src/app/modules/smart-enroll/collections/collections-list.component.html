@@ -45,29 +45,29 @@
                 @if (zeroFaceStorageActive()) {
                     <section
                         data-testid="zero-face-storage-banner"
-                        class="flex flex-col gap-3 rounded-2xl border border-sky-200/90 bg-gradient-to-r from-sky-50 via-blue-50/75 to-indigo-50/70 px-5 py-4 shadow-sm dark:border-sky-900/60 dark:from-sky-950/50 dark:via-blue-950/40 dark:to-indigo-950/40 sm:flex-row sm:items-center sm:justify-between"
+                        class="flex flex-col gap-3 rounded-2xl border border-stone-200/90 bg-white px-5 py-4 shadow-xs dark:border-gray-800 dark:bg-gray-900/75 sm:flex-row sm:items-center sm:justify-between"
                     >
                         <div class="flex min-w-0 items-start gap-3">
                             <div
-                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-600/15 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300"
+                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 dark:border-blue-900/60 dark:bg-blue-950/50 dark:text-blue-400"
                             >
-                                <mat-icon>verified_user</mat-icon>
+                                <mat-icon class="!text-current">verified_user</mat-icon>
                             </div>
                             <div class="min-w-0">
-                                <h2 class="text-sm font-semibold text-sky-950 dark:text-sky-50">
+                                <h2 class="text-sm font-semibold text-stone-950 dark:text-white">
                                     Zero-Face-Storage Mode Active (HumanID)
                                 </h2>
-                                <p class="mt-0.5 text-xs leading-5 text-sky-900/85 dark:text-sky-100/85">
+                                <p class="mt-0.5 text-xs leading-5 text-stone-600 dark:text-stone-400">
                                     Face templates are never stored by default — SmartEnroll uses privacy-first HumanID and stateless 1:1 compare with zero storage fees. Need 1:N face search or stored collections? Opt in anytime ($10/GB/mo) under Data Retention settings.
                                 </p>
                             </div>
                         </div>
                         <a
                             routerLink="/settings/data-retention"
-                            class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-sky-700"
+                            class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-stone-950 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-stone-800 dark:bg-white dark:text-stone-950 dark:hover:bg-stone-200"
                         >
                             <span>Data Retention Settings</span>
-                            <mat-icon class="!h-4 !w-4 !text-[16px]">arrow_forward</mat-icon>
+                            <mat-icon class="!h-4 !w-4 !text-[16px] !text-current">arrow_forward</mat-icon>
                         </a>
                     </section>
                 }

@@ -42,11 +42,21 @@ import {
 } from 'app/modules/smart-access/projects/setup/smart-access-setup-draft.util';
 import { SmartEnrollProjectsService } from '../smart-enroll-projects.service';
 import {
+    isActiveUserHumanId,
+    pickPrimaryEnrollFlow,
+    resolveEnrollModeBadge,
+} from '../onboarding-flow.util';
+import {
     enrollmentSegment,
     readEnrollmentClient,
     readVerifyStyle,
     VERIFY_STYLE_LABELS,
 } from '../enrollment-client.util';
+import {
+    resolveStatusTone,
+    summarizeFunnelMetrics,
+    type StatusTone,
+} from '../project-records/project-records.util';
 import { environment } from 'environments/environment';
 import type {
     AppRegistrationFunnel,
@@ -187,17 +197,53 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
 
     /** Null until the aggregation returns, or when it fails; the card simply does not render. */
     funnel = signal<AppRegistrationFunnel | null>(null);
+    funnelMetrics = computed(() => summarizeFunnelMetrics(this.funnel()));
+    copiedLiveUrl = signal(false);
+    copiedProjectId = signal(false);
 
     flow = computed<EnrollProjectFlow | null>(() => {
-        const flows = this.project()?.projectFlows;
-        if (!flows?.length) return null;
-        const onboardingFlows = flows.filter((f) => f.type === 'onboarding');
-        if (!onboardingFlows.length) return null;
-        const active = onboardingFlows.find((f) => f.status && f.status !== 'draft');
-        return active ?? onboardingFlows[0];
+        const p = this.project();
+        return p ? pickPrimaryEnrollFlow(p) : null;
     });
 
-    isV2 = computed(() => readEnrollmentClient(this.flow()) === 'v2');
+    modeBadge = computed(() => {
+        const p = this.project();
+        return p ? resolveEnrollModeBadge(p) : 'full_kyc';
+    });
+
+    isActiveUser = computed(() => {
+        const p = this.project();
+        return p ? isActiveUserHumanId(p) : false;
+    });
+
+    humanAuthnPreview = computed(() => {
+        const f = this.flow();
+        if (!f) return null;
+        const isLegacy = f.type === 'humanAuthn';
+        const isEnabled = isLegacy || Boolean(f.humanAuthn?.enabled);
+        if (!isEnabled) return null;
+        const ha = f.humanAuthn ?? {};
+        const score = Math.round(calibrateArcFaceCompareThreshold(ha.compareMinScore, 0.75) * 100);
+        return {
+            isLegacy,
+            mode: ha.mode || 'standard',
+            tolerance: ha.tolerance || 'REGULAR',
+            compareMinScore: score,
+            livenessAtCreation: ha.livenessAtCreation !== false,
+            outputFormat: ha.outputFormat || 'string',
+            publicDataKeys: Array.isArray(ha.publicDataKeys)
+                ? ha.publicDataKeys
+                : ['fullName', 'email', 'phone', 'documentNumber'],
+            storageProvider: f.storage?.provider || 'ipfs',
+        };
+    });
+
+    isV2 = computed(
+        () =>
+            this.flow()?.type === 'humanAuthn' ||
+            Boolean(this.flow()?.humanAuthn?.enabled) ||
+            readEnrollmentClient(this.flow()) === 'v2'
+    );
 
     verifyStyleLabel = computed(() => {
         const style = readVerifyStyle(this.flow());
@@ -212,7 +258,9 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
         const p = this.project();
         if (!p?._id) return '';
         const base = (environment.kycBaseUrl ?? '').replace(/\/+$/, '');
-        const segment = enrollmentSegment(readEnrollmentClient(this.flow()));
+        const f = this.flow();
+        const isHumanIdFlow = f?.type === 'humanAuthn' || Boolean(f?.humanAuthn?.enabled);
+        const segment = isHumanIdFlow ? 'verify' : enrollmentSegment(readEnrollmentClient(f));
         return `${base}/${segment}/${p._id}`;
     });
 
@@ -362,7 +410,7 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
     /** Section 3 — Liveness. */
     livenessPreview = computed(() => {
         const f = this.flow();
-        const isV3 = !!f?.liveness;
+        const isV3 = !!f?.liveness || f?.type === 'humanAuthn';
         const pct = (v?: number) => {
             if (typeof v === 'number') {
                 return v > 1 ? Math.round(v) : Math.round(v * 100);
@@ -372,11 +420,13 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
 
         if (isV3) {
             const liveness = (f?.liveness ?? {}) as Record<string, unknown>;
-            const rawCompareMin = liveness['compareMinScore'] as number | undefined;
+            const rawCompareMin =
+                (liveness['compareMinScore'] as number | undefined) ??
+                f?.humanAuthn?.compareMinScore;
             return {
                 kycType: (liveness['kycType'] as 'traditional' | 'zero_knowledge') ?? 'traditional',
                 attemptLimit: (liveness['attemptLimit'] as number) ?? 3,
-                minScore: pct(liveness['minScore'] as number | undefined),
+                minScore: pct((liveness['minScore'] as number | undefined) ?? 0.65),
                 compareMinScore: rawCompareMin != null ? pct(calibrateArcFaceCompareThreshold(rawCompareMin)) : 0,
                 searchMinScore: pct(liveness['searchMinScore'] as number | undefined),
                 searchMode: (liveness['searchMode'] as string) ?? 'FAST',
@@ -493,6 +543,40 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
         this._router.navigate(['/smart-enroll/projects', id, 'records'], {
             queryParams: filter ? { step: filter } : {},
         });
+    }
+
+    goToRecordsByStatus(status?: string): void {
+        const id = this.project()?._id;
+        if (!id) return;
+        this._router.navigate(['/smart-enroll/projects', id, 'records'], {
+            queryParams: status && status !== 'all' ? { status } : {},
+        });
+    }
+
+    statusTone(status: string): StatusTone {
+        return resolveStatusTone(status);
+    }
+
+    copyLiveEnrollmentUrl(): void {
+        const url = this.liveEnrollmentUrl();
+        if (!url) return;
+        this._clipboard.copy(url);
+        this.copiedLiveUrl.set(true);
+        setTimeout(() => this.copiedLiveUrl.set(false), 1800);
+    }
+
+    copyProjectId(): void {
+        const id = this.project()?._id;
+        if (!id) return;
+        this._clipboard.copy(id);
+        this.copiedProjectId.set(true);
+        setTimeout(() => this.copiedProjectId.set(false), 1800);
+    }
+
+    openLiveEnrollment(): void {
+        const url = this.liveEnrollmentUrl();
+        if (!url || typeof window === 'undefined') return;
+        window.open(url, '_blank', 'noopener,noreferrer');
     }
 
     /** Translation key for a step value, falling back to the raw value when it is unknown. */

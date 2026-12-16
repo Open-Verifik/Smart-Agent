@@ -1,0 +1,13 @@
+---
+description: Enforce layered gradient alerts instead of flat yellowish/amber backgrounds and keep credit alerts unified
+alwaysApply: true
+---
+
+# Alert & Banner Visual Rules
+
+- **Never use flat yellowish/amber alert backgrounds** (`bg-amber-50`, `bg-yellow-50`, `border-amber-200`, `.promo-banner-amber`) in alerts, banners, or notices.
+- **Always use layered gradient alerts** matching `.home-banner` / `.gov-check-banner`:
+  - Info / Low-balance / Notice: `bg-gradient-to-r from-indigo-50/95 via-blue-50/85 to-violet-50/90` (`dark:from-indigo-950/60 dark:via-blue-950/40 dark:to-violet-950/45`) with gradient icon badge (`from-blue-600 to-indigo-600`).
+  - Error / Billing Guard: `bg-gradient-to-r from-rose-50 via-white to-indigo-50/70` (`dark:from-rose-950/55 dark:via-gray-900/90 dark:to-indigo-950/40`).
+  - Success / Linked: `bg-gradient-to-r from-emerald-50 via-teal-50/60 to-white`.
+- **Unify credit chip & depleted-credits alerts**: Integrate depleted-balance warnings and billing guard errors inside `<unified-credit-chip>` rather than stacking a second banner underneath with duplicate CTAs.

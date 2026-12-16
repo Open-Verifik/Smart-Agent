@@ -23,6 +23,7 @@ export class UnifiedPricingMatrixComponent implements OnChanges {
 
     readonly tabs: Array<{ id: UnifiedPricingTab; label: string }> = [
         { id: 'smartcheck', label: 'SmartCheck' },
+        { id: 'smartfleet', label: 'SmartFleet' },
         { id: 'human', label: 'HumanID & Liveness' },
         { id: 'liveness', label: 'OCR & Doc Liveness' },
         { id: 'enroll', label: 'SmartEnroll' },

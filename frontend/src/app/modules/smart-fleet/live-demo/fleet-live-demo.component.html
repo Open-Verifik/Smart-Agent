@@ -1,0 +1,419 @@
+<div class="fleet-shell flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
+    <!-- SmartFleet top navigation strip -->
+    <header
+        class="fleet-shell__header border-b border-stone-200/90 bg-white/90 px-4 py-2 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90 sm:px-5 md:px-6"
+    >
+        <div class="mx-auto flex w-full max-w-[1640px] flex-col gap-1.5">
+            <fleet-nav />
+        </div>
+    </header>
+
+    <!-- Main studio stage container -->
+    <main class="fleet-live-demo-page flex min-w-0 flex-auto flex-col px-3 pt-2.5 pb-20 sm:px-4 md:px-5">
+        <div
+            class="humanid-demo-shell mx-auto flex w-full max-w-[1640px] flex-col"
+            [class.humanid-demo-shell--rail-collapsed]="railCollapsed()"
+        >
+            <!-- Studio Top Header Bar -->
+            <section
+                class="demo-header"
+                [class.demo-header--alert]="isImpostorActive()"
+                [attr.aria-label]="t('brand.title') + ' ' + t('brand.badge')"
+            >
+                <!-- Brand Identity -->
+                <div class="demo-brand">
+                    <div class="demo-brand__mark" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="32" height="32" rx="9" fill="url(#fleetVerifikGrad)" />
+                            <path
+                                d="M16 7.5C11.3056 7.5 7.5 11.3056 7.5 16C7.5 20.6944 11.3056 24.5 16 24.5C19.22 24.5 22.02 22.71 23.46 20.07H18.92C18.18 20.95 17.15 21.5 16 21.5C12.9624 21.5 10.5 19.0376 10.5 16C10.5 12.9624 12.9624 10.5 16 10.5C17.24 10.5 18.38 10.91 19.3 11.61L22.34 9.52C20.73 8.25 18.47 7.5 16 7.5Z"
+                                fill="#FFFFFF"
+                            />
+                            <circle cx="21.5" cy="16" r="2.75" fill="#34D399" />
+                            <defs>
+                                <linearGradient
+                                    id="fleetVerifikGrad"
+                                    x1="0"
+                                    y1="0"
+                                    x2="32"
+                                    y2="32"
+                                    gradientUnits="userSpaceOnUse"
+                                >
+                                    <stop stop-color="#7C3AED" />
+                                    <stop offset="1" stop-color="#4F46E5" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <div class="demo-brand__copy">
+                        <div class="demo-brand__title-row">
+                            <h1 class="demo-brand__title">
+                                <span class="demo-brand__primary">{{ t('brand.title') }}</span>
+                            </h1>
+                            <span class="demo-brand__badge">{{ t('brand.badge') }}</span>
+                            @if (store.vertical() === 'logistics') {
+                                <span class="demo-brand__hub-pill">
+                                    {{ t('brand.hubBadge') }}
+                                </span>
+                            }
+                        </div>
+                        <p class="demo-brand__subtitle">{{ brandSubtitle() }}</p>
+                    </div>
+                </div>
+
+                <!-- Center Mode Switchers -->
+                <div class="demo-header__switchers">
+                    <!-- Ride-Sharing | Logistics -->
+                    <div
+                        class="demo-pill-switch"
+                        role="group"
+                        [attr.aria-label]="
+                            store.lang() === 'es' ? 'Vertical de operación' : 'Operations vertical'
+                        "
+                    >
+                        <button
+                            type="button"
+                            class="demo-pill-switch__btn"
+                            [class.is-active]="store.vertical() === 'ridesharing'"
+                            [attr.aria-pressed]="store.vertical() === 'ridesharing'"
+                            (click)="onSelectVertical('ridesharing')"
+                        >
+                            <mat-icon class="demo-pill-switch__icon" aria-hidden="true">
+                                local_taxi
+                            </mat-icon>
+                            <span>{{ t('header.vertical.ridesharing') }}</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="demo-pill-switch__btn"
+                            [class.is-active]="store.vertical() === 'logistics'"
+                            [attr.aria-pressed]="store.vertical() === 'logistics'"
+                            (click)="onSelectVertical('logistics')"
+                        >
+                            <mat-icon class="demo-pill-switch__icon" aria-hidden="true">
+                                local_shipping
+                            </mat-icon>
+                            <span>{{ t('header.vertical.logistics') }}</span>
+                        </button>
+                    </div>
+
+                    <!-- 3D Isometric | 2D Blueprint -->
+                    <div
+                        class="demo-pill-switch"
+                        role="group"
+                        [attr.aria-label]="
+                            store.lang() === 'es' ? 'Modo de visualización' : 'Visualization mode'
+                        "
+                    >
+                        <button
+                            type="button"
+                            class="demo-pill-switch__btn"
+                            [class.is-active]="store.viewMode() === '3d'"
+                            [attr.aria-pressed]="store.viewMode() === '3d'"
+                            (click)="onSelectViewMode('3d')"
+                        >
+                            <mat-icon class="demo-pill-switch__icon" aria-hidden="true">
+                                view_in_ar
+                            </mat-icon>
+                            <span>{{ t('header.view.3d') }}</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="demo-pill-switch__btn"
+                            [class.is-active]="store.viewMode() === '2d'"
+                            [attr.aria-pressed]="store.viewMode() === '2d'"
+                            (click)="onSelectViewMode('2d')"
+                        >
+                            <mat-icon class="demo-pill-switch__icon" aria-hidden="true">
+                                schema
+                            </mat-icon>
+                            <span>{{ t('header.view.2d') }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Live Node, Language & Controls -->
+                <div class="demo-header__utilities">
+                    @if (isImpostorActive()) {
+                        <div class="demo-alert-chip" role="status" aria-live="polite">
+                            <mat-icon class="demo-alert-chip__icon" aria-hidden="true">
+                                gpp_bad
+                            </mat-icon>
+                            <span>{{ impostorChipLabel() }}</span>
+                        </div>
+                    }
+
+                    <!-- Bogotá Live Node Chip -->
+                    <div class="demo-node-chip" aria-live="polite">
+                        <span class="demo-co-flag" aria-hidden="true"></span>
+                        <div class="demo-node-chip__text">
+                            <span class="demo-node-chip__city">{{ activeNodeTitle() }}</span>
+                            <span class="demo-node-chip__meta">{{ activeNodeDetail() }}</span>
+                        </div>
+                    </div>
+
+                    <!-- EN | ES Language Toggle -->
+                    <div
+                        class="demo-lang-toggle"
+                        role="group"
+                        [attr.aria-label]="
+                            store.lang() === 'es' ? 'Idioma de la demo' : 'Demo language'
+                        "
+                    >
+                        <button
+                            type="button"
+                            class="demo-lang-toggle__btn"
+                            [class.is-active]="store.lang() === 'en'"
+                            [attr.aria-pressed]="store.lang() === 'en'"
+                            (click)="onSelectLang('en')"
+                        >
+                            EN
+                        </button>
+                        <button
+                            type="button"
+                            class="demo-lang-toggle__btn"
+                            [class.is-active]="store.lang() === 'es'"
+                            [attr.aria-pressed]="store.lang() === 'es'"
+                            (click)="onSelectLang('es')"
+                        >
+                            ES
+                        </button>
+                    </div>
+
+                    <!-- WCAG 2.2.2 Pause / Play Motion Control -->
+                    <button
+                        type="button"
+                        class="demo-action-btn"
+                        [class.is-paused]="store.isPaused()"
+                        [attr.aria-pressed]="store.isPaused()"
+                        [attr.aria-label]="
+                            store.isPaused() ? t('header.resume') : t('header.pause')
+                        "
+                        (click)="onTogglePause()"
+                    >
+                        <mat-icon class="demo-action-btn__icon" aria-hidden="true">
+                            {{ store.isPaused() ? 'play_circle' : 'pause_circle' }}
+                        </mat-icon>
+                        <span class="demo-action-btn__label">
+                            {{
+                                store.isPaused()
+                                    ? (store.lang() === 'es' ? 'Reanudar' : 'Play')
+                                    : (store.lang() === 'es' ? 'Pausar' : 'Pause')
+                            }}
+                        </span>
+                    </button>
+
+                    <!-- Crypto Proof Dialog Trigger -->
+                    <button
+                        type="button"
+                        class="demo-action-btn demo-action-btn--proof"
+                        (click)="onOpenCryptoProof()"
+                    >
+                        <mat-icon class="demo-action-btn__icon" aria-hidden="true">
+                            verified_user
+                        </mat-icon>
+                        <span class="demo-action-btn__label">
+                            {{ store.lang() === 'es' ? 'Prueba Cripto' : 'Crypto Proof' }}
+                        </span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Studio 3-Column Workspace -->
+            <div class="demo-workspace">
+                <!-- Left Scenario Rail -->
+                <aside
+                    class="demo-rail"
+                    [attr.aria-label]="t('rail.heading')"
+                >
+                    <div class="demo-rail__head">
+                        <span class="demo-rail__heading">{{ t('rail.heading') }}</span>
+                        <button
+                            type="button"
+                            class="demo-rail__collapse-btn"
+                            [attr.aria-expanded]="!railCollapsed()"
+                            [attr.aria-label]="
+                                railCollapsed()
+                                    ? (store.lang() === 'es'
+                                          ? 'Expandir escenarios'
+                                          : 'Expand scenarios')
+                                    : (store.lang() === 'es'
+                                          ? 'Compactar escenarios'
+                                          : 'Collapse scenarios')
+                            "
+                            (click)="onToggleRail()"
+                        >
+                            <mat-icon aria-hidden="true">
+                                {{ railCollapsed() ? 'chevron_right' : 'chevron_left' }}
+                            </mat-icon>
+                        </button>
+                    </div>
+
+                    <div class="demo-rail__list" role="list">
+                        @for (scenario of store.filteredScenarios(); track scenario.id) {
+                            <button
+                                type="button"
+                                role="listitem"
+                                class="scenario-card"
+                                [class.is-active]="store.activeScenarioId() === scenario.id"
+                                [attr.data-tone]="scenarioTone(scenario)"
+                                [attr.aria-pressed]="store.activeScenarioId() === scenario.id"
+                                (click)="onSelectScenario(scenario.id)"
+                            >
+                                <div class="scenario-card__top">
+                                    <span class="scenario-card__code">{{ scenario.code }}</span>
+                                    <span class="scenario-card__status">
+                                        <mat-icon
+                                            class="scenario-card__status-icon"
+                                            aria-hidden="true"
+                                        >
+                                            {{ scenarioIcon(scenario) }}
+                                        </mat-icon>
+                                        <span
+                                            class="scenario-card__dot"
+                                            aria-hidden="true"
+                                        ></span>
+                                    </span>
+                                </div>
+                                <span class="scenario-card__title">
+                                    {{ scenarioTitle(scenario) }}
+                                </span>
+                                <span class="scenario-card__subtitle">
+                                    {{ scenarioSubtitle(scenario) }}
+                                </span>
+                            </button>
+                        } @empty {
+                            <div class="demo-rail__empty">
+                                <mat-icon aria-hidden="true">search_off</mat-icon>
+                                <span>{{ t('rail.empty') }}</span>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Search filter matching Mockup 1 -->
+                    <div class="demo-rail__search">
+                        <mat-icon class="demo-rail__search-icon" aria-hidden="true">
+                            filter_list
+                        </mat-icon>
+                        <input
+                            type="search"
+                            class="demo-rail__search-input"
+                            [value]="store.searchQuery()"
+                            [placeholder]="t('rail.searchPlaceholder')"
+                            [attr.aria-label]="t('rail.searchPlaceholder')"
+                            (input)="onSearchInput($event)"
+                        />
+                        @if (store.searchQuery()) {
+                            <button
+                                type="button"
+                                class="demo-rail__search-clear"
+                                [attr.aria-label]="
+                                    store.lang() === 'es' ? 'Limpiar búsqueda' : 'Clear search'
+                                "
+                                (click)="onClearSearch()"
+                            >
+                                <mat-icon aria-hidden="true">close</mat-icon>
+                            </button>
+                        }
+                    </div>
+                </aside>
+
+                <!-- Center Stage + Bottom Dock Column -->
+                <div class="demo-stage-col">
+                    <section
+                        class="demo-stage-frame"
+                        [attr.aria-labelledby]="'humanid-stage-heading'"
+                    >
+                        <h2
+                            #stageHeading
+                            id="humanid-stage-heading"
+                            tabindex="-1"
+                            class="demo-stage-heading"
+                        >
+                            {{ stageHeadingText() }}
+                        </h2>
+
+                        @if (store.viewMode() === '3d') {
+                            <fleet-isometric-stage-3d />
+                        } @else {
+                            <fleet-blueprint-flow-2d />
+                        }
+                    </section>
+
+                    <!-- Bottom Adaptive Trust Timeline & KPI Dock -->
+                    <section
+                        class="demo-bottom-dock"
+                        [attr.aria-label]="t('timeline.title')"
+                    >
+                        <fleet-timeline-dock />
+                    </section>
+                </div>
+
+                <!-- Right Inspector Column -->
+                <aside
+                    class="demo-inspector"
+                    [attr.aria-label]="
+                        store.lang() === 'es'
+                            ? 'Panel interactivo de simulación'
+                            : 'Interactive simulation inspector'
+                    "
+                >
+                    <div
+                        class="inspector-tabs"
+                        role="tablist"
+                        [attr.aria-label]="
+                            store.lang() === 'es'
+                                ? 'Vistas del inspector'
+                                : 'Inspector views'
+                        "
+                    >
+                        @for (tab of rightTabs; track tab.id; let idx = $index) {
+                            <button
+                                type="button"
+                                role="tab"
+                                [id]="'demo-right-tab-' + tab.id"
+                                class="inspector-tabs__btn"
+                                [class.is-active]="store.rightTab() === tab.id"
+                                [attr.aria-selected]="store.rightTab() === tab.id"
+                                [attr.aria-controls]="'demo-right-panel-' + tab.id"
+                                [attr.tabindex]="store.rightTab() === tab.id ? 0 : -1"
+                                (click)="onSelectRightTab(tab.id)"
+                                (keydown)="onRightTabKeydown($event, idx)"
+                            >
+                                <mat-icon class="inspector-tabs__icon" aria-hidden="true">
+                                    {{ tab.icon }}
+                                </mat-icon>
+                                <span class="inspector-tabs__label">{{ tabLabel(tab) }}</span>
+                            </button>
+                        }
+                    </div>
+
+                    <div
+                        class="inspector-body"
+                        role="tabpanel"
+                        [id]="'demo-right-panel-' + store.rightTab()"
+                        [attr.aria-labelledby]="'demo-right-tab-' + store.rightTab()"
+                    >
+                        @switch (store.rightTab()) {
+                            @case ('driver') {
+                                <fleet-driver-phone-simulator />
+                            }
+                            @case ('policy') {
+                                <fleet-adaptive-policy-panel />
+                            }
+                            @case ('roi') {
+                                <fleet-cost-roi-panel />
+                            }
+                            @case ('flows') {
+                                <fleet-flow-comparison-panel />
+                            }
+                        }
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- Native <dialog> Cryptographic Proof Inspector mounted at page root -->
+    <fleet-crypto-proof-dialog />
+</div>
