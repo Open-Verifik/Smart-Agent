@@ -2954,7 +2954,9 @@
         },
         "events": {
             "section_title": "投递日志",
-            "sent": "发送时间"
+            "sent": "发送时间",
+            "delivery_col": "投递",
+            "copy_event_id": "复制事件 ID"
         },
         "list": {
             "title": "Webhooks",
@@ -3033,6 +3035,54 @@
             "balance_details": "时间段内成功与失败对比",
             "errorRate": "失败占比",
             "activity": "活动"
+        },
+        "events_filter": {
+            "label": "订阅事件",
+            "all_events": "所有事件",
+            "specific_events": "指定事件",
+            "selected_count": "已选 {{ count }} 项",
+            "all_hint": "接收所有已关联流程和账户产品触发的全部事件。",
+            "groups_label": "事件组（通配符）",
+            "individual_label": "常用单个事件",
+            "custom_label": "自定义规则",
+            "select_at_least_one": "请至少选择一个事件，或切换为「所有事件」。"
+        },
+        "timeout": {
+            "label": "请求超时 (ms)",
+            "short_label": "超时",
+            "range_hint": "2,000 – 15,000 ms（默认 10,000）",
+            "invalid": "超时时间必须介于 2,000 到 15,000 ms 之间。"
+        },
+        "signing": {
+            "title": "签名与安全",
+            "subtitle": "使用 Webhook 签名密钥通过 HMAC-SHA256 验证收到的请求体。",
+            "status_active": "HMAC-SHA256 已启用",
+            "status_legacy": "旧版未签名",
+            "secret_preview_label": "当前签名密钥",
+            "grace_window": "双密钥过渡 · 剩余 {{ remaining }}",
+            "legacy_title": "旧版未签名 Webhook",
+            "legacy_description": "生成签名密钥以启用 X-Verifik-Signature 的 HMAC-SHA256 验证。",
+            "one_time_title": "请立即复制你的签名密钥",
+            "one_time_description": "出于安全考虑，此密钥仅显示一次，关闭后无法再次查看。",
+            "header_hint": "请求头格式: X-Verifik-Signature: t=<unix>,v1=<hex>",
+            "copy_secret": "复制密钥",
+            "copied_short": "已复制",
+            "dismiss": "关闭",
+            "hmac_signed": "HMAC 已签名",
+            "rotate_btn": "轮换密钥",
+            "generate_btn": "生成密钥",
+            "rotate_confirm_title": "轮换签名密钥？",
+            "rotate_confirm_message": "将生成新的签名密钥。在接下来 24 小时内，X-Verifik-Signature 将同时携带新旧签名，确保无缝切换。",
+            "generate_confirm_title": "生成签名密钥？",
+            "generate_confirm_message": "将为此 Webhook 创建新的 HMAC-SHA256 签名密钥。密钥仅显示一次，请立即保存。",
+            "rotated_toast": "签名密钥已更新"
+        },
+        "test": {
+            "title": "发送测试事件",
+            "subtitle": "使用此 Webhook 密钥发送带签名的示例事件，验证你的接收端点。",
+            "event_type_label": "示例事件类型",
+            "send_btn": "发送测试",
+            "headers_sent": "已发送请求头"
         }
     },
     "smartReduce": {
@@ -14214,7 +14264,8 @@
             "smartEnrollRecords": "SmartEnroll 记录与合规档案文档",
             "smartEnrollWebhooks": "SmartEnroll Webhook 与事件文档",
             "smartEnrollSelfHosted": "SmartEnroll 集成与部署指南",
-            "documentLivenessScoring": "了解证件活体评分、校准阈值及取证分析原理"
+            "documentLivenessScoring": "了解证件活体评分、校准阈值及取证分析原理",
+            "webhooks": "Webhooks 文档"
         },
         "scoringLabel": "评分与校准"
     }
