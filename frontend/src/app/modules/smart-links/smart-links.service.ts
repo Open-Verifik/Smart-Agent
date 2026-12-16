@@ -307,11 +307,22 @@ export class SmartLinksService {
                         const flows: any[] = Array.isArray(proj.projectFlows) ? proj.projectFlows : [];
                         if (flows.some((f) => f?.type === 'smartlink')) continue;
                         if (flows.some((f) => f.type === 'humanAuthn') || proj.target === 'humanAuthn') {
+                            grouped.smartEnroll.push({
+                                _id: proj._id,
+                                name: proj.name,
+                                status: proj.status,
+                                target: proj.target,
+                                flowType: 'humanAuthn',
+                                modeLabel: 'Legacy HumanID',
+                                category: 'smartEnroll',
+                            });
                             grouped.humanAuthn.push({
                                 _id: proj._id,
                                 name: proj.name,
                                 status: proj.status,
                                 target: proj.target,
+                                flowType: 'humanAuthn',
+                                modeLabel: 'Legacy HumanID',
                                 category: 'humanAuthn',
                             });
                         } else if (flows.some((f) => f.type === 'login')) {
@@ -334,11 +345,19 @@ export class SmartLinksService {
                                 category: 'smartBusiness',
                             });
                         } else if (flows.some((f) => f.type === 'onboarding')) {
+                            const onboardingFlow = flows.find((f) => f.type === 'onboarding');
+                            const modeLabel = onboardingFlow?.humanAuthn?.enabled
+                                ? onboardingFlow?.steps?.document === 'skip'
+                                    ? 'Biometric-Only'
+                                    : 'KYC + HumanID'
+                                : 'Full KYC';
                             grouped.smartEnroll.push({
                                 _id: proj._id,
                                 name: proj.name,
                                 status: proj.status,
                                 target: proj.target,
+                                flowType: 'onboarding',
+                                modeLabel,
                                 category: 'smartEnroll',
                             });
                         }

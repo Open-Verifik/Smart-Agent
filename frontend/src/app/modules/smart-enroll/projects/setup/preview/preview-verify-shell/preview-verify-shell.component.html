@@ -289,6 +289,9 @@
                                 @if (showTerms) {
                                     <a href="javascript:void(0)">{{ t('smart_enroll.verify.terms') }}</a>
                                 }
+                                @if (showTerms && showPrivacy) {
+                                    <span aria-hidden="true"> · </span>
+                                }
                                 @if (showPrivacy) {
                                     <a href="javascript:void(0)">{{ t('smart_enroll.verify.privacy') }}</a>
                                 }

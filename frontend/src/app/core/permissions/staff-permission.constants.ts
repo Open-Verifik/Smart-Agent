@@ -307,9 +307,9 @@ export const STAFF_RESOURCES: readonly ResourceDefinition[] = [
         key: 'humanAuthn',
         label: 'Projects, Demos & History',
         labelKey: 'staffRbac.resources.humanAuthn',
-        group: 'HumanAuthn',
-        groupKey: 'staffRbac.groups.humanAuthn',
-        navGroup: 'human-authn',
+        group: 'SmartEnroll',
+        groupKey: 'staffRbac.groups.smartEnroll',
+        navGroup: 'smart-enroll',
         applicableActions: ['read', 'create', 'update', 'delete', 'execute'],
     },
     {

@@ -53,6 +53,7 @@ export interface PersonalDocuments {
     colombianBarcodeValidation?: boolean;
     criminalHistoryVerification: boolean;
     criminalHistoryVerificationEndpoints?: string[];
+    documentLiveness?: boolean;
     documentTypes: PersonalDocumentType[];
     informationVerification: boolean;
     screening: boolean;
@@ -92,9 +93,32 @@ export interface PersonalSignUpForm {
     showTermsAndConditions: boolean;
 }
 
+export type HumanAuthnMode = 'standard' | 'active_user';
+export type HumanAuthnOutputFormat = 'string' | 'qrCode';
+export type HumanAuthnTolerance = 'SOFT' | 'REGULAR' | 'HARDENED' | 'REGULAR_HARD' | 'REGULAR_SOFT';
+export type HumanAuthnPublicDataKey = 'fullName' | 'email' | 'phone' | 'documentNumber';
+export type HumanAuthnStorageProvider = 'none' | 'cloud' | 'ipfs';
+export type SmartEnrollStarterTemplate = 'kyc_human_id' | 'human_id_biometric';
+
+export interface HumanAuthnSettings {
+    enabled?: boolean;
+    mode: HumanAuthnMode;
+    livenessAtCreation: boolean;
+    outputFormat: HumanAuthnOutputFormat;
+    tolerance: HumanAuthnTolerance;
+    compareMinScore?: number;
+    verifierKey?: string;
+    publicDataKeys: HumanAuthnPublicDataKey[];
+}
+
+export interface HumanAuthnStorageSettings {
+    provider: HumanAuthnStorageProvider;
+}
+
 export interface PersonalSteps {
     document: 'mandatory' | 'optional' | 'skip';
-    liveness: 'mandatory' | 'optional' | 'skip';
+    liveness?: 'mandatory' | 'optional' | 'skip';
+    humanAuthn?: 'mandatory';
 }
 
 export interface BusinessDocumentConfiguration {
@@ -177,7 +201,7 @@ export interface BaseProjectFlow {
     createdAt?: string;
     project?: string;
     status: 'draft' | 'active' | 'paused';
-    type: 'onboarding';
+    type: 'onboarding' | 'humanAuthn';
     updatedAt?: string;
     version: number;
 }
@@ -188,6 +212,8 @@ export interface PersonalProjectFlow extends BaseProjectFlow {
     liveness: PersonalLiveness;
     signUpForm: PersonalSignUpForm;
     steps: PersonalSteps;
+    humanAuthn?: HumanAuthnSettings;
+    storage?: HumanAuthnStorageSettings;
     target: 'personal';
 }
 

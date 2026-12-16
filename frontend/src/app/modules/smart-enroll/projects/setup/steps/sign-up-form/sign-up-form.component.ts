@@ -13,12 +13,10 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -41,12 +39,16 @@ const phoneGatewayFromChannels = (whatsapp: boolean, sms: boolean): PhoneGateway
 
 /** Optional personal sign-up fields (v3 `signUpForm.additionalFields`). */
 const ADDITIONAL_FIELD_OPTIONS = [
-    { value: 'gender', labelKey: 'smartEnrollProjects.setup.signupForm.additionalFields.gender' },
-    { value: 'country', labelKey: 'smartEnrollProjects.setup.signupForm.additionalFields.country' },
-    { value: 'dateOfBirth', labelKey: 'smartEnrollProjects.setup.signupForm.additionalFields.dateOfBirth' },
-    { value: 'address', labelKey: 'smartEnrollProjects.setup.signupForm.additionalFields.address' },
-    { value: 'age', labelKey: 'smartEnrollProjects.setup.signupForm.additionalFields.age' },
-    { value: 'postalCode', labelKey: 'smartEnrollProjects.setup.signupForm.additionalFields.postalCode' },
+    { value: 'gender', icon: 'wc', labelKey: 'smartEnrollProjects.setup.signupForm.additionalFields.gender' },
+    { value: 'country', icon: 'public', labelKey: 'smartEnrollProjects.setup.signupForm.additionalFields.country' },
+    { value: 'dateOfBirth', icon: 'cake', labelKey: 'smartEnrollProjects.setup.signupForm.additionalFields.dateOfBirth' },
+    { value: 'address', icon: 'home', labelKey: 'smartEnrollProjects.setup.signupForm.additionalFields.address' },
+    { value: 'age', icon: 'badge', labelKey: 'smartEnrollProjects.setup.signupForm.additionalFields.age' },
+    {
+        value: 'postalCode',
+        icon: 'markunread_mailbox',
+        labelKey: 'smartEnrollProjects.setup.signupForm.additionalFields.postalCode',
+    },
 ] as const;
 
 /**
@@ -60,17 +62,16 @@ const ADDITIONAL_FIELD_OPTIONS = [
         CommonModule,
         ReactiveFormsModule,
         MatButtonModule,
-        MatButtonToggleModule,
         MatCheckboxModule,
         MatFormFieldModule,
         MatIconModule,
         MatInputModule,
-        MatRadioModule,
         MatSelectModule,
         MatSlideToggleModule,
         TranslocoModule,
     ],
     templateUrl: './sign-up-form.component.html',
+    styleUrls: ['./sign-up-form.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SetupSignUpFormComponent implements OnInit {
@@ -87,8 +88,10 @@ export class SetupSignUpFormComponent implements OnInit {
     private _cdr = inject(ChangeDetectorRef);
     private _destroyRef = inject(DestroyRef);
 
+    contactInteracted = false;
+
     ngOnInit(): void {
-        for (const key of ['phoneGateway', 'emailGateway']) {
+        for (const key of ['phone', 'email', 'phoneGateway', 'emailGateway', 'allowAdditionalFields', 'additionalFields', 'fullNameStyle']) {
             this.formGroup
                 ?.get(key)
                 ?.valueChanges.pipe(takeUntilDestroyed(this._destroyRef))
@@ -119,10 +122,48 @@ export class SetupSignUpFormComponent implements OnInit {
         return (this.form?.get('projectFlow.steps') as FormGroup) || null;
     }
 
+    get contactMethodMissing(): boolean {
+        return Boolean(this.formGroup?.errors?.['atLeastOneContactMethodRequired']);
+    }
+
+    /** Defer aggressive red error chrome until after interaction (preserve guidance before user edits). */
+    get showContactMethodError(): boolean {
+        if (!this.contactMethodMissing) return false;
+        const phoneCtrl = this.formGroup?.get('phone');
+        const emailCtrl = this.formGroup?.get('email');
+        return Boolean(
+            this.contactInteracted ||
+                phoneCtrl?.dirty ||
+                phoneCtrl?.touched ||
+                emailCtrl?.dirty ||
+                emailCtrl?.touched
+        );
+    }
+
+    get additionalFieldsCount(): number {
+        const list = this.formGroup?.get('additionalFields')?.value as string[] | undefined;
+        return Array.isArray(list) ? list.length : 0;
+    }
+
+    get legalDisclosuresCount(): number {
+        const terms = Boolean(this.formGroup?.get('showTermsAndConditions')?.value);
+        const privacy = Boolean(this.formGroup?.get('showPrivacyNotice')?.value);
+        return Number(terms) + Number(privacy);
+    }
+
+    get fullNameStyleValue(): 'separate' | 'together' {
+        return this.formGroup?.get('fullNameStyle')?.value === 'together' ? 'together' : 'separate';
+    }
+
     get selectedCountryName(): string {
         const code = this.formGroup?.get('countryCode')?.value;
         if (!code) return '';
         return this.allPhoneCountryCodes.find((c) => c.code === code)?.name || '';
+    }
+
+    markContactInteracted(): void {
+        this.contactInteracted = true;
+        this._cdr.markForCheck();
     }
 
     trackByPhoneCountryCode(_index: number, country: PhoneCountryCodeOption): string {
@@ -237,6 +278,8 @@ export class SetupSignUpFormComponent implements OnInit {
             if (i >= 0) cur.splice(i, 1);
         }
         ctrl.setValue(cur);
+        this.formGroup.get('allowAdditionalFields')?.markAsTouched();
+        this.formGroup.markAsDirty();
         this._cdr.markForCheck();
     }
 

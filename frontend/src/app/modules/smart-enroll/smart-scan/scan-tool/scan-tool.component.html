@@ -1,72 +1,73 @@
 <div
-    class="scan-tool-root flex flex-col flex-auto min-w-0 min-h-screen bg-stone-50 dark:bg-gray-950"
+    class="scan-tool-root flex flex-col flex-auto min-w-0 min-h-screen bg-[#FAFAFA] dark:bg-zinc-950"
 >
-    <div class="flex flex-col w-full max-w-5xl mx-auto px-5 py-10 md:px-8 md:py-12">
+    <div class="flex flex-col w-full max-w-5xl mx-auto px-5 py-8 md:px-8 md:py-10">
         <!-- Header -->
-        <header class="mb-8 md:mb-10">
+        <header class="mb-7 md:mb-8">
             <button
-                mat-stroked-button
                 type="button"
-                class="mb-5 !rounded-xl !border-stone-200 !text-stone-700 dark:!border-gray-700 dark:!text-stone-200"
+                class="mb-4 inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                 (click)="goBack()"
             >
-                <mat-icon class="icon-size-5 mr-1">arrow_back</mat-icon>
+                <mat-icon class="!h-4 !w-4 !text-[16px]">arrow_back</mat-icon>
                 {{ 'smartScan.back' | transloco }}
             </button>
-            <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                <div class="min-w-0 flex-1 space-y-2">
-                    <p class="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-stone-500">
+            <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+                <div class="min-w-0 flex-1 space-y-1.5">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
                         {{ 'smartScan.journeyEyebrow' | transloco }}
                     </p>
-                    <h1 class="text-3xl font-semibold tracking-tight text-stone-900 dark:text-white md:text-4xl">
+                    <h1 class="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 md:text-3xl">
                         {{ stepTitleKey | transloco }}
                     </h1>
-                    <p class="max-w-2xl text-sm leading-relaxed text-stone-600 dark:text-stone-400">
+                    <p class="max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
                         {{ stepHelpKey | transloco }}
                     </p>
-                    <p class="text-xs leading-relaxed text-stone-500">
+                    <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-500">
                         {{ 'smartScan.privacyNote' | transloco }}
                     </p>
                 </div>
                 <div
-                    class="flex w-full max-w-xs flex-col items-start rounded-2xl border border-stone-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-900 lg:items-end"
+                    class="flex w-full max-w-xs flex-col items-start rounded-xl border border-zinc-200/85 bg-white px-4 py-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 lg:items-end"
                 >
-                    <span class="text-[0.62rem] font-semibold uppercase tracking-wider text-stone-400">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                         {{ 'smartScan.currentChoice' | transloco }}
                     </span>
-                    <strong class="mt-1 text-sm text-stone-800 dark:text-stone-100">{{ choiceLabel }}</strong>
-                    <em class="mt-0.5 text-xs not-italic text-stone-500">{{ choiceDetail }}</em>
+                    <strong class="mt-0.5 text-sm font-semibold text-zinc-900 dark:text-zinc-100">{{ choiceLabel }}</strong>
+                    <em class="mt-0.5 text-xs not-italic text-zinc-500 dark:text-zinc-400">{{ choiceDetail }}</em>
                 </div>
             </div>
         </header>
 
-        <ol class="mb-8 flex flex-col gap-2 sm:flex-row sm:flex-wrap" [attr.aria-label]="'smartScan.toolTitle' | transloco">
+        <ol class="mb-7 flex flex-col gap-2 sm:flex-row sm:flex-wrap" [attr.aria-label]="'smartScan.toolTitle' | transloco">
             @for (s of flowStepDefs; track s.id; let i = $index) {
                 <li class="flex min-w-0 flex-1">
                     <button
                         type="button"
-                        class="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border px-3 py-2 text-left enabled:cursor-pointer disabled:cursor-default"
+                        class="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors enabled:cursor-pointer disabled:cursor-default"
                         [disabled]="!canOpenFlowStep(s.id)"
                         [attr.aria-current]="isFlowStepCurrent(s.id) ? 'step' : null"
                         (click)="goToFlowStep(s.id)"
                         [ngClass]="{
-                            'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900':
+                            'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900':
                                 isFlowStepCurrent(s.id),
-                            'border-stone-200 bg-white text-stone-700 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200':
+                            'border-zinc-200/85 bg-white text-zinc-700 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200':
                                 isFlowStepDone(s.id),
-                            'border-stone-200/80 bg-stone-50 text-stone-400 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-500':
+                            'border-zinc-200/75 bg-zinc-50/80 text-zinc-400 dark:border-zinc-800/80 dark:bg-zinc-950 dark:text-zinc-500':
                                 !isFlowStepCurrent(s.id) && !isFlowStepDone(s.id),
                         }"
                     >
                         <span
-                            class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-bold"
+                            class="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold tabular-nums"
                             [ngClass]="
                                 isFlowStepCurrent(s.id)
-                                    ? 'bg-white text-stone-900 dark:bg-stone-900 dark:text-white'
-                                    : 'bg-stone-200 text-stone-700 dark:bg-gray-800 dark:text-stone-200'
+                                    ? 'bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100'
+                                    : isFlowStepDone(s.id)
+                                      ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                                      : 'bg-zinc-200/80 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
                             "
                         >{{ i + 1 }}</span>
-                        <span class="truncate text-sm font-medium">{{ s.labelKey | transloco }}</span>
+                        <span class="truncate text-xs font-medium">{{ s.labelKey | transloco }}</span>
                     </button>
                 </li>
             }
@@ -523,6 +524,8 @@
                 [flag]="getFlag(selectedDocType()!.country)"
                 [countryLabel]="getCountryLabel(selectedDocType()!.country)"
                 [categoryLabel]="getCategoryLabel(selectedDocType()!.category)"
+                [livenessConfig]="livenessConfig()"
+                (livenessConfigChange)="onLivenessConfigChange($event)"
                 (changeDocument)="backToSelect()"
                 (proceed)="proceedToUpload()"
                 (changeFields)="changeSelectedFields()"
@@ -705,16 +708,123 @@
                         </div>
                     }
 
+                    <!-- Document Liveness & Anti-Spoofing Forensics (synced with Review step) -->
+                    <div
+                        class="rounded-xl border p-4 transition-colors"
+                        [ngClass]="
+                            livenessConfig().enabled
+                                ? 'border-zinc-900/85 bg-white shadow-sm dark:border-zinc-200/80 dark:bg-zinc-900'
+                                : 'border-zinc-200/85 bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-950/40'
+                        "
+                        data-testid="upload-liveness-card"
+                    >
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-start gap-3 min-w-0 flex-1">
+                                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200/90 bg-white text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
+                                    <mat-icon class="!h-4 !w-4 !text-[18px]">verified_user</mat-icon>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <p class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                            {{ 'smartScan.liveness.title' | transloco }}
+                                        </p>
+                                        @if (livenessConfig().enabled) {
+                                            <span class="inline-flex items-center gap-1 rounded-full border border-zinc-200/90 bg-zinc-50 px-2 py-0.5 text-[10px] font-medium text-zinc-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200">
+                                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                                {{ enabledLivenessPipelinesCount() }}/4 · {{ livenessConfig().calibration }}
+                                            </span>
+                                        }
+                                    </div>
+                                    <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                                        {{ 'smartScan.liveness.uploadSubtitle' | transloco }}
+                                    </p>
+                                </div>
+                            </div>
+                            <mat-slide-toggle
+                                [checked]="livenessConfig().enabled"
+                                (change)="toggleUploadLiveness($event.checked)"
+                                color="primary"
+                                data-testid="upload-liveness-toggle"
+                            ></mat-slide-toggle>
+                        </div>
+
+                        @if (livenessConfig().enabled) {
+                            <div class="mt-3.5 space-y-3 border-t border-zinc-200/80 pt-3.5 dark:border-zinc-800">
+                                <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                    @for (
+                                        chip of [
+                                            { key: 'screenReplay', icon: 'screenshot_monitor', label: 'smartScan.liveness.pipeline.screenReplay' },
+                                            { key: 'printedCopy', icon: 'print', label: 'smartScan.liveness.pipeline.printedCopy' },
+                                            { key: 'portraitSubstitution', icon: 'portrait', label: 'smartScan.liveness.pipeline.portraitSubstitution' },
+                                            { key: 'digitalManipulation', icon: 'auto_fix_high', label: 'smartScan.liveness.pipeline.digitalManipulation' }
+                                        ];
+                                        track chip.key
+                                    ) {
+                                        <button
+                                            type="button"
+                                            (click)="toggleUploadLivenessPipeline($any(chip.key))"
+                                            class="flex items-center justify-between gap-1.5 rounded-lg border px-2.5 py-1.5 text-left text-[11px] font-medium transition-colors"
+                                            [ngClass]="
+                                                isUploadLivenessPipelineEnabled($any(chip.key))
+                                                    ? 'border-zinc-900 bg-zinc-50 text-zinc-900 dark:border-zinc-200 dark:bg-zinc-950 dark:text-zinc-100'
+                                                    : 'border-zinc-200/80 bg-white text-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-500'
+                                            "
+                                        >
+                                            <span class="truncate">{{ chip.label | transloco }}</span>
+                                            <span
+                                                class="h-1.5 w-1.5 shrink-0 rounded-full"
+                                                [ngClass]="
+                                                    isUploadLivenessPipelineEnabled($any(chip.key))
+                                                        ? 'bg-emerald-500'
+                                                        : 'bg-zinc-300 dark:bg-zinc-700'
+                                                "
+                                            ></span>
+                                        </button>
+                                    }
+                                </div>
+
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="inline-flex rounded-lg border border-zinc-200/90 bg-zinc-50 p-0.5 dark:border-zinc-800 dark:bg-zinc-950">
+                                        @for (opt of livenessCalibrationOptions; track opt.value) {
+                                            <button
+                                                type="button"
+                                                (click)="setUploadLivenessCalibration(opt.value)"
+                                                class="rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors"
+                                                [ngClass]="
+                                                    livenessConfig().calibration === opt.value
+                                                        ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                                                        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+                                                "
+                                            >
+                                                {{ opt.labelKey | transloco }} · {{ opt.threshold }}%
+                                            </button>
+                                        }
+                                    </div>
+
+                                    <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs text-zinc-700 select-none dark:text-zinc-300">
+                                        <input
+                                            type="checkbox"
+                                            class="h-3.5 w-3.5 rounded border-zinc-300 accent-zinc-900 dark:border-zinc-700 dark:accent-zinc-100"
+                                            [checked]="livenessConfig().includeForensicReport"
+                                            (change)="toggleUploadForensicReport()"
+                                        />
+                                        <span>{{ 'smartScan.liveness.config.forensicReport' | transloco }}</span>
+                                    </label>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
                     <!-- UX-4: OCR Engine Selector (defaults to Scan Agent ★) -->
                     <div
-                        class="rounded-2xl border border-stone-200/90 bg-stone-50/70 p-4 dark:border-gray-700 dark:bg-gray-800/40"
+                        class="rounded-xl border border-zinc-200/85 bg-zinc-50/70 p-4 dark:border-zinc-800 dark:bg-zinc-950/40"
                         data-testid="smart-scan-ocr-engine-selector"
                     >
                         <div class="mb-3 flex items-center justify-between gap-2">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-300">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                                 OCR Engine
                             </span>
-                            <span class="text-xs text-stone-500 dark:text-stone-400">
+                            <span class="text-xs text-zinc-500 dark:text-zinc-400">
                                 Default: Scan Agent ★
                             </span>
                         </div>
@@ -722,24 +832,25 @@
                             <button
                                 type="button"
                                 (click)="ocrEngine = 'SCAN_AGENT'"
-                                class="flex flex-col items-start gap-1.5 rounded-xl border p-3.5 text-left transition"
+                                class="flex flex-col items-start gap-1.5 rounded-xl border p-3.5 text-left transition-colors"
                                 [ngClass]="
                                     ocrEngine === 'SCAN_AGENT'
-                                        ? 'border-sky-500 bg-sky-50/80 ring-1 ring-sky-500 dark:border-sky-400 dark:bg-sky-950/40 dark:ring-sky-400'
-                                        : 'border-stone-200 bg-white hover:border-stone-300 dark:border-gray-700 dark:bg-gray-900/60 dark:hover:border-gray-600'
+                                        ? 'border-zinc-900 bg-white ring-1 ring-zinc-900 dark:border-zinc-100 dark:bg-zinc-900 dark:ring-zinc-100'
+                                        : 'border-zinc-200/85 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-700'
                                 "
                             >
                                 <div class="flex w-full items-center justify-between gap-2">
-                                    <span class="text-sm font-semibold text-stone-950 dark:text-white">
+                                    <span class="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
                                         Scan Agent ★
                                     </span>
                                     <span
-                                        class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                        class="inline-flex items-center gap-1 rounded-full border border-zinc-200/90 bg-zinc-50 px-2 py-0.5 text-[10px] font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
                                     >
+                                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                                         Recommended · from $0.025
                                     </span>
                                 </div>
-                                <p class="text-xs leading-4 text-stone-600 dark:text-stone-400">
+                                <p class="text-xs leading-4 text-zinc-600 dark:text-zinc-400">
                                     Fast AI extraction for IDs, passports &amp; custom documents ($0.070 PAYG).
                                 </p>
                             </button>
@@ -747,43 +858,44 @@
                             <button
                                 type="button"
                                 (click)="ocrEngine = 'SCAN_STUDIO'"
-                                class="flex flex-col items-start gap-1.5 rounded-xl border p-3.5 text-left transition"
+                                class="flex flex-col items-start gap-1.5 rounded-xl border p-3.5 text-left transition-colors"
                                 [ngClass]="
                                     ocrEngine === 'SCAN_STUDIO'
-                                        ? 'border-sky-500 bg-sky-50/80 ring-1 ring-sky-500 dark:border-sky-400 dark:bg-sky-950/40 dark:ring-sky-400'
-                                        : 'border-stone-200 bg-white hover:border-stone-300 dark:border-gray-700 dark:bg-gray-900/60 dark:hover:border-gray-600'
+                                        ? 'border-zinc-900 bg-white ring-1 ring-zinc-900 dark:border-zinc-100 dark:bg-zinc-900 dark:ring-zinc-100'
+                                        : 'border-zinc-200/85 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-700'
                                 "
                             >
                                 <div class="flex w-full items-center justify-between gap-2">
-                                    <span class="text-sm font-semibold text-stone-950 dark:text-white">
+                                    <span class="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
                                         Scan Studio v3
                                     </span>
                                     <span
-                                        class="rounded-full bg-stone-200/80 px-2 py-0.5 text-[10px] font-semibold text-stone-700 dark:bg-gray-700 dark:text-stone-200"
+                                        class="rounded-full border border-zinc-200/85 bg-zinc-50 px-2 py-0.5 text-[10px] font-semibold text-zinc-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300"
                                     >
                                         Specialized MRZ/PDF417 · from $0.125
                                     </span>
                                 </div>
-                                <p class="text-xs leading-4 text-stone-600 dark:text-stone-400">
+                                <p class="text-xs leading-4 text-zinc-600 dark:text-zinc-400">
                                     Specialized MRZ &amp; PDF417 barcode extraction engine ($0.200 PAYG).
                                 </p>
                             </button>
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap gap-3 pt-2">
+                    <div class="flex flex-wrap justify-end gap-3 border-t border-zinc-200/80 pt-4 dark:border-zinc-800">
                         <button
-                            mat-flat-button
-                            color="primary"
+                            type="button"
                             (click)="scanDocument()"
                             [disabled]="!frontFile || scanLoading()"
-                            class="scan-tool-mat-btn-pill"
+                            class="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                            data-testid="upload-scan-submit-btn"
                         >
                             @if (scanLoading()) {
-                                <mat-spinner diameter="20" class="mr-2 inline-block"></mat-spinner>
-                                {{ 'smartScan.scanning' | transloco }}
+                                <mat-spinner diameter="18" class="inline-block"></mat-spinner>
+                                <span>{{ 'smartScan.scanning' | transloco }}</span>
                             } @else {
-                                {{ 'smartScan.scanDocument' | transloco }}
+                                <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900">document_scanner</mat-icon>
+                                <span>{{ 'smartScan.scanDocument' | transloco }}</span>
                             }
                         </button>
                     </div>
@@ -795,35 +907,88 @@
         <!-- STEP 4: Results                              -->
         <!-- ============================================ -->
         @if (step === 'results' && scanResult()) {
+            <div class="space-y-5">
+            <!-- What Was Scanned & How Provenance Strip -->
+            <div class="grid grid-cols-2 gap-3 rounded-xl border border-zinc-200/85 bg-white px-5 py-3.5 shadow-sm sm:grid-cols-4 dark:border-zinc-800 dark:bg-zinc-900">
+                <div>
+                    <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                        {{ 'smartScan.liveness.provenance.whatScanned' | transloco }}
+                    </div>
+                    <div class="mt-0.5 truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                        {{ scanResult()!.documentType }}{{ selectedDocType()?.name ? ' — ' + selectedDocType()!.name : '' }}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                        {{ 'smartScan.liveness.provenance.howChecked' | transloco }}
+                    </div>
+                    <div class="mt-0.5 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                        {{ ocrEngine === 'SCAN_STUDIO' ? 'Scan Studio v3' : 'Scan Agent ★' }}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                        {{ 'smartScan.liveness.provenance.sidesCaptured' | transloco }}
+                    </div>
+                    <div class="mt-0.5 text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                        {{ scanResult()!.backUrl ? ('smartScan.liveness.provenance.frontAndBack' | transloco) : ('smartScan.liveness.provenance.frontOnly' | transloco) }}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                        {{ 'smartScan.liveness.title' | transloco }}
+                    </div>
+                    <div class="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                        @if (livenessLoading()) {
+                            <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-900 dark:bg-zinc-100"></span>
+                            <span>{{ 'smartScan.liveness.status.running' | transloco }}</span>
+                        } @else if (currentResultLiveness()) {
+                            @let liv = currentResultLiveness()!;
+                            <span class="h-1.5 w-1.5 rounded-full" [ngClass]="liv.isLive ? 'bg-emerald-500' : 'bg-rose-500'"></span>
+                            <span>{{ liv.isLive ? ('smartScan.liveness.verdict.live' | transloco) : ('smartScan.liveness.verdict.spoof' | transloco) }}</span>
+                        } @else {
+                            <span class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span>
+                            <span>{{ 'smartScan.liveness.status.notRun' | transloco }}</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Document Liveness & Forensics Panel -->
+            <document-liveness-forensics-panel
+                [liveness]="currentResultLiveness()"
+                [loading]="livenessLoading()"
+                [error]="livenessError()"
+                [canRun]="true"
+                [hasImage]="hasLivenessImageSource()"
+                [config]="livenessConfig()"
+                (configChange)="onLivenessConfigChange($event)"
+                (runRequested)="runDocumentLivenessOnResult($event)"
+            />
+
             <div class="scan-tool-panel overflow-hidden">
                 @if (getClassification(); as classification) {
                     <div
-                        class="border-b border-stone-200/80 dark:border-gray-800"
-                        [ngClass]="{
-                            'bg-emerald-50/80 dark:bg-emerald-950/30': classification.isMatch,
-                            'bg-amber-50/80 dark:bg-amber-950/30': !classification.isMatch,
-                        }"
+                        class="border-b border-zinc-200/80 dark:border-zinc-800"
+                        [ngClass]="
+                            classification.isMatch
+                                ? 'bg-white dark:bg-zinc-900'
+                                : 'bg-rose-50/40 dark:bg-rose-950/20'
+                        "
                     >
                         <div class="flex items-start gap-3 p-5 md:p-6">
-                            <mat-icon
-                                class="icon-size-6 mt-0.5 shrink-0"
-                                [ngClass]="{
-                                    'text-emerald-600 dark:text-emerald-400':
-                                        classification.isMatch,
-                                    'text-amber-600 dark:text-amber-400': !classification.isMatch,
-                                }"
-                            >
-                                {{ classification.isMatch ? 'check_circle' : 'warning' }}
-                            </mat-icon>
+                            <span
+                                class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
+                                [ngClass]="classification.isMatch ? 'bg-emerald-500' : 'bg-rose-500'"
+                            ></span>
                             <div class="min-w-0 flex-1">
                                 <p
-                                    class="text-base font-semibold"
-                                    [ngClass]="{
-                                        'text-emerald-900 dark:text-emerald-200':
-                                            classification.isMatch,
-                                        'text-amber-900 dark:text-amber-200':
-                                            !classification.isMatch,
-                                    }"
+                                    class="text-sm font-semibold"
+                                    [ngClass]="
+                                        classification.isMatch
+                                            ? 'text-zinc-900 dark:text-zinc-100'
+                                            : 'text-rose-900 dark:text-rose-200'
+                                    "
                                 >
                                     {{
                                         classification.isMatch
@@ -834,69 +999,63 @@
 
                                 <div class="mt-3 flex flex-wrap items-center gap-2">
                                     <span
-                                        class="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400"
+                                        class="text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                                         >{{ 'smartScan.requestedType' | transloco }}</span
                                     >
                                     <span
-                                        class="inline-flex items-center rounded-xl border border-stone-200/80 bg-white/90 px-2.5 py-1 font-mono text-xs font-bold text-stone-800 dark:border-gray-600 dark:bg-gray-900/70 dark:text-stone-200"
+                                        class="inline-flex items-center rounded-lg border border-zinc-200/90 bg-zinc-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
                                     >
                                         {{ classification.requestedDocumentType }}
                                     </span>
-                                    <mat-icon class="icon-size-4 text-stone-400"
+                                    <mat-icon class="!h-4 !w-4 !text-[16px] text-zinc-400"
                                         >arrow_forward</mat-icon
                                     >
                                     <span
-                                        class="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400"
+                                        class="text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                                         >{{ 'smartScan.detectedType' | transloco }}</span
                                     >
                                     <span
-                                        class="inline-flex items-center rounded-xl border px-2.5 py-1 font-mono text-xs font-bold"
-                                        [ngClass]="{
-                                            'border-emerald-300 bg-emerald-100/80 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-100':
-                                                classification.isMatch,
-                                            'border-amber-300 bg-amber-100/80 text-amber-900 dark:border-amber-800 dark:bg-amber-900/40 dark:text-amber-100':
-                                                !classification.isMatch,
-                                        }"
+                                        class="inline-flex items-center rounded-lg border px-2.5 py-0.5 font-mono text-xs font-semibold"
+                                        [ngClass]="
+                                            classification.isMatch
+                                                ? 'border-zinc-300 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100'
+                                                : 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200'
+                                        "
                                     >
                                         {{ classification.detectedDocumentType }}
                                     </span>
                                     @if (classification.detectedDocumentName) {
-                                        <span class="text-sm text-stone-700 dark:text-stone-300">{{
+                                        <span class="text-xs text-zinc-600 dark:text-zinc-400">{{
                                             classification.detectedDocumentName
                                         }}</span>
                                     }
                                 </div>
 
-                                <div class="mt-4 flex items-center gap-3">
+                                <div class="mt-3.5 flex items-center gap-3">
                                     <span
-                                        class="whitespace-nowrap text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400"
+                                        class="whitespace-nowrap text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                                         >{{ 'smartScan.confidence' | transloco }}</span
                                     >
                                     <div
-                                        class="h-2 flex-1 overflow-hidden rounded-full bg-white/60 dark:bg-gray-800/60"
+                                        class="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-200/80 dark:bg-zinc-800"
                                     >
                                         <div
                                             class="h-full rounded-full transition-all duration-500"
-                                            [ngClass]="{
-                                                'bg-emerald-500': confidencePercent >= 80,
-                                                'bg-amber-500':
-                                                    confidencePercent >= 50 &&
-                                                    confidencePercent < 80,
-                                                'bg-red-500': confidencePercent < 50,
-                                            }"
+                                            [ngClass]="
+                                                confidencePercent >= 50
+                                                    ? 'bg-zinc-900 dark:bg-zinc-100'
+                                                    : 'bg-rose-600 dark:bg-rose-500'
+                                            "
                                             [style.width.%]="confidencePercent"
                                         ></div>
                                     </div>
                                     <span
-                                        class="min-w-[3rem] text-right text-sm font-semibold tabular-nums"
-                                        [ngClass]="{
-                                            'text-emerald-800 dark:text-emerald-300':
-                                                confidencePercent >= 80,
-                                            'text-amber-800 dark:text-amber-300':
-                                                confidencePercent >= 50 && confidencePercent < 80,
-                                            'text-red-800 dark:text-red-300':
-                                                confidencePercent < 50,
-                                        }"
+                                        class="min-w-[3rem] text-right text-xs font-semibold tabular-nums"
+                                        [ngClass]="
+                                            confidencePercent >= 50
+                                                ? 'text-zinc-900 dark:text-zinc-100'
+                                                : 'text-rose-700 dark:text-rose-400'
+                                        "
                                         >{{ confidencePercent }}%</span
                                     >
                                 </div>
@@ -905,23 +1064,17 @@
 
                         @if (classification.reason) {
                             <div
-                                class="flex cursor-pointer select-none items-center gap-2 border-t px-5 py-3 dark:border-gray-700/80"
-                                [ngClass]="{
-                                    'border-emerald-200/80 hover:bg-emerald-100/40 dark:border-emerald-900/40 dark:hover:bg-emerald-900/20':
-                                        classification.isMatch,
-                                    'border-amber-200/80 hover:bg-amber-100/40 dark:border-amber-900/40 dark:hover:bg-amber-900/20':
-                                        !classification.isMatch,
-                                }"
+                                class="flex cursor-pointer select-none items-center gap-2 border-t border-zinc-200/75 px-5 py-2.5 hover:bg-zinc-50/80 dark:border-zinc-800 dark:hover:bg-zinc-950/40"
                                 (click)="showClassificationReason = !showClassificationReason"
                             >
                                 <mat-icon
-                                    class="icon-size-4 text-stone-500 transition-transform dark:text-stone-400"
+                                    class="!h-4 !w-4 !text-[16px] text-zinc-500 transition-transform dark:text-zinc-400"
                                     [ngClass]="{ 'rotate-90': showClassificationReason }"
                                 >
                                     chevron_right
                                 </mat-icon>
                                 <span
-                                    class="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400"
+                                    class="text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                                 >
                                     {{
                                         showClassificationReason
@@ -931,15 +1084,7 @@
                                 </span>
                             </div>
                             @if (showClassificationReason) {
-                                <div
-                                    class="px-5 pb-5 text-sm leading-relaxed"
-                                    [ngClass]="{
-                                        'text-emerald-900 dark:text-emerald-200':
-                                            classification.isMatch,
-                                        'text-amber-900 dark:text-amber-200':
-                                            !classification.isMatch,
-                                    }"
-                                >
+                                <div class="px-5 pb-4 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
                                     {{ classification.reason }}
                                 </div>
                             }
@@ -948,39 +1093,38 @@
                 }
 
                 <div
-                    class="scan-tool-panel__header flex flex-wrap items-center justify-between gap-4 px-5 py-4 md:px-6 md:py-5"
+                    class="scan-tool-panel__header flex flex-wrap items-center justify-between gap-4 px-5 py-4 md:px-6"
                 >
-                    <h3 class="text-lg font-semibold text-stone-900 dark:text-white">
+                    <h3 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                         {{ 'smartScan.results' | transloco }}
                     </h3>
                     <div class="flex flex-wrap gap-2">
                         <button
-                            mat-stroked-button
+                            type="button"
                             (click)="showRawJson = !showRawJson"
-                            class="scan-tool-mat-btn-pill !text-xs !border-stone-200 dark:!border-gray-600"
+                            class="rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                         >
                             {{ 'smartScan.rawJson' | transloco }}
                         </button>
                         <button
-                            mat-stroked-button
+                            type="button"
                             (click)="scanSimilar()"
-                            class="scan-tool-mat-btn-pill !text-xs !border-stone-200 dark:!border-gray-600"
+                            class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                         >
-                            <mat-icon class="icon-size-4 mr-1">content_copy</mat-icon>
+                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">content_copy</mat-icon>
                             {{ 'smartScan.scanSimilar' | transloco }}
                         </button>
                         <button
-                            mat-stroked-button
+                            type="button"
                             (click)="reset()"
-                            class="scan-tool-mat-btn-pill !text-xs !border-stone-200 dark:!border-gray-600"
+                            class="rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                         >
                             {{ 'smartScan.scanAnother' | transloco }}
                         </button>
                         <button
-                            mat-flat-button
-                            color="primary"
+                            type="button"
                             (click)="goToList()"
-                            class="scan-tool-mat-btn-pill !text-xs"
+                            class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
                         >
                             {{ 'smartScan.viewInHistory' | transloco }}
                         </button>
@@ -988,10 +1132,10 @@
                 </div>
 
                 @if (showRawJson) {
-                    <div class="p-6 md:p-8">
+                    <div class="p-5 md:p-6">
                         <pre
-                            class="max-h-96 overflow-auto rounded-2xl border border-stone-200/90 bg-stone-100/80 p-4 font-mono text-xs dark:border-gray-700 dark:bg-gray-900/60"
-                            >{{ scanResult() | json }}</pre
+                            class="max-h-96 overflow-auto rounded-xl border border-zinc-200/85 bg-zinc-50 p-4 font-mono text-xs text-zinc-800 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200"
+                            >{{ sanitizedScanResultForJson() | json }}</pre
                         >
                     </div>
                 } @else if (smartCheck && scanResult()) {
@@ -1171,6 +1315,7 @@
                         </div>
                     </div>
                 }
+            </div>
             </div>
         }
     </div>

@@ -36,6 +36,7 @@ import {
     resolveHistoryExportCost,
 } from '../../history/history-charge.util';
 import { FACE_RECOGNITION_CODES } from '../biometrics/biometrics.constants';
+import { HUMAN_AUTHN_FEATURE_CODES } from '../../human-authn/history/human-authn-history.constants';
 import {
     ApiRequestDetail,
     ApiRequestRow,
@@ -96,7 +97,7 @@ export class SmartEnrollUsageHistoryComponent implements OnInit, OnDestroy {
     private _reload$ = new Subject<void>();
     private _destroy$ = new Subject<void>();
 
-    readonly serviceCodes = [...FACE_RECOGNITION_CODES];
+    readonly serviceCodes = Array.from(new Set([...FACE_RECOGNITION_CODES, ...HUMAN_AUTHN_FEATURE_CODES]));
     readonly datePresets: DatePreset[] = ['all', 'today', 'this_week', 'this_month', 'custom'];
     readonly displayedColumns = ['status', 'service', 'date', 'cost', 'actions'];
     readonly pageSizeOptions = [10, 25, 50];

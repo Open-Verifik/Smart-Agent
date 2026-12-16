@@ -397,4 +397,55 @@ describe('SmartLinksService', () => {
         });
         expect(received).toEqual(mockBatch);
     });
+
+    it('unifies onboarding and legacy humanAuthn projects into engines.smartEnroll while keeping humanAuthn compatibility', () => {
+        const { service, httpMock } = createService();
+        httpMock.get.mockReturnValue(
+            of({
+                data: [
+                    {
+                        _id: 'p_kyc',
+                        name: 'Standard KYC',
+                        status: 'active',
+                        target: 'personal',
+                        projectFlows: [{ type: 'onboarding', target: 'personal' }],
+                    },
+                    {
+                        _id: 'p_bio',
+                        name: 'HumanID Bio',
+                        status: 'active',
+                        target: 'personal',
+                        projectFlows: [
+                            {
+                                type: 'onboarding',
+                                target: 'personal',
+                                steps: { document: 'skip', liveness: 'mandatory' },
+                                humanAuthn: { enabled: true },
+                            },
+                        ],
+                    },
+                    {
+                        _id: 'p_legacy_ha',
+                        name: 'Legacy HumanID',
+                        status: 'active',
+                        target: 'personal',
+                        projectFlows: [{ type: 'humanAuthn', target: 'personal' }],
+                    },
+                ],
+            })
+        );
+
+        let grouped: any;
+        service.listCandidateEngineProjects().subscribe((res) => {
+            grouped = res;
+        });
+
+        expect(grouped.smartEnroll.map((p: any) => p._id)).toEqual(['p_kyc', 'p_bio', 'p_legacy_ha']);
+        expect(grouped.smartEnroll.map((p: any) => p.modeLabel)).toEqual([
+            'Full KYC',
+            'Biometric-Only',
+            'Legacy HumanID',
+        ]);
+        expect(grouped.humanAuthn.map((p: any) => p._id)).toEqual(['p_legacy_ha']);
+    });
 });

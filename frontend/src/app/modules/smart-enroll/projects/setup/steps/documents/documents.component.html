@@ -107,8 +107,8 @@
                         } @else {
                             <div class="documents-panel__body">
                                 @if (documentTypesErrorKeys.length) {
-                                    <div class="validation-summary">
-                                        <mat-icon>error_outline</mat-icon>
+                                    <div class="validation-summary" role="status" aria-live="polite">
+                                        <mat-icon aria-hidden="true">error_outline</mat-icon>
                                         <div>
                                             @if (documentTypesErrorKeys.includes('atLeastOneDocumentVerificationTypeRequired')) {
                                                 <span>{{ t('smartEnrollProjects.setup.documents.types.errors.atLeastOne') }}</span>
@@ -161,7 +161,7 @@
                                               methods: verificationMethodsValue.length,
                                               attempts: attemptLimit,
                                           })
-                                }}
+                                }}@if (showDocumentLiveness && documentLivenessEnabled) { · {{ t('smartEnrollProjects.setup.documents.documentLiveness.badge') }} }
                             </span>
                         </header>
 
@@ -195,63 +195,30 @@
                                             }
                                         </div>
                                         @if (methodsCtrl?.dirty && methodsCtrl?.errors?.['required']) {
-                                            <p class="field-error">{{ t('smartEnrollProjects.setup.documents.method.required') }}</p>
+                                            <div class="field-error-alert" role="status" aria-live="polite">
+                                                <mat-icon aria-hidden="true">error_outline</mat-icon>
+                                                <span>{{ t('smartEnrollProjects.setup.documents.method.required') }}</span>
+                                            </div>
                                         }
                                     </div>
+                                }
 
-                                    <!-- UX-4: OCR Engine selector defaulting to Scan Agent ★ -->
-                                    <div class="policy-section" data-testid="smart-enroll-ocr-engine-selector">
-                                        <div class="policy-section__copy">
-                                            <strong>OCR Engine</strong>
-                                            <span>Scan Agent ★ is enabled by default for fast, low-cost ID extraction.</span>
+                                @if (showDocumentLiveness) {
+                                    <div class="policy-section policy-section--liveness" data-testid="document-liveness-option">
+                                        <div class="policy-section__liveness-copy">
+                                            <span class="policy-section__liveness-icon" aria-hidden="true">
+                                                <mat-icon>verified_user</mat-icon>
+                                            </span>
+                                            <div class="policy-section__copy">
+                                                <strong>{{ t('smartEnrollProjects.setup.documents.documentLiveness.title') }}</strong>
+                                                <span>{{ t('smartEnrollProjects.setup.documents.documentLiveness.subtitle') }}</span>
+                                            </div>
                                         </div>
-                                        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                                            <button
-                                                type="button"
-                                                (click)="selectedOcrEngine = 'SCAN_AGENT'"
-                                                class="flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition"
-                                                [ngClass]="
-                                                    selectedOcrEngine === 'SCAN_AGENT'
-                                                        ? 'border-sky-500 bg-sky-50/80 ring-1 ring-sky-500 dark:border-sky-400 dark:bg-sky-950/40 dark:ring-sky-400'
-                                                        : 'border-stone-200 bg-white hover:border-stone-300 dark:border-gray-700 dark:bg-gray-900/60'
-                                                "
-                                            >
-                                                <div class="flex w-full items-center justify-between gap-2">
-                                                    <span class="text-sm font-semibold text-stone-950 dark:text-white">
-                                                        Scan Agent ★
-                                                    </span>
-                                                    <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-                                                        Recommended · from $0.025
-                                                    </span>
-                                                </div>
-                                                <span class="text-xs text-stone-600 dark:text-stone-400">
-                                                    Default AI OCR for global IDs &amp; passports ($0.070 PAYG)
-                                                </span>
-                                            </button>
-
-                                            <button
-                                                type="button"
-                                                (click)="selectedOcrEngine = 'SCAN_STUDIO'"
-                                                class="flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition"
-                                                [ngClass]="
-                                                    selectedOcrEngine === 'SCAN_STUDIO'
-                                                        ? 'border-sky-500 bg-sky-50/80 ring-1 ring-sky-500 dark:border-sky-400 dark:bg-sky-950/40 dark:ring-sky-400'
-                                                        : 'border-stone-200 bg-white hover:border-stone-300 dark:border-gray-700 dark:bg-gray-900/60'
-                                                "
-                                            >
-                                                <div class="flex w-full items-center justify-between gap-2">
-                                                    <span class="text-sm font-semibold text-stone-950 dark:text-white">
-                                                        Scan Studio v3
-                                                    </span>
-                                                    <span class="rounded-full bg-stone-200/80 px-2 py-0.5 text-[10px] font-semibold text-stone-700 dark:bg-gray-700 dark:text-stone-200">
-                                                        Specialized MRZ/PDF417 · from $0.125
-                                                    </span>
-                                                </div>
-                                                <span class="text-xs text-stone-600 dark:text-stone-400">
-                                                    Specialized MRZ &amp; PDF417 barcode parsing ($0.200 PAYG)
-                                                </span>
-                                            </button>
-                                        </div>
+                                        <mat-slide-toggle
+                                            color="primary"
+                                            formControlName="documentLiveness"
+                                            data-testid="document-liveness-toggle"
+                                        ></mat-slide-toggle>
                                     </div>
                                 }
 
@@ -296,7 +263,7 @@
                             </div>
                             <span class="documents-panel__status">
                                 {{
-                                    formGroup?.get('screening')?.value
+                                    hasStage4ChecksEnabled
                                         ? t('smartEnrollProjects.setup.documents.journey.screeningSummary', { count: screeningChecksCount })
                                         : t('smartEnrollProjects.setup.documents.journey.screeningOff')
                                 }}
@@ -323,7 +290,10 @@
 
                                 @if (formGroup?.get('screening')?.value) {
                                     @if (formGroup?.errors?.['screeningRequiresVerification']) {
-                                        <p class="field-error">{{ t('smartEnrollProjects.setup.documents.screening.requiresVerification') }}</p>
+                                        <div class="field-error-alert" role="status" aria-live="polite">
+                                            <mat-icon aria-hidden="true">error_outline</mat-icon>
+                                            <span>{{ t('smartEnrollProjects.setup.documents.screening.requiresVerification') }}</span>
+                                        </div>
                                     }
 
                                     <div class="screening-options">
@@ -439,10 +409,14 @@
                                     }
                                 }
 
-                                @if (stepFormControlName === 'document' && formGroup?.get('colombianBarcodeValidation')) {
-                                    <div class="setting-row">
+                                @if (showColombianBarcodeValidation) {
+                                    <div
+                                        class="setting-row setting-row--barcode"
+                                        [class.setting-row--divided]="!!formGroup?.get('screening')?.value"
+                                        data-testid="colombian-barcode-option"
+                                    >
                                         <div class="setting-row__copy">
-                                            <mat-icon>qr_code_scanner</mat-icon>
+                                            <mat-icon aria-hidden="true">qr_code_scanner</mat-icon>
                                             <div>
                                                 <strong>{{ t('smartEnrollProjects.setup.documents.colombianBarcode.title') }}</strong>
                                                 <span>{{ t('smartEnrollProjects.setup.documents.colombianBarcode.subtitle') }}</span>

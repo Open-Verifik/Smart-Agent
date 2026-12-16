@@ -204,12 +204,13 @@
 
 .empty-banner {
     margin: 1.5rem;
-    padding: 0.65rem 1rem;
-    border-radius: 10px;
-    background: rgb(254 242 242);
-    color: rgb(185 28 28);
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    background: rgb(248 250 252);
+    border: 1px dashed rgb(203 213 225);
+    color: rgb(100 116 139);
     font-size: 0.8125rem;
-    font-weight: 600;
+    font-weight: 500;
     text-align: center;
 }
 
@@ -435,9 +436,9 @@
     }
 
     .empty-banner {
-        background: rgba(248 113 113 / 0.12);
-        color: rgb(252 165 165);
-        border: 1px solid rgba(248 113 113 / 0.35);
+        background: rgba(30 41 59 / 0.5);
+        color: rgb(148 163 184);
+        border: 1px dashed rgb(51 65 85);
     }
 
     .paginator {

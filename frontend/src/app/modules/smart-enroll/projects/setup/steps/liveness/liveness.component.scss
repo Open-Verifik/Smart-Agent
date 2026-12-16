@@ -328,6 +328,14 @@
     }
 }
 
+.human-id-panel-body {
+    margin: 1.25rem 1.5rem 1.5rem;
+}
+
+.human-id-details > summary::-webkit-details-marker {
+    display: none;
+}
+
 .attempt-field {
     width: 11rem;
     flex-shrink: 0;
