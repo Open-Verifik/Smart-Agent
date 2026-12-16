@@ -297,8 +297,8 @@
             "description": "通过 ADRES 查询并核验哥伦比亚公民在国家综合医疗与社会保障体系（SGSSS）中的参保状态。"
         },
         "colombia_api_adverse_media": {
-            "title": "哥伦比亚 — Colombia - Adverse Media Screening via Google News RSS",
-            "description": "哥伦比亚官方数据核验与身份验证服务：Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources via Google RSS."
+            "title": "哥伦比亚 — Colombia - Adverse Media Screening",
+            "description": "哥伦比亚官方数据核验与身份验证服务：Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources."
         },
         "colombia_api_affiliations": {
             "title": "哥伦比亚 - 健康和社会保障",

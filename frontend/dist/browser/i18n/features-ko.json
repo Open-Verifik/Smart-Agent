@@ -297,8 +297,8 @@
             "description": "ADRES를 통해 콜롬비아 종합 사회보장 건강보험(SGSSS) 가입 상태 및 자격 정보를 실시간으로 조회하고 검증합니다."
         },
         "colombia_api_adverse_media": {
-            "title": "콜롬비아 — Colombia - Adverse Media Screening via Google News RSS",
-            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources via Google RSS."
+            "title": "콜롬비아 — Colombia - Adverse Media Screening",
+            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources."
         },
         "colombia_api_affiliations": {
             "title": "콜롬비아 - 건강·사회보장",
