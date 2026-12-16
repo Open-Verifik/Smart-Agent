@@ -172,6 +172,49 @@ describe('backend theme object & Colombia vehicle sample model', () => {
         expect(serialized.showVerifiedBadge).toBe(false);
         expect(serialized.headlines?.approve).toBe('Vehículo aprobado');
         expect(serialized.tokens?.['logoText']).toBe('cabify');
+        expect(serialized.locale).toBe('es');
+    });
+
+    it('defaults a theme with no locale to Spanish and round-trips a switch to English', () => {
+        const { locale: _ignored, ...withoutLocale } = defaultThemeTokens('dashboard');
+        const missing = extractReportThemeConfig({ id: 'dashboard', density: 'compact' }, withoutLocale);
+        expect(missing.tokens.locale).toBe('es');
+        expect(toBackendReportThemePayload('dashboard', missing.tokens, missing.scoreSettings).locale).toBe('es');
+
+        const bare = extractReportThemeConfig({ id: 'light_cards' });
+        expect(bare.tokens.locale).toBe('es');
+        expect(toBackendReportThemePayload('light_cards', bare.tokens, defaultScoreSettings()).locale).toBe('es');
+
+        const nested = extractReportThemeConfig({ id: 'editorial', tokens: { locale: 'en' } });
+        expect(nested.tokens.locale).toBe('en');
+
+        const english = { ...defaultThemeTokens('premium_dark'), locale: 'en' as const };
+        const payload = toBackendReportThemePayload('premium_dark', english, defaultScoreSettings());
+        expect(payload.locale).toBe('en');
+        expect(extractReportThemeConfig(payload).tokens.locale).toBe('en');
+
+        const spanishAgain = toBackendReportThemePayload(
+            'premium_dark',
+            { ...english, locale: 'es' },
+            defaultScoreSettings()
+        );
+        expect(spanishAgain.locale).toBe('es');
+        expect(extractReportThemeConfig(spanishAgain).tokens.locale).toBe('es');
+    });
+
+    it('builds Spanish preview copy by default and English copy when the locale is en', () => {
+        const spanish = ensureVerificationSample({ rowIndex: 0 }, defaultScoreSettings());
+        const english = ensureVerificationSample({ rowIndex: 0 }, defaultScoreSettings(), 'en');
+        expect(spanish.verificationScore?.categories.find((category) => category.id === 'identity')?.label).toBe('Identidad');
+        expect(english.verificationScore?.categories.find((category) => category.id === 'identity')?.label).toBe('Identity');
+        expect(spanish.verificationScore?.headlineText).toBe('Revisión manual');
+        expect(english.verificationScore?.headlineText).toBe('Manual review');
+        expect(spanish.verificationScore?.issuedLabel).toContain('nov');
+        expect(english.verificationScore?.issuedLabel).toContain('Nov');
+        expect(spanish.verificationScore?.sources[0]?.name).toBe('Registro civil');
+        expect(english.verificationScore?.sources[0]?.name).toBe('Civil registry');
+        expect(spanish.verificationScore?.checks[0]?.fields[0]?.value).toBe('Vigente');
+        expect(english.verificationScore?.checks[0]?.fields[0]?.value).toBe('Valid');
     });
 
     it('derives live vehicle score models from sampleData instead of falling back to Valentina Prueba Soto', () => {

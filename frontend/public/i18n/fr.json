@@ -13108,6 +13108,10 @@
     "reportTheme": {
         "title": "Report theme",
         "hint": "Choisissez d’abord un style visuel, puis cliquez ou glissez des blocs de données sur la page. Couleurs, polices et logo s’appliquent à chaque bloc.",
+        "language": "Langue du rapport",
+        "languageHint": "Définit la langue du rapport généré. La couverture, les catégories, les constats et les dates de l’aperçu suivent ce choix.",
+        "languageEn": "English",
+        "languageEs": "Español",
         "useStarter": "Réinitialiser la mise en page",
         "score": "Verification score",
         "includeScore": "Include the verification score",
