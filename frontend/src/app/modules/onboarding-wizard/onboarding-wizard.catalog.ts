@@ -2035,7 +2035,7 @@ export const ONBOARDING_ENDPOINT_CATALOG: readonly OnboardingCatalogEndpoint[] =
         "country": "Colombia",
         "iso": "CO",
         "cat": "background",
-        "name": "Adverse Media & Google News RSS",
+        "name": "Colombia - Adverse Media Screening",
         "path": "GET /v2/co/media/adverse",
         "docsUrl": "https://docs.verifik.co/background-check/adverse-media-google-rss/",
         "popularityRank": 156
