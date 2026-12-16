@@ -14199,5 +14199,23 @@
         "snowToggle": "节日雪景",
         "snowOn": "ON",
         "snowOff": "OFF"
+    },
+    "docsLink": {
+        "label": "文档",
+        "apiLabel": "API 文档",
+        "defaultTooltip": "查看文档",
+        "topics": {
+            "docsHome": "打开 Verifik 文档",
+            "documentLiveness": "了解证件活体检测评分与防伪引擎原理",
+            "documentLivenessCreate": "证件活体检测 API 参数与校准阈值说明",
+            "smartScan": "SmartScan OCR 与证件提取文档",
+            "biometricsLiveness": "生物特征活体检测文档",
+            "biometricsCompare": "人脸比对与相似度阈值文档",
+            "smartEnrollRecords": "SmartEnroll 记录与合规档案文档",
+            "smartEnrollWebhooks": "SmartEnroll Webhook 与事件文档",
+            "smartEnrollSelfHosted": "SmartEnroll 集成与部署指南",
+            "documentLivenessScoring": "了解证件活体评分、校准阈值及取证分析原理"
+        },
+        "scoringLabel": "评分与校准"
     }
 }

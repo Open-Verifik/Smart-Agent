@@ -14199,5 +14199,23 @@
         "snowToggle": "눈 내리기",
         "snowOn": "ON",
         "snowOff": "OFF"
+    },
+    "docsLink": {
+        "label": "문서",
+        "apiLabel": "API 문서",
+        "defaultTooltip": "문서 보기",
+        "topics": {
+            "docsHome": "Verifik 문서 열기",
+            "documentLiveness": "문서 라이브니스 점수 및 위변조 탐지 작동 방식 알아보기",
+            "documentLivenessCreate": "문서 라이브니스 API 매개변수 및 보정 임계값",
+            "smartScan": "SmartScan OCR 및 문서 추출 문서",
+            "biometricsLiveness": "생체 라이브니스 감지 문서",
+            "biometricsCompare": "얼굴 비교 및 일치 임계값 문서",
+            "smartEnrollRecords": "SmartEnroll 기록 및 컴플라이언스 요약 문서",
+            "smartEnrollWebhooks": "SmartEnroll 웹훅 및 이벤트 문서",
+            "smartEnrollSelfHosted": "SmartEnroll 연동 및 배포 가이드",
+            "documentLivenessScoring": "문서 라이브니스 점수, 보정 임계값 및 포렌식 분석 안내"
+        },
+        "scoringLabel": "점수 및 보정"
     }
 }

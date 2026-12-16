@@ -210,7 +210,10 @@
                                                 <mat-icon>verified_user</mat-icon>
                                             </span>
                                             <div class="policy-section__copy">
-                                                <strong>{{ t('smartEnrollProjects.setup.documents.documentLiveness.title') }}</strong>
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <strong>{{ t('smartEnrollProjects.setup.documents.documentLiveness.title') }}</strong>
+                                                    <verifik-docs-link topic="documentLiveness"></verifik-docs-link>
+                                                </div>
                                                 <span>{{ t('smartEnrollProjects.setup.documents.documentLiveness.subtitle') }}</span>
                                             </div>
                                         </div>

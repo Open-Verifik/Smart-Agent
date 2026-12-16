@@ -14131,5 +14131,23 @@
         "snowToggle": "Holiday snow",
         "snowOn": "ON",
         "snowOff": "OFF"
+    },
+    "docsLink": {
+        "label": "Docs",
+        "apiLabel": "API Docs",
+        "defaultTooltip": "Read documentation",
+        "topics": {
+            "docsHome": "Open Verifik documentation",
+            "documentLiveness": "Learn how Document Liveness scores & anti-spoofing detectors work",
+            "documentLivenessCreate": "Document Liveness API parameters & calibration thresholds",
+            "smartScan": "SmartScan OCR & document extraction documentation",
+            "biometricsLiveness": "Biometric liveness detection documentation",
+            "biometricsCompare": "Face comparison & match score threshold documentation",
+            "smartEnrollRecords": "SmartEnroll records & compliance dossier documentation",
+            "smartEnrollWebhooks": "SmartEnroll webhooks & event payloads documentation",
+            "smartEnrollSelfHosted": "SmartEnroll integration & deployment guide",
+            "documentLivenessScoring": "How Document Liveness scores, calibration thresholds & forensics work"
+        },
+        "scoringLabel": "Scoring & Calibration"
     }
 }

@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoModule } from '@jsverse/transloco';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import {
     DocumentLivenessCalibration,
     DocumentLivenessResult,
@@ -37,7 +38,7 @@ export interface CalibrationOption {
 @Component({
     selector: 'document-liveness-forensics-panel',
     standalone: true,
-    imports: [CommonModule, MatIconModule, TranslocoModule],
+    imports: [CommonModule, MatIconModule, TranslocoModule, VerifikDocsLinkComponent],
     templateUrl: './document-liveness-forensics-panel.component.html',
     styleUrl: './document-liveness-forensics-panel.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

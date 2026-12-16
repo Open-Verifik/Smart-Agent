@@ -24,6 +24,7 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { DateTime } from 'luxon';
 import { StaffPermissionService } from 'app/core/permissions';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import { triggerBlobDownload } from '../../projects/project-records/project-records-export.util';
 import { formatRelativeTimestamp } from '../../projects/project-records/project-records.util';
 import {
@@ -113,6 +114,7 @@ export interface EnrichedScanRow {
         MatInputModule,
         MatTooltipModule,
         TranslocoModule,
+        VerifikDocsLinkComponent,
     ],
     templateUrl: './scan-list.component.html',
     styleUrl: './scan-list.component.scss',
