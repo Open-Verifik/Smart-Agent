@@ -297,8 +297,8 @@
             "description": "Consultez l'état d'affiliation au système général de sécurité sociale en santé (SGSSS) en Colombie via ADRES."
         },
         "colombia_api_adverse_media": {
-            "title": "Colombie — Colombia - Adverse Media Screening via Google News RSS",
-            "description": "Service officiel de vérification et de validation pour Colombie : Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources via Google RSS."
+            "title": "Colombie — Colombia - Adverse Media Screening",
+            "description": "Service officiel de vérification et de validation pour Colombie : Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources."
         },
         "colombia_api_affiliations": {
             "title": "Colombie - Afiliations Santé et Sécurité Sociale",

@@ -5014,22 +5014,70 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
         "inputs": [
             "fullName",
             "documentType",
-            "documentNumber"
+            "documentNumber",
+            "country",
+            "lang"
         ],
         "outputs": [
-            "documentType",
-            "documentNumber",
-            "fullName",
-            "hasAdverseMedia",
-            "totalArticles",
+            "query",
             "riskScore",
             "riskLevel",
+            "totalArticles",
             "articles"
         ],
         "inputEnums": {
             "documentType": [
                 "CC",
-                "NIT"
+                "CE",
+                "NIT",
+                "TI",
+                "PAS"
+            ]
+        }
+    },
+    "world_api_adverse_media": {
+        "inputs": [
+            "fullName",
+            "documentType",
+            "documentNumber",
+            "country",
+            "lang"
+        ],
+        "outputs": [
+            "query",
+            "riskScore",
+            "riskLevel",
+            "totalArticles",
+            "articles"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "CE",
+                "PEP",
+                "NIT",
+                "CCVE",
+                "CCEC",
+                "DNI",
+                "DNIAR",
+                "DNIHN",
+                "CIC",
+                "CIE",
+                "RUN",
+                "CURP",
+                "CUI",
+                "CCPA",
+                "CI",
+                "CPF",
+                "DUI",
+                "CCUY",
+                "CUIT",
+                "RUCEC",
+                "FME",
+                "RUC",
+                "RUT",
+                "CNPJ",
+                "PPT"
             ]
         }
     },
