@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/modules/smart-enroll/people/people-list.component.scss"],
+  "sourcesContent": [":host {\n    display: contents;\n}\n\n.people-container {\n    mat-icon {\n        display: inline-flex;\n        align-items: center;\n        justify-content: center;\n    }\n\n    mat-button-toggle-group {\n        border-radius: 0.75rem;\n        overflow: hidden;\n    }\n}\n"],
+  "mappings": ";AAAA;AACI,WAAA;;AAIA,CAAA,iBAAA;AACI,WAAA;AACA,eAAA;AACA,mBAAA;;AAGJ,CANA,iBAMA;AACI,iBAAA;AACA,YAAA;;",
+  "names": []
+}

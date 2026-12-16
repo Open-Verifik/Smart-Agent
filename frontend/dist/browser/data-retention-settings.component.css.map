@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/modules/settings/data-retention-settings/data-retention-settings.component.scss"],
+  "sourcesContent": [":host {\n    display: block;\n    width: 100%;\n}\n\n.data-retention-settings {\n    // Styling for granular rules form fields to be compact and aligned\n    .mat-mdc-form-field {\n        .mat-mdc-text-field-wrapper {\n            height: 40px;\n            padding-left: 12px;\n            padding-right: 12px;\n            border-radius: 10px;\n        }\n\n        .mat-mdc-form-field-flex {\n            height: 40px;\n            align-items: center;\n        }\n\n        .mat-mdc-form-field-infix {\n            padding-top: 0 !important;\n            padding-bottom: 0 !important;\n            min-height: 40px;\n            display: flex;\n            align-items: center;\n        }\n\n        .mat-mdc-select-value {\n            font-size: 0.875rem;\n            font-weight: 500;\n        }\n    }\n}\n"],
+  "mappings": ";AAAA;AACI,WAAA;AACA,SAAA;;AAMI,CAAA,wBAAA,CAAA,mBAAA,CAAA;AACI,UAAA;AACA,gBAAA;AACA,iBAAA;AACA,iBAAA;;AAGJ,CAPA,wBAOA,CAPA,mBAOA,CAAA;AACI,UAAA;AACA,eAAA;;AAGJ,CAZA,wBAYA,CAZA,mBAYA,CAAA;AACI,eAAA;AACA,kBAAA;AACA,cAAA;AACA,WAAA;AACA,eAAA;;AAGJ,CApBA,wBAoBA,CApBA,mBAoBA,CAAA;AACI,aAAA;AACA,eAAA;;",
+  "names": []
+}

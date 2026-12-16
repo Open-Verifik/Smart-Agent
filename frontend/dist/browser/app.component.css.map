@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/app.component.scss"],
+  "sourcesContent": [":host {\n    display: flex;\n    flex-direction: column;\n    flex: 1 1 auto;\n    width: 100%;\n    min-width: 0;\n    min-height: 100%;\n}\n"],
+  "mappings": ";AAAA;AACI,WAAA;AACA,kBAAA;AACA,QAAA,EAAA,EAAA;AACA,SAAA;AACA,aAAA;AACA,cAAA;;",
+  "names": []
+}

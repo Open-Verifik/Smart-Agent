@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/modules/plate-report/plate-report.routes.ts"],
+  "sourcesContent": ["import { Routes } from '@angular/router';\n\nexport default [\n    {\n        path: '',\n        loadComponent: () => import('./plate-report.component').then((m) => m.PlateReportComponent),\n    },\n] as Routes;\n"],
+  "mappings": ";;;AAEA,IAAA,8BAAe;EACX;IACI,MAAM;IACN,eAAe,MAAM,OAAO,qBAA0B,EAAE,KAAK,CAAC,MAAM,EAAE,oBAAoB;;;",
+  "names": []
+}

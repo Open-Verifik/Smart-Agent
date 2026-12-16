@@ -1,0 +1,6 @@
+User-agent: ShapBot
+Crawl-delay: 10
+Disallow: /
+
+User-agent: *
+Disallow: /
