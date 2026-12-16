@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/shared/components/snowfall/snowfall.component.ts"],
-  "sourcesContent": ["\n            :host {\n                position: absolute;\n                inset: 0;\n                display: block;\n                overflow: hidden;\n                pointer-events: none;\n            }\n        "],
-  "mappings": ";AACY;AACI,YAAA;AACA,SAAA;AACA,WAAA;AACA,YAAA;AACA,kBAAA;;",
-  "names": []
-}

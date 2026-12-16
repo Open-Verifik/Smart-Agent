@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/smart-access/smart-access.routes.ts"],
-  "sourcesContent": ["import { Routes } from '@angular/router';\nimport { staffPermissionGuard } from 'app/core/permissions';\n\nexport default [\n    { path: '', redirectTo: 'projects', pathMatch: 'full' },\n    {\n        path: 'projects',\n        loadChildren: () => import('./projects/smart-access-projects.routes').then((m) => m.default),\n    },\n] as Routes;\n"],
-  "mappings": ";;;AAGA,IAAA,8BAAe;EACX,EAAE,MAAM,IAAI,YAAY,YAAY,WAAW,OAAM;EACrD;IACI,MAAM;IACN,cAAc,MAAM,OAAO,qBAAyC,EAAE,KAAK,CAAC,MAAM,EAAE,OAAO;;;",
-  "names": []
-}

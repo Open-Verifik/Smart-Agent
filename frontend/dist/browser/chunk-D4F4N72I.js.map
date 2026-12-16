@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/settings/usage-history/usage-history-date-params.util.ts"],
-  "sourcesContent": ["import { DateTime } from 'luxon';\n\nexport const createdAtRangeParams = (\n    start: DateTime,\n    end: DateTime\n): { whereGTE_createdAt: string; whereLTE_createdAt: string } => ({\n    whereGTE_createdAt: start.startOf('day').toUTC().toISO() ?? '',\n    whereLTE_createdAt: end.endOf('day').toUTC().toISO() ?? '',\n});\n"],
-  "mappings": ";AAEO,IAAM,uBAAuB,CAChC,OACA,SAC8D;EAC9D,oBAAoB,MAAM,QAAQ,KAAK,EAAE,MAAK,EAAG,MAAK,KAAM;EAC5D,oBAAoB,IAAI,MAAM,KAAK,EAAE,MAAK,EAAG,MAAK,KAAM;;",
-  "names": []
-}
