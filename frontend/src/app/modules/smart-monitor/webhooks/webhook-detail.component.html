@@ -16,6 +16,7 @@
                             <p class="hero-sub">{{ t('webhooks.detail.subtitle') }}</p>
                         </div>
                         <div class="hero-actions">
+                            <verifik-docs-link topic="webhooks"></verifik-docs-link>
                             <div class="toggle-wrap">
                                 <span class="status-pill" [class.on]="webhookData.isActive" [class.off]="!webhookData.isActive">
                                     <span class="dot"></span>
@@ -40,6 +41,31 @@
                     </div>
 
                     <p class="hero-desc" *ngIf="webhookData.description">{{ webhookData.description }}</p>
+
+                    <div class="config-strip">
+                        <div class="config-group">
+                            <span class="config-label">
+                                <mat-icon class="config-ic" svgIcon="heroicons_outline:funnel"></mat-icon>
+                                {{ t('webhooks.events_filter.label') }}
+                            </span>
+                            <div class="config-chips">
+                                <span *ngIf="!subscribedEvents.length" class="meta-chip meta-chip-all">
+                                    {{ t('webhooks.events_filter.all_events') }}
+                                </span>
+                                <code *ngFor="let ev of subscribedEvents" class="meta-chip meta-chip-mono">
+                                    {{ ev }}
+                                </code>
+                            </div>
+                        </div>
+
+                        <div class="config-group config-group-right">
+                            <span class="config-label">
+                                <mat-icon class="config-ic" svgIcon="heroicons_outline:clock"></mat-icon>
+                                {{ t('webhooks.timeout.short_label') }}
+                            </span>
+                            <span class="meta-chip meta-chip-mono">{{ effectiveTimeoutMs | number }} ms</span>
+                        </div>
+                    </div>
 
                     <div class="hero-divider"></div>
 
@@ -92,7 +118,8 @@
                     </ul>
 
                     <div class="panel-empty" *ngIf="!hasLinkedSources(webhookData)">
-                        {{ t('webhooks.list.card.not_related_projects') }}
+                        <mat-icon class="panel-empty-ic" svgIcon="heroicons_outline:information-circle"></mat-icon>
+                        <span>{{ t('webhooks.list.card.not_related_projects') }}</span>
                     </div>
 
                     <button type="button" class="btn-link-flow" (click)="openLinkProject()">
@@ -100,6 +127,198 @@
                         {{ t('webhooks.details.add-project') }}
                     </button>
                 </section>
+
+                <!-- Signing & Security + Signed Test Webhook Grid -->
+                <div class="ops-grid">
+                    <section class="panel ops-panel">
+                        <div class="panel-head-row">
+                            <h2 class="panel-title">
+                                <mat-icon class="panel-ic" svgIcon="heroicons_outline:shield-check"></mat-icon>
+                                {{ t('webhooks.signing.title') }}
+                            </h2>
+                            <span
+                                class="sec-badge"
+                                [class.sec-badge-active]="hasSigningSecret"
+                                [class.sec-badge-legacy]="!hasSigningSecret"
+                            >
+                                {{
+                                    hasSigningSecret
+                                        ? t('webhooks.signing.status_active')
+                                        : t('webhooks.signing.status_legacy')
+                                }}
+                            </span>
+                        </div>
+
+                        <p class="panel-subcopy">
+                            {{ t('webhooks.signing.subtitle') }}
+                        </p>
+
+                        <div class="secret-preview-box" *ngIf="hasSigningSecret; else legacyUnsigned">
+                            <div class="secret-preview-meta">
+                                <span class="secret-preview-label">{{ t('webhooks.signing.secret_preview_label') }}</span>
+                                <code class="secret-preview-code">{{ webhookData.signingSecretPreview }}</code>
+                            </div>
+                            <span class="grace-pill" *ngIf="graceWindowRemaining as remaining">
+                                <mat-icon class="grace-ic" svgIcon="heroicons_outline:clock"></mat-icon>
+                                {{ t('webhooks.signing.grace_window', { remaining }) }}
+                            </span>
+                        </div>
+
+                        <ng-template #legacyUnsigned>
+                            <div class="legacy-callout">
+                                <mat-icon class="legacy-ic" svgIcon="heroicons_outline:key"></mat-icon>
+                                <div>
+                                    <div class="legacy-title">{{ t('webhooks.signing.legacy_title') }}</div>
+                                    <div class="legacy-desc">{{ t('webhooks.signing.legacy_description') }}</div>
+                                </div>
+                            </div>
+                        </ng-template>
+
+                        <!-- One-time secret reveal card after rotate / generate -->
+                        <div class="revealed-box" *ngIf="revealedSecret" role="status" aria-live="polite">
+                            <div class="revealed-head">
+                                <span class="revealed-title">{{ t('webhooks.signing.one_time_title') }}</span>
+                                <button
+                                    type="button"
+                                    class="revealed-close"
+                                    (click)="dismissRevealedSecret()"
+                                    [attr.aria-label]="t('webhooks.signing.dismiss')"
+                                >
+                                    <mat-icon svgIcon="heroicons_outline:x-mark"></mat-icon>
+                                </button>
+                            </div>
+                            <p class="revealed-desc">{{ t('webhooks.signing.one_time_description') }}</p>
+                            <div class="revealed-code-row">
+                                <code class="revealed-code">{{ revealedSecret }}</code>
+                                <button type="button" class="btn-copy-inline" (click)="copyRevealedSecret()">
+                                    <mat-icon
+                                        class="btn-ic-sm"
+                                        [svgIcon]="secretCopied ? 'heroicons_outline:check' : 'heroicons_outline:clipboard-document'"
+                                    ></mat-icon>
+                                    {{ secretCopied ? t('webhooks.signing.copied_short') : t('webhooks.signing.copy_secret') }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="ops-actions">
+                            <button
+                                type="button"
+                                class="btn-outline"
+                                [disabled]="rotatingSecret"
+                                (click)="confirmRotateSecret()"
+                            >
+                                <mat-progress-spinner
+                                    *ngIf="rotatingSecret"
+                                    diameter="15"
+                                    mode="indeterminate"
+                                ></mat-progress-spinner>
+                                <mat-icon
+                                    *ngIf="!rotatingSecret"
+                                    class="btn-ic"
+                                    [svgIcon]="hasSigningSecret ? 'heroicons_outline:arrow-path' : 'heroicons_outline:key'"
+                                ></mat-icon>
+                                {{
+                                    hasSigningSecret
+                                        ? t('webhooks.signing.rotate_btn')
+                                        : t('webhooks.signing.generate_btn')
+                                }}
+                            </button>
+                            <span class="header-chip">X-Verifik-Signature</span>
+                        </div>
+                    </section>
+
+                    <section class="panel ops-panel">
+                        <div class="panel-head-row">
+                            <h2 class="panel-title">
+                                <mat-icon class="panel-ic" svgIcon="heroicons_outline:paper-airplane"></mat-icon>
+                                {{ t('webhooks.test.title') }}
+                            </h2>
+                            <span class="sec-badge sec-badge-info" *ngIf="hasSigningSecret">
+                                {{ t('webhooks.signing.hmac_signed') }}
+                            </span>
+                        </div>
+
+                        <p class="panel-subcopy">
+                            {{ t('webhooks.test.subtitle') }}
+                        </p>
+
+                        <div class="test-controls">
+                            <label class="test-select-wrap">
+                                <span class="test-select-label">{{ t('webhooks.test.event_type_label') }}</span>
+                                <select class="test-select" [(ngModel)]="selectedTestType">
+                                    <option *ngFor="let sampleType of sampleEventTypes" [value]="sampleType">
+                                        {{ sampleType }}
+                                    </option>
+                                </select>
+                            </label>
+                            <button
+                                type="button"
+                                class="btn-primary-solid"
+                                [disabled]="testingWebhook"
+                                (click)="runSignedTest()"
+                            >
+                                <mat-progress-spinner
+                                    *ngIf="testingWebhook"
+                                    diameter="15"
+                                    mode="indeterminate"
+                                ></mat-progress-spinner>
+                                <mat-icon
+                                    *ngIf="!testingWebhook"
+                                    class="btn-ic"
+                                    svgIcon="heroicons_outline:bolt"
+                                ></mat-icon>
+                                {{ testingWebhook ? t('webhooks.new.testing') : t('webhooks.test.send_btn') }}
+                            </button>
+                        </div>
+
+                        <div
+                            *ngIf="testResult"
+                            class="test-feedback"
+                            [class.ok]="testResult.status === 'success' || testResult.reachable === true"
+                            [class.fail]="testResult.status === 'fail' || testResult.reachable === false"
+                        >
+                            <div class="test-feedback-top">
+                                <mat-icon
+                                    class="test-fb-ic"
+                                    [svgIcon]="
+                                        testResult.status === 'success' || testResult.reachable === true
+                                            ? 'heroicons_outline:check-circle'
+                                            : 'heroicons_outline:x-circle'
+                                    "
+                                ></mat-icon>
+                                <span class="test-fb-title">
+                                    {{
+                                        testResult.status === 'success' || testResult.reachable === true
+                                            ? t('webhooks.new.test_success_message')
+                                            : t('webhooks.new.test_failed_message')
+                                    }}
+                                </span>
+                                <div class="test-fb-pills">
+                                    <span *ngIf="testResult.statusCode != null" class="fb-pill">
+                                        HTTP {{ testResult.statusCode }}
+                                    </span>
+                                    <span *ngIf="testResult.latencyMs != null" class="fb-pill">
+                                        {{ testResult.latencyMs }} ms
+                                    </span>
+                                    <span *ngIf="testResult.signed === true" class="fb-pill fb-pill-signed">
+                                        <mat-icon class="fb-pill-ic" svgIcon="heroicons_outline:shield-check"></mat-icon>
+                                        {{ t('webhooks.signing.hmac_signed') }}
+                                    </span>
+                                    <span *ngIf="testResult.errorCode" class="fb-pill fb-pill-err">
+                                        {{ testResult.errorCode }}
+                                    </span>
+                                </div>
+                            </div>
+                            <p class="test-fb-msg" *ngIf="testResult.message">{{ testResult.message }}</p>
+                            <div class="test-headers-row" *ngIf="testResult.headersSent?.length">
+                                <span class="test-headers-label">{{ t('webhooks.test.headers_sent') }}</span>
+                                <div class="test-headers-chips">
+                                    <code *ngFor="let h of testResult.headersSent" class="header-chip">{{ h }}</code>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
 
                 <section class="panel">
                     <h2 class="panel-title">

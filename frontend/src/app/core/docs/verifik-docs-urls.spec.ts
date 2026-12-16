@@ -126,4 +126,16 @@ describe('getVerifikDocsUrls', () => {
             'http://localhost:3001/smartenroll/resume'
         );
     });
+
+    it('resolves webhooks docs topic for en, es, and local dev host', () => {
+        expect(getVerifikDocsTopicUrl('webhooks', 'en', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/resources/webhooks'
+        );
+        expect(getVerifikDocsTopicUrl('webhooks', 'es', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/verifik-es/resources/webhooks'
+        );
+        expect(getVerifikDocsTopicUrl('webhooks', 'en', 'verifik.app')).toBe(
+            'http://localhost:3001/resources/webhooks'
+        );
+    });
 });
