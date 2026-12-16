@@ -238,6 +238,19 @@
     }
 }
 
+.setting-row--divided {
+    padding-top: 1.25rem;
+    border-top: 1px solid #f5f5f4;
+}
+
+.documents-panel__body > .setting-row {
+    margin: 0;
+}
+
+.documents-panel__body > .setting-row--barcode {
+    margin-top: 1.25rem;
+}
+
 .disabled-stage {
     display: flex;
     align-items: center;
@@ -258,21 +271,27 @@
     }
 }
 
-.validation-summary {
+.validation-summary,
+.field-error-alert {
     display: flex;
     align-items: flex-start;
     gap: 0.65rem;
     margin-bottom: 1rem;
-    padding: 0.8rem 0.9rem;
-    border-radius: 0.75rem;
-    background: #fef2f2;
-    color: #b91c1c;
-    font-size: 0.72rem;
+    padding: 0.8rem 0.95rem;
+    border: 1px solid rgb(254 205 211 / 0.9);
+    border-radius: 0.85rem;
+    background: linear-gradient(135deg, rgb(255 241 242 / 0.96), rgb(255 255 255 / 0.98) 55%, rgb(238 242 255 / 0.72));
+    color: #9f1239;
+    font-size: 0.75rem;
+    line-height: 1.45;
 
     mat-icon {
-        width: 1rem;
-        height: 1rem;
-        font-size: 1rem;
+        flex: 0 0 auto;
+        width: 1.05rem;
+        height: 1.05rem;
+        margin-top: 0.08rem;
+        font-size: 1.05rem;
+        color: #e11d48;
     }
 
     div {
@@ -280,6 +299,11 @@
         flex-direction: column;
         gap: 0.25rem;
     }
+}
+
+.field-error-alert {
+    margin-top: 0.85rem;
+    margin-bottom: 0;
 }
 
 .document-editor {
@@ -349,6 +373,40 @@
 
     mat-form-field {
         width: 100%;
+    }
+}
+
+.policy-section--liveness {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+}
+
+.policy-section__liveness-copy {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-width: 0;
+}
+
+.policy-section__liveness-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: 0.75rem;
+    border: 1px solid #dbeafe;
+    background: #eff6ff;
+    color: #2563eb;
+    flex-shrink: 0;
+
+    mat-icon {
+        width: 1.2rem;
+        height: 1.2rem;
+        font-size: 1.2rem;
+        color: currentColor;
     }
 }
 
@@ -692,7 +750,8 @@ button.check-card__source {
     }
 
     .documents-panel__header,
-    .policy-section + .policy-section {
+    .policy-section + .policy-section,
+    .setting-row--divided {
         border-color: #1f2937;
     }
 
@@ -763,9 +822,27 @@ button.check-card__source {
         outline-color: #93c5fd;
     }
 
-    .validation-summary {
-        background: rgb(127 29 29 / 0.35);
-        color: #fecaca;
+    .setting-row__copy > mat-icon,
+    .screening-option > mat-icon,
+    .method-option > mat-icon {
+        color: #cbd5e1;
+    }
+
+    .validation-summary,
+    .field-error-alert {
+        border-color: rgb(159 18 57 / 0.6);
+        background: linear-gradient(135deg, rgb(76 5 25 / 0.55), rgb(17 24 39 / 0.92) 55%, rgb(30 27 75 / 0.45));
+        color: #ffe4e6;
+
+        mat-icon {
+            color: #fb7185;
+        }
+    }
+
+    .policy-section__liveness-icon {
+        border-color: rgba(59, 130, 246, 0.35);
+        background: rgba(30, 58, 138, 0.35);
+        color: #93c5fd;
     }
 
     ::ng-deep .document-editor [id^='doc-country-'] {

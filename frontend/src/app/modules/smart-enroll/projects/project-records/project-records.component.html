@@ -1,273 +1,1707 @@
-<div class="flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
-    <header
-        class="border-b border-stone-200/90 bg-white/90 px-5 py-6 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90 md:px-8 md:py-8"
-    >
-        <div class="mx-auto max-w-6xl">
-            <div class="flex flex-wrap items-center text-xs font-medium leading-none text-stone-500 dark:text-stone-400">
-                <a routerLink="/chat" class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300">Verifik</a>
-                <mat-icon class="icon-size-4 mx-2 text-stone-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
+<div class="flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
+    <!-- Top Command Header + Scrollable Status Tablist -->
+    <header class="border-b border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+        <div class="mx-auto max-w-[1480px] px-5 pt-5 md:px-7 md:pt-6">
+            <!-- Breadcrumb -->
+            <nav
+                aria-label="Breadcrumb"
+                class="flex flex-wrap items-center text-xs font-medium leading-none text-stone-500 dark:text-stone-400"
+            >
+                <a
+                    routerLink="/chat"
+                    class="cursor-pointer text-stone-600 underline-offset-4 transition-colors hover:text-stone-900 hover:underline dark:text-stone-400 dark:hover:text-white"
+                >
+                    Verifik
+                </a>
+                <mat-icon class="icon-size-4 mx-1.5 text-stone-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
                 <a
                     routerLink="/smart-enroll/projects"
-                    class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
-                    >{{ 'smartEnrollProjects.title' | transloco }}</a
+                    class="cursor-pointer text-stone-600 underline-offset-4 transition-colors hover:text-stone-900 hover:underline dark:text-stone-400 dark:hover:text-white"
                 >
-                <mat-icon class="icon-size-4 mx-2 text-stone-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
+                    {{ 'smartEnrollProjects.title' | transloco }}
+                </a>
+                <mat-icon class="icon-size-4 mx-1.5 text-stone-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
                 <a
                     [routerLink]="['/smart-enroll/projects', projectId]"
-                    class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
-                    >{{ projectName() || projectId }}</a
+                    class="max-w-[240px] cursor-pointer truncate text-stone-600 underline-offset-4 transition-colors hover:text-stone-900 hover:underline dark:text-stone-400 dark:hover:text-white"
                 >
-                <mat-icon class="icon-size-4 mx-2 text-stone-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
-                <span class="cursor-default text-stone-600 dark:text-stone-300">{{ 'smartEnrollProjects.recordsTitle' | transloco }}</span>
-            </div>
-            <div class="mt-5 flex flex-wrap items-start justify-between gap-4">
-                <div class="flex min-w-0 items-start gap-3">
+                    {{ projectName() || projectId }}
+                </a>
+                <mat-icon class="icon-size-4 mx-1.5 text-stone-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
+                <span class="font-semibold text-stone-900 dark:text-white">
+                    {{ 'smartEnrollProjects.recordsTitle' | transloco }}
+                </span>
+            </nav>
+
+            <!-- Title + Command Toolbar Row -->
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-4 pb-4">
+                <div class="flex min-w-0 items-center gap-3">
                     <button
-                        mat-icon-button
                         type="button"
                         (click)="goToProject()"
-                        class="shrink-0 !text-stone-600 dark:!text-stone-300"
+                        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stone-200/90 bg-white text-stone-600 shadow-xs transition-colors hover:border-stone-300 hover:bg-stone-50 hover:text-stone-900 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-300 dark:hover:bg-gray-800 dark:hover:text-white"
                         [attr.aria-label]="'smartEnrollProjects.backToProject' | transloco"
                     >
-                        <mat-icon>arrow_back</mat-icon>
+                        <mat-icon class="!h-4.5 !w-4.5 !text-[18px]">arrow_back</mat-icon>
                     </button>
                     <div class="min-w-0">
-                        <h1 class="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white md:text-3xl">
-                            {{ 'smartEnrollProjects.recordsTitle' | transloco }}
-                        </h1>
-                        <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">{{ 'smartEnrollProjects.recordsSubtitle' | transloco }}</p>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h1 class="text-xl font-semibold tracking-tight text-stone-900 dark:text-white md:text-2xl">
+                                {{ 'smartEnrollProjects.recordsTitle' | transloco }}
+                            </h1>
+                            @if (funnelMetrics().total > 0) {
+                                <span
+                                    class="inline-flex items-center rounded-full border border-zinc-200/90 bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                >
+                                    {{ funnelMetrics().total }}
+                                </span>
+                            }
+                        </div>
+                        <p class="mt-0.5 truncate text-xs text-stone-500 dark:text-stone-400 sm:text-sm">
+                            {{ projectName() ? projectName() + ' · ' : '' }}{{ 'smartEnrollProjects.recordsSubtitle' | transloco }}
+                        </p>
                     </div>
                 </div>
-                <button mat-stroked-button type="button" class="shrink-0 rounded-xl" (click)="goToList()">
-                    {{ 'smartEnrollProjects.allProjects' | transloco }}
-                </button>
+
+                <!-- Command Actions Toolbar (Modern Web Guidance `toolbar`) -->
+                <div
+                    role="toolbar"
+                    [attr.aria-label]="'smartEnrollProjects.records.commandToolbarLabel' | transloco"
+                    class="flex flex-wrap items-center gap-2"
+                >
+                    <div role="group" [attr.aria-label]="'smartEnrollProjects.records.liveGroupLabel' | transloco" class="flex items-center gap-1.5">
+                        <!-- Live 30s Auto-Refresh Toggle -->
+                        <button
+                            type="button"
+                            (click)="toggleLiveRefresh()"
+                            [attr.aria-pressed]="liveRefresh()"
+                            [title]="'smartEnrollProjects.records.liveTooltip' | transloco"
+                            class="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all"
+                            [ngClass]="
+                                liveRefresh()
+                                    ? 'border-zinc-300 bg-zinc-100 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100'
+                                    : 'border-zinc-200/90 bg-white text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                            "
+                        >
+                            <span
+                                class="h-2 w-2 rounded-full"
+                                [ngClass]="liveRefresh() ? 'animate-pulse bg-emerald-500' : 'bg-stone-300 dark:bg-gray-600'"
+                                aria-hidden="true"
+                            ></span>
+                            <span>{{ 'smartEnrollProjects.records.liveButton' | transloco }}</span>
+                        </button>
+
+                        <!-- Manual Refresh -->
+                        <button
+                            type="button"
+                            (click)="refreshNow()"
+                            [attr.aria-label]="'smartEnrollProjects.records.refreshNow' | transloco"
+                            [title]="'smartEnrollProjects.records.refreshNow' | transloco"
+                            class="inline-flex h-[34px] w-[34px] items-center justify-center rounded-xl border border-stone-200/90 bg-white text-stone-600 shadow-xs transition-colors hover:bg-stone-50 hover:text-stone-900 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-300 dark:hover:bg-gray-800"
+                        >
+                            <mat-icon class="!h-4 !w-4 !text-[16px]" [class.animate-spin]="refreshing()">refresh</mat-icon>
+                        </button>
+                    </div>
+
+                    <!-- Export Filtered CSV -->
+                    @if (canExport()) {
+                        <button
+                            type="button"
+                            (click)="exportFilteredCsv()"
+                            [disabled]="exportingCsv()"
+                            class="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-stone-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 shadow-xs transition-colors hover:bg-stone-50 hover:text-stone-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:bg-gray-800"
+                        >
+                            <mat-icon class="!h-4 !w-4 !text-[16px]">download</mat-icon>
+                            <span>
+                                {{
+                                    exportingCsv()
+                                        ? ('smartEnrollProjects.records.exportingCsv' | transloco)
+                                        : ('smartEnrollProjects.records.exportCsv' | transloco)
+                                }}
+                            </span>
+                        </button>
+                    }
+
+                    <!-- Share Enrollment Link Popover (Modern Web Guidance `viewport-aware-dropdowns`) -->
+                    @if (liveEnrollmentUrl(); as liveUrl) {
+                        <button
+                            type="button"
+                            popovertarget="share-link-popover"
+                            class="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                        >
+                            <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900">share</mat-icon>
+                            <span>{{ 'smartEnrollProjects.records.shareLink' | transloco }}</span>
+                        </button>
+                        <div id="share-link-popover" popover="auto" class="records-popover">
+                            <div
+                                class="w-80 rounded-2xl border border-stone-200/90 bg-white p-4 shadow-xl dark:border-gray-700 dark:bg-gray-900"
+                            >
+                                <p class="text-xs font-semibold text-stone-900 dark:text-white">
+                                    {{ 'smartEnrollProjects.records.shareLinkTitle' | transloco }}
+                                </p>
+                                <p class="mt-0.5 text-[11px] text-stone-500 dark:text-stone-400">
+                                    {{ 'smartEnrollProjects.records.shareLinkSubtitle' | transloco }}
+                                </p>
+                                <div
+                                    class="mt-3 flex items-center gap-2 rounded-xl border border-stone-200/90 bg-stone-50 px-2.5 py-2 dark:border-gray-700 dark:bg-gray-950"
+                                >
+                                    <span class="min-w-0 flex-1 truncate font-mono text-[11px] text-stone-700 dark:text-stone-300">
+                                        {{ liveUrl }}
+                                    </span>
+                                </div>
+                                <div class="mt-3 flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        (click)="copyLiveUrl()"
+                                        class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                                    >
+                                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">
+                                            {{ copiedLiveLink() ? 'check' : 'content_copy' }}
+                                        </mat-icon>
+                                        <span>
+                                            {{
+                                                copiedLiveLink()
+                                                    ? ('smartEnrollProjects.records.copied' | transloco)
+                                                    : ('smartEnrollProjects.records.copyLink' | transloco)
+                                            }}
+                                        </span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        (click)="openLiveUrl()"
+                                        class="inline-flex items-center justify-center gap-1 rounded-xl border border-stone-200/90 bg-white px-3 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-50 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200 dark:hover:bg-gray-700"
+                                    >
+                                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">open_in_new</mat-icon>
+                                        <span>{{ 'smartEnrollProjects.records.openLive' | transloco }}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <button
+                        type="button"
+                        (click)="goToProject()"
+                        class="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-stone-200/90 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 shadow-xs transition-colors hover:bg-stone-50 hover:text-stone-900 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:bg-gray-800"
+                    >
+                        <mat-icon class="!h-4 !w-4 !text-[16px]">tune</mat-icon>
+                        <span class="hidden sm:inline">{{ 'smartEnrollProjects.records.projectSettings' | transloco }}</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Single-Row Scrollable Status Filter Tablist (Modern Web Guidance `tabs`) -->
+            <div
+                role="tablist"
+                [attr.aria-label]="'smartEnrollProjects.filterStatus' | transloco"
+                class="records-tablist -mx-1 border-t border-stone-100 px-1 dark:border-gray-800/80"
+            >
+                @for (tab of statusTabs; track tab) {
+                    @let count = tabCount(tab);
+                    <button
+                        type="button"
+                        role="tab"
+                        class="records-tab"
+                        [attr.aria-selected]="statusFilter() === tab"
+                        (click)="onStatusChange(tab)"
+                    >
+                        <span>
+                            {{
+                                tab === 'all'
+                                    ? ('smartEnrollProjects.records.tabAll' | transloco)
+                                    : ('smartEnrollProjects.status.' + tab | transloco)
+                            }}
+                        </span>
+                        @if (count !== null) {
+                            <span
+                                class="inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums transition-colors"
+                                [ngClass]="
+                                    statusFilter() === tab
+                                        ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                                        : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
+                                "
+                            >
+                                {{ count }}
+                            </span>
+                        }
+                    </button>
+                }
             </div>
         </div>
     </header>
 
-    <main class="flex flex-auto flex-col px-5 py-8 md:px-8 md:py-10">
-        <div class="mx-auto w-full max-w-6xl">
-            <div class="flex flex-col gap-3">
-                <div class="flex flex-wrap items-end gap-3">
-                    <mat-form-field appearance="outline" class="w-full max-w-md flex-1" subscriptSizing="dynamic">
-                        <mat-icon matPrefix class="mr-2">search</mat-icon>
-                        <input
-                            matInput
-                            [(ngModel)]="searchInput"
-                            (ngModelChange)="onSearchInput()"
-                            [placeholder]="'smartEnrollProjects.searchRecords' | transloco"
-                        />
-                    </mat-form-field>
+    <!-- Live region for screen-reader filter/sort/action announcements -->
+    <div role="status" aria-live="polite" class="sr-only">{{ liveAnnouncement() }}</div>
 
-                    <mat-form-field appearance="outline" class="w-full sm:w-56" subscriptSizing="dynamic">
-                        <mat-label>{{ 'smartEnrollProjects.filterStatus' | transloco }}</mat-label>
-                        <mat-select
-                            [value]="statusFilter()"
-                            (selectionChange)="onStatusChange($event.value)"
-                        >
-                            @for (option of statusOptions; track option) {
-                                <mat-option [value]="option">
-                                    {{ 'smartEnrollProjects.status.' + option | transloco }}
-                                </mat-option>
-                            }
-                        </mat-select>
-                    </mat-form-field>
+    <!-- Subtle Floating Action Toast -->
+    @if (toastMessage(); as toast) {
+        <div
+            class="fixed right-6 top-20 z-50 flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold shadow-lg backdrop-blur-md"
+            [ngClass]="
+                toast.tone === 'error'
+                    ? 'border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 text-rose-900 dark:border-rose-900/70 dark:from-rose-950/90 dark:via-gray-900 dark:to-indigo-950/80 dark:text-rose-100'
+                    : toast.tone === 'success'
+                      ? 'border-emerald-200/90 bg-gradient-to-r from-emerald-50 via-teal-50/80 to-white text-emerald-950 dark:border-emerald-800/70 dark:from-emerald-950/90 dark:via-gray-900 dark:to-teal-950/80 dark:text-emerald-100'
+                      : 'border-indigo-200/90 bg-gradient-to-r from-indigo-50 via-blue-50/80 to-white text-indigo-950 dark:border-indigo-800/70 dark:from-indigo-950/90 dark:via-gray-900 dark:to-blue-950/80 dark:text-indigo-100'
+            "
+        >
+            <mat-icon class="!h-4 !w-4 !text-[16px]">
+                {{ toast.tone === 'error' ? 'error_outline' : toast.tone === 'success' ? 'check_circle' : 'info' }}
+            </mat-icon>
+            <span>{{ toast.text }}</span>
+        </div>
+    }
 
-                    <mat-form-field appearance="outline" class="w-full sm:w-56" subscriptSizing="dynamic">
-                        <mat-label>{{ 'smartEnrollProjects.filterStep' | transloco }}</mat-label>
-                        <mat-select [value]="stepFilter()" (selectionChange)="onStepChange($event.value)">
-                            @for (option of stepOptions; track option) {
-                                <mat-option [value]="option">
-                                    {{ 'smartEnrollProjects.step.' + option | transloco }}
-                                </mat-option>
-                            }
-                        </mat-select>
-                    </mat-form-field>
-
-                    @if (activeFilterCount() > 0) {
-                        <button
-                            mat-button
-                            type="button"
-                            class="!text-stone-600 dark:!text-stone-300"
-                            (click)="clearFilters()"
-                        >
-                            <mat-icon class="mr-1">close</mat-icon>
-                            {{ 'smartEnrollProjects.clearFilters' | transloco }}
-                        </button>
-                    }
-                </div>
-
-                <div class="flex flex-wrap items-end gap-3">
-                    <mat-button-toggle-group
-                        [value]="datePreset()"
-                        (change)="onDatePresetChange($event.value)"
-                        class="!rounded-xl !border !border-stone-200/90 dark:!border-gray-700"
+    <!-- Main 2-Column Workspace -->
+    <main class="flex flex-auto flex-col px-5 pb-28 pt-6 md:px-7 md:pt-7">
+        <div class="mx-auto grid w-full max-w-[1480px] grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_316px]">
+            <!-- LEFT / MAIN DIRECTORY COLUMN -->
+            <section class="flex min-w-0 flex-col gap-4">
+                <!-- Compact Insights Strip for screens < lg (where right rail is hidden) -->
+                <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:hidden">
+                    <button
+                        type="button"
+                        (click)="onKpiTileClick('all')"
+                        class="flex flex-col rounded-xl border bg-white p-3 text-left transition-all dark:bg-zinc-900/90"
+                        [ngClass]="statusFilter() === 'all' ? 'border-zinc-900 dark:border-zinc-100' : 'border-zinc-200/85 dark:border-zinc-800'"
                     >
-                        @for (preset of datePresets; track preset) {
-                            <mat-button-toggle [value]="preset">
-                                {{ 'smartEnrollProjects.datePreset.' + preset | transloco }}
-                            </mat-button-toggle>
-                        }
-                    </mat-button-toggle-group>
-
-                    @if (datePreset() === 'custom') {
-                        <mat-form-field appearance="outline" class="w-full sm:w-72" subscriptSizing="dynamic">
-                            <mat-label>{{ 'smartEnrollProjects.dateRange' | transloco }}</mat-label>
-                            <mat-date-range-input [rangePicker]="picker">
-                                <input
-                                    matStartDate
-                                    [formControl]="rangeStart"
-                                    (dateChange)="onCustomRangeChange()"
-                                    [placeholder]="'smartEnrollProjects.dateStart' | transloco"
-                                />
-                                <input
-                                    matEndDate
-                                    [formControl]="rangeEnd"
-                                    (dateChange)="onCustomRangeChange()"
-                                    [placeholder]="'smartEnrollProjects.dateEnd' | transloco"
-                                />
-                            </mat-date-range-input>
-                            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-                            <mat-date-range-picker #picker></mat-date-range-picker>
-                        </mat-form-field>
-                    }
-                </div>
-            </div>
-
-            @if (loading()) {
-                <div class="flex justify-center py-16">
-                    <mat-spinner diameter="40"></mat-spinner>
-                </div>
-            } @else if (errorKey()) {
-                <div
-                    class="mt-4 rounded-2xl border border-red-200/90 bg-red-50/90 p-4 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
-                >
-                    {{ errorKey()! | transloco }}
-                </div>
-            } @else {
-                <div class="mt-4 overflow-auto rounded-2xl border border-stone-200/90 dark:border-gray-700">
-                    <table
-                        mat-table
-                        [dataSource]="dataSource"
-                        matSort
-                        [matSortActive]="'createdAt'"
-                        [matSortDirection]="sortDirection()"
-                        matSortDisableClear
-                        (matSortChange)="onSortChange($event)"
-                        class="w-full bg-white dark:bg-gray-900/40"
+                        <div class="flex items-center gap-1.5">
+                            <span class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span>
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                {{ 'smartEnrollProjects.records.kpiTotal' | transloco }}
+                            </span>
+                        </div>
+                        <span class="mt-1.5 text-xl font-semibold tabular-nums text-zinc-900 dark:text-white">
+                            {{ funnelMetrics().total }}
+                        </span>
+                    </button>
+                    <button
+                        type="button"
+                        (click)="onKpiTileClick('COMPLETED')"
+                        class="flex flex-col rounded-xl border bg-white p-3 text-left transition-all dark:bg-zinc-900/90"
+                        [ngClass]="statusFilter() === 'COMPLETED' ? 'border-zinc-900 dark:border-zinc-100' : 'border-zinc-200/85 dark:border-zinc-800'"
                     >
-                        <ng-container matColumnDef="photo">
-                            <th mat-header-cell *matHeaderCellDef class="w-14 pr-0" [attr.aria-label]="'smartEnrollProjects.colPhoto' | transloco">
-                                <span class="sr-only">{{ 'smartEnrollProjects.colPhoto' | transloco }}</span>
-                            </th>
-                            <td mat-cell *matCellDef="let row" class="w-14 pr-2 align-middle">
-                                @if (rowAvatarSrc(row); as src) {
-                                    <img
-                                        [src]="src"
-                                        alt=""
-                                        loading="lazy"
-                                        decoding="async"
-                                        class="h-10 w-10 shrink-0 rounded-full border border-stone-200/90 object-cover dark:border-gray-600"
-                                    />
-                                } @else if (isRowNoStorage(row) || isRowPurged(row)) {
-                                    <div
-                                        class="group relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-sky-300/80 bg-gradient-to-br from-sky-100 via-indigo-50 to-blue-100 shadow-inner dark:border-sky-800/80 dark:from-sky-950/60 dark:via-gray-900 dark:to-indigo-950/60"
-                                        [matTooltip]="(isRowPurged(row) ? 'smartEnrollProjects.retentionPurgedTooltip' : 'smartEnrollProjects.retentionNoStorageTooltip') | transloco"
-                                    >
-                                        <!-- Frosted blurry background silhouette -->
-                                        <div class="absolute inset-0 flex items-center justify-center filter blur-[1.5px] opacity-50">
-                                            <mat-icon class="!h-7 !w-7 text-sky-500 dark:text-sky-300">person</mat-icon>
+                        <div class="flex items-center gap-1.5">
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                {{ 'smartEnrollProjects.records.kpiVerified' | transloco }}
+                            </span>
+                        </div>
+                        <span class="mt-1.5 text-xl font-semibold tabular-nums text-zinc-900 dark:text-white">
+                            {{ funnelMetrics().completed }}
+                        </span>
+                    </button>
+                    <button
+                        type="button"
+                        (click)="onKpiTileClick('NEEDS_MANUAL_VERIFICATION')"
+                        class="flex flex-col rounded-xl border bg-white p-3 text-left transition-all dark:bg-zinc-900/90"
+                        [ngClass]="statusFilter() === 'NEEDS_MANUAL_VERIFICATION' ? 'border-zinc-900 dark:border-zinc-100' : 'border-zinc-200/85 dark:border-zinc-800'"
+                    >
+                        <div class="flex items-center gap-1.5">
+                            <span class="h-1.5 w-1.5 rounded-full bg-zinc-500"></span>
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                {{ 'smartEnrollProjects.records.kpiReview' | transloco }}
+                            </span>
+                        </div>
+                        <span class="mt-1.5 text-xl font-semibold tabular-nums text-zinc-900 dark:text-white">
+                            {{ funnelMetrics().needsReview }}
+                        </span>
+                    </button>
+                    <button
+                        type="button"
+                        (click)="onKpiTileClick('FAILED')"
+                        class="flex flex-col rounded-xl border bg-white p-3 text-left transition-all dark:bg-zinc-900/90"
+                        [ngClass]="statusFilter() === 'FAILED' ? 'border-zinc-900 dark:border-zinc-100' : 'border-zinc-200/85 dark:border-zinc-800'"
+                    >
+                        <div class="flex items-center gap-1.5">
+                            <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                {{ 'smartEnrollProjects.records.kpiFailed' | transloco }}
+                            </span>
+                        </div>
+                        <span class="mt-1.5 text-xl font-semibold tabular-nums text-zinc-900 dark:text-white">
+                            {{ funnelMetrics().failed }}
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Unified Filter & View Toolbar -->
+                <div class="rounded-2xl border border-stone-200/85 bg-white p-3.5 shadow-xs dark:border-gray-800 dark:bg-gray-900/90">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <!-- Search Input (`/` shortcut) -->
+                        <div class="relative min-w-[210px] flex-1">
+                            <mat-icon
+                                class="pointer-events-none absolute left-3 top-1/2 !h-4.5 !w-4.5 -translate-y-1/2 !text-[18px] text-stone-400 dark:text-stone-500"
+                            >
+                                search
+                            </mat-icon>
+                            <input
+                                #searchField
+                                type="search"
+                                [ngModel]="searchInput()"
+                                (ngModelChange)="onSearchModelChange($event)"
+                                [placeholder]="'smartEnrollProjects.searchRecords' | transloco"
+                                [attr.aria-label]="'smartEnrollProjects.searchRecords' | transloco"
+                                class="w-full rounded-xl border border-stone-200/90 bg-stone-50/70 py-2 pl-9 pr-12 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-950/70 dark:text-white dark:placeholder:text-stone-500 dark:focus:border-indigo-400 dark:focus:bg-gray-900"
+                            />
+                            @if (searchInput()) {
+                                <button
+                                    type="button"
+                                    (click)="clearSearch()"
+                                    [attr.aria-label]="'smartEnrollProjects.clearFilters' | transloco"
+                                    class="absolute right-2.5 top-1/2 inline-flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-stone-400 hover:bg-stone-200/80 hover:text-stone-700 dark:hover:bg-gray-700 dark:hover:text-stone-200"
+                                >
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">close</mat-icon>
+                                </button>
+                            } @else {
+                                <kbd
+                                    aria-hidden="true"
+                                    class="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-md border border-stone-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-stone-400 sm:inline-block dark:border-gray-700 dark:bg-gray-900 dark:text-stone-500"
+                                >
+                                    /
+                                </kbd>
+                            }
+                        </div>
+
+                        <!-- Branded Step Filter Select -->
+                        <div class="relative w-full sm:w-44">
+                            <select
+                                name="stepFilter"
+                                [ngModel]="stepFilter()"
+                                (ngModelChange)="onStepChange($event)"
+                                [attr.aria-label]="'smartEnrollProjects.filterStep' | transloco"
+                                class="records-select w-full rounded-xl border border-stone-200/90 bg-stone-50/70 py-2 pl-3.5 pr-9 text-sm font-medium text-stone-700 transition-colors focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-950/70 dark:text-stone-200 dark:focus:border-indigo-400 dark:focus:bg-gray-900"
+                            >
+                                @for (option of stepOptions; track option) {
+                                    <option [value]="option">
+                                        {{ 'smartEnrollProjects.step.' + option | transloco }}
+                                    </option>
+                                }
+                            </select>
+                            <mat-icon
+                                class="records-select-chevron pointer-events-none absolute right-2.5 top-1/2 !h-4 !w-4 -translate-y-1/2 !text-[16px] text-stone-400 dark:text-stone-500"
+                            >
+                                expand_more
+                            </mat-icon>
+                        </div>
+
+                        <!-- Table | Cards Segmented Toggle -->
+                        <div
+                            role="group"
+                            [attr.aria-label]="'smartEnrollProjects.records.viewToggleLabel' | transloco"
+                            class="inline-flex shrink-0 items-center rounded-xl border border-stone-200/90 bg-stone-100/80 p-1 dark:border-gray-700 dark:bg-gray-950"
+                        >
+                            <button
+                                type="button"
+                                (click)="setViewMode('table')"
+                                [attr.aria-pressed]="viewMode() === 'table'"
+                                class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all"
+                                [ngClass]="
+                                    viewMode() === 'table'
+                                        ? 'bg-white text-stone-900 shadow-xs dark:bg-gray-800 dark:text-white'
+                                        : 'text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200'
+                                "
+                            >
+                                <mat-icon class="!h-4 !w-4 !text-[16px]">table_rows</mat-icon>
+                                <span>{{ 'smartEnrollProjects.records.viewTable' | transloco }}</span>
+                            </button>
+                            <button
+                                type="button"
+                                (click)="setViewMode('cards')"
+                                [attr.aria-pressed]="viewMode() === 'cards'"
+                                class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all"
+                                [ngClass]="
+                                    viewMode() === 'cards'
+                                        ? 'bg-white text-stone-900 shadow-xs dark:bg-gray-800 dark:text-white'
+                                        : 'text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200'
+                                "
+                            >
+                                <mat-icon class="!h-4 !w-4 !text-[16px]">grid_view</mat-icon>
+                                <span>{{ 'smartEnrollProjects.records.viewCards' | transloco }}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Second Row: Date Presets + Smart Signal Filter Chips (Flagged / HumanID) + Clear -->
+                    <div class="mt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-stone-100 pt-3 dark:border-gray-800/80">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            @for (preset of datePresets; track preset) {
+                                <button
+                                    type="button"
+                                    (click)="onDatePresetChange(preset)"
+                                    [attr.aria-pressed]="datePreset() === preset"
+                                    class="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium transition-all"
+                                    [ngClass]="
+                                        datePreset() === preset
+                                            ? 'bg-stone-900 text-white shadow-xs dark:bg-white dark:text-stone-900'
+                                            : 'bg-stone-100/90 text-stone-600 hover:bg-stone-200/80 hover:text-stone-900 dark:bg-gray-800/90 dark:text-stone-300 dark:hover:bg-gray-700 dark:hover:text-white'
+                                    "
+                                >
+                                    {{ 'smartEnrollProjects.datePreset.' + preset | transloco }}
+                                </button>
+                            }
+
+                            @if (datePreset() === 'custom') {
+                                <mat-form-field appearance="outline" class="ml-1 w-64" subscriptSizing="dynamic">
+                                    <mat-label>{{ 'smartEnrollProjects.dateRange' | transloco }}</mat-label>
+                                    <mat-date-range-input [rangePicker]="picker">
+                                        <input
+                                            matStartDate
+                                            [formControl]="rangeStart"
+                                            (dateChange)="onCustomRangeChange()"
+                                            [placeholder]="'smartEnrollProjects.dateStart' | transloco"
+                                        />
+                                        <input
+                                            matEndDate
+                                            [formControl]="rangeEnd"
+                                            (dateChange)="onCustomRangeChange()"
+                                            [placeholder]="'smartEnrollProjects.dateEnd' | transloco"
+                                        />
+                                    </mat-date-range-input>
+                                    <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                                    <mat-date-range-picker #picker></mat-date-range-picker>
+                                </mat-form-field>
+                            }
+                        </div>
+
+                        <!-- Smart Quick Filter Chips -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button
+                                type="button"
+                                (click)="toggleFlaggedOnly()"
+                                [attr.aria-pressed]="flaggedOnly()"
+                                class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-all"
+                                [ngClass]="
+                                    flaggedOnly()
+                                        ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                                        : 'border border-zinc-200/90 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:text-zinc-100'
+                                "
+                            >
+                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" [ngClass]="flaggedOnly() ? '!text-white dark:!text-zinc-900' : ''">flag</mat-icon>
+                                <span>{{ 'smartEnrollProjects.records.filterFlagged' | transloco }}</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                (click)="toggleHumanIdOnly()"
+                                [attr.aria-pressed]="humanIdOnly()"
+                                class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-all"
+                                [ngClass]="
+                                    humanIdOnly()
+                                        ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                                        : 'border border-zinc-200/90 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:text-zinc-100'
+                                "
+                            >
+                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" [ngClass]="humanIdOnly() ? '!text-white dark:!text-zinc-900' : ''">verified_user</mat-icon>
+                                <span>{{ 'smartEnrollProjects.records.filterHumanId' | transloco }}</span>
+                            </button>
+
+                            @if (activeFilterCount() > 0) {
+                                <button
+                                    type="button"
+                                    (click)="clearFilters()"
+                                    class="inline-flex items-center gap-1 rounded-full border border-zinc-200/90 bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                                >
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">filter_alt_off</mat-icon>
+                                    <span>{{ 'smartEnrollProjects.clearFilters' | transloco }} ({{ activeFilterCount() }})</span>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error Banner (Layered rose-to-indigo gradient per AGENTS.md) -->
+                @if (errorKey()) {
+                    <div
+                        role="alert"
+                        class="flex items-center gap-3 rounded-2xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 p-4 text-sm text-rose-950 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-gray-900/90 dark:to-indigo-950/40 dark:text-rose-100"
+                    >
+                        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white">
+                            <mat-icon class="!h-4.5 !w-4.5 !text-[18px] !text-white">error_outline</mat-icon>
+                        </div>
+                        <span class="font-medium">{{ errorKey()! | transloco }}</span>
+                    </div>
+                } @else if (loading()) {
+                    <!-- Shimmer Skeleton States -->
+                    @if (viewMode() === 'table') {
+                        <div class="overflow-hidden rounded-2xl border border-stone-200/85 bg-white p-4 shadow-xs dark:border-gray-800 dark:bg-gray-900/90">
+                            <div class="flex flex-col gap-3">
+                                @for (idx of skeletonRows; track idx) {
+                                    <div class="flex items-center gap-4 border-b border-stone-100 pb-3 last:border-none last:pb-0 dark:border-gray-800">
+                                        <div class="records-skeleton h-10 w-10 shrink-0 rounded-full"></div>
+                                        <div class="flex flex-1 flex-col gap-1.5">
+                                            <div class="records-skeleton h-3.5 w-40 rounded-md"></div>
+                                            <div class="records-skeleton h-3 w-56 rounded-md"></div>
                                         </div>
-                                        <!-- Privacy shield overlay -->
-                                        <div class="relative z-10 flex h-5 w-5 items-center justify-center rounded-full bg-white/95 shadow-sm dark:bg-gray-800/95">
-                                            <mat-icon
-                                                class="!h-3.5 !w-3.5 text-sky-600 dark:text-sky-400"
-                                                [svgIcon]="isRowPurged(row) ? 'heroicons_outline:trash' : 'heroicons_outline:shield-check'"
-                                            ></mat-icon>
-                                        </div>
-                                    </div>
-                                } @else {
-                                    <div
-                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-dashed border-stone-300/90 bg-stone-100/80 dark:border-gray-600 dark:bg-gray-800/60"
-                                        aria-hidden="true"
-                                    >
-                                        <mat-icon class="!h-5 !w-5 text-stone-400 dark:text-stone-500">person</mat-icon>
+                                        <div class="records-skeleton hidden h-6 w-24 rounded-full sm:block"></div>
+                                        <div class="records-skeleton hidden h-3 w-28 rounded-full md:block"></div>
+                                        <div class="records-skeleton hidden h-3.5 w-24 rounded-md lg:block"></div>
                                     </div>
                                 }
-                            </td>
-                        </ng-container>
-                        <ng-container matColumnDef="status">
-                            <th mat-header-cell *matHeaderCellDef>{{ 'smartEnrollProjects.colStatus' | transloco }}</th>
-                            <td mat-cell *matCellDef="let row">
-                                @if (statusLabelKey(row.status); as statusKey) {
-                                    {{ statusKey | transloco }}
-                                } @else {
-                                    {{ row.status ?? '—' }}
-                                }
-                            </td>
-                        </ng-container>
-                        <ng-container matColumnDef="currentStep">
-                            <th mat-header-cell *matHeaderCellDef>{{ 'smartEnrollProjects.colStep' | transloco }}</th>
-                            <td mat-cell *matCellDef="let row">
-                                @if (stepLabelKey(row.currentStep); as key) {
-                                    {{ key | transloco }}
-                                } @else if (isNumericStep(row.currentStep)) {
-                                    {{ 'smartEnrollProjects.step.stepNumber' | transloco: { number: row.currentStep } }}
-                                } @else {
-                                    {{ row.currentStep }}
-                                }
-                            </td>
-                        </ng-container>
-                        <ng-container matColumnDef="email">
-                            <th mat-header-cell *matHeaderCellDef>{{ 'smartEnrollProjects.colEmail' | transloco }}</th>
-                            <td mat-cell *matCellDef="let row">{{ displayEmail(row) }}</td>
-                        </ng-container>
-                        <ng-container matColumnDef="phone">
-                            <th mat-header-cell *matHeaderCellDef>{{ 'smartEnrollProjects.colPhone' | transloco }}</th>
-                            <td mat-cell *matCellDef="let row">{{ displayPhone(row) }}</td>
-                        </ng-container>
-                        <ng-container matColumnDef="createdAt">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header="createdAt">
-                                {{ 'smartEnrollProjects.colCreated' | transloco }}
-                            </th>
-                            <td mat-cell *matCellDef="let row">{{ formatDate(row.createdAt) }}</td>
-                        </ng-container>
-                        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                        <tr
-                            mat-row
-                            *matRowDef="let row; columns: displayedColumns"
-                            class="cursor-pointer transition-colors hover:bg-stone-50 dark:hover:bg-gray-800/60"
-                            [routerLink]="['/smart-enroll/projects', projectId, 'records', row._id]"
-                        ></tr>
-                    </table>
-                    @if (dataSource.length === 0) {
-                        <div class="py-12 text-center text-sm text-stone-500 dark:text-stone-400">
-                            {{ 'smartEnrollProjects.recordsEmpty' | transloco }}
+                            </div>
+                        </div>
+                    } @else {
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                            @for (idx of skeletonRows; track idx) {
+                                <div class="flex flex-col items-center rounded-2xl border border-stone-200/85 bg-white p-5 shadow-xs dark:border-gray-800 dark:bg-gray-900/90">
+                                    <div class="flex w-full justify-between">
+                                        <div class="records-skeleton h-5 w-20 rounded-full"></div>
+                                        <div class="records-skeleton h-5 w-14 rounded-full"></div>
+                                    </div>
+                                    <div class="records-skeleton mt-4 h-14 w-14 rounded-full"></div>
+                                    <div class="records-skeleton mt-3 h-4 w-32 rounded-md"></div>
+                                    <div class="records-skeleton mt-1.5 h-3 w-44 rounded-md"></div>
+                                    <div class="records-skeleton mt-5 h-2 w-full rounded-full"></div>
+                                    <div class="mt-4 flex w-full justify-between border-t border-stone-100 pt-3 dark:border-gray-800">
+                                        <div class="records-skeleton h-3 w-20 rounded-md"></div>
+                                        <div class="records-skeleton h-3 w-16 rounded-md"></div>
+                                    </div>
+                                </div>
+                            }
                         </div>
                     }
-                </div>
-                <div class="mt-4 flex flex-wrap items-center justify-end gap-3">
-                    <label class="flex items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
-                        <select
-                            class="rounded-lg border border-stone-200 bg-white px-2 py-1 text-sm text-stone-800 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200"
-                            [value]="pageSize"
-                            (change)="onPageSizeChange(+$any($event.target).value)"
+                } @else if (enrichedRows().length === 0) {
+                    <!-- Empty State -->
+                    <div
+                        class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-stone-300/90 bg-white px-6 py-16 text-center shadow-xs dark:border-gray-700 dark:bg-gray-900/60"
+                    >
+                        <div
+                            class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-50 to-blue-50 text-indigo-600 ring-1 ring-inset ring-indigo-200/70 dark:from-indigo-950/70 dark:to-blue-950/60 dark:text-indigo-300 dark:ring-indigo-800/60"
                         >
-                            @for (size of pageSizeOptions; track size) {
-                                <option [value]="size">{{ size }}</option>
+                            <mat-icon class="!h-6 !w-6 !text-[24px]">person_search</mat-icon>
+                        </div>
+                        <p class="mt-4 text-sm font-semibold text-stone-900 dark:text-white">
+                            {{ 'smartEnrollProjects.recordsEmpty' | transloco }}
+                        </p>
+                        @if (activeFilterCount() > 0) {
+                            <button
+                                type="button"
+                                (click)="clearFilters()"
+                                class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-stone-800 dark:bg-white dark:text-stone-900 dark:hover:bg-stone-100"
+                            >
+                                {{ 'smartEnrollProjects.clearFilters' | transloco }}
+                            </button>
+                        }
+                    </div>
+                } @else {
+                    <!-- TABLE VIEW (Default) -->
+                    @if (viewMode() === 'table') {
+                        <div class="overflow-hidden rounded-2xl border border-stone-200/85 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900/90">
+                            <div
+                                tabindex="0"
+                                role="region"
+                                aria-labelledby="records-table-caption"
+                                class="records-table-wrap"
+                            >
+                                <table class="records-table">
+                                    <caption id="records-table-caption" class="sr-only">
+                                        {{ projectName() ? projectName() + ' — ' : '' }}{{ 'smartEnrollProjects.recordsTitle' | transloco }}
+                                    </caption>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" class="w-9 pr-0">
+                                                <input
+                                                    type="checkbox"
+                                                    [checked]="allOnPageSelected()"
+                                                    [indeterminate]="someOnPageSelected()"
+                                                    (change)="toggleSelectAllOnPage()"
+                                                    [attr.aria-label]="'smartEnrollProjects.records.selectAllPage' | transloco"
+                                                    class="records-checkbox h-4 w-4 cursor-pointer rounded border border-stone-300 bg-white accent-indigo-600 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900"
+                                                />
+                                            </th>
+                                            <th scope="col">{{ 'smartEnrollProjects.records.colEnrollee' | transloco }}</th>
+                                            <th scope="col" [attr.aria-sort]="ariaSortFor('status')">
+                                                <button
+                                                    type="button"
+                                                    class="sort-btn"
+                                                    aria-description="Sortable"
+                                                    (click)="toggleSort('status')"
+                                                >
+                                                    <span>{{ 'smartEnrollProjects.colStatus' | transloco }}</span>
+                                                    <mat-icon
+                                                        aria-hidden="true"
+                                                        class="!h-3.5 !w-3.5 !text-[14px]"
+                                                        [class.opacity-40]="sortField() !== 'status'"
+                                                    >
+                                                        {{
+                                                            sortField() === 'status' && sortDirection() === 'asc'
+                                                                ? 'arrow_upward'
+                                                                : 'arrow_downward'
+                                                        }}
+                                                    </mat-icon>
+                                                </button>
+                                            </th>
+                                            <th scope="col">{{ 'smartEnrollProjects.records.colVerification' | transloco }}</th>
+                                            <th scope="col">{{ 'smartEnrollProjects.colStep' | transloco }}</th>
+                                            <th scope="col" class="lg:hidden min-[1580px]:table-cell">
+                                                {{ 'smartEnrollProjects.colPhone' | transloco }}
+                                            </th>
+                                            <th scope="col" [attr.aria-sort]="ariaSortFor('createdAt')">
+                                                <button
+                                                    type="button"
+                                                    class="sort-btn"
+                                                    aria-description="Sortable"
+                                                    (click)="toggleSort('createdAt')"
+                                                >
+                                                    <span>{{ 'smartEnrollProjects.colCreated' | transloco }}</span>
+                                                    <mat-icon
+                                                        aria-hidden="true"
+                                                        class="!h-3.5 !w-3.5 !text-[14px]"
+                                                        [class.opacity-40]="sortField() !== 'createdAt'"
+                                                    >
+                                                        {{
+                                                            sortField() === 'createdAt' && sortDirection() === 'asc'
+                                                                ? 'arrow_upward'
+                                                                : 'arrow_downward'
+                                                        }}
+                                                    </mat-icon>
+                                                </button>
+                                            </th>
+                                            <th scope="col" class="w-10 text-right">
+                                                <span class="sr-only">{{ 'smartEnrollProjects.records.openRecord' | transloco }}</span>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (item of enrichedRows(); track item.row._id) {
+                                            @let isSelected = selectedEnriched()?.row._id === item.row._id;
+                                            <tr
+                                                class="records-row"
+                                                [class.is-selected]="isSelected"
+                                                [ngClass]="
+                                                    isSelected
+                                                        ? 'bg-zinc-50/90 dark:bg-zinc-800/50'
+                                                        : 'hover:bg-zinc-50/70 dark:hover:bg-zinc-800/35'
+                                                "
+                                                (click)="onRowClick(item, $event)"
+                                                (dblclick)="onRowDoubleClick(item)"
+                                            >
+                                                <!-- Multi-select Checkbox -->
+                                                <td class="records-select-cell w-9 pr-0">
+                                                    <input
+                                                        type="checkbox"
+                                                        [checked]="isRowChecked(item.row._id)"
+                                                        (click)="$event.stopPropagation()"
+                                                        (change)="toggleRowSelection(item.row._id, $event)"
+                                                        [attr.aria-label]="item.headline.primary"
+                                                        class="records-checkbox h-4 w-4 cursor-pointer rounded border border-stone-300 bg-white accent-indigo-600 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900"
+                                                    />
+                                                </td>
+
+                                                <!-- Enrollee Cell -->
+                                                <td
+                                                    class="records-enrollee-cell"
+                                                    [attr.data-label]="'smartEnrollProjects.records.colEnrollee' | transloco"
+                                                >
+                                                    <div class="flex min-w-0 items-center gap-3">
+                                                        <!-- Avatar + Corner Status Dot -->
+                                                        <div class="relative shrink-0">
+                                                            @if (item.avatarSrc) {
+                                                                <img
+                                                                    [src]="item.avatarSrc"
+                                                                    alt=""
+                                                                    loading="lazy"
+                                                                    decoding="async"
+                                                                    class="h-10 w-10 rounded-full object-cover ring-2 ring-white dark:ring-gray-900"
+                                                                />
+                                                            } @else if (item.noStorage || item.purged) {
+                                                                <div
+                                                                    class="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-indigo-200/90 bg-gradient-to-br from-indigo-50 via-blue-50 to-violet-50 dark:border-indigo-800/70 dark:from-indigo-950/60 dark:via-gray-900 dark:to-violet-950/60"
+                                                                    [matTooltip]="
+                                                                        (item.purged
+                                                                            ? 'smartEnrollProjects.retentionPurgedTooltip'
+                                                                            : 'smartEnrollProjects.retentionNoStorageTooltip')
+                                                                            | transloco
+                                                                    "
+                                                                >
+                                                                    <mat-icon
+                                                                        class="!h-4 !w-4 text-indigo-600 dark:text-indigo-400"
+                                                                        [svgIcon]="
+                                                                            item.purged
+                                                                                ? 'heroicons_outline:trash'
+                                                                                : 'heroicons_outline:shield-check'
+                                                                        "
+                                                                    ></mat-icon>
+                                                                </div>
+                                                            } @else {
+                                                                <div
+                                                                    class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-stone-100 to-stone-200/80 text-xs font-bold tracking-wide text-stone-600 ring-1 ring-inset ring-stone-200/90 dark:from-gray-800 dark:to-gray-700 dark:text-stone-300 dark:ring-gray-700"
+                                                                    aria-hidden="true"
+                                                                >
+                                                                    {{ item.initials }}
+                                                                </div>
+                                                            }
+                                                            <span
+                                                                class="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-white dark:ring-gray-900"
+                                                                [ngClass]="item.tone.dotClass"
+                                                                aria-hidden="true"
+                                                            ></span>
+                                                        </div>
+
+                                                        <div class="min-w-0">
+                                                            <a
+                                                                [routerLink]="['/smart-enroll/projects', projectId, 'records', item.row._id]"
+                                                                class="block max-w-[175px] truncate text-sm font-semibold text-stone-900 underline-offset-2 hover:text-indigo-600 hover:underline dark:text-white dark:hover:text-indigo-400"
+                                                            >
+                                                                {{ item.headline.primary }}
+                                                            </a>
+                                                            <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400">
+                                                                @if (item.headline.secondary) {
+                                                                    <span class="max-w-[165px] truncate">{{ item.headline.secondary }}</span>
+                                                                }
+                                                                @if (item.docTag) {
+                                                                    <span
+                                                                        class="inline-flex items-center rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-stone-600 dark:bg-gray-800 dark:text-stone-300"
+                                                                    >
+                                                                        {{ item.docTag.label }}
+                                                                    </span>
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <!-- Status + HumanID + Risk Signal Chips Cell -->
+                                                <td [attr.data-label]="'smartEnrollProjects.colStatus' | transloco">
+                                                    <div class="flex flex-col items-start gap-1">
+                                                        <div class="flex flex-wrap items-center gap-1">
+                                                            <span
+                                                                class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                                                                [ngClass]="item.tone.pillClass"
+                                                            >
+                                                                <span class="h-1.5 w-1.5 rounded-full" [ngClass]="item.tone.dotClass"></span>
+                                                                @if (statusLabelKey(item.row.status); as statusKey) {
+                                                                    {{ statusKey | transloco }}
+                                                                } @else {
+                                                                    {{ item.row.status ?? '—' }}
+                                                                }
+                                                            </span>
+                                                            @if (item.checks.humanIdIssued) {
+                                                                <span
+                                                                    class="inline-flex items-center gap-1 rounded-full border border-zinc-200/90 bg-zinc-100/90 px-2 py-0.5 text-[10px] font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                                                    [matTooltip]="'smartEnrollProjects.records.humanIdIssuedTooltip' | transloco"
+                                                                >
+                                                                    <mat-icon class="!h-3 !w-3 !text-[12px] text-zinc-500 dark:text-zinc-400">verified_user</mat-icon>
+                                                                    HumanID
+                                                                </span>
+                                                            }
+                                                        </div>
+                                                        <!-- Up to 2 concise Risk Signal Chips -->
+                                                        @if (item.signals.length > 0) {
+                                                            <div class="flex flex-wrap items-center gap-1">
+                                                                @for (sig of item.signals.slice(0, 2); track sig.code) {
+                                                                    <span
+                                                                        class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold"
+                                                                        [ngClass]="sig.chipClass"
+                                                                    >
+                                                                        <mat-icon class="!h-3 !w-3 !text-[11px]">{{ sig.icon }}</mat-icon>
+                                                                        <span>{{ sig.labelKey | transloco: sig.params }}</span>
+                                                                    </span>
+                                                                }
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                </td>
+
+                                                <!-- 4-Stage KYC Verification Progress Cell -->
+                                                <td [attr.data-label]="'smartEnrollProjects.records.colVerification' | transloco">
+                                                    <div
+                                                        class="flex min-w-[128px] flex-col gap-1.5"
+                                                        [matTooltip]="stageTooltip(item.checks)"
+                                                    >
+                                                        <div class="flex items-center gap-2">
+                                                            <div class="grid flex-1 grid-cols-4 gap-1" aria-hidden="true">
+                                                                @for (stage of item.checks.stages; track stage.key) {
+                                                                    <span
+                                                                        class="h-1.5 rounded-full transition-colors"
+                                                                        [ngClass]="stageSegmentClass(stage.state)"
+                                                                    ></span>
+                                                                }
+                                                            </div>
+                                                            <span class="w-8 text-right text-xs font-semibold tabular-nums text-stone-700 dark:text-stone-300">
+                                                                {{ item.checks.progressPercent }}%
+                                                            </span>
+                                                        </div>
+                                                        @if (item.checks.livenessPercent !== null || item.checks.comparePercent !== null) {
+                                                            <div class="flex items-center gap-2 text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+                                                                @if (item.checks.livenessPercent !== null) {
+                                                                    <span>
+                                                                        {{ 'smartEnrollProjects.records.livenessShort' | transloco }}
+                                                                        <strong class="font-semibold text-stone-700 dark:text-stone-200">{{ item.checks.livenessPercent }}%</strong>
+                                                                    </span>
+                                                                }
+                                                                @if (item.checks.comparePercent !== null) {
+                                                                    <span>
+                                                                        {{ 'smartEnrollProjects.records.matchShort' | transloco }}
+                                                                        <strong class="font-semibold text-stone-700 dark:text-stone-200">{{ item.checks.comparePercent }}%</strong>
+                                                                    </span>
+                                                                }
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                </td>
+
+                                                <!-- Current Step Cell -->
+                                                <td [attr.data-label]="'smartEnrollProjects.colStep' | transloco">
+                                                    <span
+                                                        class="inline-flex whitespace-nowrap rounded-lg bg-stone-100/90 px-2.5 py-1 text-xs font-medium text-stone-700 dark:bg-gray-800 dark:text-stone-300"
+                                                    >
+                                                        @if (stepLabelKey(item.row.currentStep); as key) {
+                                                            {{ key | transloco }}
+                                                        } @else if (isNumericStep(item.row.currentStep)) {
+                                                            {{ 'smartEnrollProjects.step.stepNumber' | transloco: { number: item.row.currentStep } }}
+                                                        } @else {
+                                                            {{ item.row.currentStep }}
+                                                        }
+                                                    </span>
+                                                </td>
+
+                                                <!-- Phone Cell (hidden at lg..1579px where Quick Inspector sits beside the table) -->
+                                                <td
+                                                    [attr.data-label]="'smartEnrollProjects.colPhone' | transloco"
+                                                    class="whitespace-nowrap text-xs font-medium tabular-nums text-stone-600 dark:text-stone-300 lg:hidden min-[1580px]:table-cell"
+                                                >
+                                                    {{ item.phone || '—' }}
+                                                </td>
+
+                                                <!-- Created Timestamp Cell -->
+                                                <td
+                                                    [attr.data-label]="'smartEnrollProjects.colCreated' | transloco"
+                                                    class="whitespace-nowrap text-xs text-stone-500 dark:text-stone-400"
+                                                >
+                                                    <time [attr.datetime]="item.row.createdAt" [title]="item.exactCreated" class="tabular-nums">
+                                                        {{ item.relativeCreated }}
+                                                    </time>
+                                                </td>
+
+                                                <!-- Direct Open Link -->
+                                                <td class="text-right">
+                                                    <a
+                                                        [routerLink]="['/smart-enroll/projects', projectId, 'records', item.row._id]"
+                                                        [attr.aria-label]="'smartEnrollProjects.records.openRecord' | transloco"
+                                                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-indigo-50 hover:text-indigo-600 dark:text-stone-500 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300"
+                                                    >
+                                                        <mat-icon class="!h-4 !w-4 !text-[16px]">arrow_forward</mat-icon>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    } @else {
+                        <!-- CARD GRID VIEW (People Directory inspired) -->
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                            @for (item of enrichedRows(); track item.row._id) {
+                                @let isSelected = selectedEnriched()?.row._id === item.row._id;
+                                <article
+                                    class="group relative flex cursor-pointer flex-col rounded-2xl border bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md dark:bg-gray-900/90"
+                                    [ngClass]="
+                                        isSelected
+                                            ? 'border-zinc-900 dark:border-zinc-100'
+                                            : 'border-zinc-200/85 hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700'
+                                    "
+                                    (click)="onRowClick(item, $event)"
+                                    (dblclick)="onRowDoubleClick(item)"
+                                >
+                                    <!-- Top Row: Checkbox + Status Pill + Open Link -->
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2">
+                                            <input
+                                                type="checkbox"
+                                                [checked]="isRowChecked(item.row._id)"
+                                                (click)="$event.stopPropagation()"
+                                                (change)="toggleRowSelection(item.row._id, $event)"
+                                                [attr.aria-label]="item.headline.primary"
+                                                class="records-checkbox h-4 w-4 cursor-pointer rounded border border-stone-300 bg-white accent-indigo-600 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900"
+                                            />
+                                            <span
+                                                class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                                                [ngClass]="item.tone.pillClass"
+                                            >
+                                                <span class="h-1.5 w-1.5 rounded-full" [ngClass]="item.tone.dotClass"></span>
+                                                @if (statusLabelKey(item.row.status); as statusKey) {
+                                                    {{ statusKey | transloco }}
+                                                } @else {
+                                                    {{ item.row.status ?? '—' }}
+                                                }
+                                            </span>
+                                        </div>
+
+                                        <div class="flex items-center gap-1">
+                                            @if (item.checks.humanIdIssued) {
+                                                <span
+                                                    class="inline-flex items-center gap-0.5 rounded-full border border-zinc-200/90 bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                                    [matTooltip]="'smartEnrollProjects.records.humanIdIssuedTooltip' | transloco"
+                                                >
+                                                    <mat-icon class="!h-3 !w-3 !text-[12px] text-zinc-500 dark:text-zinc-400">verified_user</mat-icon>
+                                                    ID
+                                                </span>
+                                            }
+                                            <a
+                                                [routerLink]="['/smart-enroll/projects', projectId, 'records', item.row._id]"
+                                                [attr.aria-label]="'smartEnrollProjects.records.openRecord' | transloco"
+                                                class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300"
+                                            >
+                                                <mat-icon class="!h-4 !w-4 !text-[16px]">open_in_new</mat-icon>
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    <!-- Centered Avatar + Status Dot -->
+                                    <div class="mt-4 flex flex-col items-center text-center">
+                                        <div class="relative">
+                                            @if (item.avatarSrc) {
+                                                <img
+                                                    [src]="item.avatarSrc"
+                                                    alt=""
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    class="h-14 w-14 rounded-full object-cover ring-4 ring-stone-50 dark:ring-gray-800"
+                                                />
+                                            } @else if (item.noStorage || item.purged) {
+                                                <div
+                                                    class="flex h-14 w-14 items-center justify-center rounded-full border border-indigo-200/90 bg-gradient-to-br from-indigo-50 via-blue-50 to-violet-50 dark:border-indigo-800/70 dark:from-indigo-950/60 dark:via-gray-900 dark:to-violet-950/60"
+                                                >
+                                                    <mat-icon
+                                                        class="!h-6 !w-6 text-indigo-600 dark:text-indigo-400"
+                                                        [svgIcon]="
+                                                            item.purged
+                                                                ? 'heroicons_outline:trash'
+                                                                : 'heroicons_outline:shield-check'
+                                                        "
+                                                    ></mat-icon>
+                                                </div>
+                                            } @else {
+                                                <div
+                                                    class="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-stone-100 to-stone-200 text-base font-bold text-stone-600 ring-4 ring-stone-50 dark:from-gray-800 dark:to-gray-700 dark:text-stone-200 dark:ring-gray-800/70"
+                                                >
+                                                    {{ item.initials }}
+                                                </div>
+                                            }
+                                            <span
+                                                class="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full ring-2 ring-white dark:ring-gray-900"
+                                                [ngClass]="item.tone.dotClass"
+                                                aria-hidden="true"
+                                            ></span>
+                                        </div>
+
+                                        <a
+                                            [routerLink]="['/smart-enroll/projects', projectId, 'records', item.row._id]"
+                                            class="mt-3 max-w-full truncate text-sm font-semibold text-stone-900 hover:text-indigo-600 hover:underline dark:text-white dark:hover:text-indigo-400"
+                                        >
+                                            {{ item.headline.primary }}
+                                        </a>
+                                        @if (item.headline.secondary) {
+                                            <p class="mt-0.5 max-w-full truncate text-xs text-stone-500 dark:text-stone-400">
+                                                {{ item.headline.secondary }}
+                                            </p>
+                                        }
+                                        @if (item.docTag || item.signals.length > 0) {
+                                            <div class="mt-2 flex flex-wrap items-center justify-center gap-1">
+                                                @if (item.docTag) {
+                                                    <span
+                                                        class="inline-flex items-center rounded-md bg-stone-100 px-2 py-0.5 font-mono text-[10px] font-medium text-stone-600 dark:bg-gray-800 dark:text-stone-300"
+                                                    >
+                                                        {{ item.docTag.label }}
+                                                    </span>
+                                                }
+                                                @for (sig of item.signals.slice(0, 2); track sig.code) {
+                                                    <span
+                                                        class="inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold"
+                                                        [ngClass]="sig.chipClass"
+                                                    >
+                                                        <mat-icon class="!h-3 !w-3 !text-[11px]">{{ sig.icon }}</mat-icon>
+                                                        <span>{{ sig.labelKey | transloco: sig.params }}</span>
+                                                    </span>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <!-- 4-Segment Progress Bar + Percentage -->
+                                    <div class="mt-5 flex items-center gap-2.5" [matTooltip]="stageTooltip(item.checks)">
+                                        <div class="grid flex-1 grid-cols-4 gap-1" aria-hidden="true">
+                                            @for (stage of item.checks.stages; track stage.key) {
+                                                <span
+                                                    class="h-1.5 rounded-full"
+                                                    [ngClass]="stageSegmentClass(stage.state)"
+                                                ></span>
+                                            }
+                                        </div>
+                                        <span class="text-xs font-bold tabular-nums text-stone-700 dark:text-stone-200">
+                                            {{ item.checks.progressPercent }}%
+                                        </span>
+                                    </div>
+
+                                    <!-- Card Footer -->
+                                    <div
+                                        class="mt-4 flex items-center justify-between gap-2 border-t border-stone-100 pt-3 dark:border-gray-800/80"
+                                    >
+                                        <span
+                                            class="truncate text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400"
+                                        >
+                                            @if (stepLabelKey(item.row.currentStep); as key) {
+                                                {{ key | transloco }}
+                                            } @else if (isNumericStep(item.row.currentStep)) {
+                                                {{ 'smartEnrollProjects.step.stepNumber' | transloco: { number: item.row.currentStep } }}
+                                            } @else {
+                                                {{ item.row.currentStep }}
+                                            }
+                                        </span>
+                                        <time
+                                            [attr.datetime]="item.row.createdAt"
+                                            [title]="item.exactCreated"
+                                            class="shrink-0 text-[11px] font-medium tabular-nums text-stone-400 dark:text-stone-500"
+                                        >
+                                            {{ item.relativeCreated }}
+                                        </time>
+                                    </div>
+                                </article>
                             }
-                        </select>
-                    </label>
-                    <mat-paginator
-                        class="rounded-xl border border-stone-200/90 dark:border-gray-700"
-                        [length]="total()"
-                        [pageIndex]="pageIndex"
-                        [pageSize]="pageSize"
-                        [hidePageSize]="true"
-                        (page)="onPage($event)"
-                    ></mat-paginator>
+                        </div>
+                    }
+
+                    <!-- Clean Pagination Footer -->
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200/85 bg-white px-4 py-3 text-xs shadow-xs dark:border-gray-800 dark:bg-gray-900/90"
+                    >
+                        <div class="flex flex-wrap items-center gap-3 text-stone-500 dark:text-stone-400">
+                            <span class="tabular-nums">
+                                {{
+                                    'smartEnrollProjects.records.showingRange'
+                                        | transloco: { start: pageRangeStart(), end: pageRangeEnd(), total: total() }
+                                }}
+                            </span>
+                            <label class="inline-flex items-center gap-2">
+                                <span>{{ 'smartEnrollProjects.records.rowsPerPage' | transloco }}</span>
+                                <div class="relative">
+                                    <select
+                                        name="pageSize"
+                                        [ngModel]="pageSize()"
+                                        (ngModelChange)="onPageSizeChange(+$event)"
+                                        class="records-select rounded-lg border border-stone-200 bg-stone-50 py-1 pl-2.5 pr-7 text-xs font-semibold text-stone-800 focus:border-indigo-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200"
+                                    >
+                                        @for (size of pageSizeOptions; track size) {
+                                            <option [value]="size">{{ size }}</option>
+                                        }
+                                    </select>
+                                    <mat-icon
+                                        class="records-select-chevron pointer-events-none absolute right-1.5 top-1/2 !h-3.5 !w-3.5 -translate-y-1/2 !text-[14px] text-stone-400"
+                                    >
+                                        expand_more
+                                    </mat-icon>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            <button
+                                type="button"
+                                (click)="prevPage()"
+                                [disabled]="pageIndex() === 0"
+                                class="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 font-medium text-stone-700 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:bg-gray-800"
+                            >
+                                <mat-icon class="!h-4 !w-4 !text-[16px]">chevron_left</mat-icon>
+                                <span>{{ 'smartEnrollProjects.records.prev' | transloco }}</span>
+                            </button>
+                            <span class="px-2 font-semibold tabular-nums text-stone-700 dark:text-stone-300">
+                                {{ pageIndex() + 1 }} / {{ totalPages() }}
+                            </span>
+                            <button
+                                type="button"
+                                (click)="nextPage()"
+                                [disabled]="pageIndex() + 1 >= totalPages()"
+                                class="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 font-medium text-stone-700 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:bg-gray-800"
+                            >
+                                <span>{{ 'smartEnrollProjects.records.next' | transloco }}</span>
+                                <mat-icon class="!h-4 !w-4 !text-[16px]">chevron_right</mat-icon>
+                            </button>
+                        </div>
+                    </div>
+                }
+            </section>
+
+            <!-- RIGHT CONTEXTUAL INSIGHTS & ACTIONABLE QUICK INSPECTOR RAIL (Sticky on lg+) -->
+            <aside class="hidden flex-col gap-4 self-start pb-16 lg:sticky lg:top-6 lg:flex">
+                <!-- Card 1: Verification Rate Ring + 2x2 Monochrome KPI Grid -->
+                <div class="rounded-xl border border-zinc-200/85 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/90" style="box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03)">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                            {{ 'smartEnrollProjects.records.verificationRate' | transloco }}
+                        </h2>
+                        <span class="font-mono text-xs font-medium tabular-nums text-zinc-500 dark:text-zinc-400">
+                            {{ funnelMetrics().completed }}/{{ funnelMetrics().total }}
+                        </span>
+                    </div>
+
+                    <!-- Thin Architectural Monochrome Radial Ring -->
+                    <div class="mt-4 flex items-center gap-4">
+                        <div class="relative flex h-20 w-20 shrink-0 items-center justify-center">
+                            <svg viewBox="0 0 96 96" class="h-20 w-20 -rotate-90" aria-hidden="true">
+                                <circle
+                                    cx="48"
+                                    cy="48"
+                                    [attr.r]="ringRadius"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="5.5"
+                                    class="text-zinc-100 dark:text-zinc-800"
+                                />
+                                <circle
+                                    cx="48"
+                                    cy="48"
+                                    [attr.r]="ringRadius"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="5.5"
+                                    stroke-linecap="round"
+                                    class="radial-ring-progress text-zinc-900 dark:text-zinc-100"
+                                    [attr.stroke-dasharray]="ringCircumference"
+                                    [attr.stroke-dashoffset]="ringDashOffset()"
+                                />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span class="text-lg font-semibold tabular-nums text-zinc-900 dark:text-white">
+                                    {{ funnelMetrics().completionRatePercent }}%
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-semibold text-zinc-900 dark:text-white">
+                                {{ 'smartEnrollProjects.records.verifiedHeadline' | transloco }}
+                            </p>
+                            <p class="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                                {{
+                                    'smartEnrollProjects.records.verifiedSubcopy'
+                                        | transloco: { inProgress: funnelMetrics().inProgress }
+                                }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 2x2 Clickable Monochrome KPI Grid -->
+                    <div class="mt-5 grid grid-cols-2 gap-2.5">
+                        <button
+                            type="button"
+                            (click)="onKpiTileClick('all')"
+                            class="group flex flex-col rounded-xl border bg-zinc-50/70 p-3 text-left transition-colors hover:bg-white dark:bg-zinc-950/60 dark:hover:bg-zinc-800/70"
+                            [ngClass]="statusFilter() === 'all' ? 'border-zinc-900 bg-white dark:border-zinc-100 dark:bg-zinc-900' : 'border-zinc-200/80 hover:border-zinc-300 dark:border-zinc-800'"
+                        >
+                            <div class="flex items-center gap-1.5">
+                                <span class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span>
+                                <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                    {{ 'smartEnrollProjects.records.kpiTotal' | transloco }}
+                                </span>
+                            </div>
+                            <span class="mt-1.5 text-xl font-semibold tabular-nums text-zinc-900 dark:text-white">
+                                {{ funnelMetrics().total }}
+                            </span>
+                        </button>
+
+                        <button
+                            type="button"
+                            (click)="onKpiTileClick('COMPLETED')"
+                            class="group flex flex-col rounded-xl border bg-zinc-50/70 p-3 text-left transition-colors hover:bg-white dark:bg-zinc-950/60 dark:hover:bg-zinc-800/70"
+                            [ngClass]="statusFilter() === 'COMPLETED' ? 'border-zinc-900 bg-white dark:border-zinc-100 dark:bg-zinc-900' : 'border-zinc-200/80 hover:border-zinc-300 dark:border-zinc-800'"
+                        >
+                            <div class="flex items-center gap-1.5">
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                    {{ 'smartEnrollProjects.records.kpiVerified' | transloco }}
+                                </span>
+                            </div>
+                            <span class="mt-1.5 text-xl font-semibold tabular-nums text-zinc-900 dark:text-white">
+                                {{ funnelMetrics().completed }}
+                            </span>
+                        </button>
+
+                        <button
+                            type="button"
+                            (click)="onKpiTileClick('NEEDS_MANUAL_VERIFICATION')"
+                            class="group flex flex-col rounded-xl border bg-zinc-50/70 p-3 text-left transition-colors hover:bg-white dark:bg-zinc-950/60 dark:hover:bg-zinc-800/70"
+                            [ngClass]="statusFilter() === 'NEEDS_MANUAL_VERIFICATION' ? 'border-zinc-900 bg-white dark:border-zinc-100 dark:bg-zinc-900' : 'border-zinc-200/80 hover:border-zinc-300 dark:border-zinc-800'"
+                        >
+                            <div class="flex items-center gap-1.5">
+                                <span class="h-1.5 w-1.5 rounded-full bg-zinc-500"></span>
+                                <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                    {{ 'smartEnrollProjects.records.kpiReview' | transloco }}
+                                </span>
+                            </div>
+                            <span class="mt-1.5 text-xl font-semibold tabular-nums text-zinc-900 dark:text-white">
+                                {{ funnelMetrics().needsReview }}
+                            </span>
+                        </button>
+
+                        <button
+                            type="button"
+                            (click)="onKpiTileClick('FAILED')"
+                            class="group flex flex-col rounded-xl border bg-zinc-50/70 p-3 text-left transition-colors hover:bg-white dark:bg-zinc-950/60 dark:hover:bg-zinc-800/70"
+                            [ngClass]="statusFilter() === 'FAILED' ? 'border-zinc-900 bg-white dark:border-zinc-100 dark:bg-zinc-900' : 'border-zinc-200/80 hover:border-zinc-300 dark:border-zinc-800'"
+                        >
+                            <div class="flex items-center gap-1.5">
+                                <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
+                                <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                    {{ 'smartEnrollProjects.records.kpiFailed' | transloco }}
+                                </span>
+                            </div>
+                            <span class="mt-1.5 text-xl font-semibold tabular-nums text-zinc-900 dark:text-white">
+                                {{ funnelMetrics().failed }}
+                            </span>
+                        </button>
+                    </div>
                 </div>
-            }
+
+                <!-- Card 2: Actionable Selected Enrollee Quick Inspector -->
+                @if (selectedEnriched(); as sel) {
+                    <div class="rounded-xl border border-zinc-200/85 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/90" style="box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03)">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-stone-400 dark:text-stone-500">
+                                {{ 'smartEnrollProjects.records.quickInspector' | transloco }}
+                            </span>
+                            <button
+                                type="button"
+                                (click)="copyRecordId(sel.row._id)"
+                                class="inline-flex items-center gap-1 rounded-md bg-stone-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-stone-600 transition-colors hover:bg-stone-200 dark:bg-gray-800 dark:text-stone-300 dark:hover:bg-gray-700"
+                                [matTooltip]="'smartEnrollProjects.records.copyRecordId' | transloco"
+                            >
+                                <span>{{ sel.shortId }}</span>
+                                <mat-icon class="!h-3 !w-3 !text-[12px]">
+                                    {{ copiedId() ? 'check' : 'content_copy' }}
+                                </mat-icon>
+                            </button>
+                        </div>
+
+                        <!-- Identity Header -->
+                        <div class="mt-3.5 flex items-center gap-3">
+                            <div class="relative shrink-0">
+                                @if (sel.avatarSrc) {
+                                    <img
+                                        [src]="sel.avatarSrc"
+                                        alt=""
+                                        class="h-12 w-12 rounded-full object-cover ring-2 ring-stone-100 dark:ring-gray-800"
+                                    />
+                                } @else {
+                                    <div
+                                        class="flex h-12 w-12 items-center justify-center rounded-full border border-zinc-200/90 bg-zinc-100 text-sm font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                    >
+                                        {{ sel.initials }}
+                                    </div>
+                                }
+                                <span
+                                    class="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full ring-2 ring-white dark:ring-gray-900"
+                                    [ngClass]="sel.tone.dotClass"
+                                ></span>
+                            </div>
+
+                            <div class="min-w-0 flex-1">
+                                <h3 class="truncate text-sm font-semibold text-stone-900 dark:text-white">
+                                    {{ sel.headline.primary }}
+                                </h3>
+                                @if (sel.email && sel.email !== sel.headline.primary) {
+                                    <p class="truncate text-xs text-stone-500 dark:text-stone-400">{{ sel.email }}</p>
+                                }
+                                @if (sel.phone) {
+                                    <p class="mt-0.5 text-xs tabular-nums text-stone-500 dark:text-stone-400">{{ sel.phone }}</p>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Status + HumanID + Document + Risk Signal Chips -->
+                        <div class="mt-3 flex flex-wrap items-center gap-1.5">
+                            <span
+                                class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                                [ngClass]="sel.tone.pillClass"
+                            >
+                                <span class="h-1.5 w-1.5 rounded-full" [ngClass]="sel.tone.dotClass"></span>
+                                @if (statusLabelKey(sel.row.status); as statusKey) {
+                                    {{ statusKey | transloco }}
+                                } @else {
+                                    {{ sel.row.status ?? '—' }}
+                                }
+                            </span>
+                            @if (sel.checks.humanIdIssued) {
+                                <span
+                                    class="inline-flex items-center gap-1 rounded-full border border-zinc-200/90 bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                >
+                                    <mat-icon class="!h-3 !w-3 !text-[12px] text-zinc-500 dark:text-zinc-400">verified_user</mat-icon>
+                                    HumanID
+                                </span>
+                            }
+                            @if (sel.docTag) {
+                                <span
+                                    class="inline-flex items-center rounded-full bg-stone-100 px-2 py-0.5 font-mono text-[10px] font-medium text-stone-700 dark:bg-gray-800 dark:text-stone-300"
+                                >
+                                    {{ sel.docTag.label }}{{ sel.docTag.country && sel.docTag.label !== sel.docTag.country ? ' · ' + sel.docTag.country : '' }}
+                                </span>
+                            }
+                        </div>
+
+                        @if (sel.signals.length > 0) {
+                            <div class="mt-2.5 flex flex-wrap items-center gap-1">
+                                @for (sig of sel.signals; track sig.code) {
+                                    <span
+                                        class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold"
+                                        [ngClass]="sig.chipClass"
+                                    >
+                                        <mat-icon class="!h-3 !w-3 !text-[12px]">{{ sig.icon }}</mat-icon>
+                                        <span>{{ sig.labelKey | transloco: sig.params }}</span>
+                                    </span>
+                                }
+                            </div>
+                        }
+
+                        <!-- Biometric Scores -->
+                        @if (sel.checks.livenessPercent !== null || sel.checks.comparePercent !== null) {
+                            <div class="mt-3.5 grid grid-cols-2 gap-2.5 rounded-xl bg-stone-50/90 p-3 dark:bg-gray-950/70">
+                                @if (sel.checks.livenessPercent !== null) {
+                                    <div>
+                                        <div class="flex items-center justify-between text-[11px]">
+                                            <span class="font-medium text-stone-500 dark:text-stone-400">
+                                                {{ 'smartEnrollProjects.records.livenessLabel' | transloco }}
+                                            </span>
+                                            <span class="font-bold tabular-nums text-stone-900 dark:text-white">
+                                                {{ sel.checks.livenessPercent }}%
+                                            </span>
+                                        </div>
+                                        <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+                                            <div
+                                                class="h-full rounded-full"
+                                                [style.width.%]="sel.checks.livenessPercent"
+                                                [ngClass]="
+                                                    sel.checks.livenessPercent >= 65
+                                                        ? 'bg-zinc-900 dark:bg-zinc-100'
+                                                        : 'bg-rose-500'
+                                                "
+                                            ></div>
+                                        </div>
+                                    </div>
+                                }
+                                @if (sel.checks.comparePercent !== null) {
+                                    <div>
+                                        <div class="flex items-center justify-between text-[11px]">
+                                            <span class="font-medium text-zinc-500 dark:text-zinc-400">
+                                                {{ 'smartEnrollProjects.records.faceMatchLabel' | transloco }}
+                                            </span>
+                                            <span class="font-semibold tabular-nums text-zinc-900 dark:text-white">
+                                                {{ sel.checks.comparePercent }}%
+                                            </span>
+                                        </div>
+                                        <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+                                            <div
+                                                class="h-full rounded-full"
+                                                [style.width.%]="sel.checks.comparePercent"
+                                                [ngClass]="
+                                                    sel.checks.comparePassed === false || sel.checks.comparePercent < 70
+                                                        ? 'bg-rose-500'
+                                                        : 'bg-zinc-900 dark:bg-zinc-100'
+                                                "
+                                            ></div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        <!-- 4-Stage Calm Monochrome Breakdown -->
+                        <div class="mt-3.5 flex flex-col gap-1.5 border-t border-zinc-100 pt-3 dark:border-zinc-800/80">
+                            @for (stage of sel.checks.stages; track stage.key) {
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-medium text-zinc-600 dark:text-zinc-300">
+                                        {{ stage.labelKey | transloco }}
+                                    </span>
+                                    <span
+                                        class="inline-flex items-center gap-1 text-[11px] font-medium"
+                                        [ngClass]="stageBadgeClass(stage.state)"
+                                    >
+                                        <mat-icon class="!h-3.5 !w-3.5 !text-[13px]">
+                                            {{
+                                                stage.state === 'passed'
+                                                    ? 'check_circle'
+                                                    : stage.state === 'failed'
+                                                      ? 'cancel'
+                                                      : stage.state === 'review'
+                                                        ? 'schedule'
+                                                        : stage.state === 'skipped'
+                                                          ? 'fast_forward'
+                                                          : 'radio_button_unchecked'
+                                            }}
+                                        </mat-icon>
+                                        <span>{{ 'smartEnrollProjects.records.stageState.' + stage.state | transloco }}</span>
+                                    </span>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Notes Snippet -->
+                        @if (sel.row.notes) {
+                            <div
+                                class="mt-3 rounded-lg border border-zinc-200/90 bg-zinc-50/80 p-3 text-xs leading-relaxed text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-300"
+                            >
+                                <p class="line-clamp-3">{{ sel.row.notes }}</p>
+                            </div>
+                        }
+
+                        <!-- Inline Quick Operational Actions (PDF + Copy/Resend Link) -->
+                        <div class="mt-3.5 grid grid-cols-2 gap-2 border-t border-stone-100 pt-3.5 dark:border-gray-800/80">
+                            @if (canExport()) {
+                                <button
+                                    type="button"
+                                    (click)="downloadCompliancePdf(sel)"
+                                    [disabled]="downloadingPdfId() === sel.row._id"
+                                    class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-200/90 bg-white px-2.5 py-2 text-[11px] font-semibold text-stone-700 transition-colors hover:bg-stone-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800/80 dark:text-stone-200 dark:hover:bg-gray-800"
+                                >
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">picture_as_pdf</mat-icon>
+                                    <span>
+                                        {{
+                                            downloadingPdfId() === sel.row._id
+                                                ? ('smartEnrollProjects.records.downloadingPdf' | transloco)
+                                                : ('smartEnrollProjects.records.downloadPdf' | transloco)
+                                        }}
+                                    </span>
+                                </button>
+                            }
+
+                            @if (canUpdate()) {
+                                <button
+                                    type="button"
+                                    (click)="resendOrCopyLink(sel, false)"
+                                    [disabled]="resendingLinkId() === sel.row._id"
+                                    class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-200/90 bg-white px-2.5 py-2 text-[11px] font-semibold text-stone-700 transition-colors hover:bg-stone-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800/80 dark:text-stone-200 dark:hover:bg-gray-800"
+                                >
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">link</mat-icon>
+                                    <span>{{ 'smartEnrollProjects.records.copyResumeLink' | transloco }}</span>
+                                </button>
+                            }
+                        </div>
+
+                        <!-- Inline Manual Compliance Review (Monochrome Enterprise Approve / Decline -> native <dialog>) -->
+                        @if (sel.canInlineReview) {
+                            <div class="mt-2 grid grid-cols-2 gap-2">
+                                <button
+                                    type="button"
+                                    (click)="openReviewDialog(sel, 'COMPLETED')"
+                                    class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-2.5 py-2 text-[11px] font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                                >
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] !text-white dark:!text-zinc-900">check</mat-icon>
+                                    <span>{{ 'smartEnrollProjects.records.approveAction' | transloco }}</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    (click)="openReviewDialog(sel, 'FAILED')"
+                                    class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-2.5 py-2 text-[11px] font-medium text-zinc-700 transition-colors hover:border-rose-300 hover:bg-rose-50/50 hover:text-rose-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-rose-800 dark:hover:bg-rose-950/30 dark:hover:text-rose-400"
+                                >
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">close</mat-icon>
+                                    <span>{{ 'smartEnrollProjects.records.declineAction' | transloco }}</span>
+                                </button>
+                            </div>
+                        }
+
+                        <!-- Primary Open Full Record CTA + Keyboard Hint -->
+                        <div class="mt-3">
+                            <a
+                                [routerLink]="['/smart-enroll/projects', projectId, 'records', sel.row._id]"
+                                class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-200/90 bg-zinc-50 px-4 py-2 text-xs font-medium text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+                            >
+                                <span>{{ 'smartEnrollProjects.records.openFullRecord' | transloco }}</span>
+                                <mat-icon class="!h-4 !w-4 !text-[16px]">arrow_forward</mat-icon>
+                            </a>
+                            <div class="mt-2.5 flex items-center justify-center gap-2 text-[10px] text-stone-400 dark:text-stone-500">
+                                <span class="inline-flex items-center gap-1">
+                                    <kbd class="rounded border border-stone-200 bg-stone-50 px-1 py-0.5 font-mono text-[9px] dark:border-gray-700 dark:bg-gray-800">J</kbd>
+                                    <kbd class="rounded border border-stone-200 bg-stone-50 px-1 py-0.5 font-mono text-[9px] dark:border-gray-700 dark:bg-gray-800">K</kbd>
+                                    {{ 'smartEnrollProjects.records.kbdNavigate' | transloco }}
+                                </span>
+                                <span>·</span>
+                                <span class="inline-flex items-center gap-1">
+                                    <kbd class="rounded border border-stone-200 bg-stone-50 px-1 py-0.5 font-mono text-[9px] dark:border-gray-700 dark:bg-gray-800">↵</kbd>
+                                    {{ 'smartEnrollProjects.records.kbdOpen' | transloco }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </aside>
         </div>
     </main>
+
+    <!-- Floating Obsidian Multi-Select Bulk Action Bar (Safe actions only: Export CSV + Resend Links) -->
+    @if (selectedIds().size > 0) {
+        <div
+            role="region"
+            [attr.aria-label]="'smartEnrollProjects.records.bulkBarLabel' | transloco"
+            class="fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 flex-wrap items-center gap-2 rounded-xl border border-zinc-700/80 bg-zinc-900/95 px-4 py-2.5 text-xs font-medium text-white shadow-2xl backdrop-blur-md dark:border-zinc-700 dark:bg-zinc-900/95"
+        >
+            <span class="inline-flex items-center gap-1.5 pr-1 font-semibold tabular-nums">
+                <span class="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-white px-1.5 text-[11px] font-bold text-zinc-900">
+                    {{ selectedIds().size }}
+                </span>
+                <span>{{ 'smartEnrollProjects.records.bulkSelected' | transloco }}</span>
+            </span>
+
+            <span class="h-4 w-px bg-stone-700" aria-hidden="true"></span>
+
+            @if (canExport()) {
+                <button
+                    type="button"
+                    (click)="exportSelectedCsv()"
+                    class="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+                >
+                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] !text-white">download</mat-icon>
+                    <span>{{ 'smartEnrollProjects.records.exportSelectedCsv' | transloco }}</span>
+                </button>
+            }
+
+            @if (canUpdate() && selectedResendableCount() > 0) {
+                <button
+                    type="button"
+                    (click)="bulkResendLinks()"
+                    [disabled]="bulkResending()"
+                    class="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 transition-colors hover:bg-zinc-200 disabled:opacity-50"
+                >
+                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] !text-zinc-900">send</mat-icon>
+                    <span>
+                        {{
+                            bulkResending()
+                                ? ('smartEnrollProjects.records.bulkSending' | transloco)
+                                : ('smartEnrollProjects.records.bulkResendLinks' | transloco: { count: selectedResendableCount() })
+                        }}
+                    </span>
+                </button>
+            }
+
+            <button
+                type="button"
+                (click)="clearSelection()"
+                [attr.aria-label]="'smartEnrollProjects.records.clearSelection' | transloco"
+                class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-white/10 hover:text-white"
+            >
+                <mat-icon class="!h-4 !w-4 !text-[16px]">close</mat-icon>
+            </button>
+        </div>
+    }
+
+    <!-- Native Modal <dialog> for Inline Manual Compliance Review (Modern Web Guidance `dialog`) -->
+    <dialog
+        #reviewDialog
+        id="records-review-dialog"
+        aria-labelledby="records-review-title"
+        closedby="any"
+        class="records-dialog"
+        (close)="onReviewDialogClose()"
+        (pointerdown)="onReviewDialogPointerDown($event)"
+        (pointerup)="onReviewDialogPointerUp($event)"
+    >
+        @if (reviewModal(); as modal) {
+            <div class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-900">
+                <!-- Clean Monochrome Review Dialog Header -->
+                <div
+                    class="flex items-start justify-between gap-3 border-b border-zinc-100 bg-white px-5 py-4 dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border"
+                            [ngClass]="
+                                modal.targetStatus === 'COMPLETED'
+                                    ? 'border-zinc-200 bg-zinc-100 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100'
+                                    : 'border-rose-200/90 bg-rose-50 text-rose-600 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-400'
+                            "
+                        >
+                            <mat-icon class="!h-5 !w-5 !text-[18px]">
+                                {{ modal.targetStatus === 'COMPLETED' ? 'verified_user' : 'gpp_bad' }}
+                            </mat-icon>
+                        </div>
+                        <div>
+                            <h1 id="records-review-title" class="text-base font-semibold text-stone-900 dark:text-white">
+                                {{
+                                    modal.targetStatus === 'COMPLETED'
+                                        ? ('smartEnrollProjects.records.reviewApproveTitle' | transloco)
+                                        : ('smartEnrollProjects.records.reviewDeclineTitle' | transloco)
+                                }}
+                            </h1>
+                            <p class="mt-0.5 text-xs text-stone-600 dark:text-stone-400">
+                                {{ modal.item.headline.primary }} · {{ modal.item.shortId }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        (click)="closeReviewDialog()"
+                        [attr.aria-label]="'smartEnrollProjects.records.closeDialog' | transloco"
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-gray-800 dark:hover:text-stone-200"
+                    >
+                        <mat-icon class="!h-4.5 !w-4.5 !text-[18px]">close</mat-icon>
+                    </button>
+                </div>
+
+                <!-- Body -->
+                <div class="p-5">
+                    <p class="text-xs leading-relaxed text-stone-600 dark:text-stone-300">
+                        {{
+                            modal.targetStatus === 'COMPLETED'
+                                ? ('smartEnrollProjects.records.reviewApproveBody' | transloco)
+                                : ('smartEnrollProjects.records.reviewDeclineBody' | transloco)
+                        }}
+                    </p>
+
+                    <label class="mt-4 block">
+                        <span class="text-xs font-semibold text-stone-700 dark:text-stone-200">
+                            {{ 'smartEnrollProjects.records.reviewNoteLabel' | transloco }}
+                        </span>
+                        <textarea
+                            rows="3"
+                            maxlength="500"
+                            [ngModel]="reviewNote()"
+                            (ngModelChange)="reviewNote.set($event)"
+                            [placeholder]="'smartEnrollProjects.records.reviewNotePlaceholder' | transloco"
+                            class="mt-1.5 w-full rounded-xl border border-stone-200/90 bg-stone-50/70 p-3 text-xs text-stone-900 placeholder:text-stone-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:placeholder:text-stone-500"
+                        ></textarea>
+                    </label>
+
+                    @if (reviewError()) {
+                        <p role="alert" class="mt-2 text-xs font-medium text-rose-600 dark:text-rose-400">
+                            {{ reviewError() }}
+                        </p>
+                    }
+
+                    <!-- Footer Actions (`autofocus` on Cancel for safe default) -->
+                    <div class="mt-5 flex items-center justify-end gap-2">
+                        <button
+                            type="button"
+                            autofocus
+                            (click)="closeReviewDialog()"
+                            [disabled]="reviewSubmitting()"
+                            class="rounded-xl border border-stone-200/90 bg-white px-4 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-50 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200 dark:hover:bg-gray-700"
+                        >
+                            {{ 'smartEnrollProjects.records.cancel' | transloco }}
+                        </button>
+                        <button
+                            type="button"
+                            (click)="submitReviewDecision()"
+                            [disabled]="reviewSubmitting()"
+                            class="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors disabled:opacity-50"
+                            [ngClass]="
+                                modal.targetStatus === 'COMPLETED'
+                                    ? 'bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white'
+                                    : 'bg-rose-600 hover:bg-rose-500'
+                            "
+                        >
+                            <span>
+                                {{
+                                    reviewSubmitting()
+                                        ? ('smartEnrollProjects.records.savingDecision' | transloco)
+                                        : modal.targetStatus === 'COMPLETED'
+                                          ? ('smartEnrollProjects.records.confirmApprove' | transloco)
+                                          : ('smartEnrollProjects.records.confirmDecline' | transloco)
+                                }}
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </dialog>
 </div>

@@ -6,12 +6,24 @@ import {
 
 describe('UnifiedPricingMatrixComponent data & helpers', () => {
     it('maps focus query params to the matching pricing tab', () => {
+        expect(normalizeUnifiedPricingTab('smart-fleet')).toBe('smartfleet');
         expect(normalizeUnifiedPricingTab('smart-enroll')).toBe('enroll');
         expect(normalizeUnifiedPricingTab('smart-access')).toBe('access');
         expect(normalizeUnifiedPricingTab('ocr')).toBe('liveness');
         expect(normalizeUnifiedPricingTab('human-id')).toBe('human');
         expect(normalizeUnifiedPricingTab('smartcheck')).toBe('smartcheck');
         expect(normalizeUnifiedPricingTab(null)).toBe('smartcheck');
+    });
+
+    it('includes SmartFleet unified tab using Global Plan apiRequest pricing without stacked discounts', () => {
+        const fleetRows = UNIFIED_PRICING_TABLES.smartfleet;
+        expect(fleetRows.length).toBeGreaterThanOrEqual(6);
+        const soatRow = fleetRows.find((r) => r.code === 'colombia_api_vehicle_complete_by_plate');
+        expect(soatRow?.payg).toBe('$0.400');
+        expect(soatRow?.basic).toBe('$0.350');
+        expect(soatRow?.plus).toBe('$0.300');
+        expect(soatRow?.business).toBe('$0.250');
+        expect(soatRow?.enterprise).toBe('$0.200');
     });
 
     it('includes SmartCheck live apiRequest tier discounts and registry pricing', () => {

@@ -1,587 +1,753 @@
-<div class="scan-detail-root flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
-    <header
-        class="border-b border-stone-200/90 bg-white/90 px-5 py-6 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90 md:px-8 md:py-8"
-    >
-        <div class="mx-auto max-w-5xl">
-            <div class="flex flex-wrap items-center text-xs font-medium leading-none text-stone-500 dark:text-stone-400">
-                <a routerLink="/chat" class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300">Verifik</a>
-                <mat-icon class="icon-size-4 mx-2 text-stone-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
+<div class="scan-detail-root flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
+    <!-- Monochrome Command Header -->
+    <header class="border-b border-zinc-200/85 bg-white px-5 py-5 dark:border-zinc-800 dark:bg-zinc-900 md:px-8">
+        <div class="mx-auto max-w-[1280px]">
+            <!-- Breadcrumb -->
+            <div class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400">
+                <a routerLink="/chat" class="cursor-pointer text-zinc-700 underline-offset-4 hover:underline dark:text-zinc-300">Verifik</a>
+                <mat-icon class="!h-4 !w-4 !text-[16px] mx-1.5 text-zinc-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
                 <a
                     [routerLink]="basePath + '/list'"
-                    class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
+                    class="cursor-pointer text-zinc-700 underline-offset-4 hover:underline dark:text-zinc-300"
                     >{{ (isBusinessMode ? 'nav.smart_business_scan' : 'nav.smart_scan') | transloco }}</a
                 >
-                <mat-icon class="icon-size-4 mx-2 text-stone-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
-                <span class="cursor-default text-stone-600 dark:text-stone-300">{{ 'smartScan.detail' | transloco }}</span>
+                <mat-icon class="!h-4 !w-4 !text-[16px] mx-1.5 text-zinc-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
+                <span class="cursor-default text-zinc-500 dark:text-zinc-400">{{ 'smartScan.detail' | transloco }}</span>
             </div>
-            <div class="mt-5 flex flex-wrap items-start justify-between gap-3">
+
+            <!-- Title + Status Pills + Actions -->
+            <div class="mt-4 flex flex-wrap items-start justify-between gap-4">
                 <div class="flex min-w-0 flex-1 items-start gap-3">
                     <button
-                        mat-icon-button
-                        (click)="goBack()"
                         type="button"
-                        class="shrink-0 !text-stone-600 dark:!text-stone-300"
+                        (click)="goBack()"
+                        class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200/90 bg-white text-zinc-600 transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800"
                         [attr.aria-label]="'smartScan.backToList' | transloco"
                     >
-                        <mat-icon>arrow_back</mat-icon>
+                        <mat-icon class="!h-4 !w-4 !text-[18px]">arrow_back</mat-icon>
                     </button>
-                    <div class="min-w-0 flex-1 pt-0.5">
-                        <h1 class="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white md:text-3xl">
-                            {{ 'smartScan.detail' | transloco }}
-                        </h1>
+
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="truncate text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 md:text-2xl">
+                                {{ scan ? primaryDisplayTitle : ('smartScan.detail' | transloco) }}
+                            </h1>
+
+                            @if (scan && !loading) {
+                                <span
+                                    class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium"
+                                    [ngClass]="getStatusPillClass(scan.status)"
+                                >
+                                    <span class="h-1.5 w-1.5 rounded-full" [ngClass]="getStatusDotClass(scan.status)"></span>
+                                    {{ getStatusLabel(scan.status) }}
+                                </span>
+
+                                @if (resolvedLiveness; as liv) {
+                                    <span
+                                        class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium tabular-nums"
+                                        [ngClass]="
+                                            liv.isLive
+                                                ? 'border-zinc-200/90 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100'
+                                                : 'border-rose-200/90 bg-rose-50/70 text-rose-800 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200'
+                                        "
+                                    >
+                                        <span class="h-1.5 w-1.5 rounded-full" [ngClass]="liv.isLive ? 'bg-emerald-500' : 'bg-rose-500'"></span>
+                                        {{
+                                            liv.isLive
+                                                ? ('smartScan.liveness.shortLive' | transloco) + ' ' + livenessScorePercent + '%'
+                                                : ('smartScan.liveness.shortSpoof' | transloco)
+                                        }}
+                                    </span>
+                                } @else {
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/80 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span>
+                                        {{ 'smartScan.liveness.status.notRun' | transloco }}
+                                    </span>
+                                }
+                            }
+                        </div>
+
+                        @if (scan && !loading) {
+                            <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                                <button
+                                    type="button"
+                                    (click)="copyScanId()"
+                                    class="inline-flex items-center gap-1 rounded border border-zinc-200/85 bg-zinc-50 px-1.5 py-0.5 font-mono text-[11px] font-medium text-zinc-700 transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
+                                    [title]="scan._id"
+                                >
+                                    <span>{{ shortScanId }}</span>
+                                    <mat-icon class="!h-3 !w-3 !text-[12px]">{{ idCopyFeedback ? 'check' : 'content_copy' }}</mat-icon>
+                                </button>
+                                @if (scan.documentNumber) {
+                                    <span>·</span>
+                                    <span class="font-mono font-medium text-zinc-700 dark:text-zinc-300">{{ scan.documentNumber }}</span>
+                                }
+                                <span>·</span>
+                                <span>{{ getMethodLabel(scan.validationMethod) }}</span>
+                                <span>·</span>
+                                <span>{{ formatDate(scan.createdAt) }}</span>
+                            </div>
+                        }
                     </div>
                 </div>
+
                 @if (scan && !loading) {
                     <div class="flex shrink-0 flex-wrap items-center gap-2">
                         @if (enrollmentRecordLink(); as recordLink) {
                             <a
-                                mat-stroked-button
-                                type="button"
-                                class="rounded-full"
                                 [routerLink]="recordLink"
+                                class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
                             >
-                                <mat-icon class="icon-size-4 mr-2">person</mat-icon>
-                                {{ 'smartScan.viewEnrollmentRecord' | transloco }}
+                                <mat-icon class="!h-4 !w-4 !text-[16px]">person</mat-icon>
+                                <span>{{ 'smartScan.viewEnrollmentRecord' | transloco }}</span>
                             </a>
                         }
-                        <button mat-flat-button color="primary" type="button" class="rounded-full" (click)="scanAnother()">
-                            {{ 'smartScan.scanAnotherSame' | transloco: { code: scan.documentType } }}
+                        <button
+                            type="button"
+                            (click)="showRawJson = !showRawJson"
+                            class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors"
+                            [ngClass]="
+                                showRawJson
+                                    ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
+                                    : 'border-zinc-200/90 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800'
+                            "
+                        >
+                            <mat-icon
+                                class="!h-4 !w-4 !text-[16px]"
+                                [ngClass]="showRawJson ? '!text-white dark:!text-zinc-900' : ''"
+                            >data_object</mat-icon>
+                            <span>{{ 'smartScan.rawJson' | transloco }}</span>
                         </button>
-                        <ng-container *ngTemplateOutlet="eraseScanButton"></ng-container>
+                        <button
+                            type="button"
+                            (click)="scanAnother()"
+                            class="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                        >
+                            <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900">document_scanner</mat-icon>
+                            <span>{{ 'smartScan.scanAnotherSame' | transloco: { code: scan.documentType } }}</span>
+                        </button>
                     </div>
                 }
             </div>
         </div>
     </header>
 
-    <main class="flex flex-auto flex-col px-5 py-8 md:px-8 md:py-10">
-        @if (eraseErrorKey) {
-            <div
-                class="mx-auto mb-6 w-full max-w-5xl rounded-2xl border border-red-200/90 bg-red-50/90 p-4 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
-            >
-                {{ eraseErrorKey | transloco }}
-            </div>
-        }
-        @if (isPurged) {
-            <div
-                class="mx-auto mb-6 w-full max-w-5xl rounded-2xl border border-stone-300/90 bg-stone-100/90 p-4 text-sm text-stone-800 dark:border-gray-800 dark:bg-gray-900/60 dark:text-stone-300 flex items-start gap-3 shadow-sm"
-            >
-                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-stone-200 text-stone-700 dark:bg-stone-800 dark:text-stone-200 shrink-0">
-                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:shield-check'"></mat-icon>
+    <main class="flex flex-auto flex-col px-5 py-6 md:px-8 md:py-8">
+        <div class="mx-auto w-full max-w-[1280px] space-y-5">
+            <!-- Monochrome Retention & Error Banners -->
+            @if (eraseErrorKey) {
+                <div class="rounded-xl border border-rose-200/90 bg-rose-50/70 px-4 py-3 text-xs text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-200">
+                    {{ eraseErrorKey | transloco }}
                 </div>
-                <div class="flex-1">
-                    <h4 class="font-semibold text-stone-900 dark:text-white">{{ 'smartScan.retentionPurgedBannerTitle' | transloco }}</h4>
-                    <p class="mt-0.5 text-xs text-stone-600 dark:text-stone-400">
-                        {{ 'smartScan.retentionPurgedBannerDesc' | transloco: { date: purgeDate, reason: scan?.retention?.purgeReason || 'retention_policy' } }}
-                    </p>
+            }
+            @if (deleteError) {
+                <div class="rounded-xl border border-rose-200/90 bg-rose-50/70 px-4 py-3 text-xs text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-200">
+                    {{ deleteError }}
                 </div>
-            </div>
-        } @else if (isNoStorage) {
-            <div
-                class="mx-auto mb-6 w-full max-w-5xl rounded-2xl border border-sky-200/90 bg-sky-50/90 p-4 text-sm text-sky-900 dark:border-sky-900/50 dark:bg-sky-950/40 dark:text-sky-300 flex items-start gap-3 shadow-sm"
-            >
-                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-900/60 dark:text-sky-300 shrink-0">
-                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:shield-exclamation'"></mat-icon>
-                </div>
-                <div class="flex-1">
-                    <h4 class="font-semibold text-sky-950 dark:text-white">{{ 'smartScan.retentionNoStorageBannerTitle' | transloco }}</h4>
-                    <p class="mt-0.5 text-xs text-sky-800 dark:text-sky-300">
-                        {{ 'smartScan.retentionNoStorageBannerDesc' | transloco }}
-                    </p>
-                </div>
-            </div>
-        } @else if (isEphemeral && scheduledPurgeDate) {
-            <div
-                class="mx-auto mb-6 w-full max-w-5xl rounded-2xl border border-amber-200/90 bg-amber-50/90 p-4 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300 flex items-start gap-3 shadow-sm"
-            >
-                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300 shrink-0">
-                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:clock'"></mat-icon>
-                </div>
-                <div class="flex-1">
-                    <h4 class="font-semibold text-amber-950 dark:text-white">{{ 'smartScan.retentionEphemeralBannerTitle' | transloco }}</h4>
-                    <p class="mt-0.5 text-xs text-amber-800 dark:text-amber-300">
-                        {{ 'smartScan.retentionEphemeralBannerDesc' | transloco: { date: scheduledPurgeDate } }}
-                    </p>
-                </div>
-            </div>
-        }
-        @if (deleteError) {
-            <div
-                class="mx-auto mb-6 w-full max-w-5xl rounded-2xl border border-red-200/90 bg-red-50/90 p-4 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
-            >
-                {{ deleteError }}
-            </div>
-        }
-        @if (loading) {
-            <div class="flex flex-1 items-center justify-center py-20">
-                <mat-spinner diameter="40"></mat-spinner>
-            </div>
-        } @else if (errorMessage) {
-            <div
-                class="mx-auto w-full max-w-5xl rounded-2xl border border-red-200/90 bg-red-50/90 p-4 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
-            >
-                {{ errorMessage }}
-            </div>
-        } @else if (scan) {
-            <div class="mx-auto w-full max-w-5xl space-y-6">
-                <div class="scan-detail-meta">
-                    <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold" [ngClass]="getStatusColor(scan.status)">
-                        {{ getStatusLabel(scan.status) }}
-                    </span>
-                    <span
-                        class="inline-flex items-center gap-1.5 rounded-full border border-stone-200/90 bg-stone-50/80 px-3 py-1 text-xs font-medium text-stone-700 dark:border-gray-700 dark:bg-gray-800/50 dark:text-stone-200"
-                    >
-                        <mat-icon class="icon-size-3.5 text-stone-500 dark:text-stone-400">settings</mat-icon>
-                        {{ getMethodLabel(scan.validationMethod) }}
-                    </span>
-                    @if (scan.documentType) {
-                        <span class="scan-detail-code">{{ scan.documentType }}</span>
-                    }
-                    @if (scan.documentNumber) {
-                        <span class="text-sm font-medium text-stone-700 dark:text-stone-300">{{ scan.documentNumber }}</span>
-                    }
-                    <span class="ml-auto text-sm text-stone-500 dark:text-stone-400">{{ formatDate(scan.createdAt) }}</span>
-                </div>
-
-                <section class="rounded-3xl border border-stone-200/90 bg-white p-5 dark:border-gray-700 dark:bg-gray-900/50 md:p-6">
-                    <p class="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-stone-400">
-                        {{ 'smartScan.templateUsed' | transloco }}
-                    </p>
-                    <div class="mt-2 flex flex-wrap items-center gap-2">
-                        <h2 class="text-lg font-semibold text-stone-900 dark:text-white">
-                            {{ scan.scanTemplate?.name || scan.documentType }}
-                        </h2>
-                        <span class="rounded-full bg-stone-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-stone-600 dark:bg-gray-800 dark:text-stone-300">
-                            {{ (scan.scanTemplate?.owned ? 'smartScan.yourFields' : 'smartScan.verifikFields') | transloco }}
-                        </span>
-                        <span class="rounded-full bg-stone-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-stone-600 dark:bg-gray-800 dark:text-stone-300">
-                            {{ (singlePhoto ? 'smartScan.onePhoto' : 'smartScan.backRequired') | transloco }}
-                        </span>
+            }
+            @if (isPurged) {
+                <div class="flex items-start gap-3 rounded-xl border border-zinc-200/90 bg-white px-4 py-3.5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200/90 bg-zinc-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
+                        <mat-icon class="!h-4 !w-4 !text-[18px]" [svgIcon]="'heroicons_outline:shield-check'"></mat-icon>
                     </div>
-                    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-stone-500">
-                        {{ (singlePhoto ? 'smartScan.onePhotoHelp' : 'smartScan.backPhotoHelp') | transloco }}
-                    </p>
-                    @if (scan.scanTemplate?.source === 'current') {
-                        <p class="mt-2 text-xs text-stone-400">{{ 'smartScan.templateCurrent' | transloco }}</p>
-                    }
-                </section>
+                    <div class="min-w-0 flex-1">
+                        <h4 class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">{{ 'smartScan.retentionPurgedBannerTitle' | transloco }}</h4>
+                        <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                            {{ 'smartScan.retentionPurgedBannerDesc' | transloco: { date: purgeDate, reason: scan?.retention?.purgeReason || 'retention_policy' } }}
+                        </p>
+                    </div>
+                </div>
+            } @else if (isNoStorage) {
+                <div class="flex items-start gap-3 rounded-xl border border-zinc-200/90 bg-white px-4 py-3.5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200/90 bg-zinc-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
+                        <mat-icon class="!h-4 !w-4 !text-[18px]" [svgIcon]="'heroicons_outline:shield-exclamation'"></mat-icon>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h4 class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">{{ 'smartScan.retentionNoStorageBannerTitle' | transloco }}</h4>
+                        <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                            {{ 'smartScan.retentionNoStorageBannerDesc' | transloco }}
+                        </p>
+                    </div>
+                </div>
+            } @else if (isEphemeral && scheduledPurgeDate) {
+                <div class="flex items-start gap-3 rounded-xl border border-zinc-200/90 bg-white px-4 py-3.5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200/90 bg-zinc-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
+                        <mat-icon class="!h-4 !w-4 !text-[18px]" [svgIcon]="'heroicons_outline:clock'"></mat-icon>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h4 class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">{{ 'smartScan.retentionEphemeralBannerTitle' | transloco }}</h4>
+                        <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                            {{ 'smartScan.retentionEphemeralBannerDesc' | transloco: { date: scheduledPurgeDate } }}
+                        </p>
+                    </div>
+                </div>
+            }
 
-                <div class="scan-detail-panel">
-                    @if (getClassification(); as classification) {
-                        <div
-                            class="border-b border-stone-200/80 dark:border-gray-800"
-                            [ngClass]="{
-                                'bg-emerald-50/80 dark:bg-emerald-950/30': classification.isMatch,
-                                'bg-amber-50/80 dark:bg-amber-950/30': !classification.isMatch,
-                            }"
+            @if (loading) {
+                <div class="flex flex-1 items-center justify-center py-24">
+                    <mat-spinner diameter="36"></mat-spinner>
+                </div>
+            } @else if (errorMessage) {
+                <div class="rounded-xl border border-rose-200/90 bg-rose-50/70 p-4 text-sm text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-200">
+                    {{ errorMessage }}
+                </div>
+            } @else if (scan) {
+                <!-- 2-Column Command Workspace -->
+                <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_328px]">
+                    <!-- LEFT PRIMARY COLUMN -->
+                    <div class="min-w-0 space-y-6">
+                        <!-- 1. Scanned Document Evidence & Provenance Card -->
+                        <section
+                            class="overflow-hidden rounded-xl border border-zinc-200/85 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+                            data-testid="scan-evidence-card"
                         >
-                            <div class="flex items-start gap-3 p-5 md:p-6">
-                                <mat-icon
-                                    class="icon-size-6 mt-0.5 shrink-0"
-                                    [ngClass]="{
-                                        'text-emerald-600 dark:text-emerald-400': classification.isMatch,
-                                        'text-amber-600 dark:text-amber-400': !classification.isMatch,
-                                    }"
-                                >
-                                    {{ classification.isMatch ? 'check_circle' : 'warning' }}
-                                </mat-icon>
-                                <div class="min-w-0 flex-1">
-                                    <p
-                                        class="text-base font-semibold"
-                                        [ngClass]="{
-                                            'text-emerald-900 dark:text-emerald-200': classification.isMatch,
-                                            'text-amber-900 dark:text-amber-200': !classification.isMatch,
-                                        }"
-                                    >
-                                        {{
-                                            classification.isMatch
-                                                ? ('smartScan.classificationMatch' | transloco)
-                                                : ('smartScan.classificationMismatch' | transloco)
-                                        }}
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200/80 px-5 py-3.5 dark:border-zinc-800">
+                                <div>
+                                    <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                        {{ 'smartScan.liveness.evidenceTitle' | transloco }}
+                                    </h2>
+                                    <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                                        {{ (singlePhoto ? 'smartScan.onePhotoHelp' : 'smartScan.resultsSidesHelp') | transloco }}
                                     </p>
-
-                                    <div class="mt-3 flex flex-wrap items-center gap-2">
-                                        <span class="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">{{
-                                            'smartScan.requestedType' | transloco
-                                        }}</span>
-                                        <span
-                                            class="inline-flex items-center rounded-xl border border-stone-200/80 bg-white/90 px-2.5 py-1 font-mono text-xs font-bold text-stone-800 dark:border-gray-600 dark:bg-gray-900/70 dark:text-stone-200"
-                                        >
-                                            {{ classification.requestedDocumentType }}
-                                        </span>
-                                        <mat-icon class="icon-size-4 text-stone-400">arrow_forward</mat-icon>
-                                        <span class="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">{{
-                                            'smartScan.detectedType' | transloco
-                                        }}</span>
-                                        <span
-                                            class="inline-flex items-center rounded-xl border px-2.5 py-1 font-mono text-xs font-bold"
-                                            [ngClass]="{
-                                                'border-emerald-300 bg-emerald-100/80 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-100':
-                                                    classification.isMatch,
-                                                'border-amber-300 bg-amber-100/80 text-amber-900 dark:border-amber-800 dark:bg-amber-900/40 dark:text-amber-100':
-                                                    !classification.isMatch,
-                                            }"
-                                        >
-                                            {{ classification.detectedDocumentType }}
-                                        </span>
-                                        @if (classification.detectedDocumentName) {
-                                            <span class="text-sm text-stone-700 dark:text-stone-300">{{ classification.detectedDocumentName }}</span>
-                                        }
-                                    </div>
-
-                                    <div class="mt-4 flex items-center gap-3">
-                                        <span class="whitespace-nowrap text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">{{
-                                            'smartScan.confidence' | transloco
-                                        }}</span>
-                                        <div class="h-2 flex-1 overflow-hidden rounded-full bg-white/60 dark:bg-gray-800/60">
-                                            <div
-                                                class="h-full rounded-full transition-all duration-500"
-                                                [ngClass]="{
-                                                    'bg-emerald-500': confidencePercent >= 80,
-                                                    'bg-amber-500': confidencePercent >= 50 && confidencePercent < 80,
-                                                    'bg-red-500': confidencePercent < 50,
-                                                }"
-                                                [style.width.%]="confidencePercent"
-                                            ></div>
-                                        </div>
-                                        <span
-                                            class="min-w-[3rem] text-right text-sm font-semibold tabular-nums"
-                                            [ngClass]="{
-                                                'text-emerald-800 dark:text-emerald-300': confidencePercent >= 80,
-                                                'text-amber-800 dark:text-amber-300': confidencePercent >= 50 && confidencePercent < 80,
-                                                'text-red-800 dark:text-red-300': confidencePercent < 50,
-                                            }"
-                                        >{{ confidencePercent }}%</span>
-                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="rounded-full border border-zinc-200/90 bg-zinc-50 px-2.5 py-0.5 text-[11px] font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
+                                        {{ (scan.scanTemplate?.owned ? 'smartScan.yourFields' : 'smartScan.verifikFields') | transloco }}
+                                    </span>
+                                    <span class="rounded-full border border-zinc-200/90 bg-zinc-50 px-2.5 py-0.5 text-[11px] font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
+                                        {{ (singlePhoto ? 'smartScan.onePhoto' : 'smartScan.backRequired') | transloco }}
+                                    </span>
                                 </div>
                             </div>
 
-                            @if (classification.reason) {
-                                <div
-                                    class="flex cursor-pointer select-none items-center gap-2 border-t px-5 py-3 dark:border-gray-700/80"
-                                    [ngClass]="{
-                                        'border-emerald-200/80 hover:bg-emerald-100/40 dark:border-emerald-900/40 dark:hover:bg-emerald-900/20':
-                                            classification.isMatch,
-                                        'border-amber-200/80 hover:bg-amber-100/40 dark:border-amber-900/40 dark:hover:bg-amber-900/20':
-                                            !classification.isMatch,
-                                    }"
-                                    (click)="showClassificationReason = !showClassificationReason"
-                                >
-                                    <mat-icon
-                                        class="icon-size-4 text-stone-500 transition-transform dark:text-stone-400"
-                                        [ngClass]="{ 'rotate-90': showClassificationReason }"
-                                    >
-                                        chevron_right
-                                    </mat-icon>
-                                    <span class="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                                        {{
-                                            showClassificationReason
-                                                ? ('smartScan.hideReason' | transloco)
-                                                : ('smartScan.showReason' | transloco)
-                                        }}
-                                    </span>
-                                </div>
-                                @if (showClassificationReason) {
+                            <!-- Document Images -->
+                            <div class="p-5">
+                                @if (scan.url || scan.backUrl) {
                                     <div
-                                        class="px-5 pb-5 text-sm leading-relaxed"
-                                        [ngClass]="{
-                                            'text-emerald-900 dark:text-emerald-200': classification.isMatch,
-                                            'text-amber-900 dark:text-amber-200': !classification.isMatch,
-                                        }"
+                                        class="grid grid-cols-1 gap-4"
+                                        [ngClass]="scan.url && scan.backUrl ? 'md:grid-cols-2' : ''"
                                     >
-                                        {{ classification.reason }}
+                                        @if (scan.url && !frontImageFailed) {
+                                            <div class="group relative overflow-hidden rounded-xl border border-zinc-200/85 bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-950/60">
+                                                <div class="flex items-center justify-between border-b border-zinc-200/75 px-3 py-1.5 text-[11px] font-medium text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+                                                    <span>{{ 'smartScan.frontPhotoTitle' | transloco }}</span>
+                                                    <span class="inline-flex items-center gap-1 text-[10px] text-zinc-400">
+                                                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">zoom_in</mat-icon>
+                                                        {{ 'smartScan.liveness.clickToInspect' | transloco }}
+                                                    </span>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    class="block w-full cursor-zoom-in border-0 bg-transparent p-3"
+                                                    (click)="openImagePreview(scan.url, primaryDisplayTitle + ' — Front')"
+                                                >
+                                                    <img
+                                                        [src]="scan.url"
+                                                        alt="Document front"
+                                                        class="max-h-72 w-full rounded-lg object-contain transition-transform duration-200 group-hover:scale-[1.01]"
+                                                        (error)="onFrontImageError()"
+                                                    />
+                                                </button>
+                                            </div>
+                                        } @else if (scan.url && frontImageFailed) {
+                                            <div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-zinc-50/60 p-8 text-center dark:border-zinc-700 dark:bg-zinc-950/30">
+                                                <mat-icon class="!h-8 !w-8 !text-[32px] mb-2 text-zinc-400">broken_image</mat-icon>
+                                                <h4 class="text-xs font-semibold text-zinc-800 dark:text-zinc-200">{{ 'smartScan.imageLoadErrorTitle' | transloco }}</h4>
+                                                <p class="mt-1 max-w-sm text-xs text-zinc-500 dark:text-zinc-400">{{ 'smartScan.imageUnavailableDesc' | transloco }}</p>
+                                            </div>
+                                        }
+
+                                        @if (scan.backUrl && !backImageFailed) {
+                                            <div class="group relative overflow-hidden rounded-xl border border-zinc-200/85 bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-950/60">
+                                                <div class="flex items-center justify-between border-b border-zinc-200/75 px-3 py-1.5 text-[11px] font-medium text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+                                                    <span>{{ 'smartScan.backPhotoTitle' | transloco }}</span>
+                                                    <span class="inline-flex items-center gap-1 text-[10px] text-zinc-400">
+                                                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">zoom_in</mat-icon>
+                                                        {{ 'smartScan.liveness.clickToInspect' | transloco }}
+                                                    </span>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    class="block w-full cursor-zoom-in border-0 bg-transparent p-3"
+                                                    (click)="openImagePreview(scan.backUrl, primaryDisplayTitle + ' — Back')"
+                                                >
+                                                    <img
+                                                        [src]="scan.backUrl"
+                                                        alt="Document back"
+                                                        class="max-h-72 w-full rounded-lg object-contain transition-transform duration-200 group-hover:scale-[1.01]"
+                                                        (error)="onBackImageError()"
+                                                    />
+                                                </button>
+                                            </div>
+                                        } @else if (scan.backUrl && backImageFailed) {
+                                            <div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-zinc-50/60 p-8 text-center dark:border-zinc-700 dark:bg-zinc-950/30">
+                                                <mat-icon class="!h-8 !w-8 !text-[32px] mb-2 text-zinc-400">broken_image</mat-icon>
+                                                <h4 class="text-xs font-semibold text-zinc-800 dark:text-zinc-200">{{ 'smartScan.imageLoadErrorTitle' | transloco }}</h4>
+                                                <p class="mt-1 max-w-sm text-xs text-zinc-500 dark:text-zinc-400">{{ 'smartScan.imageUnavailableDesc' | transloco }}</p>
+                                            </div>
+                                        }
+                                    </div>
+                                } @else {
+                                    <div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-zinc-50/50 p-8 text-center dark:border-zinc-700 dark:bg-zinc-950/30">
+                                        <div class="mb-2.5 flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900">
+                                            <mat-icon class="!h-5 !w-5 !text-[20px]" [svgIcon]="'heroicons_outline:shield-check'"></mat-icon>
+                                        </div>
+                                        <h4 class="text-xs font-semibold text-zinc-800 dark:text-zinc-200">{{ 'smartScan.imagePurgedPlaceholderTitle' | transloco }}</h4>
+                                        <p class="mt-1 max-w-md text-xs text-zinc-500 dark:text-zinc-400">
+                                            @if (isPurged) {
+                                                {{ 'smartScan.imagePurgedPlaceholderDesc' | transloco: { date: purgeDate } }}
+                                            } @else if (isNoStorage) {
+                                                {{ 'smartScan.retentionNoStorageBannerDesc' | transloco }}
+                                            } @else {
+                                                {{ 'smartScan.imageUnavailableDesc' | transloco }}
+                                            }
+                                        </p>
                                     </div>
                                 }
-                            }
+                            </div>
+
+                            <!-- How It Was Scanned & Classification Strip -->
+                            <div class="border-t border-zinc-200/80 bg-zinc-50/50 px-5 py-3.5 dark:border-zinc-800 dark:bg-zinc-950/40">
+                                <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                                    <div>
+                                        <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                                            {{ 'smartScan.liveness.provenance.whatScanned' | transloco }}
+                                        </div>
+                                        <div class="mt-0.5 truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                                            {{ scan.scanTemplate?.name || scan.documentType }}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                                            {{ 'smartScan.liveness.provenance.howChecked' | transloco }}
+                                        </div>
+                                        <div class="mt-0.5 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                                            {{ getMethodLabel(scan.validationMethod) }}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                                            {{ 'smartScan.liveness.provenance.sidesCaptured' | transloco }}
+                                        </div>
+                                        <div class="mt-0.5 text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                                            {{ scan.backUrl ? ('smartScan.liveness.provenance.frontAndBack' | transloco) : ('smartScan.liveness.provenance.frontOnly' | transloco) }}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                                            {{ 'smartScan.liveness.provenance.classification' | transloco }}
+                                        </div>
+                                        @if (getClassification(); as cls) {
+                                            <div class="mt-0.5 flex items-center gap-1.5 text-xs font-semibold tabular-nums">
+                                                <span class="h-1.5 w-1.5 rounded-full" [ngClass]="cls.isMatch ? 'bg-emerald-500' : 'bg-rose-500'"></span>
+                                                <span [ngClass]="cls.isMatch ? 'text-zinc-900 dark:text-zinc-100' : 'text-rose-700 dark:text-rose-400'">
+                                                    {{ cls.detectedDocumentType }} · {{ confidencePercent }}%
+                                                </span>
+                                            </div>
+                                        } @else {
+                                            <div class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">—</div>
+                                        }
+                                    </div>
+                                </div>
+
+                                @if (getClassification(); as classification) {
+                                    @if (classification.reason) {
+                                        <div class="mt-3 border-t border-zinc-200/75 pt-2.5 dark:border-zinc-800">
+                                            <button
+                                                type="button"
+                                                (click)="showClassificationReason = !showClassificationReason"
+                                                class="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+                                            >
+                                                <mat-icon
+                                                    class="!h-3.5 !w-3.5 !text-[14px] transition-transform"
+                                                    [ngClass]="{ 'rotate-90': showClassificationReason }"
+                                                >chevron_right</mat-icon>
+                                                <span>
+                                                    {{
+                                                        classification.isMatch
+                                                            ? ('smartScan.classificationMatch' | transloco)
+                                                            : ('smartScan.classificationMismatch' | transloco)
+                                                    }}
+                                                    ({{ classification.requestedDocumentType }} → {{ classification.detectedDocumentType }})
+                                                </span>
+                                            </button>
+                                            @if (showClassificationReason) {
+                                                <p class="mt-1.5 pl-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                                                    {{ classification.reason }}
+                                                </p>
+                                            }
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        </section>
+
+                        <!-- 2. Document Liveness & Forensics Card -->
+                        <div id="scan-liveness-forensics">
+                            <document-liveness-forensics-panel
+                                [liveness]="resolvedLiveness"
+                                [loading]="livenessLoading()"
+                                [error]="livenessError()"
+                                [canRun]="true"
+                                [hasImage]="hasPrimaryImage"
+                                [config]="livenessConfig()"
+                                (configChange)="onLivenessConfigChange($event)"
+                                (runRequested)="runDocumentLiveness($event)"
+                            />
                         </div>
-                    }
 
-                    <div class="scan-detail-panel__header flex flex-wrap items-center justify-between gap-4 px-5 py-4 md:px-6 md:py-5">
-                        <h2 class="text-lg font-semibold text-stone-900 dark:text-white">{{ 'smartScan.scanInfo' | transloco }}</h2>
-                        <button mat-stroked-button (click)="showRawJson = !showRawJson" class="scan-detail-mat-btn-pill !border-stone-200 !text-xs dark:!border-gray-600">
-                            {{ 'smartScan.rawJson' | transloco }}
-                        </button>
-                    </div>
-
-                    @if (showRawJson) {
-                        <div class="p-6 md:p-8">
-                            <div class="overflow-hidden rounded-2xl border border-stone-200/90 dark:border-gray-700">
-                                <div
-                                    class="flex items-center justify-between border-b border-stone-200/90 bg-stone-100/80 px-4 py-2.5 dark:border-gray-700 dark:bg-gray-800/50"
-                                >
-                                    <span class="text-xs font-medium text-stone-600 dark:text-stone-400">OCRExtraction</span>
+                        <!-- 3. Extracted OCR Fields / Raw JSON -->
+                        <section class="overflow-hidden rounded-xl border border-zinc-200/85 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/80 px-5 py-3.5 dark:border-zinc-800">
+                                <div>
+                                    <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                        {{ showRawJson ? ('smartScan.rawJson' | transloco) : ('smartScan.extractedFields' | transloco) }}
+                                    </h2>
+                                    <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                                        {{ getExtractionFields().length }} {{ 'smartScan.liveness.fieldsExtracted' | transloco }}
+                                    </p>
+                                </div>
+                                @if (showRawJson) {
                                     <button
                                         type="button"
                                         (click)="copyJson()"
-                                        class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-stone-600 transition-colors hover:bg-stone-200/80 dark:text-stone-300 dark:hover:bg-gray-700"
+                                        class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/90 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300"
                                     >
-                                        <mat-icon class="icon-size-3.5">content_copy</mat-icon>
-                                        {{
-                                            copyFeedback ? ('smartScan.copied' | transloco) : ('smartScan.copyJson' | transloco)
-                                        }}
+                                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">{{ copyFeedback ? 'check' : 'content_copy' }}</mat-icon>
+                                        <span>{{ copyFeedback ? ('smartScan.copied' | transloco) : ('smartScan.copyJson' | transloco) }}</span>
                                     </button>
-                                </div>
-                                <pre
-                                    class="m-0 max-h-96 select-text overflow-auto bg-stone-50/80 p-4 font-mono text-xs dark:bg-gray-950/50"
-                                ><code class="language-json hljs block" [innerHTML]="highlightedJson"></code></pre>
+                                }
                             </div>
-                        </div>
-                    } @else if (resolvedSmartCheck && scanAsResult) {
-                        @let result = scanAsResult!;
-                        <div class="scan-results-decision">
-                            <section class="scan-results-record space-y-6">
-                                <div class="results-section-heading">
-                                    <span>01</span>
-                                    <div>
-                                        <h4>{{ 'smartScan.extractedFields' | transloco }}</h4>
-                                        <p>{{ (singlePhoto ? 'smartScan.onePhotoHelp' : 'smartScan.resultsSidesHelp') | transloco }}</p>
+
+                            @if (showRawJson) {
+                                <div class="p-5">
+                                    <pre class="m-0 max-h-[28rem] select-text overflow-auto rounded-xl border border-zinc-200/85 bg-zinc-50 p-4 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-950"><code class="language-json hljs block" [innerHTML]="highlightedJson"></code></pre>
+                                </div>
+                            } @else {
+                                <div class="space-y-5 p-5">
+                                    <barcode-validation-panel [validation]="barcodeValidation()" />
+
+                                    @for (section of extractionSections(); track section.id) {
+                                        @if (section.fields.length) {
+                                            <div class="space-y-2">
+                                                @if (section.labelKey) {
+                                                    <h3 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                                        {{ section.labelKey | transloco }}
+                                                    </h3>
+                                                }
+                                                <div class="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-zinc-200/85 bg-zinc-200/75 sm:grid-cols-2 dark:border-zinc-800 dark:bg-zinc-800">
+                                                    @for (f of section.fields; track f.key) {
+                                                        <div class="flex flex-col gap-0.5 bg-white px-4 py-3 dark:bg-zinc-900">
+                                                            <span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                                                                {{ f.key }}
+                                                            </span>
+                                                            <span class="break-words text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                                                                {{ f.value }}
+                                                            </span>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+
+                                    @if (getExtractionFields().length === 0) {
+                                        <p class="py-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                                            {{ 'smartScan.liveness.noExtractedFields' | transloco }}
+                                        </p>
+                                    }
+                                </div>
+                            }
+                        </section>
+                    </div>
+
+                    <!-- RIGHT STICKY RAIL (328px) -->
+                    <aside class="space-y-5 lg:sticky lg:top-6">
+                        <!-- 1. Authenticity & Scan Verdict Summary -->
+                        <section class="rounded-xl border border-zinc-200/85 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                            <div class="flex items-center gap-4">
+                                <div class="relative h-20 w-20 shrink-0">
+                                    <svg viewBox="0 0 80 80" class="h-20 w-20 -rotate-90" aria-hidden="true">
+                                        <circle
+                                            cx="40"
+                                            cy="40"
+                                            [attr.r]="ringRadius"
+                                            fill="none"
+                                            stroke-width="5.5"
+                                            class="stroke-zinc-200 dark:stroke-zinc-800"
+                                        />
+                                        @if (summaryRingPercent !== null) {
+                                            <circle
+                                                cx="40"
+                                                cy="40"
+                                                [attr.r]="ringRadius"
+                                                fill="none"
+                                                stroke-width="5.5"
+                                                stroke-linecap="round"
+                                                [attr.stroke-dasharray]="ringCircumference"
+                                                [attr.stroke-dashoffset]="summaryRingDashOffset"
+                                                [ngClass]="
+                                                    summaryRingIsAlert
+                                                        ? 'stroke-rose-600 dark:stroke-rose-500'
+                                                        : 'stroke-zinc-900 dark:stroke-zinc-100'
+                                                "
+                                            />
+                                        }
+                                    </svg>
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                        <span
+                                            class="text-lg font-semibold tabular-nums leading-none"
+                                            [ngClass]="
+                                                summaryRingIsAlert
+                                                    ? 'text-rose-700 dark:text-rose-400'
+                                                    : 'text-zinc-900 dark:text-zinc-100'
+                                            "
+                                        >
+                                            {{ summaryRingPercent !== null ? summaryRingPercent + '%' : '—' }}
+                                        </span>
+                                        <span class="mt-0.5 text-[9px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                            {{
+                                                resolvedLiveness
+                                                    ? ('smartScan.liveness.shortLive' | transloco)
+                                                    : ('smartScan.liveness.ocrLabel' | transloco)
+                                            }}
+                                        </span>
                                     </div>
                                 </div>
 
-                                <div class="space-y-4">
-                                    @if (scan.url && !frontImageFailed) {
-                                        <div class="overflow-hidden rounded-3xl border border-stone-200/90 bg-white dark:border-gray-700 dark:bg-gray-900/50">
-                                            <button
-                                                type="button"
-                                                class="block w-full cursor-zoom-in border-0 bg-transparent p-0"
-                                                (click)="openImagePreview(scan.url, scan.documentType)"
-                                            >
-                                                <img [src]="scan.url" alt="Document front" class="max-h-72 w-full object-contain" (error)="onFrontImageError()" />
-                                            </button>
-                                        </div>
-                                    } @else if (scan.url && frontImageFailed) {
-                                        <div class="flex flex-col items-center justify-center p-8 rounded-3xl border border-dashed border-stone-300 dark:border-gray-700 bg-stone-50/50 dark:bg-gray-900/30 text-center">
-                                            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-stone-100 dark:bg-gray-800 text-stone-500 mb-3">
-                                                <mat-icon class="icon-size-6">broken_image</mat-icon>
-                                            </div>
-                                            <h4 class="text-sm font-semibold text-stone-800 dark:text-stone-200">{{ 'smartScan.imageLoadErrorTitle' | transloco }}</h4>
-                                            <p class="text-xs text-stone-500 dark:text-stone-400 mt-1 max-w-md leading-relaxed">
-                                                {{ 'smartScan.imageUnavailableDesc' | transloco }}
-                                            </p>
-                                        </div>
-                                    }
-                                    @if (scan.backUrl && !backImageFailed) {
-                                        <div class="overflow-hidden rounded-3xl border border-stone-200/90 bg-white dark:border-gray-700 dark:bg-gray-900/50">
-                                            <button
-                                                type="button"
-                                                class="block w-full cursor-zoom-in border-0 bg-transparent p-0"
-                                                (click)="openImagePreview(scan.backUrl, scan.documentType)"
-                                            >
-                                                <img [src]="scan.backUrl" alt="Document back" class="max-h-56 w-full object-contain" (error)="onBackImageError()" />
-                                            </button>
-                                        </div>
-                                    } @else if (scan.backUrl && backImageFailed) {
-                                        <div class="flex flex-col items-center justify-center p-8 rounded-3xl border border-dashed border-stone-300 dark:border-gray-700 bg-stone-50/50 dark:bg-gray-900/30 text-center">
-                                            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-stone-100 dark:bg-gray-800 text-stone-500 mb-3">
-                                                <mat-icon class="icon-size-6">broken_image</mat-icon>
-                                            </div>
-                                            <h4 class="text-sm font-semibold text-stone-800 dark:text-stone-200">{{ 'smartScan.imageLoadErrorTitle' | transloco }}</h4>
-                                            <p class="text-xs text-stone-500 dark:text-stone-400 mt-1 max-w-md leading-relaxed">
-                                                {{ 'smartScan.imageUnavailableDesc' | transloco }}
-                                            </p>
-                                        </div>
-                                    }
-                                    @if (!scan.url && !scan.backUrl) {
-                                        <div class="flex flex-col items-center justify-center p-8 rounded-3xl border border-dashed border-stone-300 dark:border-gray-700 bg-stone-50/50 dark:bg-gray-900/30 text-center">
-                                            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-stone-100 dark:bg-gray-800 text-stone-500 mb-3">
-                                                <mat-icon class="icon-size-6" [svgIcon]="'heroicons_outline:shield-check'"></mat-icon>
-                                            </div>
-                                            <h4 class="text-sm font-semibold text-stone-800 dark:text-stone-200">{{ 'smartScan.imagePurgedPlaceholderTitle' | transloco }}</h4>
-                                            <p class="text-xs text-stone-500 dark:text-stone-400 mt-1 max-w-md leading-relaxed">
-                                                @if (isPurged) {
-                                                    {{ 'smartScan.imagePurgedPlaceholderDesc' | transloco: { date: purgeDate } }}
-                                                } @else if (isNoStorage) {
-                                                    {{ 'smartScan.retentionNoStorageBannerDesc' | transloco }}
-                                                } @else {
-                                                    {{ 'smartScan.imageUnavailableDesc' | transloco }}
-                                                }
-                                            </p>
-                                        </div>
-                                    }
-                                </div>
-
-                                <div class="space-y-3">
-                                    <barcode-validation-panel [validation]="barcodeValidation()" />
-                                    @for (section of extractionSections(); track section.id) {
-                                        @if (section.fields.length) {
-                                            <div class="space-y-2">
-                                                @if (section.labelKey) {
-                                                    <h4 class="text-xs font-medium uppercase tracking-wider text-stone-400 dark:text-stone-500">
-                                                        {{ section.labelKey | transloco }}
-                                                    </h4>
-                                                }
-                                                <div class="overflow-hidden rounded-2xl border border-stone-200/90 dark:border-gray-700">
-                                                    @for (f of section.fields; track f.key; let i = $index) {
-                                                        <div
-                                                            class="flex justify-between gap-4 px-4 py-3"
-                                                            [ngClass]="{ 'bg-stone-50/80 dark:bg-gray-800/40': i % 2 === 0 }"
-                                                        >
-                                                            <span class="text-sm font-medium text-stone-500 dark:text-stone-400">{{ f.key }}</span>
-                                                            <span class="break-all text-right text-sm font-medium text-stone-900 dark:text-white">{{ f.value }}</span>
-                                                        </div>
-                                                    }
-                                                </div>
-                                            </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                                        {{ 'smartScan.liveness.verdictSummary' | transloco }}
+                                    </div>
+                                    <div class="mt-0.5 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                        @if (resolvedLiveness; as liv) {
+                                            {{ liv.isLive ? ('smartScan.liveness.verdict.live' | transloco) : ('smartScan.liveness.verdict.spoof' | transloco) }}
+                                        } @else {
+                                            {{ getStatusLabel(scan.status) }}
                                         }
-                                    }
-                                </div>
-                            </section>
-
-                            <aside class="scan-results-explainer">
-                                <scan-tool-smart-check-result
-                                    [scanResult]="result"
-                                    [documentType]="documentType"
-                                />
-                            </aside>
-                        </div>
-                    } @else {
-                        <div class="p-6 md:p-8">
-                            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                                <div class="space-y-4">
-                                    @if (scan.url && !frontImageFailed) {
-                                        <div class="overflow-hidden rounded-3xl border border-stone-200/90 bg-white dark:border-gray-700 dark:bg-gray-900/50">
-                                            <button
-                                                type="button"
-                                                class="block w-full cursor-zoom-in border-0 bg-transparent p-0"
-                                                (click)="openImagePreview(scan.url, scan.documentType)"
-                                            >
-                                                <img [src]="scan.url" alt="Document front" class="max-h-80 w-full object-contain" (error)="onFrontImageError()" />
-                                            </button>
-                                        </div>
-                                    } @else if (scan.url && frontImageFailed) {
-                                        <div class="flex flex-col items-center justify-center p-8 rounded-3xl border border-dashed border-stone-300 dark:border-gray-700 bg-stone-50/50 dark:bg-gray-900/30 text-center">
-                                            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-stone-100 dark:bg-gray-800 text-stone-500 mb-3">
-                                                <mat-icon class="icon-size-6">broken_image</mat-icon>
-                                            </div>
-                                            <h4 class="text-sm font-semibold text-stone-800 dark:text-stone-200">{{ 'smartScan.imageLoadErrorTitle' | transloco }}</h4>
-                                            <p class="text-xs text-stone-500 dark:text-stone-400 mt-1 max-w-md leading-relaxed">
-                                                {{ 'smartScan.imageUnavailableDesc' | transloco }}
-                                            </p>
-                                        </div>
-                                    }
-                                    @if (scan.backUrl && !backImageFailed) {
-                                        <div class="overflow-hidden rounded-3xl border border-stone-200/90 bg-white dark:border-gray-700 dark:bg-gray-900/50">
-                                            <button
-                                                type="button"
-                                                class="block w-full cursor-zoom-in border-0 bg-transparent p-0"
-                                                (click)="openImagePreview(scan.backUrl, scan.documentType)"
-                                            >
-                                                <img [src]="scan.backUrl" alt="Document back" class="max-h-60 w-full object-contain" (error)="onBackImageError()" />
-                                            </button>
-                                        </div>
-                                    } @else if (scan.backUrl && backImageFailed) {
-                                        <div class="flex flex-col items-center justify-center p-8 rounded-3xl border border-dashed border-stone-300 dark:border-gray-700 bg-stone-50/50 dark:bg-gray-900/30 text-center">
-                                            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-stone-100 dark:bg-gray-800 text-stone-500 mb-3">
-                                                <mat-icon class="icon-size-6">broken_image</mat-icon>
-                                            </div>
-                                            <h4 class="text-sm font-semibold text-stone-800 dark:text-stone-200">{{ 'smartScan.imageLoadErrorTitle' | transloco }}</h4>
-                                            <p class="text-xs text-stone-500 dark:text-stone-400 mt-1 max-w-md leading-relaxed">
-                                                {{ 'smartScan.imageUnavailableDesc' | transloco }}
-                                            </p>
-                                        </div>
-                                    }
-                                    @if (!scan.url && !scan.backUrl) {
-                                        <div class="flex flex-col items-center justify-center p-8 rounded-3xl border border-dashed border-stone-300 dark:border-gray-700 bg-stone-50/50 dark:bg-gray-900/30 text-center">
-                                            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-stone-100 dark:bg-gray-800 text-stone-500 mb-3">
-                                                <mat-icon class="icon-size-6" [svgIcon]="'heroicons_outline:shield-check'"></mat-icon>
-                                            </div>
-                                            <h4 class="text-sm font-semibold text-stone-800 dark:text-stone-200">{{ 'smartScan.imagePurgedPlaceholderTitle' | transloco }}</h4>
-                                            <p class="text-xs text-stone-500 dark:text-stone-400 mt-1 max-w-md leading-relaxed">
-                                                @if (isPurged) {
-                                                    {{ 'smartScan.imagePurgedPlaceholderDesc' | transloco: { date: purgeDate } }}
-                                                } @else if (isNoStorage) {
-                                                    {{ 'smartScan.retentionNoStorageBannerDesc' | transloco }}
-                                                } @else {
-                                                    {{ 'smartScan.imageUnavailableDesc' | transloco }}
-                                                }
-                                            </p>
-                                        </div>
-                                    }
-                                </div>
-
-                                <div class="space-y-3">
-                                    <barcode-validation-panel [validation]="barcodeValidation()" />
-                                    <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                                        {{ 'smartScan.extractedFields' | transloco }}
-                                    </h3>
-                                    <p class="text-xs text-stone-500">
-                                        {{ (singlePhoto ? 'smartScan.onePhotoHelp' : 'smartScan.resultsSidesHelp') | transloco }}
+                                    </div>
+                                    <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                                        {{ getMethodLabel(scan.validationMethod) }}
                                     </p>
-                                    @for (section of extractionSections(); track section.id) {
-                                        @if (section.fields.length) {
-                                            <div class="space-y-2">
-                                                @if (section.labelKey) {
-                                                    <h4 class="text-xs font-medium uppercase tracking-wider text-stone-400 dark:text-stone-500">
-                                                        {{ section.labelKey | transloco }}
-                                                    </h4>
-                                                }
-                                                <div class="overflow-hidden rounded-2xl border border-stone-200/90 dark:border-gray-700">
-                                                    @for (f of section.fields; track f.key; let i = $index) {
-                                                        <div
-                                                            class="flex justify-between gap-4 px-4 py-3"
-                                                            [ngClass]="{ 'bg-stone-50/80 dark:bg-gray-800/40': i % 2 === 0 }"
-                                                        >
-                                                            <span class="text-sm font-medium text-stone-500 dark:text-stone-400">{{ f.key }}</span>
-                                                            <span class="break-all text-right text-sm font-medium text-stone-900 dark:text-white">{{ f.value }}</span>
-                                                        </div>
-                                                    }
-                                                </div>
-                                            </div>
-                                        }
+                                </div>
+                            </div>
+
+                            <!-- 5-Stage Scan Checklist -->
+                            <div class="mt-5 divide-y divide-zinc-200/75 border-t border-zinc-200/80 pt-1 text-xs dark:divide-zinc-800 dark:border-zinc-800">
+                                <div class="flex items-center justify-between py-2.5">
+                                    <span class="text-zinc-500 dark:text-zinc-400">{{ 'smartScan.liveness.stage.capture' | transloco }}</span>
+                                    <span class="inline-flex items-center gap-1.5 font-medium text-zinc-900 dark:text-zinc-100">
+                                        <span class="h-1.5 w-1.5 rounded-full" [ngClass]="hasPrimaryImage ? 'bg-emerald-500' : 'bg-zinc-400'"></span>
+                                        {{ hasPrimaryImage ? ('smartScan.liveness.stage.stored' | transloco) : ('smartScan.liveness.stage.purged' | transloco) }}
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center justify-between py-2.5">
+                                    <span class="text-zinc-500 dark:text-zinc-400">{{ 'smartScan.liveness.provenance.classification' | transloco }}</span>
+                                    @if (getClassification(); as cls) {
+                                        <span class="inline-flex items-center gap-1.5 font-medium tabular-nums" [ngClass]="cls.isMatch ? 'text-zinc-900 dark:text-zinc-100' : 'text-rose-700 dark:text-rose-400'">
+                                            <span class="h-1.5 w-1.5 rounded-full" [ngClass]="cls.isMatch ? 'bg-emerald-500' : 'bg-rose-500'"></span>
+                                            {{ cls.detectedDocumentType }} ({{ confidencePercent }}%)
+                                        </span>
+                                    } @else {
+                                        <span class="text-zinc-400">—</span>
+                                    }
+                                </div>
+
+                                <div class="flex items-center justify-between py-2.5">
+                                    <span class="text-zinc-500 dark:text-zinc-400">{{ 'smartScan.liveness.stage.ocr' | transloco }}</span>
+                                    <span class="inline-flex items-center gap-1.5 font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
+                                        <span class="h-1.5 w-1.5 rounded-full" [ngClass]="getExtractionFields().length ? 'bg-emerald-500' : 'bg-zinc-400'"></span>
+                                        {{ getExtractionFields().length }} {{ 'smartScan.liveness.fieldsLabel' | transloco }}
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center justify-between py-2.5">
+                                    <span class="text-zinc-500 dark:text-zinc-400">{{ 'smartScan.liveness.title' | transloco }}</span>
+                                    @if (resolvedLiveness; as liv) {
+                                        <span class="inline-flex items-center gap-1.5 font-medium tabular-nums" [ngClass]="liv.isLive ? 'text-zinc-900 dark:text-zinc-100' : 'text-rose-700 dark:text-rose-400'">
+                                            <span class="h-1.5 w-1.5 rounded-full" [ngClass]="liv.isLive ? 'bg-emerald-500' : 'bg-rose-500'"></span>
+                                            {{ liv.isLive ? livenessScorePercent + '%' : ('smartScan.liveness.shortSpoof' | transloco) }}
+                                        </span>
+                                    } @else {
+                                        <span class="inline-flex items-center gap-1.5 font-medium text-zinc-500 dark:text-zinc-400">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span>
+                                            {{ 'smartScan.liveness.status.notRun' | transloco }}
+                                        </span>
+                                    }
+                                </div>
+
+                                <div class="flex items-center justify-between py-2.5">
+                                    <span class="text-zinc-500 dark:text-zinc-400">{{ 'smartScan.governmentCheckTitle' | transloco }}</span>
+                                    @if (resolvedSmartCheck; as sc) {
+                                        <span class="inline-flex items-center gap-1.5 font-medium capitalize text-zinc-900 dark:text-zinc-100">
+                                            <span class="h-1.5 w-1.5 rounded-full" [ngClass]="sc.status === 'completed' ? 'bg-emerald-500' : sc.status === 'failed' ? 'bg-rose-500' : 'bg-zinc-400'"></span>
+                                            {{ sc.status }}
+                                        </span>
+                                    } @else {
+                                        <span class="text-zinc-400">—</span>
                                     }
                                 </div>
                             </div>
-                        </div>
-                    }
-                </div>
 
-                <div class="flex flex-wrap items-center justify-end gap-2">
-                    <ng-container *ngTemplateOutlet="eraseScanButton"></ng-container>
-                    <button
-                        mat-stroked-button
-                        type="button"
-                        class="rounded-full !text-stone-500"
-                        [matMenuTriggerFor]="scanActions"
-                        [disabled]="deleteLoading"
-                    >
-                        @if (deleteLoading) {
-                            <mat-spinner class="mr-2 inline-block" diameter="18"></mat-spinner>
+                            <!-- Quick Action -->
+                            @if (hasPrimaryImage) {
+                                <div class="mt-4 border-t border-zinc-200/80 pt-4 dark:border-zinc-800">
+                                    @if (!resolvedLiveness) {
+                                        <button
+                                            type="button"
+                                            (click)="runDocumentLiveness()"
+                                            [disabled]="livenessLoading()"
+                                            class="flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                                            data-testid="rail-run-liveness-btn"
+                                        >
+                                            <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900">shield</mat-icon>
+                                            <span>{{ 'smartScan.liveness.runCta' | transloco }}</span>
+                                        </button>
+                                    } @else {
+                                        <button
+                                            type="button"
+                                            (click)="scrollToForensics()"
+                                            class="flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-200/90 bg-white px-4 py-2 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                        >
+                                            <mat-icon class="!h-4 !w-4 !text-[16px]">verified_user</mat-icon>
+                                            <span>{{ 'smartScan.liveness.inspectForensics' | transloco }}</span>
+                                        </button>
+                                    }
+                                </div>
+                            }
+                        </section>
+
+                        <!-- 2. SmartCheck Card (when linked) -->
+                        @if (resolvedSmartCheck && scanAsResult) {
+                            <section class="overflow-hidden rounded-xl border border-zinc-200/85 bg-zinc-900 text-zinc-100 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
+                                <div class="p-4">
+                                    <scan-tool-smart-check-result
+                                        [scanResult]="scanAsResult"
+                                        [documentType]="documentType"
+                                    />
+                                </div>
+                            </section>
                         }
-                        {{ 'smartScan.moreActions' | transloco }}
-                    </button>
-                    <mat-menu #scanActions="matMenu">
-                        <button mat-menu-item type="button" (click)="confirmDelete()">
-                            <mat-icon>delete</mat-icon>
-                            <span>{{ 'smartScan.deleteScan' | transloco }}</span>
-                        </button>
-                    </mat-menu>
+
+                        <!-- 3. Scan Metadata -->
+                        <section class="rounded-xl border border-zinc-200/85 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                            <h3 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                {{ 'smartScan.scanInfo' | transloco }}
+                            </h3>
+                            <dl class="mt-3 divide-y divide-zinc-200/75 text-xs dark:divide-zinc-800">
+                                <div class="flex items-center justify-between gap-2 py-2">
+                                    <dt class="text-zinc-500 dark:text-zinc-400">ID</dt>
+                                    <dd class="truncate font-mono text-[11px] text-zinc-800 dark:text-zinc-200">{{ scan._id }}</dd>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 py-2">
+                                    <dt class="text-zinc-500 dark:text-zinc-400">{{ 'smartScan.documentType' | transloco }}</dt>
+                                    <dd class="font-mono font-semibold text-zinc-900 dark:text-zinc-100">{{ scan.documentType }}</dd>
+                                </div>
+                                @if (scan.documentNumber) {
+                                    <div class="flex items-center justify-between gap-2 py-2">
+                                        <dt class="text-zinc-500 dark:text-zinc-400">{{ 'smartScan.documentNumber' | transloco }}</dt>
+                                        <dd class="font-mono font-medium text-zinc-900 dark:text-zinc-100">{{ scan.documentNumber }}</dd>
+                                    </div>
+                                }
+                                <div class="flex items-center justify-between gap-2 py-2">
+                                    <dt class="text-zinc-500 dark:text-zinc-400">{{ 'smartScan.method' | transloco }}</dt>
+                                    <dd class="font-medium text-zinc-900 dark:text-zinc-100">{{ getMethodLabel(scan.validationMethod) }}</dd>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 py-2">
+                                    <dt class="text-zinc-500 dark:text-zinc-400">{{ 'smartScan.date' | transloco }}</dt>
+                                    <dd class="tabular-nums text-zinc-800 dark:text-zinc-200">{{ formatDate(scan.createdAt) }}</dd>
+                                </div>
+                                @if (resolvedCost; as cost) {
+                                    <div class="flex items-center justify-between gap-2 py-2">
+                                        <dt class="text-zinc-500 dark:text-zinc-400">{{ 'smartScan.liveness.creditsCharged' | transloco }}</dt>
+                                        <dd class="font-mono font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
+                                            {{ cost.total }}
+                                        </dd>
+                                    </div>
+                                }
+                            </dl>
+                        </section>
+
+                        <!-- 4. Collapsible Danger Zone -->
+                        <details class="danger-zone-details rounded-xl border border-zinc-200/85 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                            <summary class="flex cursor-pointer items-center justify-between px-4 py-3 text-xs font-semibold text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200">
+                                <span class="inline-flex items-center gap-2">
+                                    <mat-icon class="!h-4 !w-4 !text-[16px] text-rose-500">warning_amber</mat-icon>
+                                    {{ 'smartScan.moreActions' | transloco }}
+                                </span>
+                                <mat-icon class="danger-chevron !h-4 !w-4 !text-[16px] text-zinc-400 transition-transform">expand_more</mat-icon>
+                            </summary>
+                            <div class="space-y-2.5 border-t border-zinc-200/80 p-4 dark:border-zinc-800">
+                                <span
+                                    class="block"
+                                    [matTooltip]="allowManualDelete === false ? ('settings.dataRetention.eraseDisabled' | transloco) : ''"
+                                    [matTooltipDisabled]="allowManualDelete !== false"
+                                >
+                                    <button
+                                        type="button"
+                                        class="flex w-full items-center justify-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-rose-300 hover:bg-rose-50/50 hover:text-rose-800 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-rose-900 dark:hover:text-rose-300"
+                                        [disabled]="eraseAccessLoading || allowManualDelete === false || eraseLoading || deleteLoading"
+                                        (click)="confirmEraseData()"
+                                    >
+                                        @if (eraseLoading) {
+                                            <mat-spinner diameter="14" class="inline-block"></mat-spinner>
+                                        } @else {
+                                            <mat-icon class="!h-4 !w-4 !text-[16px]">delete_forever</mat-icon>
+                                        }
+                                        <span>{{ 'settings.dataRetention.eraseData' | transloco }}</span>
+                                    </button>
+                                </span>
+
+                                <button
+                                    type="button"
+                                    class="flex w-full items-center justify-center gap-1.5 rounded-lg border border-rose-200/90 bg-rose-50/50 px-3 py-2 text-xs font-semibold text-rose-800 transition-colors hover:bg-rose-100/60 disabled:cursor-not-allowed disabled:opacity-50 dark:border-rose-900/70 dark:bg-rose-950/30 dark:text-rose-200"
+                                    [disabled]="deleteLoading"
+                                    (click)="confirmDelete()"
+                                >
+                                    @if (deleteLoading) {
+                                        <mat-spinner diameter="14" class="inline-block"></mat-spinner>
+                                    } @else {
+                                        <mat-icon class="!h-4 !w-4 !text-[16px]">delete</mat-icon>
+                                    }
+                                    <span>{{ 'smartScan.deleteScan' | transloco }}</span>
+                                </button>
+                            </div>
+                        </details>
+                    </aside>
                 </div>
-            </div>
-        }
+            }
+        </div>
     </main>
 
-    <ng-template #eraseScanButton>
-        <span
-            class="inline-flex"
-            [matTooltip]="allowManualDelete === false ? ('settings.dataRetention.eraseDisabled' | transloco) : ''"
-            [matTooltipDisabled]="allowManualDelete !== false"
-        >
-            <button
-                mat-stroked-button
-                color="warn"
-                type="button"
-                class="rounded-full"
-                [class.pointer-events-none]="allowManualDelete === false"
-                [disabled]="eraseAccessLoading || allowManualDelete === false || eraseLoading || deleteLoading"
-                (click)="confirmEraseData()"
-            >
-                @if (eraseLoading) {
-                    <mat-spinner class="mr-2 inline-block" diameter="18"></mat-spinner>
-                } @else {
-                    <mat-icon class="icon-size-5 mr-1">delete_forever</mat-icon>
-                }
-                {{ 'settings.dataRetention.eraseData' | transloco }}
-            </button>
-        </span>
-    </ng-template>
+    <!-- Native Top-Layer Evidence Lightbox (<dialog>) -->
+    <dialog
+        #evidenceLightbox
+        closedby="any"
+        class="evidence-lightbox-dialog"
+        (click)="onLightboxClick($event)"
+    >
+        <div class="evidence-lightbox-panel" (click)="$event.stopPropagation()">
+            <div class="flex items-center justify-between border-b border-zinc-800 px-4 py-3 text-white">
+                <span class="truncate text-xs font-semibold tracking-wide">{{ lightboxTitle }}</span>
+                <button
+                    type="button"
+                    (click)="closeLightbox()"
+                    class="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
+                    aria-label="Close image preview"
+                >
+                    <mat-icon class="!h-4 !w-4 !text-[18px] !text-white">close</mat-icon>
+                </button>
+            </div>
+            @if (lightboxSrc) {
+                <div class="flex max-h-[82vh] items-center justify-center overflow-auto bg-zinc-950 p-4">
+                    <img
+                        [src]="lightboxSrc"
+                        [alt]="lightboxTitle"
+                        class="max-h-[76vh] max-w-full rounded-lg object-contain"
+                    />
+                </div>
+            }
+        </div>
+    </dialog>
 </div>

@@ -1,6 +1,6 @@
 import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
@@ -12,7 +12,9 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import {
+    extractBillingGuardError,
     hasActiveUnmigratedLegacyPlan,
+    type BillingGuardError,
     type UnifiedBillingSettingsSnapshot,
 } from '../unified-billing.util';
 import { UnifiedCreditChipComponent } from '../unified-credit-chip.component';
@@ -35,16 +37,23 @@ import { DateTime } from 'luxon';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { OnboardingService } from 'app/core/services/onboarding.service';
-import { SmartEnrollPlansService } from '../../plans/smart-enroll-plans.service';
 import {
     UsageQuotaPreviewComponent,
     type EnrollUsagePlanPreview,
-} from '../../plans/usage-quota-preview.component';
+} from '../legacy-quota/usage-quota-preview.component';
 import {
     PROJECT_SECURITY_DIALOG_PANEL_CLASS,
     ProjectSecurityModalComponent,
 } from '../project-security-modal/project-security-modal.component';
 import { ProjectDeleteDialogComponent } from '../dialogs/project-delete-dialog.component';
+import {
+    isActiveUserHumanId,
+    matchesEnrollModeFilter,
+    pickPrimaryEnrollFlow,
+    resolveEnrollModeBadge,
+    type EnrollModeBadge,
+    type EnrollModeFilter,
+} from '../onboarding-flow.util';
 import { SmartEnrollProjectsService } from '../smart-enroll-projects.service';
 import type {
     EnrollProject,
@@ -78,7 +87,6 @@ import { isIncompleteSmartAccessWizard, resumeStepIndex } from 'app/modules/smar
 })
 export class ProjectListComponent implements OnInit {
     private _clipboard = inject(Clipboard);
-    private _enrollPlansService = inject(SmartEnrollPlansService);
     private _projectsService = inject(SmartEnrollProjectsService);
     private _router = inject(Router);
     private _authGate = inject(AuthRequiredGateService);
@@ -86,15 +94,31 @@ export class ProjectListComponent implements OnInit {
     private _snackBar = inject(MatSnackBar);
     private _transloco = inject(TranslocoService);
     private _onboardingService = inject(OnboardingService);
+    private readonly _permissions = inject(StaffPermissionService);
+
     projects = signal<EnrollProject[]>([]);
     loading = signal(true);
     error = signal<string | null>(null);
-    noActivePlan = signal(false);
     activePlan = signal<EnrollUsagePlanPreview | null>(null);
     hasLegacyQuotaPlan = signal(false);
-    teaserPlan = signal<EnrollUsagePlanPreview | null>(null);
     selectedTeam = signal('');
     availableTeams = signal<TeamDto[]>([]);
+    modeFilter = signal<EnrollModeFilter>('all');
+    billingGuardError = signal<BillingGuardError | null>(null);
+    seedingDemo = signal(false);
+
+    readonly filteredProjects = computed(() => {
+        const filter = this.modeFilter();
+        return this.projects().filter((project) => matchesEnrollModeFilter(project, filter));
+    });
+
+    readonly hasHumanIdProjects = computed(() =>
+        this.projects().some((project) => resolveEnrollModeBadge(project) !== 'full_kyc')
+    );
+
+    setModeFilter(filter: EnrollModeFilter): void {
+        this.modeFilter.set(filter);
+    }
 
     onTeamFilterChange(teamId: string): void {
         this.selectedTeam.set(teamId || '');
@@ -104,6 +128,14 @@ export class ProjectListComponent implements OnInit {
 
     teamBadge(project: EnrollProject): ProjectTeamRef | null {
         return extractProjectTeam(project.team, this.availableTeams());
+    }
+
+    modeBadge(project: EnrollProject): EnrollModeBadge {
+        return resolveEnrollModeBadge(project);
+    }
+
+    isActiveUser(project: EnrollProject): boolean {
+        return isActiveUserHumanId(project);
     }
 
     ngOnInit(): void {
@@ -136,7 +168,6 @@ export class ProjectListComponent implements OnInit {
                 this.activePlan.set(
                     showLegacyQuota ? ((rows[0] as EnrollUsagePlanPreview) ?? null) : null
                 );
-                this.noActivePlan.set(false);
 
                 if (rows.length > 0) {
                     this._onboardingService.markTaskCompletedLocally('subscribe_smart_enroll');
@@ -149,7 +180,6 @@ export class ProjectListComponent implements OnInit {
             error: () => {
                 this.hasLegacyQuotaPlan.set(false);
                 this.activePlan.set(null);
-                this.noActivePlan.set(false);
                 this._loadProjects();
             },
         });
@@ -159,28 +189,55 @@ export class ProjectListComponent implements OnInit {
         this._router.navigate(['/subscription-plans'], { queryParams: { focus: 'smart-enroll' } });
     }
 
-    private readonly _permissions = inject(StaffPermissionService);
-
     /** Staff users cannot create workspace projects — list is scoped to assignments only. */
     isWorkspaceStaff(): boolean {
         return !!this._projectsService.parseStoredUser()?.staff;
     }
 
     canCreateProject(): boolean {
-        return this._permissions.can('smartEnrollProjects', 'create');
+        return (
+            this._permissions.can('smartEnrollProjects', 'create') ||
+            this._permissions.can('humanAuthn', 'create')
+        );
     }
 
     canUpdateProject(): boolean {
-        return this._permissions.can('smartEnrollProjects', 'update');
+        return (
+            this._permissions.can('smartEnrollProjects', 'update') ||
+            this._permissions.can('humanAuthn', 'update')
+        );
     }
 
     canDeleteProject(): boolean {
-        return this._permissions.can('smartEnrollProjects', 'delete');
+        return (
+            this._permissions.can('smartEnrollProjects', 'delete') ||
+            this._permissions.can('humanAuthn', 'delete')
+        );
     }
 
     /** Opens the Smart Enroll setup wizard (`/projects/new/setup/0`). */
     createProject(): void {
         this._router.navigate(['/smart-enroll/projects', 'new', 'setup', '0']);
+    }
+
+    /** Loads the unified SmartEnroll + HumanID demo project (linked with SmartFleet Live Demo). */
+    loadDemoProject(): void {
+        if (this.seedingDemo()) return;
+        this.seedingDemo.set(true);
+        this._projectsService.seedDemoProject().subscribe({
+            next: () => {
+                this.seedingDemo.set(false);
+                this._loadProjects();
+            },
+            error: () => {
+                this.seedingDemo.set(false);
+                this._snackBar.open(
+                    this._transloco.translate('smartEnrollProjects.demoSeedError'),
+                    undefined,
+                    { duration: 4000 }
+                );
+            },
+        });
     }
 
     openProject(project: EnrollProject, event?: Event): void {
@@ -253,11 +310,13 @@ export class ProjectListComponent implements OnInit {
     }
 
     /**
-     * Public Smart Enroll entry on the KYC / access host (`/sign-up/:projectId`), same as Verifik access app.
+     * Public Smart Enroll entry on the KYC / access host (`/verify/:projectId` or `/sign-up/:projectId`).
      */
     liveEnrollmentUrl(project: EnrollProject): string {
         const base = (environment.kycBaseUrl ?? '').replace(/\/+$/, '');
-        const segment = enrollmentSegment(readEnrollmentClient(this.currentFlow(project)));
+        const flow = this.currentFlow(project);
+        const isHumanIdFlow = flow?.type === 'humanAuthn' || Boolean(flow?.humanAuthn?.enabled);
+        const segment = isHumanIdFlow ? 'verify' : enrollmentSegment(readEnrollmentClient(flow));
 
         return `${base}/${segment}/${project._id}`;
     }
@@ -298,6 +357,7 @@ export class ProjectListComponent implements OnInit {
             event.source.checked = !event.source.checked;
             return;
         }
+        this.billingGuardError.set(null);
         const nextStatus = event.checked ? 'active' : 'draft';
         this._projectsService.updateProjectFlow(flow._id, { status: nextStatus }).subscribe({
             next: (res) => {
@@ -315,8 +375,20 @@ export class ProjectListComponent implements OnInit {
                     })
                 );
             },
-            error: () => {
+            error: (err) => {
                 event.source.checked = !event.checked;
+                const billingErr = extractBillingGuardError(err);
+                if (billingErr) {
+                    this.billingGuardError.set(billingErr);
+                    const ref = this._snackBar.open(
+                        this._transloco.translate(
+                            `smartEnrollProjects.billingGuard.${billingErr.code}.title`
+                        ),
+                        this._transloco.translate('smartEnrollProjects.billingGuard.addCredits'),
+                        { duration: 5000 }
+                    );
+                    ref.onAction().subscribe(() => this._router.navigate(['/add-credits']));
+                }
             },
         });
     }
@@ -326,16 +398,12 @@ export class ProjectListComponent implements OnInit {
     }
 
     currentFlow(project: EnrollProject): EnrollProjectFlow | null {
-        const flows = project.projectFlows;
-        if (!flows?.length) return null;
-        const onboardingFlows = flows.filter((f) => f.type === 'onboarding');
-        const candidates = onboardingFlows.length ? onboardingFlows : flows;
-        const active = candidates.find((f) => f.status && f.status !== 'draft');
-        return active ?? candidates[0];
+        return pickPrimaryEnrollFlow(project);
     }
 
     isV2Project(project: EnrollProject): boolean {
-        return readEnrollmentClient(this.currentFlow(project)) === 'v2';
+        const flow = this.currentFlow(project);
+        return flow?.type === 'humanAuthn' || Boolean(flow?.humanAuthn?.enabled) || readEnrollmentClient(flow) === 'v2';
     }
 
     projectStyleLabel(project: EnrollProject): string | null {
@@ -355,34 +423,6 @@ export class ProjectListComponent implements OnInit {
     formatUpdated(date?: string): string {
         if (!date) return '—';
         return DateTime.fromISO(date).toFormat('MMM dd, yyyy');
-    }
-
-    private _buildTeaserPlan(catalog: unknown[]): EnrollUsagePlanPreview {
-        const rows = catalog as Array<{
-            backgroundCheckLimit?: number;
-            basicLimit?: number;
-            code?: string;
-            emailsLimit?: number;
-            scanDocsLimit?: number;
-            validateNamesLimit?: number;
-        }>;
-        const free = rows.find((row) => row?.code === 'smart_enroll_pyg');
-        const enrolls = Number(free?.basicLimit) || 100;
-        const scans = Number(free?.scanDocsLimit) || enrolls;
-
-        return {
-            backgroundCheckCount: 0,
-            backgroundCheckLimit: Number(free?.backgroundCheckLimit) || 10,
-            basicCount: 0,
-            basicLimit: enrolls,
-            biometricsLimit: 0,
-            emailCount: 0,
-            emailsLimit: Number(free?.emailsLimit) || 25,
-            scanDocsCount: 0,
-            scanDocsLimit: scans,
-            validateNamesCount: 0,
-            validateNamesLimit: Number(free?.validateNamesLimit) || 10,
-        };
     }
 
     private _loadProjects(): void {

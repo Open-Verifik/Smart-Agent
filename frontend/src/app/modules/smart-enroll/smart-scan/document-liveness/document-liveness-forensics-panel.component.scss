@@ -1,0 +1,17 @@
+:host {
+    display: block;
+}
+
+.liveness-rerun-details {
+    summary {
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    &[open] .rerun-chevron {
+        transform: rotate(180deg);
+    }
+}

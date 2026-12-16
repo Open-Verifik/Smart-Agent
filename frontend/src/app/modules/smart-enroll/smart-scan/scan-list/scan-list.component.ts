@@ -28,6 +28,10 @@ import { DateTime } from 'luxon';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
 import { SmartScanService } from '../smart-scan.service';
 import type { DocumentValidation } from '../smart-scan.types';
+import {
+    normalizeLivenessPercent,
+    resolveDocumentLivenessObject,
+} from '../document-liveness/document-liveness-forensics.util';
 
 import {
     isPurged,
@@ -257,11 +261,26 @@ export class ScanListComponent implements OnInit {
         return DateTime.fromISO(date).toFormat('MMM dd, yyyy HH:mm');
     }
 
+    getScanLiveness(scan: DocumentValidation): { isLive: boolean; score: number } | null {
+        const liv = resolveDocumentLivenessObject(scan.documentLiveness);
+        if (!liv) return null;
+        return {
+            isLive: Boolean(liv.isLive),
+            score: normalizeLivenessPercent(liv.aggregatedScore),
+        };
+    }
+
+    getStatusDotClass(status: string): string {
+        if (status === 'ACTIVE' || status === 'ACTIVE_BUT_UNVERIFIED') return 'bg-emerald-500';
+        if (status === 'ASSESSING') return 'bg-zinc-400';
+        return 'bg-rose-500';
+    }
+
     getStatusColor(status: string): string {
-        if (status === 'ACTIVE' || status === 'ACTIVE_BUT_UNVERIFIED')
-            return 'text-green-600 bg-green-100 dark:bg-green-900/30 dark:text-green-400';
-        if (status === 'ASSESSING') return 'text-amber-600 bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400';
-        return 'text-red-600 bg-red-100 dark:bg-red-900/30 dark:text-red-400';
+        if (status === 'ACTIVE' || status === 'ACTIVE_BUT_UNVERIFIED' || status === 'ASSESSING') {
+            return 'border border-zinc-200/90 bg-white/95 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900/95 dark:text-zinc-100';
+        }
+        return 'border border-rose-200/90 bg-rose-50/95 text-rose-800 dark:border-rose-900/70 dark:bg-rose-950/90 dark:text-rose-200';
     }
 
     getStatusLabel(status: string): string {

@@ -82,6 +82,44 @@
 
     <main class="fleet-shell__main flex flex-auto flex-col px-4 py-6 sm:px-5 sm:py-8 md:px-8 md:py-8">
         <div class="mx-auto flex w-full max-w-7xl flex-col gap-6">
+            <!-- Subtle HumanID 2D/3D Live Demo launch banner -->
+            <div
+                class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-violet-200/90 bg-white px-5 py-3.5 shadow-sm dark:border-violet-500/30 dark:bg-gray-900"
+                role="region"
+                [attr.aria-label]="'smartFleet.dashboard.liveDemoTitle' | transloco"
+            >
+                <div class="flex min-w-0 items-center gap-3.5">
+                    <div
+                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300"
+                    >
+                        <mat-icon class="icon-size-5" aria-hidden="true">view_in_ar</mat-icon>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span
+                                class="inline-flex items-center rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-800 dark:bg-violet-500/20 dark:text-violet-200"
+                            >
+                                {{ 'smartFleet.dashboard.liveDemoBadge' | transloco }}
+                            </span>
+                            <h2 class="text-sm font-semibold text-stone-900 dark:text-white">
+                                {{ 'smartFleet.dashboard.liveDemoTitle' | transloco }}
+                            </h2>
+                        </div>
+                        <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                            {{ 'smartFleet.dashboard.liveDemoSubtitle' | transloco }}
+                        </p>
+                    </div>
+                </div>
+
+                <a
+                    routerLink="/smart-fleet/live-demo"
+                    class="fleet-tactile-btn inline-flex min-h-[2.5rem] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-violet-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 dark:bg-violet-500 dark:hover:bg-violet-400 dark:focus-visible:ring-offset-gray-950"
+                >
+                    <span>{{ 'smartFleet.dashboard.liveDemoCta' | transloco }}</span>
+                    <mat-icon class="icon-size-4" aria-hidden="true">arrow_forward</mat-icon>
+                </a>
+            </div>
+
             @if (isLoading() && !dashboard()) {
                 <!-- Structured skeleton matching the cockpit layout -->
                 <div
@@ -442,7 +480,8 @@
                             </div>
 
                             <a
-                                routerLink="/smart-fleet/plans"
+                                routerLink="/subscription-plans"
+                                [queryParams]="{ focus: 'smart-fleet' }"
                                 class="mt-3 inline-flex w-fit items-center gap-1 rounded-lg text-xs font-semibold text-amber-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-400"
                             >
                                 <mat-icon class="icon-size-4 text-current" aria-hidden="true">
@@ -689,7 +728,8 @@
 
                         <!-- 3. Credit shortfall / Automation coverage -->
                         <a
-                            [routerLink]="creditShortfall() ? '/add-credits' : '/smart-fleet/plans'"
+                            [routerLink]="creditShortfall() ? '/add-credits' : '/subscription-plans'"
+                            [queryParams]="creditShortfall() ? null : { focus: 'smart-fleet' }"
                             class="fleet-card-interactive flex items-start gap-3 rounded-2xl border p-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                             [ngClass]="
                                 creditShortfall()
@@ -1160,87 +1200,64 @@
                                     <h3 class="text-base font-semibold text-stone-900 dark:text-white">
                                         {{ 'smartFleet.dashboard.planTitle' | transloco }}
                                     </h3>
-                                    @if (plan(); as planData) {
+                                    @if (isSandboxMode()) {
                                         <span
-                                            class="rounded-lg bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
-                                        >
-                                            {{
-                                                (planData.paymentFailedAt
-                                                    ? 'smartFleet.plans.statusPaymentFailed'
-                                                    : planData.cancelAtPeriodEnd
-                                                      ? 'smartFleet.plans.statusCancelling'
-                                                      : 'smartFleet.plans.statusActive'
-                                                ) | transloco
-                                            }}
-                                        </span>
-                                    } @else if (isSandboxMode()) {
-                                        <span
-                                            class="rounded-lg bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
+                                            class="rounded-lg bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
                                         >
                                             {{ 'smartFleet.sandbox.badge' | transloco }}
                                         </span>
+                                    } @else if (billing()?.isPaidPlan) {
+                                        <span
+                                            class="rounded-lg bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"
+                                        >
+                                            {{ billing()?.tierLabel || plan()?.name }}
+                                        </span>
                                     } @else {
                                         <span
-                                            class="rounded-lg bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-600 dark:bg-gray-800 dark:text-stone-300"
+                                            class="rounded-lg bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-700 dark:bg-gray-800 dark:text-stone-200"
                                         >
-                                            {{ 'smartFleet.dashboard.freeTier' | transloco }}
+                                            {{ billing()?.tierLabel || 'Pay-as-you-go' }}
                                         </span>
                                     }
                                 </div>
 
-                                @if (plan(); as planData) {
-                                    <p class="mt-2 text-sm text-stone-600 dark:text-stone-300">
+                                <p class="mt-2 text-sm text-stone-600 dark:text-stone-300">
+                                    {{
+                                        'smartFleet.dashboard.planSummary'
+                                            | transloco
+                                                : {
+                                                      used: data.assets.active,
+                                                      limit: data.assets.limit
+                                                  }
+                                    }}
+                                </p>
+                                @if (plan()?.endDate) {
+                                    <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
                                         {{
-                                            'smartFleet.dashboard.planSummary'
-                                                | transloco
-                                                    : {
-                                                          used: data.assets.active,
-                                                          limit: planData.assetLimit || data.assets.limit
-                                                      }
+                                            'smartFleet.dashboard.renewsOn'
+                                                | transloco: { date: formatDate(plan()!.endDate) }
                                         }}
                                     </p>
-                                    @if (planData.endDate) {
-                                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                                            {{
-                                                'smartFleet.dashboard.renewsOn'
-                                                    | transloco: { date: formatDate(planData.endDate) }
-                                            }}
-                                        </p>
-                                    }
+                                } @else if (isSandboxMode()) {
+                                    <p class="mt-1 text-xs text-emerald-700 dark:text-emerald-300">
+                                        {{ 'smartFleet.dashboard.runwaySandbox' | transloco }}
+                                    </p>
+                                }
+                                <div class="mt-3 flex flex-wrap items-center gap-3">
                                     <a
-                                        routerLink="/smart-fleet/plans"
-                                        class="mt-3 inline-flex items-center gap-1 rounded-lg text-sm font-semibold text-amber-700 underline underline-offset-4 hover:text-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-400 dark:hover:text-amber-300"
+                                        routerLink="/subscription-plans"
+                                        [queryParams]="{ focus: 'smart-fleet' }"
+                                        class="inline-flex items-center gap-1 rounded-lg text-sm font-semibold text-indigo-700 underline underline-offset-4 hover:text-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
                                     >
                                         {{ 'smartFleet.dashboard.managePlan' | transloco }}
                                     </a>
-                                } @else {
-                                    <p class="mt-2 text-sm text-stone-600 dark:text-stone-300">
-                                        {{
-                                            'smartFleet.dashboard.planSummary'
-                                                | transloco
-                                                    : {
-                                                          used: data.assets.active,
-                                                          limit: data.assets.limit
-                                                      }
-                                        }}
-                                    </p>
-                                    @if (isSandboxMode()) {
-                                        <p class="mt-1 text-xs text-amber-800 dark:text-amber-300">
-                                            {{ 'smartFleet.plans.sandboxUnlockedTitle' | transloco }}
-                                        </p>
-                                    }
                                     <a
-                                        routerLink="/smart-fleet/plans"
-                                        class="mt-3 inline-flex items-center gap-1 rounded-lg text-sm font-semibold text-amber-700 underline underline-offset-4 hover:text-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-400 dark:hover:text-amber-300"
+                                        routerLink="/add-credits"
+                                        class="inline-flex items-center gap-1 rounded-lg text-sm font-semibold text-stone-700 underline underline-offset-4 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-500 dark:text-stone-300 dark:hover:text-white"
                                     >
-                                        {{
-                                            (isSandboxMode()
-                                                ? 'smartFleet.dashboard.managePlan'
-                                                : 'smartFleet.dashboard.upgrade'
-                                            ) | transloco
-                                        }}
+                                        {{ 'smartFleet.dashboard.addCredits' | transloco }}
                                     </a>
-                                }
+                                </div>
                             </div>
                         </section>
                     </div>
