@@ -2954,7 +2954,9 @@
         },
         "events": {
             "section_title": "전달 로그",
-            "sent": "전송 시각"
+            "sent": "전송 시각",
+            "delivery_col": "전송",
+            "copy_event_id": "이벤트 ID 복사"
         },
         "list": {
             "title": "Webhooks",
@@ -3033,6 +3035,54 @@
             "balance_details": "기간 내 성공 대 실패",
             "errorRate": "실패 비율",
             "activity": "활동"
+        },
+        "events_filter": {
+            "label": "구독 이벤트",
+            "all_events": "모든 이벤트",
+            "specific_events": "선택한 이벤트",
+            "selected_count": "{{ count }}개 선택됨",
+            "all_hint": "연결된 플로우 및 계정 제품에서 발생하는 모든 이벤트를 수신합니다.",
+            "groups_label": "이벤트 그룹 (와일드카드)",
+            "individual_label": "주요 개별 이벤트",
+            "custom_label": "사용자 지정 패턴",
+            "select_at_least_one": "이벤트를 하나 이상 선택하거나 모든 이벤트로 전환하세요."
+        },
+        "timeout": {
+            "label": "요청 타임아웃 (ms)",
+            "short_label": "타임아웃",
+            "range_hint": "2,000 – 15,000 ms (기본값 10,000)",
+            "invalid": "타임아웃은 2,000에서 15,000 ms 사이여야 합니다."
+        },
+        "signing": {
+            "title": "서명 및 보안",
+            "subtitle": "웹훅 서명 시크릿을 사용해 HMAC-SHA256으로 수신 페이로드를 검증하세요.",
+            "status_active": "HMAC-SHA256 활성",
+            "status_legacy": "서명 없음(레거시)",
+            "secret_preview_label": "활성 서명 시크릿",
+            "grace_window": "이중 키 유예 · {{ remaining }} 남음",
+            "legacy_title": "서명 없는 레거시 웹훅",
+            "legacy_description": "서명 시크릿을 생성하여 X-Verifik-Signature HMAC-SHA256 검증을 활성화하세요.",
+            "one_time_title": "지금 서명 시크릿을 복사하세요",
+            "one_time_description": "보안을 위해 이 시크릿은 한 번만 표시되며 이후 다시 확인할 수 없습니다.",
+            "header_hint": "전송 헤더: X-Verifik-Signature: t=<unix>,v1=<hex>",
+            "copy_secret": "시크릿 복사",
+            "copied_short": "복사됨",
+            "dismiss": "닫기",
+            "hmac_signed": "HMAC 서명됨",
+            "rotate_btn": "시크릿 교체",
+            "generate_btn": "시크릿 생성",
+            "rotate_confirm_title": "서명 시크릿을 교체할까요?",
+            "rotate_confirm_message": "새 서명 시크릿이 생성됩니다. 중단 없이 전환할 수 있도록 24시간 동안 이전 서명과 새 서명이 X-Verifik-Signature에 함께 전송됩니다.",
+            "generate_confirm_title": "서명 시크릿을 생성할까요?",
+            "generate_confirm_message": "이 웹훅의 새 HMAC-SHA256 서명 시크릿이 생성됩니다. 한 번만 표시되므로 즉시 복사하여 안전하게 보관하세요.",
+            "rotated_toast": "서명 시크릿이 업데이트되었습니다"
+        },
+        "test": {
+            "title": "테스트 이벤트 전송",
+            "subtitle": "이 웹훅의 시크릿으로 서명된 샘플 페이로드를 전송하여 수신 서버를 확인합니다.",
+            "event_type_label": "샘플 이벤트 유형",
+            "send_btn": "테스트 전송",
+            "headers_sent": "전송된 헤더"
         }
     },
     "smartReduce": {
@@ -14214,7 +14264,8 @@
             "smartEnrollRecords": "SmartEnroll 기록 및 컴플라이언스 요약 문서",
             "smartEnrollWebhooks": "SmartEnroll 웹훅 및 이벤트 문서",
             "smartEnrollSelfHosted": "SmartEnroll 연동 및 배포 가이드",
-            "documentLivenessScoring": "문서 라이브니스 점수, 보정 임계값 및 포렌식 분석 안내"
+            "documentLivenessScoring": "문서 라이브니스 점수, 보정 임계값 및 포렌식 분석 안내",
+            "webhooks": "웹훅 문서"
         },
         "scoringLabel": "점수 및 보정"
     }

@@ -297,8 +297,8 @@
             "description": "ADRES を通じてコロンビアの総合社会保障健康保険システム（SGSSS）への加入状況および保険給付資格を照会・検証します。"
         },
         "colombia_api_adverse_media": {
-            "title": "コロンビア — Colombia - Adverse Media Screening via Google News RSS",
-            "description": "コロンビア向けの公式検証および身元確認サービス：Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources via Google RSS."
+            "title": "コロンビア — Colombia - Adverse Media Screening",
+            "description": "コロンビア向けの公式検証および身元確認サービス：Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources."
         },
         "colombia_api_affiliations": {
             "title": "コロンビア - 健康・社会保障",
