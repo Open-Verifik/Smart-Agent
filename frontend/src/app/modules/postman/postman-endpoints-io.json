@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-11-14T03:30:31.330Z",
+  "generatedAt": "2026-12-16T19:18:19.275Z",
   "source": "verifik-backend/scripts/app-features-final.json (AppFeature.docs used by Postman About tab)",
   "locale": "en",
-  "endpointCount": 460,
-  "withDocumentedResponses": 388,
+  "endpointCount": 461,
+  "withDocumentedResponses": 389,
   "withoutDocumentedResponses": [
     "feature_kyc_solution",
     "peru_identity_lookup",
@@ -139428,17 +139428,17 @@
         }
       ]
     },
-    {
+        {
       "code": "colombia_api_adverse_media",
-      "name": "Colombia - Adverse Media Screening via Google News RSS",
-      "nameES": "Colombia - Monitoreo de Medios Adversos vía Google News RSS",
+      "name": "Colombia - Adverse Media Screening",
+      "nameES": "Colombia - Monitoreo de Medios Adversos",
       "country": "Colombia",
       "category": "background_check",
       "group": "apiRequest",
       "method": "GET",
       "url": "v2/co/media/adverse",
-      "description": "Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources via Google RSS.",
-      "price": 1.5,
+      "description": "Screen a person or company for adverse media. Send documentType with documentNumber, or fullName. Do not send both groups.",
+      "price": 0.2,
       "isAvailable": true,
       "catalogHidden": false,
       "headers": [
@@ -139461,7 +139461,8 @@
             "default": null,
             "min": null,
             "max": null,
-            "description": "Full name of the person or entity to search."
+            "description": "Full name of the person or entity. This group is an alternative to documentType and documentNumber.",
+            "dependencyGroup": "2"
           },
           {
             "field": "documentType",
@@ -139470,12 +139471,15 @@
             "enum": [
               "CC",
               "CE",
-              "NIT"
+              "NIT",
+              "TI",
+              "PAS"
             ],
             "default": null,
             "min": null,
             "max": null,
-            "description": "Document type for automated name resolution if fullName is not provided."
+            "description": "Document type. Required together with documentNumber when fullName is not sent.",
+            "dependencyGroup": "1"
           },
           {
             "field": "documentNumber",
@@ -139485,33 +139489,50 @@
             "default": null,
             "min": null,
             "max": null,
-            "description": "Document number for automated name resolution if fullName is not provided."
+            "description": "Document number without spaces or punctuation. Required together with documentType when fullName is not sent.",
+            "dependencyGroup": "1"
+          },
+          {
+            "field": "country",
+            "type": "String",
+            "required": false,
+            "enum": null,
+            "default": null,
+            "min": null,
+            "max": null,
+            "description": "Optional ISO 3166-1 alpha-2 country code. Defaults to CO on this route. Allowed with either group."
+          },
+          {
+            "field": "lang",
+            "type": "String",
+            "required": false,
+            "enum": null,
+            "default": null,
+            "min": null,
+            "max": null,
+            "description": "Optional language tag such as es-419, en, or pt-BR. Derived from country when omitted. Allowed with either group."
           }
         ],
         "documentedParams": [
           {
-            "field": "",
-            "description": "Full name of the individual or registered commercial business name. Required if `documentNumber` is omitted."
+            "field": "documentType",
+            "description": "Document group. One of CC, CE, NIT, TI, PAS. Send with documentNumber. Do not send with fullName."
           },
           {
-            "field": "",
-            "description": "National ID (CC, NIT, CE). When supplied, the API automatically resolves the official name from national registries before querying."
+            "field": "documentNumber",
+            "description": "Document group. Number without spaces or punctuation. Send with documentType. Do not send with fullName."
           },
           {
-            "field": "",
-            "description": "Document type: `CC` (default), `NIT`, `CE`, `PAS`."
+            "field": "fullName",
+            "description": "Name group. Full name of the person or entity. Do not send with documentType or documentNumber."
           },
           {
-            "field": "",
-            "description": "Regional jurisdiction filter: `co` (Colombia, default), `mx` (Mexico), `us` (United States), or `global`."
+            "field": "country",
+            "description": "Optional ISO country code. Defaults to CO. Allowed with either group."
           },
           {
-            "field": "",
-            "description": "Language of the media search: `es` (Spanish, default) or `en` (English)."
-          },
-          {
-            "field": "",
-            "description": "Maximum number of articles returned (default: `20`, maximum: `50`)."
+            "field": "lang",
+            "description": "Optional language tag. Defaults to es-419. Allowed with either group."
           }
         ]
       },
@@ -139521,142 +139542,45 @@
           "label": "200",
           "body": {
             "data": {
-              "documentType": "CC",
-              "documentNumber": "75086330",
-              "fullName": "WILVER VILLEGAS PALOMINO",
-              "hasAdverseMedia": true,
-              "totalArticles": 2,
-              "riskScore": 85,
-              "riskLevel": "HIGH",
-              "articles": [
-                {
-                  "title": "Investigación judicial por presunto lavado de activos y concierto para delinquir",
-                  "url": "https://noticias.example.com/judicial/investigacion-75086330",
-                  "publishedAt": "2023-11-10T14:30:00Z",
-                  "sourceName": "El Espectador Judicial",
-                  "matchedKeywords": [
-                    "lavado de activos",
-                    "concierto para delinquir"
-                  ],
-                  "severity": "HIGH"
-                },
-                {
-                  "title": "Apertura de proceso fiscal y medidas cautelares por irregularidades contractuales",
-                  "url": "https://noticias.example.com/fiscal/proceso-cautelar",
-                  "publishedAt": "2024-02-18T09:15:00Z",
-                  "sourceName": "Portafolio Legal",
-                  "matchedKeywords": [
-                    "medidas cautelares",
-                    "irregularidades"
-                  ],
-                  "severity": "MEDIUM"
-                }
-              ]
+              "query": {
+                "fullName": "MARIA LOPEZ",
+                "country": "CO",
+                "lang": "es-419"
+              },
+              "riskScore": 0,
+              "riskLevel": "NONE",
+              "totalArticles": 0,
+              "articles": []
+            },
+            "signature": {
+              "message": "Certified by Verifik.co"
             }
           }
         },
         {
-          "status": "404",
-          "label": "404",
+          "status": "409-missing",
+          "label": "409 (missing group)",
           "body": {
-            "code": "NotFound",
-            "message": "Record not found."
+            "code": "MissingParameter",
+            "message": "missing fullName or documentType|documentNumber"
           }
         },
         {
-          "status": "409",
-          "label": "409",
+          "status": "409-mixed",
+          "label": "409 (mixed groups)",
           "body": {
             "code": "MissingParameter",
-            "message": "missing documentNumber or fullName\n"
+            "message": "send either fullName or documentType|documentNumber, not both"
           }
         }
       ],
-      "descriptionES": "Búsqueda y monitoreo en fuentes de noticias sobre lavado de activos, corrupción, fraude, capturas y procesos penales.",
+      "descriptionES": "Consulta medios adversos de una persona o empresa. Envíe documentType con documentNumber, o fullName. No envíe ambos grupos.",
       "docs": {
-        "es": {
-          "title": "Búsqueda en Medios Adversos — Google News RSS",
-          "description": "Monitoreo y detección de noticias adversas, investigaciones penales, fraudes, lavado de activos y delitos financieros mediante indexación en tiempo real de fuentes informativas y medios de prensa.",
-          "overview": "El endpoint de **Medios Adversos (Adverse Media)** de Verifik proporciona una solución automatizada para el escaneo y detección en tiempo real de noticias negativas, investigaciones judiciales, acusaciones de fraude, corrupción, narcotráfico o lavado de activos vinculadas a una persona natural o entidad corporativa.\n\nA través de la indexación de noticias públicas y medios de comunicación oficiales y de alta reputación, este servicio procesa el contenido, calcula un **Puntaje de Riesgo Reputacional (Risk Score de 0 a 100)** y clasifica el nivel de severidad del hallazgo (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`).\n\n---\n\n- **Debida Diligencia Intensificada (EDD - Enhanced Due Diligence):** Requisito fundamental en normativas internacionales GAFI / FATF y normativas locales (SAGRILAFT, SARLAFT, SIPLAFT) para clientes, contrapartes o PEPs con factores de riesgo reputacional.\n- **Onboarding de Personas Expuestas Políticamente (PEPs):** Identificación temprana de investigaciones en curso por parte de autoridades fiscales, penales o disciplinarias antes de que exista una condena formal.\n- **Prevención de Fraude y Riesgo de Contraparte:** Detección de investigaciones preliminares de la Fiscalía o autoridades judiciales reportadas en medios de comunicación.\n\n---\n\n*Ruta alterna global:* `GET https://api.verifik.co/v2/media/google-rss`",
-          "headers": [
-            {
-              "name": "Accept",
-              "value": "application/json",
-              "description": "Formato de respuesta JSON"
-            },
-            {
-              "name": "Authorization",
-              "value": "Bearer <token>",
-              "description": "Token JWT de autenticación en Verifik"
-            }
-          ],
-          "params": [
-            {
-              "field": "",
-              "description": "Nombre completo de la persona natural o razón social de la entidad (ej. `\"MAICOL ANGELO GARZON DIAZ\"`)."
-            },
-            {
-              "field": "",
-              "description": "Código de país ISO de 2 letras (por defecto `co`). Configura el alcance geográfico de los medios de prensa a consultar."
-            },
-            {
-              "field": "",
-              "description": "Palabras clave negativas adicionales o personalizadas separadas por operadores booleanos. Si se omite, se aplica el filtro estándar de riesgo: `fraude OR captura OR fiscalia OR delito OR corrupcion OR lavado`."
-            },
-            {
-              "field": "",
-              "description": "Número máximo de artículos adversos a retornar (valor predeterminado: `20`, máximo: `100`)."
-            }
-          ],
-          "requestExamples": [
-            {
-              "lang": "javascript",
-              "label": "Node.js (JavaScript)",
-              "language": "javascript",
-              "code": "const options = {\n  method: \"GET\",\n  url: \"https://api.verifik.co/v2/co/media/adverse\",\n  params: {\n    fullName: \"MAICOL ANGELO GARZON DIAZ\",\n    country: \"co\",\n    limit: 10,\n  },\n  headers: {\n    Accept: \"application/json\",\n    Authorization: \"Bearer <tu_token>\",\n  },\n};\n\ntry {\n  const { data } = await axios.request(options);\n  console.log(JSON.stringify(data, null, 2));\n} catch (error) {\n  console.error(\"Error al consultar Medios Adversos:\", error.response?.data || error.message);\n}"
-            },
-            {
-              "lang": "python",
-              "label": "Python",
-              "language": "python",
-              "code": "url = \"https://api.verifik.co/v2/co/media/adverse\"\n\nheaders = {\n    \"Accept\": \"application/json\",\n    \"Authorization\": \"Bearer <tu_token>\"\n}\n\nparams = {\n    \"fullName\": \"MAICOL ANGELO GARZON DIAZ\",\n    \"country\": \"co\",\n    \"limit\": 10\n}\n\nresponse = requests.get(url, headers=headers, params=params)\nprint(response.json())"
-            },
-            {
-              "lang": "curl",
-              "label": "cURL",
-              "language": "bash",
-              "code": "curl -X GET \"https://api.verifik.co/v2/co/media/adverse?fullName=MAICOL%20ANGELO%20GARZON%20DIAZ&country=co&limit=10\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer <tu_token>\""
-            }
-          ],
-          "responses": [
-            {
-              "status": "200-adverse",
-              "label": "200 (Con Medios Adversos / Riesgo Detectado)",
-              "body": "{\n  \"data\": {\n    \"fullName\": \"MAICOL ANGELO GARZON DIAZ\",\n    \"country\": \"CO\",\n    \"hasAdverseMedia\": true,\n    \"totalArticles\": 2,\n    \"riskScore\": 85,\n    \"riskLevel\": \"HIGH\",\n    \"articles\": [\n      {\n        \"title\": \"Fiscalía imputa cargos por presunto fraude y lavado de activos\",\n        \"link\": \"https://news.google.com/articles/CAIiEO1w48...\",\n        \"pubDate\": \"2026-08-14T14:20:00.000Z\",\n        \"source\": \"El Espectador\",\n        \"snippet\": \"La Fiscalía General de la Nación formuló pliego acusatorio formal contra los implicados...\",\n        \"matchedKeywords\": [\"fraude\", \"lavado\", \"fiscalia\"]\n      },\n      {\n        \"title\": \"Capturan a presuntos cabecillas de red de desfalco financiero\",\n        \"link\": \"https://news.google.com/articles/CAIiEP2k91...\",\n        \"pubDate\": \"2026-08-15T09:10:00.000Z\",\n        \"source\": \"El Tiempo\",\n        \"snippet\": \"En operativo conjunto de la Policía y el CTI se logró la captura...\",\n        \"matchedKeywords\": [\"captura\", \"delito\"]\n      }\n    ]\n  },\n  \"signature\": {\n    \"dateTime\": \"2026-10-30 18:30:00\",\n    \"message\": \"Certified by Verifik.co\"\n  }\n}"
-            },
-            {
-              "status": "200-clean",
-              "label": "200 (Sin Coincidencias Adversas / Registro Limpio)",
-              "body": "{\n  \"data\": {\n    \"fullName\": \"PEDRO PABLO PEREZ LIMPIO\",\n    \"country\": \"CO\",\n    \"hasAdverseMedia\": false,\n    \"totalArticles\": 0,\n    \"riskScore\": 0,\n    \"riskLevel\": \"LOW\",\n    \"articles\": []\n  },\n  \"signature\": {\n    \"dateTime\": \"2026-10-30 18:30:00\",\n    \"message\": \"Certified by Verifik.co\"\n  }\n}"
-            },
-            {
-              "status": "400",
-              "label": "400 (Nombre Requerido)",
-              "body": "{\n  \"error\": {\n    \"message\": \"The parameter fullName or name is required\",\n    \"code\": \"MISSING_REQUIRED_PARAMETER\"\n  }\n}"
-            }
-          ],
-          "notes": []
-        },
         "en": {
-          "title": "Adverse Media & Google News RSS",
-          "description": "Real-time adverse media and negative news screening for AML/CFT compliance, cross-referencing subjects against financial crime and corruption news feeds.",
-          "overview": "Under **Financial Action Task Force (FATF / GAFI)** recommendations and statutory Anti-Money Laundering and Counter-Terrorist Financing (AML/CFT) regulations, adverse media screening is essential to detect illicit activities before formal convictions or judicial indictments appear on public registries.\n\nVerifik's Adverse Media API performs real-time searches across indexed news articles, regulatory press releases, and investigative journalism reports via Google News RSS feeds, combining subject names with targeted legal and criminal typologies. The API extracts sentiment, filters false positives, deduplicates headlines, and computes a standardized **AML Risk Score (0–100)**.\n\n---\n\nThe engine automatically expands queries with localized multi-language criminal taxonomy keywords:\n\n- **Financial & Corporate Crimes:** Fraud (*estafa*), embezzlement (*peculado*), bribery (*soborno*), tax evasion (*evasión fiscal*), Ponzi schemes (*captación ilegal*).\n- **AML / CFT:** Money laundering (*lavado de activos*), terrorism financing (*financiación del terrorismo*), shell companies (*empresas de fachada*).\n- **Public Corruption:** Bid-rigging (*cartelización*), influence peddling (*tráfico de influencias*), illicit enrichment (*enriquecimiento ilícito*).\n- **Organized Crime & Penal:** Drug trafficking (*narcotráfico*), extortion (*extorsión*), asset forfeiture (*extinción de dominio*), arrest warrants (*orden de captura*).\n\n---\n\n*Global multi-region news search route:* `GET https://api.verifik.co/v2/media/google-rss`",
+          "title": "Colombia — Adverse media",
+          "description": "Screen adverse media by document or by full name. The two groups are mutually exclusive.",
+          "overview": "Search news for adverse-media mentions tied to a person or company.\n\nSend **one** of these groups:\n\n- **Document:** `documentType` and `documentNumber`\n- **Name:** `fullName`\n\nDo not send both groups in the same request. `country` and `lang` are optional and may be sent with either group. On this Colombia route they default to `CO` and `es-419`.\n\nThe response includes a risk score from 0 to 100 and a risk level of `NONE`, `LOW`, `MEDIUM`, or `HIGH`.",
           "headers": [
-            {
-              "name": "Content-Type",
-              "value": "application/json",
-              "description": ""
-            },
             {
               "name": "Accept",
               "value": "application/json",
@@ -139670,79 +139594,67 @@
           ],
           "params": [
             {
-              "field": "",
-              "description": "Full name of the individual or registered commercial business name. Required if `documentNumber` is omitted."
+              "field": "documentType",
+              "description": "Document group. One of CC, CE, NIT, TI, PAS. Send with documentNumber. Do not send with fullName."
             },
             {
-              "field": "",
-              "description": "National ID (CC, NIT, CE). When supplied, the API automatically resolves the official name from national registries before querying."
+              "field": "documentNumber",
+              "description": "Document group. Number without spaces or punctuation. Send with documentType. Do not send with fullName."
             },
             {
-              "field": "",
-              "description": "Document type: `CC` (default), `NIT`, `CE`, `PAS`."
+              "field": "fullName",
+              "description": "Name group. Full name of the person or entity. Do not send with documentType or documentNumber."
             },
             {
-              "field": "",
-              "description": "Regional jurisdiction filter: `co` (Colombia, default), `mx` (Mexico), `us` (United States), or `global`."
+              "field": "country",
+              "description": "Optional ISO country code. Defaults to CO. Allowed with either group."
             },
             {
-              "field": "",
-              "description": "Language of the media search: `es` (Spanish, default) or `en` (English)."
-            },
-            {
-              "field": "",
-              "description": "Maximum number of articles returned (default: `20`, maximum: `50`)."
+              "field": "lang",
+              "description": "Optional language tag. Defaults to es-419. Allowed with either group."
             }
           ],
           "requestExamples": [
             {
-              "lang": "javascript",
-              "label": "Node.js / JavaScript",
+              "lang": "document",
+              "label": "By document",
               "language": "javascript",
-              "code": "const options = {\n  method: \"GET\",\n  url: \"https://api.verifik.co/v2/co/media/adverse\",\n  params: {\n    fullName: \"PEDRO PABLO RAMIREZ GOMEZ\",\n    country: \"co\",\n    lang: \"es\",\n  },\n  headers: {\n    Accept: \"application/json\",\n    Authorization: \"Bearer <your_token>\",\n  },\n};\n\ntry {\n  const { data } = await axios.request(options);\n  console.log(data);\n} catch (error) {\n  console.error(error.response ? error.response.data : error.message);\n}"
+              "code": "const options = {\n  method: \"GET\",\n  url: \"https://api.verifik.co/v2/co/media/adverse\",\n  params: { documentType: \"CC\", documentNumber: \"12345678\", country: \"CO\", lang: \"es-419\" },\n  headers: { Accept: \"application/json\", Authorization: \"Bearer <token>\" },\n};\n\nconst { data } = await axios.request(options);\nconsole.log(data);"
             },
             {
-              "lang": "python",
-              "label": "Python",
-              "language": "python",
-              "code": "conn = http.client.HTTPSConnection(\"api.verifik.co\")\nparams = urllib.parse.urlencode({\n    \"fullName\": \"PEDRO PABLO RAMIREZ GOMEZ\",\n    \"country\": \"co\",\n    \"lang\": \"es\"\n})\nheaders = {\n    \"Accept\": \"application/json\",\n    \"Authorization\": \"Bearer <your_token>\"\n}\n\nconn.request(\"GET\", f\"/v2/co/media/adverse?{params}\", headers=headers)\nres = conn.getresponse()\ndata = res.read()\n\nprint(json.loads(data.decode(\"utf-8\")))"
-            },
-            {
-              "lang": "curl",
-              "label": "cURL",
-              "language": "bash",
-              "code": "curl -X GET \"https://api.verifik.co/v2/co/media/adverse?fullName=PEDRO%20PABLO%20RAMIREZ%20GOMEZ&country=co&lang=es\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer <your_token>\""
+              "lang": "fullName",
+              "label": "By full name",
+              "language": "javascript",
+              "code": "const options = {\n  method: \"GET\",\n  url: \"https://api.verifik.co/v2/co/media/adverse\",\n  params: { fullName: \"MARIA LOPEZ\", country: \"CO\", lang: \"es-419\" },\n  headers: { Accept: \"application/json\", Authorization: \"Bearer <token>\" },\n};\n\nconst { data } = await axios.request(options);\nconsole.log(data);"
             }
           ],
           "responses": [
             {
-              "status": "200-adverse",
-              "label": "200 (Adverse Media Detected - High Risk)",
-              "body": "{\n  \"data\": {\n    \"fullName\": \"PEDRO PABLO RAMIREZ GOMEZ\",\n    \"hasAdverseMedia\": true,\n    \"riskScore\": 85,\n    \"riskLevel\": \"HIGH\",\n    \"totalArticles\": 2,\n    \"matchedKeywords\": [\n      \"captura\",\n      \"fiscalia\",\n      \"lavado de activos\",\n      \"extincion de dominio\"\n    ],\n    \"articles\": [\n      {\n        \"title\": \"Fiscalía ocupó bienes por presunto lavado de activos en Bogotá\",\n        \"url\": \"https://www.eltiempo.com/justicia/investigacion-lavado-activos-bogota-2025\",\n        \"sourceName\": \"El Tiempo\",\n        \"publishedAt\": \"2025-08-14T14:32:00.000Z\",\n        \"snippet\": \"En operativo conjunto con la Policía Judicial, fue ordenada la captura de presuntos implicados vinculados a operaciones comerciales irregulares...\",\n        \"matchedKeywords\": [\"fiscalia\", \"captura\", \"lavado de activos\"],\n        \"severity\": \"HIGH\"\n      },\n      {\n        \"title\": \"Medida cautelar sobre activos societarios en investigación financiera\",\n        \"url\": \"https://www.elespectador.com/judicial/medida-cautelar-sociedades-2025\",\n        \"sourceName\": \"El Espectador\",\n        \"publishedAt\": \"2025-06-20T09:15:00.000Z\",\n        \"snippet\": \"Sociedades vinculadas entraron a proceso de extinción de dominio por solicitud de autoridades judiciales...\",\n        \"matchedKeywords\": [\"extincion de dominio\"],\n        \"severity\": \"MEDIUM\"\n      }\n    ]\n  },\n  \"signature\": {\n    \"dateTime\": \"2026-10-30 20:30:00\",\n    \"message\": \"Certified by Verifik.co\"\n  }\n}"
+              "status": "200",
+              "label": "200",
+              "body": "{\n  \"data\": {\n    \"query\": { \"fullName\": \"MARIA LOPEZ\", \"country\": \"CO\", \"lang\": \"es-419\" },\n    \"riskScore\": 0,\n    \"riskLevel\": \"NONE\",\n    \"totalArticles\": 0,\n    \"articles\": []\n  },\n  \"signature\": { \"message\": \"Certified by Verifik.co\" }\n}"
             },
             {
-              "status": "200-clean",
-              "label": "200 (Clean / No Adverse Media)",
-              "body": "{\n  \"data\": {\n    \"fullName\": \"MARIA FERNANDA ROJAS\",\n    \"hasAdverseMedia\": false,\n    \"riskScore\": 0,\n    \"riskLevel\": \"LOW\",\n    \"totalArticles\": 0,\n    \"matchedKeywords\": [],\n    \"articles\": []\n  },\n  \"signature\": {\n    \"dateTime\": \"2026-10-30 20:30:00\",\n    \"message\": \"Certified by Verifik.co\"\n  }\n}"
+              "status": "409-missing",
+              "label": "409 (missing group)",
+              "body": "{\n  \"code\": \"MissingParameter\",\n  \"message\": \"missing fullName or documentType|documentNumber\"\n}"
             },
             {
-              "status": "409",
-              "label": "409 (Missing Query Parameters)",
-              "body": "{\n  \"code\": \"MissingParameter\",\n  \"message\": \"Either fullName or documentNumber must be provided\"\n}"
+              "status": "409-mixed",
+              "label": "409 (mixed groups)",
+              "body": "{\n  \"code\": \"MissingParameter\",\n  \"message\": \"send either fullName or documentType|documentNumber, not both\"\n}"
             }
           ],
-          "notes": []
+          "notes": [
+            "Use the document group or the name group. A request that includes both is rejected.",
+            "country and lang are optional modifiers and are not a third identity group."
+          ]
         },
-        "fr": {
-          "title": "Colombie — Colombia - Adverse Media Screening via Google News RSS",
-          "description": "Service officiel de vérification et de validation pour Colombie : Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources via Google RSS.",
-          "overview": "Service officiel de vérification et de validation pour Colombie : Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources via Google RSS.",
+        "es": {
+          "title": "Colombia — Medios adversos",
+          "description": "Consulta medios adversos por documento o por nombre completo. Los dos grupos se excluyen.",
+          "overview": "Busca menciones adversas en noticias para una persona o empresa.\n\nEnvíe **uno** de estos grupos:\n\n- **Documento:** `documentType` y `documentNumber`\n- **Nombre:** `fullName`\n\nNo envíe ambos grupos en la misma solicitud. `country` y `lang` son opcionales y se pueden enviar con cualquiera de los dos. En esta ruta de Colombia el valor por defecto es `CO` y `es-419`.\n\nLa respuesta incluye un puntaje de riesgo de 0 a 100 y un nivel `NONE`, `LOW`, `MEDIUM` o `HIGH`.",
           "headers": [
-            {
-              "name": "Content-Type",
-              "value": "application/json",
-              "description": ""
-            },
             {
               "name": "Accept",
               "value": "application/json",
@@ -139756,412 +139668,61 @@
           ],
           "params": [
             {
-              "field": "",
-              "description": ""
+              "field": "documentType",
+              "description": "Grupo de documento. Uno de CC, CE, NIT, TI, PAS. Envíelo con documentNumber. No lo envíe con fullName."
             },
             {
-              "field": "",
-              "description": ""
+              "field": "documentNumber",
+              "description": "Grupo de documento. Número sin espacios ni puntuación. Envíelo con documentType. No lo envíe con fullName."
             },
             {
-              "field": "",
-              "description": ""
+              "field": "fullName",
+              "description": "Grupo de nombre. Nombre completo de la persona o entidad. No lo envíe con documentType ni documentNumber."
             },
             {
-              "field": "",
-              "description": ""
+              "field": "country",
+              "description": "Código de país ISO opcional. Por defecto CO. Permitido con cualquiera de los dos grupos."
             },
             {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
+              "field": "lang",
+              "description": "Etiqueta de idioma opcional. Por defecto es-419. Permitida con cualquiera de los dos grupos."
             }
           ],
           "requestExamples": [
             {
-              "lang": "javascript",
-              "label": "Node.js / JavaScript",
+              "lang": "document",
+              "label": "Por documento",
               "language": "javascript",
-              "code": "const options = {\n  method: \"GET\",\n  url: \"https://api.verifik.co/v2/co/media/adverse\",\n  params: {\n    fullName: \"PEDRO PABLO RAMIREZ GOMEZ\",\n    country: \"co\",\n    lang: \"es\",\n  },\n  headers: {\n    Accept: \"application/json\",\n    Authorization: \"Bearer <your_token>\",\n  },\n};\n\ntry {\n  const { data } = await axios.request(options);\n  console.log(data);\n} catch (error) {\n  console.error(error.response ? error.response.data : error.message);\n}"
+              "code": "const options = {\n  method: \"GET\",\n  url: \"https://api.verifik.co/v2/co/media/adverse\",\n  params: { documentType: \"CC\", documentNumber: \"12345678\", country: \"CO\", lang: \"es-419\" },\n  headers: { Accept: \"application/json\", Authorization: \"Bearer <token>\" },\n};\n\nconst { data } = await axios.request(options);\nconsole.log(data);"
             },
             {
-              "lang": "python",
-              "label": "Python",
-              "language": "python",
-              "code": "conn = http.client.HTTPSConnection(\"api.verifik.co\")\nparams = urllib.parse.urlencode({\n    \"fullName\": \"PEDRO PABLO RAMIREZ GOMEZ\",\n    \"country\": \"co\",\n    \"lang\": \"es\"\n})\nheaders = {\n    \"Accept\": \"application/json\",\n    \"Authorization\": \"Bearer <your_token>\"\n}\n\nconn.request(\"GET\", f\"/v2/co/media/adverse?{params}\", headers=headers)\nres = conn.getresponse()\ndata = res.read()\n\nprint(json.loads(data.decode(\"utf-8\")))"
-            },
-            {
-              "lang": "curl",
-              "label": "cURL",
-              "language": "bash",
-              "code": "curl -X GET \"https://api.verifik.co/v2/co/media/adverse?fullName=PEDRO%20PABLO%20RAMIREZ%20GOMEZ&country=co&lang=es\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer <your_token>\""
+              "lang": "fullName",
+              "label": "Por nombre",
+              "language": "javascript",
+              "code": "const options = {\n  method: \"GET\",\n  url: \"https://api.verifik.co/v2/co/media/adverse\",\n  params: { fullName: \"MARIA LOPEZ\", country: \"CO\", lang: \"es-419\" },\n  headers: { Accept: \"application/json\", Authorization: \"Bearer <token>\" },\n};\n\nconst { data } = await axios.request(options);\nconsole.log(data);"
             }
           ],
           "responses": [
             {
-              "status": "200-adverse",
-              "label": "200 (Adverse Media Detected - High Risk)",
-              "body": "{\n  \"data\": {\n    \"fullName\": \"PEDRO PABLO RAMIREZ GOMEZ\",\n    \"hasAdverseMedia\": true,\n    \"riskScore\": 85,\n    \"riskLevel\": \"HIGH\",\n    \"totalArticles\": 2,\n    \"matchedKeywords\": [\n      \"captura\",\n      \"fiscalia\",\n      \"lavado de activos\",\n      \"extincion de dominio\"\n    ],\n    \"articles\": [\n      {\n        \"title\": \"Fiscalía ocupó bienes por presunto lavado de activos en Bogotá\",\n        \"url\": \"https://www.eltiempo.com/justicia/investigacion-lavado-activos-bogota-2025\",\n        \"sourceName\": \"El Tiempo\",\n        \"publishedAt\": \"2025-08-14T14:32:00.000Z\",\n        \"snippet\": \"En operativo conjunto con la Policía Judicial, fue ordenada la captura de presuntos implicados vinculados a operaciones comerciales irregulares...\",\n        \"matchedKeywords\": [\"fiscalia\", \"captura\", \"lavado de activos\"],\n        \"severity\": \"HIGH\"\n      },\n      {\n        \"title\": \"Medida cautelar sobre activos societarios en investigación financiera\",\n        \"url\": \"https://www.elespectador.com/judicial/medida-cautelar-sociedades-2025\",\n        \"sourceName\": \"El Espectador\",\n        \"publishedAt\": \"2025-06-20T09:15:00.000Z\",\n        \"snippet\": \"Sociedades vinculadas entraron a proceso de extinción de dominio por solicitud de autoridades judiciales...\",\n        \"matchedKeywords\": [\"extincion de dominio\"],\n        \"severity\": \"MEDIUM\"\n      }\n    ]\n  },\n  \"signature\": {\n    \"dateTime\": \"2026-10-30 20:30:00\",\n    \"message\": \"Certified by Verifik.co\"\n  }\n}"
+              "status": "200",
+              "label": "200",
+              "body": "{\n  \"data\": {\n    \"query\": { \"fullName\": \"MARIA LOPEZ\", \"country\": \"CO\", \"lang\": \"es-419\" },\n    \"riskScore\": 0,\n    \"riskLevel\": \"NONE\",\n    \"totalArticles\": 0,\n    \"articles\": []\n  },\n  \"signature\": { \"message\": \"Certified by Verifik.co\" }\n}"
             },
             {
-              "status": "200-clean",
-              "label": "200 (Clean / No Adverse Media)",
-              "body": "{\n  \"data\": {\n    \"fullName\": \"MARIA FERNANDA ROJAS\",\n    \"hasAdverseMedia\": false,\n    \"riskScore\": 0,\n    \"riskLevel\": \"LOW\",\n    \"totalArticles\": 0,\n    \"matchedKeywords\": [],\n    \"articles\": []\n  },\n  \"signature\": {\n    \"dateTime\": \"2026-10-30 20:30:00\",\n    \"message\": \"Certified by Verifik.co\"\n  }\n}"
+              "status": "409-missing",
+              "label": "409 (grupo faltante)",
+              "body": "{\n  \"code\": \"MissingParameter\",\n  \"message\": \"missing fullName or documentType|documentNumber\"\n}"
             },
             {
-              "status": "409",
-              "label": "409 (Missing Query Parameters)",
-              "body": "{\n  \"code\": \"MissingParameter\",\n  \"message\": \"Either fullName or documentNumber must be provided\"\n}"
+              "status": "409-mixed",
+              "label": "409 (grupos mezclados)",
+              "body": "{\n  \"code\": \"MissingParameter\",\n  \"message\": \"send either fullName or documentType|documentNumber, not both\"\n}"
             }
           ],
-          "notes": []
-        },
-        "ja": {
-          "title": "コロンビア — Colombia - Adverse Media Screening via Google News RSS",
-          "description": "コロンビア向けの公式検証および身元確認サービス：Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources via Google RSS.",
-          "overview": "コロンビア向けの公式検証および身元確認サービス：Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources via Google RSS.",
-          "headers": [
-            {
-              "name": "Content-Type",
-              "value": "application/json",
-              "description": ""
-            },
-            {
-              "name": "Accept",
-              "value": "application/json",
-              "description": ""
-            },
-            {
-              "name": "Authorization",
-              "value": "Bearer <token>",
-              "description": ""
-            }
-          ],
-          "params": [
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            }
-          ],
-          "requestExamples": [
-            {
-              "lang": "javascript",
-              "label": "Node.js / JavaScript",
-              "language": "javascript",
-              "code": "const options = {\n  method: \"GET\",\n  url: \"https://api.verifik.co/v2/co/media/adverse\",\n  params: {\n    fullName: \"PEDRO PABLO RAMIREZ GOMEZ\",\n    country: \"co\",\n    lang: \"es\",\n  },\n  headers: {\n    Accept: \"application/json\",\n    Authorization: \"Bearer <your_token>\",\n  },\n};\n\ntry {\n  const { data } = await axios.request(options);\n  console.log(data);\n} catch (error) {\n  console.error(error.response ? error.response.data : error.message);\n}"
-            },
-            {
-              "lang": "python",
-              "label": "Python",
-              "language": "python",
-              "code": "conn = http.client.HTTPSConnection(\"api.verifik.co\")\nparams = urllib.parse.urlencode({\n    \"fullName\": \"PEDRO PABLO RAMIREZ GOMEZ\",\n    \"country\": \"co\",\n    \"lang\": \"es\"\n})\nheaders = {\n    \"Accept\": \"application/json\",\n    \"Authorization\": \"Bearer <your_token>\"\n}\n\nconn.request(\"GET\", f\"/v2/co/media/adverse?{params}\", headers=headers)\nres = conn.getresponse()\ndata = res.read()\n\nprint(json.loads(data.decode(\"utf-8\")))"
-            },
-            {
-              "lang": "curl",
-              "label": "cURL",
-              "language": "bash",
-              "code": "curl -X GET \"https://api.verifik.co/v2/co/media/adverse?fullName=PEDRO%20PABLO%20RAMIREZ%20GOMEZ&country=co&lang=es\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer <your_token>\""
-            }
-          ],
-          "responses": [
-            {
-              "status": "200-adverse",
-              "label": "200 (Adverse Media Detected - High Risk)",
-              "body": "{\n  \"data\": {\n    \"fullName\": \"PEDRO PABLO RAMIREZ GOMEZ\",\n    \"hasAdverseMedia\": true,\n    \"riskScore\": 85,\n    \"riskLevel\": \"HIGH\",\n    \"totalArticles\": 2,\n    \"matchedKeywords\": [\n      \"captura\",\n      \"fiscalia\",\n      \"lavado de activos\",\n      \"extincion de dominio\"\n    ],\n    \"articles\": [\n      {\n        \"title\": \"Fiscalía ocupó bienes por presunto lavado de activos en Bogotá\",\n        \"url\": \"https://www.eltiempo.com/justicia/investigacion-lavado-activos-bogota-2025\",\n        \"sourceName\": \"El Tiempo\",\n        \"publishedAt\": \"2025-08-14T14:32:00.000Z\",\n        \"snippet\": \"En operativo conjunto con la Policía Judicial, fue ordenada la captura de presuntos implicados vinculados a operaciones comerciales irregulares...\",\n        \"matchedKeywords\": [\"fiscalia\", \"captura\", \"lavado de activos\"],\n        \"severity\": \"HIGH\"\n      },\n      {\n        \"title\": \"Medida cautelar sobre activos societarios en investigación financiera\",\n        \"url\": \"https://www.elespectador.com/judicial/medida-cautelar-sociedades-2025\",\n        \"sourceName\": \"El Espectador\",\n        \"publishedAt\": \"2025-06-20T09:15:00.000Z\",\n        \"snippet\": \"Sociedades vinculadas entraron a proceso de extinción de dominio por solicitud de autoridades judiciales...\",\n        \"matchedKeywords\": [\"extincion de dominio\"],\n        \"severity\": \"MEDIUM\"\n      }\n    ]\n  },\n  \"signature\": {\n    \"dateTime\": \"2026-10-30 20:30:00\",\n    \"message\": \"Certified by Verifik.co\"\n  }\n}"
-            },
-            {
-              "status": "200-clean",
-              "label": "200 (Clean / No Adverse Media)",
-              "body": "{\n  \"data\": {\n    \"fullName\": \"MARIA FERNANDA ROJAS\",\n    \"hasAdverseMedia\": false,\n    \"riskScore\": 0,\n    \"riskLevel\": \"LOW\",\n    \"totalArticles\": 0,\n    \"matchedKeywords\": [],\n    \"articles\": []\n  },\n  \"signature\": {\n    \"dateTime\": \"2026-10-30 20:30:00\",\n    \"message\": \"Certified by Verifik.co\"\n  }\n}"
-            },
-            {
-              "status": "409",
-              "label": "409 (Missing Query Parameters)",
-              "body": "{\n  \"code\": \"MissingParameter\",\n  \"message\": \"Either fullName or documentNumber must be provided\"\n}"
-            }
-          ],
-          "notes": []
-        },
-        "ko": {
-          "title": "콜롬비아 — Colombia - Adverse Media Screening via Google News RSS",
-          "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources via Google RSS.",
-          "overview": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources via Google RSS.",
-          "headers": [
-            {
-              "name": "Content-Type",
-              "value": "application/json",
-              "description": ""
-            },
-            {
-              "name": "Accept",
-              "value": "application/json",
-              "description": ""
-            },
-            {
-              "name": "Authorization",
-              "value": "Bearer <token>",
-              "description": ""
-            }
-          ],
-          "params": [
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            }
-          ],
-          "requestExamples": [
-            {
-              "lang": "javascript",
-              "label": "Node.js / JavaScript",
-              "language": "javascript",
-              "code": "const options = {\n  method: \"GET\",\n  url: \"https://api.verifik.co/v2/co/media/adverse\",\n  params: {\n    fullName: \"PEDRO PABLO RAMIREZ GOMEZ\",\n    country: \"co\",\n    lang: \"es\",\n  },\n  headers: {\n    Accept: \"application/json\",\n    Authorization: \"Bearer <your_token>\",\n  },\n};\n\ntry {\n  const { data } = await axios.request(options);\n  console.log(data);\n} catch (error) {\n  console.error(error.response ? error.response.data : error.message);\n}"
-            },
-            {
-              "lang": "python",
-              "label": "Python",
-              "language": "python",
-              "code": "conn = http.client.HTTPSConnection(\"api.verifik.co\")\nparams = urllib.parse.urlencode({\n    \"fullName\": \"PEDRO PABLO RAMIREZ GOMEZ\",\n    \"country\": \"co\",\n    \"lang\": \"es\"\n})\nheaders = {\n    \"Accept\": \"application/json\",\n    \"Authorization\": \"Bearer <your_token>\"\n}\n\nconn.request(\"GET\", f\"/v2/co/media/adverse?{params}\", headers=headers)\nres = conn.getresponse()\ndata = res.read()\n\nprint(json.loads(data.decode(\"utf-8\")))"
-            },
-            {
-              "lang": "curl",
-              "label": "cURL",
-              "language": "bash",
-              "code": "curl -X GET \"https://api.verifik.co/v2/co/media/adverse?fullName=PEDRO%20PABLO%20RAMIREZ%20GOMEZ&country=co&lang=es\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer <your_token>\""
-            }
-          ],
-          "responses": [
-            {
-              "status": "200-adverse",
-              "label": "200 (Adverse Media Detected - High Risk)",
-              "body": "{\n  \"data\": {\n    \"fullName\": \"PEDRO PABLO RAMIREZ GOMEZ\",\n    \"hasAdverseMedia\": true,\n    \"riskScore\": 85,\n    \"riskLevel\": \"HIGH\",\n    \"totalArticles\": 2,\n    \"matchedKeywords\": [\n      \"captura\",\n      \"fiscalia\",\n      \"lavado de activos\",\n      \"extincion de dominio\"\n    ],\n    \"articles\": [\n      {\n        \"title\": \"Fiscalía ocupó bienes por presunto lavado de activos en Bogotá\",\n        \"url\": \"https://www.eltiempo.com/justicia/investigacion-lavado-activos-bogota-2025\",\n        \"sourceName\": \"El Tiempo\",\n        \"publishedAt\": \"2025-08-14T14:32:00.000Z\",\n        \"snippet\": \"En operativo conjunto con la Policía Judicial, fue ordenada la captura de presuntos implicados vinculados a operaciones comerciales irregulares...\",\n        \"matchedKeywords\": [\"fiscalia\", \"captura\", \"lavado de activos\"],\n        \"severity\": \"HIGH\"\n      },\n      {\n        \"title\": \"Medida cautelar sobre activos societarios en investigación financiera\",\n        \"url\": \"https://www.elespectador.com/judicial/medida-cautelar-sociedades-2025\",\n        \"sourceName\": \"El Espectador\",\n        \"publishedAt\": \"2025-06-20T09:15:00.000Z\",\n        \"snippet\": \"Sociedades vinculadas entraron a proceso de extinción de dominio por solicitud de autoridades judiciales...\",\n        \"matchedKeywords\": [\"extincion de dominio\"],\n        \"severity\": \"MEDIUM\"\n      }\n    ]\n  },\n  \"signature\": {\n    \"dateTime\": \"2026-10-30 20:30:00\",\n    \"message\": \"Certified by Verifik.co\"\n  }\n}"
-            },
-            {
-              "status": "200-clean",
-              "label": "200 (Clean / No Adverse Media)",
-              "body": "{\n  \"data\": {\n    \"fullName\": \"MARIA FERNANDA ROJAS\",\n    \"hasAdverseMedia\": false,\n    \"riskScore\": 0,\n    \"riskLevel\": \"LOW\",\n    \"totalArticles\": 0,\n    \"matchedKeywords\": [],\n    \"articles\": []\n  },\n  \"signature\": {\n    \"dateTime\": \"2026-10-30 20:30:00\",\n    \"message\": \"Certified by Verifik.co\"\n  }\n}"
-            },
-            {
-              "status": "409",
-              "label": "409 (Missing Query Parameters)",
-              "body": "{\n  \"code\": \"MissingParameter\",\n  \"message\": \"Either fullName or documentNumber must be provided\"\n}"
-            }
-          ],
-          "notes": []
-        },
-        "pt": {
-          "title": "Colômbia — Colombia - Adverse Media Screening via Google News RSS",
-          "description": "Serviço oficial de verificação e validação para Colômbia: Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources via Google RSS.",
-          "overview": "Serviço oficial de verificação e validação para Colômbia: Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources via Google RSS.",
-          "headers": [
-            {
-              "name": "Content-Type",
-              "value": "application/json",
-              "description": ""
-            },
-            {
-              "name": "Accept",
-              "value": "application/json",
-              "description": ""
-            },
-            {
-              "name": "Authorization",
-              "value": "Bearer <token>",
-              "description": ""
-            }
-          ],
-          "params": [
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            }
-          ],
-          "requestExamples": [
-            {
-              "lang": "javascript",
-              "label": "Node.js / JavaScript",
-              "language": "javascript",
-              "code": "const options = {\n  method: \"GET\",\n  url: \"https://api.verifik.co/v2/co/media/adverse\",\n  params: {\n    fullName: \"PEDRO PABLO RAMIREZ GOMEZ\",\n    country: \"co\",\n    lang: \"es\",\n  },\n  headers: {\n    Accept: \"application/json\",\n    Authorization: \"Bearer <your_token>\",\n  },\n};\n\ntry {\n  const { data } = await axios.request(options);\n  console.log(data);\n} catch (error) {\n  console.error(error.response ? error.response.data : error.message);\n}"
-            },
-            {
-              "lang": "python",
-              "label": "Python",
-              "language": "python",
-              "code": "conn = http.client.HTTPSConnection(\"api.verifik.co\")\nparams = urllib.parse.urlencode({\n    \"fullName\": \"PEDRO PABLO RAMIREZ GOMEZ\",\n    \"country\": \"co\",\n    \"lang\": \"es\"\n})\nheaders = {\n    \"Accept\": \"application/json\",\n    \"Authorization\": \"Bearer <your_token>\"\n}\n\nconn.request(\"GET\", f\"/v2/co/media/adverse?{params}\", headers=headers)\nres = conn.getresponse()\ndata = res.read()\n\nprint(json.loads(data.decode(\"utf-8\")))"
-            },
-            {
-              "lang": "curl",
-              "label": "cURL",
-              "language": "bash",
-              "code": "curl -X GET \"https://api.verifik.co/v2/co/media/adverse?fullName=PEDRO%20PABLO%20RAMIREZ%20GOMEZ&country=co&lang=es\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer <your_token>\""
-            }
-          ],
-          "responses": [
-            {
-              "status": "200-adverse",
-              "label": "200 (Adverse Media Detected - High Risk)",
-              "body": "{\n  \"data\": {\n    \"fullName\": \"PEDRO PABLO RAMIREZ GOMEZ\",\n    \"hasAdverseMedia\": true,\n    \"riskScore\": 85,\n    \"riskLevel\": \"HIGH\",\n    \"totalArticles\": 2,\n    \"matchedKeywords\": [\n      \"captura\",\n      \"fiscalia\",\n      \"lavado de activos\",\n      \"extincion de dominio\"\n    ],\n    \"articles\": [\n      {\n        \"title\": \"Fiscalía ocupó bienes por presunto lavado de activos en Bogotá\",\n        \"url\": \"https://www.eltiempo.com/justicia/investigacion-lavado-activos-bogota-2025\",\n        \"sourceName\": \"El Tiempo\",\n        \"publishedAt\": \"2025-08-14T14:32:00.000Z\",\n        \"snippet\": \"En operativo conjunto con la Policía Judicial, fue ordenada la captura de presuntos implicados vinculados a operaciones comerciales irregulares...\",\n        \"matchedKeywords\": [\"fiscalia\", \"captura\", \"lavado de activos\"],\n        \"severity\": \"HIGH\"\n      },\n      {\n        \"title\": \"Medida cautelar sobre activos societarios en investigación financiera\",\n        \"url\": \"https://www.elespectador.com/judicial/medida-cautelar-sociedades-2025\",\n        \"sourceName\": \"El Espectador\",\n        \"publishedAt\": \"2025-06-20T09:15:00.000Z\",\n        \"snippet\": \"Sociedades vinculadas entraron a proceso de extinción de dominio por solicitud de autoridades judiciales...\",\n        \"matchedKeywords\": [\"extincion de dominio\"],\n        \"severity\": \"MEDIUM\"\n      }\n    ]\n  },\n  \"signature\": {\n    \"dateTime\": \"2026-10-30 20:30:00\",\n    \"message\": \"Certified by Verifik.co\"\n  }\n}"
-            },
-            {
-              "status": "200-clean",
-              "label": "200 (Clean / No Adverse Media)",
-              "body": "{\n  \"data\": {\n    \"fullName\": \"MARIA FERNANDA ROJAS\",\n    \"hasAdverseMedia\": false,\n    \"riskScore\": 0,\n    \"riskLevel\": \"LOW\",\n    \"totalArticles\": 0,\n    \"matchedKeywords\": [],\n    \"articles\": []\n  },\n  \"signature\": {\n    \"dateTime\": \"2026-10-30 20:30:00\",\n    \"message\": \"Certified by Verifik.co\"\n  }\n}"
-            },
-            {
-              "status": "409",
-              "label": "409 (Missing Query Parameters)",
-              "body": "{\n  \"code\": \"MissingParameter\",\n  \"message\": \"Either fullName or documentNumber must be provided\"\n}"
-            }
-          ],
-          "notes": []
-        },
-        "zh": {
-          "title": "哥伦比亚 — Colombia - Adverse Media Screening via Google News RSS",
-          "description": "哥伦比亚官方数据核验与身份验证服务：Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources via Google RSS.",
-          "overview": "哥伦比亚官方数据核验与身份验证服务：Screen adverse media, negative press, money laundering, and judicial risk mentions in news sources via Google RSS.",
-          "headers": [
-            {
-              "name": "Content-Type",
-              "value": "application/json",
-              "description": ""
-            },
-            {
-              "name": "Accept",
-              "value": "application/json",
-              "description": ""
-            },
-            {
-              "name": "Authorization",
-              "value": "Bearer <token>",
-              "description": ""
-            }
-          ],
-          "params": [
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            },
-            {
-              "field": "",
-              "description": ""
-            }
-          ],
-          "requestExamples": [
-            {
-              "lang": "javascript",
-              "label": "Node.js / JavaScript",
-              "language": "javascript",
-              "code": "const options = {\n  method: \"GET\",\n  url: \"https://api.verifik.co/v2/co/media/adverse\",\n  params: {\n    fullName: \"PEDRO PABLO RAMIREZ GOMEZ\",\n    country: \"co\",\n    lang: \"es\",\n  },\n  headers: {\n    Accept: \"application/json\",\n    Authorization: \"Bearer <your_token>\",\n  },\n};\n\ntry {\n  const { data } = await axios.request(options);\n  console.log(data);\n} catch (error) {\n  console.error(error.response ? error.response.data : error.message);\n}"
-            },
-            {
-              "lang": "python",
-              "label": "Python",
-              "language": "python",
-              "code": "conn = http.client.HTTPSConnection(\"api.verifik.co\")\nparams = urllib.parse.urlencode({\n    \"fullName\": \"PEDRO PABLO RAMIREZ GOMEZ\",\n    \"country\": \"co\",\n    \"lang\": \"es\"\n})\nheaders = {\n    \"Accept\": \"application/json\",\n    \"Authorization\": \"Bearer <your_token>\"\n}\n\nconn.request(\"GET\", f\"/v2/co/media/adverse?{params}\", headers=headers)\nres = conn.getresponse()\ndata = res.read()\n\nprint(json.loads(data.decode(\"utf-8\")))"
-            },
-            {
-              "lang": "curl",
-              "label": "cURL",
-              "language": "bash",
-              "code": "curl -X GET \"https://api.verifik.co/v2/co/media/adverse?fullName=PEDRO%20PABLO%20RAMIREZ%20GOMEZ&country=co&lang=es\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer <your_token>\""
-            }
-          ],
-          "responses": [
-            {
-              "status": "200-adverse",
-              "label": "200 (Adverse Media Detected - High Risk)",
-              "body": "{\n  \"data\": {\n    \"fullName\": \"PEDRO PABLO RAMIREZ GOMEZ\",\n    \"hasAdverseMedia\": true,\n    \"riskScore\": 85,\n    \"riskLevel\": \"HIGH\",\n    \"totalArticles\": 2,\n    \"matchedKeywords\": [\n      \"captura\",\n      \"fiscalia\",\n      \"lavado de activos\",\n      \"extincion de dominio\"\n    ],\n    \"articles\": [\n      {\n        \"title\": \"Fiscalía ocupó bienes por presunto lavado de activos en Bogotá\",\n        \"url\": \"https://www.eltiempo.com/justicia/investigacion-lavado-activos-bogota-2025\",\n        \"sourceName\": \"El Tiempo\",\n        \"publishedAt\": \"2025-08-14T14:32:00.000Z\",\n        \"snippet\": \"En operativo conjunto con la Policía Judicial, fue ordenada la captura de presuntos implicados vinculados a operaciones comerciales irregulares...\",\n        \"matchedKeywords\": [\"fiscalia\", \"captura\", \"lavado de activos\"],\n        \"severity\": \"HIGH\"\n      },\n      {\n        \"title\": \"Medida cautelar sobre activos societarios en investigación financiera\",\n        \"url\": \"https://www.elespectador.com/judicial/medida-cautelar-sociedades-2025\",\n        \"sourceName\": \"El Espectador\",\n        \"publishedAt\": \"2025-06-20T09:15:00.000Z\",\n        \"snippet\": \"Sociedades vinculadas entraron a proceso de extinción de dominio por solicitud de autoridades judiciales...\",\n        \"matchedKeywords\": [\"extincion de dominio\"],\n        \"severity\": \"MEDIUM\"\n      }\n    ]\n  },\n  \"signature\": {\n    \"dateTime\": \"2026-10-30 20:30:00\",\n    \"message\": \"Certified by Verifik.co\"\n  }\n}"
-            },
-            {
-              "status": "200-clean",
-              "label": "200 (Clean / No Adverse Media)",
-              "body": "{\n  \"data\": {\n    \"fullName\": \"MARIA FERNANDA ROJAS\",\n    \"hasAdverseMedia\": false,\n    \"riskScore\": 0,\n    \"riskLevel\": \"LOW\",\n    \"totalArticles\": 0,\n    \"matchedKeywords\": [],\n    \"articles\": []\n  },\n  \"signature\": {\n    \"dateTime\": \"2026-10-30 20:30:00\",\n    \"message\": \"Certified by Verifik.co\"\n  }\n}"
-            },
-            {
-              "status": "409",
-              "label": "409 (Missing Query Parameters)",
-              "body": "{\n  \"code\": \"MissingParameter\",\n  \"message\": \"Either fullName or documentNumber must be provided\"\n}"
-            }
-          ],
-          "notes": []
+          "notes": [
+            "Use el grupo de documento o el grupo de nombre. Una solicitud con ambos se rechaza.",
+            "country y lang son modificadores opcionales y no forman un tercer grupo."
+          ]
         }
       },
       "dependencies": [
@@ -140173,7 +139734,8 @@
           "default": null,
           "min": null,
           "max": null,
-          "description": "Full name of the person or entity to search."
+          "description": "Full name of the person or entity. This group is an alternative to documentType and documentNumber.",
+          "dependencyGroup": "2"
         },
         {
           "field": "documentType",
@@ -140182,12 +139744,15 @@
           "enum": [
             "CC",
             "CE",
-            "NIT"
+            "NIT",
+            "TI",
+            "PAS"
           ],
           "default": null,
           "min": null,
           "max": null,
-          "description": "Document type for automated name resolution if fullName is not provided."
+          "description": "Document type. Required together with documentNumber when fullName is not sent.",
+          "dependencyGroup": "1"
         },
         {
           "field": "documentNumber",
@@ -140197,7 +139762,449 @@
           "default": null,
           "min": null,
           "max": null,
-          "description": "Document number for automated name resolution if fullName is not provided."
+          "description": "Document number without spaces or punctuation. Required together with documentType when fullName is not sent.",
+          "dependencyGroup": "1"
+        },
+        {
+          "field": "country",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Optional ISO 3166-1 alpha-2 country code. Defaults to CO on this route. Allowed with either group."
+        },
+        {
+          "field": "lang",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Optional language tag such as es-419, en, or pt-BR. Derived from country when omitted. Allowed with either group."
+        }
+      ]
+    },
+    {
+      "code": "world_api_adverse_media",
+      "name": "Global - Adverse Media Screening",
+      "nameES": "Global - Monitoreo de Medios Adversos",
+      "country": "world",
+      "category": "background_check",
+      "group": "apiRequest",
+      "method": "GET",
+      "url": "v2/media/google-rss",
+      "description": "Global adverse-media screening. Send documentType with documentNumber, or fullName. Do not send both groups. country and lang are optional.",
+      "price": 0.2,
+      "isAvailable": true,
+      "catalogHidden": false,
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer <token>"
+        }
+      ],
+      "input": {
+        "dependencies": [
+          {
+            "field": "fullName",
+            "type": "String",
+            "required": false,
+            "enum": null,
+            "default": null,
+            "min": null,
+            "max": null,
+            "description": "Full name of the person or entity. This group is an alternative to documentType and documentNumber.",
+            "dependencyGroup": "2"
+          },
+          {
+            "field": "documentType",
+            "type": "String",
+            "required": false,
+            "enum": [
+              "CC",
+              "CE",
+              "PEP",
+              "NIT",
+              "CCVE",
+              "CCEC",
+              "DNI",
+              "DNIAR",
+              "DNIHN",
+              "CIC",
+              "CIE",
+              "RUN",
+              "CURP",
+              "CUI",
+              "CCPA",
+              "CI",
+              "CPF",
+              "DUI",
+              "CCUY",
+              "CUIT",
+              "RUCEC",
+              "FME",
+              "RUC",
+              "RUT",
+              "CNPJ",
+              "PPT"
+            ],
+            "default": null,
+            "min": null,
+            "max": null,
+            "description": "Document type. Required together with documentNumber when fullName is not sent. If this type cannot be resolved to a name, send fullName instead.",
+            "dependencyGroup": "1"
+          },
+          {
+            "field": "documentNumber",
+            "type": "String",
+            "required": false,
+            "enum": null,
+            "default": null,
+            "min": null,
+            "max": null,
+            "description": "Document number without spaces or punctuation. Required together with documentType when fullName is not sent.",
+            "dependencyGroup": "1"
+          },
+          {
+            "field": "country",
+            "type": "String",
+            "required": false,
+            "enum": null,
+            "default": null,
+            "min": null,
+            "max": null,
+            "description": "Optional ISO 3166-1 alpha-2 country code for the news region, such as AR, DO, or US. Allowed with either group. When omitted, lang defaults to en."
+          },
+          {
+            "field": "lang",
+            "type": "String",
+            "required": false,
+            "enum": null,
+            "default": null,
+            "min": null,
+            "max": null,
+            "description": "Optional language tag such as es-419, en, or pt-BR. Derived from country when omitted. Allowed with either group."
+          }
+        ],
+        "documentedParams": [
+          {
+            "field": "documentType",
+            "description": "Document group. Send with documentNumber. Do not send with fullName."
+          },
+          {
+            "field": "documentNumber",
+            "description": "Document group. Number without spaces or punctuation. Send with documentType. Do not send with fullName."
+          },
+          {
+            "field": "fullName",
+            "description": "Name group. Full name of the person or entity. Do not send with documentType or documentNumber."
+          },
+          {
+            "field": "country",
+            "description": "Optional ISO country code, such as AR or DO. Allowed with either group."
+          },
+          {
+            "field": "lang",
+            "description": "Optional language tag. Derived from country when omitted. Allowed with either group."
+          }
+        ]
+      },
+      "responses": [
+        {
+          "status": "200",
+          "label": "200",
+          "body": {
+            "data": {
+              "query": {
+                "fullName": "JUAN PEREZ",
+                "country": "DO",
+                "lang": "es-419"
+              },
+              "riskScore": 0,
+              "riskLevel": "NONE",
+              "totalArticles": 0,
+              "articles": []
+            },
+            "signature": {
+              "message": "Certified by Verifik.co"
+            }
+          }
+        },
+        {
+          "status": "409-missing",
+          "label": "409 (missing group)",
+          "body": {
+            "code": "MissingParameter",
+            "message": "missing fullName or documentType|documentNumber"
+          }
+        },
+        {
+          "status": "409-mixed",
+          "label": "409 (mixed groups)",
+          "body": {
+            "code": "MissingParameter",
+            "message": "send either fullName or documentType|documentNumber, not both"
+          }
+        },
+        {
+          "status": "409-unresolved",
+          "label": "409 (name not resolved)",
+          "body": {
+            "code": "Conflict",
+            "message": "Could not resolve a name for this document. Send fullName instead of documentType and documentNumber."
+          }
+        }
+      ],
+      "descriptionES": "Monitoreo global de medios adversos. Envíe documentType con documentNumber, o fullName. No envíe ambos grupos. country y lang son opcionales.",
+      "docs": {
+        "en": {
+          "title": "Global — Adverse media",
+          "description": "Screen adverse media in any country by document or by full name. The two groups are mutually exclusive.",
+          "overview": "Search news for adverse-media mentions tied to a person or company, in the country you choose.\n\nSend **one** of these groups:\n\n- **Document:** `documentType` and `documentNumber`\n- **Name:** `fullName`\n\nDo not send both groups in the same request. `country` and `lang` are optional and may be sent with either group. When `lang` is omitted it is derived from `country` (for example `AR` -> `es-419`, `BR` -> `pt-BR`). When both are omitted, `lang` is `en` and no country filter is applied.\n\nIf a document type cannot be resolved to a name, the API asks you to send the `fullName` group instead.\n\nThe response includes a risk score from 0 to 100 and a risk level of `NONE`, `LOW`, `MEDIUM`, or `HIGH`.",
+          "headers": [
+            {
+              "name": "Accept",
+              "value": "application/json",
+              "description": ""
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer <token>",
+              "description": ""
+            }
+          ],
+          "params": [
+            {
+              "field": "documentType",
+              "description": "Document group. Send with documentNumber. Do not send with fullName."
+            },
+            {
+              "field": "documentNumber",
+              "description": "Document group. Number without spaces or punctuation. Send with documentType. Do not send with fullName."
+            },
+            {
+              "field": "fullName",
+              "description": "Name group. Full name of the person or entity. Do not send with documentType or documentNumber."
+            },
+            {
+              "field": "country",
+              "description": "Optional ISO country code, such as AR or DO. Allowed with either group."
+            },
+            {
+              "field": "lang",
+              "description": "Optional language tag. Derived from country when omitted. Allowed with either group."
+            }
+          ],
+          "requestExamples": [
+            {
+              "lang": "document",
+              "label": "By document",
+              "language": "javascript",
+              "code": "const options = {\n  method: \"GET\",\n  url: \"https://api.verifik.co/v2/media/google-rss\",\n  params: { documentType: \"DNIAR\", documentNumber: \"12345678\", country: \"AR\", lang: \"es-419\" },\n  headers: { Accept: \"application/json\", Authorization: \"Bearer <token>\" },\n};\n\nconst { data } = await axios.request(options);\nconsole.log(data);"
+            },
+            {
+              "lang": "fullName",
+              "label": "By full name",
+              "language": "javascript",
+              "code": "const options = {\n  method: \"GET\",\n  url: \"https://api.verifik.co/v2/media/google-rss\",\n  params: { fullName: \"JUAN PEREZ\", country: \"DO\", lang: \"es-419\" },\n  headers: { Accept: \"application/json\", Authorization: \"Bearer <token>\" },\n};\n\nconst { data } = await axios.request(options);\nconsole.log(data);"
+            }
+          ],
+          "responses": [
+            {
+              "status": "200",
+              "label": "200",
+              "body": "{\n  \"data\": {\n    \"query\": { \"fullName\": \"JUAN PEREZ\", \"country\": \"DO\", \"lang\": \"es-419\" },\n    \"riskScore\": 0,\n    \"riskLevel\": \"NONE\",\n    \"totalArticles\": 0,\n    \"articles\": []\n  },\n  \"signature\": { \"message\": \"Certified by Verifik.co\" }\n}"
+            },
+            {
+              "status": "409-missing",
+              "label": "409 (missing group)",
+              "body": "{\n  \"code\": \"MissingParameter\",\n  \"message\": \"missing fullName or documentType|documentNumber\"\n}"
+            },
+            {
+              "status": "409-mixed",
+              "label": "409 (mixed groups)",
+              "body": "{\n  \"code\": \"MissingParameter\",\n  \"message\": \"send either fullName or documentType|documentNumber, not both\"\n}"
+            },
+            {
+              "status": "409-unresolved",
+              "label": "409 (name not resolved)",
+              "body": "{\n  \"code\": \"Conflict\",\n  \"message\": \"Could not resolve a name for this document. Send fullName instead of documentType and documentNumber.\"\n}"
+            }
+          ],
+          "notes": [
+            "Use the document group or the name group. A request that includes both is rejected.",
+            "country and lang are optional modifiers and are not a third identity group.",
+            "Document types that cannot be turned into a name must be queried with fullName."
+          ]
+        },
+        "es": {
+          "title": "Global — Medios adversos",
+          "description": "Consulta medios adversos en cualquier país por documento o por nombre completo. Los dos grupos se excluyen.",
+          "overview": "Busca menciones adversas en noticias para una persona o empresa, en el país que elija.\n\nEnvíe **uno** de estos grupos:\n\n- **Documento:** `documentType` y `documentNumber`\n- **Nombre:** `fullName`\n\nNo envíe ambos grupos en la misma solicitud. `country` y `lang` son opcionales y se pueden enviar con cualquiera de los dos. Si omite `lang`, se deriva de `country` (por ejemplo `AR` -> `es-419`, `BR` -> `pt-BR`). Si omite ambos, `lang` es `en` y no se aplica filtro de país.\n\nSi un tipo de documento no se puede resolver a un nombre, la API pide enviar el grupo `fullName`.\n\nLa respuesta incluye un puntaje de riesgo de 0 a 100 y un nivel `NONE`, `LOW`, `MEDIUM` o `HIGH`.",
+          "headers": [
+            {
+              "name": "Accept",
+              "value": "application/json",
+              "description": ""
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer <token>",
+              "description": ""
+            }
+          ],
+          "params": [
+            {
+              "field": "documentType",
+              "description": "Grupo de documento. Envíelo con documentNumber. No lo envíe con fullName."
+            },
+            {
+              "field": "documentNumber",
+              "description": "Grupo de documento. Número sin espacios ni puntuación. Envíelo con documentType. No lo envíe con fullName."
+            },
+            {
+              "field": "fullName",
+              "description": "Grupo de nombre. Nombre completo de la persona o entidad. No lo envíe con documentType ni documentNumber."
+            },
+            {
+              "field": "country",
+              "description": "Código de país ISO opcional, como AR o DO. Permitido con cualquiera de los dos grupos."
+            },
+            {
+              "field": "lang",
+              "description": "Etiqueta de idioma opcional. Se deriva del país si se omite. Permitida con cualquiera de los dos grupos."
+            }
+          ],
+          "requestExamples": [
+            {
+              "lang": "document",
+              "label": "Por documento",
+              "language": "javascript",
+              "code": "const options = {\n  method: \"GET\",\n  url: \"https://api.verifik.co/v2/media/google-rss\",\n  params: { documentType: \"DNIAR\", documentNumber: \"12345678\", country: \"AR\", lang: \"es-419\" },\n  headers: { Accept: \"application/json\", Authorization: \"Bearer <token>\" },\n};\n\nconst { data } = await axios.request(options);\nconsole.log(data);"
+            },
+            {
+              "lang": "fullName",
+              "label": "Por nombre",
+              "language": "javascript",
+              "code": "const options = {\n  method: \"GET\",\n  url: \"https://api.verifik.co/v2/media/google-rss\",\n  params: { fullName: \"JUAN PEREZ\", country: \"DO\", lang: \"es-419\" },\n  headers: { Accept: \"application/json\", Authorization: \"Bearer <token>\" },\n};\n\nconst { data } = await axios.request(options);\nconsole.log(data);"
+            }
+          ],
+          "responses": [
+            {
+              "status": "200",
+              "label": "200",
+              "body": "{\n  \"data\": {\n    \"query\": { \"fullName\": \"JUAN PEREZ\", \"country\": \"DO\", \"lang\": \"es-419\" },\n    \"riskScore\": 0,\n    \"riskLevel\": \"NONE\",\n    \"totalArticles\": 0,\n    \"articles\": []\n  },\n  \"signature\": { \"message\": \"Certified by Verifik.co\" }\n}"
+            },
+            {
+              "status": "409-missing",
+              "label": "409 (grupo faltante)",
+              "body": "{\n  \"code\": \"MissingParameter\",\n  \"message\": \"missing fullName or documentType|documentNumber\"\n}"
+            },
+            {
+              "status": "409-mixed",
+              "label": "409 (grupos mezclados)",
+              "body": "{\n  \"code\": \"MissingParameter\",\n  \"message\": \"send either fullName or documentType|documentNumber, not both\"\n}"
+            },
+            {
+              "status": "409-unresolved",
+              "label": "409 (nombre no resuelto)",
+              "body": "{\n  \"code\": \"Conflict\",\n  \"message\": \"Could not resolve a name for this document. Send fullName instead of documentType and documentNumber.\"\n}"
+            }
+          ],
+          "notes": [
+            "Use el grupo de documento o el grupo de nombre. Una solicitud con ambos se rechaza.",
+            "country y lang son modificadores opcionales y no forman un tercer grupo.",
+            "Los tipos de documento que no se pueden convertir en un nombre se consultan con fullName."
+          ]
+        }
+      },
+      "dependencies": [
+        {
+          "field": "fullName",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Full name of the person or entity. This group is an alternative to documentType and documentNumber.",
+          "dependencyGroup": "2"
+        },
+        {
+          "field": "documentType",
+          "type": "String",
+          "required": false,
+          "enum": [
+            "CC",
+            "CE",
+            "PEP",
+            "NIT",
+            "CCVE",
+            "CCEC",
+            "DNI",
+            "DNIAR",
+            "DNIHN",
+            "CIC",
+            "CIE",
+            "RUN",
+            "CURP",
+            "CUI",
+            "CCPA",
+            "CI",
+            "CPF",
+            "DUI",
+            "CCUY",
+            "CUIT",
+            "RUCEC",
+            "FME",
+            "RUC",
+            "RUT",
+            "CNPJ",
+            "PPT"
+          ],
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Document type. Required together with documentNumber when fullName is not sent. If this type cannot be resolved to a name, send fullName instead.",
+          "dependencyGroup": "1"
+        },
+        {
+          "field": "documentNumber",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Document number without spaces or punctuation. Required together with documentType when fullName is not sent.",
+          "dependencyGroup": "1"
+        },
+        {
+          "field": "country",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Optional ISO 3166-1 alpha-2 country code for the news region, such as AR, DO, or US. Allowed with either group. When omitted, lang defaults to en."
+        },
+        {
+          "field": "lang",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Optional language tag such as es-419, en, or pt-BR. Derived from country when omitted. Allowed with either group."
         }
       ]
     },
