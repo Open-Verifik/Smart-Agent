@@ -70,7 +70,10 @@
                                         | transloco: { number: stageNumber(2) }
                                 }}
                             </span>
-                            <h3>{{ 'smartEnrollProjects.setup.liveness.thresholds.minScore' | transloco }}</h3>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3>{{ 'smartEnrollProjects.setup.liveness.thresholds.minScore' | transloco }}</h3>
+                                <verifik-docs-link topic="biometricsLiveness"></verifik-docs-link>
+                            </div>
                             <p>{{ 'smartEnrollProjects.setup.liveness.thresholds.minScoreSubtitle' | transloco }}</p>
                         </div>
                         <span class="liveness-panel__status">
@@ -122,7 +125,10 @@
                                         | transloco: { number: stageNumber(3) }
                                 }}
                             </span>
-                            <h3>{{ 'smartEnrollProjects.setup.liveness.thresholds.compareMinScore' | transloco }}</h3>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3>{{ 'smartEnrollProjects.setup.liveness.thresholds.compareMinScore' | transloco }}</h3>
+                                <verifik-docs-link topic="biometricsCompare"></verifik-docs-link>
+                            </div>
                             <p>{{ 'smartEnrollProjects.setup.liveness.thresholds.compareMinScoreSubtitle' | transloco }}</p>
                         </div>
                         <span class="liveness-panel__status">
