@@ -26,6 +26,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 
 import { FuseConfirmationService } from '@fuse/services/confirmation';
 
@@ -82,6 +83,7 @@ type LocalApiFeature = {
         MatTooltipModule,
         TranslocoModule,
         DocumentVerificationTypeListComponent,
+        VerifikDocsLinkComponent,
     ],
     templateUrl: './documents.component.html',
     styleUrl: './documents.component.scss',

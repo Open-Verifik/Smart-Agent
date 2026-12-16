@@ -14131,5 +14131,23 @@
         "snowToggle": "Nieve festiva",
         "snowOn": "ON",
         "snowOff": "OFF"
+    },
+    "docsLink": {
+        "label": "Docs",
+        "apiLabel": "Docs API",
+        "defaultTooltip": "Ver documentación",
+        "topics": {
+            "docsHome": "Abrir documentación de Verifik",
+            "documentLiveness": "Conoce cómo funcionan los puntajes de Prueba de Vida Documental y los detectores anti-suplantación",
+            "documentLivenessCreate": "Parámetros API y umbrales de calibración de Prueba de Vida Documental",
+            "smartScan": "Documentación de SmartScan OCR y extracción documental",
+            "biometricsLiveness": "Documentación de detección biométrica de prueba de vida",
+            "biometricsCompare": "Documentación de comparación facial y umbrales de coincidencia",
+            "smartEnrollRecords": "Documentación de registros y expediente de SmartEnroll",
+            "smartEnrollWebhooks": "Documentación de webhooks y eventos de SmartEnroll",
+            "smartEnrollSelfHosted": "Guía de integración y despliegue de SmartEnroll",
+            "documentLivenessScoring": "Cómo funcionan los puntajes, umbrales de calibración y análisis forense"
+        },
+        "scoringLabel": "Puntuación y Calibración"
     }
 }
