@@ -1,15 +1,33 @@
-<div class="p-6">
-        <h2 mat-dialog-title class="text-2xl font-bold text-gray-900 mb-2">Add Payment Card</h2>
-        <mat-dialog-content>
-                <p class="text-gray-600 mb-4">Stripe Elements integration coming soon...</p>
-                <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                        <p class="text-sm text-gray-500">
-                                This will integrate Stripe Elements for secure card input and tokenization.
-                        </p>
-                </div>
-        </mat-dialog-content>
-        <mat-dialog-actions align="end" class="mt-4">
-                <button mat-button (click)="close()">Cancel</button>
-                <button mat-flat-button color="primary" disabled>Add Card</button>
-        </mat-dialog-actions>
+<div class="rounded-2xl border border-zinc-200/85 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
+    <h2 mat-dialog-title class="!m-0 !p-0 text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+        Add Payment Card
+    </h2>
+    <mat-dialog-content class="!mx-0 !my-4 !p-0">
+        <p class="mb-4 text-sm text-zinc-600 dark:text-zinc-400">
+            Stripe Elements integration coming soon...
+        </p>
+        <div
+            class="rounded-xl border border-zinc-200/85 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950/60"
+        >
+            <p class="m-0 text-sm text-zinc-600 dark:text-zinc-300">
+                This will integrate Stripe Elements for secure card input and tokenization.
+            </p>
+        </div>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end" class="!m-0 !mt-5 flex gap-2 !p-0">
+        <button
+            type="button"
+            class="inline-flex min-h-10 items-center justify-center rounded-xl border border-zinc-200/90 bg-white px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus-visible:ring-zinc-100"
+            (click)="close()"
+        >
+            Cancel
+        </button>
+        <button
+            type="button"
+            disabled
+            class="inline-flex min-h-10 cursor-not-allowed items-center justify-center rounded-xl bg-zinc-900 px-4 text-sm font-semibold text-white opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+        >
+            Add Card
+        </button>
+    </mat-dialog-actions>
 </div>

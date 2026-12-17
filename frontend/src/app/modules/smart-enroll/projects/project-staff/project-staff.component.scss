@@ -2,10 +2,112 @@
     display: block;
 }
 
-.invite-row.is-selected {
-    background: rgb(238 242 255 / 0.5);
+.obsidian-spinner {
+    --mdc-circular-progress-active-indicator-color: currentColor;
 }
 
-:host-context(.dark) .invite-row.is-selected {
-    background: rgb(30 27 75 / 0.2);
+.staff-table-region {
+    container-type: inline-size;
+
+    &:focus-visible {
+        outline: 2px solid rgb(24 24 27 / 0.35);
+        outline-offset: -2px;
+    }
+}
+
+.staff-native-select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: none;
+    cursor: pointer;
+
+    &::picker-icon {
+        display: none;
+    }
+
+    &::-ms-expand {
+        display: none;
+    }
+}
+
+.staff-form-control:user-invalid {
+    border-color: rgb(225 29 72 / 0.7);
+}
+
+.invite-row.is-selected {
+    background-color: rgb(244 244 245 / 0.75);
+}
+
+:host-context(.dark) {
+    .staff-table-region:focus-visible {
+        outline-color: rgb(244 244 245 / 0.35);
+    }
+
+    .staff-form-control:user-invalid {
+        border-color: rgb(251 113 133 / 0.65);
+    }
+
+    .invite-row.is-selected {
+        background-color: rgb(39 39 42 / 0.65);
+    }
+}
+
+@container (width < 640px) {
+    .staff-table {
+        display: block;
+
+        thead {
+            display: none;
+        }
+
+        tbody {
+            display: block;
+        }
+
+        tr {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+            padding: 1rem 1.25rem;
+        }
+
+        th.staff-row-header,
+        td {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0;
+            max-width: none;
+        }
+
+        th.staff-row-header {
+            justify-content: flex-start;
+        }
+
+        td[data-label]::before {
+            content: attr(data-label);
+            font-size: 0.6875rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: rgb(113 113 122);
+            flex-shrink: 0;
+        }
+
+        td.staff-checkbox-cell {
+            justify-content: flex-start;
+            width: auto;
+        }
+
+        td.staff-actions-cell {
+            justify-content: flex-end;
+            padding-top: 0.25rem;
+        }
+    }
+
+    :host-context(.dark) .staff-table td[data-label]::before {
+        color: rgb(161 161 170);
+    }
 }

@@ -189,7 +189,8 @@
         "smart_links_projects": "Smart Links",
         "smart_links_projects_subtitle": "Enlaces unificados de verificación, QR e IA",
         "smart_reports": "SmartReports",
-        "smart_reports_subtitle": "Constructor PDF, plantillas y lotes"
+        "smart_reports_subtitle": "Constructor PDF, plantillas y lotes",
+        "smart_fleet_live_demo_subtitle": "Estudio interactivo de verificación 2D/3D"
     },
     "plateReport": {
         "title": "Reporte vehicular",
@@ -6790,10 +6791,6 @@
         "VOTING": "Votación",
         "ANTISPOOFING": "Anti-Spoofing",
         "OCR": "OCR",
-        "PEP": "PEP",
-        "PROFESSIONAL_LICENSE": "Matrícula profesional",
-        "COMPANY": "Empresa",
-        "EDUCATION_VERIFICATION": "Verificación educativa",
         "Biometrics": "Biometría",
         "BIOMETRICS": "Biometría",
         "all": "Todas las Categorías",
@@ -6832,13 +6829,17 @@
         "biometrics_apis": "Biometría",
         "authentication": "Autenticación",
         "company": "Empresas",
+        "COMPANY": "Empresas",
         "covid": "COVID-19",
         "COVID": "COVID-19",
         "education_verification": "Verificación Educativa",
+        "EDUCATION_VERIFICATION": "Verificación Educativa",
         "identity_verification": "Validación de Identidad",
         "IDENTITY_VERIFICATION": "Validación de Identidad",
         "pep": "PEP",
-        "professional_license": "Licencia Profesional"
+        "PEP": "PEP",
+        "professional_license": "Licencia Profesional",
+        "PROFESSIONAL_LICENSE": "Licencia Profesional"
     },
     "settings": {
         "title": "Configuración",
@@ -7515,7 +7516,9 @@
                 "client_exists_email": "Este correo ya pertenece a una cuenta de Verifik. Usa un correo distinto.",
                 "client_exists_phone": "Este número de teléfono ya pertenece a una cuenta de Verifik. Usa un número distinto."
             },
-            "view_plans": "Ver planes SmartCheck"
+            "view_plans": "Ver planes SmartCheck",
+            "modal_desc": "Configura la identidad del miembro, los permisos de rol y el acceso al espacio de trabajo.",
+            "member": "Identidad del miembro"
         },
         "billing": {
             "title": "Datos de Facturación",
@@ -8470,7 +8473,7 @@
                 "saveSettings": "Guardar Configuración",
                 "errors": {
                     "selectCard": "Por favor selecciona un método de pago para la recarga automática",
-                    "rechargeRange": "El monto de recarga debe estar entre $10 y $2000",
+                    "rechargeRange": "El monto de recarga debe estar entre $49 y $2000",
                     "thresholdRange": "El umbral debe estar entre $10 y $1990",
                     "saveFailed": "Error al actualizar la configuración de recarga automática"
                 }
@@ -8513,10 +8516,7 @@
             "change": "Cambiar",
             "customAmount": "Monto Personalizado",
             "enterAmount": "Ingresar monto",
-            "minimum": "Mínimo $10",
-            "promoNudge": "Agrega ${{missingUsd}} más para recibir el doble de créditos",
-            "promoNudgeMultiplier": "Agrega ${{missingUsd}} más para recibir {{multiplier}}x créditos",
-            "promoFrom": "Las recargas de ${{minUsd}} o más reciben el doble de créditos. Las recargas menores no reciben créditos de bonificación.",
+            "minimum": "Mínimo $49",
             "paymentMethod": "Método de Pago",
             "summary": "Resumen",
             "subtotal": "Subtotal",
@@ -8527,7 +8527,7 @@
             "cancel": "Cancelar",
             "success": "¡Créditos comprados exitosamente!",
             "errors": {
-                "minimumAmount": "El monto mínimo de compra es $10",
+                "minimumAmount": "El monto mínimo de compra es $49",
                 "invalidAmount": "Por favor ingresa un monto válido",
                 "purchaseFailed": "Compra fallida. Intenta de nuevo.",
                 "kycRequired": "Verificación KYC requerida",
@@ -8642,7 +8642,65 @@
         "sms": "Mensajes de texto",
         "support": "Soporte prioritario",
         "supportVIP": "Soporte VIP",
-        "whiteLabel": "Marca blanca"
+        "whiteLabel": "Marca blanca",
+        "categories": {
+            "AntiSpoofing": "Antisuplantación",
+            "OCR": "OCR de documentos",
+            "Search": "Búsqueda",
+            "aml": "AML y sanciones",
+            "apiRequest": "Consultas API",
+            "apiRequestParent": "Consultas API",
+            "autodata": "Datos vehiculares",
+            "background_check": "Antecedentes",
+            "biometrics": "Biometría",
+            "business": "Verificación empresarial",
+            "certificates": "Certificados",
+            "communication": "Comunicación",
+            "company": "Registros mercantiles",
+            "covid": "Salud y vacunación",
+            "credits": "Créditos",
+            "data_sheet": "Fichas técnicas",
+            "document": "Verificación documental",
+            "driver": "Conductores",
+            "education_verification": "Verificación educativa",
+            "email": "Verificación de correo",
+            "faceRecognition": "Reconocimiento facial",
+            "faceVerification": "Verificación facial",
+            "finance": "Finanzas e impuestos",
+            "general": "General",
+            "health": "Salud y seguridad social",
+            "identity": "Verificación de identidad",
+            "identity_verification": "Verificación de identidad",
+            "judicial": "Judicial y antecedentes",
+            "kyb": "Verificación KYB",
+            "kyc": "Verificación KYC",
+            "legal": "Legal y juzgados",
+            "liveness": "Detección de vida",
+            "look_ups": "Consultas y directorios",
+            "messaging": "Mensajería y OTP",
+            "military": "Servicio militar",
+            "other": "Otros servicios",
+            "passwordlessLogin": "Acceso sin contraseña",
+            "payments": "Pagos y banca",
+            "pep": "PEP y listas restrictivas",
+            "professional_license": "Licencias profesionales",
+            "projects": "Proyectos",
+            "sanctions": "Sanciones y listas",
+            "smartAccess": "SmartAccess",
+            "smartBusiness": "SmartBusiness",
+            "smartCheck": "SmartCheck",
+            "smartEnroll": "SmartEnroll",
+            "smartFleet": "SmartFleet",
+            "smartLinks": "SmartLinks",
+            "smartScan": "SmartScan",
+            "solutions": "Soluciones",
+            "transit": "Tránsito y vehículos",
+            "vehicle": "Verificación vehicular",
+            "verification": "Verificación",
+            "voting": "Registro electoral",
+            "webhooks": "Webhooks",
+            "zelf": "HumanID y pruebas biométricas"
+        }
     },
     "subscriptionPlans": {
         "badge": "Planes de Suscripción",
@@ -9247,7 +9305,8 @@
             "liveDemoBadge": "Interactivo 2D/3D",
             "liveDemoTitle": "Demo en Vivo HumanID · Ride-Sharing y Logística",
             "liveDemoSubtitle": "Explora verificación biométrica sin almacenamiento al iniciar turno, bloqueo de impostores y ROI adaptativo en Bogotá.",
-            "liveDemoCta": "Abrir Demo en Vivo"
+            "liveDemoCta": "Abrir Demo en Vivo",
+            "configureMonitoring": "Configurar monitoreo"
         },
         "countries": {
             "co": "Colombia",
@@ -9450,7 +9509,15 @@
             "statusCompliant": "Habilitado",
             "statusExpiring": "Por vencer <=30d",
             "statusGrounded": "Bloqueado",
-            "statusUnchecked": "Sin verificar"
+            "statusUnchecked": "Sin verificar",
+            "emptyAll": "Agrega tu primer vehículo o conductor para comenzar a monitorear",
+            "emptyHint": "Supervisa de forma continua seguros obligatorios, revisiones técnicas, licencias de conducción y multas de tránsito.",
+            "sortLabel": "Ordenar activos",
+            "sortDefault": "Orden: Predeterminado",
+            "sortRisk": "Orden: Mayor riesgo",
+            "sortIdentifier": "Orden: Identificador (A-Z)",
+            "sortAlerts": "Orden: Más alertas",
+            "sortChecked": "Orden: Última verificación"
         },
         "detail": {
             "pdfsTitle": "PDFs generados",
@@ -9480,7 +9547,8 @@
             "inspectTitle": "Inspección para desarrolladores",
             "inspectSubtitle": "Snapshots crudos, fingerprints, lastKnownState y featureCodes de reglas",
             "copyInspect": "Copiar JSON",
-            "inspectCopied": "Payload de inspección copiado"
+            "inspectCopied": "Payload de inspección copiado",
+            "assignedDrivers": "Conductor(es) asignado(s)"
         },
         "rules": {
             "title": "Reglas de monitoreo",
@@ -9633,7 +9701,18 @@
             "blueprintsLastMileBody": "Monitoreo continuo de comparendos de vehículos y conductores para evitar inmovilizaciones.",
             "blueprintsExecutiveTitle": "Cumplimiento Ejecutivo y Corporativo",
             "blueprintsExecutiveBody": "Cobertura integral de vehículos y conductores con notificaciones por webhook y correo.",
-            "thresholdDaysDriverLicense": "Alertar cuando la licencia de conducción venza en N días"
+            "thresholdDaysDriverLicense": "Alertar cuando la licencia de conducción venza en N días",
+            "configureByTarget": "Configurar por objetivo",
+            "blueprintsRecommended": "Recomendado",
+            "blueprintsRideHailingDesc": "Verificaciones semanales de SOAT, Revisión Técnico-Mecánica (RTM), multas de tránsito y licencia de conducción (alerta a 30 días).",
+            "blueprintsLastMileDesc": "SOAT y RTM semanales (aviso a 15 días) más monitoreo continuo de cambios en multas de vehículos y conductores para evitar detenciones.",
+            "blueprintsExecutiveDesc": "Cumplimiento integral de vehículos y conductores con SOAT, RTM y licencia, más auditorías mensuales de propiedad y siniestros.",
+            "scopeAssetOrDriver": "Un vehículo o conductor",
+            "scopeGroup": "Grupo de flota",
+            "scopeFleetAll": "Toda la flota",
+            "pickAssetOrDriverHint": "Aplicar a un vehículo o conductor específico",
+            "pickGroupAllHint": "Todos los vehículos y conductores del grupo",
+            "pickFleetAllHint": "Todos los vehículos y conductores ({{count}})"
         },
         "alerts": {
             "title": "Alertas",
@@ -9684,7 +9763,11 @@
             "type_license_expiring": "Licencia de conducción por vencer",
             "type_license_expired": "Licencia de conducción vencida",
             "type_new_driver_fine": "Nuevo comparendo de conductor",
-            "type_driver_fine_amount_changed": "Cambio en monto de comparendo de conductor"
+            "type_driver_fine_amount_changed": "Cambio en monto de comparendo de conductor",
+            "filterSeverity": "Severidad",
+            "emptyHint": "Las alertas aparecen aquí automáticamente cuando las reglas de monitoreo detectan documentos próximos a vencer, nuevas multas o cambios de cumplimiento.",
+            "emptyConfigureRules": "Configurar reglas de monitoreo",
+            "emptyAddAsset": "Agregar vehículo o conductor"
         },
         "sandbox": {
             "labTitle": "Laboratorio de Movilidad Sandbox",
@@ -9729,6 +9812,58 @@
             "empty": "Aún no hay conductores. Agrega uno para monitorear vigencia de licencia y comparendos.",
             "searchPlaceholder": "Nombre, documento o grupo",
             "unlockedHint": "Verificaciones continuas disponibles para este conductor:"
+        },
+        "drawer": {
+            "vehicleSubtitle": "Registra un vehículo por placa o VIN para monitoreo continuo de cumplimiento.",
+            "driverSubtitle": "Registra un conductor para monitorear la vigencia de su licencia y multas de tránsito.",
+            "useVinInstead": "Usar VIN en su lugar",
+            "usePlateInstead": "Usar placa en su lugar",
+            "normalizedPreview": "Normalizado:",
+            "ownerIdDisclosureTitle": "Agregar documento del propietario para cobertura completa de SOAT, RTM y siniestros",
+            "ownerIdDisclosureHint": "Opcional para multas de tránsito. Requerido para verificación completa de seguro, revisión técnica y siniestros.",
+            "upcomingCountriesHint": "Próximamente: {{countries}}",
+            "driverNameSyncHint": "Se verifica y sincroniza contra la consulta oficial de licencia al ejecutarse.",
+            "assignedVehicle": "Vehículo asignado (opcional)",
+            "assignedVehiclePlaceholder": "Busca una placa de la flota o escribe una placa",
+            "newGroupInline": "Crear grupo",
+            "notesPlaceholder": "Notas opcionales de despacho o detalles del turno",
+            "capabilitiesTitle": "Capacidades de monitoreo desbloqueadas",
+            "officialNetworkLabel": "Red Oficial de Tránsito",
+            "addOwnerIdChip": "Agregar ID propietario",
+            "runInitialCheckLabel": "Ejecutar verificación inicial de inmediato",
+            "runInitialCheckHint": "Activa las reglas de monitoreo aplicables justo después de guardar.",
+            "duplicatePlateWarning": "La placa {{plate}} ya existe en tu flota.",
+            "duplicateDriverWarning": "Ya existe un conductor con este documento ({{name}}) en tu flota.",
+            "duplicateExistsError": "Este vehículo o conductor ya existe en tu flota.",
+            "errorPlateMin": "Ingresa una placa válida de al menos 4 caracteres.",
+            "errorVinMin": "Ingresa un VIN válido de al menos 5 caracteres.",
+            "errorOwnerDocRequired": "Ingresa el número de documento del propietario (mínimo 4 caracteres).",
+            "errorDocumentTypeRequired": "Selecciona un tipo de documento.",
+            "errorDriverNameRequired": "Ingresa el nombre completo del conductor.",
+            "errorDocumentNumberMin": "Ingresa un número de documento válido (mínimo 4 caracteres)."
+        },
+        "importModal": {
+            "title": "Importación masiva de flota",
+            "subtitle": "Sube una hoja de cálculo o CSV para registrar múltiples vehículos o conductores a la vez.",
+            "entityLabel": "Tipo de importación",
+            "downloadVehiclesTemplate": "Plantilla CSV de vehículos",
+            "downloadDriversTemplate": "Plantilla CSV de conductores",
+            "dropzoneCta": "Haz clic para buscar o arrastra y suelta un archivo aquí",
+            "dropzoneHintVehicles": "Admite archivos .csv, .xlsx y .jsonl",
+            "dropzoneHintDrivers": "Admite archivos .csv y .jsonl",
+            "driverFormatNotice": "La importación masiva de conductores admite .csv y .jsonl. Descarga la plantilla CSV de conductores para empezar.",
+            "unsupportedFile": "Tipo de archivo no compatible. Elige un archivo .csv, .xlsx o .jsonl.",
+            "previewTitle": "Vista previa (primeras 5 filas)",
+            "totalRowsCount": "{{count}} filas",
+            "validRowsCount": "{{count}} válidas",
+            "invalidRowsCount": "{{count}} con errores",
+            "xlsxServerNote": "Los archivos Excel (.xlsx) se validan y procesan en el servidor al hacer clic en Importar.",
+            "rejectionsSummary": "{{count}} fila(s) no se pudieron importar",
+            "downloadFailedCsv": "Descargar CSV de filas fallidas",
+            "importedToast": "{{imported}} de {{total}} filas importadas",
+            "submitCta": "Importar filas",
+            "errorMissingPlateOrVin": "Falta placa o VIN",
+            "errorInvalidJsonLine": "Línea JSON inválida"
         }
     },
     "smart_enroll": {
@@ -13487,7 +13622,12 @@
             "sourceLists": "Listas internacionales",
             "sourceInsurance": "Seguro obligatorio",
             "sourceVehicle": "Registro de vehículos",
-            "sourceCompanies": "Registro de empresas"
+            "sourceCompanies": "Registro de empresas",
+            "status": "Estado",
+            "soat": "SOAT",
+            "rtm": "Revisión técnico-mecánica",
+            "fines": "Multas de tránsito",
+            "valuation": "Avalúo"
         },
         "density": "Densidad",
         "densityOptions": {
@@ -14204,8 +14344,33 @@
             "smartEnrollWebhooks": "Documentación de webhooks y eventos de SmartEnroll",
             "smartEnrollSelfHosted": "Guía de integración y despliegue de SmartEnroll",
             "documentLivenessScoring": "Cómo funcionan los puntajes, umbrales de calibración y análisis forense",
-            "webhooks": "Docs de webhooks"
+            "webhooks": "Docs de webhooks",
+            "smartFleetWebhooks": "Documentación de webhooks de cumplimiento SmartFleet",
+            "plansAndPricing": "Explora los planes de Verifik, créditos unificados y precios por volumen"
         },
         "scoringLabel": "Puntuación y Calibración"
+    },
+    "projectList": {
+        "searchPlaceholder": "Buscar proyectos por nombre, ID o equipo...",
+        "filterAll": "Todos",
+        "filterActive": "Activos",
+        "filterDraft": "Borradores",
+        "viewCards": "Tarjetas",
+        "viewTable": "Tabla",
+        "noMatchesTitle": "Ningún proyecto coincide con los filtros",
+        "noMatchesSubtitle": "Prueba limpiando la búsqueda o cambiando los filtros de estado y equipo.",
+        "clearFilters": "Limpiar filtros",
+        "colProject": "Proyecto",
+        "colStatus": "Estado",
+        "colType": "Configuración",
+        "colTeam": "Equipo",
+        "colMembers": "Miembros",
+        "colUpdated": "Actualizado",
+        "colActions": "Acciones",
+        "quickJump": "Acceso rápido",
+        "openLive": "Enlace en vivo",
+        "totalCount": "Total",
+        "activeCount": "Activos",
+        "draftCount": "Borradores"
     }
 }

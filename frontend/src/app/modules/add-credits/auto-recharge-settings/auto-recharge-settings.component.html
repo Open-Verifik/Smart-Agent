@@ -1,50 +1,58 @@
 <div
-    class="flex w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900/70"
+    class="flex w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-zinc-200/85 bg-white shadow-xl dark:border-zinc-800 dark:bg-zinc-900"
 >
-    <header class="border-b border-stone-200/90 px-5 py-5 dark:border-gray-800 md:p-6">
-        <h2 class="text-xl font-semibold tracking-tight text-stone-950 dark:text-white">
+    <header class="border-b border-zinc-200/85 px-5 py-5 dark:border-zinc-800 md:p-6">
+        <h2 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
             {{ 'addCredits.autoRecharge.dialog.title' | transloco }}
         </h2>
-        <p class="mt-2 text-sm leading-6 text-stone-500 dark:text-stone-400">
+        <p class="mt-1.5 text-sm leading-6 text-zinc-500 dark:text-zinc-400">
             {{ 'addCredits.autoRecharge.dialog.subtitle' | transloco }}
         </p>
     </header>
 
     <mat-dialog-content
-        class="!flex !max-h-[min(62vh,520px)] !flex-col !gap-5 !overflow-y-auto px-5 py-5 dark:text-stone-100 md:p-6"
+        class="!flex !max-h-[min(62vh,520px)] !flex-col !gap-5 !overflow-y-auto overscroll-contain px-5 py-5 dark:text-zinc-100 md:p-6"
     >
         <div
             *ngIf="error"
-            class="flex gap-3 rounded-xl border border-red-200/80 bg-red-50 px-4 py-3 text-sm dark:border-red-900/50 dark:bg-red-950/30"
+            class="flex gap-3 rounded-xl border border-rose-200/90 bg-rose-50/90 px-4 py-3 text-sm dark:border-rose-900/60 dark:bg-rose-950/40"
             role="alert"
         >
-            <mat-icon class="shrink-0 text-red-600 dark:text-red-400" style="font-size: 20px; width: 20px; height: 20px"
+            <mat-icon
+                class="shrink-0 text-rose-600 dark:text-rose-400"
+                style="font-size: 20px; width: 20px; height: 20px"
+                aria-hidden="true"
                 >error_outline</mat-icon
             >
-            <p class="m-0 flex-1 leading-relaxed text-red-950 dark:text-red-100">{{ error }}</p>
+            <p class="m-0 flex-1 leading-relaxed text-rose-950 dark:text-rose-100">{{ error }}</p>
         </div>
 
         <!-- Enable toggle -->
         <div
-            class="flex items-center justify-between gap-4 rounded-xl border px-4 py-3 transition"
+            class="flex items-center justify-between gap-4 rounded-xl border px-4 py-3.5 transition"
             [ngClass]="
                 enabled
-                    ? 'border-indigo-400 bg-indigo-50/50 ring-2 ring-indigo-500/20 dark:border-indigo-400 dark:bg-indigo-950/20 dark:ring-indigo-400/20'
-                    : 'border-stone-200 bg-stone-50/50 dark:border-gray-700 dark:bg-gray-950/50'
+                    ? 'border-zinc-900 bg-zinc-50/80 ring-1 ring-zinc-900/10 dark:border-zinc-100 dark:bg-zinc-800/60 dark:ring-zinc-100/15'
+                    : 'border-zinc-200/90 bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-950/50'
             "
         >
             <div class="min-w-0">
-                <p class="text-sm font-semibold text-stone-950 dark:text-white">
+                <p class="text-sm font-semibold text-zinc-900 dark:text-white">
                     {{ 'addCredits.autoRecharge.dialog.enable' | transloco }}
                 </p>
-                <p class="mt-0.5 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
+                <p class="mt-0.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
                     {{ 'addCredits.autoRecharge.dialog.enableDesc' | transloco }}
                 </p>
             </div>
             <label class="relative inline-flex shrink-0 cursor-pointer items-center">
-                <input type="checkbox" class="peer sr-only" [(ngModel)]="enabled" />
+                <input
+                    type="checkbox"
+                    class="peer sr-only"
+                    [(ngModel)]="enabled"
+                    [attr.aria-label]="'addCredits.autoRecharge.dialog.enable' | transloco"
+                />
                 <span
-                    class="relative h-6 w-11 rounded-full bg-stone-300 transition peer-checked:bg-indigo-600 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500/40 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-5 dark:bg-gray-600 dark:peer-checked:bg-indigo-500"
+                    class="relative h-6 w-11 rounded-full bg-zinc-300 transition after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-xs after:transition-all after:content-[''] peer-checked:bg-emerald-600 peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-zinc-900 peer-focus-visible:ring-offset-2 dark:bg-zinc-700 dark:peer-checked:bg-emerald-500 dark:peer-focus-visible:ring-zinc-100"
                 ></span>
             </label>
         </div>
@@ -52,76 +60,86 @@
         <div *ngIf="enabled" class="flex flex-col gap-5">
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div class="flex flex-col gap-2">
-                    <label class="text-sm font-semibold text-stone-950 dark:text-white">
+                    <label
+                        for="auto-recharge-threshold"
+                        class="text-sm font-semibold text-zinc-900 dark:text-white"
+                    >
                         {{ 'addCredits.autoRecharge.dialog.balanceThreshold' | transloco }}
                     </label>
                     <div
-                        class="flex items-center gap-2 rounded-xl border border-stone-200 bg-stone-50/80 px-3 py-2 focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-950/50 dark:focus-within:border-indigo-400 dark:focus-within:ring-indigo-400/20"
+                        class="flex items-center gap-2 rounded-xl border border-zinc-200/90 bg-zinc-50/80 px-3 py-2.5 transition focus-within:border-zinc-900 focus-within:ring-2 focus-within:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950/70 dark:focus-within:border-zinc-400"
                     >
-                        <span class="text-sm font-semibold text-stone-400 dark:text-stone-500">$</span>
+                        <span class="text-sm font-semibold text-zinc-400 dark:text-zinc-500">$</span>
                         <input
+                            id="auto-recharge-threshold"
                             type="number"
-                            class="min-w-0 flex-1 border-0 bg-transparent text-base font-semibold text-stone-950 outline-none dark:text-white"
+                            class="min-w-0 flex-1 border-0 bg-transparent text-base font-semibold tabular-nums text-zinc-900 outline-none dark:text-white dark:[color-scheme:dark]"
                             [(ngModel)]="minThreshold"
                             placeholder="10"
                             min="10"
                             max="1990"
                         />
-                        <span class="text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500"
+                        <span
+                            class="text-xs font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500"
                             >USD</span
                         >
                     </div>
-                    <p class="text-xs leading-relaxed text-stone-500 dark:text-stone-400">
+                    <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
                         {{ 'addCredits.autoRecharge.dialog.balanceThresholdHint' | transloco }}
                     </p>
                 </div>
 
                 <div class="flex flex-col gap-2">
-                    <label class="text-sm font-semibold text-stone-950 dark:text-white">
+                    <label
+                        for="auto-recharge-amount"
+                        class="text-sm font-semibold text-zinc-900 dark:text-white"
+                    >
                         {{ 'addCredits.autoRecharge.dialog.rechargeAmount' | transloco }}
                     </label>
                     <div
-                        class="flex items-center gap-2 rounded-xl border border-stone-200 bg-stone-50/80 px-3 py-2 focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-950/50 dark:focus-within:border-indigo-400 dark:focus-within:ring-indigo-400/20"
+                        class="flex items-center gap-2 rounded-xl border border-zinc-200/90 bg-zinc-50/80 px-3 py-2.5 transition focus-within:border-zinc-900 focus-within:ring-2 focus-within:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950/70 dark:focus-within:border-zinc-400"
                     >
-                        <span class="text-sm font-semibold text-stone-400 dark:text-stone-500">$</span>
+                        <span class="text-sm font-semibold text-zinc-400 dark:text-zinc-500">$</span>
                         <input
+                            id="auto-recharge-amount"
                             type="number"
-                            class="min-w-0 flex-1 border-0 bg-transparent text-base font-semibold text-stone-950 outline-none dark:text-white"
+                            class="min-w-0 flex-1 border-0 bg-transparent text-base font-semibold tabular-nums text-zinc-900 outline-none dark:text-white dark:[color-scheme:dark]"
                             [(ngModel)]="minRecharge"
                             [attr.placeholder]="minRechargeUsd"
                             [min]="minRechargeUsd"
                             [max]="maxRechargeUsd"
                         />
-                        <span class="text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500"
+                        <span
+                            class="text-xs font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500"
                             >USD</span
                         >
                     </div>
-                    <p class="text-xs leading-relaxed text-stone-500 dark:text-stone-400">
+                    <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
                         {{ 'addCredits.autoRecharge.dialog.rechargeAmountHint' | transloco }}
                     </p>
                 </div>
             </div>
 
             <section *ngIf="data?.cards?.length" class="flex flex-col gap-2">
-                <label class="text-sm font-semibold text-stone-950 dark:text-white">
+                <label class="text-sm font-semibold text-zinc-900 dark:text-white">
                     {{ 'addCredits.autoRecharge.dialog.paymentMethod' | transloco }}
                 </label>
 
                 <button
                     *ngFor="let card of data.cards"
                     type="button"
-                    class="flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition"
+                    class="flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 disabled:opacity-50 dark:focus-visible:ring-zinc-100"
                     [ngClass]="{
-                        'border-indigo-400 bg-indigo-50/50 ring-2 ring-indigo-500/20 dark:border-indigo-400 dark:bg-indigo-950/20 dark:ring-indigo-400/20':
+                        'border-2 border-zinc-900 bg-zinc-50/80 dark:border-zinc-100 dark:bg-zinc-800/60':
                             selectedCardId === card._id,
-                        'border-stone-200 bg-white hover:border-stone-300 dark:border-gray-700 dark:bg-gray-950/50 dark:hover:border-gray-600':
+                        'border-zinc-200/90 bg-white hover:border-zinc-400 hover:bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-950/60 dark:hover:border-zinc-600':
                             selectedCardId !== card._id,
                     }"
                     (click)="selectCard(card._id)"
                     [disabled]="loading"
                 >
                     <div
-                        class="flex h-10 w-[4.75rem] shrink-0 items-center justify-center rounded-md border border-stone-200 bg-white px-2 dark:border-gray-600 dark:bg-gray-900"
+                        class="flex h-10 w-[4.75rem] shrink-0 items-center justify-center rounded-lg border border-zinc-200/90 bg-white px-2 dark:border-zinc-700 dark:bg-zinc-900"
                     >
                         <img
                             [src]="getCardLogo(card.brand)"
@@ -131,17 +149,19 @@
                     </div>
 
                     <div class="min-w-0 flex-1">
-                        <span class="block truncate font-medium tabular-nums text-stone-900 dark:text-stone-100">
+                        <span
+                            class="block truncate font-semibold tabular-nums text-zinc-900 dark:text-zinc-100"
+                        >
                             •••• {{ card.lastFour }}
                         </span>
-                        <span class="mt-0.5 block truncate text-xs text-stone-500 dark:text-stone-400">
+                        <span class="mt-0.5 block truncate text-xs text-zinc-500 dark:text-zinc-400">
                             {{ card.brand | titlecase }}
                         </span>
                     </div>
 
                     <span
                         *ngIf="card.isDefault"
-                        class="shrink-0 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
+                        class="shrink-0 rounded-full border border-emerald-200/90 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
                     >
                         {{ 'addCredits.autoRecharge.dialog.default' | transloco }}
                     </span>
@@ -151,27 +171,26 @@
     </mat-dialog-content>
 
     <div
-        class="flex flex-col-reverse gap-2 border-t border-stone-200/90 px-5 py-4 dark:border-gray-800 sm:flex-row sm:justify-end sm:gap-3 md:px-6"
+        class="flex flex-col-reverse gap-2 border-t border-zinc-200/85 bg-zinc-50/70 px-5 py-4 dark:border-zinc-800 dark:bg-zinc-950/60 sm:flex-row sm:justify-end sm:gap-3 md:px-6"
     >
         <button
-            mat-stroked-button
             type="button"
-            class="!min-h-11 w-full !rounded-xl !border-stone-200 !font-medium sm:w-auto dark:!border-gray-700"
+            class="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-zinc-200/90 bg-white px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 disabled:opacity-50 sm:w-auto dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus-visible:ring-zinc-100"
             (click)="close()"
             [disabled]="loading"
         >
             {{ 'addCredits.autoRecharge.dialog.cancel' | transloco }}
         </button>
         <button
-            mat-flat-button
-            color="primary"
             type="button"
-            class="flex !min-h-11 w-full shrink-0 items-center justify-center gap-2 !rounded-xl px-5 sm:w-auto"
+            class="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 text-sm font-semibold text-white shadow-xs transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-900"
             (click)="save()"
             [disabled]="loading"
         >
-            <mat-spinner *ngIf="loading" diameter="20" class="inline-block"></mat-spinner>
-            <span *ngIf="!loading">{{ 'addCredits.autoRecharge.dialog.saveSettings' | transloco }}</span>
+            <mat-spinner *ngIf="loading" diameter="18" class="inline-block"></mat-spinner>
+            <span *ngIf="!loading">{{
+                'addCredits.autoRecharge.dialog.saveSettings' | transloco
+            }}</span>
         </button>
     </div>
 </div>

@@ -619,10 +619,10 @@
     align-items: flex-start;
     gap: 0.65rem;
     padding: 0.85rem 1rem;
-    border: 1px solid #fde68a;
+    border: 1px solid rgba(199, 210, 254, 0.9);
     border-radius: 0.9rem;
-    background: #fffbeb;
-    color: #92400e;
+    background: linear-gradient(to right, rgba(238, 242, 255, 0.9), rgba(239, 246, 255, 0.75), #ffffff);
+    color: #1e1b4b;
     font-size: 0.82rem;
 
     mat-icon {
@@ -631,6 +631,7 @@
         font-size: 1.1rem;
         flex-shrink: 0;
         margin-top: 0.1rem;
+        color: #4f46e5;
     }
 }
 
@@ -965,9 +966,13 @@
     }
 
     .pending-csv-banner {
-        border-color: rgba(251, 191, 36, 0.4);
-        background: rgba(120, 53, 15, 0.35);
-        color: #fde68a;
+        border-color: rgba(49, 46, 129, 0.6);
+        background: linear-gradient(to right, rgba(30, 27, 75, 0.5), rgb(15 23 42), rgb(24 24 27));
+        color: #e0e7ff;
+
+        mat-icon {
+            color: #818cf8;
+        }
     }
 
     .empty-csv-state {

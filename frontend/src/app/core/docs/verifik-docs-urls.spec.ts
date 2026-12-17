@@ -104,6 +104,21 @@ describe('getVerifikDocsUrls', () => {
         expect(getVerifikDocsTopicUrl('smartEnrollSelfHosted', 'es', 'ai.verifik.co')).toBe(
             'https://docs.verifik.co/verifik-es/smart-enroll-auto-alojado'
         );
+        expect(getVerifikDocsTopicUrl('smartFleetWebhooks', 'en', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/resources/smart-fleet-webhooks'
+        );
+        expect(getVerifikDocsTopicUrl('smartFleetWebhooks', 'es', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/verifik-es/resources/smart-fleet-webhooks'
+        );
+        expect(getVerifikDocsTopicUrl('plansAndPricing', 'en', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/plans-and-pricing'
+        );
+        expect(getVerifikDocsTopicUrl('plansAndPricing', 'es', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/verifik-es/planes-y-precios'
+        );
+        expect(getVerifikDocsTopicUrl('plansAndPricing', 'fr', 'ai.verifik.co')).toBe(
+            'https://docs.verifik.co/verifik-fr/plans-and-pricing'
+        );
         expect(getVerifikDocsTopicUrl('biometricsLiveness', 'unknown', 'ai.verifik.co')).toBe(
             'https://docs.verifik.co/biometrics/liveness'
         );
@@ -119,23 +134,23 @@ describe('getVerifikDocsUrls', () => {
         expect(getVerifikDocsTopicUrl('smartScan', 'es', 'dev.verifik.app')).toBe(
             'http://localhost:3001/verifik-es/escaneo-inteligente'
         );
+        expect(getVerifikDocsTopicUrl('smartFleetWebhooks', 'en', 'verifik.app')).toBe(
+            'http://localhost:3001/resources/smart-fleet-webhooks'
+        );
+        expect(getVerifikDocsTopicUrl('smartFleetWebhooks', 'es', 'verifik.app')).toBe(
+            'http://localhost:3001/verifik-es/resources/smart-fleet-webhooks'
+        );
+        expect(getVerifikDocsTopicUrl('plansAndPricing', 'en', 'verifik.app')).toBe(
+            'http://localhost:3001/plans-and-pricing'
+        );
+        expect(getVerifikDocsTopicUrl('plansAndPricing', 'es', 'verifik.app')).toBe(
+            'http://localhost:3001/verifik-es/planes-y-precios'
+        );
         expect(getVerifikDocsUrls('es', 'verifik.app').docsHome).toBe(
             'http://localhost:3001/verifik-es/intro/'
         );
         expect(docsPageUrl('/smartenroll/resume', 'localhost')).toBe(
             'http://localhost:3001/smartenroll/resume'
-        );
-    });
-
-    it('resolves webhooks docs topic for en, es, and local dev host', () => {
-        expect(getVerifikDocsTopicUrl('webhooks', 'en', 'ai.verifik.co')).toBe(
-            'https://docs.verifik.co/resources/webhooks'
-        );
-        expect(getVerifikDocsTopicUrl('webhooks', 'es', 'ai.verifik.co')).toBe(
-            'https://docs.verifik.co/verifik-es/resources/webhooks'
-        );
-        expect(getVerifikDocsTopicUrl('webhooks', 'en', 'verifik.app')).toBe(
-            'http://localhost:3001/resources/webhooks'
         );
     });
 });

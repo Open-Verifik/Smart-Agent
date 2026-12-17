@@ -11,7 +11,7 @@ export const LIVE_DEMO_SCENARIOS: readonly DriverScenarioProfile[] = [
         subtitleEs: 'Mateo Rojas · Verificado',
         driverName: 'Mateo Rojas',
         avatarInitials: 'MR',
-        avatarColor: '#5B3DF5',
+        avatarColor: '#2563EB',
         avatarUrl: '/fleet-demo/selfie_guy.jpg',
         impostorAvatarUrl: '/fleet-demo/selfie_girl.jpg',
         rating: 4.9,
@@ -46,7 +46,7 @@ export const LIVE_DEMO_SCENARIOS: readonly DriverScenarioProfile[] = [
             plate: 'BOG-492',
             vehicleModel: 'Renault Logan Intens 2023',
             officialRegistryStatus: 'verified',
-            officialRegistryCheckDate: '2026-10-31 · 1× RUNT',
+            officialRegistryCheckDate: '2026-10-31 · 1× Official Registry',
             ocrConfidencePct: 99.6,
         },
         credential: {
@@ -59,7 +59,7 @@ export const LIVE_DEMO_SCENARIOS: readonly DriverScenarioProfile[] = [
                 city: 'Bogotá D.C.',
                 schemaVersion: 'humanid.v2.zkp',
                 issuedAt: '2026-10-31T11:14:00Z',
-                registryAnchor: 'Official Transit Registry (1× RUNT)',
+                registryAnchor: '1× Official Registry Check',
                 vertical: 'ridesharing',
             },
             encryptedPayloadPreview:
@@ -82,7 +82,7 @@ export const LIVE_DEMO_SCENARIOS: readonly DriverScenarioProfile[] = [
         subtitleEs: 'Andrés Morales · Control Diario',
         driverName: 'Andrés Morales',
         avatarInitials: 'AM',
-        avatarColor: '#D97706',
+        avatarColor: '#2563EB',
         avatarUrl: '/fleet-demo/selfie_guy.jpg',
         impostorAvatarUrl: '/fleet-demo/selfie_girl.jpg',
         rating: 4.4,
@@ -125,7 +125,7 @@ export const LIVE_DEMO_SCENARIOS: readonly DriverScenarioProfile[] = [
             plate: 'KLM-318',
             vehicleModel: 'Kia Picanto Emotion 2022',
             officialRegistryStatus: 'verified',
-            officialRegistryCheckDate: '2026-12-11 · 1× RUNT',
+            officialRegistryCheckDate: '2026-12-11 · 1× Official Registry',
             ocrConfidencePct: 99.1,
         },
         credential: {
@@ -138,7 +138,7 @@ export const LIVE_DEMO_SCENARIOS: readonly DriverScenarioProfile[] = [
                 city: 'Bogotá D.C.',
                 schemaVersion: 'humanid.v2.zkp',
                 issuedAt: '2026-12-11T07:42:00Z',
-                registryAnchor: 'Official Transit Registry (1× RUNT)',
+                registryAnchor: '1× Official Registry Check',
                 vertical: 'ridesharing',
             },
             encryptedPayloadPreview:
@@ -204,7 +204,7 @@ export const LIVE_DEMO_SCENARIOS: readonly DriverScenarioProfile[] = [
             plate: 'FGT-804',
             vehicleModel: 'Chevrolet Onix Turbo 2021',
             officialRegistryStatus: 'flagged',
-            officialRegistryCheckDate: '2026-12-10 · 1× RUNT',
+            officialRegistryCheckDate: '2026-12-10 · 1× Official Registry',
             ocrConfidencePct: 98.9,
         },
         credential: {
@@ -217,7 +217,7 @@ export const LIVE_DEMO_SCENARIOS: readonly DriverScenarioProfile[] = [
                 city: 'Bogotá D.C.',
                 schemaVersion: 'humanid.v2.zkp',
                 issuedAt: '2026-12-10T06:18:00Z',
-                registryAnchor: 'Official Transit Registry (1× RUNT)',
+                registryAnchor: '1× Official Registry Check',
                 vertical: 'ridesharing',
             },
             encryptedPayloadPreview:
@@ -276,7 +276,7 @@ export const LIVE_DEMO_SCENARIOS: readonly DriverScenarioProfile[] = [
             plate: 'VZN-210',
             vehicleModel: 'Renault Master L2H2 Cargo Van 2024',
             officialRegistryStatus: 'verified',
-            officialRegistryCheckDate: '2026-11-17 · 1× RUNT',
+            officialRegistryCheckDate: '2026-11-17 · 1× Official Registry',
             ocrConfidencePct: 99.8,
         },
         credential: {
@@ -289,7 +289,7 @@ export const LIVE_DEMO_SCENARIOS: readonly DriverScenarioProfile[] = [
                 city: 'Bogotá D.C.',
                 schemaVersion: 'humanid.v2.zkp',
                 issuedAt: '2026-11-17T05:30:00Z',
-                registryAnchor: 'Official Transit Registry (1× RUNT)',
+                registryAnchor: '1× Official Registry Check',
                 vertical: 'logistics',
             },
             encryptedPayloadPreview:

@@ -1,61 +1,67 @@
 <ng-container *transloco="let t">
-    <div class="flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
+    <div class="flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
 
         <!-- ── Sticky header ── -->
-        <header class="border-b border-stone-200/90 bg-white/90 px-5 py-6 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90 md:px-8 md:py-8">
+        <header class="border-b border-zinc-200/80 bg-white px-5 py-5 dark:border-zinc-800 dark:bg-zinc-950 md:px-8 md:py-6">
             <div class="mx-auto max-w-5xl">
                 <!-- Breadcrumb -->
-                <div class="flex flex-wrap items-center text-xs font-medium leading-none text-stone-500 dark:text-stone-400">
-                    <a routerLink="/chat" class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300">Verifik</a>
-                    <mat-icon class="icon-size-4 mx-2 text-stone-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
-                    <a routerLink="/smart-access/projects" class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300">
+                <div class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400">
+                    <a routerLink="/chat" class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white">Verifik</a>
+                    <mat-icon class="icon-size-4 mx-1.5 text-zinc-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
+                    <a routerLink="/smart-access/projects" class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white">
                         {{ t('smartAccessProjects.title') }}
                     </a>
-                    <mat-icon class="icon-size-4 mx-2 text-stone-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
-                    <span class="cursor-default text-stone-600 dark:text-stone-300">
+                    <mat-icon class="icon-size-4 mx-1.5 text-zinc-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
+                    <span class="cursor-default font-semibold text-zinc-900 dark:text-white">
                         {{ project()?.name || project()?._id || t('smartAccessProjects.detail.untitled') }}
                     </span>
                 </div>
 
                 <!-- Title row -->
-                <div class="mt-5 flex flex-wrap items-start justify-between gap-4">
-                    <div class="flex min-w-0 items-start gap-3">
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex min-w-0 items-center gap-3">
                         <button
-                            mat-icon-button
                             type="button"
                             routerLink="/smart-access/projects"
-                            class="shrink-0 !text-stone-600 dark:!text-stone-300"
+                            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200/90 bg-white text-zinc-600 shadow-xs transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
                             [attr.aria-label]="t('smartAccessProjects.backToList')"
                         >
-                            <mat-icon>arrow_back</mat-icon>
+                            <mat-icon class="!h-4.5 !w-4.5 !text-[18px]">arrow_back</mat-icon>
                         </button>
                         <div class="min-w-0">
-                            <h1 class="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white md:text-3xl">
+                            <h1 class="truncate text-xl font-semibold tracking-tight text-zinc-900 dark:text-white md:text-2xl">
                                 {{ project()?.name || project()?._id }}
                             </h1>
                             @if (project()?._id) {
-                                <p class="mt-1 font-mono text-xs text-stone-500 dark:text-stone-400">{{ project()!._id }}</p>
+                                <p class="mt-0.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">{{ project()!._id }}</p>
                             }
                         </div>
                     </div>
                     @if (project() && !loading()) {
-                        <div class="flex flex-wrap gap-2">
-                            <button mat-stroked-button type="button" class="shrink-0 rounded-xl" (click)="openUsers()">
-                                <mat-icon class="!h-4 !w-4 mr-1">group</mat-icon>
-                                {{ t('smartAccessProjects.users.title') }}
-                            </button>
-                            <button mat-stroked-button type="button" class="shrink-0 rounded-xl" (click)="openRecords()">
-                                {{ t('smartAccessProjects.viewRecords') }}
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                (click)="openUsers()"
+                                class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 shadow-xs transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                            >
+                                <mat-icon class="!h-4 !w-4 !text-[16px]">group</mat-icon>
+                                <span>{{ t('smartAccessProjects.users.title') }}</span>
                             </button>
                             <button
-                                mat-flat-button
-                                color="primary"
                                 type="button"
-                                class="shrink-0 rounded-xl"
-                                (click)="incompleteWizard() ? continueSetup() : openSetup(0)"
+                                (click)="openRecords()"
+                                class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 shadow-xs transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                             >
-                                <mat-icon class="!h-4 !w-4 mr-1">tune</mat-icon>
-                                {{ t(incompleteWizard() ? 'smartAccessProjects.setup.continue_setup' : 'smartAccessProjects.detail.openSetup') }}
+                                <mat-icon class="!h-4 !w-4 !text-[16px]">fact_check</mat-icon>
+                                <span>{{ t('smartAccessProjects.viewRecords') }}</span>
+                            </button>
+                            <button
+                                type="button"
+                                (click)="incompleteWizard() ? continueSetup() : openSetup(0)"
+                                class="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                            >
+                                <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900">tune</mat-icon>
+                                <span>{{ t(incompleteWizard() ? 'smartAccessProjects.setup.continue_setup' : 'smartAccessProjects.detail.openSetup') }}</span>
                             </button>
                         </div>
                     }
@@ -72,7 +78,7 @@
                         <mat-spinner diameter="40"></mat-spinner>
                     </div>
                 } @else if (errorKey()) {
-                    <div class="rounded-2xl border border-red-200/90 bg-red-50/90 p-4 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
+                    <div class="rounded-2xl border border-rose-200/90 bg-rose-50/90 p-4 text-sm text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300">
                         {{ t(errorKey()!) }}
                     </div>
                 } @else if (project()) {
@@ -83,7 +89,7 @@
                     @let ready = readiness();
 
                     <!-- ── Sticky Launch Readiness Strip + 5-Tab Bar ── -->
-                    <div class="md:sticky md:top-0 md:z-20 -mx-2 rounded-2xl border border-stone-200/90 bg-white/95 px-4 pt-3.5 shadow-sm backdrop-blur-md dark:border-gray-800 dark:bg-gray-900/95 sm:mx-0 sm:px-5">
+                    <div class="md:sticky md:top-0 md:z-20 -mx-2 rounded-2xl border border-zinc-200/85 bg-white/95 px-4 pt-3.5 shadow-xs backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/95 sm:mx-0 sm:px-5">
                         <div class="flex flex-wrap items-center justify-between gap-4 pb-3">
                             <!-- Ring + Readiness Copy -->
                             <div class="flex min-w-0 items-center gap-3.5">
@@ -101,20 +107,20 @@
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center gap-2">
                                         @if (ready.isLaunchReady) {
-                                            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                            <span class="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300">
                                                 <mat-icon class="!h-3.5 !w-3.5 !text-[14px] !leading-none">verified_user</mat-icon>
                                                 {{ t('smartAccessProjects.detail.readiness.readyBadge') }}
                                             </span>
                                         } @else {
-                                            <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                            <span class="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-300">
                                                 {{ ready.essentialDone }} / {{ ready.essentialTotal }}
                                             </span>
                                         }
-                                        <span class="text-sm font-semibold tracking-tight text-stone-900 dark:text-white">
+                                        <span class="text-sm font-semibold tracking-tight text-zinc-900 dark:text-white">
                                             {{ t(ready.isLaunchReady ? 'smartAccessProjects.detail.readiness.titleReady' : 'smartAccessProjects.detail.readiness.titleIncomplete') }}
                                         </span>
                                     </div>
-                                    <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                    <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                                         {{ t('smartAccessProjects.detail.readiness.subtitle', {
                                             done: ready.essentialDone,
                                             total: ready.essentialTotal,
@@ -129,24 +135,22 @@
                             <div class="flex flex-wrap items-center gap-2.5">
                                 @if (ready.nextEssential; as nextItem) {
                                     <button
-                                        mat-flat-button
-                                        color="primary"
                                         type="button"
-                                        class="!rounded-xl !text-xs"
+                                        class="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                                         (click)="handleChecklistAction(nextItem)"
                                     >
                                         <span>{{ t('smartAccessProjects.detail.readiness.nextActionPrefix') }} {{ t(nextItem.titleKey) }}</span>
-                                        <mat-icon class="!h-4 !w-4 !text-[16px] ml-1">arrow_forward</mat-icon>
+                                        <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900">arrow_forward</mat-icon>
                                     </button>
                                 }
                                 @if (flow()?._id) {
-                                    <div class="inline-flex items-center gap-2 rounded-xl border border-stone-200/80 bg-stone-50 px-3 py-1.5 dark:border-gray-700 dark:bg-gray-950/60">
+                                    <div class="inline-flex items-center gap-2 rounded-xl border border-zinc-200/85 bg-zinc-50 px-3 py-1.5 dark:border-zinc-700 dark:bg-zinc-950/60">
                                         <span
                                             class="h-2 w-2 rounded-full"
                                             [class.bg-emerald-500]="loginActive()"
-                                            [class.bg-amber-400]="!loginActive()"
+                                            [class.bg-zinc-400]="!loginActive()"
                                         ></span>
-                                        <span class="text-xs font-medium text-stone-700 dark:text-stone-200">
+                                        <span class="text-xs font-medium text-zinc-700 dark:text-zinc-200">
                                             {{ t(flowStatusKey()) }}
                                         </span>
                                         <mat-slide-toggle
@@ -180,12 +184,12 @@
                                     <mat-icon class="!h-4 !w-4 !text-[16px]">{{ detailTabIcon(tab) }}</mat-icon>
                                     <span>{{ t(detailTabLabelKey(tab)) }}</span>
                                     @if (tab === 'overview' && !ready.isLaunchReady) {
-                                        <span class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                        <span class="rounded-full bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
                                             {{ ready.essentialDone }}/{{ ready.essentialTotal }}
                                         </span>
                                     }
                                     @if (tab === 'auth' && activeMethodsCount() > 0) {
-                                        <span class="rounded-full bg-stone-100 px-1.5 py-0.5 text-[10px] font-semibold text-stone-700 dark:bg-gray-800 dark:text-stone-300">
+                                        <span class="rounded-full bg-zinc-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                                             {{ activeMethodsCount() }}
                                         </span>
                                     }
@@ -207,7 +211,7 @@
                         <div class="sa-tabpanel-inner">
                             <!-- Compact Brand Identity + Live Sign-In URL Row -->
                             <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
-                                <section class="flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-5 dark:border-gray-700 dark:bg-gray-900/40 lg:col-span-5">
+                                <section class="flex flex-col justify-between rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 lg:col-span-5">
                                     <div class="flex items-start gap-3.5">
                                         <div
                                             class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-black/10"
@@ -220,18 +224,18 @@
                                             }
                                         </div>
                                         <div class="min-w-0 flex-1">
-                                            <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                                            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                                                 {{ t('smartAccessProjects.detail.workspace.brandSummaryTitle') }}
                                             </span>
-                                            <h2 class="mt-0.5 truncate text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                                            <h2 class="mt-0.5 truncate text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
                                                 {{ project()?.name || t('smartAccessProjects.detail.untitled') }}
                                             </h2>
-                                            <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                            <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                                                 {{ t('smartAccessProjects.detail.workspace.brandSummarySubtitle') }}
                                             </p>
                                         </div>
                                     </div>
-                                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-3 dark:border-gray-800">
+                                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-3 dark:border-zinc-800">
                                         <div class="flex items-center gap-1">
                                             @for (sw of swatchEntries(); track sw.labelKey) {
                                                 <span
@@ -253,16 +257,16 @@
                                     </div>
                                 </section>
 
-                                <section class="flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-5 dark:border-gray-700 dark:bg-gray-900/40 lg:col-span-7">
+                                <section class="flex flex-col justify-between rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 lg:col-span-7">
                                     <div>
-                                        <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                                        <h2 class="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
                                             {{ t('smartAccessProjects.detail.liveUrl') }}
                                         </h2>
-                                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                                             {{ t('smartAccessProjects.detail.liveUrlSubtitle') }}
                                         </p>
-                                        <div class="mt-3 flex min-w-0 items-center gap-2 rounded-xl bg-stone-100 px-3 py-2 dark:bg-gray-800">
-                                            <code class="min-w-0 flex-1 break-all text-xs text-stone-800 dark:text-stone-200">{{ liveUrl() }}</code>
+                                        <div class="mt-3 flex min-w-0 items-center gap-2 rounded-xl border border-zinc-200/80 bg-zinc-50 px-3 py-2 dark:border-zinc-800 dark:bg-zinc-950/70">
+                                            <code class="min-w-0 flex-1 break-all text-xs text-zinc-800 dark:text-zinc-200">{{ liveUrl() }}</code>
                                             <button
                                                 mat-icon-button
                                                 type="button"
@@ -282,45 +286,51 @@
                                         }
                                     </div>
                                     <div class="mt-4 flex flex-wrap gap-2">
-                                        <button mat-flat-button color="primary" type="button" class="!rounded-xl !text-xs" (click)="openLive()">
-                                            <mat-icon class="!h-4 !w-4 !text-[16px] mr-1">open_in_new</mat-icon>
-                                            {{ t('smartAccessProjects.list.menuLiveSignIn') }}
+                                        <button
+                                            type="button"
+                                            class="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                                            (click)="openLive()"
+                                        >
+                                            <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900">open_in_new</mat-icon>
+                                            <span>{{ t('smartAccessProjects.list.menuLiveSignIn') }}</span>
                                         </button>
-                                        <button mat-stroked-button type="button" class="!rounded-xl !text-xs" (click)="selectTab('auth')">
-                                            <mat-icon class="!h-4 !w-4 !text-[16px] mr-1">visibility</mat-icon>
-                                            {{ t('smartAccessProjects.detail.previewTitle') }}
+                                        <button
+                                            type="button"
+                                            class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 shadow-xs transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                            (click)="selectTab('auth')"
+                                        >
+                                            <mat-icon class="!h-4 !w-4 !text-[16px]">visibility</mat-icon>
+                                            <span>{{ t('smartAccessProjects.detail.previewTitle') }}</span>
                                         </button>
                                     </div>
                                 </section>
                             </div>
 
                             <!-- Launch Checklist Card -->
-                            <section class="rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40">
+                            <section class="rounded-2xl border border-zinc-200/85 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
                                 <header class="mb-5 flex flex-wrap items-start justify-between gap-3">
                                     <div>
                                         <div class="flex flex-wrap items-center gap-2">
-                                            <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                                            <h2 class="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
                                                 {{ t('smartAccessProjects.detail.readiness.checklistTitle') }}
                                             </h2>
-                                            <span class="rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] font-semibold text-stone-700 dark:bg-gray-800 dark:text-stone-300">
+                                            <span class="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                                                 {{ ready.essentialDone }} / {{ ready.essentialTotal }} {{ t('smartAccessProjects.detail.readiness.essentialBadge') }}
                                             </span>
                                         </div>
-                                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                                             {{ t('smartAccessProjects.detail.readiness.checklistSubtitle') }}
                                         </p>
                                     </div>
                                     @if (!loginActive() && flow()?._id) {
                                         <button
-                                            mat-flat-button
-                                            color="primary"
                                             type="button"
-                                            class="!rounded-xl !text-xs"
+                                            class="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                                             [disabled]="statusSaving()"
                                             (click)="activateProjectFromChecklist()"
                                         >
-                                            <mat-icon class="!h-4 !w-4 !text-[16px] !leading-none mr-1">flash_on</mat-icon>
-                                            {{ t('smartAccessProjects.detail.readiness.items.activate.cta') }}
+                                            <mat-icon class="!h-4 !w-4 !text-[16px] !leading-none !text-white dark:!text-zinc-900">flash_on</mat-icon>
+                                            <span>{{ t('smartAccessProjects.detail.readiness.items.activate.cta') }}</span>
                                         </button>
                                     }
                                 </header>
@@ -328,37 +338,38 @@
                                 <!-- Tier 1: Required Launch Essentials -->
                                 <div class="mb-5">
                                     <div class="mb-2.5 flex items-center justify-between">
-                                        <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-300">
+                                        <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
                                             {{ t('smartAccessProjects.detail.readiness.essentialsHeading') }}
                                         </h3>
-                                        <span class="text-xs font-medium text-stone-500 dark:text-stone-400">
+                                        <span class="text-xs font-medium tabular-nums text-zinc-500 dark:text-zinc-400">
                                             {{ ready.essentialPct }}%
                                         </span>
                                     </div>
-                                    <div class="divide-y divide-stone-100 overflow-hidden rounded-xl border border-stone-200/80 dark:divide-gray-800 dark:border-gray-800">
+                                    <div class="divide-y divide-zinc-100 overflow-hidden rounded-xl border border-zinc-200/85 dark:divide-zinc-800 dark:border-zinc-800">
                                         @for (item of ready.essentialItems; track item.id) {
-                                            <div class="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-4 dark:bg-gray-900/50">
+                                            <div class="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-4 dark:bg-zinc-900/60">
                                                 <div class="flex min-w-0 flex-1 items-start gap-3">
                                                     <mat-icon
                                                         class="mt-0.5 !h-5 !w-5 shrink-0 !text-[20px]"
                                                         [class.text-emerald-600]="item.completed"
                                                         [class.dark:text-emerald-400]="item.completed"
-                                                        [class.text-amber-500]="!item.completed"
+                                                        [class.text-indigo-500]="!item.completed"
+                                                        [class.dark:text-indigo-400]="!item.completed"
                                                     >
                                                         {{ item.completed ? 'check_circle' : 'radio_button_unchecked' }}
                                                     </mat-icon>
                                                     <div class="min-w-0">
                                                         <div class="flex flex-wrap items-center gap-2">
-                                                            <span class="text-sm font-semibold text-stone-900 dark:text-white">
+                                                            <span class="text-sm font-semibold text-zinc-900 dark:text-white">
                                                                 {{ t(item.titleKey) }}
                                                             </span>
                                                             @if (item.completed) {
-                                                                <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                                                <span class="rounded-full bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-300">
                                                                     {{ t('smartAccessProjects.detail.readiness.doneChip') }}
                                                                 </span>
                                                             }
                                                         </div>
-                                                        <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                                        <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                                                             {{ t(item.hintKey) }}
                                                         </p>
                                                     </div>
@@ -381,34 +392,34 @@
                                 <!-- Tier 2: Recommended Upgrades -->
                                 <div>
                                     <div class="mb-2.5 flex items-center justify-between">
-                                        <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-300">
+                                        <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
                                             {{ t('smartAccessProjects.detail.readiness.recommendedHeading') }}
                                         </h3>
-                                        <span class="text-xs text-stone-500 dark:text-stone-400">
+                                        <span class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
                                             {{ ready.recommendedDone }} / {{ ready.recommendedTotal }}
                                         </span>
                                     </div>
                                     <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
                                         @for (item of ready.recommendedItems; track item.id) {
-                                            <div class="flex items-start justify-between gap-3 rounded-xl border border-stone-200/80 bg-stone-50/70 p-3.5 dark:border-gray-800 dark:bg-gray-900/40">
+                                            <div class="flex items-start justify-between gap-3 rounded-xl border border-zinc-200/85 bg-zinc-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/50">
                                                 <div class="flex min-w-0 items-start gap-2.5">
                                                     <mat-icon
                                                         class="mt-0.5 !h-4 !w-4 shrink-0 !text-[18px]"
                                                         [class.text-emerald-600]="item.completed"
-                                                        [class.text-stone-400]="!item.completed"
+                                                        [class.text-zinc-400]="!item.completed"
                                                     >
                                                         {{ item.completed ? 'check_circle' : 'add_circle_outline' }}
                                                     </mat-icon>
                                                     <div class="min-w-0">
                                                         <div class="flex flex-wrap items-center gap-1.5">
-                                                            <span class="text-xs font-semibold text-stone-900 dark:text-white">
+                                                            <span class="text-xs font-semibold text-zinc-900 dark:text-white">
                                                                 {{ t(item.titleKey) }}
                                                             </span>
-                                                            <span class="rounded-full bg-stone-200/80 px-1.5 py-0.5 text-[10px] font-medium text-stone-600 dark:bg-gray-800 dark:text-stone-400">
+                                                            <span class="rounded-full bg-zinc-200/80 px-1.5 py-0.5 text-[10px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
                                                                 {{ t(item.completed ? 'smartAccessProjects.detail.readiness.doneChip' : 'smartAccessProjects.detail.readiness.optionalChip') }}
                                                             </span>
                                                         </div>
-                                                        <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                                        <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                                                             {{ t(item.hintKey) }}
                                                         </p>
                                                     </div>
@@ -433,23 +444,23 @@
                                 <button
                                     type="button"
                                     (click)="selectTab('auth')"
-                                    class="flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-4 text-left transition hover:border-primary-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-900/40 dark:hover:border-primary-700"
+                                    class="flex flex-col justify-between rounded-2xl border border-zinc-200/85 bg-white p-4 text-left shadow-xs transition hover:border-zinc-400 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-zinc-600"
                                 >
                                     <div>
                                         <div class="flex items-center justify-between">
-                                            <span class="text-xs font-semibold text-stone-500 dark:text-stone-400">
+                                            <span class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
                                                 {{ t('smartAccessProjects.detail.workspace.summary.methodsTitle') }}
                                             </span>
-                                            <mat-icon class="!h-4 !w-4 !text-[18px] text-primary-600 dark:text-primary-400">fingerprint</mat-icon>
+                                            <mat-icon class="!h-4 !w-4 !text-[18px] text-zinc-700 dark:text-zinc-300">fingerprint</mat-icon>
                                         </div>
-                                        <p class="mt-2 text-lg font-bold text-stone-900 dark:text-white">
+                                        <p class="mt-2 text-lg font-bold tabular-nums text-zinc-900 dark:text-white">
                                             {{ activeMethodsCount() }}
                                         </p>
-                                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                        <p class="mt-1 text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
                                             {{ login.livenessMinScorePct }}% / {{ login.searchMinScorePct }}%
                                         </p>
                                     </div>
-                                    <span class="mt-3 text-xs font-semibold text-primary-600 dark:text-primary-400">
+                                    <span class="mt-3 text-xs font-semibold text-zinc-900 dark:text-zinc-200">
                                         {{ t('smartAccessProjects.detail.workspace.summary.methodsCta') }} →
                                     </span>
                                 </button>
@@ -457,23 +468,23 @@
                                 <button
                                     type="button"
                                     (click)="selectTab('security')"
-                                    class="flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-4 text-left transition hover:border-primary-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-900/40 dark:hover:border-primary-700"
+                                    class="flex flex-col justify-between rounded-2xl border border-zinc-200/85 bg-white p-4 text-left shadow-xs transition hover:border-zinc-400 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-zinc-600"
                                 >
                                     <div>
                                         <div class="flex items-center justify-between">
-                                            <span class="text-xs font-semibold text-stone-500 dark:text-stone-400">
+                                            <span class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
                                                 {{ t('smartAccessProjects.detail.workspace.summary.securityTitle') }}
                                             </span>
-                                            <mat-icon class="!h-4 !w-4 !text-[18px] text-primary-600 dark:text-primary-400">verified_user</mat-icon>
+                                            <mat-icon class="!h-4 !w-4 !text-[18px] text-zinc-700 dark:text-zinc-300">verified_user</mat-icon>
                                         </div>
-                                        <p class="mt-2 text-sm font-bold text-stone-900 dark:text-white">
+                                        <p class="mt-2 text-sm font-bold text-zinc-900 dark:text-white">
                                             {{ t('smartAccessProjects.detail.source_' + security.source) }}
                                         </p>
-                                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                                             {{ t(authProtectionConfig()?.attackMode?.enabled ? 'smartAccessProjects.detail.protection.attackActive' : 'smartAccessProjects.detail.protection.attackStandby') }}
                                         </p>
                                     </div>
-                                    <span class="mt-3 text-xs font-semibold text-primary-600 dark:text-primary-400">
+                                    <span class="mt-3 text-xs font-semibold text-zinc-900 dark:text-zinc-200">
                                         {{ t('smartAccessProjects.detail.workspace.summary.securityCta') }} →
                                     </span>
                                 </button>
@@ -481,23 +492,23 @@
                                 <button
                                     type="button"
                                     (click)="selectTab('integrations')"
-                                    class="flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-4 text-left transition hover:border-primary-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-900/40 dark:hover:border-primary-700"
+                                    class="flex flex-col justify-between rounded-2xl border border-zinc-200/85 bg-white p-4 text-left shadow-xs transition hover:border-zinc-400 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-zinc-600"
                                 >
                                     <div>
                                         <div class="flex items-center justify-between">
-                                            <span class="text-xs font-semibold text-stone-500 dark:text-stone-400">
+                                            <span class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
                                                 {{ t('smartAccessProjects.detail.workspace.summary.integrationsTitle') }}
                                             </span>
-                                            <mat-icon class="!h-4 !w-4 !text-[18px] !leading-none text-primary-600 dark:text-primary-400">link</mat-icon>
+                                            <mat-icon class="!h-4 !w-4 !text-[18px] !leading-none text-zinc-700 dark:text-zinc-300">link</mat-icon>
                                         </div>
-                                        <p class="mt-2 truncate text-sm font-bold text-stone-900 dark:text-white">
+                                        <p class="mt-2 truncate text-sm font-bold text-zinc-900 dark:text-white">
                                             {{ webhookSigningConfig()?.webhookName || (integrations.redirectUrl ? 'HTTPS + Webhooks' : t('smartAccessProjects.detail.noValue')) }}
                                         </p>
-                                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                                             {{ oidcConfig()?.enabled ? 'OIDC · MCP' : 'MCP Ready' }}
                                         </p>
                                     </div>
-                                    <span class="mt-3 text-xs font-semibold text-primary-600 dark:text-primary-400">
+                                    <span class="mt-3 text-xs font-semibold text-zinc-900 dark:text-zinc-200">
                                         {{ t('smartAccessProjects.detail.workspace.summary.integrationsCta') }} →
                                     </span>
                                 </button>
@@ -505,23 +516,23 @@
                                 <button
                                     type="button"
                                     (click)="selectTab('usage')"
-                                    class="flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-4 text-left transition hover:border-primary-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-900/40 dark:hover:border-primary-700"
+                                    class="flex flex-col justify-between rounded-2xl border border-zinc-200/85 bg-white p-4 text-left shadow-xs transition hover:border-zinc-400 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-zinc-600"
                                 >
                                     <div>
                                         <div class="flex items-center justify-between">
-                                            <span class="text-xs font-semibold text-stone-500 dark:text-stone-400">
+                                            <span class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
                                                 {{ t('smartAccessProjects.detail.workspace.summary.usageTitle') }}
                                             </span>
-                                            <mat-icon class="!h-4 !w-4 !text-[18px] !leading-none text-primary-600 dark:text-primary-400">bar_chart</mat-icon>
+                                            <mat-icon class="!h-4 !w-4 !text-[18px] !leading-none text-zinc-700 dark:text-zinc-300">bar_chart</mat-icon>
                                         </div>
-                                        <p class="mt-2 text-lg font-bold text-stone-900 dark:text-white">
+                                        <p class="mt-2 text-lg font-bold tabular-nums text-zinc-900 dark:text-white">
                                             {{ (usageSummary()?.live?.uniqueMau ?? 0) | number }} MAU
                                         </p>
-                                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                                             {{ usageSummary()?.sandboxMode ? 'SANDBOX' : (usageSummary()?.plan?.name || 'Production') }}
                                         </p>
                                     </div>
-                                    <span class="mt-3 text-xs font-semibold text-primary-600 dark:text-primary-400">
+                                    <span class="mt-3 text-xs font-semibold text-zinc-900 dark:text-zinc-200">
                                         {{ t('smartAccessProjects.detail.workspace.summary.usageCta') }} →
                                     </span>
                                 </button>
@@ -544,7 +555,7 @@
                              1. Brand hero
                         ════════════════════════════════════════ -->
                         <section
-                            class="overflow-hidden rounded-3xl border border-stone-200/90 dark:border-gray-700"
+                            class="overflow-hidden rounded-2xl border border-zinc-200/85 shadow-xs dark:border-zinc-800"
                             [style.background-color]="brand.backgroundColor"
                         >
                             <div class="flex flex-wrap items-start justify-between gap-6 p-6 md:p-8">
@@ -574,8 +585,8 @@
                                             <span
                                                 class="rounded-full px-3 py-1 text-xs font-semibold"
                                                 [ngClass]="loginActive()
-                                                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
-                                                    : 'bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200'"
+                                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                                    : 'bg-zinc-100 text-zinc-700 border border-zinc-200/80 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'"
                                             >
                                                 @if (flowStatusKey(); as statusKey) {
                                                     {{ t(statusKey) }}
@@ -629,13 +640,13 @@
                         <!-- ════════════════════════════════════════
                              3. Login channels
                         ════════════════════════════════════════ -->
-                        <section class="rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40">
+                        <section class="rounded-2xl border border-zinc-200/85 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
                             <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
                                 <div>
-                                    <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                                    <h2 class="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
                                         {{ t('smartAccessProjects.detail.channelsTitle') }}
                                     </h2>
-                                    <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                    <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                                         {{ t('smartAccessProjects.detail.channelsSubtitle') }}
                                     </p>
                                 </div>
@@ -673,13 +684,13 @@
                                     </span>
                                 }
                                 @if (login.faceLiveness) {
-                                    <span class="inline-flex items-center gap-1 rounded-full border border-purple-200 bg-purple-50 px-3 py-1 text-xs font-medium text-purple-700 dark:border-purple-900 dark:bg-purple-950/40 dark:text-purple-200">
+                                    <span class="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300">
                                         <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">fingerprint</mat-icon>
                                         {{ t('smartAccessProjects.detail.biometrics') }}
                                     </span>
                                 }
                                 @if (login.allowPasskeys) {
-                                    <span class="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-medium text-stone-700 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200">
+                                    <span class="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300">
                                         <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">security</mat-icon>
                                         {{ t('smartAccessProjects.detail.passkeys') }}
                                     </span>
@@ -705,7 +716,7 @@
 
                             <!-- Magic Link quick config -->
                             @if (magicLinkForm(); as mlForm) {
-                                <div class="mt-5 rounded-xl border border-stone-200/80 bg-stone-50/70 p-4 dark:border-gray-700/80 dark:bg-gray-900/50" [formGroup]="mlForm">
+                                <div class="mt-5 rounded-xl border border-zinc-200/85 bg-zinc-50/70 p-4 dark:border-zinc-800 dark:bg-zinc-950/50" [formGroup]="mlForm">
                                     <div class="flex flex-wrap items-center justify-between gap-3">
                                         <div>
                                             <div class="text-sm font-semibold text-stone-900 dark:text-white">
@@ -756,7 +767,7 @@
 
                             <!-- Authenticator MFA (TOTP) policy config -->
                             @if (mfaForm(); as mfForm) {
-                                <div class="mt-4 rounded-xl border border-stone-200/80 bg-stone-50/70 p-4 dark:border-gray-700/80 dark:bg-gray-900/50" [formGroup]="mfForm">
+                                <div class="mt-4 rounded-xl border border-zinc-200/85 bg-zinc-50/70 p-4 dark:border-zinc-800 dark:bg-zinc-950/50" [formGroup]="mfForm">
                                     <div class="mb-3">
                                         <div class="text-sm font-semibold text-stone-900 dark:text-white">
                                             {{ t('smartAccessProjects.detail.mfa.title') }}
@@ -822,16 +833,16 @@
                             @if (login.faceLiveness) {
                                 <div class="mt-5 grid grid-cols-1 gap-3">
                                     <!-- Liveness score -->
-                                    <div class="rounded-xl bg-stone-50 px-3 py-3 dark:bg-gray-900/40">
+                                    <div class="rounded-xl border border-zinc-200/80 bg-zinc-50 px-3 py-3 dark:border-zinc-800 dark:bg-zinc-950/50">
                                         <div class="flex items-center justify-between">
-                                            <span class="text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                                            <span class="text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                                 {{ t('smartAccessProjects.detail.livenessScore') }}
                                             </span>
-                                            <span class="text-sm font-bold text-stone-800 dark:text-stone-100">
+                                            <span class="text-sm font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
                                                 {{ login.livenessMinScorePct }}%
                                             </span>
                                         </div>
-                                        <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-gray-700">
+                                        <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
                                             <div
                                                 class="h-full rounded-full transition-all"
                                                 [ngClass]="scoreBarClass(login.livenessMinScorePct)"
@@ -847,7 +858,7 @@
                              6. Sign-in preview
                         ════════════════════════════════════════ -->
                         @if (previewForm(); as form) {
-                            <section id="auth-preview" class="scroll-mt-24 rounded-2xl border border-stone-200/90 bg-white dark:border-gray-700 dark:bg-gray-900/40 overflow-hidden">
+                            <section id="auth-preview" class="scroll-mt-24 rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 overflow-hidden">
                                 <div class="px-6 pt-6 pb-4">
                                     <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
                                         {{ t('smartAccessProjects.detail.previewTitle') }}
@@ -881,7 +892,7 @@
                         <!-- ════════════════════════════════════════
                              4. Connect database (whitelist mode)
                         ════════════════════════════════════════ -->
-                        <section id="whitelist" class="scroll-mt-24 rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40">
+                        <section id="whitelist" class="scroll-mt-24 rounded-2xl border border-zinc-200/85 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
                             <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
                                 <div>
                                     <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
@@ -905,7 +916,7 @@
                                         {{ t('smartAccessProjects.detail.source_API') }}
                                     </span>
                                 } @else if (security.source === 'CSV') {
-                                    <span class="inline-flex items-center gap-1 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-medium text-orange-700 dark:border-orange-900 dark:bg-orange-950/40 dark:text-orange-200">
+                                    <span class="inline-flex items-center gap-1 rounded-full border border-blue-200/80 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
                                         <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">upload_file</mat-icon>
                                         {{ t('smartAccessProjects.detail.source_CSV') }}
                                     </span>
@@ -949,7 +960,7 @@
                              5b. Session Policy
                         ════════════════════════════════════════ -->
                         @if (sessionPolicyForm(); as spForm) {
-                            <section id="sessions" class="scroll-mt-24 rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40" [formGroup]="spForm">
+                            <section id="sessions" class="scroll-mt-24 rounded-2xl border border-zinc-200/85 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90" [formGroup]="spForm">
                                 <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
                                     <div>
                                         <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
@@ -1012,7 +1023,7 @@
                         ════════════════════════════════════════ -->
                         @if (authProtectionConfig(); as prot) {
                             @if (authProtectionForm(); as protForm) {
-                                <section id="protection" class="scroll-mt-24 rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40" [formGroup]="protForm">
+                                <section id="protection" class="scroll-mt-24 rounded-2xl border border-zinc-200/85 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90" [formGroup]="protForm">
                                     <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
                                         <div>
                                             <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
@@ -1136,15 +1147,15 @@
                                     </div>
 
                                     <!-- 24h Risk Summary & Step-Up Quick Reference -->
-                                    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-stone-50 px-3 py-2 text-xs dark:bg-gray-900/60">
-                                        <div class="flex flex-wrap items-center gap-4 text-stone-600 dark:text-stone-300">
+                                    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200/80 bg-zinc-50 px-3 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-950/60">
+                                        <div class="flex flex-wrap items-center gap-4 text-zinc-600 dark:text-zinc-300">
                                             <span>
                                                 {{ t('smartAccessProjects.detail.protection.blockedDevicesStat') }}:
-                                                <strong class="text-stone-900 dark:text-white">{{ prot.stats?.blockedDevicesCount ?? 0 }}</strong>
+                                                <strong class="tabular-nums text-zinc-900 dark:text-white">{{ prot.stats?.blockedDevicesCount ?? 0 }}</strong>
                                             </span>
                                             <span>
                                                 {{ t('smartAccessProjects.detail.protection.riskEventsStat') }}:
-                                                <strong class="text-stone-900 dark:text-white">{{ prot.stats?.recentRiskEvents24h ?? 0 }}</strong>
+                                                <strong class="tabular-nums text-zinc-900 dark:text-white">{{ prot.stats?.recentRiskEvents24h ?? 0 }}</strong>
                                             </span>
                                         </div>
                                         <div class="flex flex-wrap items-center gap-2">
@@ -1191,7 +1202,7 @@
                                                             <div class="flex items-center gap-2">
                                                                 <span class="font-medium text-stone-900 dark:text-white">{{ dev.deviceLabel || dev.fingerprintHash.slice(0, 12) }}</span>
                                                                 @if (dev.duplicatedDevice) {
-                                                                    <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                                                    <span class="rounded-full border border-indigo-200/80 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-300">
                                                                         DUPLICATED
                                                                     </span>
                                                                 }
@@ -1230,12 +1241,12 @@
                         <!-- ════════════════════════════════════════
                              4c. Interactive Step-Up Playground
                         ════════════════════════════════════════ -->
-                        <section id="step-up-playground" class="scroll-mt-24 rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40">
+                        <section id="step-up-playground" class="scroll-mt-24 rounded-2xl border border-zinc-200/85 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
                             <header class="mb-5 flex flex-wrap items-start justify-between gap-3">
                                 <div>
                                     <div class="flex flex-wrap items-center gap-2">
                                         <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300">
-                                            AAL2 Step-Up Playground
+                                            AAL2 Step-Up Sandbox
                                         </span>
                                         <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
                                             Interactive Step-Up Playground
@@ -1405,7 +1416,7 @@
                                                     type="button"
                                                     (click)="authorizeTestCallbackAndRetry()"
                                                     [disabled]="redirectSaving()"
-                                                    class="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200"
+                                                    class="rounded-full border border-indigo-200/90 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-800 transition-colors hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200"
                                                 >
                                                     Authorize Callback Origin
                                                 </button>
@@ -1449,21 +1460,9 @@
                                     @if (stepUpChallenge(); as ch) {
                                         <div class="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs dark:border-emerald-800/70 dark:bg-emerald-950/30">
                                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                                <div class="flex flex-wrap items-center gap-2">
-                                                    <span class="font-semibold text-emerald-900 dark:text-emerald-200">
-                                                        Challenge Created ({{ ch.status | uppercase }})
-                                                    </span>
-                                                    <span
-                                                        class="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
-                                                        [ngClass]="
-                                                            ch.sandbox
-                                                                ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700/80 dark:bg-amber-950/60 dark:text-amber-300'
-                                                                : 'border-emerald-300 bg-white text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                                        "
-                                                    >
-                                                        {{ ch.sandbox ? 'Sandbox' : 'Live' }}
-                                                    </span>
-                                                </div>
+                                                <span class="font-semibold text-emerald-900 dark:text-emerald-200">
+                                                    Challenge Created ({{ ch.status | uppercase }})
+                                                </span>
                                                 <button
                                                     type="button"
                                                     (click)="refreshStepUpChallenge()"
@@ -1506,9 +1505,9 @@
                                                     [href]="stepUpLaunchUrl()"
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                                                    class="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                                                 >
-                                                    <mat-icon class="!h-4 !w-4 !text-sm">open_in_new</mat-icon>
+                                                    <mat-icon class="!h-4 !w-4 !text-sm !text-white dark:!text-zinc-900">open_in_new</mat-icon>
                                                     Launch /step-up/{{ ch.challengeId }}
                                                 </a>
                                                 <button
@@ -1582,21 +1581,9 @@
                                                     <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">check_circle</mat-icon>
                                                     {{ vr.valid ? 'Verified AAL2 Proof' : 'Invalid Proof' }}
                                                 </span>
-                                                <div class="flex flex-wrap items-center gap-1.5">
-                                                    <span
-                                                        class="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
-                                                        [ngClass]="
-                                                            vr.sandbox
-                                                                ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700/80 dark:bg-amber-950/60 dark:text-amber-300'
-                                                                : 'border-emerald-300 bg-white text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                                        "
-                                                    >
-                                                        {{ vr.sandbox ? 'Sandbox' : 'Live' }}
-                                                    </span>
-                                                    <span class="rounded-full bg-sky-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-800 dark:bg-sky-950/60 dark:text-sky-200">
-                                                        {{ vr.acr || 'aal2' }}
-                                                    </span>
-                                                </div>
+                                                <span class="rounded-full bg-sky-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-800 dark:bg-sky-950/60 dark:text-sky-200">
+                                                    {{ vr.acr || 'aal2' }}
+                                                </span>
                                             </div>
 
                                             <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -1656,7 +1643,7 @@
                         <!-- ════════════════════════════════════════
                              5. Post-login (integrations)
                         ════════════════════════════════════════ -->
-                        <section id="post-login-redirect" class="scroll-mt-24 rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40">
+                        <section id="post-login-redirect" class="scroll-mt-24 rounded-2xl border border-zinc-200/85 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
                             <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
                                 <div>
                                     <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
@@ -1776,8 +1763,8 @@
                                                 class="rounded-full px-2 py-0.5 text-[11px] font-semibold"
                                                 [ngClass]="
                                                     webhookSigningConfig()?.webhookId
-                                                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                                        : 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300'
+                                                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:border-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                                        : 'bg-zinc-100 text-zinc-700 border border-zinc-200/80 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
                                                 "
                                             >
                                                 {{
@@ -1851,7 +1838,7 @@
                                 }
 
                                 @if (rotatedWebhookSecret(); as newWhSecret) {
-                                    <div class="mt-3 flex items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                                    <div class="mt-3 flex items-center justify-between gap-2 rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-4 py-3 text-xs text-indigo-950 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 dark:text-indigo-100">
                                         <div class="min-w-0">
                                             <p class="font-semibold">{{ t('smartAccessProjects.detail.webhookSigning.secretOneTime') }}</p>
                                             <code class="mt-1 block break-all font-mono">{{ newWhSecret }}</code>
@@ -1943,7 +1930,7 @@
                         ════════════════════════════════════════ -->
                         @if (oidcConfig(); as oidc) {
                             @if (oidcForm(); as oForm) {
-                                <section id="oidc" class="scroll-mt-24 rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40" [formGroup]="oForm">
+                                <section id="oidc" class="scroll-mt-24 rounded-2xl border border-zinc-200/85 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90" [formGroup]="oForm">
                                     <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
                                         <div>
                                             <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
@@ -1989,7 +1976,7 @@
                                     </div>
 
                                     @if (rotatedClientSecret(); as newSecret) {
-                                        <div class="mb-4 flex items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                                        <div class="mb-4 flex items-center justify-between gap-2 rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-4 py-3 text-xs text-indigo-950 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 dark:text-indigo-100">
                                             <div class="min-w-0">
                                                 <p class="font-semibold">{{ t('smartAccessProjects.detail.oidc.secretOneTime') }}</p>
                                                 <code class="mt-1 block break-all font-mono">{{ newSecret }}</code>
@@ -2107,28 +2094,28 @@
                              5e. Monthly Active Users (MAU) & Zero-Cost Sandbox Mode
                         ════════════════════════════════════════ -->
                         @if (usageSummary(); as usage) {
-                            <section class="rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40">
+                            <section class="rounded-2xl border border-zinc-200/85 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
                                 <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
                                     <div>
                                         <div class="flex items-center gap-2">
-                                            <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                                            <h2 class="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
                                                 {{ t('smartAccessProjects.detail.usage.title') }}
                                             </h2>
-                                            <span class="rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] font-medium text-stone-600 dark:bg-gray-800 dark:text-stone-300">
+                                            <span class="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                                                 {{ usage.period }}
                                             </span>
                                             @if (usage.sandboxMode) {
-                                                <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                                <span class="rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-300">
                                                     SANDBOX
                                                 </span>
                                             }
                                         </div>
-                                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                                             {{ usage.plan.name }} · {{ t('smartAccessProjects.detail.usage.subtitle') }}
                                         </p>
                                     </div>
-                                    <div class="flex items-center gap-2 rounded-xl bg-stone-50 px-3 py-2 dark:bg-gray-900/60">
-                                        <span class="text-xs font-medium text-stone-700 dark:text-stone-200">
+                                    <div class="flex items-center gap-2 rounded-xl border border-zinc-200/80 bg-zinc-50 px-3 py-2 dark:border-zinc-800 dark:bg-zinc-950/60">
+                                        <span class="text-xs font-medium text-zinc-700 dark:text-zinc-200">
                                             {{ t('smartAccessProjects.detail.usage.sandboxToggle') }}
                                         </span>
                                         <mat-slide-toggle
@@ -2139,19 +2126,26 @@
                                     </div>
                                 </header>
 
+                                @if (usage.sandboxMode) {
+                                    <div class="mb-4 flex items-center gap-2.5 rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-4 py-2.5 text-xs text-indigo-950 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 dark:text-indigo-100">
+                                        <mat-icon class="!h-4 !w-4 !text-[16px] shrink-0 text-indigo-600 dark:text-indigo-400">science</mat-icon>
+                                        <span class="font-medium">{{ t('smartAccessProjects.detail.usage.sandboxToggle') }} · SANDBOX</span>
+                                    </div>
+                                }
+
                                 <!-- MAU Utilization Bar -->
-                                <div class="mb-4 rounded-xl bg-stone-50 p-3 dark:bg-gray-900/60">
+                                <div class="mb-4 rounded-xl border border-zinc-200/80 bg-zinc-50 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/60">
                                     <div class="flex items-center justify-between text-xs">
-                                        <span class="font-medium text-stone-700 dark:text-stone-200">
+                                        <span class="font-medium text-zinc-700 dark:text-zinc-200">
                                             {{ t('smartAccessProjects.detail.usage.mauProgress') }}
                                         </span>
-                                        <span class="font-mono font-semibold text-stone-900 dark:text-white">
+                                        <span class="font-mono font-semibold tabular-nums text-zinc-900 dark:text-white">
                                             {{ usage.live.uniqueMau | number }} / {{ usage.plan.mauIncluded | number }} MAU
                                         </span>
                                     </div>
-                                    <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-gray-700">
+                                    <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
                                         <div
-                                            class="h-full rounded-full bg-primary-600 transition-all"
+                                            class="h-full rounded-full bg-zinc-900 transition-all dark:bg-zinc-100"
                                             [style.width.%]="usage.live.mauUtilizationPct"
                                         ></div>
                                     </div>
@@ -2159,35 +2153,35 @@
 
                                 <!-- Metric Grid -->
                                 <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                                    <div class="rounded-xl bg-stone-50 px-3 py-2.5 dark:bg-gray-900/50">
-                                        <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                                    <div class="rounded-xl border border-zinc-200/80 bg-zinc-50 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/50">
+                                        <span class="block text-[10px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                             {{ t('smartAccessProjects.detail.usage.returningMau') }}
                                         </span>
-                                        <span class="mt-0.5 block text-base font-bold text-stone-900 dark:text-white">
+                                        <span class="mt-0.5 block text-base font-bold tabular-nums text-zinc-900 dark:text-white">
                                             {{ usage.live.returningMau | number }}
                                         </span>
                                     </div>
-                                    <div class="rounded-xl bg-stone-50 px-3 py-2.5 dark:bg-gray-900/50">
-                                        <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                                    <div class="rounded-xl border border-zinc-200/80 bg-zinc-50 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/50">
+                                        <span class="block text-[10px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                             {{ t('smartAccessProjects.detail.usage.totalLogins') }}
                                         </span>
-                                        <span class="mt-0.5 block text-base font-bold text-stone-900 dark:text-white">
+                                        <span class="mt-0.5 block text-base font-bold tabular-nums text-zinc-900 dark:text-white">
                                             {{ usage.live.totalLogins | number }}
                                         </span>
                                     </div>
-                                    <div class="rounded-xl bg-stone-50 px-3 py-2.5 dark:bg-gray-900/50">
-                                        <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                                    <div class="rounded-xl border border-zinc-200/80 bg-zinc-50 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/50">
+                                        <span class="block text-[10px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                             {{ t('smartAccessProjects.detail.usage.stepUps') }}
                                         </span>
-                                        <span class="mt-0.5 block text-base font-bold text-stone-900 dark:text-white">
+                                        <span class="mt-0.5 block text-base font-bold tabular-nums text-zinc-900 dark:text-white">
                                             {{ usage.live.stepUpCompleted | number }}
                                         </span>
                                     </div>
-                                    <div class="rounded-xl bg-stone-50 px-3 py-2.5 dark:bg-gray-900/50">
-                                        <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                                    <div class="rounded-xl border border-zinc-200/80 bg-zinc-50 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/50">
+                                        <span class="block text-[10px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                             {{ t('smartAccessProjects.detail.usage.sandboxLogins') }}
                                         </span>
-                                        <span class="mt-0.5 block text-base font-bold text-amber-600 dark:text-amber-300">
+                                        <span class="mt-0.5 block text-base font-bold tabular-nums text-indigo-600 dark:text-indigo-300">
                                             {{ usage.sandbox.totalLogins | number }}
                                         </span>
                                     </div>
@@ -2199,32 +2193,32 @@
                                 <button
                                     type="button"
                                     (click)="openRecords()"
-                                    class="flex items-center justify-between rounded-2xl border border-stone-200/90 bg-white p-5 text-left transition hover:border-primary-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-900/40 dark:hover:border-primary-700"
+                                    class="flex items-center justify-between rounded-2xl border border-zinc-200/85 bg-white p-5 text-left shadow-xs transition hover:border-zinc-400 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-zinc-600"
                                 >
                                     <div>
-                                        <span class="text-sm font-semibold text-stone-900 dark:text-white">
+                                        <span class="text-sm font-semibold text-zinc-900 dark:text-white">
                                             {{ t('smartAccessProjects.viewRecords') }}
                                         </span>
-                                        <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                        <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                                             {{ t('smartAccessProjects.detail.workspace.summary.recordsShortcut') }}
                                         </p>
                                     </div>
-                                    <mat-icon class="text-stone-400">arrow_forward</mat-icon>
+                                    <mat-icon class="text-zinc-400">arrow_forward</mat-icon>
                                 </button>
                                 <button
                                     type="button"
                                     (click)="openUsers()"
-                                    class="flex items-center justify-between rounded-2xl border border-stone-200/90 bg-white p-5 text-left transition hover:border-primary-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-900/40 dark:hover:border-primary-700"
+                                    class="flex items-center justify-between rounded-2xl border border-zinc-200/85 bg-white p-5 text-left shadow-xs transition hover:border-zinc-400 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-zinc-600"
                                 >
                                     <div>
-                                        <span class="text-sm font-semibold text-stone-900 dark:text-white">
+                                        <span class="text-sm font-semibold text-zinc-900 dark:text-white">
                                             {{ t('smartAccessProjects.users.title') }}
                                         </span>
-                                        <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                        <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                                             {{ t('smartAccessProjects.detail.workspace.summary.usersShortcut') }}
                                         </p>
                                     </div>
-                                    <mat-icon class="text-stone-400">arrow_forward</mat-icon>
+                                    <mat-icon class="text-zinc-400">arrow_forward</mat-icon>
                                 </button>
                             </div>
                         </div>

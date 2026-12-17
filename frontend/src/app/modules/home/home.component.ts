@@ -49,7 +49,7 @@ import {
 import { SeasonalThemeService } from 'app/core/appearance/seasonal-theme.service';
 import { VerifikSnowfallComponent } from 'app/shared/components/snowfall/snowfall.component';
 
-type ShortcutAccent = 'blue' | 'sky' | 'green' | 'violet' | 'amber' | 'rose';
+type ShortcutAccent = 'blue' | 'sky' | 'emerald' | 'indigo' | 'zinc' | 'rose';
 type ShortcutTier = 'featured' | 'build' | 'observe' | 'billing';
 
 interface ChartTheme {
@@ -350,7 +350,7 @@ export class HomeComponent implements OnInit {
             link: '/smart-reports/builder',
             icon: 'description',
             tier: 'featured',
-            accent: 'green',
+            accent: 'emerald',
         },
         {
             id: 'smart-access',
@@ -359,7 +359,7 @@ export class HomeComponent implements OnInit {
             link: '/smart-access/projects',
             icon: 'lock_open',
             tier: 'featured',
-            accent: 'violet',
+            accent: 'indigo',
         },
         {
             id: 'smart-batch',
@@ -386,7 +386,7 @@ export class HomeComponent implements OnInit {
             link: '/smart-tools/smart-reduce',
             icon: 'image',
             tier: 'build',
-            accent: 'green',
+            accent: 'emerald',
         },
         {
             id: 'check-list',
@@ -395,7 +395,7 @@ export class HomeComponent implements OnInit {
             link: '/check-list',
             icon: 'checklist',
             tier: 'build',
-            accent: 'violet',
+            accent: 'zinc',
         },
         {
             id: 'history',
@@ -404,7 +404,7 @@ export class HomeComponent implements OnInit {
             link: '/history',
             icon: 'history',
             tier: 'observe',
-            accent: 'violet',
+            accent: 'zinc',
         },
         {
             id: 'webhooks',
@@ -413,7 +413,7 @@ export class HomeComponent implements OnInit {
             link: '/smart-monitor/webhooks',
             icon: 'link',
             tier: 'observe',
-            accent: 'amber',
+            accent: 'indigo',
         },
         {
             id: 'status-check',
@@ -422,7 +422,7 @@ export class HomeComponent implements OnInit {
             link: '/smart-monitor/status-check',
             icon: 'monitor_heart',
             tier: 'observe',
-            accent: 'green',
+            accent: 'emerald',
         },
         {
             id: 'incidents',
@@ -440,7 +440,7 @@ export class HomeComponent implements OnInit {
             link: '/add-credits',
             icon: 'add_circle',
             tier: 'billing',
-            accent: 'green',
+            accent: 'emerald',
         },
         {
             id: 'subscription-plans',
@@ -796,28 +796,28 @@ export class HomeComponent implements OnInit {
             return {
                 isDark: false,
                 tooltipTheme: 'dark',
-                chartForeColor: '#0f172a',
-                axisLabelColor: '#64748b',
-                gridBorderColor: 'rgba(148, 163, 184, 0.22)',
+                chartForeColor: '#18181b',
+                axisLabelColor: '#71717a',
+                gridBorderColor: 'rgba(228, 228, 231, 0.9)',
                 chartBg: 'transparent',
                 surfaceBg: '#ffffff',
                 areaColors: ['#2642FF', '#F43F5E'],
                 barColor: '#2642FF',
-                dataLabelColor: '#334155',
+                dataLabelColor: '#3f3f46',
             };
         }
 
         return {
             isDark: true,
             tooltipTheme: 'dark',
-            chartForeColor: '#f1f5f9',
-            axisLabelColor: '#94a3b8',
-            gridBorderColor: 'rgba(148, 163, 184, 0.14)',
+            chartForeColor: '#fafafa',
+            axisLabelColor: '#a1a1aa',
+            gridBorderColor: 'rgba(63, 63, 70, 0.5)',
             chartBg: 'transparent',
-            surfaceBg: '#1e293b',
+            surfaceBg: '#18181b',
             areaColors: ['#60A5FA', '#FB7185'],
             barColor: '#60A5FA',
-            dataLabelColor: '#e2e8f0',
+            dataLabelColor: '#e4e4e7',
         };
     }
 

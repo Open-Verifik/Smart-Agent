@@ -22,12 +22,12 @@ import {
     invoiceBillingDetailsComplete,
 } from '../settings/utils/invoice-billing-complete';
 import { BillingRequiredDialogComponent } from '../subscription-plans/billing-required-dialog/billing-required-dialog.component';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import { SubscriptionPlan } from '../subscription-plans/subscription-plan.types';
 import { SubscriptionService } from '../subscription-plans/subscription.service';
 import { AutoRechargeSettingsComponent } from './auto-recharge-settings/auto-recharge-settings.component';
 import { PaymentCardComponent } from './payment-card/payment-card.component';
 import { PurchaseCreditsDialogComponent } from './purchase-credits-dialog/purchase-credits-dialog.component';
-import { DOUBLE_PROMO_MIN_USD } from './add-credits.constants';
 import { CreditsService } from './services/credits.service';
 import {
     BoldConfirmData,
@@ -72,6 +72,7 @@ const BOLD_CONFIRM_RETRY_MS = 3000;
         PaymentCardComponent,
         RouterModule,
         BillingRequiredDialogComponent,
+        VerifikDocsLinkComponent,
     ],
     templateUrl: './add-credits.component.html',
     styleUrls: ['./add-credits.component.scss'],
@@ -120,7 +121,7 @@ export class AddCreditsComponent implements OnInit {
     });
 
     weekOneUsd50PromoMinLabel = computed(
-        () => `${Math.max(this.weekOneUsd50Promotion()?.minPurchaseUsd ?? DOUBLE_PROMO_MIN_USD, DOUBLE_PROMO_MIN_USD)}`,
+        () => `$${this.weekOneUsd50Promotion()?.minPurchaseUsd ?? 49}`,
     );
 
     weekOneUsd50PromoMaxBonusLabel = computed(

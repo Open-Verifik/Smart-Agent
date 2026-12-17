@@ -1,70 +1,97 @@
 <ng-container *transloco="let t">
-    <div class="flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
-        <!-- Sticky blurred header mirroring SmartEnroll ProjectRecordsComponent -->
-        <header
-            class="border-b border-stone-200/90 bg-white/90 px-5 py-6 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90 md:px-8 md:py-8"
-        >
-            <div class="mx-auto max-w-6xl">
-                <div class="flex flex-wrap items-center text-xs font-medium leading-none text-stone-500 dark:text-stone-400">
-                    <a routerLink="/chat" class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300">Verifik</a>
-                    <mat-icon class="icon-size-4 mx-2 text-stone-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
-                    <a routerLink="/smart-links/projects" class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300">
+    <div class="flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
+        <!-- Unified Monochrome Command Header -->
+        <header class="border-b border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+            <div class="mx-auto max-w-6xl px-5 py-5 md:px-8 md:py-6">
+                <nav
+                    aria-label="Breadcrumb"
+                    class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400"
+                >
+                    <a
+                        routerLink="/chat"
+                        class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
+                    >
+                        Verifik
+                    </a>
+                    <mat-icon class="!mx-1.5 !h-4 !w-4 !text-[16px] text-zinc-400" aria-hidden="true">chevron_right</mat-icon>
+                    <a
+                        routerLink="/smart-links/projects"
+                        class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
+                    >
                         {{ t('smartLinks.list.title') }}
                     </a>
-                    <mat-icon class="icon-size-4 mx-2 text-stone-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
+                    <mat-icon class="!mx-1.5 !h-4 !w-4 !text-[16px] text-zinc-400" aria-hidden="true">chevron_right</mat-icon>
                     <a
                         [routerLink]="['/smart-links/projects', projectId]"
-                        class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
+                        class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
                     >
                         {{ projectName() || projectId }}
                     </a>
-                    <mat-icon class="icon-size-4 mx-2 text-stone-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
-                    <span class="cursor-default text-stone-600 dark:text-stone-300">
+                    <mat-icon class="!mx-1.5 !h-4 !w-4 !text-[16px] text-zinc-400" aria-hidden="true">chevron_right</mat-icon>
+                    <span class="font-semibold text-zinc-900 dark:text-white" aria-current="page">
                         {{ t('smartLinks.sessions.title') }}
                     </span>
-                </div>
+                </nav>
 
-                <div class="mt-5 flex flex-wrap items-start justify-between gap-4">
-                    <div class="flex min-w-0 items-start gap-3">
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex min-w-0 items-center gap-3">
                         <button
-                            mat-icon-button
                             type="button"
                             (click)="goToProject()"
-                            class="shrink-0 !text-stone-600 dark:!text-stone-300"
+                            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200/90 bg-white text-zinc-600 shadow-xs transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
                             [attr.aria-label]="t('smartLinks.actions.back')"
                         >
-                            <mat-icon>arrow_back</mat-icon>
+                            <mat-icon class="!h-[18px] !w-[18px] !text-[18px]">arrow_back</mat-icon>
                         </button>
                         <div class="min-w-0">
-                            <h1 class="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white md:text-3xl">
-                                {{ t('smartLinks.sessions.title') }}
-                            </h1>
-                            <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <h1 class="m-0 text-xl font-semibold tracking-tight text-zinc-900 dark:text-white md:text-2xl">
+                                    {{ t('smartLinks.sessions.title') }}
+                                </h1>
+                                @if (!loading() && total() > 0) {
+                                    <span
+                                        class="inline-flex items-center rounded-full border border-zinc-200/90 bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                    >
+                                        {{ total() }}
+                                    </span>
+                                }
+                            </div>
+                            <p class="mt-0.5 mb-0 text-xs text-zinc-500 dark:text-zinc-400 sm:text-sm">
                                 {{ t('smartLinks.sessions.subtitle') }}
                             </p>
                         </div>
                     </div>
 
                     <div class="flex flex-wrap gap-2">
-                        <button mat-stroked-button type="button" class="shrink-0 rounded-xl whitespace-nowrap" (click)="goToList()">
+                        <button
+                            type="button"
+                            class="sl-btn-secondary inline-flex min-h-[38px] shrink-0 items-center justify-center rounded-xl border border-zinc-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 shadow-xs transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                            (click)="goToList()"
+                        >
                             {{ t('smartLinks.actions.backToList') }}
                         </button>
-                        <button mat-flat-button color="primary" type="button" class="shrink-0 rounded-xl whitespace-nowrap" (click)="goToProject()">
-                            <mat-icon class="!h-4 !w-4 mr-1">add_link</mat-icon>
-                            {{ t('smartLinks.detail.mintBtn') }}
+                        <button
+                            type="button"
+                            class="sl-btn-primary inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                            (click)="goToProject()"
+                        >
+                            <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900">add_link</mat-icon>
+                            <span>{{ t('smartLinks.detail.mintBtn') }}</span>
                         </button>
                     </div>
                 </div>
             </div>
         </header>
 
-        <main class="flex flex-auto flex-col px-5 py-8 md:px-8 md:py-10">
+        <main class="flex flex-auto flex-col px-5 py-7 md:px-8 md:py-9">
             <div class="mx-auto w-full max-w-6xl">
-                <!-- Filter Controls -->
-                <div class="flex flex-col gap-3">
+                <!-- Filter Controls Card -->
+                <div
+                    class="flex flex-col gap-3 rounded-2xl border border-zinc-200/85 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 md:p-5"
+                >
                     <div class="flex flex-wrap items-end gap-3">
                         <mat-form-field appearance="outline" class="w-full min-w-[14rem] max-w-md flex-1" subscriptSizing="dynamic">
-                            <mat-icon matPrefix class="mr-2">search</mat-icon>
+                            <mat-icon matPrefix class="mr-2 text-zinc-400">search</mat-icon>
                             <input
                                 matInput
                                 [(ngModel)]="searchInput"
@@ -109,23 +136,22 @@
 
                         @if (activeFilterCount() > 0) {
                             <button
-                                mat-button
                                 type="button"
-                                class="!text-stone-600 dark:!text-stone-300 whitespace-nowrap"
+                                class="inline-flex min-h-[36px] items-center gap-1 rounded-xl px-3 text-xs font-semibold text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white whitespace-nowrap tabular-nums"
                                 (click)="clearFilters()"
                             >
-                                <mat-icon class="mr-1">close</mat-icon>
-                                {{ t('smartLinks.sessions.clearFilters') }} ({{ activeFilterCount() }})
+                                <mat-icon class="!h-4 !w-4 !text-[16px]">close</mat-icon>
+                                <span>{{ t('smartLinks.sessions.clearFilters') }} ({{ activeFilterCount() }})</span>
                             </button>
                         }
                     </div>
 
-                    <div class="flex flex-wrap items-end justify-between gap-3">
+                    <div class="flex flex-wrap items-end justify-between gap-3 border-t border-zinc-100 pt-3 dark:border-zinc-800">
                         <div class="flex flex-wrap items-end gap-3">
                             <mat-button-toggle-group
                                 [value]="datePreset()"
                                 (change)="onDatePresetChange($event.value)"
-                                class="!rounded-xl !border !border-stone-200/90 dark:!border-gray-700"
+                                class="!rounded-xl !border !border-zinc-200/90 dark:!border-zinc-700"
                             >
                                 @for (preset of datePresets; track preset) {
                                     <mat-button-toggle [value]="preset">
@@ -159,22 +185,25 @@
 
                         <div class="flex flex-wrap items-center gap-2">
                             <button
-                                mat-stroked-button
                                 type="button"
-                                class="rounded-xl whitespace-nowrap"
+                                class="sl-btn-secondary inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                                 [disabled]="exportingCsv() || loading() || total() === 0"
                                 (click)="exportCsv()"
                             >
                                 @if (exportingCsv()) {
-                                    <mat-spinner diameter="16" class="mr-1.5 inline-block"></mat-spinner>
+                                    <mat-spinner diameter="14" class="inline-block"></mat-spinner>
                                 } @else {
-                                    <mat-icon class="!h-4 !w-4 mr-1">download</mat-icon>
+                                    <mat-icon class="!h-4 !w-4 !text-[16px]">download</mat-icon>
                                 }
-                                {{ t('smartLinks.sessions.exportCsvBtn') }}
+                                <span>{{ t('smartLinks.sessions.exportCsvBtn') }}</span>
                             </button>
-                            <button mat-stroked-button type="button" class="rounded-xl whitespace-nowrap" (click)="fetchSessions()">
-                                <mat-icon class="!h-4 !w-4 mr-1">refresh</mat-icon>
-                                {{ t('smartLinks.actions.refresh') }}
+                            <button
+                                type="button"
+                                class="sl-btn-secondary inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                (click)="fetchSessions()"
+                            >
+                                <mat-icon class="!h-4 !w-4 !text-[16px]">refresh</mat-icon>
+                                <span>{{ t('smartLinks.actions.refresh') }}</span>
                             </button>
                         </div>
                     </div>
@@ -182,32 +211,31 @@
 
                 <!-- Bulk Action Bar -->
                 @if (selection.hasValue()) {
-                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-300 bg-white px-4 py-3 shadow-xs dark:border-gray-700 dark:bg-gray-900">
-                        <span class="text-sm font-medium text-stone-800 dark:text-stone-100">
+                    <div
+                        class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-300 bg-white px-4 py-3 shadow-xs dark:border-zinc-700 dark:bg-zinc-900"
+                    >
+                        <span class="text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
                             {{ t('smartLinks.sessions.selectedCount', { count: selection.selected.length }) }}
                         </span>
                         <div class="flex flex-wrap items-center gap-2">
                             <button
-                                mat-stroked-button
                                 type="button"
-                                class="rounded-xl whitespace-nowrap"
+                                class="sl-btn-secondary inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                                 [disabled]="!revokableSelected().length || bulkBusy()"
                                 (click)="bulkRevoke()"
                             >
-                                <mat-icon class="!h-4 !w-4 mr-1">block</mat-icon>
-                                {{ t('smartLinks.actions.revokeSelected') }}
+                                <mat-icon class="!h-4 !w-4 !text-[16px]">block</mat-icon>
+                                <span>{{ t('smartLinks.actions.revokeSelected') }}</span>
                             </button>
                             <button
-                                mat-flat-button
-                                color="warn"
                                 type="button"
-                                class="rounded-xl whitespace-nowrap"
+                                class="sl-btn-danger inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-rose-500 dark:hover:bg-rose-600"
                                 [disabled]="!deletableSelected().length || bulkBusy()"
                                 [matTooltip]="!deletableSelected().length ? t('smartLinks.dialogs.completedCannotDelete') : ''"
                                 (click)="openBulkDeleteDialog()"
                             >
-                                <mat-icon class="!h-4 !w-4 mr-1">delete_outline</mat-icon>
-                                {{ t('smartLinks.actions.deleteSelected') }}
+                                <mat-icon class="!h-4 !w-4 !text-[16px] !text-white">delete_outline</mat-icon>
+                                <span>{{ t('smartLinks.actions.deleteSelected') }}</span>
                             </button>
                         </div>
                     </div>
@@ -218,11 +246,15 @@
                         <mat-progress-spinner diameter="40" mode="indeterminate"></mat-progress-spinner>
                     </div>
                 } @else if (errorMessage()) {
-                    <div class="mt-4 rounded-2xl border border-red-200/90 bg-red-50/90 p-4 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
+                    <div
+                        class="mt-4 rounded-2xl border border-rose-200/90 bg-rose-50/90 p-4 text-sm text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
+                    >
                         {{ errorMessage() }}
                     </div>
                 } @else {
-                    <div class="mt-4 overflow-auto rounded-2xl border border-stone-200/90 dark:border-gray-700">
+                    <div
+                        class="mt-4 overflow-auto rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
+                    >
                         <table
                             mat-table
                             [dataSource]="dataSource"
@@ -231,7 +263,7 @@
                             [matSortDirection]="sortDirection()"
                             matSortDisableClear
                             (matSortChange)="onSortChange($event)"
-                            class="w-full bg-white dark:bg-gray-900/40"
+                            class="w-full bg-white dark:bg-zinc-900/90"
                         >
                             <!-- Select Checkbox -->
                             <ng-container matColumnDef="select">
@@ -256,10 +288,10 @@
                                 <th mat-header-cell *matHeaderCellDef>{{ t('smartLinks.detail.colCode') }}</th>
                                 <td mat-cell *matCellDef="let row">
                                     <div class="flex items-center gap-1.5">
-                                        <span class="font-mono text-xs font-semibold text-stone-900 dark:text-white">{{ row.shortCode }}</span>
+                                        <span class="font-mono text-xs font-semibold text-zinc-900 dark:text-white">{{ row.shortCode }}</span>
                                         <button
                                             type="button"
-                                            class="rounded p-0.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-gray-800 dark:hover:text-stone-200"
+                                            class="rounded p-0.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
                                             (click)="copyShortCode(row, $event)"
                                             [attr.aria-label]="t('smartLinks.actions.copy')"
                                         >
@@ -274,11 +306,11 @@
                                 <th mat-header-cell *matHeaderCellDef>{{ t('smartLinks.detail.colIdentity') }}</th>
                                 <td mat-cell *matCellDef="let row">
                                     <div class="min-w-0 py-1">
-                                        <div class="truncate text-sm font-medium text-stone-900 dark:text-white">
+                                        <div class="truncate text-sm font-medium text-zinc-900 dark:text-white">
                                             {{ targetLabel(row) }}
                                         </div>
                                         @if (targetSubLabel(row); as sub) {
-                                            <div class="truncate text-xs text-stone-500 dark:text-stone-400">{{ sub }}</div>
+                                            <div class="truncate text-xs text-zinc-500 dark:text-zinc-400">{{ sub }}</div>
                                         }
                                     </div>
                                 </td>
@@ -291,8 +323,8 @@
                                     <span
                                         class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
                                         [ngClass]="row.requireDocument
-                                            ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200'
-                                            : 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-200'"
+                                            ? 'border border-indigo-200/80 bg-indigo-50 text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/50 dark:text-indigo-200'
+                                            : 'border border-blue-200/80 bg-blue-50 text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/50 dark:text-blue-200'"
                                     >
                                         {{ row.requireDocument ? t('smartLinks.detail.badgeDocAndFace') : t('smartLinks.detail.badgeFaceOnly') }}
                                     </span>
@@ -308,7 +340,9 @@
                                             {{ row.state }}
                                         </span>
                                         @if (row.state === 'IN_PROGRESS' && (row.pendingAppRegistration || row.pendingBusinessRegistration)) {
-                                            <span class="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                                            <span
+                                                class="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/50 dark:text-indigo-200"
+                                            >
                                                 {{ t('smartLinks.sessions.awaitingReviewBadge') }}
                                             </span>
                                         }
@@ -319,7 +353,7 @@
                             <!-- Channel -->
                             <ng-container matColumnDef="channel">
                                 <th mat-header-cell *matHeaderCellDef>{{ t('smartLinks.detail.colChannel') }}</th>
-                                <td mat-cell *matCellDef="let row" class="text-xs text-stone-600 dark:text-stone-300">
+                                <td mat-cell *matCellDef="let row" class="text-xs text-zinc-600 dark:text-zinc-300">
                                     {{ row.createdByChannel || 'api' }}
                                 </td>
                             </ng-container>
@@ -327,15 +361,19 @@
                             <!-- Uses -->
                             <ng-container matColumnDef="uses">
                                 <th mat-header-cell *matHeaderCellDef>{{ t('smartLinks.sessions.colUses') }}</th>
-                                <td mat-cell *matCellDef="let row" class="tabular-nums text-xs text-stone-600 dark:text-stone-300">
+                                <td mat-cell *matCellDef="let row" class="tabular-nums text-xs text-zinc-600 dark:text-zinc-300">
                                     <div class="flex flex-wrap items-center gap-1.5">
                                         <span>{{ row.useCount || 0 }} / {{ row.maxUses === 0 ? '∞' : (row.maxUses ?? 1) }}</span>
                                         @if (row.isMultiUseTemplate || (row.maxUses !== undefined && row.maxUses !== 1)) {
-                                            <span class="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-200">
+                                            <span
+                                                class="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/50 dark:text-indigo-200"
+                                            >
                                                 {{ t('smartLinks.sessions.multiUseBadge') }}
                                             </span>
                                         } @else if (row.parentSession) {
-                                            <span class="inline-flex items-center rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-700 dark:bg-gray-800 dark:text-stone-200">
+                                            <span
+                                                class="inline-flex items-center rounded-full border border-zinc-200/80 bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                            >
                                                 {{ t('smartLinks.sessions.childUseBadge') }}
                                             </span>
                                         }
@@ -346,7 +384,7 @@
                             <!-- Created At -->
                             <ng-container matColumnDef="createdAt">
                                 <th mat-header-cell *matHeaderCellDef mat-sort-header="createdAt">{{ t('smartLinks.sessions.colCreated') }}</th>
-                                <td mat-cell *matCellDef="let row" class="whitespace-nowrap text-xs text-stone-600 dark:text-stone-300">
+                                <td mat-cell *matCellDef="let row" class="whitespace-nowrap tabular-nums text-xs text-zinc-600 dark:text-zinc-300">
                                     {{ formatDate(row.createdAt) }}
                                 </td>
                             </ng-container>
@@ -355,7 +393,13 @@
                             <ng-container matColumnDef="actions">
                                 <th mat-header-cell *matHeaderCellDef class="w-16 text-right"></th>
                                 <td mat-cell *matCellDef="let row" class="w-16 text-right" (click)="$event.stopPropagation()">
-                                    <button mat-icon-button type="button" [matMenuTriggerFor]="rowMenu" [attr.aria-label]="t('smartLinks.sessions.rowActions')">
+                                    <button
+                                        mat-icon-button
+                                        type="button"
+                                        class="!text-zinc-500 hover:!text-zinc-900 dark:!text-zinc-400 dark:hover:!text-white"
+                                        [matMenuTriggerFor]="rowMenu"
+                                        [attr.aria-label]="t('smartLinks.sessions.rowActions')"
+                                    >
                                         <mat-icon>more_vert</mat-icon>
                                     </button>
                                     <mat-menu #rowMenu="matMenu">
@@ -380,8 +424,13 @@
                                             </button>
                                         }
                                         @if (row.state !== 'COMPLETED') {
-                                            <button mat-menu-item type="button" class="!text-red-600 dark:!text-red-400" (click)="openDeleteDialog(row)">
-                                                <mat-icon class="!text-red-600 dark:!text-red-400">delete_outline</mat-icon>
+                                            <button
+                                                mat-menu-item
+                                                type="button"
+                                                class="!text-rose-600 dark:!text-rose-400"
+                                                (click)="openDeleteDialog(row)"
+                                            >
+                                                <mat-icon class="!text-rose-600 dark:!text-rose-400">delete_outline</mat-icon>
                                                 <span>{{ t('smartLinks.actions.delete') }}</span>
                                             </button>
                                         }
@@ -393,13 +442,13 @@
                             <tr
                                 mat-row
                                 *matRowDef="let row; columns: displayedColumns"
-                                class="cursor-pointer transition-colors hover:bg-stone-50 dark:hover:bg-gray-800/60"
+                                class="cursor-pointer transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
                                 (click)="openRow(row)"
                             ></tr>
                         </table>
 
                         @if (dataSource.length === 0) {
-                            <div class="py-12 text-center text-sm text-stone-500 dark:text-stone-400">
+                            <div class="py-12 text-center text-sm text-zinc-500 dark:text-zinc-400">
                                 {{ t('smartLinks.sessions.emptyFiltered') }}
                             </div>
                         }
@@ -407,7 +456,7 @@
 
                     <div class="mt-4 flex flex-wrap items-center justify-end gap-3">
                         <select
-                            class="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-800 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200"
+                            class="rounded-xl border border-zinc-200/90 bg-white px-3 py-1.5 text-sm tabular-nums text-zinc-800 shadow-xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
                             [value]="pageSize"
                             (change)="onPageSizeChange(+$any($event.target).value)"
                         >
@@ -416,7 +465,7 @@
                             }
                         </select>
                         <mat-paginator
-                            class="rounded-xl border border-stone-200/90 dark:border-gray-700"
+                            class="rounded-xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
                             [length]="total()"
                             [pageIndex]="pageIndex"
                             [pageSize]="pageSize"

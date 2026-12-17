@@ -4,18 +4,19 @@ import {
     ChangeDetectorRef,
     Component,
     computed,
+    DestroyRef,
     ElementRef,
     inject,
     OnInit,
     signal,
     ViewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { FleetNavComponent } from '../fleet-nav.component';
 import {
-    DemoLang,
     DemoVertical,
     DemoViewMode,
     DriverScenarioProfile,
@@ -94,6 +95,7 @@ const RIGHT_TABS: readonly RightTabOption[] = [
 export class FleetLiveDemoComponent implements OnInit {
     readonly store = inject(LiveDemoStore);
     private readonly _transloco = inject(TranslocoService);
+    private readonly _destroyRef = inject(DestroyRef);
     private readonly _doc = inject(DOCUMENT);
     private readonly _cdr = inject(ChangeDetectorRef);
 
@@ -121,6 +123,12 @@ export class FleetLiveDemoComponent implements OnInit {
         return `${modeLabel} · ${scenario.code} ${scenarioTitle}`;
     });
 
+    readonly brandTitle = computed<string>(() => {
+        return this.store.vertical() === 'logistics'
+            ? this.t('brand.title.logistics')
+            : this.t('brand.title.ridesharing');
+    });
+
     readonly brandSubtitle = computed<string>(() => {
         const isEs = this.store.lang() === 'es';
         if (this.store.vertical() === 'logistics') {
@@ -133,18 +141,6 @@ export class FleetLiveDemoComponent implements OnInit {
             : 'Driver KYC & Shift Verification · Bogotá';
     });
 
-    readonly activeNodeTitle = computed<string>(() => {
-        return this.store.vertical() === 'logistics'
-            ? this.t('header.node.zonaFranca')
-            : this.t('header.node.bogota');
-    });
-
-    readonly activeNodeDetail = computed<string>(() => {
-        return this.store.vertical() === 'logistics'
-            ? this.t('header.node.liveVans')
-            : this.t('header.node.liveDrivers');
-    });
-
     readonly impostorChipLabel = computed<string>(() => {
         const scenario = this.store.activeScenario();
         return this.store.lang() === 'es'
@@ -153,12 +149,14 @@ export class FleetLiveDemoComponent implements OnInit {
     });
 
     ngOnInit(): void {
-        const activeLang = (this._transloco.getActiveLang() || '').toLowerCase();
-        if (activeLang.startsWith('es')) {
-            this.store.setLang('es');
-        } else if (activeLang.startsWith('en')) {
-            this.store.setLang('en');
-        }
+        const syncLang = (rawLang: string | null | undefined): void => {
+            const normalized = (rawLang || '').toLowerCase();
+            this.store.setLang(normalized.startsWith('es') ? 'es' : 'en');
+        };
+        syncLang(this._transloco.getActiveLang());
+        this._transloco.langChanges$
+            .pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe((lang) => syncLang(lang));
         void this.store.bootstrapLiveCrypto();
     }
 
@@ -176,14 +174,14 @@ export class FleetLiveDemoComponent implements OnInit {
             : scenario.subtitleEn;
     }
 
-    scenarioTone(scenario: DriverScenarioProfile): 'emerald' | 'amber' | 'coral' | 'slate' {
+    scenarioTone(scenario: DriverScenarioProfile): 'emerald' | 'blue' | 'rose' | 'slate' {
         switch (scenario.id) {
             case 'happy-path':
                 return 'emerald';
             case 'high-watch':
-                return 'amber';
+                return 'blue';
             case 'impostor-blocked':
-                return 'coral';
+                return 'rose';
             case 'logistics-hub':
                 return 'slate';
         }
@@ -240,10 +238,6 @@ export class FleetLiveDemoComponent implements OnInit {
         } else {
             this.store.selectScenario(id);
         }
-    }
-
-    onSelectLang(lang: DemoLang): void {
-        this.store.setLang(lang);
     }
 
     onTogglePause(): void {
