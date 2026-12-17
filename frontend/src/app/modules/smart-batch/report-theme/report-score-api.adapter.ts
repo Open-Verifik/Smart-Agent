@@ -15,7 +15,7 @@ import {
  * Theme id on the template and on preview/generate:
  *   reportTheme: "premium_dark" | "light_cards" | "editorial" | "dashboard"
  * Structured themes also send `locale`: "es" (default, including themes saved
- * without a locale) or "en". That value is `reportTheme.locale`.
+ * without a locale), "en", or "pt". That value is `reportTheme.locale`.
  *
  * Score display. The canonical value stays 0–1. The wire field is `scoreScale`:
  *   "percent" (default) — show score × 100 with a % sign, e.g. 98%

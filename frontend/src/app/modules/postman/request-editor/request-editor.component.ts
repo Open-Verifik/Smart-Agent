@@ -49,6 +49,7 @@ import {
     setMexicoLicenseCurpNumber,
 } from '../postman-mexico-license-input.util';
 import {
+    canDeletePostmanParamRow,
     endpointShowsGroupedRequestGuidance,
     getPostmanDependencyGuidanceKind,
     filterVisibleXorDocumentRows,
@@ -1920,19 +1921,23 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                         "
                     />
                 }
-                <button
-                    mat-icon-button
-                    type="button"
-                    (click)="onDeleteParamRow(item, xOrOptionRow, mexicoLicenseMode)"
-                    [matTooltip]="'postman.requestEditor.params.removeParam' | transloco"
-                    [attr.aria-label]="
-                        ('postman.requestEditor.params.removeParam' | transloco) +
-                        (item.param.key ? ' ' + item.param.key : '')
-                    "
-                    class="postman-row-delete-btn flex-shrink-0 !p-0 flex items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-rose-500/10 hover:text-rose-500"
-                >
-                    <mat-icon class="icon-size-4" aria-hidden="true">delete</mat-icon>
-                </button>
+                @if (canDeleteParamRow(isReq, xOrOptionRow, mexicoLicenseMode)) {
+                    <button
+                        mat-icon-button
+                        type="button"
+                        (click)="onDeleteParamRow(item, xOrOptionRow, mexicoLicenseMode)"
+                        [matTooltip]="'postman.requestEditor.params.removeParam' | transloco"
+                        [attr.aria-label]="
+                            ('postman.requestEditor.params.removeParam' | transloco) +
+                            (item.param.key ? ' ' + item.param.key : '')
+                        "
+                        class="postman-row-delete-btn flex-shrink-0 !p-0 flex items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-rose-500/10 hover:text-rose-500"
+                    >
+                        <mat-icon class="icon-size-4" aria-hidden="true">delete</mat-icon>
+                    </button>
+                } @else {
+                    <div class="postman-param-row-spacer w-8 shrink-0" aria-hidden="true"></div>
+                }
             </div>
         </ng-template>
 
@@ -3369,6 +3374,14 @@ export class RequestEditorComponent {
         this.onRequestInputsChanged();
     }
 
+    canDeleteParamRow(
+        isRequired: boolean,
+        xOrOptionRow?: boolean,
+        mexicoLicenseMode?: MexicoLicenseInputMode
+    ): boolean {
+        return canDeletePostmanParamRow(isRequired, xOrOptionRow, mexicoLicenseMode);
+    }
+
     onDeleteParamRow(
         item: PostmanParamRowRef,
         xOrOptionRow?: boolean,
@@ -3387,6 +3400,9 @@ export class RequestEditorComponent {
             this.clearXorParamRow(item);
             return;
         }
+        if (isParamRequiredInPostmanUi(this.endpoint(), item.param, null)) {
+            return;
+        }
         this.removeParam(item.index);
     }
 
@@ -3394,6 +3410,10 @@ export class RequestEditorComponent {
         this._postmanService.selectedEndpoint.update((ep) => {
             if (!ep?.params) return ep;
             if (index < 0 || index >= ep.params.length) return ep;
+            const target = ep.params[index];
+            if (target && isParamRequiredInPostmanUi(ep, target, null)) {
+                return ep;
+            }
             const params = ep.params.filter((_, i) => i !== index);
             return { ...ep, params };
         });

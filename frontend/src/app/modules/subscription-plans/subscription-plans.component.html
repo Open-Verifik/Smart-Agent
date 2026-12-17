@@ -103,7 +103,7 @@
                         *ngIf="currentView === 'explore'"
                         role="group"
                         aria-label="Billing interval"
-                        class="inline-flex items-center rounded-xl border border-zinc-200/90 bg-zinc-100/90 p-1 text-xs font-semibold dark:border-zinc-800 dark:bg-zinc-900"
+                        class="inline-flex items-center rounded-xl border border-zinc-200/90 bg-zinc-100/90 p-1 text-xs font-semibold dark:border-zinc-700 dark:bg-zinc-900"
                     >
                         <button
                             type="button"
@@ -112,7 +112,7 @@
                             [ngClass]="
                                 selectedInterval === 'month'
                                     ? 'bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900'
-                                    : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                                    : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white'
                             "
                             (click)="changeInterval('month')"
                         >
@@ -125,7 +125,7 @@
                             [ngClass]="
                                 selectedInterval === 'year'
                                     ? 'bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900'
-                                    : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                                    : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white'
                             "
                             (click)="changeInterval('year')"
                         >
@@ -523,7 +523,7 @@
                         <div class="flex flex-col gap-3 md:flex-row md:items-center">
                             <input
                                 type="text"
-                                class="min-h-10 flex-1 rounded-xl border border-zinc-200/90 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-zinc-400 dark:focus:ring-zinc-100/10"
+                                class="min-h-10 flex-1 rounded-xl border border-zinc-200/90 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-400 dark:focus:border-zinc-300 dark:focus:ring-zinc-100/15"
                                 [placeholder]="
                                     'subscriptionPlans.apiBreakdown.searchPlaceholder' | transloco
                                 "
@@ -623,7 +623,7 @@
                                                     ) | number: '1.2-4'
                                                 }}
                                                 <span
-                                                    class="ml-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-500"
+                                                    class="ml-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                                                     >{{
                                                         'subscriptionPlans.credits' | transloco
                                                     }}</span
@@ -656,7 +656,7 @@
                 >
                     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div
-                            class="inline-flex w-fit rounded-xl border border-zinc-200/90 bg-zinc-100/90 p-1 text-xs font-semibold dark:border-zinc-800 dark:bg-zinc-950"
+                            class="inline-flex w-fit rounded-xl border border-zinc-200/90 bg-zinc-100/90 p-1 text-xs font-semibold dark:border-zinc-700 dark:bg-zinc-950"
                             role="tablist"
                         >
                             <button
@@ -667,7 +667,7 @@
                                 [ngClass]="
                                     estimatorMode === 'requests'
                                         ? 'bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900'
-                                        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                                        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white'
                                 "
                                 (click)="setEstimatorMode('requests')"
                             >
@@ -681,7 +681,7 @@
                                 [ngClass]="
                                     estimatorMode === 'budget'
                                         ? 'bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900'
-                                        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                                        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white'
                                 "
                                 (click)="setEstimatorMode('budget')"
                             >
@@ -695,7 +695,7 @@
                             class="inline-flex flex-wrap items-center gap-2 text-xs"
                         >
                             <span
-                                class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/90 bg-indigo-50/90 px-2.5 py-1 font-medium tabular-nums text-indigo-800 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-200"
+                                class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/90 bg-indigo-50/90 px-2.5 py-1 font-medium tabular-nums text-indigo-800 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-100"
                             >
                                 <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" aria-hidden="true">insights</mat-icon>
                                 {{
@@ -711,7 +711,7 @@
                             <button
                                 type="button"
                                 *ngIf="!isAtUsageBaseline"
-                                class="rounded-md px-1 py-0.5 font-semibold text-indigo-700 underline underline-offset-4 transition-colors hover:text-indigo-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-indigo-300 dark:hover:text-indigo-200"
+                                class="rounded-lg px-2 py-1 font-semibold text-indigo-700 underline decoration-indigo-400/70 underline-offset-4 transition-colors hover:bg-indigo-50 hover:text-indigo-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-indigo-200 dark:decoration-indigo-400/80 dark:hover:bg-indigo-950/70 dark:hover:text-white dark:focus-visible:ring-indigo-300"
                                 (click)="resetToUsageBaseline()"
                             >
                                 {{ 'subscriptionPlans.estimator.resetToUsage' | transloco }}
@@ -722,18 +722,18 @@
                     <!-- Requests mode -->
                     <div *ngIf="estimatorMode === 'requests'" class="mt-5">
                         <label
-                            class="block text-sm font-medium text-zinc-700 dark:text-zinc-200"
+                            class="block text-sm font-medium text-zinc-700 dark:text-zinc-100"
                             for="estimator-requests-input"
                         >
                             {{ 'subscriptionPlans.estimator.requestsLabel' | transloco }}
                         </label>
                         <div
-                            class="mt-2 flex items-center gap-2 rounded-xl border border-zinc-200/90 bg-white px-4 py-3 transition focus-within:border-zinc-900 focus-within:ring-2 focus-within:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:focus-within:border-zinc-400 dark:focus-within:ring-zinc-100/10"
+                            class="mt-2 flex items-center gap-2.5 rounded-xl border border-zinc-200/90 bg-white px-4 py-2.5 transition hover:border-zinc-300 focus-within:border-zinc-900 focus-within:ring-2 focus-within:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:border-zinc-600 dark:focus-within:border-zinc-300 dark:focus-within:ring-zinc-100/20"
                         >
                             <input
                                 id="estimator-requests-input"
                                 type="number"
-                                class="w-full bg-transparent text-2xl font-semibold tabular-nums tracking-tight text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-white dark:placeholder:text-zinc-500 dark:[color-scheme:dark]"
+                                class="estimator-number-input w-full min-w-0 bg-transparent text-2xl font-semibold tabular-nums tracking-tight text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-50 dark:placeholder:text-zinc-400"
                                 min="0"
                                 [max]="sliderMax"
                                 step="1"
@@ -741,7 +741,7 @@
                                 [value]="sliderValue"
                                 (input)="onRequestsInput($any($event.target).value)"
                             />
-                            <span class="shrink-0 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                            <span class="shrink-0 text-xs font-medium text-zinc-600 dark:text-zinc-300">
                                 {{
                                     (selectedInterval === 'year'
                                         ? 'subscriptionPlans.requestSlider.requestsPerYear'
@@ -749,25 +749,53 @@
                                     ) | transloco
                                 }}
                             </span>
+                            <div
+                                class="ml-1 inline-flex shrink-0 items-center overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900"
+                                role="group"
+                                aria-label="Adjust request volume"
+                            >
+                                <button
+                                    type="button"
+                                    class="inline-flex h-8 w-8 items-center justify-center text-zinc-700 transition-colors hover:bg-zinc-200/70 hover:text-zinc-950 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:ring-zinc-100"
+                                    aria-label="Decrease request volume"
+                                    [disabled]="sliderValue <= 0"
+                                    (click)="stepRequests(-1)"
+                                >
+                                    <mat-icon class="!h-4 !w-4 !text-[16px]" aria-hidden="true">remove</mat-icon>
+                                </button>
+                                <span
+                                    class="h-4 w-px bg-zinc-200 dark:bg-zinc-700"
+                                    aria-hidden="true"
+                                ></span>
+                                <button
+                                    type="button"
+                                    class="inline-flex h-8 w-8 items-center justify-center text-zinc-700 transition-colors hover:bg-zinc-200/70 hover:text-zinc-950 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:ring-zinc-100"
+                                    aria-label="Increase request volume"
+                                    [disabled]="sliderValue >= sliderMax"
+                                    (click)="stepRequests(1)"
+                                >
+                                    <mat-icon class="!h-4 !w-4 !text-[16px]" aria-hidden="true">add</mat-icon>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Budget mode -->
                     <div *ngIf="estimatorMode === 'budget'" class="mt-5">
                         <label
-                            class="block text-sm font-medium text-zinc-700 dark:text-zinc-200"
+                            class="block text-sm font-medium text-zinc-700 dark:text-zinc-100"
                             for="estimator-budget-input"
                         >
                             {{ 'subscriptionPlans.estimator.budgetLabel' | transloco }}
                         </label>
                         <div
-                            class="mt-2 flex items-center gap-2 rounded-xl border border-zinc-200/90 bg-white px-4 py-3 transition focus-within:border-zinc-900 focus-within:ring-2 focus-within:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:focus-within:border-zinc-400 dark:focus-within:ring-zinc-100/10"
+                            class="mt-2 flex items-center gap-2.5 rounded-xl border border-zinc-200/90 bg-white px-4 py-2.5 transition hover:border-zinc-300 focus-within:border-zinc-900 focus-within:ring-2 focus-within:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:border-zinc-600 dark:focus-within:border-zinc-300 dark:focus-within:ring-zinc-100/20"
                         >
-                            <span class="text-2xl font-semibold text-zinc-400 dark:text-zinc-500">$</span>
+                            <span class="text-2xl font-semibold text-zinc-500 dark:text-zinc-300">$</span>
                             <input
                                 id="estimator-budget-input"
                                 type="number"
-                                class="w-full bg-transparent text-2xl font-semibold tabular-nums tracking-tight text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-white dark:placeholder:text-zinc-500 dark:[color-scheme:dark]"
+                                class="estimator-number-input w-full min-w-0 bg-transparent text-2xl font-semibold tabular-nums tracking-tight text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-50 dark:placeholder:text-zinc-400"
                                 min="0"
                                 step="1"
                                 inputmode="numeric"
@@ -777,23 +805,50 @@
                                 [value]="targetMonthlyBudget"
                                 (input)="onBudgetInput($any($event.target).value)"
                             />
-                            <span class="shrink-0 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                            <span class="shrink-0 text-xs font-medium text-zinc-600 dark:text-zinc-300">
                                 /{{ 'subscriptionPlans.interval.month' | transloco }}
                             </span>
+                            <div
+                                class="ml-1 inline-flex shrink-0 items-center overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900"
+                                role="group"
+                                aria-label="Adjust target monthly budget"
+                            >
+                                <button
+                                    type="button"
+                                    class="inline-flex h-8 w-8 items-center justify-center text-zinc-700 transition-colors hover:bg-zinc-200/70 hover:text-zinc-950 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:ring-zinc-100"
+                                    aria-label="Decrease monthly budget"
+                                    [disabled]="(targetMonthlyBudget ?? 0) <= 0"
+                                    (click)="stepBudget(-1)"
+                                >
+                                    <mat-icon class="!h-4 !w-4 !text-[16px]" aria-hidden="true">remove</mat-icon>
+                                </button>
+                                <span
+                                    class="h-4 w-px bg-zinc-200 dark:bg-zinc-700"
+                                    aria-hidden="true"
+                                ></span>
+                                <button
+                                    type="button"
+                                    class="inline-flex h-8 w-8 items-center justify-center text-zinc-700 transition-colors hover:bg-zinc-200/70 hover:text-zinc-950 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:ring-zinc-100"
+                                    aria-label="Increase monthly budget"
+                                    (click)="stepBudget(1)"
+                                >
+                                    <mat-icon class="!h-4 !w-4 !text-[16px]" aria-hidden="true">add</mat-icon>
+                                </button>
+                            </div>
                         </div>
                         <div
                             *ngIf="visiblePlans.length > 1"
                             class="mt-3 flex flex-wrap items-center gap-2"
                         >
                             <label
-                                class="text-xs text-zinc-500 dark:text-zinc-400"
+                                class="text-xs font-medium text-zinc-600 dark:text-zinc-300"
                                 for="estimator-reference-plan"
                             >
                                 {{ 'subscriptionPlans.estimator.referenceLabel' | transloco }}
                             </label>
                             <select
                                 id="estimator-reference-plan"
-                                class="min-h-9 rounded-lg border border-zinc-200/90 bg-white px-2.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-zinc-400 dark:[color-scheme:dark]"
+                                class="min-h-9 rounded-lg border border-zinc-200/90 bg-white px-2.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-zinc-300 dark:[color-scheme:dark]"
                                 [ngModel]="budgetReferencePlanId"
                                 (ngModelChange)="onReferencePlanChange($event)"
                             >
@@ -822,7 +877,7 @@
                         <!-- Plan zones: where each plan is the recommendation -->
                         <div
                             *ngIf="planZones.length"
-                            class="mt-3 flex h-8 w-full gap-1 overflow-hidden rounded-xl border border-zinc-200/90 bg-zinc-100 p-0.5 dark:border-zinc-800 dark:bg-zinc-950"
+                            class="mt-3 flex h-8 w-full gap-1 overflow-hidden rounded-xl border border-zinc-200/90 bg-zinc-100 p-0.5 dark:border-zinc-700 dark:bg-zinc-950"
                             role="group"
                             [attr.aria-label]="'subscriptionPlans.zones.label' | transloco"
                         >
@@ -833,7 +888,7 @@
                                 [ngClass]="
                                     isActiveZone(zone)
                                         ? 'bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900'
-                                        : 'text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white'
+                                        : 'text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white'
                                 "
                                 [matTooltip]="
                                     'subscriptionPlans.zones.tooltip'
@@ -851,7 +906,7 @@
                             </button>
                         </div>
                         <div
-                            class="mt-1.5 flex justify-between text-[11px] font-medium tabular-nums text-zinc-500 dark:text-zinc-400"
+                            class="mt-1.5 flex justify-between text-xs font-medium tabular-nums text-zinc-600 dark:text-zinc-300"
                         >
                             <span>0</span>
                             <span>{{ formatNumber(sliderMax) }}</span>
@@ -1029,7 +1084,7 @@
                         <div class="flex flex-col gap-3 md:flex-row md:items-center">
                             <input
                                 type="text"
-                                class="min-h-10 flex-1 rounded-xl border border-zinc-200/90 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-zinc-400"
+                                class="min-h-10 flex-1 rounded-xl border border-zinc-200/90 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-400 dark:focus:border-zinc-300"
                                 [placeholder]="
                                     'subscriptionPlans.apiBreakdown.searchPlaceholder' | transloco
                                 "
@@ -1744,7 +1799,7 @@
                         class="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                     >
                         CREDITS
-                        <span class="font-normal normal-case text-zinc-400 dark:text-zinc-500">/ request</span>
+                        <span class="font-normal normal-case text-zinc-500 dark:text-zinc-400">/ request</span>
                     </span>
                 </div>
             </div>
@@ -1762,7 +1817,7 @@
                         class="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                     >
                         CREDITS
-                        <span class="font-normal normal-case text-zinc-400 dark:text-zinc-500">/ request</span>
+                        <span class="font-normal normal-case text-zinc-500 dark:text-zinc-400">/ request</span>
                     </span>
                 </div>
             </div>
