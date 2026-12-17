@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/human-authn/history/human-authn-history.component.scss"],
-  "sourcesContent": [":host {\n    display: flex;\n    flex: 1 1 auto;\n    min-height: 0;\n    min-width: 0;\n    width: 100%;\n}\n\n.usage-history-container {\n    mat-icon {\n        display: inline-flex;\n        align-items: center;\n        justify-content: center;\n    }\n\n    mat-button-toggle-group {\n        border-radius: 0.75rem;\n        overflow: hidden;\n    }\n\n    .usage-history-drawer {\n        overflow: hidden;\n    }\n\n    .history-date-range {\n        .mat-mdc-form-field-infix {\n            min-height: 2.5rem;\n        }\n    }\n}\n"],
-  "mappings": ";AAAA;AACI,WAAA;AACA,QAAA,EAAA,EAAA;AACA,cAAA;AACA,aAAA;AACA,SAAA;;AAIA,CAAA,wBAAA;AACI,WAAA;AACA,eAAA;AACA,mBAAA;;AAGJ,CANA,wBAMA;AACI,iBAAA;AACA,YAAA;;AAGJ,CAXA,wBAWA,CAAA;AACI,YAAA;;AAIA,CAhBJ,wBAgBI,CAAA,mBAAA,CAAA;AACI,cAAA;;",
-  "names": []
-}

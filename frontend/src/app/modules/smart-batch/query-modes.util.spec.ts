@@ -59,4 +59,29 @@ describe('queryModesForFeature', () => {
         expect(allowedQueryFields(fbi, '1')?.has('documentNumber')).toBe(true);
         expect(allowedQueryFields({ dependencies: [{ field: 'plate', required: true }] }, '1')).toBeNull();
     });
+
+    it('marks grouped fields inGroup=true and orders primary group fields ahead of ungrouped shared modifiers', () => {
+        const adverseMedia = {
+            dependencies: [
+                { field: 'country', required: false },
+                { field: 'lang', required: false },
+                { field: 'fullName', required: false, dependencyGroup: '2' },
+                { field: 'documentType', required: false, dependencyGroup: '1', enum: ['CC', 'CE'] },
+                { field: 'documentNumber', required: false, dependencyGroup: '1' },
+            ],
+        };
+        const modes = queryModesForFeature(adverseMedia);
+        expect(modes).toHaveLength(2);
+        expect(modes[0].fields.map((f) => [f.field, f.inGroup])).toEqual([
+            ['fullName', true],
+            ['country', false],
+            ['lang', false],
+        ]);
+        expect(modes[1].fields.map((f) => [f.field, f.inGroup])).toEqual([
+            ['documentType', true],
+            ['documentNumber', true],
+            ['country', false],
+            ['lang', false],
+        ]);
+    });
 });

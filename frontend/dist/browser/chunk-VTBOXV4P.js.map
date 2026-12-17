@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/smart-enroll/smart-scan/document-templates/document-templates.routes.ts"],
-  "sourcesContent": ["import { Routes } from '@angular/router';\n\nexport default [\n    {\n        path: '',\n        loadComponent: () =>\n            import('./document-templates-list.component').then(\n                (m) => m.DocumentTemplatesListComponent\n            ),\n    },\n    {\n        path: 'new',\n        loadComponent: () =>\n            import('../document-type-wizard/document-type-wizard.component').then(\n                (m) => m.DocumentTypeWizardComponent\n            ),\n    },\n    {\n        path: ':id',\n        loadComponent: () =>\n            import('../document-type-wizard/document-type-wizard.component').then(\n                (m) => m.DocumentTypeWizardComponent\n            ),\n    },\n] as Routes;\n\n"],
-  "mappings": ";;;AAEA,IAAA,oCAAe;EACX;IACI,MAAM;IACN,eAAe,MACX,OAAO,qBAAqC,EAAE,KAC1C,CAAC,MAAM,EAAE,8BAA8B;;EAGnD;IACI,MAAM;IACN,eAAe,MACX,OAAO,qBAAwD,EAAE,KAC7D,CAAC,MAAM,EAAE,2BAA2B;;EAGhD;IACI,MAAM;IACN,eAAe,MACX,OAAO,qBAAwD,EAAE,KAC7D,CAAC,MAAM,EAAE,2BAA2B;;;",
-  "names": []
-}

@@ -1504,7 +1504,10 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                             enabled: s.enabled !== false,
                             featureCode: feat?.code,
                             appFeature: feat?.code ? { code: feat.code } : undefined,
-                            name: feat?.nameES || feat?.name || feat?.code,
+                            name:
+                                this.reportLanguage() === 'en'
+                                    ? feat?.name || feat?.nameES || feat?.code
+                                    : feat?.nameES || feat?.name || feat?.code,
                         };
                     });
             }
@@ -5738,48 +5741,80 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     private _endpointDesignForSave(): TemplateEndpointDesign | undefined {
+        const rawGraph = this._state.flowGraph();
+        const catalog = this.availableFeatures();
+        const graph = catalog.length && endpointNodes(rawGraph).length ? hydrateFlowGraph(rawGraph, catalog) : rawGraph;
+        const slimFlow = endpointNodes(graph).length ? serializeVisitaFlow(graph) : null;
         if (this.designSource() === 'simulated') {
             return {
                 source: 'simulated',
-                flow: this._state.flowGraph(),
+                flow: slimFlow,
                 endpoints: this.simulatedBindings(),
             };
         }
         const steps = orderedBatchSteps(this.configuration()?.steps);
-        const endpoints = steps
-            .map((step) => {
-                const feature =
-                    typeof step.appFeature === 'object'
-                        ? step.appFeature
-                        : this.selectedFeatures().find((item) => item._id === step.appFeature);
-                if (!feature?.code) return null;
-                const mapping = step.inputFieldMapping;
-                const inputFieldMapping =
-                    mapping instanceof Map
-                        ? Object.fromEntries(mapping.entries())
-                        : mapping && typeof mapping === 'object'
-                          ? { ...mapping }
-                          : {};
-                return {
-                    sequence: step.sequence,
-                    appFeatureCode: feature.code,
-                    appFeatureId: feature._id,
-                    name: feature.name,
-                    method: feature.method,
-                    url: feature.url || feature.endpoint,
-                    parameterDefaults: { ...(step.parameterDefaults ?? {}) },
-                    inputFieldMapping,
-                    dependencies: feature.dependencies ?? [],
-                    availability: 'data' as const,
-                };
-            })
-            .filter((item): item is NonNullable<typeof item> => Boolean(item));
+        const flowFeatures = endpointNodes(graph).length ? flattenFlowGraph(graph) : [];
+        const stepFeatureIds = steps
+            .map((step) => (typeof step.appFeature === 'object' ? step.appFeature?._id : step.appFeature) ?? '')
+            .filter(Boolean);
+        const flowFeatureIds = flowFeatures.map((feature) => feature._id).filter(Boolean);
+        const stepsMatchFlow =
+            !flowFeatureIds.length ||
+            (stepFeatureIds.length === flowFeatureIds.length &&
+                stepFeatureIds.every((id, index) => id === flowFeatureIds[index]));
+
+        const endpoints =
+            stepsMatchFlow && steps.length
+                ? steps
+                      .map((step) => {
+                          const rawFeature =
+                              typeof step.appFeature === 'object'
+                                  ? step.appFeature
+                                  : this.selectedFeatures().find((item) => item._id === step.appFeature);
+                          const feature =
+                              (rawFeature?._id && catalog.find((item) => item._id === rawFeature._id)) || rawFeature;
+                          if (!feature?.code) return null;
+                          const mapping = step.inputFieldMapping;
+                          const inputFieldMapping =
+                              mapping instanceof Map
+                                  ? Object.fromEntries(mapping.entries())
+                                  : mapping && typeof mapping === 'object'
+                                    ? { ...mapping }
+                                    : {};
+                          return {
+                              sequence: step.sequence,
+                              appFeatureCode: feature.code,
+                              appFeatureId: feature._id,
+                              name: feature.name,
+                              method: feature.method,
+                              url: feature.url || feature.endpoint,
+                              parameterDefaults: { ...(step.parameterDefaults ?? {}) },
+                              inputFieldMapping,
+                              dependencies: feature.dependencies ?? [],
+                              availability: 'data' as const,
+                          };
+                      })
+                      .filter((item): item is NonNullable<typeof item> => Boolean(item))
+                : flowFeatures
+                      .filter((feature) => Boolean(feature?.code))
+                      .map((feature, index) => ({
+                          sequence: index + 1,
+                          appFeatureCode: feature.code,
+                          appFeatureId: feature._id,
+                          name: feature.name,
+                          method: feature.method,
+                          url: feature.url || feature.endpoint,
+                          parameterDefaults: { ...(graph.fixed[feature._id] ?? {}) },
+                          inputFieldMapping: {},
+                          dependencies: feature.dependencies ?? [],
+                          availability: 'data' as const,
+                      }));
         const existing = this.selectedTemplate()?.endpointDesign as TemplateEndpointDesign | undefined;
         if (!endpoints.length && existing?.endpoints?.length) return existing;
-        if (!endpoints.length && !endpointNodes(this._state.flowGraph()).length) return existing;
+        if (!endpoints.length && !slimFlow) return existing;
         return {
             source: 'live',
-            flow: endpointNodes(this._state.flowGraph()).length ? this._state.flowGraph() : null,
+            flow: slimFlow,
             endpoints,
         };
     }
@@ -6195,13 +6230,152 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         return normalizeReportThemeId(this.selectedTemplate()?.reportTheme) != null && this.layoutSections().length === 0;
     }
 
-    /** Report copy. A themed sheet follows `tokens.locale` (Spanish when unset). */
+    readonly reportLanguage = computed<ReportThemeLocale>(() =>
+        normalizeReportThemeLocale(this.themeTokens().locale)
+    );
+
+    private static readonly STARTER_SECTION_LABELS: ReadonlyArray<{ es: string; en: string; pt: string }> = [
+        { es: 'Portada y resumen', en: 'Cover & summary', pt: 'Capa e resumo' },
+        { es: 'Puntaje por categoría', en: 'Score by category', pt: 'Pontuação por categoria' },
+        { es: 'Detalle de chequeos', en: 'Check details', pt: 'Detalhes das verificações' },
+        { es: 'Hallazgos clave', en: 'Key findings', pt: 'Principais achados' },
+        { es: 'Fuentes y trazabilidad', en: 'Sources & traceability', pt: 'Fontes e rastreabilidade' },
+        { es: 'Perfil del sujeto', en: 'Subject profile', pt: 'Perfil do titular' },
+        { es: 'Perfil del ciudadano', en: 'Citizen profile', pt: 'Perfil do cidadão' },
+        { es: 'Datos de entrada', en: 'Input data', pt: 'Dados de entrada' },
+    ];
+
+    /** Report copy language (independent of app UI language; works for themed & freeform). */
     private _activeReportLang(): ReportThemeLocale {
-        if (this._themedLayout()) {
-            const locale = this.themeTokens().locale;
-            if (locale === 'en' || locale === 'es' || locale === 'pt') return locale;
-        }
+        const locale = this.themeTokens().locale;
+        if (locale === 'en' || locale === 'es' || locale === 'pt') return locale;
         return this._editorLang();
+    }
+
+    setReportLanguage(lang: ReportThemeLocale): void {
+        const target = normalizeReportThemeLocale(lang);
+        const currentTokens = this.themeTokens();
+        if (currentTokens.locale !== target) {
+            this._state.themeTokens.set({ ...currentTokens, locale: target });
+        }
+        const tpl = this.selectedTemplate();
+        if (tpl?.reportTheme && typeof tpl.reportTheme === 'object' && tpl.reportTheme.locale !== target) {
+            this._state.selectedTemplate.set({
+                ...tpl,
+                reportTheme: { ...tpl.reportTheme, locale: target },
+                themeTokens: { ...currentTokens, locale: target },
+            });
+        }
+        this._transloco
+            .load(target)
+            .pipe(take(1))
+            .subscribe({
+                next: () => this._cdr.markForCheck(),
+                error: () => {
+                    /* ignore missing bundle */
+                },
+            });
+        this._swapSectionLabelsForLanguage(target);
+    }
+
+    private _swapSectionLabelsForLanguage(lang: ReportThemeLocale): void {
+        const steps = orderedBatchSteps(this.configuration()?.steps);
+        const catalog = this.availableFeatures();
+        const selected = this.selectedFeatures();
+        const normalize = (value: string | undefined): string => (value ?? '').trim().toLowerCase();
+
+        const featureForSequence = (sequence: number): AppFeature | undefined => {
+            const step = steps.find((item) => item.sequence === sequence);
+            const raw = step?.appFeature;
+            const id = typeof raw === 'object' ? raw?._id : raw;
+            if (id) {
+                return (
+                    catalog.find((item) => item._id === id) ??
+                    selected.find((item) => item._id === id) ??
+                    (typeof raw === 'object' ? (raw as AppFeature) : undefined)
+                );
+            }
+            return selected[sequence - 1];
+        };
+
+        this.layoutSections.update((sections) =>
+            sections.map((section) => {
+                let nextLabel = section.label;
+                let nextStatic = section.staticContent;
+                const localized = section.labels?.[lang]?.trim();
+                if (localized) {
+                    if (
+                        (section.type === 'header' || section.type === 'text') &&
+                        section.staticContent === section.label
+                    ) {
+                        nextStatic = localized;
+                    }
+                    nextLabel = localized;
+                } else {
+                    const currentNorm = normalize(section.label);
+                    const starter = VisitaGuideComponent.STARTER_SECTION_LABELS.find(
+                        (pair) =>
+                            normalize(pair.es) === currentNorm ||
+                            normalize(pair.en) === currentNorm ||
+                            normalize(pair.pt) === currentNorm
+                    );
+                    if (starter) {
+                        const swapped = starter[lang] || starter.en;
+                        if (
+                            (section.type === 'header' || section.type === 'text') &&
+                            section.staticContent === section.label
+                        ) {
+                            nextStatic = swapped;
+                        }
+                        nextLabel = swapped;
+                    } else {
+                        const match = section.dataPath?.match(/^results\.(\d+)/);
+                        if (match) {
+                            const feature = featureForSequence(Number(match[1]));
+                            if (feature) {
+                                const esName = (feature.nameES || feature.name || '').trim();
+                                const enName = (feature.name || feature.nameES || '').trim();
+                                if (
+                                    !currentNorm ||
+                                    currentNorm === normalize(esName) ||
+                                    currentNorm === normalize(enName)
+                                ) {
+                                    nextLabel = lang === 'en' ? enName : esName;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                let nextKeyOverrides = section.keyOverrides;
+                if (section.keyOverrides) {
+                    let overrideChanged = false;
+                    const updatedOverrides: Record<string, ReportKeyOverride> = { ...section.keyOverrides };
+                    for (const [key, override] of Object.entries(section.keyOverrides)) {
+                        const perLang = override?.labels?.[lang]?.trim();
+                        if (perLang && perLang !== override.label) {
+                            updatedOverrides[key] = { ...override, label: perLang };
+                            overrideChanged = true;
+                        }
+                    }
+                    if (overrideChanged) nextKeyOverrides = updatedOverrides;
+                }
+
+                if (
+                    nextLabel === section.label &&
+                    nextStatic === section.staticContent &&
+                    nextKeyOverrides === section.keyOverrides
+                ) {
+                    return section;
+                }
+                return {
+                    ...section,
+                    label: nextLabel,
+                    staticContent: nextStatic,
+                    keyOverrides: nextKeyOverrides,
+                };
+            })
+        );
     }
 
     /** Editor chrome, such as the ungroup confirmation. */
@@ -6282,12 +6456,17 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     onThemeTokens(tokens: ReportThemeTokens): void {
-        this._state.themeTokens.set(tokens);
+        const previousLocale = normalizeReportThemeLocale(this.themeTokens().locale);
+        const nextLocale = normalizeReportThemeLocale(tokens.locale);
+        this._state.themeTokens.set({ ...tokens, locale: nextLocale });
         this._state.primaryColor.set(tokens.accent);
         if (tokens.page) {
             this._state.pageBackgroundColor.set(tokens.page);
         }
         this._state.customFonts.set(mergeThemeFonts(this.customFonts(), tokens));
+        if (nextLocale !== previousLocale) {
+            this.setReportLanguage(nextLocale);
+        }
     }
 
     onScoreSettings(settings: ScoreSettings): void {
@@ -7547,6 +7726,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     setSelectedLayoutLabel(value: string): void {
         const id = this.selectedLayoutSectionId();
         if (!id) return;
+        const lang = this.reportLanguage();
         const current = this.layoutSections().find((section) => section.id === id);
         this.layoutSections.update((list) =>
             list.map((section) => {
@@ -7555,6 +7735,10 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 const next = {
                     ...section,
                     label: value,
+                    labels: {
+                        ...(section.labels ?? {}),
+                        [lang]: value,
+                    },
                     staticContent: writesBody ? value : section.staticContent,
                 };
                 if (writesBody && hasPastedTable(value)) next.style = withTableChromeDefaults(section.style);
@@ -8197,10 +8381,15 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         const section = this.selectedLayoutSection();
         if (!section || !key) return;
         const current = section.keyOverrides?.[key] ?? {};
+        const lang = this.reportLanguage();
+        const localizedPatch: Partial<ReportKeyOverride> =
+            typeof patch.label === 'string'
+                ? { ...patch, labels: { ...(current.labels ?? {}), ...(patch.labels ?? {}), [lang]: patch.label } }
+                : patch;
         this._patchSelectedLayout({
             keyOverrides: {
                 ...(section.keyOverrides ?? {}),
-                [key]: stripFixedOverrideValue({ ...current, ...patch }),
+                [key]: stripFixedOverrideValue({ ...current, ...localizedPatch }),
             },
         });
     }
@@ -8210,7 +8399,12 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         const key = this._selectedLayoutRulesKey();
         if (!section || !key) return;
         const current = { ...(section.keyOverrides?.[key] ?? {}) };
-        const next: ReportKeyOverride = { ...current, ...patch };
+        const lang = this.reportLanguage();
+        const localizedPatch: Partial<ReportKeyOverride> =
+            typeof patch.label === 'string'
+                ? { ...patch, labels: { ...(current.labels ?? {}), ...(patch.labels ?? {}), [lang]: patch.label } }
+                : patch;
+        const next: ReportKeyOverride = { ...current, ...localizedPatch };
         for (const field of unset) delete next[field];
         this._patchSelectedLayout({
             keyOverrides: {
@@ -8230,7 +8424,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         const key = this._selectedLayoutRulesKey();
         if (!key) return '';
         const section = this.selectedLayoutSection();
-        const override = section?.keyOverrides?.[key]?.label;
+        const lang = this.reportLanguage();
+        const override = section?.keyOverrides?.[key]?.labels?.[lang] ?? section?.keyOverrides?.[key]?.label;
         if (typeof override === 'string') return override;
         if (section?.type === 'dataTable') {
             const column = this.selectedDataTableColumns().find((item) => item.key === key);
@@ -9618,7 +9813,18 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
     private async _ensureLinkedConfiguration(): Promise<void> {
         if (this.designSource() === 'simulated') return;
-        const features = this.selectedFeatures();
+        const catalog = this.availableFeatures();
+        const rawGraph = this._state.flowGraph();
+        const hydratedGraph =
+            catalog.length && endpointNodes(rawGraph).length ? hydrateFlowGraph(rawGraph, catalog) : rawGraph;
+        if (hydratedGraph !== rawGraph) {
+            this._state.flowGraph.set(hydratedGraph);
+        }
+        const flowFeatures = endpointNodes(hydratedGraph).length ? flattenFlowGraph(hydratedGraph) : [];
+        const features = flowFeatures.length ? flowFeatures : this.selectedFeatures();
+        if (flowFeatures.length) {
+            this._state.selectedFeatures.set(flowFeatures);
+        }
         const existing = this._state.configId();
         if (!existing && !features.length) return;
         const previousConfig = this._state.configuration();
@@ -9629,7 +9835,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             this.reportTitle() || pipelineName(entities),
             features,
             this.executor() === 'browser' ? 'browser' : 'queue',
-            this._state.flowGraph(),
+            hydratedGraph,
             existing
         );
         this._applyStepSequenceTransition(previousConfig?.steps, resolved.configuration?.steps);
@@ -9794,9 +10000,20 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     private async _syncConfigurationExtras(templateId: string | null): Promise<void> {
+        let graph = this._state.flowGraph();
+        const flowIds = usedFeatureIds(graph);
+        const stepIds = orderedBatchSteps(this.configuration()?.steps)
+            .map((step) => (typeof step.appFeature === 'object' ? step.appFeature?._id : step.appFeature) ?? '')
+            .filter(Boolean);
+        const diverges =
+            flowIds.length > 0 &&
+            (flowIds.length !== stepIds.length || flowIds.some((id, index) => id !== stepIds[index]));
+        if (diverges && this.designSource() !== 'simulated') {
+            await this._ensureLinkedConfiguration();
+            graph = this._state.flowGraph();
+        }
         const configId = this._state.configId();
         if (!configId) return;
-        const graph = this._state.flowGraph();
         const patch: Partial<BatchConfiguration> = {
             executor: this.executor() === 'browser' ? 'browser' : 'queue',
         };
@@ -10378,6 +10595,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 const result = await firstValueFrom(
                     this._reports.generateReport(report._id!, {
                         engine,
+                        language: this.reportLanguage(),
                         ...(Number.isFinite(rowIndex) ? { rowIndex } : {}),
                         ...(printHtml ? { printHtml } : {}),
                         ...this._verificationRequest(),
@@ -10395,6 +10613,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             const blob = await firstValueFrom(
                 this._reports.downloadTemplateSample(template._id, {
                     sampleData,
+                    language: this.reportLanguage(),
                     ...(printHtml ? { printHtml } : {}),
                     ...this._verificationRequest(),
                 })
@@ -10625,7 +10844,35 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             void this._finishEndpointsAndReturnToLayout();
             return;
         }
+        if (this.intent() !== 'blank' && this.designSource() === 'simulated') {
+            this._state.designSource.set('live');
+        }
         this.goNext();
+    }
+
+    async previewEndpointsWithSample(): Promise<void> {
+        if (!this.selectedFeatures().length) {
+            this._snack.open(this._transloco.translate('visitaGuide.pickEndpoints'), undefined, {
+                duration: 2500,
+            });
+            return;
+        }
+        this._state.designSource.set('simulated');
+        this._state.wantsReport.set(true);
+        try {
+            await this._syncSimulatedBindingsFromSelection();
+        } catch {
+            this._snack.open(this._transloco.translate('visitaGuide.simulatedSampleFailed'), undefined, {
+                duration: 4000,
+            });
+        }
+        if (!this.layoutSections().length) {
+            this._seedOpeningSheet();
+            this.selectedLayoutSectionId.set(this.layoutSections()[0]?.id ?? null);
+        }
+        this.enterLayout();
+        this._pushTrail('endpoints');
+        this.step.set('layout');
     }
 
     setEndpointChain(chain: AppFeature[]): void {
@@ -10873,15 +11120,29 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this.featuresError.set(null);
         this._batch.getAvailableFeatures().subscribe({
             next: (res) => {
-                this.availableFeatures.set(res.data || []);
+                const catalog = res.data || [];
+                this.availableFeatures.set(catalog);
                 this.isLoadingFeatures.set(false);
                 this._applyPendingFeatureIds();
+                this._rehydrateActiveFlowWithCatalog(catalog);
             },
             error: () => {
                 this.isLoadingFeatures.set(false);
                 this.featuresError.set(this._transloco.translate('visitaGuide.endpointsLoadFailed'));
             },
         });
+    }
+
+    private _rehydrateActiveFlowWithCatalog(catalog: AppFeature[]): void {
+        if (!catalog.length) return;
+        const current = this._state.flowGraph();
+        if (!endpointNodes(current).length) return;
+        const hydrated = hydrateFlowGraph(current, catalog);
+        this._state.flowGraph.set(hydrated);
+        const ordered = flattenFlowGraph(hydrated);
+        if (ordered.length) {
+            this._state.selectedFeatures.set(ordered);
+        }
     }
 
     private _sectionsForPreview(template: SmartReportTemplate): ReportSection[] {
@@ -12022,6 +12283,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                     this._state.entities.set(['citizen']);
                 }
                 this._state.applyDeductions();
+                this.ensureFeaturesLoaded();
 
                 const linkedConfig =
                     configId ||

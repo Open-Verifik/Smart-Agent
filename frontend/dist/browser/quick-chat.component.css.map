@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/layout/common/quick-chat/quick-chat.component.scss"],
-  "sourcesContent": ["quick-chat {\n    display: contents;\n}\n"],
-  "mappings": ";AAAA;AACI,WAAA;;",
-  "names": []
-}

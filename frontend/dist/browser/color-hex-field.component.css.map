@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/smart-batch/color-hex-field.component.ts"],
-  "sourcesContent": ["\n            :host {\n                display: block;\n                color-scheme: light;\n                accent-color: #4f46e5;\n            }\n            :host-context(.dark) {\n                color-scheme: dark;\n                accent-color: #818cf8;\n            }\n        "],
-  "mappings": ";AACY;AACI,WAAA;AACA,gBAAA;AACA,gBAAA;;AAEJ,cAAA,CAAA;AACI,gBAAA;AACA,gBAAA;;",
-  "names": []
-}

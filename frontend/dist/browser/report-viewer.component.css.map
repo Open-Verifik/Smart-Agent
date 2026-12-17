@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/smart-batch/report-viewer/report-viewer.component.scss"],
-  "sourcesContent": ["dialog.sr-viewer-kit-dialog {\n    margin: auto;\n    padding: 0;\n    border: 0;\n    background: transparent;\n    width: calc(100vw - 2rem);\n    max-width: 56rem;\n    max-height: 90vh;\n    overflow: visible;\n}\n\ndialog.sr-viewer-kit-dialog[open] {\n    display: flex;\n    flex-direction: column;\n    overflow: hidden;\n}\n\ndialog.sr-viewer-kit-dialog:modal {\n    overscroll-behavior: contain;\n}\n\ndialog.sr-viewer-kit-dialog::backdrop {\n    overflow: hidden;\n    overscroll-behavior: contain;\n    background-color: rgb(12 10 9 / 0.72);\n    backdrop-filter: blur(2px);\n}\n"],
-  "mappings": ";AAAA,MAAA,CAAA;AACI,UAAA;AACA,WAAA;AACA,UAAA;AACA,cAAA;AACA,SAAA,KAAA,MAAA,EAAA;AACA,aAAA;AACA,cAAA;AACA,YAAA;;AAGJ,MAAA,CAXA,oBAWA,CAAA;AACI,WAAA;AACA,kBAAA;AACA,YAAA;;AAGJ,MAAA,CAjBA,oBAiBA;AACI,uBAAA;;AAGJ,MAAA,CArBA,oBAqBA;AACI,YAAA;AACA,uBAAA;AACA,oBAAA,KAAA,EAAA,EAAA,EAAA,EAAA,CAAA,EAAA;AACA,mBAAA,KAAA;;",
-  "names": []
-}

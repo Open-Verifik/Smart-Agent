@@ -1,5 +1,6 @@
 import { mergeEnumValues } from '../batch-required-fields.util';
 import { canonicalChainField, seedParamFieldsForFeatures } from '../endpoint-chain.util';
+import { queryModesForFeature } from '../query-modes.util';
 import { countryIso2, isWorldCountry, normalizeCountryName } from '../smart-batch-country.util';
 import {
     canonicalParamFilterId,
@@ -42,6 +43,10 @@ export interface GuideInputField {
     placeholderKey: string;
     required: boolean;
     options?: string[];
+    dateFormat?: string;
+    hintText?: string;
+    usedBy?: string[];
+    inputType?: 'text' | 'select' | 'boolean';
 }
 
 export const GUIDE_COUNTRIES: GuideCountryOption[] = [
@@ -221,11 +226,31 @@ const FIELD_ORDER = [
     'citizenDocumentNumber',
     'companyDocumentNumber',
     'plate',
+    'vin',
+    'fullName',
+    'firstName',
+    'lastName',
+    'firstSurname',
+    'secondSurname',
     'dateOfBirth',
     'fechaExpedicion',
+    'date',
     'expirationDate',
-    'fullName',
+    'processNumber',
+    'city',
+    'country',
+    'lang',
+    'includeFormer',
 ];
+
+const STANDARD_INPUT_FIELDS = new Set(['documentType', 'documentNumber', 'fullName', 'plate', 'vin']);
+
+const DEFAULT_DATE_FORMATS: Record<string, string> = {
+    date: 'DD/MM/YYYY',
+    fechaExpedicion: 'DD/MM/YYYY',
+    dateOfBirth: 'DD/MM/YYYY',
+    expirationDate: 'DD/MM/YYYY',
+};
 
 const rowKeyForParam = (
     canonical: string,
@@ -245,11 +270,62 @@ const rowKeyForParam = (
     return canonical === 'documentType' ? 'citizenDocumentType' : 'citizenDocumentNumber';
 };
 
+const matchingDepsForCanonical = (feature: FeatureParamShape, canonical: string) =>
+    (feature.dependencies ?? []).filter(
+        (dep) =>
+            dep.field &&
+            (canonicalChainField(dep.field) === canonical || canonicalParamFilterId(dep.field) === canonical)
+    );
+
 const enumsForCanonical = (feature: FeatureParamShape, canonical: string): string[] | undefined => {
-    const values = (feature.dependencies ?? [])
-        .filter((dep) => dep.field && canonicalParamFilterId(dep.field) === canonical)
-        .flatMap((dep) => dep.enum ?? []);
+    const values = matchingDepsForCanonical(feature, canonical).flatMap((dep) => dep.enum ?? []);
     return mergeEnumValues(undefined, values);
+};
+
+const featureOwnsCanonical = (feature: FeatureParamShape, canonical: string): boolean => {
+    if (collectRequiredParamFields([feature]).some((field) => canonicalChainField(field) === canonical)) {
+        return true;
+    }
+    if (
+        queryModesForFeature(feature).some((mode) =>
+            mode.fields.some((field) => canonicalChainField(field.field) === canonical)
+        )
+    ) {
+        return true;
+    }
+    return matchingDepsForCanonical(feature, canonical).length > 0;
+};
+
+const dateFormatForOwners = (owners: FeatureParamShape[], canonical: string): string | undefined => {
+    for (const owner of owners) {
+        for (const dep of matchingDepsForCanonical(owner, canonical)) {
+            if (typeof dep.dateFormat === 'string' && dep.dateFormat.trim()) {
+                return dep.dateFormat.trim();
+            }
+        }
+    }
+    return DEFAULT_DATE_FORMATS[canonical];
+};
+
+const isBooleanForOwners = (owners: FeatureParamShape[], canonical: string): boolean => {
+    if (canonical === 'includeFormer') return true;
+    return owners.some((owner) =>
+        matchingDepsForCanonical(owner, canonical).some(
+            (dep) => typeof dep.type === 'string' && dep.type.trim().toLowerCase() === 'boolean'
+        )
+    );
+};
+
+const usedByForOwners = (owners: FeatureParamShape[], canonical: string): string[] | undefined => {
+    if (STANDARD_INPUT_FIELDS.has(canonical) || !owners.length) return undefined;
+    const names = [
+        ...new Set(
+            owners
+                .map((owner) => (owner.nameES || owner.name || owner.code || '').trim())
+                .filter(Boolean)
+        ),
+    ];
+    return names.length ? names : undefined;
 };
 
 const labelForInputKey = (key: string, canonical: string): { labelKey: string; labelText?: string } => {
@@ -266,12 +342,18 @@ const toGuideInputField = (
     key: string,
     canonical: string,
     required: boolean,
-    options?: string[]
+    options?: string[],
+    extra?: { dateFormat?: string; hintText?: string; usedBy?: string[]; isBoolean?: boolean }
 ): GuideInputField => {
     const { labelKey, labelText } = labelForInputKey(key, canonical);
     const select = canonical === 'documentType' || Boolean(options?.length);
+    const inputType: 'text' | 'select' | 'boolean' = select
+        ? 'select'
+        : extra?.isBoolean
+          ? 'boolean'
+          : 'text';
     let placeholderKey = 'visitaGuide.inputValuePlaceholder';
-    if (select) placeholderKey = 'visitaGuide.paramFieldSelectPlaceholder';
+    if (select || inputType === 'boolean') placeholderKey = 'visitaGuide.paramFieldSelectPlaceholder';
     else if (canonical === 'documentNumber') placeholderKey = 'visitaGuide.idCedulaPlaceholder';
     else if (canonical === 'plate') placeholderKey = 'visitaGuide.idPlatePlaceholder';
     return {
@@ -281,6 +363,10 @@ const toGuideInputField = (
         placeholderKey,
         required,
         options: select ? (options?.length ? options : DEFAULT_DOCUMENT_TYPES) : undefined,
+        ...(extra?.dateFormat ? { dateFormat: extra.dateFormat } : {}),
+        ...(extra?.hintText ? { hintText: extra.hintText } : {}),
+        ...(extra?.usedBy?.length ? { usedBy: extra.usedBy } : {}),
+        inputType,
     };
 };
 
@@ -295,39 +381,65 @@ const inputFieldsFromFeatures = (
     const seedFields = usingOverride ? seedOverride : seedParamFieldsForFeatures(features);
     const byKey = new Map<
         string,
-        { canonical: string; required: boolean; options?: string[] }
+        {
+            canonical: string;
+            required: boolean;
+            options?: string[];
+            dateFormat?: string;
+            usedBy?: string[];
+            isBoolean?: boolean;
+        }
     >();
 
     for (const canonical of seedFields) {
-        const owners = features.filter((feature) =>
-            collectRequiredParamFields([feature]).some(
-                (field) => canonicalChainField(field) === canonical
-            )
-        );
+        const owners = features.filter((feature) => featureOwnsCanonical(feature, canonical));
         const feature = owners[0] ?? features[0];
         const key = rowKeyForParam(canonical, feature, mixedCitizenCompany, entities);
+        const searchOwners = owners.length ? owners : [feature];
         let options: string[] | undefined;
-        for (const owner of owners.length ? owners : [feature]) {
+        for (const owner of searchOwners) {
             options = mergeEnumValues(options, enumsForCanonical(owner, canonical));
         }
-        byKey.set(key, { canonical, required: true, options });
+        byKey.set(key, {
+            canonical,
+            required: true,
+            options,
+            dateFormat: dateFormatForOwners(searchOwners, canonical),
+            usedBy: usedByForOwners(owners, canonical),
+            isBoolean: isBooleanForOwners(searchOwners, canonical),
+        });
     }
 
     for (const canonical of optionalSeeds ?? []) {
         if ([...byKey.values()].some((meta) => meta.canonical === canonical)) continue;
-        const feature = features[0];
+        const owners = features.filter((feature) => featureOwnsCanonical(feature, canonical));
+        const feature = owners[0] ?? features[0];
         if (!feature) continue;
         const key = rowKeyForParam(canonical, feature, mixedCitizenCompany, entities);
         if (byKey.has(key)) continue;
+        const searchOwners = owners.length ? owners : features;
         let options: string[] | undefined;
-        for (const owner of features) {
+        for (const owner of searchOwners) {
             options = mergeEnumValues(options, enumsForCanonical(owner, canonical));
         }
-        byKey.set(key, { canonical, required: false, options });
+        byKey.set(key, {
+            canonical,
+            required: false,
+            options,
+            dateFormat: dateFormatForOwners(searchOwners, canonical),
+            usedBy: usedByForOwners(owners, canonical),
+            isBoolean: isBooleanForOwners(searchOwners, canonical),
+        });
     }
 
     const fields = [...byKey.entries()]
-        .map(([key, meta]) => toGuideInputField(key, meta.canonical, meta.required, meta.options))
+        .map(([key, meta]) =>
+            toGuideInputField(key, meta.canonical, meta.required, meta.options, {
+                dateFormat: meta.dateFormat,
+                usedBy: meta.usedBy,
+                isBoolean: meta.isBoolean,
+            })
+        )
         .sort((left, right) => {
             const leftRank = FIELD_ORDER.indexOf(left.key);
             const rightRank = FIELD_ORDER.indexOf(right.key);

@@ -1,5 +1,7 @@
 import { canonicalChainField, ChainProfile, enumsOverlap, outputFeedingInput } from './endpoint-chain.util';
+import { requiredVisibleFields } from './endpoint-param-highlight.util';
 import { QueryMode, queryModesForFeature } from './query-modes.util';
+import { isClientVisibleBatchDependencyField } from './smart-batch-dependency.constants';
 import { AppFeature } from './smart-batch.service';
 
 export type FlowNodeKind = 'start' | 'endpoint' | 'merge' | 'result';
@@ -335,14 +337,30 @@ export const autoConnect = (
     );
 };
 
+const pruneOrphanedStartOutputs = (graph: FlowGraph): FlowGraph => {
+    const startPorts = graph.ports?.[FLOW_START_ID];
+    if (!startPorts?.outputs?.length) return graph;
+    const usedStartPorts = new Set(
+        graph.edges
+            .filter((edge) => edge.from === FLOW_START_ID && edge.fromPort !== '*')
+            .map((edge) => canonicalChainField(edge.fromPort))
+    );
+    const nextOutputs = startPorts.outputs.filter((port) => usedStartPorts.has(canonicalChainField(port)));
+    if (nextOutputs.length === startPorts.outputs.length) return graph;
+    return patchNodePorts(graph, FLOW_START_ID, { outputs: nextOutputs });
+};
+
 export const removeFlowNode = (graph: FlowGraph, id: string): FlowGraph => {
     if (id === FLOW_START_ID || id === FLOW_RESULT_ID) return graph;
     const { [id]: _removed, ...fixed } = graph.fixed;
-    return {
+    const { [id]: _removedPorts, ...restPorts } = graph.ports ?? {};
+    const next: FlowGraph = {
         nodes: graph.nodes.filter((node) => node.id !== id),
         edges: graph.edges.filter((edge) => edge.from !== id && edge.to !== id),
         fixed,
+        ...(graph.ports ? { ports: restPorts } : {}),
     };
+    return pruneOrphanedStartOutputs(next);
 };
 
 export const removeFlowEdge = (graph: FlowGraph, id: string): FlowGraph => ({
@@ -438,7 +456,8 @@ export const nodeQueryInputs = (
         if (hidden.has(name) || hidden.has(field.field)) continue;
         const when = field.requiredWhen;
         if (!when?.values.length) {
-            required.push(name);
+            if (field.inGroup || field.required) required.push(name);
+            else optional.push(name);
             continue;
         }
         const whenName = canonicalChainField(when.field);
@@ -446,20 +465,32 @@ export const nodeQueryInputs = (
         if (fixedValue && when.values.some((value) => value.toUpperCase() === fixedValue)) required.push(name);
         else optional.push(name);
     }
-    return { required: [...new Set(required)], optional: [...new Set(optional)] };
+    const uniqueRequired = [...new Set(required)];
+    const requiredSet = new Set(uniqueRequired);
+    return {
+        required: uniqueRequired,
+        optional: [...new Set(optional)].filter((name) => !requiredSet.has(name)),
+    };
 };
 
 export const applyQueryMode = (graph: FlowGraph, nodeId: string, modeId: string, modes: QueryMode[]): FlowGraph => {
     const mode = modes.find((item) => item.id === modeId);
     if (!mode) return graph;
     const keep = new Set(mode.fields.map((field) => canonicalChainField(field.field)));
+    const keepPrimary = new Set(
+        mode.fields
+            .filter((field) => (field.inGroup || field.required) && !field.requiredWhen?.values.length)
+            .map((field) => canonicalChainField(field.field))
+    );
     const drop = [
         ...new Set(modes.flatMap((item) => item.fields.map((field) => canonicalChainField(field.field)))),
     ].filter((field) => !keep.has(field));
     let next = setQueryMode(graph, nodeId, modeId);
     for (const field of drop) next = hidePort(next, nodeId, 'inputs', field);
-    for (const field of keep) next = addExtraPort(next, nodeId, 'inputs', field);
-    return next;
+    const remainingHidden = hiddenPortsFor(next, nodeId, 'inputs').filter((item) => !keep.has(item));
+    next = patchNodePorts(next, nodeId, { hiddenInputs: remainingHidden });
+    for (const field of keepPrimary) next = addExtraPort(next, nodeId, 'inputs', field);
+    return pruneOrphanedStartOutputs(next);
 };
 
 export const unboundInputs = (
@@ -494,10 +525,32 @@ const pushSeedField = (
     seed.push(canonical);
 };
 
+const optionalVisibleFields = (graph: FlowGraph, node: FlowGraphNode, requiredSet: Set<string>): string[] => {
+    const hidden = new Set(hiddenPortsFor(graph, node.id, 'inputs'));
+    const out: string[] = [];
+    for (const rawDep of node.feature?.dependencies ?? []) {
+        const dep = rawDep as { field?: string; required?: boolean; requiredWhen?: unknown };
+        const field = dep?.field ?? '';
+        if (!field || !isClientVisibleBatchDependencyField(field)) continue;
+        if (dep.required !== false && !dep.requiredWhen) continue;
+        const canonical = canonicalChainField(field);
+        if (hidden.has(canonical) || hidden.has(field)) continue;
+        if (requiredSet.has(canonical) || out.includes(canonical)) continue;
+        out.push(canonical);
+    }
+    return out;
+};
+
 const seedFieldsForNode = (graph: FlowGraph, node: FlowGraphNode, profile: ChainProfile | undefined, optional: boolean): string[] => {
     const plan = nodeQueryInputs(graph, node);
     if (plan) return optional ? plan.optional : plan.required;
-    return optional ? [] : (profile?.inputs ?? []);
+    const required = node.feature
+        ? [...new Set(requiredVisibleFields(node.feature).map((field) => canonicalChainField(field)))]
+        : [];
+    if (!optional) {
+        return required.length ? required : (profile?.inputs ?? []);
+    }
+    return optionalVisibleFields(graph, node, new Set(required));
 };
 
 const pushUniqueSeed = (field: string, seed: string[], seen: Set<string>): void => {
@@ -515,7 +568,16 @@ export const flowSeedFields = (graph: FlowGraph, profiles: Record<string, ChainP
             pushSeedField(graph, node, field, seed, seen);
         }
     }
-    for (const field of extraPortsFor(graph, FLOW_START_ID, 'outputs')) pushUniqueSeed(field, seed, seen);
+    const usedStartPorts = new Set(
+        graph.edges
+            .filter((edge) => edge.from === FLOW_START_ID && edge.fromPort !== '*')
+            .map((edge) => canonicalChainField(edge.fromPort))
+    );
+    for (const field of extraPortsFor(graph, FLOW_START_ID, 'outputs')) {
+        if (usedStartPorts.has(canonicalChainField(field))) {
+            pushUniqueSeed(field, seed, seen);
+        }
+    }
     return seed;
 };
 

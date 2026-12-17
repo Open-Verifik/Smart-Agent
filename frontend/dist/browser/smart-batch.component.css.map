@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/smart-batch/smart-batch.component.scss"],
-  "sourcesContent": ["dialog.sb-preview-dialog {\n    margin: auto;\n    padding: 0;\n    border: 0;\n    background: transparent;\n    width: calc(100vw - 2rem);\n    max-width: 72rem;\n    max-height: 92vh;\n    overflow: visible;\n}\n\n/* Scope display to [open] so the closed state is never overridden. */\ndialog.sb-preview-dialog[open] {\n    display: flex;\n    flex-direction: column;\n    overflow: hidden;\n}\n\ndialog.sb-preview-dialog:modal {\n    overscroll-behavior: contain;\n}\n\ndialog.sb-preview-dialog::backdrop {\n    overflow: hidden;\n    overscroll-behavior: contain;\n    background-color: rgb(12 10 9 / 0.72);\n    backdrop-filter: blur(2px);\n}\n"],
-  "mappings": ";AAAA,MAAA,CAAA;AACI,UAAA;AACA,WAAA;AACA,UAAA;AACA,cAAA;AACA,SAAA,KAAA,MAAA,EAAA;AACA,aAAA;AACA,cAAA;AACA,YAAA;;AAIJ,MAAA,CAZA,iBAYA,CAAA;AACI,WAAA;AACA,kBAAA;AACA,YAAA;;AAGJ,MAAA,CAlBA,iBAkBA;AACI,uBAAA;;AAGJ,MAAA,CAtBA,iBAsBA;AACI,YAAA;AACA,uBAAA;AACA,oBAAA,KAAA,EAAA,EAAA,EAAA,EAAA,CAAA,EAAA;AACA,mBAAA,KAAA;;",
-  "names": []
-}
