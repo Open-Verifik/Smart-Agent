@@ -248,7 +248,8 @@
       "apiKeys": "Llaves API y Entorno Live",
       "team": "Equipo, Subequipos y Roles",
       "workspaceSettings": "Configuración y Retención",
-      "smartReportsResults": "Ejecuciones y Resultados"
+      "smartReportsResults": "Ejecuciones y Resultados",
+      "supportTickets": "Soporte y tickets"
     },
     "restricted": {
       "title": "Acceso Restringido",

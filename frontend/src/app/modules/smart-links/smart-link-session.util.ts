@@ -31,19 +31,18 @@ export function resolveSessionTargetSubLabel(session: SmartLinkSessionRecord): s
 export function sessionStatePillClass(state?: SmartLinkSessionState | string): string {
     switch (state) {
         case 'COMPLETED':
-            return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300';
+            return 'border border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300';
         case 'OPENED':
         case 'ROUTED':
         case 'IN_PROGRESS':
-            return 'bg-blue-100 text-blue-800 dark:bg-blue-950/50 dark:text-blue-200';
+            return 'border border-blue-200/80 bg-blue-50 text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/50 dark:text-blue-300';
         case 'FAILED':
-            return 'bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300';
         case 'REVOKED':
         case 'EXPIRED':
-            return 'bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200';
+            return 'border border-rose-200/80 bg-rose-50 text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-300';
         case 'CREATED':
         default:
-            return 'bg-stone-100 text-stone-700 dark:bg-gray-800 dark:text-stone-300';
+            return 'border border-zinc-200/80 bg-zinc-100 text-zinc-700 dark:border-zinc-700/80 dark:bg-zinc-800 dark:text-zinc-300';
     }
 }
 
@@ -91,26 +90,25 @@ export function interactionBadgeClass(type: SmartLinkInteractionEvent['type']): 
         case 'COMPLETED':
         case 'TOKEN_EXCHANGED':
         case 'OTP_VERIFIED':
-            return 'bg-emerald-600 text-white dark:bg-emerald-500';
+            return 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-white';
         case 'CHILD_SPAWNED':
-            return 'bg-indigo-600 text-white dark:bg-indigo-500';
+            return 'bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white';
         case 'OPENED':
         case 'OTP_SENT':
         case 'ROUTED':
         case 'IN_PROGRESS':
         case 'IDENTIFIER_SUBMITTED':
-            return 'bg-blue-600 text-white dark:bg-blue-500';
+            return 'bg-blue-600 text-white dark:bg-blue-500 dark:text-white';
         case 'FAILED':
-            return 'bg-red-600 text-white dark:bg-red-500';
         case 'REVOKED':
         case 'EXPIRED':
-            return 'bg-amber-600 text-white dark:bg-amber-500';
+            return 'bg-rose-600 text-white dark:bg-rose-500 dark:text-white';
         case 'DISPATCHED':
         case 'UPDATED':
         case 'REISSUED':
         case 'CREATED':
         default:
-            return 'bg-stone-900 text-white dark:bg-gray-700 dark:text-white';
+            return 'bg-zinc-900 text-white dark:bg-zinc-700 dark:text-white';
     }
 }
 

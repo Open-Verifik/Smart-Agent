@@ -406,12 +406,12 @@ export class BatchDashboardComponent implements OnInit {
 
     getStatusColor(status: string): string {
         const colors: Record<string, string> = {
-            draft: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-            pending: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-            processing: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-            completed: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-            failed: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-            cancelled: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400',
+            draft: 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300',
+            pending: 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300',
+            processing: 'bg-blue-50 text-blue-700 border border-blue-200/80 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/60',
+            completed: 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60',
+            failed: 'bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60',
+            cancelled: 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400',
         };
         return colors[status] || colors.draft;
     }

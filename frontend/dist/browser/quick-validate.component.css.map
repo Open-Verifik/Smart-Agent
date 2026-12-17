@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/modules/smart-batch/quick-validate/quick-validate.component.ts"],
+  "sourcesContent": ["\n            .qv-control:is(:user-invalid, .qv-user-invalid) {\n                border-color: #dc2626;\n                background-color: rgba(254, 242, 242, 0.55);\n            }\n            :host-context(.dark) .qv-control:is(:user-invalid, .qv-user-invalid) {\n                border-color: #f87171;\n                background-color: rgba(127, 29, 29, 0.18);\n            }\n            .qv-control:focus-visible {\n                outline: 2px solid #1c1917;\n                outline-offset: 2px;\n            }\n            :host-context(.dark) .qv-control:focus-visible {\n                outline-color: #f5f5f4;\n            }\n            details.qv-step-card > summary {\n                list-style: none;\n            }\n            details.qv-step-card > summary::-webkit-details-marker {\n                display: none;\n            }\n            details.qv-step-card[open] .qv-chevron {\n                transform: rotate(180deg);\n            }\n        "],
+  "mappings": ";AACY,CAAA,UAAA,IAAA,eAAA,CAAA;AACI,gBAAA;AACA,oBAAA,KAAA,GAAA,EAAA,GAAA,EAAA,GAAA,EAAA;;AAEJ,cAAA,CAAA,MAAA,CAJA,UAIA,IAAA,eAAA,CAJA;AAKI,gBAAA;AACA,oBAAA,KAAA,GAAA,EAAA,EAAA,EAAA,EAAA,EAAA;;AAEJ,CARA,UAQA;AACI,WAAA,IAAA,MAAA;AACA,kBAAA;;AAEJ,cAAA,CAAA,MAAA,CAZA,UAYA;AACI,iBAAA;;AAEJ,OAAA,CAAA,aAAA,EAAA;AACI,cAAA;;AAEJ,OAAA,CAHA,aAGA,EAAA,OAAA;AACI,WAAA;;AAEJ,OAAA,CANA,YAMA,CAAA,MAAA,CAAA;AACI,aAAA,OAAA;;",
+  "names": []
+}

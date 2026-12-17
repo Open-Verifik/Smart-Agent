@@ -248,7 +248,8 @@
       "apiKeys": "Chaves API e Modo Live",
       "team": "Equipe, Subequipes e Funções",
       "workspaceSettings": "Configurações e Retenção",
-      "smartReportsResults": "Execuções e Resultados"
+      "smartReportsResults": "Execuções e Resultados",
+      "supportTickets": "Suporte e tickets"
     },
     "restricted": {
       "title": "Acesso Restrito",

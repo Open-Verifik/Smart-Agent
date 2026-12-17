@@ -1,35 +1,36 @@
-<div class="flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
+<div class="flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
     <header
-        class="border-b border-stone-200/90 bg-white/90 px-5 py-3 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90 md:px-8"
+        class="border-b border-zinc-200/80 bg-white/95 px-5 py-4 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-950/95 md:px-8"
     >
         <div class="flex w-full flex-col gap-4">
-            <div
-                class="flex flex-wrap items-center text-xs font-medium leading-none text-stone-500 dark:text-stone-400"
+            <nav
+                aria-label="Breadcrumb"
+                class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400"
             >
                 <a
                     routerLink="/chat"
-                    class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
+                    class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
                 >
                     Verifik
                 </a>
                 <mat-icon
-                    class="icon-size-4 mx-2 text-stone-400"
+                    class="icon-size-4 mx-1.5 text-zinc-400"
                     svgIcon="heroicons_solid:chevron-right"
                 ></mat-icon>
                 <a
                     routerLink="/smart-batch/workspace"
-                    class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
+                    class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
                 >
                     {{ 'smartBatchLanding.title' | transloco }}
                 </a>
                 <mat-icon
-                    class="icon-size-4 mx-2 text-stone-400"
+                    class="icon-size-4 mx-1.5 text-zinc-400"
                     svgIcon="heroicons_solid:chevron-right"
                 ></mat-icon>
-                <span class="cursor-default text-stone-600 dark:text-stone-300">{{
+                <span class="cursor-default font-semibold text-zinc-900 dark:text-white">{{
                     configuration()?.name || ('batchDashboard.loading' | transloco)
                 }}</span>
-            </div>
+            </nav>
 
             <div class="flex min-w-0 flex-1 flex-col gap-5">
             <div class="flex flex-wrap items-start justify-between gap-3">
@@ -87,24 +88,21 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
                     <button
-                        mat-stroked-button
                         type="button"
                         (click)="toggleAgentKitPanel()"
                         [attr.aria-expanded]="showAgentKitPanel()"
-                        class="shrink-0 rounded-xl !px-4 !py-2"
+                        class="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-4 text-sm font-semibold text-zinc-700 shadow-xs transition-colors hover:bg-zinc-50 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus-visible:ring-zinc-100"
                     >
-                        <mat-icon class="mr-1.5 icon-size-5">code</mat-icon>
+                        <mat-icon class="!h-4 !w-4 !text-[16px]">code</mat-icon>
                         {{ 'smartReportKit.openBtn' | transloco }}
                     </button>
                     <button
                         *hasStaffPermission="'smartReportsBatch.execute'"
-                        mat-flat-button
-                        color="primary"
                         type="button"
                         (click)="createBatch()"
-                        class="shrink-0 rounded-xl !px-6 !py-2"
+                        class="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-950"
                     >
-                        <mat-icon class="mr-2 icon-size-5">add</mat-icon>
+                        <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900">add</mat-icon>
                         {{ 'batchDashboard.createBatch' | transloco }}
                     </button>
                 </div>
@@ -120,13 +118,13 @@
                 <!-- Steps Count - Clickable -->
                 <div
                     (click)="toggleStepsPanel()"
-                    class="cursor-pointer rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm transition-all hover:border-indigo-300 hover:shadow-md dark:border-gray-800 dark:bg-gray-900 dark:hover:border-indigo-700"
+                    class="cursor-pointer rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs transition-all hover:border-indigo-300 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-indigo-700"
                     [class.ring-2]="showStepsPanel()"
                     [class.ring-indigo-500]="showStepsPanel()"
                 >
                     <div class="flex items-center gap-3">
                         <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-100 dark:bg-indigo-900/30"
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-950/50"
                         >
                             <mat-icon class="icon-size-5 text-indigo-600 dark:text-indigo-400"
                                 >layers</mat-icon
@@ -134,14 +132,14 @@
                         </div>
                         <div class="min-w-0 flex-1">
                             <span
-                                class="block text-xs font-medium uppercase text-stone-500 dark:text-stone-400"
+                                class="block text-xs font-medium uppercase text-zinc-500 dark:text-zinc-400"
                                 >{{ 'batchDashboard.steps' | transloco }}</span
                             >
-                            <span class="text-xl font-bold text-stone-900 dark:text-white">{{
+                            <span class="text-xl font-bold tabular-nums text-zinc-900 dark:text-white">{{
                                 stepsCount()
                             }}</span>
                         </div>
-                        <mat-icon class="icon-size-4 shrink-0 text-stone-400">{{
+                        <mat-icon class="icon-size-4 shrink-0 text-zinc-400">{{
                             showStepsPanel() ? 'expand_less' : 'expand_more'
                         }}</mat-icon>
                     </div>
@@ -149,11 +147,11 @@
 
                 <!-- Executor -->
                 <div
-                    class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
                 >
                     <div class="flex items-center gap-3">
                         <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/30"
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50"
                         >
                             <mat-icon class="icon-size-5 text-blue-600 dark:text-blue-400"
                                 >bolt</mat-icon
@@ -161,7 +159,7 @@
                         </div>
                         <div class="min-w-0 flex-1">
                             <span
-                                class="block text-xs font-medium uppercase text-stone-500 dark:text-stone-400"
+                                class="block text-xs font-medium uppercase text-zinc-500 dark:text-zinc-400"
                                 >{{ 'batchDashboard.executor' | transloco }}</span
                             >
                             <div class="mt-1">
@@ -180,23 +178,23 @@
 
                 <!-- Strategy -->
                 <div
-                    class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
                 >
                     <div class="flex items-center gap-3">
                         <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30"
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800"
                         >
-                            <mat-icon class="icon-size-5 text-purple-600 dark:text-purple-400"
+                            <mat-icon class="icon-size-5 text-zinc-700 dark:text-zinc-300"
                                 >account_tree</mat-icon
                             >
                         </div>
                         <div class="min-w-0">
                             <span
-                                class="block text-xs font-medium uppercase text-stone-500 dark:text-stone-400"
+                                class="block text-xs font-medium uppercase text-zinc-500 dark:text-zinc-400"
                                 >{{ 'batchDashboard.strategy' | transloco }}</span
                             >
                             <span
-                                class="text-lg font-semibold capitalize text-stone-900 dark:text-white"
+                                class="text-lg font-semibold capitalize text-zinc-900 dark:text-white"
                             >
                                 {{ configuration()?.mergeStrategy?.replace('-', ' ') }}
                             </span>
@@ -206,22 +204,22 @@
 
                 <!-- Format -->
                 <div
-                    class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
                 >
                     <div class="flex items-center gap-3">
                         <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-teal-100 dark:bg-teal-900/30"
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800"
                         >
-                            <mat-icon class="icon-size-5 text-teal-600 dark:text-teal-400"
+                            <mat-icon class="icon-size-5 text-zinc-700 dark:text-zinc-300"
                                 >swap_horiz</mat-icon
                             >
                         </div>
                         <div class="min-w-0">
                             <span
-                                class="block text-xs font-medium uppercase text-stone-500 dark:text-stone-400"
+                                class="block text-xs font-medium uppercase text-zinc-500 dark:text-zinc-400"
                                 >{{ 'batchDashboard.format' | transloco }}</span
                             >
-                            <span class="text-lg font-semibold uppercase text-stone-900 dark:text-white">
+                            <span class="text-lg font-semibold uppercase text-zinc-900 dark:text-white">
                                 {{ configuration()?.inputFormat }} → {{ configuration()?.outputFormat }}
                             </span>
                         </div>
@@ -231,28 +229,28 @@
                 <!-- Cost per Row - Clickable -->
                 <div
                     (click)="toggleCostPanel()"
-                    class="cursor-pointer rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm transition-all hover:border-green-300 hover:shadow-md dark:border-gray-800 dark:bg-gray-900 dark:hover:border-green-700"
+                    class="cursor-pointer rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs transition-all hover:border-emerald-300 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-emerald-700"
                     [class.ring-2]="showCostPanel()"
-                    [class.ring-green-500]="showCostPanel()"
+                    [class.ring-emerald-500]="showCostPanel()"
                 >
                     <div class="flex items-center gap-3">
                         <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-green-100 dark:bg-green-900/30"
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/50"
                         >
-                            <mat-icon class="icon-size-5 text-green-600 dark:text-green-400"
+                            <mat-icon class="icon-size-5 text-emerald-600 dark:text-emerald-400"
                                 >attach_money</mat-icon
                             >
                         </div>
                         <div class="min-w-0 flex-1">
                             <span
-                                class="block text-xs font-medium uppercase text-stone-500 dark:text-stone-400"
+                                class="block text-xs font-medium uppercase text-zinc-500 dark:text-zinc-400"
                                 >{{ 'batchDashboard.costPerRow' | transloco }}</span
                             >
-                            <span class="text-xl font-bold text-green-600 dark:text-green-400">
+                            <span class="text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
                                 ${{ estimatedCostPerRow().toFixed(2) }}
                             </span>
                         </div>
-                        <mat-icon class="icon-size-4 shrink-0 text-stone-400">{{
+                        <mat-icon class="icon-size-4 shrink-0 text-zinc-400">{{
                             showCostPanel() ? 'expand_less' : 'expand_more'
                         }}</mat-icon>
                     </div>
@@ -260,7 +258,7 @@
 
                 <div
                     (click)="openLinkedWebhook()"
-                    class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm transition-all hover:border-sky-300 hover:shadow-md dark:border-gray-800 dark:bg-gray-900 dark:hover:border-sky-700"
+                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs transition-all hover:border-blue-300 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-blue-700"
                     [class.cursor-pointer]="canOpenWebhook()"
                     [attr.role]="canOpenWebhook() ? 'link' : null"
                     [attr.tabindex]="canOpenWebhook() ? 0 : null"
@@ -268,17 +266,17 @@
                 >
                     <div class="flex items-center gap-3">
                         <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-sky-900/30"
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50"
                         >
-                            <mat-icon class="icon-size-5 text-sky-600 dark:text-sky-400">link</mat-icon>
+                            <mat-icon class="icon-size-5 text-blue-600 dark:text-blue-400">link</mat-icon>
                         </div>
                         <div class="min-w-0 flex-1">
                             <span
-                                class="block text-xs font-medium uppercase text-stone-500 dark:text-stone-400"
+                                class="block text-xs font-medium uppercase text-zinc-500 dark:text-zinc-400"
                                 >{{ 'batchDashboard.webhook' | transloco }}</span
                             >
                             <span
-                                class="block truncate text-lg font-semibold text-stone-900 dark:text-white"
+                                class="block truncate text-lg font-semibold text-zinc-900 dark:text-white"
                                 [matTooltip]="webhookLabel() || ('batchDashboard.webhookNone' | transloco)"
                             >
                                 {{ webhookLabel() || ('batchDashboard.webhookNone' | transloco) }}
@@ -286,7 +284,7 @@
                         </div>
                         <mat-icon
                             *ngIf="canOpenWebhook()"
-                            class="icon-size-4 shrink-0 text-stone-400"
+                            class="icon-size-4 shrink-0 text-zinc-400"
                             >chevron_right</mat-icon
                         >
                     </div>
@@ -334,13 +332,13 @@
                             </p>
                         </div>
                         <div class="shrink-0 text-right">
-                            <span class="text-sm font-medium text-green-600 dark:text-green-400"
+                            <span class="text-sm font-medium tabular-nums text-emerald-600 dark:text-emerald-400"
                                 >${{ step.price.toFixed(2) }}</span
                             >
                         </div>
                         <span
                             *ngIf="!step.enabled"
-                            class="shrink-0 rounded bg-yellow-100 px-2 py-0.5 text-xs text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400"
+                            class="shrink-0 rounded-full border border-zinc-200 bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                             >{{ 'batchDashboard.disabled' | transloco }}</span
                         >
                     </div>
@@ -405,8 +403,8 @@
             ></smart-report-agent-kit>
 
             @if (!canViewResults()) {
-                <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200 flex items-center gap-2.5">
-                    <mat-icon class="!h-5 !w-5 !text-[20px] shrink-0">lock_outline</mat-icon>
+                <div class="flex items-center gap-2.5 rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white p-4 text-sm text-indigo-950 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 dark:text-indigo-200">
+                    <mat-icon class="!h-5 !w-5 !text-[20px] shrink-0 text-indigo-600 dark:text-indigo-400">lock_outline</mat-icon>
                     <span>{{ 'staffRbac.resources.smartReportsResults' | transloco }} — {{ 'staffRbac.insufficientPermissionsToast' | transloco }}</span>
                 </div>
             }
@@ -491,39 +489,39 @@
 
                 <!-- Pending Rows -->
                 <div
-                    class="group relative rounded-2xl border border-amber-200/60 bg-white p-6 shadow-sm transition-all duration-200 hover:border-amber-300/80 hover:shadow-md dark:border-amber-900/40 dark:bg-gray-900 dark:hover:border-amber-800/60"
+                    class="group relative rounded-2xl border border-zinc-200/85 bg-white p-6 shadow-xs transition-all duration-200 hover:border-zinc-300 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-zinc-700"
                 >
                     <div class="mb-4 flex items-start justify-between">
                         <div class="flex items-center gap-3">
                             <div
-                                class="flex h-11 w-11 items-center justify-center rounded-xl border border-amber-200/60 bg-gradient-to-br from-amber-50 to-amber-100/80 dark:border-amber-800/60 dark:from-amber-950/50 dark:to-amber-900/30"
+                                class="flex h-11 w-11 items-center justify-center rounded-xl border border-blue-200/60 bg-gradient-to-br from-blue-50 to-indigo-50/80 dark:border-blue-800/60 dark:from-blue-950/50 dark:to-indigo-950/30"
                             >
-                                <mat-icon class="icon-size-5 text-amber-600 dark:text-amber-400"
+                                <mat-icon class="icon-size-5 text-blue-600 dark:text-blue-400"
                                     >schedule</mat-icon
                                 >
                             </div>
                         </div>
                         <div
-                            class="rounded-md border border-amber-200/60 bg-amber-50 px-2.5 py-0.5 dark:border-amber-800/40 dark:bg-amber-950/30"
+                            class="rounded-md border border-blue-200/60 bg-blue-50 px-2.5 py-0.5 dark:border-blue-800/40 dark:bg-blue-950/30"
                         >
                             <span
-                                class="text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400"
+                                class="text-[10px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300"
                                 >{{ 'batchDashboard.queue' | transloco }}</span
                             >
                         </div>
                     </div>
                     <div class="space-y-1">
                         <p
-                            class="text-[13px] font-medium tracking-wide text-stone-500 dark:text-stone-400"
+                            class="text-[13px] font-medium tracking-wide text-zinc-500 dark:text-zinc-400"
                         >
                             {{ 'batchDashboard.pendingRows' | transloco }}
                         </p>
-                        <p class="text-3xl font-bold tracking-tight text-stone-900 dark:text-white">
+                        <p class="text-3xl font-bold tracking-tight tabular-nums text-zinc-900 dark:text-white">
                             {{ stats()!.pendingRows }}
                         </p>
                     </div>
                     <div
-                        class="absolute bottom-0 left-0 right-0 h-1 rounded-b-2xl bg-gradient-to-r from-amber-500/20 to-amber-400/20"
+                        class="absolute bottom-0 left-0 right-0 h-1 rounded-b-2xl bg-gradient-to-r from-blue-500/20 to-indigo-400/20"
                     ></div>
                 </div>
 
@@ -632,51 +630,60 @@
                 </h2>
 
                 <div
-                    class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900"
+                    tabindex="0"
+                    role="region"
+                    [attr.aria-label]="'batchDashboard.batches' | transloco"
+                    class="overflow-x-auto rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
                 >
                     <table class="w-full">
-                        <thead class="bg-stone-50/80 dark:bg-gray-800/50">
+                        <thead class="bg-zinc-50/90 dark:bg-zinc-800/60">
                             <tr>
                                 <th
-                                    class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400"
+                                    scope="col"
+                                    class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                                 >
                                     {{ 'batchDashboard.name' | transloco }}
                                 </th>
                                 <th
-                                    class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400"
+                                    scope="col"
+                                    class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                                 >
                                     {{ 'batchDashboard.status' | transloco }}
                                 </th>
                                 <th
-                                    class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400"
+                                    scope="col"
+                                    class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                                 >
                                     {{ 'batchDashboard.progress' | transloco }}
                                 </th>
                                 <th
-                                    class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400"
+                                    scope="col"
+                                    class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                                 >
                                     {{ 'batchDashboard.rows' | transloco }}
                                 </th>
                                 <th
-                                    class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400"
+                                    scope="col"
+                                    class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                                 >
                                     {{ 'batchDashboard.created' | transloco }}
                                 </th>
                                 <th
-                                    class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400"
+                                    scope="col"
+                                    class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                                 >
                                     {{ 'batchDashboard.actions' | transloco }}
                                 </th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-stone-100 dark:divide-gray-800">
+                        <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800">
                             <tr
                                 *ngFor="let batch of batches()"
-                                class="cursor-pointer transition-colors hover:bg-stone-50 dark:hover:bg-gray-800/30"
+                                class="cursor-pointer transition-colors hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40"
                                 (click)="viewBatch(batch._id!)"
                             >
                                 <td class="px-6 py-4">
-                                    <span class="font-medium text-stone-900 dark:text-white">{{
+                                    <span class="font-medium text-zinc-900 dark:text-white">{{
                                         batch.name
                                     }}</span>
                                 </td>
@@ -695,19 +702,19 @@
                                             [value]="getBatchProgress(batch)"
                                             class="!h-2 rounded-full"
                                         ></mat-progress-bar>
-                                        <span class="whitespace-nowrap text-sm text-stone-500">
+                                        <span class="whitespace-nowrap text-sm tabular-nums text-zinc-500 dark:text-zinc-400">
                                             {{ getBatchProgress(batch).toFixed(0) }}%
                                         </span>
                                     </div>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <div class="flex items-center gap-1 text-sm">
-                                        <span class="text-green-600">{{ batch.completedRows }}</span>
-                                        <span class="text-stone-400">/</span>
-                                        <span class="text-stone-600 dark:text-stone-400">{{
+                                    <div class="flex items-center gap-1 text-sm tabular-nums">
+                                        <span class="font-medium text-emerald-600 dark:text-emerald-400">{{ batch.completedRows }}</span>
+                                        <span class="text-zinc-400">/</span>
+                                        <span class="text-zinc-600 dark:text-zinc-400">{{
                                             batch.totalRows
                                         }}</span>
-                                        <span *ngIf="batch.failedRows > 0" class="ml-1 text-red-500"
+                                        <span *ngIf="batch.failedRows > 0" class="ml-1 text-rose-600 dark:text-rose-400"
                                             >({{
                                                 'batchDashboard.failedCount'
                                                     | transloco: { count: batch.failedRows }
@@ -715,7 +722,7 @@
                                         >
                                         <span
                                             *ngIf="(batch.partialRows || 0) > 0"
-                                            class="ml-1 text-amber-600"
+                                            class="ml-1 text-indigo-600 dark:text-indigo-400"
                                             >({{
                                                 'batchDashboard.partialCount'
                                                     | transloco: { count: batch.partialRows || 0 }

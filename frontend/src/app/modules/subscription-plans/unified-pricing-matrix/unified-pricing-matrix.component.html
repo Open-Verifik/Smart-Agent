@@ -1,43 +1,51 @@
 <section
-    class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900"
+    class="overflow-hidden rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
 >
-    <!-- Unified Architecture & Cool Gradient Callout Header -->
+    <!-- Header & Category Tabs -->
     <div
-        class="flex flex-col gap-4 border-b border-stone-200/80 px-5 py-5 dark:border-gray-800 md:px-6"
+        class="flex flex-col gap-4 border-b border-zinc-200/80 px-5 py-5 dark:border-zinc-800 md:px-6"
     >
-        <div class="space-y-1">
+        <div class="space-y-1.5">
             <div
-                class="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-gradient-to-r from-indigo-50 via-blue-50 to-sky-50 px-3 py-1 text-[11px] font-semibold text-indigo-800 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-blue-950/50 dark:to-sky-950/50 dark:text-sky-200"
+                class="inline-flex items-center gap-2 rounded-full border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-3 py-1 text-[11px] font-semibold text-indigo-800 dark:border-indigo-900/60 dark:from-indigo-950/60 dark:via-slate-900 dark:to-zinc-900 dark:text-indigo-200"
             >
-                <span class="h-1.5 w-1.5 rounded-full bg-indigo-600 dark:bg-sky-400"></span>
+                <span class="h-1.5 w-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400" aria-hidden="true"></span>
                 <span>One Global Subscription · Unified Credits · Zero Face Storage</span>
             </div>
-            <h2 class="text-lg font-semibold tracking-tight text-stone-950 dark:text-white">
+            <h2
+                id="unified-pricing-matrix-heading"
+                class="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white"
+            >
                 Unified Per-Item Credit Pricing
             </h2>
-            <p class="text-xs leading-5 text-stone-500 dark:text-stone-400">
+            <p class="text-xs leading-5 text-zinc-500 dark:text-zinc-400">
                 Your single Global Subscription unlocks volume credit rates across
-                <strong class="font-medium text-stone-700 dark:text-stone-200">SmartCheck</strong>,
-                <strong class="font-medium text-stone-700 dark:text-stone-200">SmartFleet</strong>,
-                <strong class="font-medium text-stone-700 dark:text-stone-200">SmartEnroll</strong>,
-                <strong class="font-medium text-stone-700 dark:text-stone-200">SmartAccess</strong>,
-                and <strong class="font-medium text-stone-700 dark:text-stone-200">HumanID</strong>.
-                Top-up credits are valid for 12 months; Sandbox Mode is always $0.00.
+                <strong class="font-medium text-zinc-800 dark:text-zinc-200">SmartCheck</strong>,
+                <strong class="font-medium text-zinc-800 dark:text-zinc-200">SmartFleet</strong>,
+                <strong class="font-medium text-zinc-800 dark:text-zinc-200">SmartEnroll</strong>,
+                <strong class="font-medium text-zinc-800 dark:text-zinc-200">SmartAccess</strong>,
+                and <strong class="font-medium text-zinc-800 dark:text-zinc-200">HumanID</strong>.
+                Top-up credits are valid for 12 months; Sandbox Mode is always
+                <span class="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">$0.00</span>.
             </p>
         </div>
 
         <div
-            class="inline-flex w-fit max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-stone-200/90 bg-stone-100/80 p-1 dark:border-gray-700 dark:bg-gray-800/80"
+            role="tablist"
+            aria-label="Product pricing categories"
+            class="inline-flex w-fit max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-zinc-200/85 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-950/70"
         >
             <button
                 *ngFor="let tab of tabs"
                 type="button"
+                role="tab"
+                [attr.aria-selected]="activeTab === tab.id"
                 (click)="setTab(tab.id)"
-                class="shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all"
+                class="shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-1 dark:focus-visible:ring-zinc-100"
                 [ngClass]="
                     activeTab === tab.id
-                        ? 'bg-white text-stone-950 shadow-sm dark:bg-gray-900 dark:text-white'
-                        : 'text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white'
+                        ? 'bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900'
+                        : 'text-zinc-600 hover:bg-white/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-white'
                 "
             >
                 {{ tab.label }}
@@ -46,40 +54,45 @@
     </div>
 
     <!-- Per-Item Table -->
-    <div class="overflow-x-auto">
-        <table class="w-full border-collapse text-left text-xs">
-            <thead>
+    <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="unified-pricing-matrix-heading"
+        class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-900 dark:focus-visible:ring-zinc-100"
+    >
+        <table class="w-full min-w-[680px] border-collapse text-left text-xs">
+            <thead class="sticky top-0 z-10">
                 <tr
-                    class="border-b border-stone-200/80 bg-stone-50/90 text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:border-gray-800 dark:bg-gray-950/60 dark:text-stone-400"
+                    class="border-b border-zinc-200/85 bg-zinc-50/95 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/90 dark:text-zinc-400"
                 >
-                    <th class="px-5 py-3">Billable Step / Feature</th>
-                    <th class="px-3 py-3 font-mono">Pay-as-you-go</th>
-                    <th class="px-3 py-3 font-mono">SmartBasic</th>
-                    <th class="px-3 py-3 font-mono">SmartPlus</th>
-                    <th class="px-3 py-3 font-mono">SmartBusiness</th>
-                    <th class="px-4 py-3 font-mono">SmartEnterprise</th>
+                    <th scope="col" class="px-5 py-3">Billable Step / Feature</th>
+                    <th scope="col" class="px-3 py-3 font-mono">Pay-as-you-go</th>
+                    <th scope="col" class="px-3 py-3 font-mono">SmartBasic</th>
+                    <th scope="col" class="px-3 py-3 font-mono">SmartPlus</th>
+                    <th scope="col" class="px-3 py-3 font-mono">SmartBusiness</th>
+                    <th scope="col" class="px-4 py-3 font-mono text-zinc-900 dark:text-zinc-100">SmartEnterprise</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-stone-200/70 dark:divide-gray-800/80">
+            <tbody class="divide-y divide-zinc-200/70 dark:divide-zinc-800/80">
                 <tr
                     *ngFor="let row of activeRows"
-                    class="transition-colors hover:bg-stone-50/70 dark:hover:bg-gray-800/40"
+                    class="transition-colors hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40"
                 >
                     <td class="px-5 py-3">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-medium text-stone-900 dark:text-stone-100">
+                            <span class="font-medium text-zinc-900 dark:text-zinc-100">
                                 {{ row.label }}
                             </span>
                             <span
                                 *ngIf="row.badge"
-                                class="rounded-full border border-indigo-200/80 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-200"
+                                class="rounded-full border border-indigo-200/90 bg-indigo-50/90 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-200"
                             >
                                 {{ row.badge }}
                             </span>
                         </div>
                         <code
                             *ngIf="row.code"
-                            class="mt-0.5 block font-mono text-[11px] text-stone-400 dark:text-stone-500"
+                            class="mt-0.5 block font-mono text-[11px] text-zinc-400 dark:text-zinc-500"
                         >
                             {{ row.code }}
                         </code>
@@ -89,7 +102,7 @@
                         [ngClass]="
                             isFreeValue(row.payg)
                                 ? 'font-semibold text-emerald-700 dark:text-emerald-400'
-                                : 'text-stone-600 dark:text-stone-300'
+                                : 'text-zinc-600 dark:text-zinc-300'
                         "
                     >
                         {{ row.payg }}
@@ -99,7 +112,7 @@
                         [ngClass]="
                             isFreeValue(row.basic)
                                 ? 'font-semibold text-emerald-700 dark:text-emerald-400'
-                                : 'text-stone-600 dark:text-stone-300'
+                                : 'text-zinc-600 dark:text-zinc-300'
                         "
                     >
                         {{ row.basic }}
@@ -109,7 +122,7 @@
                         [ngClass]="
                             isFreeValue(row.plus)
                                 ? 'font-semibold text-emerald-700 dark:text-emerald-400'
-                                : 'text-stone-600 dark:text-stone-300'
+                                : 'text-zinc-600 dark:text-zinc-300'
                         "
                     >
                         {{ row.plus }}
@@ -119,7 +132,7 @@
                         [ngClass]="
                             isFreeValue(row.business)
                                 ? 'font-semibold text-emerald-700 dark:text-emerald-400'
-                                : 'text-stone-600 dark:text-stone-300'
+                                : 'text-zinc-600 dark:text-zinc-300'
                         "
                     >
                         {{ row.business }}
@@ -129,7 +142,7 @@
                         [ngClass]="
                             isFreeValue(row.enterprise)
                                 ? 'text-emerald-700 dark:text-emerald-400'
-                                : 'text-stone-950 dark:text-white'
+                                : 'text-zinc-900 dark:text-white'
                         "
                     >
                         {{ row.enterprise }}
@@ -139,21 +152,23 @@
         </table>
     </div>
 
-    <!-- Footer Note (Cool Blue Gradient — No Yellow Warning Box) -->
+    <!-- Footer Note (Indigo/Blue Enterprise Callout) -->
     <div
-        class="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200/80 bg-gradient-to-r from-indigo-50/70 via-blue-50/50 to-sky-50/70 px-5 py-3.5 text-xs text-stone-700 dark:border-gray-800 dark:from-indigo-950/40 dark:via-blue-950/30 dark:to-sky-950/30 dark:text-stone-300 md:px-6"
+        class="flex flex-wrap items-center justify-between gap-3 border-t border-indigo-200/80 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-5 py-3.5 text-xs text-zinc-700 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 dark:text-zinc-300 md:px-6"
     >
         <span>
-            <strong>Privacy-First Default:</strong> Face templates are never stored when using
-            <strong>HumanID</strong>. Need legacy 1:N face storage? Opt in anytime ($10/GB/mo)
+            <strong class="font-semibold text-zinc-900 dark:text-white">Privacy-First Default:</strong>
+            Face templates are never stored when using
+            <strong class="font-semibold text-zinc-900 dark:text-white">HumanID</strong>. Need legacy
+            1:N face storage? Opt in anytime (<span class="tabular-nums font-medium">$10/GB/mo</span>)
             under Settings.
         </span>
         <a
             routerLink="/settings/data-retention"
-            class="inline-flex items-center gap-1 font-semibold text-indigo-700 underline-offset-4 hover:underline dark:text-sky-300"
+            class="inline-flex items-center gap-1 rounded-lg px-1 py-0.5 font-semibold text-indigo-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-indigo-300"
         >
             <span>Manage Biometric Storage</span>
-            <mat-icon class="!h-3.5 !w-3.5 !text-sm">arrow_forward</mat-icon>
+            <mat-icon class="!h-3.5 !w-3.5 !text-sm" aria-hidden="true">arrow_forward</mat-icon>
         </a>
     </div>
 </section>

@@ -189,7 +189,8 @@
         "smart_links_projects": "Smart Links",
         "smart_links_projects_subtitle": "통합 인증 링크, QR 및 AI 핸드오프",
         "smart_reports": "SmartReports",
-        "smart_reports_subtitle": "PDF 빌더, 템플릿 및 일괄 처리"
+        "smart_reports_subtitle": "PDF 빌더, 템플릿 및 일괄 처리",
+        "smart_fleet_live_demo_subtitle": "대화형 2D/3D 검증 스튜디오"
     },
     "smartBatchLanding": {
         "authRequiredTitle": "로그인 필요",
@@ -7154,7 +7155,9 @@
                 "client_exists_email": "이 이메일은 이미 Verifik 계정에 등록되어 있습니다. 다른 이메일을 사용하세요.",
                 "client_exists_phone": "이 전화번호는 이미 Verifik 계정에 등록되어 있습니다. 다른 번호를 사용하세요."
             },
-            "view_plans": "SmartCheck 요금제 보기"
+            "view_plans": "SmartCheck 요금제 보기",
+            "modal_desc": "구성원 정보, 역할 권한 및 워크스페이스 접근을 설정합니다.",
+            "member": "구성원 정보"
         },
         "plans": " Plans",
         "notifications": {
@@ -8356,7 +8359,65 @@
         "sms": "문자 메시지",
         "support": "우선 지원",
         "supportVIP": "VIP 지원",
-        "whiteLabel": "화이트 라벨"
+        "whiteLabel": "화이트 라벨",
+        "categories": {
+            "AntiSpoofing": "위변조 방지",
+            "OCR": "문서 OCR",
+            "Search": "검색",
+            "aml": "AML 및 제재",
+            "apiRequest": "API 요청",
+            "apiRequestParent": "API 요청",
+            "autodata": "차량 데이터",
+            "background_check": "신원 및 이력 조회",
+            "biometrics": "생체인증",
+            "business": "기업 인증",
+            "certificates": "증명서",
+            "communication": "커뮤니케이션",
+            "company": "법인 등기",
+            "covid": "보건 및 예방접종",
+            "credits": "크레딧",
+            "data_sheet": "데이터 시트",
+            "document": "문서 검증",
+            "driver": "운전자 기록",
+            "education_verification": "학력 검증",
+            "email": "이메일 인증",
+            "faceRecognition": "얼굴 인식",
+            "faceVerification": "얼굴 대조",
+            "finance": "금융 및 세무",
+            "general": "일반",
+            "health": "보건 및 사회보장",
+            "identity": "신원 확인",
+            "identity_verification": "신원 확인",
+            "judicial": "사법 기록",
+            "kyb": "KYB 검증",
+            "kyc": "KYC 검증",
+            "legal": "법률 및 법원",
+            "liveness": "라이브니스 감지",
+            "look_ups": "조회 및 디렉터리",
+            "messaging": "메시징 및 OTP",
+            "military": "병역 기록",
+            "other": "기타 서비스",
+            "passwordlessLogin": "비밀번호 없는 로그인",
+            "payments": "결제 및 금융",
+            "pep": "PEP 및 관심 목록",
+            "professional_license": "전문 자격증",
+            "projects": "프로젝트",
+            "sanctions": "제재 목록",
+            "smartAccess": "SmartAccess",
+            "smartBusiness": "SmartBusiness",
+            "smartCheck": "SmartCheck",
+            "smartEnroll": "SmartEnroll",
+            "smartFleet": "SmartFleet",
+            "smartLinks": "SmartLinks",
+            "smartScan": "SmartScan",
+            "solutions": "솔루션",
+            "transit": "교통 및 차량",
+            "vehicle": "차량 검증",
+            "verification": "검증",
+            "voting": "선거인 명부",
+            "webhooks": "웹훅",
+            "zelf": "HumanID 및 생체 증명"
+        }
     },
     "subscriptionPlans": {
         "badge": "구독 플랜",
@@ -8887,7 +8948,8 @@
             "liveDemoBadge": "인터랙티브 2D/3D",
             "liveDemoTitle": "라이드셰어링 및 물류 HumanID 라이브 데모",
             "liveDemoSubtitle": "보고타에서 무저장 생체 근무 시작 인증, 사칭 차단 및 적응형 KYC ROI를 체험해 보세요.",
-            "liveDemoCta": "라이브 데모 열기"
+            "liveDemoCta": "라이브 데모 열기",
+            "configureMonitoring": "모니터링 구성"
         },
         "countries": {
             "co": "콜롬비아",
@@ -9090,7 +9152,15 @@
             "statusCompliant": "배차 가능",
             "statusExpiring": "만료 임박 <=30일",
             "statusGrounded": "보류",
-            "statusUnchecked": "미확인"
+            "statusUnchecked": "미확인",
+            "emptyAll": "모니터링을 시작하려면 첫 번째 차량 또는 운전자를 추가하세요",
+            "emptyHint": "의무보험, 정기검사, 운전면허 및 교통범칙금을 지속적으로 추적하세요.",
+            "sortLabel": "자산 정렬",
+            "sortDefault": "정렬: 기본값",
+            "sortRisk": "정렬: 최고 위험순",
+            "sortIdentifier": "정렬: 식별자순 (A-Z)",
+            "sortAlerts": "정렬: 알림 많은순",
+            "sortChecked": "정렬: 최근 확인순"
         },
         "detail": {
             "tab": {
@@ -9120,7 +9190,8 @@
             "pdfsTitle": "Generated PDFs",
             "pdfsSubtitle": "The latest reports for this vehicle, single or bulk.",
             "pdfsEmpty": "No PDFs yet. Generate them from the vehicle list.",
-            "pdfsNoTemplate": "Report"
+            "pdfsNoTemplate": "Report",
+            "assignedDrivers": "배정된 운전자"
         },
         "rules": {
             "title": "모니터링 규칙",
@@ -9273,7 +9344,18 @@
             "blueprintsLastMileBody": "예기치 않은 운행 중단을 막기 위한 차량·운전자 과태료 실시간 변화 감지.",
             "blueprintsExecutiveTitle": "엔터프라이즈 통합 준수",
             "blueprintsExecutiveBody": "차량·운전자 전체 커버리지와 실시간 웹훅 배차 게이트 및 이메일 알림.",
-            "thresholdDaysDriverLicense": "운전면허가 N일 이내 만료 시 알림"
+            "thresholdDaysDriverLicense": "운전면허가 N일 이내 만료 시 알림",
+            "configureByTarget": "대상별 구성",
+            "blueprintsRecommended": "권장",
+            "blueprintsRideHailingDesc": "주간 의무보험(SOAT), 정기검사(RTM), 교통범칙금 및 운전면허 확인(30일 전 알림).",
+            "blueprintsLastMileDesc": "주간 SOAT·RTM(15일 전 알림) 및 차량·운전자 교통범칙금 변동 지속 모니터링.",
+            "blueprintsExecutiveDesc": "SOAT, RTM, 운전면허와 월간 소유권 및 차량 사고 이력 감사를 포함한 통합 컴플라이언스.",
+            "scopeAssetOrDriver": "단일 차량 또는 운전자",
+            "scopeGroup": "차량 그룹",
+            "scopeFleetAll": "전체 차량 및 운전자",
+            "pickAssetOrDriverHint": "특정 차량 또는 운전자 1건에 적용",
+            "pickGroupAllHint": "그룹 내 모든 차량 및 운전자",
+            "pickFleetAllHint": "모든 차량 및 운전자 ({{count}})"
         },
         "alerts": {
             "title": "알림",
@@ -9324,7 +9406,11 @@
             "type_license_expiring": "운전면허 만료 임박",
             "type_license_expired": "운전면허 만료됨",
             "type_new_driver_fine": "새 운전자 과태료",
-            "type_driver_fine_amount_changed": "운전자 과태료 금액 변동"
+            "type_driver_fine_amount_changed": "운전자 과태료 금액 변동",
+            "filterSeverity": "심각도",
+            "emptyHint": "감시 규칙이 만료 예정 서류, 신규 범칙금 또는 컴플라이언스 변경을 감지하면 여기에 알림이 자동으로 표시됩니다.",
+            "emptyConfigureRules": "감시 규칙 설정",
+            "emptyAddAsset": "차량 또는 운전자 추가"
         },
         "flow": {
             "caption": "Three steps: add vehicles, choose what to watch, then review alerts.",
@@ -9443,6 +9529,58 @@
             "empty": "등록된 운전자가 없습니다. 운전자를 추가해 면허와 과태료를 모니터링하세요.",
             "searchPlaceholder": "이름, 문서 번호 또는 그룹",
             "unlockedHint": "이 운전자에게 실행 가능한 지속 검증:"
+        },
+        "drawer": {
+            "vehicleSubtitle": "지속적인 컴플라이언스 모니터링을 위해 번호판 또는 VIN으로 차량을 등록하세요.",
+            "driverSubtitle": "면허 유효성 및 교통범칙금 모니터링을 위해 운전자를 등록하세요.",
+            "useVinInstead": "대신 VIN 사용",
+            "usePlateInstead": "대신 번호판 사용",
+            "normalizedPreview": "정규화됨:",
+            "ownerIdDisclosureTitle": "SOAT·정기검사·사고 이력 전체 조회를 위해 소유자 신분증 추가",
+            "ownerIdDisclosureHint": "교통범칙금은 선택 사항이며 보험·정기검사·사고 이력 조회 시 필요합니다.",
+            "upcomingCountriesHint": "출시 예정: {{countries}}",
+            "driverNameSyncHint": "확인 시 공식 운전면허 조회 결과와 검증 및 동기화됩니다.",
+            "assignedVehicle": "배정 차량 (선택 사항)",
+            "assignedVehiclePlaceholder": "차량 번호판 검색 또는 직접 입력",
+            "newGroupInline": "그룹 만들기",
+            "notesPlaceholder": "배차 메모 또는 근무 세부 정보 (선택 사항)",
+            "capabilitiesTitle": "활성화된 모니터링 기능",
+            "officialNetworkLabel": "공식 교통 조회 네트워크",
+            "addOwnerIdChip": "소유자 ID 추가",
+            "runInitialCheckLabel": "저장 즉시 초기 컴플라이언스 확인 실행",
+            "runInitialCheckHint": "저장 직후 해당하는 활성 모니터링 규칙을 실행합니다.",
+            "duplicatePlateWarning": "번호판 {{plate}}이(가) 이미 등록되어 있습니다.",
+            "duplicateDriverWarning": "이 문서 번호의 운전자({{name}})가 이미 등록되어 있습니다.",
+            "duplicateExistsError": "이 차량 또는 운전자는 이미 등록되어 있습니다.",
+            "errorPlateMin": "4자 이상의 유효한 번호판을 입력하세요.",
+            "errorVinMin": "5자 이상의 유효한 VIN을 입력하세요.",
+            "errorOwnerDocRequired": "소유자 문서 번호를 4자 이상 입력하세요.",
+            "errorDocumentTypeRequired": "문서 유형을 선택하세요.",
+            "errorDriverNameRequired": "운전자의 성명을 입력하세요.",
+            "errorDocumentNumberMin": "4자 이상의 유효한 문서 번호를 입력하세요."
+        },
+        "importModal": {
+            "title": "차량 및 운전자 일괄 가져오기",
+            "subtitle": "스프레드시트 또는 CSV를 업로드하여 여러 차량이나 운전자를 한 번에 등록하세요.",
+            "entityLabel": "가져오기 유형",
+            "downloadVehiclesTemplate": "차량 CSV 템플릿",
+            "downloadDriversTemplate": "운전자 CSV 템플릿",
+            "dropzoneCta": "클릭하여 파일을 선택하거나 여기로 드래그 앤 드롭하세요",
+            "dropzoneHintVehicles": ".csv, .xlsx, .jsonl 파일 지원",
+            "dropzoneHintDrivers": ".csv 및 .jsonl 파일 지원",
+            "driverFormatNotice": "운전자 일괄 가져오기는 .csv 및 .jsonl을 지원합니다. 운전자 CSV 템플릿을 다운로드해 시작하세요.",
+            "unsupportedFile": "지원되지 않는 파일 형식입니다. .csv, .xlsx 또는 .jsonl 파일을 선택하세요.",
+            "previewTitle": "미리보기 (처음 5행)",
+            "totalRowsCount": "{{count}}행",
+            "validRowsCount": "{{count}}건 유효",
+            "invalidRowsCount": "{{count}}건 오류",
+            "xlsxServerNote": "Excel(.xlsx) 파일은 가져오기를 클릭하면 서버에서 검증 및 파싱됩니다.",
+            "rejectionsSummary": "{{count}}개 행을 가져오지 못했습니다",
+            "downloadFailedCsv": "실패한 행 CSV 다운로드",
+            "importedToast": "{{total}}행 중 {{imported}}행 가져옴",
+            "submitCta": "행 가져오기",
+            "errorMissingPlateOrVin": "번호판 또는 VIN 누락",
+            "errorInvalidJsonLine": "잘못된 JSON 줄"
         }
     },
     "smart_enroll": {
@@ -13235,7 +13373,12 @@
             "sourceLists": "International lists",
             "sourceInsurance": "Mandatory insurance",
             "sourceVehicle": "Vehicle registry",
-            "sourceCompanies": "Company registry"
+            "sourceCompanies": "Company registry",
+            "status": "상태",
+            "soat": "의무 보험",
+            "rtm": "정기 검사",
+            "fines": "교통 범칙금",
+            "valuation": "평가액"
         },
         "density": "밀도",
         "densityOptions": {
@@ -14269,8 +14412,33 @@
             "smartEnrollWebhooks": "SmartEnroll 웹훅 및 이벤트 문서",
             "smartEnrollSelfHosted": "SmartEnroll 연동 및 배포 가이드",
             "documentLivenessScoring": "문서 라이브니스 점수, 보정 임계값 및 포렌식 분석 안내",
-            "webhooks": "웹훅 문서"
+            "webhooks": "웹훅 문서",
+            "smartFleetWebhooks": "SmartFleet 컴플라이언스 웹훅 문서",
+            "plansAndPricing": "Verifik 요금제, 통합 크레딧 및 볼륨 가격 안내"
         },
         "scoringLabel": "점수 및 보정"
+    },
+    "projectList": {
+        "searchPlaceholder": "프로젝트 이름, ID 또는 팀으로 검색...",
+        "filterAll": "전체",
+        "filterActive": "활성",
+        "filterDraft": "초안",
+        "viewCards": "카드",
+        "viewTable": "테이블",
+        "noMatchesTitle": "필터와 일치하는 프로젝트가 없습니다",
+        "noMatchesSubtitle": "검색어를 지우거나 상태 및 팀 필터를 변경해 보세요.",
+        "clearFilters": "필터 초기화",
+        "colProject": "프로젝트",
+        "colStatus": "상태",
+        "colType": "구성",
+        "colTeam": "팀",
+        "colMembers": "구성원",
+        "colUpdated": "업데이트됨",
+        "colActions": "작업",
+        "quickJump": "빠른 설정",
+        "openLive": "라이브 링크",
+        "totalCount": "전체",
+        "activeCount": "활성",
+        "draftCount": "초안"
     }
 }

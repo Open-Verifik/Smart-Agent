@@ -1,59 +1,47 @@
-<div class="fleet-shell flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
+<div class="fleet-shell flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
     <!-- SmartFleet top navigation strip -->
     <header
-        class="fleet-shell__header border-b border-stone-200/90 bg-white/90 px-4 py-2 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90 sm:px-5 md:px-6"
+        class="fleet-shell__header border-b border-zinc-200/85 bg-white px-4 py-1.5 dark:border-zinc-800 dark:bg-zinc-950 sm:px-5 md:px-6"
     >
-        <div class="mx-auto flex w-full max-w-[1640px] flex-col gap-1.5">
+        <div class="mx-auto flex w-full max-w-[1640px] flex-col">
             <fleet-nav />
         </div>
     </header>
 
     <!-- Main studio stage container -->
-    <main class="fleet-live-demo-page flex min-w-0 flex-auto flex-col px-3 pt-2.5 pb-20 sm:px-4 md:px-5">
+    <main class="fleet-live-demo-page flex min-w-0 flex-auto flex-col px-3 pt-2 pb-16 sm:px-4 md:px-5">
         <div
             class="humanid-demo-shell mx-auto flex w-full max-w-[1640px] flex-col"
             [class.humanid-demo-shell--rail-collapsed]="railCollapsed()"
         >
-            <!-- Studio Top Header Bar -->
+            <!-- Streamlined Single-Row Monochrome Studio Toolbar -->
             <section
                 class="demo-header"
                 [class.demo-header--alert]="isImpostorActive()"
-                [attr.aria-label]="t('brand.title') + ' ' + t('brand.badge')"
+                [attr.aria-label]="brandTitle() + ' · ' + t('brand.badge')"
             >
-                <!-- Brand Identity -->
+                <!-- Left: Obsidian Mark + Dynamic H1 + HumanID Pill + Subtitle -->
                 <div class="demo-brand">
                     <div class="demo-brand__mark" aria-hidden="true">
                         <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect width="32" height="32" rx="9" fill="url(#fleetVerifikGrad)" />
+                            <rect width="32" height="32" rx="8" fill="currentColor" />
                             <path
+                                class="demo-brand__glyph"
                                 d="M16 7.5C11.3056 7.5 7.5 11.3056 7.5 16C7.5 20.6944 11.3056 24.5 16 24.5C19.22 24.5 22.02 22.71 23.46 20.07H18.92C18.18 20.95 17.15 21.5 16 21.5C12.9624 21.5 10.5 19.0376 10.5 16C10.5 12.9624 12.9624 10.5 16 10.5C17.24 10.5 18.38 10.91 19.3 11.61L22.34 9.52C20.73 8.25 18.47 7.5 16 7.5Z"
-                                fill="#FFFFFF"
                             />
-                            <circle cx="21.5" cy="16" r="2.75" fill="#34D399" />
-                            <defs>
-                                <linearGradient
-                                    id="fleetVerifikGrad"
-                                    x1="0"
-                                    y1="0"
-                                    x2="32"
-                                    y2="32"
-                                    gradientUnits="userSpaceOnUse"
-                                >
-                                    <stop stop-color="#7C3AED" />
-                                    <stop offset="1" stop-color="#4F46E5" />
-                                </linearGradient>
-                            </defs>
+                            <circle cx="21.5" cy="16" r="2.75" fill="#10B981" />
                         </svg>
                     </div>
                     <div class="demo-brand__copy">
                         <div class="demo-brand__title-row">
-                            <h1 class="demo-brand__title">
-                                <span class="demo-brand__primary">{{ t('brand.title') }}</span>
-                            </h1>
+                            <h1 class="demo-brand__title">{{ brandTitle() }}</h1>
                             <span class="demo-brand__badge">{{ t('brand.badge') }}</span>
-                            @if (store.vertical() === 'logistics') {
-                                <span class="demo-brand__hub-pill">
-                                    {{ t('brand.hubBadge') }}
+                            @if (isImpostorActive()) {
+                                <span class="demo-alert-chip" role="status" aria-live="polite">
+                                    <mat-icon class="demo-alert-chip__icon" aria-hidden="true">
+                                        gpp_bad
+                                    </mat-icon>
+                                    <span>{{ impostorChipLabel() }}</span>
                                 </span>
                             }
                         </div>
@@ -61,8 +49,8 @@
                     </div>
                 </div>
 
-                <!-- Center Mode Switchers -->
-                <div class="demo-header__switchers">
+                <!-- Right: Vertical Switcher, 3D/2D Switcher, Play/Pause, Crypto Proof -->
+                <div class="demo-header__controls">
                     <!-- Ride-Sharing | Logistics -->
                     <div
                         class="demo-pill-switch"
@@ -97,7 +85,7 @@
                         </button>
                     </div>
 
-                    <!-- 3D Isometric | 2D Blueprint -->
+                    <!-- 3D | 2D -->
                     <div
                         class="demo-pill-switch"
                         role="group"
@@ -110,97 +98,48 @@
                             class="demo-pill-switch__btn"
                             [class.is-active]="store.viewMode() === '3d'"
                             [attr.aria-pressed]="store.viewMode() === '3d'"
+                            [attr.aria-label]="t('header.view.3d')"
+                            [title]="t('header.view.3d')"
                             (click)="onSelectViewMode('3d')"
                         >
                             <mat-icon class="demo-pill-switch__icon" aria-hidden="true">
                                 view_in_ar
                             </mat-icon>
-                            <span>{{ t('header.view.3d') }}</span>
+                            <span>3D</span>
                         </button>
                         <button
                             type="button"
                             class="demo-pill-switch__btn"
                             [class.is-active]="store.viewMode() === '2d'"
                             [attr.aria-pressed]="store.viewMode() === '2d'"
+                            [attr.aria-label]="t('header.view.2d')"
+                            [title]="t('header.view.2d')"
                             (click)="onSelectViewMode('2d')"
                         >
                             <mat-icon class="demo-pill-switch__icon" aria-hidden="true">
                                 schema
                             </mat-icon>
-                            <span>{{ t('header.view.2d') }}</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Right Live Node, Language & Controls -->
-                <div class="demo-header__utilities">
-                    @if (isImpostorActive()) {
-                        <div class="demo-alert-chip" role="status" aria-live="polite">
-                            <mat-icon class="demo-alert-chip__icon" aria-hidden="true">
-                                gpp_bad
-                            </mat-icon>
-                            <span>{{ impostorChipLabel() }}</span>
-                        </div>
-                    }
-
-                    <!-- Bogotá Live Node Chip -->
-                    <div class="demo-node-chip" aria-live="polite">
-                        <span class="demo-co-flag" aria-hidden="true"></span>
-                        <div class="demo-node-chip__text">
-                            <span class="demo-node-chip__city">{{ activeNodeTitle() }}</span>
-                            <span class="demo-node-chip__meta">{{ activeNodeDetail() }}</span>
-                        </div>
-                    </div>
-
-                    <!-- EN | ES Language Toggle -->
-                    <div
-                        class="demo-lang-toggle"
-                        role="group"
-                        [attr.aria-label]="
-                            store.lang() === 'es' ? 'Idioma de la demo' : 'Demo language'
-                        "
-                    >
-                        <button
-                            type="button"
-                            class="demo-lang-toggle__btn"
-                            [class.is-active]="store.lang() === 'en'"
-                            [attr.aria-pressed]="store.lang() === 'en'"
-                            (click)="onSelectLang('en')"
-                        >
-                            EN
-                        </button>
-                        <button
-                            type="button"
-                            class="demo-lang-toggle__btn"
-                            [class.is-active]="store.lang() === 'es'"
-                            [attr.aria-pressed]="store.lang() === 'es'"
-                            (click)="onSelectLang('es')"
-                        >
-                            ES
+                            <span>2D</span>
                         </button>
                     </div>
 
                     <!-- WCAG 2.2.2 Pause / Play Motion Control -->
                     <button
                         type="button"
-                        class="demo-action-btn"
+                        class="demo-icon-btn"
                         [class.is-paused]="store.isPaused()"
                         [attr.aria-pressed]="store.isPaused()"
                         [attr.aria-label]="
                             store.isPaused() ? t('header.resume') : t('header.pause')
                         "
+                        [title]="
+                            store.isPaused() ? t('header.resume') : t('header.pause')
+                        "
                         (click)="onTogglePause()"
                     >
-                        <mat-icon class="demo-action-btn__icon" aria-hidden="true">
-                            {{ store.isPaused() ? 'play_circle' : 'pause_circle' }}
+                        <mat-icon class="demo-icon-btn__icon" aria-hidden="true">
+                            {{ store.isPaused() ? 'play_arrow' : 'pause' }}
                         </mat-icon>
-                        <span class="demo-action-btn__label">
-                            {{
-                                store.isPaused()
-                                    ? (store.lang() === 'es' ? 'Reanudar' : 'Play')
-                                    : (store.lang() === 'es' ? 'Pausar' : 'Pause')
-                            }}
-                        </span>
                     </button>
 
                     <!-- Crypto Proof Dialog Trigger -->
@@ -290,7 +229,7 @@
                         }
                     </div>
 
-                    <!-- Search filter matching Mockup 1 -->
+                    <!-- Search filter -->
                     <div class="demo-rail__search">
                         <mat-icon class="demo-rail__search-icon" aria-hidden="true">
                             filter_list

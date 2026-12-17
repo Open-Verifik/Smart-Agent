@@ -1,6 +1,6 @@
 import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -17,12 +17,16 @@ import {
     type TeamDto,
 } from 'app/core/permissions';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import { environment } from 'environments/environment';
 import { DateTime } from 'luxon';
 import { SmartBusinessService } from '../../smart-business.service';
 import { BusinessProject, BusinessProjectFlow } from '../../smart-business.types';
 import { BUSINESS_VERIFY_STYLES } from '../setup/business-setup.types';
-import { isIncompleteSmartAccessWizard, resumeStepIndex } from 'app/modules/smart-access/projects/setup/smart-access-setup-draft.util';
+import {
+    isIncompleteSmartAccessWizard,
+    resumeStepIndex,
+} from 'app/modules/smart-access/projects/setup/smart-access-setup-draft.util';
 import { UnifiedCreditChipComponent } from 'app/modules/smart-enroll/projects/unified-credit-chip.component';
 
 @Component({
@@ -42,6 +46,7 @@ import { UnifiedCreditChipComponent } from 'app/modules/smart-enroll/projects/un
         HasStaffPermissionDirective,
         TeamFilterSelectComponent,
         UnifiedCreditChipComponent,
+        VerifikDocsLinkComponent,
     ],
     templateUrl: './business-project-list.component.html',
     styleUrls: ['./business-project-list.component.scss'],
@@ -83,6 +88,63 @@ export class BusinessProjectListComponent implements OnInit {
     selectedTeam = signal('');
     availableTeams = signal<TeamDto[]>([]);
 
+    searchQuery = signal('');
+    statusFilter = signal<'all' | 'active' | 'draft'>('all');
+    viewMode = signal<'cards' | 'table'>('cards');
+
+    statusCounts = computed(() => {
+        const list = this.projects();
+        let active = 0;
+        for (const p of list) {
+            if (p.status === 'active') active += 1;
+        }
+        return {
+            total: list.length,
+            active,
+            draft: list.length - active,
+        };
+    });
+
+    filteredProjects = computed(() => {
+        const list = this.projects();
+        const status = this.statusFilter();
+        const query = this.searchQuery().trim().toLowerCase();
+
+        return list.filter((p) => {
+            if (status === 'active' && p.status !== 'active') return false;
+            if (status === 'draft' && p.status === 'active') return false;
+
+            if (!query) return true;
+
+            const name = (p.name || '').toLowerCase();
+            const id = (p._id || '').toLowerCase();
+            const style = this.getStyleName(p).toLowerCase();
+            const teamName = (this.teamBadge(p)?.name || '').toLowerCase();
+
+            return (
+                name.includes(query) ||
+                id.includes(query) ||
+                style.includes(query) ||
+                teamName.includes(query)
+            );
+        });
+    });
+
+    hasActiveFilters = computed(
+        () =>
+            this.searchQuery().trim().length > 0 ||
+            this.statusFilter() !== 'all' ||
+            this.selectedTeam().length > 0
+    );
+
+    clearFilters(): void {
+        this.searchQuery.set('');
+        this.statusFilter.set('all');
+        if (this.selectedTeam()) {
+            this.onTeamFilterChange('');
+        }
+    }
+
     onTeamFilterChange(teamId: string): void {
         this.selectedTeam.set(teamId || '');
         this._loadProjects();
@@ -90,6 +152,11 @@ export class BusinessProjectListComponent implements OnInit {
 
     teamBadge(project: BusinessProject): ProjectTeamRef | null {
         return extractProjectTeam(project.team, this.availableTeams());
+    }
+
+    shortId(id?: string): string {
+        if (!id) return '';
+        return id.length > 14 ? `${id.slice(0, 8)}…${id.slice(-4)}` : id;
     }
 
     ngOnInit(): void {

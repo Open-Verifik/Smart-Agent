@@ -189,7 +189,8 @@
         "smart_links_projects": "Smart Links",
         "smart_links_projects_subtitle": "统一认证链接、二维码与 AI 交接",
         "smart_reports": "SmartReports",
-        "smart_reports_subtitle": "PDF 构建器、模板与批量报告"
+        "smart_reports_subtitle": "PDF 构建器、模板与批量报告",
+        "smart_fleet_live_demo_subtitle": "交互式 2D/3D 验证工作室"
     },
     "smartBatchLanding": {
         "authRequiredTitle": "需要登录",
@@ -7154,7 +7155,9 @@
                 "client_exists_email": "此邮箱已属于一个 Verifik 账户。请使用其他邮箱。",
                 "client_exists_phone": "此电话号码已属于一个 Verifik 账户。请使用其他号码。"
             },
-            "view_plans": "查看 SmartCheck 方案"
+            "view_plans": "查看 SmartCheck 方案",
+            "modal_desc": "配置成员身份信息、角色权限和工作区访问权限。",
+            "member": "成员信息"
         },
         "plans": " Plans",
         "notifications": {
@@ -8356,7 +8359,65 @@
         "sms": "短信",
         "support": "优先支持",
         "supportVIP": "VIP支持",
-        "whiteLabel": "白标"
+        "whiteLabel": "白标",
+        "categories": {
+            "AntiSpoofing": "防伪检测",
+            "OCR": "证件 OCR",
+            "Search": "搜索",
+            "aml": "反洗钱与制裁",
+            "apiRequest": "API 请求",
+            "apiRequestParent": "API 请求",
+            "autodata": "车辆数据",
+            "background_check": "背景调查",
+            "biometrics": "生物识别",
+            "business": "企业核验",
+            "certificates": "证明文件",
+            "communication": "通信服务",
+            "company": "企业工商登记",
+            "covid": "健康与疫苗",
+            "credits": "积分余额",
+            "data_sheet": "数据表",
+            "document": "证件核验",
+            "driver": "驾驶员记录",
+            "education_verification": "学历验证",
+            "email": "邮箱验证",
+            "faceRecognition": "人脸识别",
+            "faceVerification": "人脸比对",
+            "finance": "金融与税务",
+            "general": "常规",
+            "health": "健康与社保",
+            "identity": "身份核验",
+            "identity_verification": "身份核验",
+            "judicial": "司法记录",
+            "kyb": "KYB 企业核验",
+            "kyc": "KYC 身份核验",
+            "legal": "法律与法院",
+            "liveness": "活体检测",
+            "look_ups": "查询与目录",
+            "messaging": "消息与验证码",
+            "military": "兵役记录",
+            "other": "其他服务",
+            "passwordlessLogin": "无密码登录",
+            "payments": "支付与银行",
+            "pep": "PEP 与关注名单",
+            "professional_license": "专业执照",
+            "projects": "项目",
+            "sanctions": "制裁名单",
+            "smartAccess": "SmartAccess",
+            "smartBusiness": "SmartBusiness",
+            "smartCheck": "SmartCheck",
+            "smartEnroll": "SmartEnroll",
+            "smartFleet": "SmartFleet",
+            "smartLinks": "SmartLinks",
+            "smartScan": "SmartScan",
+            "solutions": "解决方案",
+            "transit": "交通与车辆",
+            "vehicle": "车辆核验",
+            "verification": "核验",
+            "voting": "选民登记",
+            "webhooks": "Webhooks",
+            "zelf": "HumanID 与生物识别证明"
+        }
     },
     "subscriptionPlans": {
         "badge": "订阅计划",
@@ -8887,7 +8948,8 @@
             "liveDemoBadge": "交互式 2D/3D",
             "liveDemoTitle": "网约车与物流 HumanID 实时演示",
             "liveDemoSubtitle": "探索波哥大零存储生物特征班次核验、冒充拦截与自适应 KYC 投资回报。",
-            "liveDemoCta": "启动实时演示"
+            "liveDemoCta": "启动实时演示",
+            "configureMonitoring": "配置监控"
         },
         "countries": {
             "co": "哥伦比亚",
@@ -9090,7 +9152,15 @@
             "statusCompliant": "可派单",
             "statusExpiring": "30天内到期",
             "statusGrounded": "已拦截",
-            "statusUnchecked": "未核验"
+            "statusUnchecked": "未核验",
+            "emptyAll": "添加您的第一辆车或驾驶员以开始监控",
+            "emptyHint": "持续跟踪强制保险、技术检验、驾驶证和交通罚款。",
+            "sortLabel": "排序",
+            "sortDefault": "排序：默认",
+            "sortRisk": "排序：最高风险",
+            "sortIdentifier": "排序：标识符 (A-Z)",
+            "sortAlerts": "排序：警报最多",
+            "sortChecked": "排序：最近检查"
         },
         "detail": {
             "tab": {
@@ -9120,7 +9190,8 @@
             "pdfsTitle": "Generated PDFs",
             "pdfsSubtitle": "The latest reports for this vehicle, single or bulk.",
             "pdfsEmpty": "No PDFs yet. Generate them from the vehicle list.",
-            "pdfsNoTemplate": "Report"
+            "pdfsNoTemplate": "Report",
+            "assignedDrivers": "已分配驾驶员"
         },
         "rules": {
             "title": "监控规则",
@@ -9273,7 +9344,18 @@
             "blueprintsLastMileBody": "持续监控车辆和驾驶员交通罚款变更，避免运营车辆被扣留。",
             "blueprintsExecutiveTitle": "企业级全量合规",
             "blueprintsExecutiveBody": "覆盖全量车辆与驾驶员，支持实时 Webhook 调度拦截与邮件告警。",
-            "thresholdDaysDriverLicense": "驾驶证在 N 天内到期时提醒"
+            "thresholdDaysDriverLicense": "驾驶证在 N 天内到期时提醒",
+            "configureByTarget": "按目标配置",
+            "blueprintsRecommended": "推荐",
+            "blueprintsRideHailingDesc": "每周自动检查强制保险 (SOAT)、技术检验 (RTM)、交通罚款与驾驶证（提前 30 天提醒）。",
+            "blueprintsLastMileDesc": "每周检查 SOAT 与 RTM（提前 15 天提醒），并持续监控车辆与驾驶员新增罚款以防配送中断。",
+            "blueprintsExecutiveDesc": "涵盖 SOAT、RTM、驾驶证及每月所有权与理赔审计的全面车辆与驾驶员合规监控。",
+            "scopeAssetOrDriver": "单个车辆或驾驶员",
+            "scopeGroup": "车队分组",
+            "scopeFleetAll": "整个车队",
+            "pickAssetOrDriverHint": "针对特定车辆或驾驶员",
+            "pickGroupAllHint": "分组内所有车辆与驾驶员",
+            "pickFleetAllHint": "所有车辆与驾驶员 ({{count}})"
         },
         "alerts": {
             "title": "告警",
@@ -9324,7 +9406,11 @@
             "type_license_expiring": "驾驶证即将到期",
             "type_license_expired": "驾驶证已过期",
             "type_new_driver_fine": "新增驾驶员罚款",
-            "type_driver_fine_amount_changed": "驾驶员罚款金额变化"
+            "type_driver_fine_amount_changed": "驾驶员罚款金额变化",
+            "filterSeverity": "严重级别",
+            "emptyHint": "当监控规则检测到证件即将到期、新增交通罚款或合规状态变化时，警报将自动显示在此处。",
+            "emptyConfigureRules": "配置监控规则",
+            "emptyAddAsset": "添加车辆或驾驶员"
         },
         "flow": {
             "caption": "Three steps: add vehicles, choose what to watch, then review alerts.",
@@ -9443,6 +9529,58 @@
             "empty": "暂无驾驶员。添加一位驾驶员以开始监控驾照与罚款。",
             "searchPlaceholder": "姓名、证件号码或分组",
             "unlockedHint": "该驾驶员可用的持续监控项："
+        },
+        "drawer": {
+            "vehicleSubtitle": "通过车牌号或 VIN 注册车辆以进行持续合规监控。",
+            "driverSubtitle": "注册驾驶员以监控驾驶证有效期和交通罚款。",
+            "useVinInstead": "改用 VIN",
+            "usePlateInstead": "改用车牌号",
+            "normalizedPreview": "标准化结果：",
+            "ownerIdDisclosureTitle": "添加车主证件以解锁完整 SOAT、技术检验与理赔监控",
+            "ownerIdDisclosureHint": "交通罚款查询可选；完整保险、年检与理赔核验必填。",
+            "upcomingCountriesHint": "即将支持：{{countries}}",
+            "driverNameSyncHint": "检查时将与官方驾驶证查询结果核验并同步。",
+            "assignedVehicle": "分配车辆（可选）",
+            "assignedVehiclePlaceholder": "搜索车队车牌或输入自定义车牌",
+            "newGroupInline": "创建分组",
+            "notesPlaceholder": "可选调度备注或班次信息",
+            "capabilitiesTitle": "已解锁的监控能力",
+            "officialNetworkLabel": "官方交通核验网络",
+            "addOwnerIdChip": "添加车主证件",
+            "runInitialCheckLabel": "保存后立即运行首次合规检查",
+            "runInitialCheckHint": "保存后立即触发适用的已启用监控规则。",
+            "duplicatePlateWarning": "车牌 {{plate}} 已存在于您的车队中。",
+            "duplicateDriverWarning": "持有此证件的驾驶员（{{name}}）已存在于您的车队中。",
+            "duplicateExistsError": "该车辆或驾驶员已存在于您的车队中。",
+            "errorPlateMin": "请输入至少 4 个字符的有效车牌号。",
+            "errorVinMin": "请输入至少 5 个字符的有效 VIN。",
+            "errorOwnerDocRequired": "请输入车主证件号码（至少 4 个字符）。",
+            "errorDocumentTypeRequired": "请选择证件类型。",
+            "errorDriverNameRequired": "请输入驾驶员姓名。",
+            "errorDocumentNumberMin": "请输入至少 4 个字符的有效证件号码。"
+        },
+        "importModal": {
+            "title": "批量导入车队资产",
+            "subtitle": "上传电子表格或 CSV，一次性导入多辆车辆或多位驾驶员。",
+            "entityLabel": "导入类型",
+            "downloadVehiclesTemplate": "车辆 CSV 模板",
+            "downloadDriversTemplate": "驾驶员 CSV 模板",
+            "dropzoneCta": "点击选择文件或拖拽文件到此处",
+            "dropzoneHintVehicles": "支持 .csv、.xlsx 和 .jsonl 文件",
+            "dropzoneHintDrivers": "支持 .csv 和 .jsonl 文件",
+            "driverFormatNotice": "驾驶员批量导入支持 .csv 和 .jsonl 文件。请先下载驾驶员 CSV 模板。",
+            "unsupportedFile": "不支持的文件类型。请选择 .csv、.xlsx 或 .jsonl 文件。",
+            "previewTitle": "预览（前 5 行）",
+            "totalRowsCount": "{{count}} 行",
+            "validRowsCount": "{{count}} 条有效",
+            "invalidRowsCount": "{{count}} 条异常",
+            "xlsxServerNote": "点击导入后，Excel (.xlsx) 文件将在服务端进行校验与解析。",
+            "rejectionsSummary": "有 {{count}} 行未能导入",
+            "downloadFailedCsv": "下载失败行 CSV",
+            "importedToast": "已导入 {{imported}} / {{total}} 行",
+            "submitCta": "导入数据",
+            "errorMissingPlateOrVin": "缺少车牌号或 VIN",
+            "errorInvalidJsonLine": "无效的 JSON 行"
         }
     },
     "smart_enroll": {
@@ -13235,7 +13373,12 @@
             "sourceLists": "International lists",
             "sourceInsurance": "Mandatory insurance",
             "sourceVehicle": "Vehicle registry",
-            "sourceCompanies": "Company registry"
+            "sourceCompanies": "Company registry",
+            "status": "状态",
+            "soat": "强制保险",
+            "rtm": "车辆年检",
+            "fines": "交通罚款",
+            "valuation": "估值"
         },
         "density": "排版密度",
         "densityOptions": {
@@ -14269,8 +14412,33 @@
             "smartEnrollWebhooks": "SmartEnroll Webhook 与事件文档",
             "smartEnrollSelfHosted": "SmartEnroll 集成与部署指南",
             "documentLivenessScoring": "了解证件活体评分、校准阈值及取证分析原理",
-            "webhooks": "Webhooks 文档"
+            "webhooks": "Webhooks 文档",
+            "smartFleetWebhooks": "SmartFleet 合规 Webhook 文档",
+            "plansAndPricing": "了解 Verifik 方案、统一积分与批量阶梯定价"
         },
         "scoringLabel": "评分与校准"
+    },
+    "projectList": {
+        "searchPlaceholder": "按名称、ID 或团队搜索项目...",
+        "filterAll": "全部",
+        "filterActive": "已启用",
+        "filterDraft": "草稿",
+        "viewCards": "卡片",
+        "viewTable": "表格",
+        "noMatchesTitle": "没有符合筛选条件的项目",
+        "noMatchesSubtitle": "请尝试清空搜索关键词或切换状态与团队筛选。",
+        "clearFilters": "清除筛选",
+        "colProject": "项目",
+        "colStatus": "状态",
+        "colType": "配置",
+        "colTeam": "团队",
+        "colMembers": "成员",
+        "colUpdated": "更新时间",
+        "colActions": "操作",
+        "quickJump": "快速配置",
+        "openLive": "实时链接",
+        "totalCount": "总计",
+        "activeCount": "已启用",
+        "draftCount": "草稿"
     }
 }

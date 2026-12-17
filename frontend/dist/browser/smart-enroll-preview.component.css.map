@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/modules/smart-enroll/projects/setup/preview/smart-enroll-preview.component.scss"],
+  "sourcesContent": ["::ng-deep .smart-enroll-preview-dialog-panel {\n    width: min(1240px, 94vw) !important;\n    max-width: min(1240px, 94vw) !important;\n    height: min(900px, 92vh) !important;\n    max-height: min(900px, 92vh) !important;\n    padding: 0 !important;\n\n    .mat-mdc-dialog-container {\n        padding: 0 !important;\n        border-radius: 16px !important;\n        overflow: hidden !important;\n        background-color: transparent !important;\n        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35) !important;\n    }\n\n    .mat-mdc-dialog-surface {\n        display: flex !important;\n        flex-direction: column !important;\n        width: 100% !important;\n        height: 100% !important;\n        padding: 0 !important;\n        border-radius: 16px !important;\n        overflow: hidden !important;\n        background-color: transparent !important;\n        box-shadow: none !important;\n    }\n}\n\n"],
+  "mappings": ";AAAA,UAAA,CAAA;AACI,SAAA,IAAA,MAAA,EAAA;AACA,aAAA,IAAA,MAAA,EAAA;AACA,UAAA,IAAA,KAAA,EAAA;AACA,cAAA,IAAA,KAAA,EAAA;AACA,WAAA;;AAEA,UAAA,CAPJ,kCAOI,CAAA;AACI,WAAA;AACA,iBAAA;AACA,YAAA;AACA,oBAAA;AACA,cAAA,EAAA,KAAA,KAAA,MAAA,KAAA,CAAA,EAAA,CAAA,EAAA,CAAA,EAAA;;AAGJ,UAAA,CAfJ,kCAeI,CAAA;AACI,WAAA;AACA,kBAAA;AACA,SAAA;AACA,UAAA;AACA,WAAA;AACA,iBAAA;AACA,YAAA;AACA,oBAAA;AACA,cAAA;;",
+  "names": []
+}

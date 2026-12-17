@@ -16,7 +16,7 @@ interface TaskTechnicalInfo {
     method: 'GET' | 'POST' | 'PUT' | 'DELETE';
     endpoint: string;
     icon: string;
-    gradient: string;
+    badgeClass: string;
 }
 
 @Component({
@@ -30,61 +30,66 @@ interface TaskTechnicalInfo {
         TranslocoModule,
     ],
     template: `
-        <div class="relative flex w-full flex-col">
+        <div class="relative flex w-full flex-col bg-white dark:bg-zinc-900">
             <!-- Close Button -->
             <button
                 mat-icon-button
                 type="button"
                 (click)="close()"
-                class="!absolute !top-0 !right-0 !text-slate-400 hover:!text-slate-600 dark:hover:!text-slate-200 transition-colors"
+                class="!absolute !top-0 !right-0 !text-zinc-400 hover:!text-zinc-700 dark:hover:!text-zinc-200 transition-colors"
             >
                 <mat-icon class="!text-[20px] !w-[20px] !h-[20px]">close</mat-icon>
             </button>
 
             <!-- Header -->
             <div class="flex flex-col items-center text-center mt-2 mb-6">
-                <div class="flex h-14 w-14 items-center justify-center rounded-2xl text-white shadow-md shadow-verifikBrand-500/20 mb-4"
-                     [ngClass]="techInfo?.gradient || 'bg-gradient-to-tr from-verifikBrand-500 to-indigo-600'">
-                    <mat-icon class="!text-[28px] !w-[28px] !h-[28px]">{{ techInfo?.icon || 'help' }}</mat-icon>
+                <div
+                    class="flex h-12 w-12 items-center justify-center rounded-xl border mb-4"
+                    [ngClass]="
+                        techInfo?.badgeClass ||
+                        'border-indigo-200/80 bg-indigo-50 text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/70 dark:text-indigo-300'
+                    "
+                >
+                    <mat-icon class="!text-[24px] !w-[24px] !h-[24px]">{{ techInfo?.icon || 'help' }}</mat-icon>
                 </div>
-                <h2 class="text-xl font-bold text-slate-900 dark:text-white leading-snug">
+                <h2 class="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white leading-snug">
                     {{ 'home.onboarding.tasks.' + data.taskId | transloco }}
                 </h2>
                 <!-- Subtitle with Reward & Status -->
-                <p class="mt-2 text-xs text-slate-500 dark:text-slate-400 max-w-[340px] leading-relaxed flex items-center gap-1.5 justify-center">
-                    <span class="font-bold text-emerald-600 dark:text-emerald-400">{{ 'home.onboarding.explanationModal.reward' | transloco }}</span>
-                    <span class="text-slate-300 dark:text-slate-700">•</span>
+                <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400 max-w-[340px] leading-relaxed flex items-center gap-1.5 justify-center tabular-nums">
+                    <span class="font-semibold text-emerald-600 dark:text-emerald-400">{{ 'home.onboarding.explanationModal.reward' | transloco }}</span>
+                    <span class="text-zinc-300 dark:text-zinc-700">•</span>
                     <span>{{ 'home.onboarding.statusLabels.' + data.status | transloco }}</span>
                 </p>
             </div>
 
-            <!-- Reasons List (Information Blocks) -->
-            <div class="space-y-4 mb-8">
+            <!-- Information Blocks -->
+            <div class="space-y-3 mb-7">
                 <!-- Item 1: Description -->
-                <div class="flex items-start gap-4 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors duration-150">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
-                        <mat-icon class="!text-[22px] !w-[22px] !h-[22px]">description</mat-icon>
+                <div class="flex items-start gap-3.5 p-3 rounded-xl border border-zinc-200/80 bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-950/50">
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-indigo-200/80 bg-indigo-50 text-indigo-600 dark:border-indigo-900/60 dark:bg-indigo-950/60 dark:text-indigo-400">
+                        <mat-icon class="!text-[20px] !w-[20px] !h-[20px]">description</mat-icon>
                     </div>
                     <div class="min-w-0">
-                        <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                        <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                             {{ 'home.onboarding.explanationModal.sectionDescription' | transloco }}
                         </h3>
-                        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 leading-normal"
+                        <p class="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed"
                            [innerHTML]="'home.onboarding.explanations.' + data.taskId + '.description' | transloco">
                         </p>
                     </div>
                 </div>
 
                 <!-- Item 2: How to Complete -->
-                <div class="flex items-start gap-4 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors duration-150">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                        <mat-icon class="!text-[22px] !w-[22px] !h-[22px]">assignment_turned_in</mat-icon>
+                <div class="flex items-start gap-3.5 p-3 rounded-xl border border-zinc-200/80 bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-950/50">
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-200/80 bg-emerald-50 text-emerald-600 dark:border-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-400">
+                        <mat-icon class="!text-[20px] !w-[20px] !h-[20px]">assignment_turned_in</mat-icon>
                     </div>
                     <div class="min-w-0">
-                        <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                        <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                             {{ 'home.onboarding.explanationModal.sectionHowTo' | transloco }}
                         </h3>
-                        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 leading-normal"
+                        <p class="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed"
                            [innerHTML]="'home.onboarding.explanations.' + data.taskId + '.requirement' | transloco">
                         </p>
                     </div>
@@ -92,21 +97,21 @@ interface TaskTechnicalInfo {
 
                 <!-- Item 3: API Reference (if applicable) -->
                 @if (techInfo && showApiReference()) {
-                    <div class="flex items-start gap-4 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors duration-150">
-                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                            <mat-icon class="!text-[22px] !w-[22px] !h-[22px]">code</mat-icon>
+                    <div class="flex items-start gap-3.5 p-3 rounded-xl border border-zinc-200/80 bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-950/50">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200/90 bg-white text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                            <mat-icon class="!text-[20px] !w-[20px] !h-[20px]">code</mat-icon>
                         </div>
                         <div class="min-w-0 flex-1">
-                            <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                            <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                                 {{ 'home.onboarding.explanationModal.sectionApiReference' | transloco }}
                             </h3>
-                            <div class="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-slate-600 dark:text-slate-400 overflow-hidden">
+                            <div class="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-zinc-600 dark:text-zinc-400 overflow-hidden">
                                 <span class="px-1.5 py-0.5 rounded text-[9px] font-bold tracking-wider shrink-0"
                                       [ngClass]="{
-                                          'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400': techInfo.method === 'POST',
-                                          'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400': techInfo.method === 'GET',
-                                          'bg-amber-500/10 text-amber-600 dark:text-amber-400': techInfo.method === 'PUT',
-                                          'bg-rose-500/10 text-rose-600 dark:text-rose-400': techInfo.method === 'DELETE'
+                                          'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400': techInfo.method === 'POST',
+                                          'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400': techInfo.method === 'GET',
+                                          'bg-blue-500/10 text-blue-700 dark:text-blue-400': techInfo.method === 'PUT',
+                                          'bg-rose-500/10 text-rose-700 dark:text-rose-400': techInfo.method === 'DELETE'
                                       }">
                                     {{ techInfo.method }}
                                 </span>
@@ -121,18 +126,16 @@ interface TaskTechnicalInfo {
             <div class="mt-2">
                 @if (data.status !== 'COMPLETED') {
                     <button
-                        mat-flat-button
                         type="button"
-                        class="w-full !rounded-xl !h-12 !text-sm !font-bold !bg-gradient-to-r !from-verifikBrand-600 !to-indigo-600 !text-white hover:opacity-95 hover:scale-[1.01] active:scale-[0.99] transition-all duration-150 shadow-md shadow-verifikBrand-500/20"
+                        class="w-full inline-flex items-center justify-center rounded-xl h-11 text-sm font-semibold bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white transition-colors"
                         (click)="goToTask()"
                     >
                         {{ (data.taskId === 'complete_kyc' ? 'home.onboarding.explanationModal.verifyIdentity' : 'home.onboarding.explanationModal.goToTask') | transloco }}
                     </button>
                 } @else {
                     <button
-                        mat-flat-button
                         type="button"
-                        class="w-full !rounded-xl !h-12 !text-sm !font-bold !bg-slate-200 dark:!bg-slate-800 !text-slate-800 dark:!text-slate-200 hover:opacity-95"
+                        class="w-full inline-flex items-center justify-center rounded-xl h-11 text-sm font-semibold border border-zinc-200/90 bg-zinc-100 text-zinc-800 hover:bg-zinc-200/80 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 transition-colors"
                         (click)="close()"
                     >
                         {{ 'home.onboarding.explanationModal.close' | transloco }}
@@ -162,73 +165,73 @@ export class OnboardingExplanationModalComponent implements OnInit {
             method: 'POST',
             endpoint: 'https://api.verifik.co/v2/postman/run',
             icon: 'terminal',
-            gradient: 'from-blue-500 to-indigo-600',
+            badgeClass: 'border-blue-200/80 bg-blue-50 text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/70 dark:text-blue-300',
         },
         test_collection_demo: {
             method: 'POST',
             endpoint: 'https://api.verifik.co/v2/face-recognition/collections',
             icon: 'folder_open',
-            gradient: 'from-purple-500 to-indigo-600',
+            badgeClass: 'border-indigo-200/80 bg-indigo-50 text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/70 dark:text-indigo-300',
         },
         test_add_person_demo: {
             method: 'POST',
             endpoint: 'https://api.verifik.co/v2/face-recognition/collections/:code/persons',
             icon: 'person_add',
-            gradient: 'from-pink-500 to-rose-600',
+            badgeClass: 'border-rose-200/80 bg-rose-50 text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/70 dark:text-rose-300',
         },
         test_search_person_demo: {
             method: 'POST',
             endpoint: 'https://api.verifik.co/v2/face-recognition/search',
             icon: 'search',
-            gradient: 'from-emerald-500 to-teal-600',
+            badgeClass: 'border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/70 dark:text-emerald-300',
         },
         test_liveness_demo: {
             method: 'POST',
             endpoint: 'https://api.verifik.co/v2/biometrics/liveness',
             icon: 'face',
-            gradient: 'from-violet-500 to-purple-600',
+            badgeClass: 'border-indigo-200/80 bg-indigo-50 text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/70 dark:text-indigo-300',
         },
         test_humanauthn_creation: {
             method: 'POST',
             endpoint: 'https://api.verifik.co/v2/human-id/encrypt',
             icon: 'vpn_key',
-            gradient: 'from-amber-500 to-orange-600',
+            badgeClass: 'border-zinc-200/90 bg-zinc-100 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200',
         },
         test_humanauthn_decryption: {
             method: 'POST',
             endpoint: 'https://api.verifik.co/v2/human-id/decrypt',
             icon: 'lock_open',
-            gradient: 'from-teal-500 to-cyan-600',
+            badgeClass: 'border-sky-200/80 bg-sky-50 text-sky-700 dark:border-sky-800/70 dark:bg-sky-950/70 dark:text-sky-300',
         },
         test_humanauthn_preview: {
             method: 'POST',
             endpoint: 'https://api.verifik.co/v2/human-id/preview',
             icon: 'visibility',
-            gradient: 'from-sky-500 to-blue-600',
+            badgeClass: 'border-blue-200/80 bg-blue-50 text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/70 dark:text-blue-300',
         },
         subscribe_smart_access: {
             method: 'POST',
             endpoint: 'https://api.verifik.co/v2/subscriptions',
             icon: 'subscriptions',
-            gradient: 'from-rose-500 to-red-600',
+            badgeClass: 'border-zinc-200/90 bg-zinc-100 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200',
         },
         subscribe_smart_enroll: {
             method: 'POST',
             endpoint: 'https://api.verifik.co/v2/subscriptions',
             icon: 'subscriptions',
-            gradient: 'from-rose-500 to-red-600',
+            badgeClass: 'border-zinc-200/90 bg-zinc-100 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200',
         },
         add_billing_details: {
             method: 'POST',
             endpoint: 'https://api.verifik.co/v2/client-settings',
             icon: 'payment',
-            gradient: 'from-emerald-500 to-teal-600',
+            badgeClass: 'border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/70 dark:text-emerald-300',
         },
         complete_kyc: {
             method: 'POST',
             endpoint: 'https://api.verifik.co/v2/kyc/verify',
             icon: 'verified_user',
-            gradient: 'from-cyan-500 to-blue-600',
+            badgeClass: 'border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/70 dark:text-emerald-300',
         },
     };
 
