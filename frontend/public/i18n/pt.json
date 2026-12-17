@@ -13426,7 +13426,8 @@
         "blocksHint": "Clique em qualquer bloco abaixo para inseri-lo na página atual.",
         "selectedBlockTitle": "Bloco selecionado",
         "blockEyebrowPlaceholder": "Rótulo opcional apenas para este bloco...",
-        "globalOffHint": "desativado globalmente acima"
+        "globalOffHint": "desativado globalmente acima",
+        "languagePt": "Português"
     },
     "plateReport": {
         "title": "Vehicle report",

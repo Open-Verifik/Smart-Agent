@@ -348,6 +348,9 @@ function pruneFolderTree(nodes: SidebarFolderNode[]): SidebarFolderNode[] {
                         (click)="onAtlasTriggerClick($event, collapsedAtlasTrigger)"
                         [matTooltip]="formattedSelectedCountry() + ' (⌘K)'"
                         matTooltipPosition="right"
+                        [matTooltipHideDelay]="0"
+                        matTooltipTouchGestures="off"
+                        matTooltipClass="postman-endpoint-tooltip"
                         class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white transition-colors hover:border-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-900"
                     >
                         @let activeUi = countryFlagUi(selectedCountry() || '');
@@ -534,6 +537,10 @@ function pruneFolderTree(nodes: SidebarFolderNode[]): SidebarFolderNode[] {
                             "
                             [matTooltip]="endpointDisplayTitle(endpoint)"
                             matTooltipPosition="right"
+                            [matTooltipShowDelay]="300"
+                            [matTooltipHideDelay]="0"
+                            matTooltipTouchGestures="off"
+                            matTooltipClass="postman-endpoint-tooltip"
                         >
                             <span
                                 class="postman-method-badge postman-method-badge--compact"

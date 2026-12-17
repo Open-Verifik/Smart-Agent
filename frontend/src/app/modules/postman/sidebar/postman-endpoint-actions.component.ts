@@ -40,7 +40,11 @@ import { ApiEndpoint } from '../postman.types';
             [class.text-slate-900]="pinned()"
             [class.dark:text-slate-50]="pinned()"
             (click)="emitPin($event)"
-            matTooltipPosition="above"
+            matTooltipPosition="right"
+            [matTooltipShowDelay]="350"
+            [matTooltipHideDelay]="0"
+            matTooltipTouchGestures="off"
+            matTooltipClass="postman-endpoint-tooltip"
             [matTooltip]="
                 (pinned() ? 'postman.sidebar.unpinEndpoint' : 'postman.sidebar.pinEndpoint')
                     | transloco: { name: pinTitle() }

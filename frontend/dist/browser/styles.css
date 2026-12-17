@@ -32929,6 +32929,9 @@ dialog.fleet-drawer[open] {
 .no-underline {
   text-decoration-line: none !important;
 }
+.decoration-indigo-400\/70 {
+  text-decoration-color: rgb(129 140 248 / 0.7) !important;
+}
 .decoration-zinc-300 {
   text-decoration-color: #d4d4d8 !important;
 }
@@ -34957,6 +34960,9 @@ dialog.fleet-drawer[open] {
 .focus\:ring-zinc-950\/10:focus {
   --tw-ring-color: rgb(9 9 11 / 0.1) !important;
 }
+.focus-visible\:z-10:focus-visible {
+  z-index: 10 !important;
+}
 .focus-visible\:bg-emerald-50\/50:focus-visible {
   background-color: rgb(236 253 245 / 0.5) !important;
 }
@@ -35547,8 +35553,8 @@ dialog.fleet-drawer[open] {
   .sm\:min-w-\[132px\] {
     min-width: 132px !important;
   }
-  .sm\:min-w-\[15\.5rem\] {
-    min-width: 15.5rem !important;
+  .sm\:min-w-\[20rem\] {
+    min-width: 20rem !important;
   }
   .sm\:max-w-360 {
     max-width: 90rem !important;
@@ -36696,6 +36702,9 @@ dialog.fleet-drawer[open] {
 }
 .dark\:border-indigo-700\/60:where(.dark, .dark *) {
   border-color: rgb(67 56 202 / 0.6) !important;
+}
+.dark\:border-indigo-700\/70:where(.dark, .dark *) {
+  border-color: rgb(67 56 202 / 0.7) !important;
 }
 .dark\:border-indigo-700\/80:where(.dark, .dark *) {
   border-color: rgb(67 56 202 / 0.8) !important;
@@ -38656,6 +38665,9 @@ dialog.fleet-drawer[open] {
   --tw-text-opacity: 1 !important;
   color: rgb(9 9 11 / var(--tw-text-opacity, 1)) !important;
 }
+.dark\:decoration-indigo-400\/80:where(.dark, .dark *) {
+  text-decoration-color: rgb(129 140 248 / 0.8) !important;
+}
 .dark\:decoration-zinc-500:where(.dark, .dark *) {
   text-decoration-color: #71717a !important;
 }
@@ -38864,6 +38876,10 @@ dialog.fleet-drawer[open] {
   --tw-text-opacity: 1 !important;
   color: rgb(120 113 108 / var(--tw-text-opacity, 1)) !important;
 }
+.dark\:placeholder\:text-zinc-400:where(.dark, .dark *)::placeholder {
+  --tw-text-opacity: 1 !important;
+  color: rgb(161 161 170 / var(--tw-text-opacity, 1)) !important;
+}
 .dark\:placeholder\:text-zinc-500:where(.dark, .dark *)::placeholder {
   --tw-text-opacity: 1 !important;
   color: rgb(113 113 122 / var(--tw-text-opacity, 1)) !important;
@@ -38875,6 +38891,10 @@ dialog.fleet-drawer[open] {
 .dark\:focus-within\:border-indigo-400:focus-within:where(.dark, .dark *) {
   --tw-border-opacity: 1 !important;
   border-color: rgb(129 140 248 / var(--tw-border-opacity, 1)) !important;
+}
+.dark\:focus-within\:border-zinc-300:focus-within:where(.dark, .dark *) {
+  --tw-border-opacity: 1 !important;
+  border-color: rgb(212 212 216 / var(--tw-border-opacity, 1)) !important;
 }
 .dark\:focus-within\:border-zinc-400:focus-within:where(.dark, .dark *) {
   --tw-border-opacity: 1 !important;
@@ -38891,8 +38911,8 @@ dialog.fleet-drawer[open] {
 .dark\:focus-within\:ring-indigo-400\/20:focus-within:where(.dark, .dark *) {
   --tw-ring-color: rgb(129 140 248 / 0.2) !important;
 }
-.dark\:focus-within\:ring-zinc-100\/10:focus-within:where(.dark, .dark *) {
-  --tw-ring-color: rgb(244 244 245 / 0.1) !important;
+.dark\:focus-within\:ring-zinc-100\/20:focus-within:where(.dark, .dark *) {
+  --tw-ring-color: rgb(244 244 245 / 0.2) !important;
 }
 .dark\:hover\:\!border-gray-600:hover:where(.dark, .dark *) {
   --tw-border-opacity: 1 !important;
@@ -39161,6 +39181,9 @@ dialog.fleet-drawer[open] {
 }
 .dark\:hover\:bg-indigo-950\/60:hover:where(.dark, .dark *) {
   background-color: rgb(30 27 75 / 0.6) !important;
+}
+.dark\:hover\:bg-indigo-950\/70:hover:where(.dark, .dark *) {
+  background-color: rgb(30 27 75 / 0.7) !important;
 }
 .dark\:hover\:bg-primary-500:hover:where(.dark, .dark *) {
   --tw-bg-opacity: 1 !important;
@@ -39550,11 +39573,18 @@ dialog.fleet-drawer[open] {
 .dark\:focus\:ring-zinc-100\/10:focus:where(.dark, .dark *) {
   --tw-ring-color: rgb(244 244 245 / 0.1) !important;
 }
+.dark\:focus\:ring-zinc-100\/15:focus:where(.dark, .dark *) {
+  --tw-ring-color: rgb(244 244 245 / 0.15) !important;
+}
 .dark\:focus-visible\:outline-white:focus-visible:where(.dark, .dark *) {
   outline-color: #fff !important;
 }
 .dark\:focus-visible\:outline-zinc-100:focus-visible:where(.dark, .dark *) {
   outline-color: #f4f4f5 !important;
+}
+.dark\:focus-visible\:ring-indigo-300:focus-visible:where(.dark, .dark *) {
+  --tw-ring-opacity: 1 !important;
+  --tw-ring-color: rgb(165 180 252 / var(--tw-ring-opacity, 1)) !important;
 }
 .dark\:focus-visible\:ring-rose-400:focus-visible:where(.dark, .dark *) {
   --tw-ring-opacity: 1 !important;

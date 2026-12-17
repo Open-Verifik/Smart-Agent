@@ -13426,7 +13426,8 @@
         "blocksHint": "下のブロックをクリックすると現在のページに追加されます。",
         "selectedBlockTitle": "選択中のブロック",
         "blockEyebrowPlaceholder": "このブロック専用の上部ラベル（任意）...",
-        "globalOffHint": "上の全体設定でオフ"
+        "globalOffHint": "上の全体設定でオフ",
+        "languagePt": "Português"
     },
     "plateReport": {
         "title": "Vehicle report",

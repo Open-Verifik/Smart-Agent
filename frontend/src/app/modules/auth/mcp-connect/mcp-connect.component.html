@@ -1,0 +1,271 @@
+<div class="docs-connect-shell">
+    <main class="docs-connect-card" role="main">
+        <header class="docs-connect-header">
+            <div class="handshake-bridge" aria-hidden="true">
+                <div class="bridge-node">
+                    <span class="bridge-mark bridge-mark--brand">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 6l8 14L20 6" />
+                        </svg>
+                    </span>
+                    <span class="bridge-label">Smart-Agent</span>
+                </div>
+
+                <div class="bridge-link">
+                    <span class="bridge-line"></span>
+                    <span class="bridge-lock" [class.bridge-lock--danger]="viewState() === 'invalid'">
+                        @if (viewState() === 'invalid') {
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 6 6 18" />
+                                <path d="m6 6 12 12" />
+                            </svg>
+                        } @else {
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                            </svg>
+                        }
+                    </span>
+                    <span class="bridge-line"></span>
+                </div>
+
+                <div class="bridge-node">
+                    <span class="bridge-mark bridge-mark--docs">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3" />
+                            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                        </svg>
+                    </span>
+                    <span class="bridge-label">{{ clientName() }}</span>
+                </div>
+            </div>
+
+            <div class="header-copy">
+                <h1>Authorize {{ clientName() }}</h1>
+                @if (viewState() === 'consent') {
+                    <p>
+                        Connect your Verifik account to
+                        <code class="inline-host">{{ mcpHostname() }}</code>
+                        via OAuth 2.1 (PKCE).
+                    </p>
+                } @else if (viewState() === 'sign_in') {
+                    <p>
+                        Sign in to your Verifik Smart-Agent account to authorize
+                        <strong>{{ clientName() }}</strong>.
+                    </p>
+                } @else if (viewState() === 'submitting') {
+                    <p>
+                        Completing OAuth 2.1 handshake with
+                        <code class="inline-host">{{ mcpHostname() }}</code>…
+                    </p>
+                } @else if (viewState() === 'invalid') {
+                    <p>
+                        Only verified Verifik MCP servers may request OAuth authorization.
+                    </p>
+                }
+            </div>
+        </header>
+
+        @if (viewState() === 'invalid') {
+            <section class="docs-connect-body">
+                <div class="notice notice--danger" role="alert">
+                    <span class="notice-icon" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" x2="12" y1="8" y2="12" />
+                            <line x1="12" x2="12.01" y1="16" y2="16" />
+                        </svg>
+                    </span>
+                    <div>
+                        <div class="notice-title">Connection blocked</div>
+                        <p class="notice-desc">{{ errorMessage() }}</p>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button type="button" class="btn btn--secondary" (click)="denyAndCancel()">
+                        Close Window
+                    </button>
+                </div>
+            </section>
+        }
+
+        @if (viewState() === 'sign_in') {
+            <section class="docs-connect-body">
+                @if (bannerError()) {
+                    <div class="notice notice--danger" role="alert">
+                        <div>
+                            <div class="notice-title">Authentication required</div>
+                            <p class="notice-desc">{{ bannerError() }}</p>
+                        </div>
+                    </div>
+                }
+                <div class="notice notice--live">
+                    <span class="notice-icon" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        </svg>
+                    </span>
+                    <div>
+                        <div class="notice-title">Sign in required</div>
+                        <p class="notice-desc">
+                            Sign in with Smart-Agent once to review scopes and approve OAuth access for
+                            <strong>{{ clientName() }}</strong>.
+                        </p>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button
+                        type="button"
+                        class="btn btn--primary"
+                        [disabled]="openingAuth()"
+                        (click)="openSignIn()"
+                    >
+                        <span>{{ openingAuth() ? 'Opening Sign In…' : 'Sign in to Verifik' }}</span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14" />
+                            <path d="m12 5 7 7-7 7" />
+                        </svg>
+                    </button>
+                    <button type="button" class="btn btn--secondary" (click)="denyAndCancel()">
+                        Cancel
+                    </button>
+                </div>
+            </section>
+        }
+
+        @if (viewState() === 'consent') {
+            <section class="docs-connect-body">
+                @if (bannerError()) {
+                    <div class="notice notice--danger" role="alert">
+                        <div>
+                            <div class="notice-title">Token rejected</div>
+                            <p class="notice-desc">{{ bannerError() }}</p>
+                        </div>
+                    </div>
+                }
+
+                <div class="identity-row">
+                    <div class="identity-left">
+                        <div class="identity-avatar" aria-hidden="true">{{ accountInitials() }}</div>
+                        <div class="identity-meta">
+                            <div class="identity-email">{{ accountEmail() || 'Active Verifik session' }}</div>
+                            <div class="identity-sub">Signed in via Smart-Agent</div>
+                        </div>
+                    </div>
+                    <span class="env-pill" [class.env-pill--sandbox]="sandboxMode()" [class.env-pill--live]="!sandboxMode()">
+                        <span class="env-dot" aria-hidden="true"></span>
+                        <span>{{ sandboxMode() ? 'Sandbox' : 'Live' }}</span>
+                    </span>
+                </div>
+
+                <dl class="scope-list">
+                    <div class="scope-row">
+                        <dt>MCP server</dt>
+                        <dd class="scope-origin">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                                <path d="M20 6 9 17l-5-5" />
+                            </svg>
+                            <code>{{ mcpOrigin() }}</code>
+                        </dd>
+                    </div>
+                    <div class="scope-row">
+                        <dt>Protocol</dt>
+                        <dd>OAuth 2.1 · PKCE (S256)</dd>
+                    </div>
+                </dl>
+
+                <div class="permissions-group">
+                    <div class="permissions-heading">Requested scopes</div>
+                    @for (scope of requestedScopes(); track scope) {
+                        <label class="permission-item" [class.permission-item--locked]="scope === 'mcp:read'">
+                            <input
+                                type="checkbox"
+                                [checked]="isScopeChecked(scope)"
+                                [disabled]="scope === 'mcp:read'"
+                                (change)="toggleScope(scope)"
+                            />
+                            <div class="permission-copy">
+                                <div class="permission-top">
+                                    <span class="permission-title">{{ scopeInfo(scope).title }}</span>
+                                    <code class="permission-code">{{ scope }}</code>
+                                </div>
+                                <div class="permission-detail">{{ scopeInfo(scope).detail }}</div>
+                            </div>
+                        </label>
+                    }
+                </div>
+
+                @if (sandboxMode()) {
+                    <div class="notice notice--sandbox">
+                        <span class="notice-icon" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                <path d="m9 11 3 3L22 4" />
+                            </svg>
+                        </span>
+                        <div>
+                            <div class="notice-title">Sandbox Mode active · Test environment</div>
+                            <p class="notice-desc">
+                                Calls from {{ clientName() }} run against your sandbox account without charging production credits.
+                            </p>
+                        </div>
+                    </div>
+                } @else {
+                    <div class="notice notice--live">
+                        <span class="notice-icon" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+                            </svg>
+                        </span>
+                        <div>
+                            <div class="notice-title">Live API billing applies</div>
+                            <p class="notice-desc">
+                                Paid checks invoked from {{ clientName() }} consume account credits unless you switch to Sandbox or uncheck <code>mcp:verify</code>.
+                            </p>
+                        </div>
+                    </div>
+                }
+
+                <div class="actions">
+                    <button type="button" class="btn btn--primary" (click)="authorizeAndConnect()">
+                        <span>Approve &amp; Connect</span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14" />
+                            <path d="m12 5 7 7-7 7" />
+                        </svg>
+                    </button>
+                    <button type="button" class="btn btn--secondary" (click)="denyAndCancel()">
+                        Cancel
+                    </button>
+                    <button type="button" class="btn-link" (click)="openSignIn()">
+                        Switch Verifik account
+                    </button>
+                </div>
+            </section>
+        }
+
+        @if (viewState() === 'submitting') {
+            <section class="docs-connect-body">
+                <div class="notice notice--sandbox">
+                    <span class="notice-icon" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                            <path d="m9 11 3 3L22 4" />
+                        </svg>
+                    </span>
+                    <div>
+                        <div class="notice-title">Redirecting back to {{ clientName() }}…</div>
+                        <p class="notice-desc">Securing your OAuth 2.1 authorization code. This tab will redirect automatically.</p>
+                    </div>
+                </div>
+            </section>
+        }
+
+        <footer class="docs-connect-footer">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            <span>Origin-locked OAuth 2.1 · PKCE S256 verified</span>
+        </footer>
+    </main>
+</div>
