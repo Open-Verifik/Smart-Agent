@@ -19,6 +19,15 @@ export const appRoutes: Route[] = [
             ),
     },
 
+    // OAuth 2.1 consent handoff for Verifik MCP clients such as Antigravity (no layout wrapper)
+    {
+        path: 'auth/mcp-connect',
+        loadComponent: () =>
+            import('app/modules/auth/mcp-connect/mcp-connect.component').then(
+                (m) => m.McpConnectComponent
+            ),
+    },
+
     {
         path: 'proposal',
         loadChildren: () => import('app/modules/proposal/proposal.routes').then((m) => m.default),

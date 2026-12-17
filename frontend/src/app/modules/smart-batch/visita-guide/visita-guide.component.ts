@@ -60,6 +60,8 @@ import {
     extractReportThemeConfig,
     isReportThemeId,
     normalizeReportThemeId,
+    normalizeReportThemeLocale,
+    type ReportThemeLocale,
     normalizeScoreSettings,
     readThemeBlockConfig,
     themeBlockKindFromType,
@@ -6194,10 +6196,10 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     /** Report copy. A themed sheet follows `tokens.locale` (Spanish when unset). */
-    private _activeReportLang(): 'en' | 'es' {
+    private _activeReportLang(): ReportThemeLocale {
         if (this._themedLayout()) {
             const locale = this.themeTokens().locale;
-            if (locale === 'en' || locale === 'es') return locale;
+            if (locale === 'en' || locale === 'es' || locale === 'pt') return locale;
         }
         return this._editorLang();
     }
@@ -6227,7 +6229,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
      * in for that theme's starter (cover, score, categories, findings, checks, sources).
      */
     applyReportTheme(theme: ReportThemeId, replaceLayout = false): void {
-        const locale: 'en' | 'es' = this.themeTokens().locale === 'en' ? 'en' : 'es';
+        const locale: ReportThemeLocale = normalizeReportThemeLocale(this.themeTokens().locale);
         const tokens = { ...defaultThemeTokens(theme), locale };
         this._state.reportTheme.set(theme);
         this._state.themeTokens.set(tokens);

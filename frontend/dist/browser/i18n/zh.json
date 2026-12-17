@@ -13426,7 +13426,8 @@
         "blocksHint": "点击下方任意区块即可插入当前页面。",
         "selectedBlockTitle": "已选区块",
         "blockEyebrowPlaceholder": "仅针对此区块的可选顶部标签...",
-        "globalOffHint": "已在上方全局关闭"
+        "globalOffHint": "已在上方全局关闭",
+        "languagePt": "Português"
     },
     "plateReport": {
         "title": "Vehicle report",

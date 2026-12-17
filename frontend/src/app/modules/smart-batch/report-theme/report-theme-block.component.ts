@@ -14,6 +14,7 @@ import {
 } from './report-theme.format';
 import {
     fontStack,
+    normalizeReportThemeLocale,
     readThemeBlockConfig,
     themeBlockKindFromType,
     type ReportThemeId,
@@ -251,10 +252,20 @@ export class ReportThemeBlockComponent {
     }
 
     shortVerdictLabel(decision: string): string {
-        const isEn = this.tokens().locale === 'en';
-        if (decision === 'approve') return isEn ? 'Approved' : 'Aprobado';
-        if (decision === 'reject') return isEn ? 'Rejected' : 'Rechazado';
-        return isEn ? 'Manual review' : 'Revisión manual';
+        const locale = normalizeReportThemeLocale(this.tokens().locale);
+        if (locale === 'en') {
+            if (decision === 'approve') return 'Approved';
+            if (decision === 'reject') return 'Rejected';
+            return 'Manual review';
+        }
+        if (locale === 'pt') {
+            if (decision === 'approve') return 'Aprovado';
+            if (decision === 'reject') return 'Rejeitado';
+            return 'Revisão manual';
+        }
+        if (decision === 'approve') return 'Aprobado';
+        if (decision === 'reject') return 'Rechazado';
+        return 'Revisión manual';
     }
 
     summaryKey(decision: string): string {
