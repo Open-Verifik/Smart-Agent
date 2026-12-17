@@ -153,6 +153,13 @@ export interface ApiEndpoint {
     /** Copy of app-feature `dependencies` for grouped / conditional / date validation (GET + POST). */
     dependencies?: PostmanDependencyMeta[];
     /**
+     * AppFeature.requiresClientFeature: catalog visibility is not enough.
+     * The client needs an explicit ClientFeature grant (subscription + Verifik approval).
+     */
+    requiresClientFeature?: boolean;
+    /** True when the signed-in client already has that grant. Omitted on public catalogs. */
+    clientHasAccess?: boolean;
+    /**
      * Explorer-only staging for Mexico license triple-input endpoints (CURP vs license number).
      * Only the active group's value is synced onto `documentNumber` for send/validation.
      */
