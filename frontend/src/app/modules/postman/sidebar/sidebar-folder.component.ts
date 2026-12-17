@@ -28,6 +28,7 @@ import {
   localizedCatalogFallbackTitle,
   resolvePostmanEndpointCopy,
 } from '../postman-endpoint-copy.util';
+import { endpointNeedsSubscriptionUpgrade } from '../postman-subscription-access.util';
 
 @Component({
   selector: 'postman-sidebar-folder',
@@ -263,6 +264,14 @@ import {
               size="sm"
               [maxLines]="2"
             />
+            <span
+              *ngIf="!sidebarCollapsed && needsSubscriptionUpgrade(endpoint)"
+              class="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-white"
+              [matTooltip]="'postman.subscriptionLock.badgeTooltip' | transloco"
+            >
+              <mat-icon class="!h-2.5 !w-2.5 !text-[10px] !leading-none" aria-hidden="true">lock</mat-icon>
+              {{ 'postman.subscriptionLock.badge' | transloco }}
+            </span>
           </a>
           <postman-endpoint-actions
             *ngIf="!sidebarCollapsed && endpoint.code"
@@ -285,6 +294,8 @@ import {
 export class PostmanSidebarFolderComponent {
   private _postman = inject(PostmanService);
   private _transloco = inject(TranslocoService);
+
+  readonly needsSubscriptionUpgrade = endpointNeedsSubscriptionUpgrade;
 
   @Input({ required: true }) nodes!: SidebarFolderNode[];
   @Input() sidebarCollapsed = false;
