@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/modules/smart-enroll/smart-scan/document-liveness/document-liveness-forensics-panel.component.scss"],
+  "sourcesContent": [":host {\n    display: block;\n}\n\n.liveness-rerun-details {\n    summary {\n        list-style: none;\n\n        &::-webkit-details-marker {\n            display: none;\n        }\n    }\n\n    &[open] .rerun-chevron {\n        transform: rotate(180deg);\n    }\n}\n"],
+  "mappings": ";AAAA;AACI,WAAA;;AAIA,CAAA,uBAAA;AACI,cAAA;;AAEA,CAHJ,uBAGI,OAAA;AACI,WAAA;;AAIR,CARA,sBAQA,CAAA,MAAA,CAAA;AACI,aAAA,OAAA;;",
+  "names": []
+}

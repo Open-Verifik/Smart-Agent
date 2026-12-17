@@ -92,10 +92,10 @@
 
                                     @if (phoneGatewayMissing) {
                                         <div
-                                            class="mt-2.5 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-200"
+                                            class="mt-2.5 flex items-start gap-2 rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-3 py-2 text-xs text-indigo-950 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 dark:text-indigo-100"
                                             role="alert"
                                         >
-                                            <mat-icon class="!h-4 !w-4 shrink-0">info_outline</mat-icon>
+                                            <mat-icon class="!h-4 !w-4 shrink-0 text-indigo-600 dark:text-indigo-400">info_outline</mat-icon>
                                             <span>{{ t('smartAccessProjects.setup.login_methods.phone_recommendation') }}</span>
                                         </div>
                                     }

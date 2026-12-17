@@ -2,7 +2,7 @@
     <!-- Left Role Picker Column -->
     <div class="lg:col-span-4 space-y-5">
         <div class="flex items-center justify-between gap-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 {{ 'staffRbac.rolesTab.systemPresets' | transloco }}
             </h3>
         </div>
@@ -15,25 +15,40 @@
                     class="w-full text-left px-3.5 py-2.5 rounded-xl border transition-colors flex items-center justify-between gap-2"
                     [ngClass]="
                         selectedKind() === 'system' && !isCreatingNew && selectedSystemSlug() === role.slug
-                            ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-400 text-indigo-900 dark:text-indigo-100'
-                            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                            ? 'bg-zinc-900 border-zinc-900 text-white dark:bg-zinc-100 dark:border-zinc-100 dark:text-zinc-900'
+                            : 'bg-white dark:bg-zinc-900/90 border-zinc-200/85 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800/70'
                     "
                 >
                     <div class="min-w-0">
                         <div class="text-sm font-semibold truncate">{{ role.nameKey | transloco }}</div>
-                        <div class="text-xs text-slate-500 dark:text-slate-400 truncate">
+                        <div
+                            class="text-xs truncate"
+                            [ngClass]="
+                                selectedKind() === 'system' && !isCreatingNew && selectedSystemSlug() === role.slug
+                                    ? 'text-zinc-300 dark:text-zinc-600'
+                                    : 'text-zinc-500 dark:text-zinc-400'
+                            "
+                        >
                             {{ 'staffRbac.rolesTab.builtInBadge' | transloco }}
                         </div>
                     </div>
-                    <mat-icon class="!w-4 !h-4 !text-[16px] text-slate-400 shrink-0">lock</mat-icon>
+                    <mat-icon
+                        class="!w-4 !h-4 !text-[16px] shrink-0"
+                        [ngClass]="
+                            selectedKind() === 'system' && !isCreatingNew && selectedSystemSlug() === role.slug
+                                ? '!text-white dark:!text-zinc-900'
+                                : 'text-zinc-400'
+                        "
+                        >lock</mat-icon
+                    >
                 </button>
             }
         </div>
 
         <!-- Workspace Custom Roles -->
-        <div class="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2.5">
+        <div class="pt-3 border-t border-zinc-200/80 dark:border-zinc-800 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     {{ 'staffRbac.rolesTab.customRoles' | transloco }}
                 </h3>
                 <button
@@ -51,7 +66,7 @@
             @if (loading()) {
                 <div class="flex justify-center py-4"><mat-spinner diameter="22"></mat-spinner></div>
             } @else if (customRoles().length === 0) {
-                <p class="text-xs text-slate-500 dark:text-slate-400 py-2">
+                <p class="text-xs text-zinc-500 dark:text-zinc-400 py-2">
                     {{ 'staffRbac.rolesTab.noCustomRoles' | transloco }}
                 </p>
             } @else {
@@ -63,8 +78,8 @@
                             class="w-full text-left px-3.5 py-2.5 rounded-xl border transition-colors flex items-center justify-between gap-2"
                             [ngClass]="
                                 selectedKind() === 'custom' && !isCreatingNew && selectedCustomRole()?._id === cr._id
-                                    ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-400 text-indigo-900 dark:text-indigo-100'
-                                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                                    ? 'bg-zinc-900 border-zinc-900 text-white dark:bg-zinc-100 dark:border-zinc-100 dark:text-zinc-900'
+                                    : 'bg-white dark:bg-zinc-900/90 border-zinc-200/85 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800/70'
                             "
                         >
                             <div class="min-w-0">
@@ -72,7 +87,7 @@
                                     <span class="text-sm font-semibold truncate">{{ cr.name }}</span>
                                     @if (cr.endpointPolicy && cr.endpointPolicy.mode !== 'all') {
                                         <span
-                                            class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold shrink-0"
+                                            class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold shrink-0 tabular-nums"
                                             [ngClass]="
                                                 cr.endpointPolicy.mode === 'blocklist'
                                                     ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
@@ -84,10 +99,25 @@
                                     }
                                 </div>
                                 @if (cr.description) {
-                                    <div class="text-xs text-slate-500 dark:text-slate-400 truncate">{{ cr.description }}</div>
+                                    <div
+                                        class="text-xs truncate"
+                                        [ngClass]="
+                                            selectedKind() === 'custom' && !isCreatingNew && selectedCustomRole()?._id === cr._id
+                                                ? 'text-zinc-300 dark:text-zinc-600'
+                                                : 'text-zinc-500 dark:text-zinc-400'
+                                        "
+                                    >{{ cr.description }}</div>
                                 }
                             </div>
-                            <mat-icon class="!w-4 !h-4 !text-[16px] text-indigo-500 shrink-0">tune</mat-icon>
+                            <mat-icon
+                                class="!w-4 !h-4 !text-[16px] shrink-0"
+                                [ngClass]="
+                                    selectedKind() === 'custom' && !isCreatingNew && selectedCustomRole()?._id === cr._id
+                                        ? '!text-white dark:!text-zinc-900'
+                                        : 'text-indigo-500 dark:text-indigo-400'
+                                "
+                                >tune</mat-icon
+                            >
                         </button>
                     }
                 </div>
@@ -98,17 +128,17 @@
     <!-- Right Matrix / Detail Editor -->
     <div class="lg:col-span-8 min-w-0 space-y-5">
         @if (selectedKind() === 'system' && !isCreatingNew) {
-            <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="rounded-2xl border border-zinc-200/85 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2">
-                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+                        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">
                             {{ currentSystemMeta.nameKey | transloco }}
                         </h2>
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
                             {{ 'staffRbac.rolesTab.immutablePreset' | transloco }}
                         </span>
                     </div>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                    <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
                         {{ currentSystemMeta.descriptionKey | transloco }}
                     </p>
                     <div class="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
@@ -117,7 +147,7 @@
                             [ngClass]="
                                 currentSystemMeta.allowAccessRequests
                                     ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
-                                    : 'bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
+                                    : 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
                             "
                         >
                             <mat-icon class="!w-3.5 !h-3.5 !text-[14px]">
@@ -145,9 +175,9 @@
                 </button>
             </div>
         } @else {
-            <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div class="rounded-2xl border border-zinc-200/85 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 shadow-sm p-5 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h2 class="min-w-0 flex-1 text-lg font-bold text-slate-900 dark:text-white truncate">
+                    <h2 class="min-w-0 flex-1 text-lg font-semibold text-zinc-900 dark:text-white truncate">
                         {{ (isCreatingNew ? 'staffRbac.rolesTab.createCustomTitle' : 'staffRbac.rolesTab.editCustomTitle') | transloco }}
                     </h2>
                     <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -163,10 +193,8 @@
                         }
                         <button
                             *hasStaffPermission="isCreatingNew ? 'team.create' : 'team.update'"
-                            mat-flat-button
-                            color="primary"
                             type="button"
-                            class="shrink-0 whitespace-nowrap !px-4"
+                            class="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-zinc-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                             [disabled]="saving() || !editName.trim()"
                             (click)="saveCustomRole()"
                         >
@@ -177,35 +205,35 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                             {{ 'staffRbac.rolesTab.roleNameLabel' | transloco }} <span class="text-rose-500">*</span>
                         </label>
                         <input
                             type="text"
                             [(ngModel)]="editName"
-                            class="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                            class="w-full h-10 px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm text-zinc-900 dark:text-white"
                         />
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                             {{ 'staffRbac.rolesTab.roleDescLabel' | transloco }}
                         </label>
                         <input
                             type="text"
                             [(ngModel)]="editDescription"
-                            class="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                            class="w-full h-10 px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm text-zinc-900 dark:text-white"
                         />
                     </div>
                 </div>
 
                 <!-- Per-role Self-Service Access Request Policy -->
-                <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                <div class="pt-3 border-t border-zinc-200/80 dark:border-zinc-800 space-y-3">
                     <div class="flex items-center justify-between gap-4">
                         <div>
-                            <div class="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                            <div class="text-xs font-semibold text-zinc-800 dark:text-zinc-100">
                                 {{ 'staffRbac.rolesTab.allowAccessRequestsToggle' | transloco }}
                             </div>
-                            <div class="text-xs text-slate-500 dark:text-slate-400">
+                            <div class="text-xs text-zinc-500 dark:text-zinc-400">
                                 {{ 'staffRbac.rolesTab.allowAccessRequestsDesc' | transloco }}
                             </div>
                         </div>
@@ -219,13 +247,13 @@
                     @if (editAllowAccessRequests) {
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                                     {{ 'staffRbac.rolesTab.requestableResourcesLabel' | transloco }}
                                 </label>
                                 <mat-select
                                     [(ngModel)]="editRequestableMode"
                                     [disabled]="isMatrixReadonly"
-                                    class="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 text-sm"
+                                    class="w-full h-10 px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 text-sm"
                                 >
                                     <mat-option value="all">{{ 'staffRbac.rolesTab.requestableResourcesAll' | transloco }}</mat-option>
                                     <mat-option value="custom">{{ 'staffRbac.rolesTab.requestableResourcesCustom' | transloco }}</mat-option>
@@ -234,14 +262,14 @@
                             </div>
                             @if (editRequestableMode === 'custom') {
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                    <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                                         {{ 'staffRbac.rolesTab.requestableResourcesCustom' | transloco }}
                                     </label>
                                     <mat-select
                                         [(ngModel)]="editRequestableResources"
                                         [disabled]="isMatrixReadonly"
                                         multiple
-                                        class="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 text-sm"
+                                        class="w-full h-10 px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 text-sm"
                                     >
                                         @for (res of allResources; track res.key) {
                                             <mat-option [value]="res.key">{{ res.group }} — {{ res.labelKey | transloco }}</mat-option>
@@ -274,19 +302,19 @@
 
 <!-- Delete Custom Role + Reassign Dialog -->
 <ng-template #deleteRoleDialog>
-    <div class="p-6 space-y-4">
-        <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+    <div class="p-6 space-y-4 bg-white dark:bg-zinc-900">
+        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">
             {{ 'staffRbac.rolesTab.deleteModalTitle' | transloco : { name: selectedCustomRole()?.name } }}
         </h2>
-        <p class="text-sm text-slate-600 dark:text-slate-400">
+        <p class="text-sm text-zinc-600 dark:text-zinc-400">
             {{ 'staffRbac.rolesTab.deleteModalDesc' | transloco }}
         </p>
 
         <div class="space-y-2">
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                 {{ 'staffRbac.rolesTab.reassignMembersLabel' | transloco }}
             </label>
-            <mat-select [(ngModel)]="reassignSystemRole" class="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 text-sm">
+            <mat-select [(ngModel)]="reassignSystemRole" class="w-full h-10 px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 text-sm">
                 @for (r of systemRoles; track r.slug) {
                     <mat-option [value]="r.slug">{{ r.nameKey | transloco }}</mat-option>
                 }

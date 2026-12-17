@@ -26,6 +26,7 @@ import {
 import { BillingRequiredDialogComponent } from './billing-required-dialog/billing-required-dialog.component';
 import { PlanChangeDialogComponent } from './plan-change-dialog/plan-change-dialog.component';
 import { UnifiedPricingMatrixComponent } from './unified-pricing-matrix/unified-pricing-matrix.component';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import {
     applyApiRequestDiscountToBasePrice,
     formatBenefitRowsFromChanges,
@@ -138,6 +139,7 @@ const PLAN_ZONE_MIN_LABEL_PERCENT = 9;
         PlanChangeDialogComponent,
         BillingRequiredDialogComponent,
         UnifiedPricingMatrixComponent,
+        VerifikDocsLinkComponent,
     ],
     templateUrl: './subscription-plans.component.html',
     styleUrls: ['./subscription-plans.component.scss'],

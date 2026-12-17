@@ -1,13 +1,13 @@
 .step-pill {
-    @apply rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-stone-500 transition dark:text-stone-400;
+    @apply rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500 transition dark:text-zinc-400;
 }
 
 .step-pill-active {
-    @apply bg-primary-600 text-white dark:bg-primary-500;
+    @apply bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900;
 }
 
 .step-pill-done {
-    @apply bg-stone-200 text-stone-800 dark:bg-stone-700 dark:text-stone-100;
+    @apply bg-zinc-200 text-zinc-800 dark:bg-zinc-700 dark:text-zinc-100;
 }
 
 .icon-size-4 {

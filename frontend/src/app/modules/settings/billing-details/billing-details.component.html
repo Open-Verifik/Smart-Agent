@@ -4,14 +4,14 @@
         <header class="flex flex-col gap-3">
             <div class="flex items-start gap-3">
                 <div
-                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200"
+                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
                 >
                     <mat-icon>receipt_long</mat-icon>
                 </div>
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-3">
                         <h1
-                            class="text-2xl font-semibold tracking-tight text-stone-950 dark:text-white"
+                            class="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white"
                         >
                             {{ t('settings.billing.title') }}
                         </h1>
@@ -26,14 +26,14 @@
                             </span>
                             <span
                                 *ngIf="!isComplete"
-                                class="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700 dark:border-amber-900/70 dark:bg-amber-950/30 dark:text-amber-300"
+                                class="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 dark:border-indigo-900/70 dark:bg-indigo-950/40 dark:text-indigo-300"
                             >
-                                <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                                <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
                                 {{ t('settings.billing.status_incomplete') }}
                             </span>
                         </ng-container>
                     </div>
-                    <p class="mt-1.5 text-sm leading-6 text-stone-500 dark:text-stone-400">
+                    <p class="mt-1.5 text-sm leading-6 text-zinc-500 dark:text-zinc-400">
                         {{ t('settings.billing.subtitle_v2') }}
                     </p>
                 </div>
@@ -49,10 +49,10 @@
         <!-- Loading -->
         <div
             *ngIf="userClientId && !billingLoaded"
-            class="flex flex-col items-center justify-center gap-3 rounded-2xl border border-stone-200/90 bg-white px-5 py-14 text-center shadow-sm dark:border-gray-800 dark:bg-gray-900/70"
+            class="flex flex-col items-center justify-center gap-3 rounded-2xl border border-zinc-200/85 bg-white px-5 py-14 text-center shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90"
         >
             <mat-spinner diameter="32"></mat-spinner>
-            <p class="text-sm text-stone-500 dark:text-stone-400">
+            <p class="text-sm text-zinc-500 dark:text-zinc-400">
                 {{ t('settings.billing.loading') }}
             </p>
         </div>
@@ -61,19 +61,19 @@
             <!-- Account type card -->
             <form [formGroup]="payerForm" class="flex flex-col gap-5">
                 <section
-                    class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70 md:p-6"
+                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6"
                 >
                     <div class="mb-5 flex items-start gap-3">
                         <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200"
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200"
                         >
                             <mat-icon>category</mat-icon>
                         </div>
                         <div>
-                            <h2 class="text-base font-semibold text-stone-950 dark:text-white">
+                            <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
                                 {{ t('settings.billing.type_title') }}
                             </h2>
-                            <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
+                            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                                 {{ t('settings.billing.type_desc') }}
                             </p>
                         </div>
@@ -92,24 +92,24 @@
                             />
                             <div class="flex items-start gap-3">
                                 <div
-                                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700 transition-colors dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200"
-                                    [class.!border-stone-950]="isAPerson()"
-                                    [class.!bg-stone-950]="isAPerson()"
+                                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 transition-colors dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200"
+                                    [class.!border-zinc-900]="isAPerson()"
+                                    [class.!bg-zinc-900]="isAPerson()"
                                     [class.!text-white]="isAPerson()"
-                                    [class.dark:!border-white]="isAPerson()"
-                                    [class.dark:!bg-white]="isAPerson()"
-                                    [class.dark:!text-gray-950]="isAPerson()"
+                                    [class.dark:!border-zinc-100]="isAPerson()"
+                                    [class.dark:!bg-zinc-100]="isAPerson()"
+                                    [class.dark:!text-zinc-900]="isAPerson()"
                                 >
                                     <mat-icon>person</mat-icon>
                                 </div>
                                 <div class="min-w-0">
                                     <p
-                                        class="text-sm font-semibold text-stone-950 dark:text-white"
+                                        class="text-sm font-semibold text-zinc-900 dark:text-white"
                                     >
                                         {{ t('settings.billing.person') }}
                                     </p>
                                     <p
-                                        class="mt-0.5 text-xs leading-relaxed text-stone-500 dark:text-stone-400"
+                                        class="mt-0.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400"
                                     >
                                         {{ t('settings.billing.person_desc') }}
                                     </p>
@@ -134,24 +134,24 @@
                             />
                             <div class="flex items-start gap-3">
                                 <div
-                                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700 transition-colors dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200"
-                                    [class.!border-stone-950]="isABusiness()"
-                                    [class.!bg-stone-950]="isABusiness()"
+                                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 transition-colors dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200"
+                                    [class.!border-zinc-900]="isABusiness()"
+                                    [class.!bg-zinc-900]="isABusiness()"
                                     [class.!text-white]="isABusiness()"
-                                    [class.dark:!border-white]="isABusiness()"
-                                    [class.dark:!bg-white]="isABusiness()"
-                                    [class.dark:!text-gray-950]="isABusiness()"
+                                    [class.dark:!border-zinc-100]="isABusiness()"
+                                    [class.dark:!bg-zinc-100]="isABusiness()"
+                                    [class.dark:!text-zinc-900]="isABusiness()"
                                 >
                                     <mat-icon>business</mat-icon>
                                 </div>
                                 <div class="min-w-0">
                                     <p
-                                        class="text-sm font-semibold text-stone-950 dark:text-white"
+                                        class="text-sm font-semibold text-zinc-900 dark:text-white"
                                     >
                                         {{ t('settings.billing.business') }}
                                     </p>
                                     <p
-                                        class="mt-0.5 text-xs leading-relaxed text-stone-500 dark:text-stone-400"
+                                        class="mt-0.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400"
                                     >
                                         {{ t('settings.billing.business_desc') }}
                                     </p>
@@ -168,19 +168,19 @@
 
                 <!-- Payer info card -->
                 <section
-                    class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70 md:p-6"
+                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6"
                 >
                     <div class="mb-5 flex items-start gap-3">
                         <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200"
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200"
                         >
                             <mat-icon>{{ isABusiness() ? 'business_center' : 'person_pin' }}</mat-icon>
                         </div>
                         <div>
-                            <h2 class="text-base font-semibold text-stone-950 dark:text-white">
+                            <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
                                 {{ t('settings.billing.payer_info') }}
                             </h2>
-                            <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
+                            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                                 {{ t('settings.billing.payer_info_desc') }}
                             </p>
                         </div>
@@ -307,8 +307,8 @@
                                     [value]="country"
                                 >
                                     <div class="flex items-center gap-2">
-                                        <span class="font-medium">{{ country.code }}</span>
-                                        <span class="text-stone-700 dark:text-stone-300">{{
+                                        <span class="font-medium tabular-nums">{{ country.code }}</span>
+                                        <span class="text-zinc-700 dark:text-zinc-300">{{
                                             country.name
                                         }}</span>
                                     </div>
@@ -463,8 +463,8 @@
                                     [value]="country"
                                 >
                                     <div class="flex items-center gap-2">
-                                        <span class="font-medium">{{ country.code }}</span>
-                                        <span class="text-stone-700 dark:text-stone-300">{{
+                                        <span class="font-medium tabular-nums">{{ country.code }}</span>
+                                        <span class="text-zinc-700 dark:text-zinc-300">{{
                                             country.name
                                         }}</span>
                                     </div>
@@ -501,19 +501,19 @@
             <!-- Address card -->
             <form [formGroup]="addressForm" class="flex flex-col gap-5">
                 <section
-                    class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70 md:p-6"
+                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6"
                 >
                     <div class="mb-5 flex items-start gap-3">
                         <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200"
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200"
                         >
                             <mat-icon>place</mat-icon>
                         </div>
                         <div>
-                            <h2 class="text-base font-semibold text-stone-950 dark:text-white">
+                            <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
                                 {{ t('settings.billing.address_title') }}
                             </h2>
-                            <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
+                            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                                 {{ t('settings.billing.address_desc') }}
                             </p>
                         </div>
@@ -586,25 +586,25 @@
 
             <!-- Sticky action bar -->
             <div
-                class="sticky bottom-0 z-10 flex flex-col gap-3 rounded-2xl border bg-white/95 p-4 shadow-sm backdrop-blur-sm dark:bg-gray-900/95 md:flex-row md:items-center md:justify-between md:p-5"
+                class="sticky bottom-0 z-10 flex flex-col gap-3 rounded-2xl border bg-white/95 p-4 shadow-sm backdrop-blur-sm dark:bg-zinc-900/95 md:flex-row md:items-center md:justify-between md:p-5"
                 [ngClass]="
                     isDirty
-                        ? 'border-amber-300/80 dark:border-amber-700/50'
-                        : 'border-stone-200/90 dark:border-gray-800'
+                        ? 'border-indigo-300/80 dark:border-indigo-700/60'
+                        : 'border-zinc-200/85 dark:border-zinc-800'
                 "
             >
                 <div class="flex items-center gap-2 text-sm">
                     <ng-container *ngIf="isDirty; else upToDate">
                         <span
-                            class="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700 dark:border-amber-900/70 dark:bg-amber-950/30 dark:text-amber-300"
+                            class="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 dark:border-indigo-900/70 dark:bg-indigo-950/40 dark:text-indigo-300"
                         >
-                            <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                            <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
                             {{ t('settings.billing.unsaved') }}
                         </span>
                     </ng-container>
                     <ng-template #upToDate>
                         <span
-                            class="inline-flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400"
+                            class="inline-flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400"
                         >
                             <mat-icon class="!h-4 !w-4 !text-base text-emerald-500"
                                 >check_circle</mat-icon
@@ -620,7 +620,7 @@
                 >
                     <button
                         type="button"
-                        class="inline-flex min-h-10 items-center justify-center rounded-xl border border-stone-200 px-4 text-sm font-medium text-stone-700 transition hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
+                        class="inline-flex min-h-10 items-center justify-center rounded-xl border border-zinc-200 px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
                         (click)="discardChanges()"
                         [disabled]="!isDirty || isSavingBilling"
                     >
@@ -629,7 +629,7 @@
 
                     <button
                         type="button"
-                        class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-stone-950 px-5 text-sm font-medium text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200"
+                        class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                         (click)="saveBillingConfig()"
                         [disabled]="
                             isSavingBilling ||

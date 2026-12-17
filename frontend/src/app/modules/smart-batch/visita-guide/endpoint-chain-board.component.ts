@@ -671,7 +671,7 @@ const collectArrayPaths = (
                                     @if (node.kind === 'endpoint') {
                                         <button
                                             type="button"
-                                            class="ml-3 mt-1 inline-flex items-center rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-semibold text-violet-800 dark:bg-violet-950 dark:text-violet-200"
+                                            class="ml-3 mt-1 inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200"
                                             [matMenuTriggerFor]="inputParamMenu"
                                             [matTooltip]="'visitaGuide.flowAddInputParams' | transloco"
                                             (pointerdown)="$event.stopPropagation()"
@@ -1089,16 +1089,16 @@ const collectArrayPaths = (
                                                         <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{{ 'visitaGuide.flowQueryOption' | transloco: { letter: mode.letter } }}</p>
                                                         <p class="text-xs font-medium text-slate-900 dark:text-white">{{ modeTitle(mode) }}</p>
                                                         @for (note of modeNotes(mode); track note) {
-                                                            <p class="mt-0.5 text-[11px] leading-snug text-amber-700 dark:text-amber-300">{{ note }}</p>
+                                                            <p class="mt-0.5 text-[11px] leading-snug text-indigo-700 dark:text-indigo-300">{{ note }}</p>
                                                         }
                                                     </button>
                                                 }
                                             </div>
                                         }
-                                        <p class="mt-4 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{{ 'visitaGuide.flowInputs' | transloco }}</p>
+                                        <p class="mt-4 text-[11px] font-semibold uppercase tracking-wide text-zinc-400">{{ 'visitaGuide.flowInputs' | transloco }}</p>
                                         <button
                                             type="button"
-                                            class="mt-2 inline-flex items-center rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-semibold text-violet-800 dark:bg-violet-950 dark:text-violet-200"
+                                            class="mt-2 inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200"
                                             [matMenuTriggerFor]="configInputMenu"
                                         >
                                             {{ 'visitaGuide.flowAddInputParams' | transloco }}
@@ -1121,7 +1121,7 @@ const collectArrayPaths = (
                                                     <div class="min-w-0">
                                                         <p class="text-xs font-medium text-slate-800 dark:text-slate-100">{{ fieldLabel(port) }}</p>
                                                         @if (portCondition(node, port); as note) {
-                                                            <p class="mt-0.5 text-[11px] leading-snug text-amber-700 dark:text-amber-300">{{ note }}</p>
+                                                            <p class="mt-0.5 text-[11px] leading-snug text-indigo-700 dark:text-indigo-300">{{ note }}</p>
                                                         }
                                                     </div>
                                                     @if (canHidePort(node, 'inputs', port)) {
@@ -2734,13 +2734,13 @@ export class EndpointChainBoardComponent {
     iconTone(feature: AppFeature | null | undefined): string {
         switch (feature ? featureGroup(feature) : 'other') {
             case 'vehicle':
-                return 'bg-sky-100 text-sky-700';
+                return 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300';
             case 'citizen':
-                return 'bg-orange-100 text-orange-700';
+                return 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300';
             case 'company':
-                return 'bg-violet-100 text-violet-700';
+                return 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300';
             default:
-                return 'bg-emerald-100 text-emerald-700';
+                return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300';
         }
     }
 

@@ -1,110 +1,372 @@
 <ng-container *transloco="let t">
-    <div class="page">
-        <div class="inner">
-            <header class="hero">
-                <div class="hero-icon">
-                    <mat-icon svgIcon="heroicons_outline:rectangle-stack"></mat-icon>
-                </div>
-                <div>
-                    <h1 class="title">{{ t('smartAccessProjects.title') }}</h1>
-                    <p class="subtitle">{{ t('smartAccessProjects.subtitle') }}</p>
-                </div>
-            </header>
+    <div class="flex min-h-full min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
+        <!-- Full-Bleed Enterprise Header + Status Underline Tabs -->
+        <header class="border-b border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="mx-auto max-w-[1440px] px-5 pt-5 md:px-7 md:pt-6">
+                <!-- Breadcrumb -->
+                <nav
+                    aria-label="Breadcrumb"
+                    class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400"
+                >
+                    <a
+                        routerLink="/chat"
+                        class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-950 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100"
+                    >
+                        Verifik
+                    </a>
+                    <mat-icon
+                        aria-hidden="true"
+                        class="icon-size-4 mx-1.5 text-zinc-400 dark:text-zinc-600"
+                        svgIcon="heroicons_solid:chevron-right"
+                    ></mat-icon>
+                    <span class="text-zinc-600 dark:text-zinc-400">{{ t('nav.smart_access') }}</span>
+                    <mat-icon
+                        aria-hidden="true"
+                        class="icon-size-4 mx-1.5 text-zinc-400 dark:text-zinc-600"
+                        svgIcon="heroicons_solid:chevron-right"
+                    ></mat-icon>
+                    <span class="font-semibold text-zinc-950 dark:text-zinc-50">
+                        {{ t('smartAccessProjects.title') }}
+                    </span>
+                </nav>
 
-            <div class="crumb">
-                <a routerLink="/chat" class="crumb-link">Verifik</a>
-                <span class="crumb-sep">/</span>
-                <span class="crumb-here">{{ t('nav.smart_access') }}</span>
-                <span class="crumb-sep">/</span>
-                <span class="crumb-here">{{ t('smartAccessProjects.title') }}</span>
+                <!-- Title + Actions Row -->
+                <div class="mt-4 flex flex-wrap items-start justify-between gap-4 pb-4">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h1 class="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+                                {{ t('smartAccessProjects.title') }}
+                            </h1>
+                            @if (!loading() && statusCounts().total > 0) {
+                                <span
+                                    class="inline-flex items-center rounded-full border border-zinc-200/90 bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                    [attr.aria-label]="t('projectList.totalCount') + ': ' + statusCounts().total"
+                                >
+                                    {{ statusCounts().total }}
+                                </span>
+                            }
+                        </div>
+                        <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                            {{ t('smartAccessProjects.subtitle') }}
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <verifik-docs-link topic="docsHome" />
+                        @if (canCreateProject()) {
+                            <button
+                                type="button"
+                                (click)="createProject()"
+                                class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-zinc-950 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-900"
+                            >
+                                <mat-icon
+                                    aria-hidden="true"
+                                    class="!h-4 !w-4 !text-[16px] !text-current"
+                                    svgIcon="heroicons_outline:plus"
+                                ></mat-icon>
+                                <span>{{ t('smartAccessProjects.createProject') }}</span>
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <!-- Status Underline Tab Bar -->
+                <div
+                    role="tablist"
+                    [attr.aria-label]="t('projectList.colStatus')"
+                    class="projects-tablist -mx-1 border-t border-zinc-100 px-1 dark:border-zinc-800/80"
+                >
+                    @for (tab of statusTabs; track tab) {
+                        @let count = tabCount(tab);
+                        <button
+                            type="button"
+                            role="tab"
+                            class="projects-tab"
+                            [attr.aria-selected]="statusFilter() === tab"
+                            (click)="setStatusFilter(tab)"
+                        >
+                            <span>{{ t(tabLabelKey(tab)) }}</span>
+                            <span
+                                class="inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums transition-colors"
+                                [ngClass]="
+                                    statusFilter() === tab
+                                        ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
+                                        : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
+                                "
+                            >
+                                {{ count }}
+                            </span>
+                        </button>
+                    }
+                </div>
             </div>
+        </header>
 
+        <!-- Main Workspace -->
+        <main class="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-5 px-5 py-6 md:px-7 md:py-7">
             @if (!hasLegacyQuotaPlan() && !loading()) {
                 <unified-credit-chip product="smartAccess"></unified-credit-chip>
             }
 
-            <div class="mb-4 flex flex-wrap items-center justify-end gap-3">
-                <app-team-filter-select
-                    [value]="selectedTeam()"
-                    (valueChange)="onTeamFilterChange($event)"
-                    (teamsLoaded)="availableTeams.set($event)"
-                ></app-team-filter-select>
+            <!-- Compact Filter & View Toolbar -->
+            <div
+                role="toolbar"
+                [attr.aria-label]="t('smartAccessProjects.title')"
+                class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200/80 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900"
+            >
+                <!-- Search Field -->
+                <div class="relative min-w-[220px] flex-1">
+                    <mat-icon
+                        aria-hidden="true"
+                        class="pointer-events-none absolute left-3 top-1/2 !h-[18px] !w-[18px] -translate-y-1/2 !text-[18px] text-zinc-400 dark:text-zinc-500"
+                    >
+                        search
+                    </mat-icon>
+                    <input
+                        type="search"
+                        [value]="searchQuery()"
+                        (input)="onSearchInput($event)"
+                        [placeholder]="t('projectList.searchPlaceholder')"
+                        [attr.aria-label]="t('projectList.searchPlaceholder')"
+                        class="w-full rounded-xl border border-zinc-200/90 bg-zinc-50/70 py-2 pl-9 pr-9 text-sm text-zinc-950 placeholder:text-zinc-400 transition-colors focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950/70 dark:text-zinc-50 dark:placeholder:text-zinc-500 dark:focus:border-zinc-300 dark:focus:bg-zinc-900"
+                    />
+                    @if (searchQuery()) {
+                        <button
+                            type="button"
+                            (click)="clearSearch()"
+                            [attr.aria-label]="t('projectList.clearFilters')"
+                            [title]="t('projectList.clearFilters')"
+                            class="absolute right-2.5 top-1/2 inline-flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-zinc-200/80 hover:text-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:hover:bg-zinc-700 dark:hover:text-zinc-100 dark:focus-visible:ring-zinc-100"
+                        >
+                            <mat-icon aria-hidden="true" class="!h-3.5 !w-3.5 !text-[14px]">close</mat-icon>
+                        </button>
+                    }
+                </div>
+
+                <!-- Right Controls: Team Filter + View Mode Segmented Control -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <app-team-filter-select
+                        [value]="selectedTeam()"
+                        (valueChange)="onTeamFilterChange($event)"
+                        (teamsLoaded)="availableTeams.set($event)"
+                    ></app-team-filter-select>
+
+                    <div
+                        role="group"
+                        [attr.aria-label]="t('projectList.viewCards') + ' / ' + t('projectList.viewTable')"
+                        class="view-toggle inline-flex items-center rounded-xl border border-zinc-200/90 bg-zinc-100/80 p-0.5 dark:border-zinc-700 dark:bg-zinc-950"
+                    >
+                        <button
+                            type="button"
+                            (click)="setViewMode('cards')"
+                            [attr.aria-pressed]="viewMode() === 'cards'"
+                            class="view-toggle-btn inline-flex min-h-[30px] items-center gap-1.5 rounded-[10px] px-2.5 py-1 text-xs font-semibold transition-colors"
+                        >
+                            <mat-icon aria-hidden="true" class="!h-4 !w-4 !text-[16px]">grid_view</mat-icon>
+                            <span>{{ t('projectList.viewCards') }}</span>
+                        </button>
+                        <button
+                            type="button"
+                            (click)="setViewMode('table')"
+                            [attr.aria-pressed]="viewMode() === 'table'"
+                            class="view-toggle-btn inline-flex min-h-[30px] items-center gap-1.5 rounded-[10px] px-2.5 py-1 text-xs font-semibold transition-colors"
+                        >
+                            <mat-icon aria-hidden="true" class="!h-4 !w-4 !text-[16px]">table_rows</mat-icon>
+                            <span>{{ t('projectList.viewTable') }}</span>
+                        </button>
+                    </div>
+                </div>
             </div>
 
+            <!-- Content States -->
             @if (loading()) {
-                <div class="state-loading">
-                    <mat-progress-spinner diameter="40" mode="indeterminate"></mat-progress-spinner>
+                <div
+                    class="flex items-center justify-center rounded-2xl border border-zinc-200/80 bg-white py-20 dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                    <mat-progress-spinner diameter="36" mode="indeterminate"></mat-progress-spinner>
                 </div>
             } @else if (error()) {
-                <div class="banner-error">{{ error()! | transloco }}</div>
-            } @else if (projects().length === 0) {
-                <div class="empty-hero-card">
-                    <div class="empty-hero-icon" [class.empty-hero-icon--muted]="!canCreateProject()">
-                        <mat-icon svgIcon="heroicons_outline:plus-circle"></mat-icon>
+                <div
+                    role="alert"
+                    class="flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm font-medium text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
+                >
+                    <mat-icon aria-hidden="true" class="!h-5 !w-5 shrink-0 !text-[20px]">error_outline</mat-icon>
+                    <span>{{ error()! | transloco }}</span>
+                </div>
+            } @else if (projects().length === 0 && !hasActiveFilters()) {
+                <!-- Initial Empty Workspace State -->
+                <div
+                    class="mx-auto my-4 flex w-full max-w-lg flex-col items-center rounded-2xl border border-zinc-200/80 bg-white px-7 py-12 text-center dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                    <div
+                        class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border"
+                        [ngClass]="
+                            canCreateProject()
+                                ? 'border-zinc-900 bg-zinc-950 text-white dark:border-zinc-200 dark:bg-white dark:text-zinc-950'
+                                : 'border-zinc-200 bg-zinc-100 text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400'
+                        "
+                    >
+                        <mat-icon
+                            aria-hidden="true"
+                            class="!h-7 !w-7 !text-[28px]"
+                            svgIcon="heroicons_outline:plus-circle"
+                        ></mat-icon>
                     </div>
+
                     @if (!canCreateProject()) {
-                        <h2 class="empty-hero-title">{{ t('smartAccessProjects.emptyStaffTitle') }}</h2>
-                        <p class="empty-hero-text">{{ t('smartAccessProjects.emptyStaffSubtitle') }}</p>
+                        <h2 class="text-lg font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+                            {{ t('smartAccessProjects.emptyStaffTitle') }}
+                        </h2>
+                        <p class="mt-2 max-w-sm text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+                            {{ t('smartAccessProjects.emptyStaffSubtitle') }}
+                        </p>
                     } @else {
-                        <h2 class="empty-hero-title">{{ t('smartAccessProjects.emptyHeroTitle') }}</h2>
-                        <p class="empty-hero-text">{{ t('smartAccessProjects.emptyHeroSubtitle') }}</p>
+                        <h2 class="text-lg font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+                            {{ t('smartAccessProjects.emptyHeroTitle') }}
+                        </h2>
+                        <p class="mt-2 max-w-sm text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+                            {{ t('smartAccessProjects.emptyHeroSubtitle') }}
+                        </p>
                         <button
-                            mat-flat-button
-                            color="primary"
                             type="button"
-                            class="empty-hero-cta"
                             (click)="createProject()"
+                            class="mt-6 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:ring-zinc-100"
                         >
-                            <mat-icon svgIcon="heroicons_outline:plus-circle"></mat-icon>
-                            {{ t('smartAccessProjects.createProject') }}
+                            <mat-icon
+                                aria-hidden="true"
+                                class="!h-4 !w-4 !text-[16px] !text-current"
+                                svgIcon="heroicons_outline:plus"
+                            ></mat-icon>
+                            <span>{{ t('smartAccessProjects.createProject') }}</span>
                         </button>
                     }
                 </div>
-            } @else {
-                <div class="grid">
-                    @if (canCreateProject()) {
-                        <button
-                            type="button"
-                            class="card card-create"
-                            (click)="createProject()"
-                            [attr.aria-label]="t('smartAccessProjects.createProject')"
+            } @else if (filteredProjects().length === 0) {
+                <!-- Filtered Empty State -->
+                <div
+                    class="flex flex-col items-center justify-center rounded-2xl border border-zinc-200/80 bg-white px-6 py-16 text-center dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                    <div
+                        class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-zinc-200 bg-zinc-50 text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400"
+                    >
+                        <mat-icon aria-hidden="true" class="!h-6 !w-6 !text-[24px]">search_off</mat-icon>
+                    </div>
+                    <h2 class="text-base font-semibold text-zinc-950 dark:text-zinc-50">
+                        {{ t('projectList.noMatchesTitle') }}
+                    </h2>
+                    <p class="mt-1 max-w-md text-sm text-zinc-500 dark:text-zinc-400">
+                        {{ t('projectList.noMatchesSubtitle') }}
+                    </p>
+                    <button
+                        type="button"
+                        (click)="clearFilters()"
+                        class="mt-5 inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:ring-zinc-100"
+                    >
+                        {{ t('projectList.clearFilters') }}
+                    </button>
+                </div>
+            } @else if (viewMode() === 'cards') {
+                <!-- Monochrome Cards View -->
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    @for (project of filteredProjects(); track project._id) {
+                        @let flow = currentFlow(project);
+                        @let members = membersForCard(project);
+                        <article
+                            class="project-card flex cursor-pointer flex-col gap-4 rounded-2xl border border-zinc-200/80 bg-white p-5 transition-all hover:border-zinc-300 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
+                            (click)="openProjectOrResume(project, $event)"
                         >
-                            <div class="card-create-icon">
-                                <mat-icon svgIcon="heroicons_outline:plus-circle"></mat-icon>
-                            </div>
-                            <div class="card-create-copy">
-                                <h2 class="card-create-title">{{ t('smartAccessProjects.list.newProjectTitle') }}</h2>
-                                <p class="card-create-text">{{ t('smartAccessProjects.list.newProjectSubtitle') }}</p>
-                            </div>
-                            <span class="card-create-cta">
-                                {{ t('smartAccessProjects.createProject') }}
-                                <span aria-hidden="true">›</span>
-                            </span>
-                        </button>
-                    }
+                            <!-- Card Header: Logo + Title/ID + Overflow Menu -->
+                            <header class="flex items-start gap-3">
+                                @if (project.branding?.logo) {
+                                    <img
+                                        class="h-11 w-11 shrink-0 rounded-xl border border-zinc-200/80 bg-white object-contain p-1 dark:border-zinc-700"
+                                        [src]="project.branding!.logo"
+                                        alt=""
+                                    />
+                                } @else {
+                                    <div
+                                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200/80 bg-zinc-50 text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400"
+                                    >
+                                        <mat-icon
+                                            aria-hidden="true"
+                                            class="!h-5 !w-5 !text-[20px]"
+                                            svgIcon="heroicons_outline:folder"
+                                        ></mat-icon>
+                                    </div>
+                                }
 
-                    @for (project of projects(); track project._id) {
-                        <article class="card" (click)="openProjectOrResume(project, $event)">
-                            <div class="card-top">
-                                <div class="card-brand">
-                                    @if (project.branding?.logo) {
-                                        <img class="logo" [src]="project.branding!.logo" alt="" />
-                                    } @else {
-                                        <div class="logo-fallback">
-                                            <mat-icon svgIcon="heroicons_outline:folder"></mat-icon>
-                                        </div>
-                                    }
+                                <div class="min-w-0 flex-1">
+                                    <h2 class="truncate text-[15px] font-semibold leading-snug text-zinc-950 dark:text-zinc-50">
+                                        {{ project.name || project._id }}
+                                    </h2>
+                                    <p
+                                        class="mt-0.5 truncate font-mono text-[11px] text-zinc-500 dark:text-zinc-400"
+                                        [attr.title]="project._id"
+                                    >
+                                        {{ shortId(project._id) }}
+                                    </p>
                                 </div>
-                                <div class="card-heading">
-                                    <h2 class="card-title">{{ project.name || project._id }}</h2>
-                                    @if (currentFlow(project); as flow) {
-                                        <div class="status-row">
+
+                                <button
+                                    type="button"
+                                    mat-icon-button
+                                    class="!h-8 !w-8 shrink-0 !p-0 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                                    [matMenuTriggerFor]="cardMenu"
+                                    (click)="$event.stopPropagation()"
+                                    [attr.aria-label]="t('smartAccessProjects.list.moreActions')"
+                                >
+                                    <mat-icon
+                                        aria-hidden="true"
+                                        class="!h-5 !w-5 !text-[20px]"
+                                        svgIcon="heroicons_outline:ellipsis-vertical"
+                                    ></mat-icon>
+                                </button>
+                                <mat-menu #cardMenu="matMenu">
+                                    <button mat-menu-item type="button" (click)="openLiveSignIn(project, $event)">
+                                        <mat-icon
+                                            class="menu-item-icon"
+                                            svgIcon="heroicons_outline:arrow-top-right-on-square"
+                                        ></mat-icon>
+                                        <span>{{ t('smartAccessProjects.list.menuLiveSignIn') }}</span>
+                                    </button>
+                                    <button mat-menu-item type="button" (click)="copyLiveSignInUrl(project, $event)">
+                                        <mat-icon class="menu-item-icon" svgIcon="heroicons_outline:link"></mat-icon>
+                                        <span>{{ t('smartAccessProjects.list.copySignInLink') }}</span>
+                                    </button>
+                                    <button mat-menu-item type="button" (click)="openProject(project, $event)">
+                                        <span>{{ t('smartAccessProjects.list.menuEdit') }}</span>
+                                    </button>
+                                    <button mat-menu-item type="button" (click)="openRecords(project, $event)">
+                                        <span>{{ t('smartAccessProjects.list.menuRecords') }}</span>
+                                    </button>
+                                    <button mat-menu-item type="button" (click)="openStaff(project, $event)">
+                                        <span>{{ t('smartAccessProjects.list.menuStaff') }}</span>
+                                    </button>
+                                </mat-menu>
+                            </header>
+
+                            <!-- Status + Toggle + Team Badge Row -->
+                            @if (flow || teamBadge(project)) {
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    @if (flow) {
+                                        <div class="flex items-center gap-2.5" (click)="$event.stopPropagation()">
                                             <span
-                                                class="pill"
-                                                [class.pill-on]="!isDraftFlow(flow)"
-                                                [class.pill-off]="isDraftFlow(flow)"
+                                                class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide"
+                                                [ngClass]="
+                                                    !isDraftFlow(flow)
+                                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300'
+                                                        : 'border-zinc-200 bg-zinc-100 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
+                                                "
                                             >
-                                                <span class="pill-dot"></span>
+                                                <span
+                                                    aria-hidden="true"
+                                                    class="h-1.5 w-1.5 rounded-full"
+                                                    [ngClass]="
+                                                        !isDraftFlow(flow)
+                                                            ? 'bg-emerald-500 dark:bg-emerald-400'
+                                                            : 'bg-zinc-400 dark:bg-zinc-500'
+                                                    "
+                                                ></span>
                                                 {{
                                                     isDraftFlow(flow)
                                                         ? t('smartAccessProjects.list.draft')
@@ -113,112 +375,433 @@
                                             </span>
                                             <mat-slide-toggle
                                                 color="primary"
+                                                class="project-status-toggle"
                                                 [checked]="flowToggleChecked(flow)"
                                                 [disabled]="!canUpdateProject()"
                                                 (click)="$event.stopPropagation()"
                                                 (change)="onFlowStatusToggle($event, project)"
                                             ></mat-slide-toggle>
-                                            @if (teamBadge(project); as tb) {
-                                                <span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
-                                                    <span class="h-1.5 w-1.5 rounded-full" [style.backgroundColor]="tb.color || '#6366f1'"></span>
-                                                    {{ tb.name }}
-                                                </span>
-                                            }
                                         </div>
+                                    }
+
+                                    @if (teamBadge(project); as tb) {
+                                        <span
+                                            class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200"
+                                        >
+                                            <span
+                                                aria-hidden="true"
+                                                class="h-1.5 w-1.5 rounded-full"
+                                                [style.backgroundColor]="tb.color || '#52525b'"
+                                            ></span>
+                                            <span class="max-w-[130px] truncate">{{ tb.name }}</span>
+                                        </span>
                                     }
                                 </div>
-                                <button
-                                    type="button"
-                                    mat-icon-button
-                                    class="menu-btn"
-                                    [matMenuTriggerFor]="projectMenu"
-                                    (click)="$event.stopPropagation()"
-                                    [attr.aria-label]="t('smartAccessProjects.list.moreActions')"
+                            }
+
+                            <!-- Compact Quick-Setup Pills -->
+                            <div class="flex flex-col gap-2" (click)="$event.stopPropagation()">
+                                <span
+                                    class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500"
                                 >
-                                    <mat-icon svgIcon="heroicons_outline:ellipsis-vertical"></mat-icon>
-                                </button>
-                                <mat-menu #projectMenu="matMenu">
-                                    <button mat-menu-item type="button" (click)="openLiveSignIn(project, $event)">
-                                        <mat-icon class="menu-item-icon" svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
-                                        <span>{{ t('smartAccessProjects.list.menuLiveSignIn') }}</span>
-                                    </button>
-                                    <button mat-menu-item type="button" (click)="copyLiveSignInUrl(project, $event)">
-                                        <mat-icon class="menu-item-icon" svgIcon="heroicons_outline:link"></mat-icon>
-                                        <span>{{ t('smartAccessProjects.list.copySignInLink') }}</span>
-                                    </button>
-                                    <button mat-menu-item type="button" (click)="openProject(project, $event)">
-                                        {{ t('smartAccessProjects.list.menuEdit') }}
-                                    </button>
-                                    <button mat-menu-item type="button" (click)="openRecords(project, $event)">
-                                        {{ t('smartAccessProjects.list.menuRecords') }}
-                                    </button>
-                                    <button mat-menu-item type="button" (click)="openStaff(project, $event)">
-                                        {{ t('smartAccessProjects.list.menuStaff') }}
-                                    </button>
-                                </mat-menu>
-                            </div>
-
-                            <div class="rows" (click)="$event.stopPropagation()">
-                                <button type="button" class="row" (click)="gotoSetup(project, 1, $event)">
-                                    <mat-icon class="row-ic" svgIcon="heroicons_outline:key"></mat-icon>
-                                    <span class="row-label">{{ t('smartAccessProjects.list.loginMethods') }}</span>
-                                    <span class="row-chev" aria-hidden="true">›</span>
-                                </button>
-                                <button type="button" class="row" (click)="gotoSetup(project, 2, $event)">
-                                    <mat-icon class="row-ic" svgIcon="heroicons_outline:shield-check"></mat-icon>
-                                    <span class="row-label">{{ t('smartAccessProjects.list.whitelistConnect') }}</span>
-                                    <span class="row-chev" aria-hidden="true">›</span>
-                                </button>
-                                <button type="button" class="row row-last" (click)="gotoSetup(project, 3, $event)">
-                                    <mat-icon class="row-ic" svgIcon="heroicons_outline:paint-brush"></mat-icon>
-                                    <span class="row-label">{{ t('smartAccessProjects.list.brandUi') }}</span>
-                                    <span class="row-chev" aria-hidden="true">›</span>
-                                </button>
-                            </div>
-
-                            <div class="members" (click)="$event.stopPropagation()">
-                                <div class="members-label">{{ t('smartAccessProjects.list.members') }}</div>
-                                <div class="members-strip">
-                                    @for (m of membersForCard(project).slice(0, 5); track m._id) {
-                                        <div
-                                            class="member-avatar"
-                                            [attr.title]="m.staff?.name || ''"
-                                            [attr.aria-label]="m.staff?.name || ''"
-                                        >
-                                            {{ formatAcronym(m.staff?.name) }}
-                                        </div>
-                                    }
+                                    {{ t('projectList.quickJump') }}
+                                </span>
+                                <div class="flex flex-wrap items-center gap-1.5">
                                     <button
                                         type="button"
-                                        class="member-add"
-                                        (click)="openStaff(project, $event); $event.stopPropagation()"
+                                        (click)="gotoSetup(project, 1, $event)"
+                                        class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/90 bg-zinc-50/80 px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100"
+                                    >
+                                        <mat-icon
+                                            aria-hidden="true"
+                                            class="!h-3.5 !w-3.5 !text-[14px] text-zinc-500 dark:text-zinc-400"
+                                            svgIcon="heroicons_outline:key"
+                                        ></mat-icon>
+                                        <span>{{ t('smartAccessProjects.list.loginMethods') }}</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        (click)="gotoSetup(project, 2, $event)"
+                                        class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/90 bg-zinc-50/80 px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100"
+                                    >
+                                        <mat-icon
+                                            aria-hidden="true"
+                                            class="!h-3.5 !w-3.5 !text-[14px] text-zinc-500 dark:text-zinc-400"
+                                            svgIcon="heroicons_outline:shield-check"
+                                        ></mat-icon>
+                                        <span>{{ t('smartAccessProjects.list.whitelistConnect') }}</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        (click)="gotoSetup(project, 3, $event)"
+                                        class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/90 bg-zinc-50/80 px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100"
+                                    >
+                                        <mat-icon
+                                            aria-hidden="true"
+                                            class="!h-3.5 !w-3.5 !text-[14px] text-zinc-500 dark:text-zinc-400"
+                                            svgIcon="heroicons_outline:paint-brush"
+                                        ></mat-icon>
+                                        <span>{{ t('smartAccessProjects.list.brandUi') }}</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Members Strip + Updated Timestamp -->
+                            <div
+                                class="flex items-center justify-between gap-3 pt-1"
+                                (click)="$event.stopPropagation()"
+                            >
+                                <div class="flex items-center gap-1.5">
+                                    <div class="flex items-center -space-x-1.5">
+                                        @for (m of members.slice(0, 5); track m._id) {
+                                            <div
+                                                class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-zinc-900 text-[10px] font-semibold text-white dark:border-zinc-900 dark:bg-zinc-700 dark:text-zinc-100"
+                                                [attr.title]="m.staff?.name || ''"
+                                                [attr.aria-label]="m.staff?.name || ''"
+                                            >
+                                                {{ formatAcronym(m.staff?.name) }}
+                                            </div>
+                                        }
+                                    </div>
+                                    <button
+                                        type="button"
+                                        (click)="openStaff(project, $event)"
                                         [attr.aria-label]="t('smartAccessProjects.list.addMember')"
+                                        [title]="t('smartAccessProjects.list.addMember')"
+                                        class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-dashed border-zinc-300 bg-zinc-50 text-xs font-semibold text-zinc-600 transition-colors hover:border-zinc-900 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:border-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-white dark:focus-visible:ring-zinc-100"
                                     >
                                         +
                                     </button>
                                 </div>
+
+                                <span class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                                    {{ t('smartAccessProjects.updated') }} {{ formatUpdated(project.updatedAt) }}
+                                </span>
                             </div>
 
-                            <div class="meta">{{ t('smartAccessProjects.updated') }}: {{ formatUpdated(project.updatedAt) }}</div>
-
-                            <div class="card-actions" (click)="$event.stopPropagation()">
-                                <button type="button" class="btn-live" (click)="openLiveSignIn(project, $event)">
-                                    <mat-icon class="btn-live-icon" svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
-                                    {{ t('smartAccessProjects.list.openLiveSignIn') }}
+                            <!-- Card Footer Actions -->
+                            <footer
+                                class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-3.5 dark:border-zinc-800/80"
+                                (click)="$event.stopPropagation()"
+                            >
+                                <button
+                                    type="button"
+                                    (click)="openLiveSignIn(project, $event)"
+                                    [attr.title]="t('smartAccessProjects.list.openLiveSignIn')"
+                                    class="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:ring-zinc-100"
+                                >
+                                    <mat-icon
+                                        aria-hidden="true"
+                                        class="!h-3.5 !w-3.5 !text-[14px]"
+                                        svgIcon="heroicons_outline:arrow-top-right-on-square"
+                                    ></mat-icon>
+                                    <span>{{ t('projectList.openLive') }}</span>
                                 </button>
-                                <div class="card-actions-row">
-                                    <button type="button" class="btn-primary" (click)="openProject(project, $event)">
-                                        {{ t('smartAccessProjects.list.edit') }}
-                                    </button>
-                                    <button type="button" class="btn-secondary" (click)="openRecords(project, $event)">
+
+                                <div class="flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        (click)="openRecords(project, $event)"
+                                        class="inline-flex min-h-[34px] items-center justify-center rounded-xl border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:ring-zinc-100"
+                                    >
                                         {{ t('smartAccessProjects.list.seeLogs') }}
                                     </button>
+                                    <button
+                                        type="button"
+                                        (click)="openProject(project, $event)"
+                                        class="inline-flex min-h-[34px] items-center justify-center rounded-xl bg-zinc-950 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-1 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:ring-zinc-100"
+                                    >
+                                        {{ t('smartAccessProjects.list.edit') }}
+                                    </button>
                                 </div>
-                            </div>
+                            </footer>
                         </article>
                     }
                 </div>
+            } @else {
+                <!-- Monochrome Table View -->
+                <div
+                    tabindex="0"
+                    role="region"
+                    [attr.aria-label]="t('smartAccessProjects.title')"
+                    class="projects-table-wrap overflow-x-auto rounded-2xl border border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                    <table class="projects-table w-full text-left">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="pl-5">{{ t('projectList.colProject') }}</th>
+                                <th scope="col">{{ t('projectList.colStatus') }}</th>
+                                <th scope="col">{{ t('projectList.colTeam') }}</th>
+                                <th scope="col">{{ t('projectList.colMembers') }}</th>
+                                <th scope="col">{{ t('projectList.colUpdated') }}</th>
+                                <th scope="col" class="pr-5 text-right">{{ t('projectList.colActions') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (project of filteredProjects(); track project._id) {
+                                @let flow = currentFlow(project);
+                                @let members = membersForCard(project);
+                                <tr
+                                    class="cursor-pointer transition-colors hover:bg-zinc-50/90 dark:hover:bg-zinc-800/50"
+                                    (click)="openProjectOrResume(project, $event)"
+                                >
+                                    <!-- Project -->
+                                    <th scope="row" class="pl-5 font-normal">
+                                        <div class="flex min-w-[200px] items-center gap-3">
+                                            @if (project.branding?.logo) {
+                                                <img
+                                                    class="h-9 w-9 shrink-0 rounded-lg border border-zinc-200/80 bg-white object-contain p-0.5 dark:border-zinc-700"
+                                                    [src]="project.branding!.logo"
+                                                    alt=""
+                                                />
+                                            } @else {
+                                                <div
+                                                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200/80 bg-zinc-50 text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400"
+                                                >
+                                                    <mat-icon
+                                                        aria-hidden="true"
+                                                        class="!h-4 !w-4 !text-[16px]"
+                                                        svgIcon="heroicons_outline:folder"
+                                                    ></mat-icon>
+                                                </div>
+                                            }
+                                            <div class="min-w-0">
+                                                <div class="truncate text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                                                    {{ project.name || project._id }}
+                                                </div>
+                                                <div
+                                                    class="truncate font-mono text-[11px] text-zinc-500 dark:text-zinc-400"
+                                                    [attr.title]="project._id"
+                                                >
+                                                    {{ shortId(project._id) }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </th>
+
+                                    <!-- Status -->
+                                    <td (click)="$event.stopPropagation()">
+                                        @if (flow) {
+                                            <div class="flex items-center gap-2.5 whitespace-nowrap">
+                                                <span
+                                                    class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
+                                                    [ngClass]="
+                                                        !isDraftFlow(flow)
+                                                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300'
+                                                            : 'border-zinc-200 bg-zinc-100 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
+                                                    "
+                                                >
+                                                    <span
+                                                        aria-hidden="true"
+                                                        class="h-1.5 w-1.5 rounded-full"
+                                                        [ngClass]="
+                                                            !isDraftFlow(flow)
+                                                                ? 'bg-emerald-500 dark:bg-emerald-400'
+                                                                : 'bg-zinc-400 dark:bg-zinc-500'
+                                                        "
+                                                    ></span>
+                                                    {{
+                                                        isDraftFlow(flow)
+                                                            ? t('smartAccessProjects.list.draft')
+                                                            : t('smartAccessProjects.list.active')
+                                                    }}
+                                                </span>
+                                                <mat-slide-toggle
+                                                    color="primary"
+                                                    class="project-status-toggle"
+                                                    [checked]="flowToggleChecked(flow)"
+                                                    [disabled]="!canUpdateProject()"
+                                                    (click)="$event.stopPropagation()"
+                                                    (change)="onFlowStatusToggle($event, project)"
+                                                ></mat-slide-toggle>
+                                            </div>
+                                        } @else {
+                                            <span class="text-xs text-zinc-400">—</span>
+                                        }
+                                    </td>
+
+                                    <!-- Team -->
+                                    <td>
+                                        @if (teamBadge(project); as tb) {
+                                            <span
+                                                class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200"
+                                            >
+                                                <span
+                                                    aria-hidden="true"
+                                                    class="h-1.5 w-1.5 rounded-full"
+                                                    [style.backgroundColor]="tb.color || '#52525b'"
+                                                ></span>
+                                                <span>{{ tb.name }}</span>
+                                            </span>
+                                        } @else {
+                                            <span class="text-xs text-zinc-400 dark:text-zinc-600">—</span>
+                                        }
+                                    </td>
+
+                                    <!-- Members -->
+                                    <td (click)="$event.stopPropagation()">
+                                        <div class="flex items-center gap-1.5 whitespace-nowrap">
+                                            <div class="flex items-center -space-x-1.5">
+                                                @for (m of members.slice(0, 4); track m._id) {
+                                                    <div
+                                                        class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-zinc-900 text-[10px] font-semibold text-white dark:border-zinc-900 dark:bg-zinc-700 dark:text-zinc-100"
+                                                        [attr.title]="m.staff?.name || ''"
+                                                        [attr.aria-label]="m.staff?.name || ''"
+                                                    >
+                                                        {{ formatAcronym(m.staff?.name) }}
+                                                    </div>
+                                                }
+                                            </div>
+                                            <button
+                                                type="button"
+                                                (click)="openStaff(project, $event)"
+                                                [attr.aria-label]="t('smartAccessProjects.list.addMember')"
+                                                [title]="t('smartAccessProjects.list.addMember')"
+                                                class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-dashed border-zinc-300 bg-zinc-50 text-xs font-semibold text-zinc-600 transition-colors hover:border-zinc-900 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:border-zinc-300 dark:hover:text-white"
+                                            >
+                                                +
+                                            </button>
+                                        </div>
+                                    </td>
+
+                                    <!-- Updated -->
+                                    <td class="whitespace-nowrap text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                                        {{ formatUpdated(project.updatedAt) }}
+                                    </td>
+
+                                    <!-- Actions -->
+                                    <td class="pr-5" (click)="$event.stopPropagation()">
+                                        <div class="flex items-center justify-end gap-1.5 whitespace-nowrap">
+                                            <button
+                                                type="button"
+                                                (click)="openLiveSignIn(project, $event)"
+                                                [attr.title]="t('smartAccessProjects.list.openLiveSignIn')"
+                                                class="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-zinc-200/90 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
+                                            >
+                                                <mat-icon
+                                                    aria-hidden="true"
+                                                    class="!h-3.5 !w-3.5 !text-[14px]"
+                                                    svgIcon="heroicons_outline:arrow-top-right-on-square"
+                                                ></mat-icon>
+                                                <span>{{ t('projectList.openLive') }}</span>
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                (click)="openRecords(project, $event)"
+                                                class="inline-flex min-h-[30px] items-center rounded-lg border border-zinc-200/90 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
+                                            >
+                                                {{ t('smartAccessProjects.list.seeLogs') }}
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                (click)="openProject(project, $event)"
+                                                class="inline-flex min-h-[30px] items-center rounded-lg bg-zinc-950 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                                            >
+                                                {{ t('smartAccessProjects.list.edit') }}
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                mat-icon-button
+                                                class="!h-8 !w-8 !p-0 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                                                [matMenuTriggerFor]="tableMenu"
+                                                (click)="$event.stopPropagation()"
+                                                [attr.aria-label]="t('smartAccessProjects.list.moreActions')"
+                                            >
+                                                <mat-icon
+                                                    aria-hidden="true"
+                                                    class="!h-4 !w-4 !text-[18px]"
+                                                    svgIcon="heroicons_outline:ellipsis-vertical"
+                                                ></mat-icon>
+                                            </button>
+                                            <mat-menu #tableMenu="matMenu">
+                                                <button
+                                                    mat-menu-item
+                                                    type="button"
+                                                    (click)="openLiveSignIn(project, $event)"
+                                                >
+                                                    <mat-icon
+                                                        class="menu-item-icon"
+                                                        svgIcon="heroicons_outline:arrow-top-right-on-square"
+                                                    ></mat-icon>
+                                                    <span>{{ t('smartAccessProjects.list.menuLiveSignIn') }}</span>
+                                                </button>
+                                                <button
+                                                    mat-menu-item
+                                                    type="button"
+                                                    (click)="copyLiveSignInUrl(project, $event)"
+                                                >
+                                                    <mat-icon
+                                                        class="menu-item-icon"
+                                                        svgIcon="heroicons_outline:link"
+                                                    ></mat-icon>
+                                                    <span>{{ t('smartAccessProjects.list.copySignInLink') }}</span>
+                                                </button>
+                                                <button
+                                                    mat-menu-item
+                                                    type="button"
+                                                    (click)="gotoSetup(project, 1, $event)"
+                                                >
+                                                    <mat-icon
+                                                        class="menu-item-icon"
+                                                        svgIcon="heroicons_outline:key"
+                                                    ></mat-icon>
+                                                    <span>{{ t('smartAccessProjects.list.loginMethods') }}</span>
+                                                </button>
+                                                <button
+                                                    mat-menu-item
+                                                    type="button"
+                                                    (click)="gotoSetup(project, 2, $event)"
+                                                >
+                                                    <mat-icon
+                                                        class="menu-item-icon"
+                                                        svgIcon="heroicons_outline:shield-check"
+                                                    ></mat-icon>
+                                                    <span>{{ t('smartAccessProjects.list.whitelistConnect') }}</span>
+                                                </button>
+                                                <button
+                                                    mat-menu-item
+                                                    type="button"
+                                                    (click)="gotoSetup(project, 3, $event)"
+                                                >
+                                                    <mat-icon
+                                                        class="menu-item-icon"
+                                                        svgIcon="heroicons_outline:paint-brush"
+                                                    ></mat-icon>
+                                                    <span>{{ t('smartAccessProjects.list.brandUi') }}</span>
+                                                </button>
+                                                <button
+                                                    mat-menu-item
+                                                    type="button"
+                                                    (click)="openProject(project, $event)"
+                                                >
+                                                    <span>{{ t('smartAccessProjects.list.menuEdit') }}</span>
+                                                </button>
+                                                <button
+                                                    mat-menu-item
+                                                    type="button"
+                                                    (click)="openRecords(project, $event)"
+                                                >
+                                                    <span>{{ t('smartAccessProjects.list.menuRecords') }}</span>
+                                                </button>
+                                                <button
+                                                    mat-menu-item
+                                                    type="button"
+                                                    (click)="openStaff(project, $event)"
+                                                >
+                                                    <span>{{ t('smartAccessProjects.list.menuStaff') }}</span>
+                                                </button>
+                                            </mat-menu>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             }
-        </div>
+        </main>
     </div>
 </ng-container>

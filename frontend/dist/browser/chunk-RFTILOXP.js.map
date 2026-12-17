@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/modules/settings/utils/settings-business-user.util.ts"],
+  "sourcesContent": ["export const getVerifikAccount = (): Record<string, unknown> | null => {\n    try {\n        const raw = localStorage.getItem('verifik_account');\n        return raw ? (JSON.parse(raw) as Record<string, unknown>) : null;\n    } catch {\n        return null;\n    }\n};\n\nexport const getBusinessUserClientId = (user?: unknown): string | undefined => {\n    const verifikAccount = getVerifikAccount();\n    if (verifikAccount?._id) {\n        return verifikAccount._id as string;\n    }\n\n    const rec = user as Record<string, unknown> | null;\n    return rec?.['_id'] as string | undefined;\n};\n\nexport const getSettingsUser = (fallbackUser?: unknown): unknown => {\n    const verifikAccount = getVerifikAccount();\n    if (verifikAccount?._id) {\n        return verifikAccount;\n    }\n\n    return fallbackUser ?? null;\n};\n"],
+  "mappings": ";AAAO,IAAM,oBAAoB,MAAqC;AAClE,MAAI;AACA,UAAM,MAAM,aAAa,QAAQ,iBAAiB;AAClD,WAAO,MAAO,KAAK,MAAM,GAAG,IAAgC;EAChE,QAAQ;AACJ,WAAO;EACX;AACJ;AAEO,IAAM,0BAA0B,CAAC,SAAsC;AAC1E,QAAM,iBAAiB,kBAAiB;AACxC,MAAI,gBAAgB,KAAK;AACrB,WAAO,eAAe;EAC1B;AAEA,QAAM,MAAM;AACZ,SAAO,MAAM,KAAK;AACtB;AAEO,IAAM,kBAAkB,CAAC,iBAAmC;AAC/D,QAAM,iBAAiB,kBAAiB;AACxC,MAAI,gBAAgB,KAAK;AACrB,WAAO;EACX;AAEA,SAAO,gBAAgB;AAC3B;",
+  "names": []
+}

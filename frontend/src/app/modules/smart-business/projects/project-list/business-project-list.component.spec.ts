@@ -183,4 +183,52 @@ describe('BusinessProjectListComponent', () => {
         expect(clipboardMock.copy).toHaveBeenCalledWith(expect.stringContaining('biz_01'));
         expect(snackBarMock.open).toHaveBeenCalled();
     });
+
+    it('should compute statusCounts and filter projects by statusFilter', () => {
+        mockProjects[0].status = 'active';
+        mockProjects[1].status = 'inactive';
+        component.ngOnInit();
+
+        expect(component.statusCounts()).toEqual({ total: 2, active: 1, draft: 1 });
+        expect(component.filteredProjects().length).toBe(2);
+
+        component.statusFilter.set('active');
+        expect(component.filteredProjects().map((p) => p._id)).toEqual(['biz_01']);
+
+        component.statusFilter.set('draft');
+        expect(component.filteredProjects().map((p) => p._id)).toEqual(['biz_02']);
+    });
+
+    it('should filter projects by searchQuery across name, ID, and style', () => {
+        mockProjects[0].status = 'active';
+        mockProjects[1].status = 'inactive';
+        component.ngOnInit();
+
+        component.searchQuery.set('acme');
+        expect(component.filteredProjects().map((p) => p._id)).toEqual(['biz_01']);
+
+        component.searchQuery.set('biz_02');
+        expect(component.filteredProjects().map((p) => p._id)).toEqual(['biz_02']);
+
+        component.searchQuery.set('nonexistent');
+        expect(component.filteredProjects()).toEqual([]);
+    });
+
+    it('should track hasActiveFilters and reset all filters on clearFilters', () => {
+        mockProjects[0].status = 'active';
+        mockProjects[1].status = 'inactive';
+        component.ngOnInit();
+
+        expect(component.hasActiveFilters()).toBe(false);
+
+        component.searchQuery.set('acme');
+        component.statusFilter.set('active');
+        expect(component.hasActiveFilters()).toBe(true);
+
+        component.clearFilters();
+        expect(component.searchQuery()).toBe('');
+        expect(component.statusFilter()).toBe('all');
+        expect(component.hasActiveFilters()).toBe(false);
+        expect(component.filteredProjects().length).toBe(2);
+    });
 });

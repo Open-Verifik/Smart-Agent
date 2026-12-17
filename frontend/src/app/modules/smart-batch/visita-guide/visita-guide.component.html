@@ -1297,7 +1297,7 @@
                                     field.labelText
                                         ? t(field.labelKey, { field: field.labelText })
                                         : t(field.labelKey)
-                                }}@if (field.required) {<span class="ml-0.5 text-orange-600 dark:text-orange-400">*</span>}</label>
+                                }}@if (field.required) {<span class="ml-0.5 text-rose-600 dark:text-rose-400">*</span>}</label>
                                 @if (field.options?.length) {
                                     <select
                                         [id]="'guide-' + field.key"
@@ -1381,7 +1381,7 @@
                                             class="mt-2 inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold"
                                             [ngClass]="
                                                 executor() === 'browser'
-                                                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200'
+                                                    ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200'
                                                     : 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200'
                                             "
                                         >
@@ -1390,16 +1390,16 @@
                                     </div>
                                 </div>
                                 @if (consultGate() !== 'idle') {
-                                    <div class="mt-4 h-2 overflow-hidden rounded-full bg-stone-100 dark:bg-gray-800">
+                                    <div class="mt-4 h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
                                         <div
-                                            class="h-full rounded-full bg-sky-500 transition-all duration-300"
+                                            class="h-full rounded-full bg-blue-600 transition-all duration-300"
                                             [style.width.%]="consultProgress().percent"
                                         ></div>
                                     </div>
                                 }
                                 <p
                                     class="mt-3 text-sm"
-                                    [ngClass]="executor() === 'browser' ? 'text-amber-800 dark:text-amber-200' : 'text-sky-800 dark:text-sky-200'"
+                                    [ngClass]="executor() === 'browser' ? 'text-indigo-800 dark:text-indigo-200' : 'text-sky-800 dark:text-sky-200'"
                                 >
                                     {{ t(executor() === 'browser' ? 'createBatchConfig.runModeSyncWarningBody' : 'createBatchConfig.runModeAsyncWarningBody') }}
                                 </p>
@@ -1559,30 +1559,31 @@
                                 [class.dark:border-emerald-800]="card.status === 'ok'"
                                 [class.border-red-300]="card.status === 'failed'"
                                 [class.dark:border-red-800]="card.status === 'failed'"
-                                [class.border-amber-300]="card.status === 'skipped'"
-                                [class.border-stone-200]="card.status === 'empty'"
-                                [class.dark:border-gray-800]="card.status === 'empty' || card.status === 'skipped'"
+                                [class.border-indigo-300]="card.status === 'skipped'"
+                                [class.border-zinc-200]="card.status === 'empty'"
+                                [class.dark:border-zinc-800]="card.status === 'empty'"
+                                [class.dark:border-indigo-800]="card.status === 'skipped'"
                             >
                                 <div class="flex items-start justify-between gap-3">
-                                    <h2 class="min-w-0 break-words text-sm font-semibold text-stone-950 dark:text-white">{{ card.label }}</h2>
+                                    <h2 class="min-w-0 break-words text-sm font-semibold text-zinc-900 dark:text-white">{{ card.label }}</h2>
                                     <span
                                         class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
                                         [class.bg-emerald-100]="card.status === 'ok'"
                                         [class.text-emerald-800]="card.status === 'ok'"
-                                        [class.bg-red-100]="card.status === 'failed'"
-                                        [class.text-red-800]="card.status === 'failed'"
-                                        [class.bg-amber-100]="card.status === 'skipped'"
-                                        [class.text-amber-900]="card.status === 'skipped'"
-                                        [class.bg-stone-100]="card.status === 'empty'"
-                                        [class.text-stone-600]="card.status === 'empty'"
+                                        [class.bg-rose-100]="card.status === 'failed'"
+                                        [class.text-rose-800]="card.status === 'failed'"
+                                        [class.bg-indigo-100]="card.status === 'skipped'"
+                                        [class.text-indigo-800]="card.status === 'skipped'"
+                                        [class.bg-zinc-100]="card.status === 'empty'"
+                                        [class.text-zinc-600]="card.status === 'empty'"
                                         >{{ t(resultStatusKey(card.status)) }}</span
                                     >
                                 </div>
                                 @if (card.error) {
-                                    <p class="mt-2 break-words [overflow-wrap:anywhere] text-sm text-red-600 dark:text-red-400">{{ card.error }}</p>
+                                    <p class="mt-2 break-words [overflow-wrap:anywhere] text-sm text-rose-600 dark:text-rose-400">{{ card.error }}</p>
                                 }
                                 @if (card.skipMessage && !card.error) {
-                                    <p class="mt-2 break-words [overflow-wrap:anywhere] text-sm text-amber-800 dark:text-amber-300">{{ card.skipMessage }}</p>
+                                    <p class="mt-2 break-words [overflow-wrap:anywhere] text-sm text-indigo-800 dark:text-indigo-300">{{ card.skipMessage }}</p>
                                 }
                                 @if (!card.hasData && !card.error && !card.skipMessage) {
                                     <p class="mt-2 text-sm text-stone-500">{{ t('visitaGuide.resultStatusEmpty') }}</p>
@@ -1695,8 +1696,8 @@
                                             [class.text-emerald-800]="status === 'ok'"
                                             [class.bg-red-100]="status === 'failed'"
                                             [class.text-red-800]="status === 'failed'"
-                                            [class.bg-amber-100]="status === 'skipped'"
-                                            [class.text-amber-900]="status === 'skipped'"
+                                            [class.bg-indigo-100]="status === 'skipped'"
+                                            [class.text-indigo-800]="status === 'skipped'"
                                             [class.bg-stone-100]="status === 'empty'"
                                             [class.text-stone-600]="status === 'empty'"
                                             >{{ t(resultStatusKey(status)) }}</span
@@ -2766,8 +2767,8 @@
                                     class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors"
                                     [ngClass]="
                                         layoutLayersPanelOpen()
-                                            ? 'border-purple-300 bg-purple-50 text-purple-700 dark:border-indigo-500/60 dark:bg-indigo-950/60 dark:text-indigo-200'
-                                            : 'border-stone-200 text-stone-700 hover:bg-stone-100 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800'
+                                            ? 'border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-indigo-500/60 dark:bg-indigo-950/60 dark:text-indigo-200'
+                                            : 'border-zinc-200 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800'
                                     "
                                     [attr.aria-pressed]="layoutLayersPanelOpen()"
                                     [matTooltip]="t('visitaGuide.layoutLayersTitle')"
@@ -2780,13 +2781,13 @@
                                     </svg>
                                     <span>{{ t('visitaGuide.layoutLayersTitle') }}</span>
                                     <span
-                                        class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
-                                        [class.bg-purple-100]="layoutLayersPanelOpen()"
-                                        [class.text-purple-700]="layoutLayersPanelOpen()"
-                                        [class.bg-stone-100]="!layoutLayersPanelOpen()"
-                                        [class.text-stone-600]="!layoutLayersPanelOpen()"
-                                        [class.dark:bg-gray-800]="!layoutLayersPanelOpen()"
-                                        [class.dark:text-stone-300]="!layoutLayersPanelOpen()"
+                                        class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums"
+                                        [class.bg-indigo-100]="layoutLayersPanelOpen()"
+                                        [class.text-indigo-700]="layoutLayersPanelOpen()"
+                                        [class.bg-zinc-100]="!layoutLayersPanelOpen()"
+                                        [class.text-zinc-600]="!layoutLayersPanelOpen()"
+                                        [class.dark:bg-zinc-800]="!layoutLayersPanelOpen()"
+                                        [class.dark:text-zinc-300]="!layoutLayersPanelOpen()"
                                     >
                                         {{ layoutLayers().length }}
                                     </span>
@@ -2938,14 +2939,14 @@
                                     </div>
 
                                     <!-- Segmented filter switch -->
-                                    <div class="mt-2 flex rounded-lg bg-slate-100 p-0.5 dark:bg-gray-800">
+                                    <div class="mt-2 flex rounded-lg bg-zinc-100 p-0.5 dark:bg-zinc-800">
                                         <button
                                             type="button"
                                             class="flex-1 rounded-md py-1 text-center text-[11px] font-medium transition-colors"
                                             [ngClass]="
                                                 layoutLayersPageFilter() === 'current'
-                                                    ? 'bg-white font-semibold text-[#7145d6] shadow-xs dark:bg-gray-900 dark:text-indigo-300'
-                                                    : 'text-stone-600 dark:text-stone-300'
+                                                    ? 'bg-white font-semibold text-indigo-700 shadow-xs dark:bg-zinc-900 dark:text-indigo-300'
+                                                    : 'text-zinc-600 dark:text-zinc-300'
                                             "
                                             (click)="layoutLayersPageFilter.set('current')"
                                         >
@@ -2956,8 +2957,8 @@
                                             class="flex-1 rounded-md py-1 text-center text-[11px] font-medium transition-colors"
                                             [ngClass]="
                                                 layoutLayersPageFilter() === 'all'
-                                                    ? 'bg-white font-semibold text-[#7145d6] shadow-xs dark:bg-gray-900 dark:text-indigo-300'
-                                                    : 'text-stone-600 dark:text-stone-300'
+                                                    ? 'bg-white font-semibold text-indigo-700 shadow-xs dark:bg-zinc-900 dark:text-indigo-300'
+                                                    : 'text-zinc-600 dark:text-zinc-300'
                                             "
                                             (click)="layoutLayersPageFilter.set('all')"
                                         >
@@ -2982,13 +2983,13 @@
                                                 (mouseleave)="onLockedLayerHover(layer, false)"
                                                 [ngClass]="
                                                     isLayoutLayerSelected(layer)
-                                                        ? 'border-[#7145d6] bg-purple-50/70 shadow-xs ring-1 ring-[#7145d6]/40 dark:border-[#7145d6] dark:bg-purple-950/40 dark:ring-[#7145d6]/40'
-                                                        : 'border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/70 dark:border-gray-700 dark:bg-gray-950 dark:hover:bg-gray-900'
+                                                        ? 'border-indigo-500 bg-indigo-50/70 shadow-xs ring-1 ring-indigo-500/30 dark:border-indigo-400 dark:bg-indigo-950/40 dark:ring-indigo-400/30'
+                                                        : 'border-zinc-200/80 bg-white hover:border-zinc-300 hover:bg-zinc-50/70 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:bg-zinc-900'
                                                 "
                                                 [class.opacity-45]="isLayoutLayerHidden(layer.id)"
                                             >
                                                 <!-- Drag handle -->
-                                                <span cdkDragHandle class="cursor-grab text-slate-400 active:cursor-grabbing">
+                                                <span cdkDragHandle class="cursor-grab text-zinc-400 active:cursor-grabbing">
                                                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                                         <circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/>
                                                         <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
@@ -2997,14 +2998,14 @@
                                                 </span>
 
                                                 <!-- Page pill badge -->
-                                                <span class="inline-flex shrink-0 items-center justify-center rounded bg-slate-100 px-1 py-0.5 text-[9px] font-bold text-slate-600 dark:bg-gray-800 dark:text-slate-300">
+                                                <span class="inline-flex shrink-0 items-center justify-center rounded bg-zinc-100 px-1 py-0.5 text-[9px] font-bold tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                                                     P{{ layer.page }}
                                                 </span>
 
                                                 @if (isRenamingLayoutLayer(layer.id)) {
                                                     <input
                                                         type="text"
-                                                        class="min-w-0 flex-1 rounded border border-[#7145d6] bg-white px-1.5 py-0.5 text-xs text-slate-900 outline-none ring-1 ring-[#7145d6]/30 dark:border-[#7145d6] dark:bg-gray-950 dark:text-white"
+                                                        class="min-w-0 flex-1 rounded border border-indigo-500 bg-white px-1.5 py-0.5 text-xs text-zinc-900 outline-none ring-1 ring-indigo-500/30 dark:border-indigo-400 dark:bg-zinc-950 dark:text-white"
                                                         [attr.data-layer-rename]="layer.id"
                                                         maxlength="80"
                                                         [value]="layer.editValue"
@@ -3057,7 +3058,7 @@
                                                     class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-400 transition-opacity hover:bg-slate-100 hover:text-slate-700 focus:opacity-100 group-hover:opacity-100 dark:hover:bg-gray-800 dark:hover:text-slate-200"
                                                     [class.opacity-100]="isLayoutLayerHidden(layer.id)"
                                                     [class.opacity-0]="!isLayoutLayerHidden(layer.id)"
-                                                    [class.text-amber-600]="isLayoutLayerHidden(layer.id)"
+                                                    [class.text-indigo-600]="isLayoutLayerHidden(layer.id)"
                                                     [attr.aria-pressed]="isLayoutLayerHidden(layer.id)"
                                                     [title]="isLayoutLayerHidden(layer.id) ? 'Mostrar capa' : 'Ocultar capa'"
                                                     (click)="toggleLayoutLayerHidden(layer.id, $event)"
@@ -3098,7 +3099,7 @@
                                                     class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-400 transition-opacity hover:bg-slate-100 hover:text-slate-700 focus:opacity-100 group-hover:opacity-100 dark:hover:bg-gray-800 dark:hover:text-slate-200"
                                                     [class.opacity-100]="isLayoutLayerLocked(layer.id)"
                                                     [class.opacity-0]="!isLayoutLayerLocked(layer.id)"
-                                                    [class.text-amber-600]="isLayoutLayerLocked(layer.id)"
+                                                    [class.text-indigo-600]="isLayoutLayerLocked(layer.id)"
                                                     [attr.aria-pressed]="isLayoutLayerLocked(layer.id)"
                                                     [title]="isLayoutLayerLocked(layer.id) ? 'Desbloquear capa' : 'Bloquear capa'"
                                                     (click)="toggleLayoutLayerLocked(layer.id, $event)"
@@ -4062,16 +4063,16 @@
                                                 </div>
                                             }
                                             @if (selected.type === 'dataTable' && selectedDataTableColumns().length > 0) {
-                                                <p class="mt-3 text-[11px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                                                <p class="mt-3 text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">
                                                     {{ t('visitaGuide.layoutTableColumns') }}
                                                 </p>
-                                                <p class="mt-1 text-[11px] text-stone-400">{{ t('visitaGuide.layoutParamOrder') }}</p>
+                                                <p class="mt-1 text-[11px] text-zinc-400">{{ t('visitaGuide.layoutParamOrder') }}</p>
                                                 <div class="mt-2 max-h-56 space-y-1 overflow-y-auto">
                                                     @for (column of selectedDataTableColumns(); track column.key; let first = $first; let last = $last) {
                                                         <div
-                                                            class="flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 dark:border-amber-900 dark:bg-amber-950/30"
+                                                            class="flex items-center gap-1 rounded-lg border border-blue-200/90 bg-blue-50/70 px-2 py-1 dark:border-blue-900/60 dark:bg-blue-950/30"
                                                             [class.ring-2]="selectedLayoutCellKey() === column.key"
-                                                            [class.ring-amber-500]="selectedLayoutCellKey() === column.key"
+                                                            [class.ring-blue-500]="selectedLayoutCellKey() === column.key"
                                                         >
                                                             <input
                                                                 type="checkbox"
@@ -4118,8 +4119,8 @@
                                                         <div
                                                             cdkDrag
                                                             class="flex cursor-pointer items-center gap-2 rounded-lg border px-2 py-1.5 text-xs text-stone-700 dark:text-stone-200"
-                                                            [class.bg-amber-50]="item.kind === 'table'"
-                                                            [class.dark:bg-amber-950]="item.kind === 'table'"
+                                                            [class.bg-blue-50]="item.kind === 'table'"
+                                                            [class.dark:bg-blue-950]="item.kind === 'table'"
                                                             [class.bg-white]="item.kind !== 'table'"
                                                             [class.dark:bg-gray-950]="item.kind !== 'table'"
                                                             [class.border-indigo-400]="selectedLayoutCellKey() === item.key"
@@ -4141,7 +4142,7 @@
                                                             />
                                                             <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
                                                             @if (item.kind === 'table') {
-                                                                <span class="shrink-0 rounded-md bg-amber-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-950">
+                                                                <span class="shrink-0 rounded-md bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-blue-800 dark:bg-blue-950/70 dark:text-blue-200">
                                                                     {{ t('visitaGuide.layoutParamTable') }}
                                                                 </span>
                                                             }
@@ -4149,37 +4150,37 @@
                                                     }
                                                 </div>
                                             } @else {
-                                                <p class="mt-2 text-[11px] text-stone-400">
+                                                <p class="mt-2 text-[11px] text-zinc-400">
                                                     {{ t('visitaGuide.layoutNoParams') }}
                                                 </p>
                                             }
                                         }
                                         @if (selectedLayoutCellKey(); as cellKey) {
-                                            <div data-layout-control="cell" class="mt-3 rounded-xl border border-violet-300 bg-violet-50 p-3 dark:border-violet-800 dark:bg-violet-950/40">
+                                            <div data-layout-control="cell" class="mt-3 rounded-xl border border-indigo-200/90 bg-indigo-50/70 p-3 dark:border-indigo-800 dark:bg-indigo-950/40">
                                                 <div class="flex items-center justify-between gap-2">
-                                                    <p class="text-[11px] font-semibold uppercase tracking-wider text-violet-800 dark:text-violet-300">
+                                                    <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-800 dark:text-indigo-300">
                                                         {{ t('visitaGuide.layoutCell') }}
                                                     </p>
                                                     <button
                                                         type="button"
-                                                        class="text-[11px] font-medium text-violet-800 underline-offset-4 hover:underline dark:text-violet-300"
+                                                        class="text-[11px] font-medium text-indigo-700 underline-offset-4 hover:underline dark:text-indigo-300"
                                                         (click)="clearSelectedLayoutCell()"
                                                     >
                                                         {{ t('visitaGuide.layoutCellBack') }}
                                                     </button>
                                                 </div>
-                                                <p class="mt-1 truncate text-xs text-stone-600 dark:text-stone-300">{{
+                                                <p class="mt-1 truncate text-xs text-zinc-600 dark:text-zinc-300">{{
                                                     selectedLayoutCellTitle()
                                                 }}</p>
                                                 <ng-container *ngTemplateOutlet="valueRulesButton"></ng-container>
                                                 @if (selectedLayoutTableColumns().length > 0) {
-                                                    <p class="mt-3 text-[11px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                                                    <p class="mt-3 text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">
                                                         {{ t('visitaGuide.layoutTableColumns') }}
                                                     </p>
-                                                    <p class="mt-1 text-[11px] text-stone-400">{{ t('visitaGuide.layoutTableAdapt') }}</p>
+                                                    <p class="mt-1 text-[11px] text-zinc-400">{{ t('visitaGuide.layoutTableAdapt') }}</p>
                                                     <div class="mt-2 space-y-1">
                                                         @for (column of selectedLayoutTableColumns(); track column.key; let first = $first; let last = $last) {
-                                                            <div class="flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 dark:border-amber-900 dark:bg-amber-950/30">
+                                                            <div class="flex items-center gap-1 rounded-lg border border-blue-200/90 bg-blue-50/70 px-2 py-1 dark:border-blue-900/60 dark:bg-blue-950/30">
                                                                 <input
                                                                     type="checkbox"
                                                                     [ngModel]="column.visible"
@@ -5256,7 +5257,7 @@
                                 class="flex items-start gap-3 rounded-2xl border border-stone-200/90 bg-[#fafaf9] p-4 dark:border-gray-800 dark:bg-gray-950/50"
                             >
                                 <span
-                                    class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+                                    class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
                                 >
                                     <mat-icon class="!h-4 !w-4 !text-[16px]">bolt</mat-icon>
                                 </span>
@@ -5670,13 +5671,13 @@
                     class="mr-1 flex h-7 items-center gap-1 rounded-md border px-1.5 text-[11px] font-semibold"
                     [ngClass]="
                         part === 'label'
-                            ? 'border-lime-500 bg-lime-100 text-lime-800 dark:bg-lime-950/60 dark:text-lime-200'
-                            : 'border-orange-400 bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-200'
+                            ? 'border-emerald-500 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'
+                            : 'border-blue-400 bg-blue-50 text-blue-800 dark:bg-blue-950/60 dark:text-blue-200'
                     "
                 >
                     <span
                         class="h-2.5 w-2.5 shrink-0 rounded-sm"
-                        [ngClass]="part === 'label' ? 'bg-lime-500' : 'bg-orange-400'"
+                        [ngClass]="part === 'label' ? 'bg-emerald-500' : 'bg-blue-500'"
                     ></span>
                     {{ t(layoutRoleTitleKey(part)) }}
                 </span>
@@ -5811,7 +5812,7 @@
                 </button>
                 <button
                     type="button"
-                    class="flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-[#7145d6] hover:bg-purple-50 dark:text-indigo-300 dark:hover:bg-indigo-950/50"
+                    class="flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-950/50"
                     [matTooltip]="t('visitaGuide.autoFormatBlock')"
                     [attr.aria-label]="t('visitaGuide.autoFormatBlock')"
                     (click)="smartFormatSelectedSection()"
@@ -6338,9 +6339,9 @@
                             class="mt-2 rounded-lg border px-2 py-2"
                             [ngClass]="
                                 role === 'label'
-                                    ? 'border-lime-500 bg-lime-50 dark:border-lime-500 dark:bg-lime-950/40'
+                                    ? 'border-emerald-400 bg-emerald-50/70 dark:border-emerald-500 dark:bg-emerald-950/40'
                                     : role === 'value'
-                                      ? 'border-orange-400 bg-orange-50 dark:border-orange-400 dark:bg-orange-950/40'
+                                      ? 'border-blue-400 bg-blue-50/70 dark:border-blue-400 dark:bg-blue-950/40'
                                       : 'border-transparent px-0 py-0'
                             "
                         >
@@ -6348,16 +6349,16 @@
                             class="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider"
                             [ngClass]="
                                 role === 'label'
-                                    ? 'text-lime-800 dark:text-lime-200'
+                                    ? 'text-emerald-800 dark:text-emerald-200'
                                     : role === 'value'
-                                      ? 'text-orange-800 dark:text-orange-200'
-                                      : 'text-stone-400'
+                                      ? 'text-blue-800 dark:text-blue-200'
+                                      : 'text-zinc-400'
                             "
                         >
                             @if (role === 'label' || role === 'value') {
                                 <span
                                     class="h-2.5 w-2.5 shrink-0 rounded-sm"
-                                    [ngClass]="role === 'label' ? 'bg-lime-500' : 'bg-orange-400'"
+                                    [ngClass]="role === 'label' ? 'bg-emerald-500' : 'bg-blue-500'"
                                 ></span>
                             }
                             {{ t(layoutRoleTitleKey(role)) }}
@@ -6420,7 +6421,7 @@
                         </div>
                     }
                     @if (selectedLayoutCellKey()) {
-                        <p class="mt-3 truncate text-[11px] font-semibold uppercase tracking-wider text-violet-700">
+                        <p class="mt-3 truncate text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                             {{ selectedLayoutCellTitle() }}
                         </p>
                         <span class="mt-2 block text-[11px] text-stone-500">{{
@@ -6518,12 +6519,12 @@
                             }
                         </div>
                         @if (selectedLayoutTableColumns().length > 0) {
-                            <p class="mt-3 text-[11px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                            <p class="mt-3 text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">
                                 {{ t('visitaGuide.layoutTableColumns') }}
                             </p>
                             <div class="mt-2 space-y-1">
                                 @for (column of selectedLayoutTableColumns(); track column.key; let first = $first; let last = $last) {
-                                    <div class="flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 dark:border-amber-900 dark:bg-amber-950/30">
+                                    <div class="flex items-center gap-1 rounded-lg border border-blue-200/90 bg-blue-50/70 px-2 py-1 dark:border-blue-900/60 dark:bg-blue-950/30">
                                         <input
                                             type="checkbox"
                                             [ngModel]="column.visible"
@@ -6750,16 +6751,16 @@
                                 </div>
                             }
                             @if (selected.type === 'dataTable' && selectedDataTableColumns().length > 0) {
-                                <p class="mt-3 text-[11px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                                <p class="mt-3 text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">
                                     {{ t('visitaGuide.layoutTableColumns') }}
                                 </p>
-                                <p class="mt-1 text-[11px] text-stone-400">{{ t('visitaGuide.layoutParamOrder') }}</p>
+                                <p class="mt-1 text-[11px] text-zinc-400">{{ t('visitaGuide.layoutParamOrder') }}</p>
                                 <div class="mt-2 max-h-40 space-y-1 overflow-y-auto">
                                     @for (column of selectedDataTableColumns(); track column.key; let first = $first; let last = $last) {
                                         <div
-                                            class="flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 dark:border-amber-900 dark:bg-amber-950/30"
+                                            class="flex items-center gap-1 rounded-lg border border-blue-200/90 bg-blue-50/70 px-2 py-1 dark:border-blue-900/60 dark:bg-blue-950/30"
                                             [class.ring-2]="selectedLayoutCellKey() === column.key"
-                                            [class.ring-amber-500]="selectedLayoutCellKey() === column.key"
+                                            [class.ring-blue-500]="selectedLayoutCellKey() === column.key"
                                         >
                                             <input
                                                 type="checkbox"
@@ -6806,8 +6807,8 @@
                                         <div
                                             cdkDrag
                                             class="flex cursor-pointer items-center gap-2 rounded-lg border px-2 py-1.5 text-xs text-stone-700 dark:text-stone-200"
-                                            [class.bg-amber-50]="item.kind === 'table'"
-                                            [class.dark:bg-amber-950]="item.kind === 'table'"
+                                            [class.bg-blue-50]="item.kind === 'table'"
+                                            [class.dark:bg-blue-950]="item.kind === 'table'"
                                             [class.bg-white]="item.kind !== 'table'"
                                             [class.dark:bg-gray-950]="item.kind !== 'table'"
                                             [class.border-stone-200]="true"
@@ -6827,7 +6828,7 @@
                                             />
                                             <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
                                             @if (item.kind === 'table') {
-                                                <span class="shrink-0 rounded-md bg-amber-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-950">
+                                                <span class="shrink-0 rounded-md bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-blue-800 dark:bg-blue-950/70 dark:text-blue-200">
                                                     {{ t('visitaGuide.layoutParamTable') }}
                                                 </span>
                                             }
@@ -6918,10 +6919,10 @@
                 @if (ctxSection.type === 'keyValueGrid' || ctxSection.type === 'dataTable') {
                     <button
                         type="button"
-                        class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-[#7145d6] hover:bg-purple-50 dark:text-indigo-300 dark:hover:bg-indigo-950/50"
+                        class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-indigo-600 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-950/50"
                         (click)="smartFormatSection(ctxSection.id); closeLayoutContextMenu(); $event.stopPropagation()"
                     >
-                        <mat-icon class="!h-4 !w-4 !text-base text-[#7145d6] dark:text-indigo-300">auto_fix_high</mat-icon>
+                        <mat-icon class="!h-4 !w-4 !text-base text-indigo-600 dark:text-indigo-300">auto_fix_high</mat-icon>
                         {{ t('visitaGuide.autoFormatBlock') }}
                     </button>
                 }
@@ -6973,10 +6974,10 @@
             @if (menu.sectionId || menu.overlay) {
                 <button
                     type="button"
-                    class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-red-600 hover:bg-red-50 dark:text-amber-300 dark:hover:bg-amber-400/15 dark:hover:text-amber-200"
+                    class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
                     (click)="deleteLayoutContextTarget(); $event.stopPropagation()"
                 >
-                    <mat-icon class="!h-4 !w-4 !text-base text-red-600 dark:text-amber-300">delete</mat-icon>
+                    <mat-icon class="!h-4 !w-4 !text-base text-rose-600 dark:text-rose-400">delete</mat-icon>
                     {{ t('visitaGuide.layoutContextDelete') }}
                 </button>
             }

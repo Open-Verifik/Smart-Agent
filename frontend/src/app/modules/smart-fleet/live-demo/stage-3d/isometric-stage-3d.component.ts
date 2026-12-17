@@ -355,8 +355,9 @@ export class IsometricStage3dComponent implements AfterViewInit, OnDestroy {
         host.appendChild(renderer.domElement);
         this.renderer = renderer;
 
+        renderer.setClearColor(0x000000, 0);
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color('#F4F6FA');
+        scene.background = null;
         this.scene = scene;
 
         // Orthographic isometric camera

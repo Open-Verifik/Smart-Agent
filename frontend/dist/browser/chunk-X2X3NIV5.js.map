@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/modules/proposal/proposal.routes.ts"],
+  "sourcesContent": ["import { Route } from '@angular/router';\n\nexport default [\n    {\n        path: ':token',\n        loadComponent: () =>\n            import('./proposal-viewer.component').then((m) => m.ProposalViewerComponent),\n    },\n] as Route[];\n"],
+  "mappings": ";;;AAEA,IAAA,0BAAe;EACX;IACI,MAAM;IACN,eAAe,MACX,OAAO,qBAA6B,EAAE,KAAK,CAAC,MAAM,EAAE,uBAAuB;;;",
+  "names": []
+}

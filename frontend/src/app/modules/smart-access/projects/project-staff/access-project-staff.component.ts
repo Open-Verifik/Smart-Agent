@@ -1,13 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { resolveDocsBaseUrl } from 'app/core/docs/verifik-docs-urls';
 import { StaffPermissionService } from 'app/core/permissions/staff-permission.service';
 import { CountryDialCode, CountryService } from 'app/core/services/country.service';
 import { SettingsService, StaffMember } from 'app/modules/settings/settings.service';
@@ -31,8 +30,6 @@ import type {
         CommonModule,
         RouterModule,
         ReactiveFormsModule,
-        MatButtonModule,
-        MatCheckboxModule,
         MatIconModule,
         MatProgressSpinnerModule,
         MatSnackBarModule,
@@ -61,9 +58,21 @@ export class AccessProjectStaffComponent implements OnInit {
 
     currentUserProjectMember = signal<EnrollProjectMember | null>(null);
     currentPage = signal(1);
+    inviteSearch = signal('');
     readonly itemsPerPage = 5;
     readonly roles: ProjectMemberRole[] = ['viewer', 'editor', 'admin'];
     selectedStaffIdMap: Record<string, StaffInviteRow> = {};
+
+    filteredStaffs = computed<StaffInviteRow[]>(() => {
+        const list = this.staffs();
+        const query = this.inviteSearch().trim().toLowerCase();
+        if (!query) return list;
+        return list.filter(
+            (staff) =>
+                (staff.name ?? '').toLowerCase().includes(query) ||
+                (staff.email ?? '').toLowerCase().includes(query)
+        );
+    });
 
     countryCodes: CountryDialCode[] = [];
     workspaceStaffForm: FormGroup;
@@ -186,21 +195,35 @@ export class AccessProjectStaffComponent implements OnInit {
         return m?.role === 'admin' || m?.role === 'owner' || this._permService.can('smartAccess', 'update');
     }
 
+    get selectedCount(): number {
+        return Object.keys(this.selectedStaffIdMap).length;
+    }
+
     get hasSelectedStaff(): boolean {
-        return Object.keys(this.selectedStaffIdMap).length > 0;
+        return this.selectedCount > 0;
     }
 
     get isAllSelected(): boolean {
-        const s = this.staffs();
-        return s.length > 0 && s.length === Object.keys(this.selectedStaffIdMap).length;
+        const visible = this.filteredStaffs();
+        return visible.length > 0 && visible.every((st) => !!this.selectedStaffIdMap[st._id]);
+    }
+
+    get hasSomeFilteredSelected(): boolean {
+        const visible = this.filteredStaffs();
+        return visible.some((st) => !!this.selectedStaffIdMap[st._id]);
     }
 
     get isSavingDisabled(): boolean {
         return !this.hasSelectedStaff || this.saving();
     }
 
+    onInviteSearchChange(value: string): void {
+        this.inviteSearch.set(value);
+        this.currentPage.set(1);
+    }
+
     paginatedStaff(): StaffInviteRow[] {
-        const s = this.staffs();
+        const s = this.filteredStaffs();
         const page = this.currentPage();
         return s.slice((page - 1) * this.itemsPerPage, page * this.itemsPerPage);
     }
@@ -217,15 +240,16 @@ export class AccessProjectStaffComponent implements OnInit {
     }
 
     get totalPages(): number {
-        return Math.ceil(this.staffs().length / this.itemsPerPage) || 0;
+        return Math.ceil(this.filteredStaffs().length / this.itemsPerPage) || 0;
     }
 
     docUrl(): string {
+        const base = resolveDocsBaseUrl();
         const lang = this._transloco.getActiveLang();
         const useEn = lang === 'fr' || lang !== 'es';
         return useEn
-            ? 'https://docs.verifik.co/team-and-access/overview-and-roles'
-            : 'https://docs.verifik.co/verifik-es/team-and-access/overview-and-roles';
+            ? `${base}/team-and-access/overview-and-roles`
+            : `${base}/verifik-es/team-and-access/overview-and-roles`;
     }
 
     canInvite(): boolean {
@@ -262,7 +286,7 @@ export class AccessProjectStaffComponent implements OnInit {
         if (!date) return '';
         const dt = DateTime.fromISO(date);
         if (!dt.isValid) return '';
-        return dt.toRelative() ?? '';
+        return dt.setLocale(this._transloco.getActiveLang() || 'en').toRelative() ?? '';
     }
 
     goBack(): void {
@@ -279,21 +303,20 @@ export class AccessProjectStaffComponent implements OnInit {
     }
 
     selectAll(): void {
-        const staffList = this.staffs();
+        const staffList = this.filteredStaffs();
         if (this.isAllSelected) {
-            this.selectedStaffIdMap = {};
             staffList.forEach((st) => {
+                delete this.selectedStaffIdMap[st._id];
                 st.selected = false;
             });
-            this.staffs.set([...staffList]);
+            this.staffs.set([...this.staffs()]);
             return;
         }
-        this.selectedStaffIdMap = {};
         staffList.forEach((st) => {
             this.selectedStaffIdMap[st._id] = st;
             st.selected = true;
         });
-        this.staffs.set([...staffList]);
+        this.staffs.set([...this.staffs()]);
     }
 
     toggleSelection(staff: StaffInviteRow): void {

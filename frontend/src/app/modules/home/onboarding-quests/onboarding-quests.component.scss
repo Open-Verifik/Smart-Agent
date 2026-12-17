@@ -1,21 +1,27 @@
 /* -------------------------------------------------------------------------
- * Gamified onboarding quest card (home right rail)
+ * Enterprise onboarding checklist card (home right rail)
  * ------------------------------------------------------------------------- */
 
 .quest-card {
-    --quest-surface: rgb(255, 255, 255);
-    --quest-well: rgb(248, 250, 252);
-    --quest-border: rgba(148, 163, 184, 0.22);
-    --quest-hairline: rgba(148, 163, 184, 0.18);
-    --quest-title: rgb(15, 23, 42);
-    --quest-text: rgb(51, 65, 85);
-    --quest-muted: rgb(100, 116, 139);
-    --quest-faint: rgb(148, 163, 184);
-    --quest-accent: rgb(79, 70, 229);
-    --quest-accent-soft: rgb(238, 242, 255);
-    --quest-track: rgb(226, 232, 240);
-    --quest-success: rgb(5, 150, 105);
+    --quest-surface: #ffffff;
+    --quest-well: #fafafa;
+    --quest-border: rgba(228, 228, 231, 0.85);
+    --quest-hairline: rgba(228, 228, 231, 0.8);
+    --quest-title: #18181b;
+    --quest-text: #3f3f46;
+    --quest-muted: #71717a;
+    --quest-faint: #a1a1aa;
+    --quest-obsidian: #18181b;
+    --quest-obsidian-hover: #27272a;
+    --quest-obsidian-ink: #ffffff;
+    --quest-accent: #4f46e5;
+    --quest-accent-border: rgba(199, 210, 254, 0.9);
+    --quest-accent-soft: rgba(238, 242, 255, 0.85);
+    --quest-track: #e4e4e7;
+    --quest-success: #059669;
+    --quest-success-border: rgba(167, 243, 208, 0.9);
     --quest-success-soft: rgba(16, 185, 129, 0.12);
+    --quest-danger: #e11d48;
 
     display: flex;
     flex-direction: column;
@@ -24,31 +30,35 @@
     border: 1px solid var(--quest-border);
     border-radius: 16px;
     background: var(--quest-surface);
-    box-shadow:
-        0 1px 2px rgba(15, 23, 42, 0.04),
-        0 8px 24px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04);
 }
 
 .dark .quest-card {
-    --quest-surface: rgb(30, 41, 59);
-    --quest-well: rgba(15, 23, 42, 0.55);
-    --quest-border: rgba(148, 163, 184, 0.18);
-    --quest-hairline: rgba(148, 163, 184, 0.14);
-    --quest-title: rgb(248, 250, 252);
-    --quest-text: rgb(226, 232, 240);
-    --quest-muted: rgb(148, 163, 184);
-    --quest-faint: rgb(100, 116, 139);
-    --quest-accent: rgb(129, 140, 248);
-    --quest-accent-soft: rgba(79, 70, 229, 0.18);
-    --quest-track: rgb(51, 65, 85);
-    --quest-success: rgb(52, 211, 153);
+    --quest-surface: rgba(24, 24, 27, 0.9);
+    --quest-well: rgba(9, 9, 11, 0.55);
+    --quest-border: #27272a;
+    --quest-hairline: rgba(63, 63, 70, 0.7);
+    --quest-title: #fafafa;
+    --quest-text: #d4d4d8;
+    --quest-muted: #a1a1aa;
+    --quest-faint: #71717a;
+    --quest-obsidian: #f4f4f5;
+    --quest-obsidian-hover: #ffffff;
+    --quest-obsidian-ink: #18181b;
+    --quest-accent: #818cf8;
+    --quest-accent-border: rgba(55, 48, 163, 0.65);
+    --quest-accent-soft: rgba(30, 27, 75, 0.45);
+    --quest-track: #27272a;
+    --quest-success: #34d399;
+    --quest-success-border: rgba(6, 95, 70, 0.7);
     --quest-success-soft: rgba(16, 185, 129, 0.16);
+    --quest-danger: #fb7185;
 
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 .quest-card--complete {
-    border-color: var(--quest-success-soft);
+    border-color: var(--quest-success-border);
 }
 
 /* -------------------------------------------------------------------------
@@ -82,7 +92,7 @@
 
 .quest-ring__fill {
     fill: none;
-    stroke: var(--quest-accent);
+    stroke: var(--quest-obsidian);
     stroke-width: 7;
     stroke-linecap: round;
     transition: stroke-dashoffset 900ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -101,6 +111,7 @@
     color: var(--quest-title);
     font-size: 1.05rem;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
     line-height: 72px;
 }
 
@@ -118,7 +129,8 @@
     margin: 0;
     color: var(--quest-title);
     font-size: 0.9375rem;
-    font-weight: 700;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     line-height: 1.25;
 }
 
@@ -126,6 +138,7 @@
     margin: 0.25rem 0 0;
     color: var(--quest-muted);
     font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
     line-height: 1.35;
 }
 
@@ -151,19 +164,20 @@
 .quest-reward__amount {
     color: var(--quest-success);
     font-size: 1rem;
-    font-weight: 800;
-    letter-spacing: -0.01em;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    font-variant-numeric: tabular-nums;
 }
 
 .quest-reward__note {
     flex: 1 1 100%;
     color: var(--quest-muted);
     font-size: 0.6875rem;
-    line-height: 1.3;
+    line-height: 1.35;
 }
 
 /* -------------------------------------------------------------------------
- * Milestone track
+ * Milestone track — obsidian progress bar + emerald reached markers
  * ------------------------------------------------------------------------- */
 
 .quest-track {
@@ -172,7 +186,7 @@
 }
 
 .quest-track__bar {
-    height: 8px;
+    height: 7px;
     border-radius: 9999px;
     background: var(--quest-track);
     overflow: hidden;
@@ -181,18 +195,18 @@
 .quest-track__fill {
     height: 100%;
     border-radius: 9999px;
-    background: linear-gradient(90deg, rgb(99, 102, 241), rgb(168, 85, 247));
+    background: var(--quest-obsidian);
     transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .quest-card--complete .quest-track__fill {
-    background: linear-gradient(90deg, rgb(16, 185, 129), rgb(52, 211, 153));
+    background: var(--quest-success);
 }
 
 .quest-track__markers {
     position: absolute;
     inset: 0 0 auto 0;
-    height: 8px;
+    height: 7px;
 }
 
 .quest-marker {
@@ -222,13 +236,17 @@
 }
 
 .quest-marker--reached {
-    background: rgb(251, 191, 36);
-    color: rgb(120, 53, 15);
-    transform: translate(-50%, -50%) scale(1.08);
+    background: var(--quest-success);
+    color: #ffffff;
+    transform: translate(-50%, -50%) scale(1.06);
+}
+
+.dark .quest-marker--reached {
+    color: #09090b;
 }
 
 /* -------------------------------------------------------------------------
- * Error banner
+ * Error banner (rose)
  * ------------------------------------------------------------------------- */
 
 .quest-error {
@@ -236,21 +254,25 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
-    border: 1px solid rgba(220, 38, 38, 0.25);
+    border: 1px solid rgba(254, 205, 211, 0.9);
     border-radius: 10px;
-    background: rgba(254, 242, 242, 0.9);
-    color: rgb(185, 28, 28);
+    background: #fff1f2;
+    color: #be123c;
     font-size: 0.75rem;
 
     .mat-icon {
-        color: rgb(220, 38, 38);
+        color: #e11d48;
     }
 }
 
 .dark .quest-error {
-    background: rgba(153, 27, 27, 0.2);
-    border-color: rgba(248, 113, 113, 0.3);
-    color: rgb(252, 165, 165);
+    background: rgba(76, 5, 25, 0.45);
+    border-color: rgba(159, 18, 57, 0.65);
+    color: #fda4af;
+
+    .mat-icon {
+        color: #fb7185;
+    }
 }
 
 /* -------------------------------------------------------------------------
@@ -274,8 +296,9 @@
 
 .quest-list__more {
     margin: 0.125rem 0 0;
-    color: var(--quest-faint);
+    color: var(--quest-muted);
     font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
     text-align: center;
 }
 
@@ -287,18 +310,44 @@
     animation: quest-row-in 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
     animation-delay: calc(var(--quest-row-index, 0) * 70ms);
     transition:
-        border-color 200ms ease,
-        transform 200ms ease;
+        border-color 180ms ease,
+        background-color 180ms ease;
+
+    &:hover {
+        border-color: #d4d4d8;
+    }
+}
+
+.dark .quest-row:hover {
+    border-color: #3f3f46;
+}
+
+.quest-row--active {
+    border-color: var(--quest-accent-border);
+    background: linear-gradient(
+        90deg,
+        rgba(238, 242, 255, 0.85) 0%,
+        rgba(239, 246, 255, 0.65) 55%,
+        #ffffff 100%
+    );
 
     &:hover {
         border-color: var(--quest-accent);
     }
 }
 
-.quest-row--active {
-    border-color: var(--quest-accent);
-    background: var(--quest-accent-soft);
-    box-shadow: 0 0 0 3px var(--quest-accent-soft);
+.dark .quest-row--active {
+    border-color: var(--quest-accent-border);
+    background: linear-gradient(
+        90deg,
+        rgba(30, 27, 75, 0.45) 0%,
+        rgba(15, 23, 42, 0.85) 55%,
+        rgba(24, 24, 27, 0.9) 100%
+    );
+
+    &:hover {
+        border-color: var(--quest-accent);
+    }
 }
 
 .quest-row__head {
@@ -312,7 +361,7 @@
     color: var(--quest-faint);
 
     &[data-status='STUCK'] {
-        color: rgb(245, 158, 11);
+        color: var(--quest-danger);
     }
 
     &[data-status='STARTED'],
@@ -345,7 +394,7 @@
     transition: color 150ms ease;
 
     &:hover {
-        color: var(--quest-accent);
+        color: var(--quest-title);
     }
 }
 
@@ -358,12 +407,13 @@
 }
 
 .quest-chip {
-    padding: 0.125rem 0.4rem;
+    padding: 0.125rem 0.45rem;
     border-radius: 6px;
     background: var(--quest-success-soft);
     color: var(--quest-success);
     font-size: 0.625rem;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
 }
 
 .quest-chip--active {
@@ -372,7 +422,7 @@
 }
 
 .quest-row__status-label {
-    color: var(--quest-faint);
+    color: var(--quest-muted);
     font-size: 0.6875rem;
 }
 
@@ -382,27 +432,27 @@
 
 .quest-row__cta {
     margin-left: auto;
-    padding: 0.3rem 0.7rem;
+    padding: 0.32rem 0.72rem;
     border: 0;
     border-radius: 8px;
-    background: var(--quest-accent);
-    color: #ffffff;
+    background: var(--quest-obsidian);
+    color: var(--quest-obsidian-ink);
     font-family: inherit;
     font-size: 0.6875rem;
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: filter 150ms ease;
+    transition: background-color 150ms ease;
 
     &:hover {
-        filter: brightness(1.08);
+        background: var(--quest-obsidian-hover);
         text-decoration: none;
     }
 }
 
 /* -------------------------------------------------------------------------
- * Trophy (all quests complete)
+ * Trophy (all quests complete — emerald architectural state)
  * ------------------------------------------------------------------------- */
 
 .quest-trophy {
@@ -411,7 +461,7 @@
     align-items: center;
     gap: 0.35rem;
     padding: 1rem 0.75rem;
-    border: 1px dashed var(--quest-success);
+    border: 1px solid var(--quest-success-border);
     border-radius: 12px;
     background: var(--quest-success-soft);
     text-align: center;
@@ -423,18 +473,21 @@
     justify-content: center;
     width: 44px;
     height: 44px;
-    border-radius: 9999px;
-    background: linear-gradient(135deg, rgb(251, 191, 36), rgb(245, 158, 11));
-    color: rgb(120, 53, 15);
-    box-shadow: 0 6px 16px -6px rgba(245, 158, 11, 0.7);
+    border-radius: 12px;
+    background: var(--quest-success);
+    color: #ffffff;
     animation: quest-trophy-pop 620ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+.dark .quest-trophy__badge {
+    color: #09090b;
 }
 
 .quest-trophy__title {
     margin: 0;
     color: var(--quest-title);
     font-size: 0.875rem;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .quest-trophy__body {

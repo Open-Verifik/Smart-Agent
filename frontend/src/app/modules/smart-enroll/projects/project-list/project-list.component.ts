@@ -60,6 +60,7 @@ import type {
     EnrollProjectFlow,
     EnrollProjectMember,
 } from '../smart-enroll-projects.types';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import { isIncompleteSmartAccessWizard, resumeStepIndex } from 'app/modules/smart-access/projects/setup/smart-access-setup-draft.util';
 
 @Component({
@@ -81,6 +82,7 @@ import { isIncompleteSmartAccessWizard, resumeStepIndex } from 'app/modules/smar
         TeamFilterSelectComponent,
         UnifiedCreditChipComponent,
         UsageQuotaPreviewComponent,
+        VerifikDocsLinkComponent,
     ],
     templateUrl: './project-list.component.html',
     styleUrls: ['./project-list.component.scss'],
@@ -104,13 +106,59 @@ export class ProjectListComponent implements OnInit {
     selectedTeam = signal('');
     availableTeams = signal<TeamDto[]>([]);
     modeFilter = signal<EnrollModeFilter>('all');
+    searchQuery = signal('');
+    statusFilter = signal<'all' | 'active' | 'draft'>('all');
+    viewMode = signal<'cards' | 'table'>('cards');
     billingGuardError = signal<BillingGuardError | null>(null);
     seedingDemo = signal(false);
 
-    readonly filteredProjects = computed(() => {
-        const filter = this.modeFilter();
-        return this.projects().filter((project) => matchesEnrollModeFilter(project, filter));
+    readonly statusCounts = computed(() => {
+        const all = this.projects();
+        let active = 0;
+        let draft = 0;
+        for (const project of all) {
+            if (this.isDraftFlow(this.currentFlow(project))) {
+                draft += 1;
+            } else {
+                active += 1;
+            }
+        }
+        return { total: all.length, active, draft };
     });
+
+    readonly filteredProjects = computed(() => {
+        const mode = this.modeFilter();
+        const status = this.statusFilter();
+        const query = this.searchQuery().trim().toLowerCase();
+
+        return this.projects().filter((project) => {
+            if (!matchesEnrollModeFilter(project, mode)) {
+                return false;
+            }
+            if (status !== 'all') {
+                const draft = this.isDraftFlow(this.currentFlow(project));
+                if (status === 'active' && draft) return false;
+                if (status === 'draft' && !draft) return false;
+            }
+            if (query) {
+                const name = (project.name || '').toLowerCase();
+                const id = (project._id || '').toLowerCase();
+                const teamName = (this.teamBadge(project)?.name || '').toLowerCase();
+                if (!name.includes(query) && !id.includes(query) && !teamName.includes(query)) {
+                    return false;
+                }
+            }
+            return true;
+        });
+    });
+
+    readonly hasActiveFilters = computed(
+        () =>
+            this.searchQuery().trim().length > 0 ||
+            this.statusFilter() !== 'all' ||
+            this.modeFilter() !== 'all' ||
+            this.selectedTeam().length > 0
+    );
 
     readonly hasHumanIdProjects = computed(() =>
         this.projects().some((project) => resolveEnrollModeBadge(project) !== 'full_kyc')
@@ -118,6 +166,36 @@ export class ProjectListComponent implements OnInit {
 
     setModeFilter(filter: EnrollModeFilter): void {
         this.modeFilter.set(filter);
+    }
+
+    setStatusFilter(status: 'all' | 'active' | 'draft'): void {
+        this.statusFilter.set(status);
+    }
+
+    setViewMode(mode: 'cards' | 'table'): void {
+        this.viewMode.set(mode);
+    }
+
+    onSearchInput(value: string): void {
+        this.searchQuery.set(value);
+    }
+
+    clearSearch(): void {
+        this.searchQuery.set('');
+    }
+
+    clearFilters(): void {
+        this.searchQuery.set('');
+        this.statusFilter.set('all');
+        this.modeFilter.set('all');
+        if (this.selectedTeam()) {
+            this.onTeamFilterChange('');
+        }
+    }
+
+    shortId(id?: string): string {
+        if (!id) return '';
+        return id.length > 14 ? `${id.slice(0, 6)}…${id.slice(-4)}` : id;
     }
 
     onTeamFilterChange(teamId: string): void {

@@ -248,7 +248,8 @@
       "apiKeys": "API 密钥与生产环境",
       "team": "团队、子团队与角色",
       "workspaceSettings": "工作区设置与保留策略",
-      "smartReportsResults": "报告运行与结果"
+      "smartReportsResults": "报告运行与结果",
+      "supportTickets": "支持与工单"
     },
     "restricted": {
       "title": "访问受限",

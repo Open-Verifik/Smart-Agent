@@ -1,96 +1,105 @@
-<section class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+<section class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0">
-            <h2 class="text-base font-semibold text-stone-900 dark:text-white">
+            <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
                 {{ 'smartFleet.groups.title' | transloco }}
             </h2>
-            <p class="mt-1 max-w-2xl text-sm text-stone-500 dark:text-stone-400">
+            <p class="mt-1 max-w-2xl text-xs text-zinc-500 dark:text-zinc-400 sm:text-sm">
                 {{ 'smartFleet.groups.subtitle' | transloco }}
             </p>
         </div>
-        <div class="flex shrink-0 flex-wrap items-center gap-3">
+        <div class="flex shrink-0 flex-wrap items-center gap-2.5">
             <div
                 *ngIf="!selectedGroup() && groupNames().length"
-                class="inline-flex rounded-xl border border-stone-200 bg-stone-50 p-0.5 dark:border-gray-700 dark:bg-gray-950"
+                class="inline-flex rounded-xl border border-zinc-200/90 bg-zinc-100/80 p-0.5 dark:border-zinc-700 dark:bg-zinc-950"
             >
                 <button
                     type="button"
                     (click)="setView('list')"
-                    class="flex h-9 w-9 items-center justify-center rounded-lg transition-colors"
+                    class="flex h-8 w-8 items-center justify-center rounded-lg transition-colors"
                     [ngClass]="
                         view() === 'list'
-                            ? 'bg-amber-600 text-white dark:bg-amber-500 dark:text-gray-950'
-                            : 'text-stone-500 dark:text-stone-400'
+                            ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                            : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
                     "
                     [matTooltip]="'smartFleet.groups.viewList' | transloco"
                     [attr.aria-label]="'smartFleet.groups.viewList' | transloco"
                 >
-                    <mat-icon class="icon-size-5">view_list</mat-icon>
+                    <mat-icon
+                        class="!h-4 !w-4 !text-[16px]"
+                        [ngClass]="view() === 'list' ? '!text-white dark:!text-zinc-900' : ''"
+                    >
+                        view_list
+                    </mat-icon>
                 </button>
                 <button
                     type="button"
                     (click)="setView('icons')"
-                    class="flex h-9 w-9 items-center justify-center rounded-lg transition-colors"
+                    class="flex h-8 w-8 items-center justify-center rounded-lg transition-colors"
                     [ngClass]="
                         view() === 'icons'
-                            ? 'bg-amber-600 text-white dark:bg-amber-500 dark:text-gray-950'
-                            : 'text-stone-500 dark:text-stone-400'
+                            ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                            : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
                     "
                     [matTooltip]="'smartFleet.groups.viewIcons' | transloco"
                     [attr.aria-label]="'smartFleet.groups.viewIcons' | transloco"
                 >
-                    <mat-icon class="icon-size-5">grid_view</mat-icon>
+                    <mat-icon
+                        class="!h-4 !w-4 !text-[16px]"
+                        [ngClass]="view() === 'icons' ? '!text-white dark:!text-zinc-900' : ''"
+                    >
+                        grid_view
+                    </mat-icon>
                 </button>
             </div>
             <a
                 routerLink="/smart-fleet/watch-rules"
                 [queryParams]="{ scope: 'fleet' }"
-                class="text-sm font-semibold text-amber-700 underline-offset-4 hover:text-amber-800 hover:underline dark:text-amber-400 dark:hover:text-amber-300"
+                class="text-xs font-semibold text-zinc-700 underline-offset-4 transition-colors hover:text-zinc-950 hover:underline dark:text-zinc-300 dark:hover:text-white"
             >
                 {{ 'smartFleet.groups.fleetRules' | transloco }}
             </a>
             <button
                 *ngIf="!selectedGroup()"
-                mat-flat-button
                 type="button"
                 (click)="promptCreateGroup()"
-                class="fleet-tactile-btn rounded-xl !bg-amber-600 !px-5 !py-2 !text-white hover:!bg-amber-700 dark:!bg-amber-500 dark:!text-gray-950 dark:hover:!bg-amber-400"
+                class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
             >
-                <mat-icon class="mr-1 icon-size-5">add</mat-icon>
-                {{ 'smartFleet.groups.create' | transloco }}
+                <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900">add</mat-icon>
+                <span>{{ 'smartFleet.groups.create' | transloco }}</span>
             </button>
         </div>
     </div>
 
     <div class="mt-4 flex justify-center py-8" *ngIf="isLoading()">
-        <span class="text-sm text-stone-500 dark:text-stone-400">{{ 'smartFleet.rules.boardLoading' | transloco }}</span>
+        <span class="text-sm text-zinc-500 dark:text-zinc-400">{{ 'smartFleet.rules.boardLoading' | transloco }}</span>
     </div>
 
     <ng-container *ngIf="!isLoading() && !selectedGroup()">
         <p
             *ngIf="!groupNames().length"
-            class="mt-6 rounded-2xl border border-dashed border-stone-300 px-4 py-8 text-center text-sm text-stone-500 dark:border-gray-700 dark:text-stone-400"
+            class="mt-6 rounded-2xl border border-dashed border-zinc-300/90 px-4 py-10 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400"
         >
             {{ 'smartFleet.groups.emptyList' | transloco }}
         </p>
 
         <ul
             *ngIf="groupNames().length && view() === 'list'"
-            class="mt-4 divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 dark:divide-gray-800 dark:border-gray-800"
+            class="mt-4 divide-y divide-zinc-200/80 overflow-hidden rounded-xl border border-zinc-200/85 dark:divide-zinc-800 dark:border-zinc-800"
         >
-            <li *ngFor="let group of groupNames()" class="flex items-center gap-2 bg-white dark:bg-gray-900">
+            <li *ngFor="let group of groupNames()" class="flex items-center gap-2 bg-white dark:bg-zinc-900/90">
                 <button
                     #listIconTrigger="matMenuTrigger"
                     type="button"
                     [matMenuTriggerFor]="iconMenu"
                     (click)="iconTarget.set(group)"
                     (menuOpened)="iconMenuTrigger = listIconTrigger"
-                    class="ml-3 flex h-10 w-12 shrink-0 items-center justify-center rounded-xl"
-                    [style.background]="colorOf(group) + '22'"
+                    class="ml-3 flex h-9 w-11 shrink-0 items-center justify-center rounded-xl"
+                    [style.background]="colorOf(group) + '1a'"
                     [style.color]="colorOf(group)"
                     [attr.aria-label]="'smartFleet.groups.pickIcon' | transloco"
                 >
-                    <fleet-vehicle-icon [icon]="iconOf(group)" class="h-6 w-9"></fleet-vehicle-icon>
+                    <fleet-vehicle-icon [icon]="iconOf(group)" class="h-5 w-8"></fleet-vehicle-icon>
                 </button>
                 <button
                     #listColorTrigger="matMenuTrigger"
@@ -98,21 +107,21 @@
                     [matMenuTriggerFor]="colorMenu"
                     (click)="colorTarget.set(group)"
                     (menuOpened)="colorMenuTrigger = listColorTrigger"
-                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
                     [attr.aria-label]="'smartFleet.groups.pickColor' | transloco"
                 >
-                    <span class="h-5 w-5 rounded-full" [style.background]="colorOf(group)"></span>
+                    <span class="h-4 w-4 rounded-full" [style.background]="colorOf(group)"></span>
                 </button>
                 <button
                     type="button"
                     (click)="openGroup(group)"
-                    class="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-stone-50 dark:hover:bg-gray-800/60"
+                    class="flex min-w-0 flex-1 items-center justify-between gap-3 px-3 py-3 text-left transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
                 >
                     <span class="min-w-0">
-                        <span class="block truncate text-sm font-semibold text-stone-900 dark:text-white">{{
+                        <span class="block truncate text-sm font-semibold text-zinc-900 dark:text-white">{{
                             group
                         }}</span>
-                        <span class="text-xs text-stone-500 dark:text-stone-400"
+                        <span class="text-xs text-zinc-500 dark:text-zinc-400"
                             >{{ vehiclesIn(group).length }}
                             {{ 'smartFleet.nav.assets' | transloco | lowercase }}</span
                         >
@@ -120,30 +129,30 @@
                 </button>
                 <button
                     type="button"
-                    class="text-stone-400 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200"
+                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                     [matTooltip]="'smartFleet.groups.viewVehicles' | transloco"
                     [attr.aria-label]="'smartFleet.groups.viewVehicles' | transloco"
                     (click)="openGroup(group)"
                 >
-                    <mat-icon class="icon-size-5">visibility</mat-icon>
+                    <mat-icon class="!h-4.5 !w-4.5 !text-[18px]">visibility</mat-icon>
                 </button>
                 <button
                     type="button"
-                    class="text-stone-400 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200"
+                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                     [matTooltip]="'smartFleet.groups.editName' | transloco"
                     [attr.aria-label]="'smartFleet.groups.editName' | transloco"
                     (click)="promptRenameGroup(group)"
                 >
-                    <mat-icon class="icon-size-5">drive_file_rename_outline</mat-icon>
+                    <mat-icon class="!h-4.5 !w-4.5 !text-[18px]">drive_file_rename_outline</mat-icon>
                 </button>
                 <button
                     type="button"
-                    class="mr-2 text-stone-400 hover:text-red-600 dark:text-stone-400 dark:hover:text-red-400"
+                    class="mr-2 inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-zinc-500 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
                     [matTooltip]="'smartFleet.groups.delete' | transloco"
                     [attr.aria-label]="'smartFleet.groups.delete' | transloco"
                     (click)="deleteGroup(group)"
                 >
-                    <mat-icon class="icon-size-5">delete</mat-icon>
+                    <mat-icon class="!h-4.5 !w-4.5 !text-[18px]">delete</mat-icon>
                 </button>
             </li>
         </ul>
@@ -151,22 +160,22 @@
         <ul *ngIf="groupNames().length && view() === 'icons'" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
             <li
                 *ngFor="let group of groupNames()"
-                class="fleet-card-interactive relative overflow-hidden rounded-2xl border border-stone-200 bg-white dark:border-gray-800 dark:bg-gray-950"
+                class="fleet-card-interactive relative overflow-hidden rounded-xl border border-zinc-200/85 bg-white dark:border-zinc-800 dark:bg-zinc-950"
             >
                 <button
                     type="button"
                     (click)="openGroup(group)"
-                    class="flex w-full flex-col items-center gap-2 px-3 pb-4 pt-5 text-center transition-colors hover:bg-stone-50 dark:hover:bg-gray-800/60"
+                    class="flex w-full flex-col items-center gap-2 px-3 pb-4 pt-6 text-center transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900/70"
                 >
                     <span
-                        class="flex h-16 w-20 items-center justify-center rounded-2xl"
-                        [style.background]="colorOf(group) + '22'"
+                        class="flex h-14 w-18 items-center justify-center rounded-xl"
+                        [style.background]="colorOf(group) + '1a'"
                         [style.color]="colorOf(group)"
                     >
-                        <fleet-vehicle-icon [icon]="iconOf(group)" class="h-10 w-16"></fleet-vehicle-icon>
+                        <fleet-vehicle-icon [icon]="iconOf(group)" class="h-9 w-14"></fleet-vehicle-icon>
                     </span>
-                    <span class="w-full truncate text-sm font-semibold text-stone-900 dark:text-white">{{ group }}</span>
-                    <span class="text-xs text-stone-500 dark:text-stone-400"
+                    <span class="w-full truncate text-sm font-semibold text-zinc-900 dark:text-white">{{ group }}</span>
+                    <span class="text-xs text-zinc-500 dark:text-zinc-400"
                         >{{ vehiclesIn(group).length }}
                         {{ 'smartFleet.nav.assets' | transloco | lowercase }}</span
                     >
@@ -186,12 +195,12 @@
                     </button>
                     <button
                         type="button"
-                        class="flex h-7 w-7 items-center justify-center rounded-full text-stone-400 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200"
+                        class="flex h-7 w-7 items-center justify-center rounded-full text-zinc-400 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-200"
                         [matTooltip]="'smartFleet.groups.editName' | transloco"
                         [attr.aria-label]="'smartFleet.groups.editName' | transloco"
                         (click)="promptRenameGroup(group)"
                     >
-                        <mat-icon class="icon-size-4">drive_file_rename_outline</mat-icon>
+                        <mat-icon class="!h-4 !w-4 !text-[16px]">drive_file_rename_outline</mat-icon>
                     </button>
                     <button
                         #gridIconTrigger="matMenuTrigger"
@@ -199,20 +208,20 @@
                         [matMenuTriggerFor]="iconMenu"
                         (click)="iconTarget.set(group)"
                         (menuOpened)="iconMenuTrigger = gridIconTrigger"
-                        class="flex h-7 w-7 items-center justify-center rounded-full text-stone-400 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200"
+                        class="flex h-7 w-7 items-center justify-center rounded-full text-zinc-400 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-200"
                         [matTooltip]="'smartFleet.groups.pickIcon' | transloco"
                         [attr.aria-label]="'smartFleet.groups.pickIcon' | transloco"
                     >
-                        <mat-icon class="icon-size-4">edit</mat-icon>
+                        <mat-icon class="!h-4 !w-4 !text-[16px]">edit</mat-icon>
                     </button>
                     <button
                         type="button"
-                        class="flex h-7 w-7 items-center justify-center rounded-full text-stone-400 hover:text-red-600 dark:text-stone-400 dark:hover:text-red-400"
+                        class="flex h-7 w-7 items-center justify-center rounded-full text-zinc-400 hover:text-rose-600 dark:text-zinc-500 dark:hover:text-rose-400"
                         [matTooltip]="'smartFleet.groups.delete' | transloco"
                         [attr.aria-label]="'smartFleet.groups.delete' | transloco"
                         (click)="deleteGroup(group)"
                     >
-                        <mat-icon class="icon-size-4">delete</mat-icon>
+                        <mat-icon class="!h-4 !w-4 !text-[16px]">delete</mat-icon>
                     </button>
                 </div>
             </li>
@@ -223,26 +232,26 @@
         <button
             type="button"
             (click)="closeGroup()"
-            class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white"
+            class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
         >
-            <mat-icon class="icon-size-4">arrow_back</mat-icon>
+            <mat-icon class="!h-4 !w-4 !text-[16px]">arrow_back</mat-icon>
             {{ 'smartFleet.groups.back' | transloco }}
         </button>
 
         <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <h3 class="inline-flex items-center gap-2 text-lg font-semibold text-stone-900 dark:text-white">
+            <h3 class="inline-flex items-center gap-2 text-lg font-semibold text-zinc-900 dark:text-white">
                 <button
                     #detailIconTrigger="matMenuTrigger"
                     type="button"
                     [matMenuTriggerFor]="iconMenu"
                     (click)="iconTarget.set(group)"
                     (menuOpened)="iconMenuTrigger = detailIconTrigger"
-                    class="flex h-10 w-12 items-center justify-center rounded-xl"
-                    [style.background]="colorOf(group) + '22'"
+                    class="flex h-9 w-11 items-center justify-center rounded-xl"
+                    [style.background]="colorOf(group) + '1a'"
                     [style.color]="colorOf(group)"
                     [attr.aria-label]="'smartFleet.groups.pickIcon' | transloco"
                 >
-                    <fleet-vehicle-icon [icon]="iconOf(group)" class="h-6 w-9"></fleet-vehicle-icon>
+                    <fleet-vehicle-icon [icon]="iconOf(group)" class="h-5 w-8"></fleet-vehicle-icon>
                 </button>
                 <button
                     #detailColorTrigger="matMenuTrigger"
@@ -250,7 +259,7 @@
                     [matMenuTriggerFor]="colorMenu"
                     (click)="colorTarget.set(group)"
                     (menuOpened)="colorMenuTrigger = detailColorTrigger"
-                    class="flex h-8 w-8 items-center justify-center rounded-full"
+                    class="flex h-7 w-7 items-center justify-center rounded-full"
                     [attr.aria-label]="'smartFleet.groups.pickColor' | transloco"
                 >
                     <span class="h-4 w-4 rounded-full" [style.background]="colorOf(group)"></span>
@@ -258,93 +267,97 @@
                 {{ group }}
                 <button
                     type="button"
-                    class="text-stone-400 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200"
+                    class="text-zinc-400 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-200"
                     [matTooltip]="'smartFleet.groups.editName' | transloco"
                     [attr.aria-label]="'smartFleet.groups.editName' | transloco"
                     (click)="promptRenameGroup(group)"
                 >
-                    <mat-icon class="icon-size-5">drive_file_rename_outline</mat-icon>
+                    <mat-icon class="!h-4.5 !w-4.5 !text-[18px]">drive_file_rename_outline</mat-icon>
                 </button>
             </h3>
             <div class="flex items-center gap-3">
                 <a
                     routerLink="/smart-fleet/watch-rules"
                     [queryParams]="{ group: group }"
-                    class="text-sm font-semibold text-amber-700 hover:underline dark:text-amber-400"
+                    class="text-xs font-semibold text-zinc-700 underline-offset-4 hover:text-zinc-950 hover:underline dark:text-zinc-300 dark:hover:text-white"
                 >
                     {{ 'smartFleet.groups.rules' | transloco }}
                 </a>
                 <button
                     type="button"
-                    class="text-stone-400 hover:text-red-600 dark:text-stone-400 dark:hover:text-red-400"
+                    class="text-zinc-400 hover:text-rose-600 dark:text-zinc-500 dark:hover:text-rose-400"
                     [matTooltip]="'smartFleet.groups.delete' | transloco"
                     [attr.aria-label]="'smartFleet.groups.delete' | transloco"
                     (click)="deleteGroup(group)"
                 >
-                    <mat-icon class="icon-size-5">delete</mat-icon>
+                    <mat-icon class="!h-4.5 !w-4.5 !text-[18px]">delete</mat-icon>
                 </button>
             </div>
         </div>
 
-        <div class="mt-4 rounded-2xl border border-stone-200 p-4 dark:border-gray-800">
+        <div class="mt-4 rounded-xl border border-zinc-200/85 p-4 dark:border-zinc-800">
             <div class="flex items-center justify-between gap-3">
-                <h4 class="text-sm font-semibold text-stone-900 dark:text-white">
+                <h4 class="text-sm font-semibold text-zinc-900 dark:text-white">
                     {{ 'smartFleet.groups.membersTitle' | transloco }}
                 </h4>
-                <button mat-stroked-button type="button" class="rounded-xl" (click)="toggleAdding()">
-                    <mat-icon class="mr-1 icon-size-5">{{ adding() ? 'close' : 'add' }}</mat-icon>
-                    {{ 'smartFleet.groups.addVehiclesTitle' | transloco }}
+                <button
+                    type="button"
+                    (click)="toggleAdding()"
+                    class="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                >
+                    <mat-icon class="!h-4 !w-4 !text-[16px]">{{ adding() ? 'close' : 'add' }}</mat-icon>
+                    <span>{{ 'smartFleet.groups.addVehiclesTitle' | transloco }}</span>
                 </button>
             </div>
 
             <div
                 *ngIf="adding()"
-                class="mt-4 rounded-2xl border border-stone-200 bg-stone-50 p-4 dark:border-gray-700 dark:bg-gray-950"
+                class="mt-4 rounded-xl border border-zinc-200/85 bg-zinc-50/70 p-4 dark:border-zinc-800 dark:bg-zinc-950/70"
             >
-                <p *ngIf="!ungrouped().length" class="text-sm text-stone-500 dark:text-stone-400">
+                <p *ngIf="!ungrouped().length" class="text-sm text-zinc-500 dark:text-zinc-400">
                     {{ 'smartFleet.groups.noUngrouped' | transloco }}
                 </p>
                 <ng-container *ngIf="ungrouped().length">
-                    <p class="text-sm font-semibold text-stone-900 dark:text-white">
+                    <p class="text-sm font-semibold text-zinc-900 dark:text-white">
                         {{ 'smartFleet.groups.addSeveral' | transloco }}
                     </p>
-                    <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">{{ 'smartFleet.groups.addSeveralHint' | transloco }}</p>
+                    <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{{ 'smartFleet.groups.addSeveralHint' | transloco }}</p>
                     <div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                         <ng-container *ngFor="let kind of identifierKinds">
-                        <button
-                            *ngIf="ungroupedOf(kind).length"
-                            type="button"
-                            class="flex items-center gap-3 rounded-xl border border-stone-200 bg-white px-3 py-3 text-left transition-colors hover:border-amber-400 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-amber-500"
-                            (click)="addAllOfKind(kind)"
-                        >
-                            <span
-                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-                                [ngClass]="
-                                    kind === 'plateOnly'
-                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
-                                        : kind === 'vin'
-                                          ? 'bg-stone-100 text-stone-700 dark:bg-gray-800 dark:text-stone-300'
-                                          : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
-                                "
+                            <button
+                                *ngIf="ungroupedOf(kind).length"
+                                type="button"
+                                class="flex items-center gap-3 rounded-xl border border-zinc-200/85 bg-white px-3 py-2.5 text-left transition-colors hover:border-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-300"
+                                (click)="addAllOfKind(kind)"
                             >
-                                <mat-icon class="icon-size-5">{{
-                                    kind === 'vin' ? 'qr_code_2' : kind === 'plate' || kind === 'driver' ? 'badge' : 'directions_car'
-                                }}</mat-icon>
-                            </span>
-                            <span class="min-w-0">
-                                <span class="block truncate text-sm font-semibold text-stone-900 dark:text-white">{{
-                                    (kind === 'driver' ? 'smartFleet.drivers.tabDrivers' : 'smartFleet.groups.kind.' + kind) | transloco
-                                }}</span>
-                                <span class="text-xs text-stone-500 dark:text-stone-400">{{
-                                    'smartFleet.groups.availableCount'
-                                        | transloco: { count: ungroupedOf(kind).length }
-                                }}</span>
-                            </span>
-                        </button>
+                                <span
+                                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                                    [ngClass]="
+                                        kind === 'plateOnly'
+                                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                                            : kind === 'vin'
+                                              ? 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
+                                              : 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300'
+                                    "
+                                >
+                                    <mat-icon class="!h-4.5 !w-4.5 !text-[18px]">{{
+                                        kind === 'vin' ? 'qr_code_2' : kind === 'plate' || kind === 'driver' ? 'badge' : 'directions_car'
+                                    }}</mat-icon>
+                                </span>
+                                <span class="min-w-0">
+                                    <span class="block truncate text-xs font-semibold text-zinc-900 dark:text-white">{{
+                                        (kind === 'driver' ? 'smartFleet.drivers.tabDrivers' : 'smartFleet.groups.kind.' + kind) | transloco
+                                    }}</span>
+                                    <span class="text-[11px] text-zinc-500 dark:text-zinc-400">{{
+                                        'smartFleet.groups.availableCount'
+                                            | transloco: { count: ungroupedOf(kind).length }
+                                    }}</span>
+                                </span>
+                            </button>
                         </ng-container>
                     </div>
 
-                    <p class="mb-2 mt-5 text-sm font-semibold text-stone-900 dark:text-white">
+                    <p class="mb-2 mt-5 text-sm font-semibold text-zinc-900 dark:text-white">
                         {{ 'smartFleet.groups.pickOne' | transloco }}
                     </p>
                     <input
@@ -353,21 +366,20 @@
                         [ngModel]="vehicleQuery()"
                         (ngModelChange)="vehicleQuery.set($event)"
                         [placeholder]="'smartFleet.groups.searchVehicles' | transloco"
-                        class="mb-3 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:focus:border-amber-400"
+                        class="mb-3 w-full rounded-xl border border-zinc-200/90 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-zinc-300"
                     />
-                    <p *ngIf="!filteredUngrouped().length" class="text-sm text-stone-500 dark:text-stone-400">
+                    <p *ngIf="!filteredUngrouped().length" class="text-sm text-zinc-500 dark:text-zinc-400">
                         {{ 'smartFleet.groups.noSearchMatch' | transloco }}
                     </p>
                     <ul class="flex max-h-64 flex-col gap-2 overflow-auto">
                         <li
                             *ngFor="let asset of filteredUngrouped()"
-                            class="flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-900"
+                            class="flex items-center justify-between gap-3 rounded-xl border border-zinc-200/85 bg-white px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900"
                         >
                             <ng-container *ngTemplateOutlet="vehicleChip; context: { asset: asset }"></ng-container>
                             <button
-                                mat-stroked-button
                                 type="button"
-                                class="shrink-0 rounded-xl"
+                                class="shrink-0 rounded-lg border border-zinc-200/90 bg-white px-3 py-1 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                                 (click)="addVehicle(asset)"
                             >
                                 {{ 'smartFleet.groups.addVehicle' | transloco }}
@@ -377,18 +389,18 @@
                 </ng-container>
             </div>
 
-            <p *ngIf="!vehiclesIn(group).length" class="px-1 py-6 text-center text-sm text-stone-500 dark:text-stone-400">
+            <p *ngIf="!vehiclesIn(group).length" class="px-1 py-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
                 {{ 'smartFleet.groups.noMembers' | transloco }}
             </p>
             <ul class="mt-3 flex flex-col gap-2" *ngIf="vehiclesIn(group).length">
                 <li
                     *ngFor="let asset of vehiclesIn(group)"
-                    class="flex items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-950"
+                    class="flex items-center justify-between gap-2 rounded-xl border border-zinc-200/85 bg-white px-3 py-2 dark:border-zinc-800 dark:bg-zinc-950"
                 >
                     <ng-container *ngTemplateOutlet="vehicleChip; context: { asset: asset }"></ng-container>
                     <button
                         type="button"
-                        class="text-xs font-medium text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white"
+                        class="text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
                         (click)="removeVehicle(asset)"
                     >
                         {{ 'smartFleet.groups.removeVehicle' | transloco }}
@@ -397,12 +409,13 @@
             </ul>
         </div>
     </ng-container>
+
     <mat-menu #colorMenu="matMenu">
         <div class="flex max-w-[220px] flex-wrap gap-2 px-3 py-2" (click)="$event.stopPropagation()">
             <button
                 *ngFor="let swatch of groupColors"
                 type="button"
-                class="h-7 w-7 rounded-full border-2 border-transparent"
+                class="h-7 w-7 rounded-full border-2 border-transparent transition-transform hover:scale-110"
                 [style.background]="swatch"
                 (click)="colorTarget() && setColor(colorTarget()!, swatch)"
             ></button>
@@ -413,10 +426,10 @@
             <button
                 *ngFor="let mark of groupIcons"
                 type="button"
-                class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-stone-800 hover:bg-stone-100 dark:text-stone-100 dark:hover:bg-gray-700"
+                class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs font-medium text-zinc-800 hover:bg-zinc-100 dark:text-zinc-100 dark:hover:bg-zinc-800"
                 [ngClass]="
                     iconTarget() && iconOf(iconTarget()!) === mark
-                        ? 'bg-stone-100 dark:bg-gray-700'
+                        ? 'bg-zinc-100 dark:bg-zinc-800'
                         : ''
                 "
                 (click)="iconTarget() && setIcon(iconTarget()!, mark)"
@@ -435,15 +448,15 @@
 <ng-template #vehicleChip let-asset="asset">
     <div class="flex min-w-0 flex-1 items-center gap-2.5">
         <span
-            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-stone-600 dark:bg-gray-800 dark:text-stone-300"
+            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
         >
-            <mat-icon class="icon-size-4">{{ asset.type === 'driver' ? 'badge' : 'directions_car' }}</mat-icon>
+            <mat-icon class="!h-4 !w-4 !text-[16px]">{{ asset.type === 'driver' ? 'badge' : 'directions_car' }}</mat-icon>
         </span>
         <div class="min-w-0 flex-1">
-            <p class="truncate font-mono text-sm font-semibold text-stone-900 dark:text-white">
+            <p class="truncate font-mono text-sm font-semibold text-zinc-900 dark:text-white">
                 {{ assetIdentifier(asset) }}
             </p>
-            <p class="truncate text-xs text-stone-500 dark:text-stone-400">
+            <p class="truncate text-xs text-zinc-500 dark:text-zinc-400">
                 {{ (asset.type === 'driver' ? 'smartFleet.assets.assetTypeDriver' : 'smartFleet.groups.kind.' + kindOf(asset)) | transloco }}
                 <ng-container *ngIf="asset.nickname"> · {{ asset.nickname }}</ng-container>
             </p>

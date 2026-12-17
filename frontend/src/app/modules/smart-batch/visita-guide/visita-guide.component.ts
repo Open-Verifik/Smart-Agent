@@ -1850,7 +1850,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             case 'failed':
                 return 'bg-red-500 text-white';
             case 'skipped':
-                return 'bg-amber-400 text-white';
+                return 'bg-indigo-500 text-white';
             default:
                 return 'border border-stone-200 bg-stone-50 text-stone-400';
         }
@@ -1867,7 +1867,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             case 'failed':
                 return 'border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/30';
             case 'skipped':
-                return 'border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30';
+                return 'border-indigo-200 bg-indigo-50 dark:border-indigo-900 dark:bg-indigo-950/30';
             default:
                 return 'border-stone-200 bg-white dark:border-gray-800 dark:bg-gray-900/50';
         }
@@ -2371,7 +2371,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             sent: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300',
             delivered: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300',
             generated: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300',
-            generating: 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300',
+            generating: 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300',
             pending: 'bg-stone-100 text-stone-600 dark:bg-gray-800 dark:text-stone-300',
             failed: 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300',
             bounced: 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300',
@@ -7925,18 +7925,18 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
     layoutRolePanelClass(role: ReportTextRole): string {
         if (role === 'label') {
-            return 'mt-3 rounded-xl border border-lime-500 bg-lime-50 p-3 dark:border-lime-500 dark:bg-lime-950/40';
+            return 'mt-3 rounded-xl border border-emerald-400 bg-emerald-50/70 p-3 dark:border-emerald-500 dark:bg-emerald-950/40';
         }
         if (role === 'value') {
-            return 'mt-3 rounded-xl border border-orange-400 bg-orange-50 p-3 dark:border-orange-400 dark:bg-orange-950/40';
+            return 'mt-3 rounded-xl border border-blue-400 bg-blue-50/70 p-3 dark:border-blue-400 dark:bg-blue-950/40';
         }
-        return 'mt-3 rounded-xl border border-cyan-300 bg-cyan-50 p-3 dark:border-cyan-800 dark:bg-cyan-950/40';
+        return 'mt-3 rounded-xl border border-indigo-300 bg-indigo-50/70 p-3 dark:border-indigo-800 dark:bg-indigo-950/40';
     }
 
     layoutRoleHeadingClass(role: ReportTextRole): string {
-        if (role === 'label') return 'text-[11px] font-semibold uppercase tracking-wider text-lime-800 dark:text-lime-300';
-        if (role === 'value') return 'text-[11px] font-semibold uppercase tracking-wider text-orange-800 dark:text-orange-300';
-        return 'text-[11px] font-semibold uppercase tracking-wider text-cyan-800 dark:text-cyan-300';
+        if (role === 'label') return 'text-[11px] font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300';
+        if (role === 'value') return 'text-[11px] font-semibold uppercase tracking-wider text-blue-800 dark:text-blue-300';
+        return 'text-[11px] font-semibold uppercase tracking-wider text-indigo-800 dark:text-indigo-300';
     }
 
     private _layoutRole(role: ReportTextRole) {

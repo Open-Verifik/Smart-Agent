@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/modules/smart-enroll/biometrics/http-params.util.ts"],
+  "sourcesContent": ["import { HttpParams } from '@angular/common/http';\n\n/** Builds HttpParams supporting array values (e.g. in_code, in_collections). */\nexport const toHttpParams = (params: Record<string, unknown>): HttpParams => {\n    let out = new HttpParams();\n\n    for (const [key, value] of Object.entries(params)) {\n        if (value === undefined || value === null || value === '') continue;\n\n        if (Array.isArray(value)) {\n            value.forEach((item) => {\n                if (item !== undefined && item !== null && `${item}` !== '') {\n                    out = out.append(key, String(item));\n                }\n            });\n            continue;\n        }\n\n        out = out.set(key, String(value));\n    }\n\n    return out;\n};\n"],
+  "mappings": ";;;;;AAGO,IAAM,eAAe,CAAC,WAA+C;AACxE,MAAI,MAAM,IAAI,WAAU;AAExB,aAAW,CAAC,KAAK,KAAK,KAAK,OAAO,QAAQ,MAAM,GAAG;AAC/C,QAAI,UAAU,UAAa,UAAU,QAAQ,UAAU;AAAI;AAE3D,QAAI,MAAM,QAAQ,KAAK,GAAG;AACtB,YAAM,QAAQ,CAAC,SAAQ;AACnB,YAAI,SAAS,UAAa,SAAS,QAAQ,GAAG,IAAI,OAAO,IAAI;AACzD,gBAAM,IAAI,OAAO,KAAK,OAAO,IAAI,CAAC;QACtC;MACJ,CAAC;AACD;IACJ;AAEA,UAAM,IAAI,IAAI,KAAK,OAAO,KAAK,CAAC;EACpC;AAEA,SAAO;AACX;",
+  "names": []
+}

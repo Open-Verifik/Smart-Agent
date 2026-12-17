@@ -21,45 +21,71 @@
 </plan-change-dialog>
 
 <div
-    class="subscription-page flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950"
+    class="subscription-page flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950"
 >
-    <!-- Header -->
-    <header
-        class="border-b border-stone-200/90 bg-white/90 px-5 py-6 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90 md:px-8 md:py-8"
-    >
-        <div class="mx-auto flex w-full max-w-7xl flex-col gap-5">
-            <div
-                class="flex flex-wrap items-center text-xs font-medium leading-none text-stone-500 dark:text-stone-400"
+    <!-- Full-Bleed Monochrome Enterprise Header -->
+    <header class="border-b border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+        <div class="mx-auto flex w-full max-w-7xl flex-col gap-4 px-5 py-5 md:px-7 md:py-6">
+            <!-- Breadcrumb -->
+            <nav
+                aria-label="Breadcrumb"
+                class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400"
             >
                 <a
                     routerLink="/home"
-                    class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
+                    class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
                 >
                     Verifik
                 </a>
                 <mat-icon
-                    class="icon-size-4 mx-2 text-stone-400"
+                    class="icon-size-4 mx-1.5 text-zinc-400"
                     svgIcon="heroicons_solid:chevron-right"
+                    aria-hidden="true"
                 ></mat-icon>
-                <span class="cursor-default text-stone-600 dark:text-stone-300">
+                <a
+                    routerLink="/add-credits"
+                    class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
+                >
+                    Billing
+                </a>
+                <mat-icon
+                    class="icon-size-4 mx-1.5 text-zinc-400"
+                    svgIcon="heroicons_solid:chevron-right"
+                    aria-hidden="true"
+                ></mat-icon>
+                <span class="font-semibold text-zinc-900 dark:text-white" aria-current="page">
                     {{ 'subscriptionPlans.badge' | transloco }}
                 </span>
-            </div>
+            </nav>
 
-            <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                <div class="max-w-2xl">
-                    <h1
-                        class="text-2xl font-semibold tracking-tight text-stone-950 dark:text-white md:text-3xl"
-                    >
-                        <ng-container *ngIf="!currentSubscription">{{
-                            'subscriptionPlans.title' | transloco
-                        }}</ng-container>
-                        <ng-container *ngIf="currentSubscription">{{
-                            'subscriptionPlans.titleWithPlan' | transloco
-                        }}</ng-container>
-                    </h1>
+            <!-- Title + Contextual Docs + Interval Toggle / Actions -->
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div class="min-w-0 max-w-2xl">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h1
+                            class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white md:text-2xl"
+                        >
+                            <ng-container *ngIf="!currentSubscription">{{
+                                'subscriptionPlans.title' | transloco
+                            }}</ng-container>
+                            <ng-container *ngIf="currentSubscription">{{
+                                'subscriptionPlans.titleWithPlan' | transloco
+                            }}</ng-container>
+                        </h1>
+                        <verifik-docs-link topic="plansAndPricing" />
+                        <span
+                            *ngIf="sandboxModeEnabled"
+                            class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/90 bg-indigo-50/90 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-800 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-200"
+                        >
+                            <span
+                                class="h-1.5 w-1.5 rounded-full bg-emerald-500"
+                                aria-hidden="true"
+                            ></span>
+                            Sandbox · $0.00
+                        </span>
+                    </div>
                     <p
-                        class="mt-2 text-sm leading-6 text-stone-500 dark:text-stone-400 md:text-base"
+                        class="mt-1 text-xs leading-5 text-zinc-500 dark:text-zinc-400 sm:text-sm"
                     >
                         <ng-container *ngIf="!currentSubscription">{{
                             'subscriptionPlans.subtitle' | transloco
@@ -70,64 +96,111 @@
                     </p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-3" *ngIf="currentSubscription">
-                    <button
-                        type="button"
-                        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-stone-200 px-4 text-sm font-medium text-stone-800 transition hover:bg-stone-50 dark:border-gray-700 dark:text-stone-100 dark:hover:bg-gray-800"
-                        (click)="manageBilling()"
+                <!-- Right Toolbar: Interval Segmented Toggle & Plan Actions -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Monthly | Yearly Obsidian Segmented Toggle (Explore view) -->
+                    <div
+                        *ngIf="currentView === 'explore'"
+                        role="group"
+                        aria-label="Billing interval"
+                        class="inline-flex items-center rounded-xl border border-zinc-200/90 bg-zinc-100/90 p-1 text-xs font-semibold dark:border-zinc-800 dark:bg-zinc-900"
                     >
-                        <mat-icon class="!h-4 !w-4 !text-base">settings</mat-icon>
-                        <span>{{ 'subscriptionPlans.manageBilling' | transloco }}</span>
-                    </button>
-                    <button
-                        type="button"
-                        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-stone-950 px-4 text-sm font-medium text-white transition hover:bg-stone-800 dark:bg-white dark:text-stone-950 dark:hover:bg-stone-200"
-                        (click)="currentView === 'current' ? switchToExplore() : switchToCurrent()"
-                    >
-                        <mat-icon class="!h-4 !w-4 !text-base">{{
-                            currentView === 'current' ? 'compare_arrows' : 'arrow_back'
-                        }}</mat-icon>
-                        <span>
-                            {{
-                                (currentView === 'current'
-                                    ? 'subscriptionPlans.changePlan'
-                                    : 'subscriptionPlans.backToCurrentPlan'
-                                ) | transloco
-                            }}
-                        </span>
-                    </button>
+                        <button
+                            type="button"
+                            [attr.aria-pressed]="selectedInterval === 'month'"
+                            class="inline-flex min-h-[32px] items-center justify-center rounded-lg px-3.5 py-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-1 dark:focus-visible:ring-zinc-100"
+                            [ngClass]="
+                                selectedInterval === 'month'
+                                    ? 'bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900'
+                                    : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                            "
+                            (click)="changeInterval('month')"
+                        >
+                            {{ 'subscriptionPlans.monthly' | transloco }}
+                        </button>
+                        <button
+                            type="button"
+                            [attr.aria-pressed]="selectedInterval === 'year'"
+                            class="inline-flex min-h-[32px] items-center justify-center gap-1.5 rounded-lg px-3.5 py-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-1 dark:focus-visible:ring-zinc-100"
+                            [ngClass]="
+                                selectedInterval === 'year'
+                                    ? 'bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900'
+                                    : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                            "
+                            (click)="changeInterval('year')"
+                        >
+                            <span>{{ 'subscriptionPlans.yearly' | transloco }}</span>
+                            <span
+                                class="inline-flex rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide tabular-nums text-white"
+                                >{{ 'subscriptionPlans.save20' | transloco }}</span
+                            >
+                        </button>
+                    </div>
+
+                    <ng-container *ngIf="currentSubscription">
+                        <button
+                            type="button"
+                            class="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3.5 text-xs font-semibold text-zinc-700 shadow-xs transition-colors hover:bg-zinc-50 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus-visible:ring-zinc-100"
+                            (click)="manageBilling()"
+                        >
+                            <mat-icon class="!h-4 !w-4 !text-[16px]" aria-hidden="true">settings</mat-icon>
+                            <span>{{ 'subscriptionPlans.manageBilling' | transloco }}</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-4 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-950"
+                            (click)="currentView === 'current' ? switchToExplore() : switchToCurrent()"
+                        >
+                            <mat-icon
+                                class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900"
+                                aria-hidden="true"
+                                >{{
+                                    currentView === 'current' ? 'compare_arrows' : 'arrow_back'
+                                }}</mat-icon
+                            >
+                            <span>
+                                {{
+                                    (currentView === 'current'
+                                        ? 'subscriptionPlans.changePlan'
+                                        : 'subscriptionPlans.backToCurrentPlan'
+                                    ) | transloco
+                                }}
+                            </span>
+                        </button>
+                    </ng-container>
                 </div>
             </div>
         </div>
     </header>
 
-    <main class="flex flex-auto flex-col px-5 py-8 md:px-8 md:py-10">
+    <main class="flex flex-auto flex-col px-5 py-7 md:px-7 md:py-8">
         <div class="mx-auto flex w-full max-w-7xl flex-col gap-6">
+            <!-- Bring-Back Promo Banner (Indigo/Blue Enterprise Gradient) -->
             <section
                 *ngIf="showBringBackPromoBanner"
-                class="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-orange-50/80 px-5 py-5 dark:border-amber-900/60 dark:from-amber-950/50 dark:via-gray-950 dark:to-gray-950 md:px-6"
+                class="rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-5 py-5 shadow-xs dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 md:px-6"
             >
                 <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div class="flex min-w-0 flex-1 items-start gap-3">
+                    <div class="flex min-w-0 flex-1 items-start gap-3.5">
                         <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-600/15 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300"
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-200/80 bg-indigo-100/80 text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/70 dark:text-indigo-300"
                         >
-                            <mat-icon>local_offer</mat-icon>
+                            <mat-icon aria-hidden="true">local_offer</mat-icon>
                         </div>
                         <div class="min-w-0 space-y-1.5">
                             <p
-                                class="inline-flex rounded-full border border-amber-200/90 bg-amber-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-950 dark:border-amber-800 dark:bg-amber-900/50 dark:text-amber-200"
+                                class="inline-flex rounded-full border border-indigo-200/90 bg-white/85 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-indigo-800 dark:border-indigo-800/70 dark:bg-indigo-950/70 dark:text-indigo-200"
                             >
                                 {{ 'subscriptionPlans.promo.bringBack.badge' | transloco }}
                             </p>
-                            <h2 class="text-base font-semibold text-amber-950 dark:text-amber-50">
+                            <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
                                 {{
                                     'subscriptionPlans.promo.bringBack.titleFirstMonth'
                                         | transloco: { multiplier: bringBackOffer?.multiplier || 2 }
                                 }}
                             </h2>
                             <p
-                                class="text-sm leading-relaxed text-amber-950/90 dark:text-amber-100/90"
+                                class="text-sm leading-relaxed tabular-nums text-zinc-700 dark:text-zinc-300"
                             >
                                 {{
                                     'subscriptionPlans.promo.bringBack.bodyFirstMonth'
@@ -138,7 +211,7 @@
                                               }
                                 }}
                             </p>
-                            <p class="text-sm font-semibold text-amber-950 dark:text-amber-50">
+                            <p class="text-xs font-semibold tabular-nums text-indigo-800 dark:text-indigo-200">
                                 {{
                                     'subscriptionPlans.promo.bringBack.deadline'
                                         | transloco
@@ -158,42 +231,42 @@
             <section
                 *ngIf="showWhatsNewBillingCard"
                 data-testid="whats-new-billing-card"
-                class="relative overflow-hidden rounded-2xl border border-sky-200/90 bg-gradient-to-r from-sky-50 via-blue-50/75 to-indigo-50/80 px-5 py-4 shadow-sm dark:border-sky-900/60 dark:from-sky-950/50 dark:via-blue-950/40 dark:to-indigo-950/40 md:px-6"
+                class="relative overflow-hidden rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-5 py-4 shadow-xs dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 md:px-6"
             >
                 <div class="flex items-start justify-between gap-4">
-                    <div class="flex min-w-0 items-start gap-3">
+                    <div class="flex min-w-0 items-start gap-3.5">
                         <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-600/15 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300"
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-200/80 bg-indigo-100/80 text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/70 dark:text-indigo-300"
                         >
-                            <mat-icon>auto_awesome</mat-icon>
+                            <mat-icon aria-hidden="true">auto_awesome</mat-icon>
                         </div>
                         <div class="min-w-0 space-y-1.5">
                             <span
-                                class="inline-flex items-center rounded-full border border-sky-200 bg-white/80 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-sky-800 dark:border-sky-800 dark:bg-sky-950/70 dark:text-sky-200"
+                                class="inline-flex items-center rounded-full border border-indigo-200/90 bg-white/85 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-indigo-800 dark:border-indigo-800/70 dark:bg-indigo-950/70 dark:text-indigo-200"
                             >
                                 What's New in Your Billing
                             </span>
-                            <h2 class="text-base font-semibold text-sky-950 dark:text-sky-50">
+                            <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
                                 What's New: One Global Subscription &amp; Lower Biometric Pricing
                             </h2>
-                            <p class="text-sm leading-relaxed text-sky-900/85 dark:text-sky-100/85">
+                            <p class="text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
                                 One plan now unlocks discounts across SmartCheck, SmartFleet, SmartEnroll, SmartAccess, HumanID, and SmartBusiness — with zero separate per-product subscriptions.
                             </p>
-                            <div class="flex flex-wrap gap-2 pt-1 text-xs font-medium text-sky-900 dark:text-sky-100">
-                                <span class="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 ring-1 ring-sky-200/80 dark:bg-gray-900/60 dark:ring-sky-800/70">
-                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-sky-600 dark:text-sky-300">savings</mat-icon>
+                            <div class="flex flex-wrap gap-2 pt-1 text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                                <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-1 tabular-nums dark:border-indigo-800/60 dark:bg-zinc-900/80">
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-indigo-600 dark:text-indigo-400" aria-hidden="true">savings</mat-icon>
                                     Lower HumanID (from $0.070) &amp; Scan Agent OCR (from $0.025)
                                 </span>
-                                <span class="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 ring-1 ring-sky-200/80 dark:bg-gray-900/60 dark:ring-sky-800/70">
-                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-sky-600 dark:text-sky-300">verified</mat-icon>
+                                <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-1 dark:border-indigo-800/60 dark:bg-zinc-900/80">
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-emerald-600 dark:text-emerald-400" aria-hidden="true">verified</mat-icon>
                                     Zero double-billing MAU waiver for HumanID Active Users
                                 </span>
-                                <span class="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 ring-1 ring-sky-200/80 dark:bg-gray-900/60 dark:ring-sky-800/70">
-                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-sky-600 dark:text-sky-300">event_available</mat-icon>
+                                <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-1 tabular-nums dark:border-indigo-800/60 dark:bg-zinc-900/80">
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-blue-600 dark:text-blue-400" aria-hidden="true">event_available</mat-icon>
                                     Top-up credits valid for 12 months
                                 </span>
-                                <span class="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 ring-1 ring-sky-200/80 dark:bg-gray-900/60 dark:ring-sky-800/70">
-                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-sky-600 dark:text-sky-300">shield</mat-icon>
+                                <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-1 tabular-nums dark:border-indigo-800/60 dark:bg-zinc-900/80">
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-indigo-600 dark:text-indigo-400" aria-hidden="true">shield</mat-icon>
                                     60-day face-storage grace for legacy accounts
                                 </span>
                             </div>
@@ -201,51 +274,52 @@
                     </div>
                     <button
                         type="button"
-                        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sky-700/80 transition hover:bg-sky-100 hover:text-sky-950 dark:text-sky-300 dark:hover:bg-sky-900/60"
+                        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-indigo-100/70 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-zinc-400 dark:hover:bg-indigo-900/50 dark:hover:text-white"
                         aria-label="Dismiss billing update"
                         (click)="dismissWhatsNewBillingCard()"
                     >
-                        <mat-icon class="!h-4 !w-4 !text-[18px]">close</mat-icon>
+                        <mat-icon class="!h-4 !w-4 !text-[18px]" aria-hidden="true">close</mat-icon>
                     </button>
                 </div>
             </section>
+
             <!-- ================================================== -->
             <!-- CURRENT PLAN VIEW                                   -->
             <!-- ================================================== -->
             <ng-container *ngIf="currentView === 'current' && currentSubscription">
                 <!-- Current Plan Card -->
                 <section
-                    class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70 md:p-6"
+                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6"
                 >
                     <div class="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
                         <div class="flex items-start gap-4">
                             <div
-                                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200"
+                                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200/85 bg-zinc-50 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200"
                             >
-                                <mat-icon>verified</mat-icon>
+                                <mat-icon aria-hidden="true">verified</mat-icon>
                             </div>
                             <div>
                                 <span
-                                    class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.18em] text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/40 dark:text-emerald-300"
+                                    class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/90 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/40 dark:text-emerald-300"
                                 >
-                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
                                     {{ 'subscriptionPlans.activePlan' | transloco }}
                                 </span>
                                 <h2
-                                    class="mt-2 text-xl font-semibold text-stone-950 dark:text-white"
+                                    class="mt-2 text-xl font-semibold tracking-tight text-zinc-900 dark:text-white"
                                 >
                                     {{ currentSubscription.name }}
                                 </h2>
                                 <div class="mt-1 flex items-baseline gap-1">
                                     <span
-                                        class="text-3xl font-semibold tracking-tight text-stone-950 dark:text-white"
+                                        class="text-3xl font-bold tabular-nums tracking-tight text-zinc-900 dark:text-white"
                                         >${{
                                             currentSubscription.amount ||
                                                 currentSubscription.subscriptionPlan.amount
                                                 | number: '1.0-0'
                                         }}</span
                                     >
-                                    <span class="text-sm text-stone-500 dark:text-stone-400">
+                                    <span class="text-sm text-zinc-500 dark:text-zinc-400">
                                         /{{
                                             'subscriptionPlans.interval.' +
                                                 currentSubscription.subscriptionPlan.interval
@@ -260,39 +334,39 @@
                             class="grid grid-cols-1 gap-3 sm:grid-cols-3 md:max-w-md md:grid-cols-3"
                         >
                             <div
-                                class="rounded-xl border border-stone-200 p-3 dark:border-gray-800"
+                                class="rounded-xl border border-zinc-200/85 bg-zinc-50/60 p-3 dark:border-zinc-800 dark:bg-zinc-950/50"
                             >
                                 <span
-                                    class="text-[11px] font-medium uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400"
+                                    class="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
                                 >
                                     {{ 'subscriptionPlans.started' | transloco }}
                                 </span>
-                                <p class="mt-1 text-sm font-medium text-stone-950 dark:text-white">
+                                <p class="mt-1 text-sm font-medium tabular-nums text-zinc-900 dark:text-white">
                                     {{ currentSubscription.startDate | date: 'mediumDate' }}
                                 </p>
                             </div>
                             <div
-                                class="rounded-xl border border-stone-200 p-3 dark:border-gray-800"
+                                class="rounded-xl border border-zinc-200/85 bg-zinc-50/60 p-3 dark:border-zinc-800 dark:bg-zinc-950/50"
                             >
                                 <span
-                                    class="text-[11px] font-medium uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400"
+                                    class="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
                                 >
                                     {{ 'subscriptionPlans.renews' | transloco }}
                                 </span>
-                                <p class="mt-1 text-sm font-medium text-stone-950 dark:text-white">
+                                <p class="mt-1 text-sm font-medium tabular-nums text-zinc-900 dark:text-white">
                                     {{ currentSubscription.endDate | date: 'mediumDate' }}
                                 </p>
                             </div>
                             <div
-                                class="rounded-xl border border-stone-200 p-3 dark:border-gray-800"
+                                class="rounded-xl border border-zinc-200/85 bg-zinc-50/60 p-3 dark:border-zinc-800 dark:bg-zinc-950/50"
                             >
                                 <span
-                                    class="text-[11px] font-medium uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400"
+                                    class="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
                                 >
                                     {{ 'subscriptionPlans.status' | transloco }}
                                 </span>
                                 <p
-                                    class="mt-1 text-sm font-medium"
+                                    class="mt-1 text-sm font-semibold"
                                     *ngIf="currentSubscription.autoRenew"
                                 >
                                     <span class="text-emerald-600 dark:text-emerald-400">
@@ -300,10 +374,10 @@
                                     </span>
                                 </p>
                                 <p
-                                    class="mt-1 text-sm font-medium"
+                                    class="mt-1 text-sm font-semibold"
                                     *ngIf="!currentSubscription.autoRenew"
                                 >
-                                    <span class="text-amber-600 dark:text-amber-400">
+                                    <span class="text-rose-600 dark:text-rose-400">
                                         {{ 'subscriptionPlans.statusCanceling' | transloco }}
                                     </span>
                                 </p>
@@ -315,9 +389,9 @@
                 <!-- Features Card -->
                 <section
                     *ngIf="currentSubscription && currentPlanHasIncludedBenefits"
-                    class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70 md:p-6"
+                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6"
                 >
-                    <h3 class="text-base font-semibold text-stone-950 dark:text-white">
+                    <h3 class="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
                         {{ 'subscriptionPlans.whatsIncluded' | transloco }}
                     </h3>
                     <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -326,15 +400,16 @@
                         >
                             <div
                                 *ngIf="feature.key !== 'OCR'"
-                                class="flex items-center gap-2 text-sm text-stone-700 dark:text-stone-200"
+                                class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-200"
                             >
                                 <mat-icon
-                                    class="!h-4 !w-4 !text-base text-emerald-600 dark:text-emerald-400"
+                                    class="!h-4 !w-4 shrink-0 !text-base text-emerald-600 dark:text-emerald-400"
+                                    aria-hidden="true"
                                     >check_circle</mat-icon
                                 >
                                 <span>{{ 'pricing.' + feature.key | transloco }}</span>
                                 <span
-                                    class="ml-auto text-xs font-medium text-stone-500 dark:text-stone-400"
+                                    class="ml-auto text-xs font-medium tabular-nums text-zinc-500 dark:text-zinc-400"
                                     *ngIf="feature.value && !isBoolean(feature.value)"
                                     >{{ feature.value }}</span
                                 >
@@ -347,15 +422,16 @@
                         >
                             <div
                                 *ngIf="feature.key !== 'OCR'"
-                                class="flex items-center gap-2 text-sm text-stone-700 dark:text-stone-200"
+                                class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-200"
                             >
                                 <mat-icon
-                                    class="!h-4 !w-4 !text-base text-emerald-600 dark:text-emerald-400"
+                                    class="!h-4 !w-4 shrink-0 !text-base text-emerald-600 dark:text-emerald-400"
+                                    aria-hidden="true"
                                     >check_circle</mat-icon
                                 >
                                 <span>{{ 'pricing.' + feature.key | transloco }}</span>
                                 <span
-                                    class="ml-auto text-xs font-medium text-stone-500 dark:text-stone-400"
+                                    class="ml-auto text-xs font-medium tabular-nums text-zinc-500 dark:text-zinc-400"
                                     *ngIf="feature.value && !isBoolean(feature.value)"
                                     >{{ feature.value }}</span
                                 >
@@ -367,20 +443,21 @@
                 <!-- What's included fallback -->
                 <section
                     *ngIf="showCurrentPlanIncludedFallback"
-                    class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70 md:p-6"
+                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6"
                 >
-                    <h3 class="text-base font-semibold text-stone-950 dark:text-white">
+                    <h3 class="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
                         {{ 'subscriptionPlans.whatsIncluded' | transloco }}
                     </h3>
-                    <p class="mt-3 text-sm leading-6 text-stone-500 dark:text-stone-400">
+                    <p class="mt-3 text-sm leading-6 text-zinc-500 dark:text-zinc-400">
                         {{ 'subscriptionPlans.dialog.includedFallback' | transloco }}
                     </p>
                     <div class="mt-4 space-y-2">
                         <div
-                            class="flex items-start gap-2 text-sm text-stone-700 dark:text-stone-200"
+                            class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-200"
                         >
                             <mat-icon
-                                class="!h-4 !w-4 !text-base text-emerald-600 dark:text-emerald-400"
+                                class="!h-4 !w-4 shrink-0 !text-base text-emerald-600 dark:text-emerald-400"
+                                aria-hidden="true"
                                 >check_circle</mat-icon
                             >
                             <span>{{
@@ -388,10 +465,11 @@
                             }}</span>
                         </div>
                         <div
-                            class="flex items-start gap-2 text-sm text-stone-700 dark:text-stone-200"
+                            class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-200"
                         >
                             <mat-icon
-                                class="!h-4 !w-4 !text-base text-emerald-600 dark:text-emerald-400"
+                                class="!h-4 !w-4 shrink-0 !text-base text-emerald-600 dark:text-emerald-400"
+                                aria-hidden="true"
                                 >check_circle</mat-icon
                             >
                             <span>{{
@@ -402,13 +480,13 @@
                     <button
                         type="button"
                         *ngIf="hasOtherPlansWithApiDiscountForCurrent"
-                        class="mt-5 inline-flex items-center gap-2 text-sm font-medium text-stone-950 underline-offset-4 hover:underline dark:text-white"
+                        class="mt-5 inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold text-zinc-900 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:text-white dark:focus-visible:ring-zinc-100"
                         (click)="compareDiscountedPlansFromCurrentCard()"
                     >
                         <span>{{
                             'subscriptionPlans.dialog.compareDiscountedPlansShort' | transloco
                         }}</span>
-                        <mat-icon class="!h-4 !w-4 !text-base">arrow_forward</mat-icon>
+                        <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">arrow_forward</mat-icon>
                     </button>
                 </section>
 
@@ -417,9 +495,12 @@
                     *ngIf="
                         currentSubscription && (myListFeatures.length > 0 || loadingMyListFeatures)
                     "
-                    class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70 md:p-6"
+                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6"
                 >
-                    <h3 class="text-base font-semibold text-stone-950 dark:text-white">
+                    <h3
+                        id="your-api-prices-heading"
+                        class="text-base font-semibold tracking-tight text-zinc-900 dark:text-white"
+                    >
                         {{ 'subscriptionPlans.yourApiPrices' | transloco }}
                     </h3>
 
@@ -428,11 +509,11 @@
                         class="mt-6 flex items-center justify-center py-10"
                     >
                         <div
-                            class="h-8 w-8 animate-spin rounded-full border-2 border-stone-200 border-t-stone-900 dark:border-gray-800 dark:border-t-white"
+                            class="h-8 w-8 animate-spin rounded-full border-2 border-zinc-200 border-t-zinc-900 dark:border-zinc-800 dark:border-t-white"
                         ></div>
                     </div>
                     <p
-                        class="mt-6 text-center text-sm text-stone-500 dark:text-stone-400"
+                        class="mt-6 text-center text-sm text-zinc-500 dark:text-zinc-400"
                         *ngIf="!loadingMyListFeatures && filteredMyListFeatures.length === 0"
                     >
                         {{ 'subscriptionPlans.apiBreakdown.empty' | transloco }}
@@ -442,7 +523,7 @@
                         <div class="flex flex-col gap-3 md:flex-row md:items-center">
                             <input
                                 type="text"
-                                class="min-h-10 flex-1 rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                                class="min-h-10 flex-1 rounded-xl border border-zinc-200/90 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-zinc-400 dark:focus:ring-zinc-100/10"
                                 [placeholder]="
                                     'subscriptionPlans.apiBreakdown.searchPlaceholder' | transloco
                                 "
@@ -450,7 +531,7 @@
                                 (input)="myListSearchQuery = $any($event.target).value"
                             />
                             <select
-                                class="min-h-10 rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-900 focus:border-stone-400 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:[color-scheme:dark]"
+                                class="min-h-10 rounded-xl border border-zinc-200/90 bg-white px-3 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-zinc-400 dark:[color-scheme:dark]"
                                 [(ngModel)]="myListCountryFilter"
                             >
                                 <option value="">All countries</option>
@@ -459,7 +540,7 @@
                                 </option>
                             </select>
                             <select
-                                class="min-h-10 rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-900 focus:border-stone-400 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:[color-scheme:dark]"
+                                class="min-h-10 rounded-xl border border-zinc-200/90 bg-white px-3 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-zinc-400 dark:[color-scheme:dark]"
                                 [(ngModel)]="myListCategoryFilter"
                             >
                                 <option value="">All categories</option>
@@ -470,22 +551,27 @@
                         </div>
 
                         <div
-                            class="mt-4 overflow-x-auto rounded-xl border border-stone-200 dark:border-gray-800"
+                            tabindex="0"
+                            role="region"
+                            aria-labelledby="your-api-prices-heading"
+                            class="mt-4 overflow-x-auto rounded-xl border border-zinc-200/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-800 dark:focus-visible:ring-zinc-100"
                         >
                             <table
-                                class="min-w-full divide-y divide-stone-200 dark:divide-gray-800 text-sm"
+                                class="min-w-full divide-y divide-zinc-200/85 text-sm dark:divide-zinc-800"
                             >
-                                <thead class="bg-stone-50 dark:bg-gray-950">
+                                <thead class="sticky top-0 z-10 bg-zinc-50/95 dark:bg-zinc-950/95">
                                     <tr>
                                         <th
-                                            class="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                                            scope="col"
+                                            class="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                                         >
                                             {{
                                                 'subscriptionPlans.apiBreakdown.apiName' | transloco
                                             }}
                                         </th>
                                         <th
-                                            class="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                                            scope="col"
+                                            class="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                                         >
                                             {{
                                                 currentSubscription?.subscriptionPlan?.name ||
@@ -495,7 +581,7 @@
                                     </tr>
                                 </thead>
                                 <tbody
-                                    class="divide-y divide-stone-200 dark:divide-gray-800 bg-white dark:bg-gray-900/40"
+                                    class="divide-y divide-zinc-200/80 bg-white dark:divide-zinc-800 dark:bg-zinc-900/50"
                                 >
                                     <ng-container
                                         *ngFor="
@@ -505,10 +591,10 @@
                                     >
                                         <tr
                                             *ngIf="group.category"
-                                            class="bg-stone-50/70 dark:bg-gray-950/60"
+                                            class="bg-zinc-50/80 dark:bg-zinc-950/70"
                                         >
                                             <td
-                                                class="px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                                                class="px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                                                 colspan="2"
                                             >
                                                 {{ getCategoryDisplayName(group.category) }}
@@ -519,16 +605,16 @@
                                                 let feature of group.features;
                                                 trackBy: trackByFeature
                                             "
-                                            class="cursor-pointer transition hover:bg-stone-50 dark:hover:bg-gray-950/50"
+                                            class="cursor-pointer transition hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
                                             (click)="openFeatureModal(feature)"
                                         >
                                             <td
-                                                class="px-4 py-3 text-stone-900 dark:text-stone-100"
+                                                class="px-4 py-3 text-zinc-900 dark:text-zinc-100"
                                             >
                                                 {{ getFeatureDisplayName(feature) }}
                                             </td>
                                             <td
-                                                class="px-4 py-3 text-right font-medium text-stone-900 dark:text-white"
+                                                class="px-4 py-3 text-right font-medium tabular-nums text-zinc-900 dark:text-white"
                                             >
                                                 {{
                                                     getEffectivePriceForApi(
@@ -537,7 +623,7 @@
                                                     ) | number: '1.2-4'
                                                 }}
                                                 <span
-                                                    class="ml-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-stone-400 dark:text-stone-500"
+                                                    class="ml-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-500"
                                                     >{{
                                                         'subscriptionPlans.credits' | transloco
                                                     }}</span
@@ -556,68 +642,32 @@
             <!-- EXPLORE PLANS VIEW                                  -->
             <!-- ================================================== -->
             <ng-container *ngIf="currentView === 'explore'">
-                <!-- Interval Toggle -->
-                <div class="flex justify-center">
-                    <div
-                        class="inline-flex rounded-full border border-stone-200 bg-white p-1 text-sm font-medium dark:border-gray-800 dark:bg-gray-900/70"
-                    >
-                        <button
-                            type="button"
-                            class="rounded-full px-5 py-2 transition"
-                            [ngClass]="
-                                selectedInterval === 'month'
-                                    ? 'bg-stone-950 text-white dark:bg-white dark:text-stone-950'
-                                    : 'text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white'
-                            "
-                            (click)="changeInterval('month')"
-                        >
-                            {{ 'subscriptionPlans.monthly' | transloco }}
-                        </button>
-                        <button
-                            type="button"
-                            class="relative rounded-full px-5 py-2 transition"
-                            [ngClass]="
-                                selectedInterval === 'year'
-                                    ? 'bg-stone-950 text-white dark:bg-white dark:text-stone-950'
-                                    : 'text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white'
-                            "
-                            (click)="changeInterval('year')"
-                        >
-                            {{ 'subscriptionPlans.yearly' | transloco }}
-                            <span
-                                class="ml-2 inline-flex rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white"
-                                >{{ 'subscriptionPlans.save20' | transloco }}</span
-                            >
-                        </button>
-                    </div>
-                </div>
-
                 <!-- Loading -->
                 <div *ngIf="loadingPlans" class="flex items-center justify-center py-16">
                     <div
-                        class="h-10 w-10 animate-spin rounded-full border-2 border-stone-200 border-t-stone-900 dark:border-gray-800 dark:border-t-white"
+                        class="h-10 w-10 animate-spin rounded-full border-2 border-zinc-200 border-t-zinc-900 dark:border-zinc-800 dark:border-t-white"
                     ></div>
                 </div>
 
                 <!-- Estimator Card -->
                 <section
                     *ngIf="!loadingPlans && plans.length > 0"
-                    class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70 md:p-6"
+                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6"
                 >
                     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div
-                            class="inline-flex w-fit rounded-full border border-stone-200 bg-stone-100 p-1 text-xs font-medium dark:border-gray-700 dark:bg-gray-950"
+                            class="inline-flex w-fit rounded-xl border border-zinc-200/90 bg-zinc-100/90 p-1 text-xs font-semibold dark:border-zinc-800 dark:bg-zinc-950"
                             role="tablist"
                         >
                             <button
                                 type="button"
                                 role="tab"
-                                class="rounded-full px-3 py-1.5 transition"
+                                class="rounded-lg px-3.5 py-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-zinc-100"
                                 [attr.aria-selected]="estimatorMode === 'requests'"
                                 [ngClass]="
                                     estimatorMode === 'requests'
-                                        ? 'bg-white text-stone-900 shadow-sm dark:bg-gray-800 dark:text-white'
-                                        : 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white'
+                                        ? 'bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900'
+                                        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
                                 "
                                 (click)="setEstimatorMode('requests')"
                             >
@@ -626,12 +676,12 @@
                             <button
                                 type="button"
                                 role="tab"
-                                class="rounded-full px-3 py-1.5 transition"
+                                class="rounded-lg px-3.5 py-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-zinc-100"
                                 [attr.aria-selected]="estimatorMode === 'budget'"
                                 [ngClass]="
                                     estimatorMode === 'budget'
-                                        ? 'bg-white text-stone-900 shadow-sm dark:bg-gray-800 dark:text-white'
-                                        : 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white'
+                                        ? 'bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900'
+                                        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
                                 "
                                 (click)="setEstimatorMode('budget')"
                             >
@@ -645,9 +695,9 @@
                             class="inline-flex flex-wrap items-center gap-2 text-xs"
                         >
                             <span
-                                class="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 font-medium text-sky-800 dark:border-sky-900/70 dark:bg-sky-950/40 dark:text-sky-300"
+                                class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/90 bg-indigo-50/90 px-2.5 py-1 font-medium tabular-nums text-indigo-800 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-200"
                             >
-                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">insights</mat-icon>
+                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" aria-hidden="true">insights</mat-icon>
                                 {{
                                     'subscriptionPlans.estimator.usageBaseline'
                                         | transloco
@@ -661,7 +711,7 @@
                             <button
                                 type="button"
                                 *ngIf="!isAtUsageBaseline"
-                                class="font-medium text-sky-700 underline underline-offset-4 transition-colors hover:text-sky-900 dark:text-sky-300 dark:hover:text-sky-200"
+                                class="rounded-md px-1 py-0.5 font-semibold text-indigo-700 underline underline-offset-4 transition-colors hover:text-indigo-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-indigo-300 dark:hover:text-indigo-200"
                                 (click)="resetToUsageBaseline()"
                             >
                                 {{ 'subscriptionPlans.estimator.resetToUsage' | transloco }}
@@ -672,18 +722,18 @@
                     <!-- Requests mode -->
                     <div *ngIf="estimatorMode === 'requests'" class="mt-5">
                         <label
-                            class="block text-sm font-medium text-stone-700 dark:text-stone-200"
+                            class="block text-sm font-medium text-zinc-700 dark:text-zinc-200"
                             for="estimator-requests-input"
                         >
                             {{ 'subscriptionPlans.estimator.requestsLabel' | transloco }}
                         </label>
                         <div
-                            class="mt-2 flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-3 focus-within:border-stone-400 dark:border-gray-700 dark:bg-gray-950 dark:focus-within:border-gray-500"
+                            class="mt-2 flex items-center gap-2 rounded-xl border border-zinc-200/90 bg-white px-4 py-3 transition focus-within:border-zinc-900 focus-within:ring-2 focus-within:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:focus-within:border-zinc-400 dark:focus-within:ring-zinc-100/10"
                         >
                             <input
                                 id="estimator-requests-input"
                                 type="number"
-                                class="w-full bg-transparent text-2xl font-semibold tracking-tight text-stone-950 outline-none placeholder:text-stone-400 dark:text-white dark:placeholder:text-stone-500 dark:[color-scheme:dark]"
+                                class="w-full bg-transparent text-2xl font-semibold tabular-nums tracking-tight text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-white dark:placeholder:text-zinc-500 dark:[color-scheme:dark]"
                                 min="0"
                                 [max]="sliderMax"
                                 step="1"
@@ -691,7 +741,7 @@
                                 [value]="sliderValue"
                                 (input)="onRequestsInput($any($event.target).value)"
                             />
-                            <span class="shrink-0 text-xs text-stone-500 dark:text-stone-300">
+                            <span class="shrink-0 text-xs font-medium text-zinc-500 dark:text-zinc-400">
                                 {{
                                     (selectedInterval === 'year'
                                         ? 'subscriptionPlans.requestSlider.requestsPerYear'
@@ -705,19 +755,19 @@
                     <!-- Budget mode -->
                     <div *ngIf="estimatorMode === 'budget'" class="mt-5">
                         <label
-                            class="block text-sm font-medium text-stone-700 dark:text-stone-200"
+                            class="block text-sm font-medium text-zinc-700 dark:text-zinc-200"
                             for="estimator-budget-input"
                         >
                             {{ 'subscriptionPlans.estimator.budgetLabel' | transloco }}
                         </label>
                         <div
-                            class="mt-2 flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-3 focus-within:border-stone-400 dark:border-gray-700 dark:bg-gray-950 dark:focus-within:border-gray-500"
+                            class="mt-2 flex items-center gap-2 rounded-xl border border-zinc-200/90 bg-white px-4 py-3 transition focus-within:border-zinc-900 focus-within:ring-2 focus-within:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:focus-within:border-zinc-400 dark:focus-within:ring-zinc-100/10"
                         >
-                            <span class="text-2xl font-semibold text-stone-400 dark:text-stone-400">$</span>
+                            <span class="text-2xl font-semibold text-zinc-400 dark:text-zinc-500">$</span>
                             <input
                                 id="estimator-budget-input"
                                 type="number"
-                                class="w-full bg-transparent text-2xl font-semibold tracking-tight text-stone-950 outline-none placeholder:text-stone-400 dark:text-white dark:placeholder:text-stone-500 dark:[color-scheme:dark]"
+                                class="w-full bg-transparent text-2xl font-semibold tabular-nums tracking-tight text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-white dark:placeholder:text-zinc-500 dark:[color-scheme:dark]"
                                 min="0"
                                 step="1"
                                 inputmode="numeric"
@@ -727,7 +777,7 @@
                                 [value]="targetMonthlyBudget"
                                 (input)="onBudgetInput($any($event.target).value)"
                             />
-                            <span class="shrink-0 text-xs text-stone-500 dark:text-stone-300">
+                            <span class="shrink-0 text-xs font-medium text-zinc-500 dark:text-zinc-400">
                                 /{{ 'subscriptionPlans.interval.month' | transloco }}
                             </span>
                         </div>
@@ -736,14 +786,14 @@
                             class="mt-3 flex flex-wrap items-center gap-2"
                         >
                             <label
-                                class="text-xs text-stone-500 dark:text-stone-400"
+                                class="text-xs text-zinc-500 dark:text-zinc-400"
                                 for="estimator-reference-plan"
                             >
                                 {{ 'subscriptionPlans.estimator.referenceLabel' | transloco }}
                             </label>
                             <select
                                 id="estimator-reference-plan"
-                                class="min-h-9 rounded-lg border border-stone-200 bg-white px-2 text-sm text-stone-900 focus:border-stone-400 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:[color-scheme:dark]"
+                                class="min-h-9 rounded-lg border border-zinc-200/90 bg-white px-2.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-zinc-400 dark:[color-scheme:dark]"
                                 [ngModel]="budgetReferencePlanId"
                                 (ngModelChange)="onReferencePlanChange($event)"
                             >
@@ -759,6 +809,7 @@
                         <input
                             type="range"
                             class="slider-input w-full"
+                            aria-label="Estimated request volume"
                             min="0"
                             [max]="sliderMax"
                             [step]="sliderStep"
@@ -771,18 +822,18 @@
                         <!-- Plan zones: where each plan is the recommendation -->
                         <div
                             *ngIf="planZones.length"
-                            class="mt-3 flex w-full h-8 overflow-hidden rounded-lg border border-stone-200/90 bg-stone-100 p-0.5 dark:border-gray-800 dark:bg-gray-900 gap-1"
+                            class="mt-3 flex h-8 w-full gap-1 overflow-hidden rounded-xl border border-zinc-200/90 bg-zinc-100 p-0.5 dark:border-zinc-800 dark:bg-zinc-950"
                             role="group"
                             [attr.aria-label]="'subscriptionPlans.zones.label' | transloco"
                         >
                             <button
                                 *ngFor="let zone of planZones; trackBy: trackByZone"
                                 type="button"
-                                class="flex-1 min-w-0 flex h-full items-center justify-center rounded-md px-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider transition-all duration-150"
+                                class="flex h-full min-w-0 flex-1 items-center justify-center rounded-lg px-1.5 text-[10px] font-semibold uppercase tracking-wider transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 sm:text-[11px] dark:focus-visible:ring-zinc-100"
                                 [ngClass]="
                                     isActiveZone(zone)
-                                        ? 'bg-stone-950 text-white shadow-sm dark:bg-white dark:text-stone-950'
-                                        : 'text-stone-600 hover:bg-stone-200/70 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-gray-800 dark:hover:text-white'
+                                        ? 'bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900'
+                                        : 'text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white'
                                 "
                                 [matTooltip]="
                                     'subscriptionPlans.zones.tooltip'
@@ -800,43 +851,37 @@
                             </button>
                         </div>
                         <div
-                            class="mt-1.5 flex justify-between text-[11px] font-medium text-stone-500 dark:text-stone-300"
+                            class="mt-1.5 flex justify-between text-[11px] font-medium tabular-nums text-zinc-500 dark:text-zinc-400"
                         >
                             <span>0</span>
                             <span>{{ formatNumber(sliderMax) }}</span>
                         </div>
                     </div>
 
-                    <!-- Recommendation strip -->
+                    <!-- Recommendation strip (Clean Indigo/Blue Enterprise Callout) -->
                     <div
                         *ngIf="!showApiBreakdown && requestsPerMonth > 0 && recommendedPlan as best"
-                        class="plan-verdict relative mt-5 overflow-hidden rounded-2xl border border-indigo-100/80 text-sm shadow-sm dark:border-indigo-900/40 mb-2"
+                        class="mt-5 mb-1 overflow-hidden rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white text-sm shadow-xs dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900"
                         aria-live="polite"
                     >
-                        <div
-                            class="plan-verdict__blob plan-verdict__blob--tr"
-                            aria-hidden="true"
-                        ></div>
-                        <div
-                            class="plan-verdict__blob plan-verdict__blob--bl"
-                            aria-hidden="true"
-                        ></div>
-                        <div class="relative z-10 flex items-start gap-3 p-4">
+                        <div class="flex items-start gap-3.5 p-4">
                             <div
-                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/30"
+                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900"
                             >
-                                <mat-icon class="!h-5 !w-5 !text-xl text-white"
+                                <mat-icon
+                                    class="!h-5 !w-5 !text-xl !text-white dark:!text-zinc-900"
+                                    aria-hidden="true"
                                     >auto_awesome</mat-icon
                                 >
                             </div>
                             <div class="flex min-w-0 flex-col gap-1.5">
                                 <span
-                                    class="inline-flex w-fit items-center rounded-full border border-indigo-500/25 bg-indigo-500/[0.08] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:border-indigo-400/30 dark:bg-indigo-400/10 dark:text-indigo-300"
+                                    class="inline-flex w-fit items-center rounded-full border border-indigo-200/90 bg-white/85 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-indigo-800 dark:border-indigo-800/70 dark:bg-indigo-950/70 dark:text-indigo-200"
                                 >
                                     {{ 'subscriptionPlans.verdict.label' | transloco }}
                                 </span>
-                                <p class="leading-relaxed text-gray-600 dark:text-slate-300">
-                                    <span class="font-semibold text-stone-950 dark:text-white">{{
+                                <p class="leading-relaxed tabular-nums text-zinc-700 dark:text-zinc-300">
+                                    <span class="font-semibold text-zinc-900 dark:text-white">{{
                                         best.name
                                     }}</span>
                                     {{
@@ -851,13 +896,13 @@
                                                           ) | transloco),
                                                   }
                                     }}
-                                    <span class="font-semibold text-stone-950 dark:text-white"
+                                    <span class="font-semibold text-zinc-900 dark:text-white"
                                         >${{ getDisplayEstimatedTotal(best) | number: '1.0-0' }}/{{
                                             'subscriptionPlans.interval.' + selectedInterval
                                                 | transloco
                                         }}</span
                                     >
-                                    <span class="text-stone-500 dark:text-stone-400"
+                                    <span class="text-zinc-500 dark:text-zinc-400"
                                         >(${{ getEffectiveCostPerRequest(best) | number: '1.2-4' }}
                                         {{
                                             'subscriptionPlans.requestSlider.perRequest'
@@ -880,7 +925,7 @@
                                 </p>
                                 <p
                                     *ngIf="nextZone as next"
-                                    class="text-xs leading-5 text-stone-500 dark:text-stone-400"
+                                    class="text-xs leading-5 tabular-nums text-zinc-500 dark:text-zinc-400"
                                 >
                                     {{
                                         'subscriptionPlans.verdict.headroom'
@@ -900,23 +945,23 @@
                                 </p>
                                 <p
                                     *ngIf="estimatorMode === 'budget' && budgetReferencePlan"
-                                    class="text-xs leading-5 text-stone-500 dark:text-stone-400"
+                                    class="text-xs leading-5 tabular-nums text-zinc-500 dark:text-zinc-400"
                                 >
                                     {{
                                         'subscriptionPlans.estimator.closestFor'
                                             | transloco: { plan: budgetReferencePlan.name }
                                     }}:
-                                    <span class="font-semibold text-stone-800 dark:text-stone-100"
+                                    <span class="font-semibold text-zinc-900 dark:text-zinc-100"
                                         >${{ getBudgetAchievedTotal() | number: '1.0-0' }}/{{
                                             'subscriptionPlans.interval.month' | transloco
                                         }}</span
                                     >
                                     <span
-                                        class="ml-1 font-medium"
+                                        class="ml-1 font-semibold"
                                         *ngIf="getBudgetDelta() as delta"
                                         [ngClass]="
                                             delta > 0
-                                                ? 'text-amber-600 dark:text-amber-400'
+                                                ? 'text-rose-600 dark:text-rose-400'
                                                 : 'text-emerald-600 dark:text-emerald-400'
                                         "
                                     >
@@ -928,14 +973,14 @@
                     </div>
 
                     <!-- API breakdown link -->
-                    <div *ngIf="!showApiBreakdown" class="mt-5 flex justify-end">
+                    <div *ngIf="!showApiBreakdown" class="mt-4 flex justify-end">
                         <button
                             type="button"
-                            class="inline-flex items-center gap-2 text-sm font-medium text-stone-950 underline-offset-4 hover:underline dark:text-white"
+                            class="inline-flex items-center gap-1.5 rounded-lg px-1 py-0.5 text-sm font-semibold text-zinc-900 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:text-white dark:focus-visible:ring-zinc-100"
                             (click)="showApiBreakdownView()"
                         >
                             <span>{{ 'subscriptionPlans.apiBreakdown.button' | transloco }}</span>
-                            <mat-icon class="!h-4 !w-4 !text-base">arrow_forward</mat-icon>
+                            <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">arrow_forward</mat-icon>
                         </button>
                     </div>
                 </section>
@@ -943,18 +988,21 @@
                 <!-- API Price Breakdown Table -->
                 <section
                     *ngIf="showApiBreakdown && !loadingPlans"
-                    class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70 md:p-6"
+                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6"
                 >
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <h3 class="text-base font-semibold text-stone-950 dark:text-white">
+                        <h3
+                            id="api-breakdown-heading"
+                            class="text-base font-semibold tracking-tight text-zinc-900 dark:text-white"
+                        >
                             {{ 'subscriptionPlans.apiBreakdown.title' | transloco }}
                         </h3>
                         <button
                             type="button"
-                            class="inline-flex items-center gap-2 self-start rounded-xl border border-stone-200 px-3 py-1.5 text-sm font-medium text-stone-700 transition hover:bg-stone-50 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
+                            class="inline-flex items-center gap-1.5 self-start rounded-xl border border-zinc-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 shadow-xs transition hover:bg-zinc-50 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus-visible:ring-zinc-100"
                             (click)="hideApiBreakdownView()"
                         >
-                            <mat-icon class="!h-4 !w-4 !text-base">arrow_back</mat-icon>
+                            <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">arrow_back</mat-icon>
                             <span>{{
                                 'subscriptionPlans.apiBreakdown.backToPlans' | transloco
                             }}</span>
@@ -966,12 +1014,12 @@
                         class="mt-6 flex items-center justify-center py-10"
                     >
                         <div
-                            class="h-8 w-8 animate-spin rounded-full border-2 border-stone-200 border-t-stone-900 dark:border-gray-800 dark:border-t-white"
+                            class="h-8 w-8 animate-spin rounded-full border-2 border-zinc-200 border-t-zinc-900 dark:border-zinc-800 dark:border-t-white"
                         ></div>
                     </div>
 
                     <p
-                        class="mt-6 text-center text-sm text-stone-500 dark:text-stone-400"
+                        class="mt-6 text-center text-sm text-zinc-500 dark:text-zinc-400"
                         *ngIf="!loadingFeatures && appFeatures.length === 0"
                     >
                         {{ 'subscriptionPlans.apiBreakdown.empty' | transloco }}
@@ -981,7 +1029,7 @@
                         <div class="flex flex-col gap-3 md:flex-row md:items-center">
                             <input
                                 type="text"
-                                class="min-h-10 flex-1 rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                                class="min-h-10 flex-1 rounded-xl border border-zinc-200/90 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-zinc-400"
                                 [placeholder]="
                                     'subscriptionPlans.apiBreakdown.searchPlaceholder' | transloco
                                 "
@@ -989,7 +1037,7 @@
                                 (input)="apiBreakdownSearchQuery = $any($event.target).value"
                             />
                             <select
-                                class="min-h-10 rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-900 focus:border-stone-400 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:[color-scheme:dark]"
+                                class="min-h-10 rounded-xl border border-zinc-200/90 bg-white px-3 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-zinc-400 dark:[color-scheme:dark]"
                                 [(ngModel)]="apiBreakdownCountryFilter"
                             >
                                 <option value="">All countries</option>
@@ -998,7 +1046,7 @@
                                 </option>
                             </select>
                             <select
-                                class="min-h-10 rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-900 focus:border-stone-400 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:[color-scheme:dark]"
+                                class="min-h-10 rounded-xl border border-zinc-200/90 bg-white px-3 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-zinc-400 dark:[color-scheme:dark]"
                                 [(ngModel)]="apiBreakdownCategoryFilter"
                             >
                                 <option value="">All categories</option>
@@ -1009,22 +1057,27 @@
                         </div>
 
                         <div
-                            class="mt-4 overflow-x-auto rounded-xl border border-stone-200 dark:border-gray-800"
+                            tabindex="0"
+                            role="region"
+                            aria-labelledby="api-breakdown-heading"
+                            class="mt-4 overflow-x-auto rounded-xl border border-zinc-200/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-800 dark:focus-visible:ring-zinc-100"
                         >
                             <table
-                                class="min-w-full divide-y divide-stone-200 dark:divide-gray-800 text-sm"
+                                class="min-w-full divide-y divide-zinc-200/85 text-sm dark:divide-zinc-800"
                             >
-                                <thead class="bg-stone-50 dark:bg-gray-950">
+                                <thead class="sticky top-0 z-10 bg-zinc-50/95 dark:bg-zinc-950/95">
                                     <tr>
                                         <th
-                                            class="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                                            scope="col"
+                                            class="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                                         >
                                             {{
                                                 'subscriptionPlans.apiBreakdown.apiName' | transloco
                                             }}
                                         </th>
                                         <th
-                                            class="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                                            scope="col"
+                                            class="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                                             *ngFor="
                                                 let plan of apiBreakdownPlans;
                                                 trackBy: trackByPlan
@@ -1035,7 +1088,7 @@
                                     </tr>
                                 </thead>
                                 <tbody
-                                    class="divide-y divide-stone-200 dark:divide-gray-800 bg-white dark:bg-gray-900/40"
+                                    class="divide-y divide-zinc-200/80 bg-white dark:divide-zinc-800 dark:bg-zinc-900/50"
                                 >
                                     <ng-container
                                         *ngFor="
@@ -1045,10 +1098,10 @@
                                     >
                                         <tr
                                             *ngIf="group.category"
-                                            class="bg-stone-50/70 dark:bg-gray-950/60"
+                                            class="bg-zinc-50/80 dark:bg-zinc-950/70"
                                         >
                                             <td
-                                                class="px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                                                class="px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                                                 [attr.colspan]="apiBreakdownPlans.length + 1"
                                             >
                                                 {{ getCategoryDisplayName(group.category) }}
@@ -1059,16 +1112,16 @@
                                                 let feature of group.features;
                                                 trackBy: trackByFeature
                                             "
-                                            class="cursor-pointer transition hover:bg-stone-50 dark:hover:bg-gray-950/50"
+                                            class="cursor-pointer transition hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
                                             (click)="openFeatureModal(feature)"
                                         >
                                             <td
-                                                class="px-4 py-3 text-stone-900 dark:text-stone-100"
+                                                class="px-4 py-3 text-zinc-900 dark:text-zinc-100"
                                             >
                                                 {{ getFeatureDisplayName(feature) }}
                                             </td>
                                             <td
-                                                class="px-4 py-3 text-right font-medium text-stone-900 dark:text-white"
+                                                class="px-4 py-3 text-right font-medium tabular-nums text-zinc-900 dark:text-white"
                                                 *ngFor="
                                                     let plan of apiBreakdownPlans;
                                                     trackBy: trackByPlan
@@ -1089,9 +1142,9 @@
 
                         <div
                             *ngIf="requestsPerMonth > 0"
-                            class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-stone-500 dark:text-stone-400"
+                            class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs tabular-nums text-zinc-500 dark:text-zinc-400"
                         >
-                            <span class="font-medium text-stone-700 dark:text-stone-200">
+                            <span class="font-medium text-zinc-700 dark:text-zinc-200">
                                 {{ formatNumber(sliderValue) }}
                                 {{
                                     (selectedInterval === 'year'
@@ -1102,7 +1155,7 @@
                             </span>
                             <span
                                 *ngFor="let plan of apiBreakdownPlans; trackBy: trackByPlan"
-                                class="font-medium text-stone-900 dark:text-stone-100"
+                                class="font-semibold text-zinc-900 dark:text-zinc-100"
                             >
                                 {{ plan.name }} = ${{
                                     getDisplayEstimatedTotal(plan) | number: '1.0-0'
@@ -1116,32 +1169,42 @@
                 <div
                     #plansExploreAnchor
                     *ngIf="!loadingPlans && !showApiBreakdown"
-                    class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+                    class="grid grid-cols-1 gap-5 pt-2 sm:grid-cols-2 lg:grid-cols-3"
                     [ngClass]="visiblePlans.length >= 5 ? 'xl:grid-cols-5' : 'xl:grid-cols-4'"
                 >
                     <ng-container *ngFor="let plan of visiblePlans; trackBy: trackByPlan">
                         <div
-                            class="plan-card relative flex flex-col rounded-2xl border bg-white p-6 shadow-sm transition hover:shadow-md dark:bg-gray-900/70"
+                            class="plan-card relative flex flex-col rounded-2xl bg-white p-6 transition hover:shadow-md dark:bg-zinc-900/90"
                             [ngClass]="{
-                                'border-stone-950 ring-2 ring-stone-950 dark:border-white dark:ring-white':
+                                'border-2 border-zinc-900 shadow-sm dark:border-zinc-100':
                                     isRecommendedPlan(plan),
-                                'border-stone-200 dark:border-gray-800': !isRecommendedPlan(plan),
+                                'border border-zinc-200/85 shadow-xs dark:border-zinc-800':
+                                    !isRecommendedPlan(plan),
                                 'is-current':
                                     plan.code === currentSubscription?.subscriptionPlan?.code,
                             }"
                         >
-                            <!-- Recommended badge -->
+                            <!-- Recommended / Current Plan Obsidian Pill -->
                             <span
                                 *ngIf="isRecommendedPlan(plan)"
-                                class="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-stone-950 px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-white shadow-sm dark:bg-white dark:text-stone-950"
+                                class="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-zinc-900 px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900"
                             >
                                 {{ 'subscriptionPlans.card.recommended' | transloco }}
                             </span>
+                            <span
+                                *ngIf="
+                                    !isRecommendedPlan(plan) &&
+                                    plan.code === currentSubscription?.subscriptionPlan?.code
+                                "
+                                class="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-zinc-900 px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900"
+                            >
+                                {{ 'subscriptionPlans.currentPlan' | transloco }}
+                            </span>
 
-                            <!-- Bring-back 3x first month -->
+                            <!-- Bring-back promo badge (Indigo/Blue) -->
                             <span
                                 *ngIf="isBringBackPromoPlan(plan)"
-                                class="absolute -top-3 right-3 rounded-full border border-amber-300 bg-amber-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-amber-950 shadow-sm dark:border-amber-700 dark:bg-amber-900 dark:text-amber-100"
+                                class="absolute -top-3 right-3 rounded-full border border-indigo-200/90 bg-indigo-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide tabular-nums text-indigo-800 shadow-xs dark:border-indigo-700/80 dark:bg-indigo-950 dark:text-indigo-200"
                             >
                                 {{
                                     'subscriptionPlans.promo.bringBack.planBadge'
@@ -1153,13 +1216,13 @@
                             <div class="mb-4">
                                 <div class="flex items-center justify-between gap-2">
                                     <h3
-                                        class="text-lg font-semibold tracking-tight text-stone-950 dark:text-white"
+                                        class="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white"
                                     >
                                         {{ plan.name }}
                                     </h3>
                                     <span
                                         *ngIf="getRateDiscountPercent(plan) as percent"
-                                        class="shrink-0 cursor-help rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300"
+                                        class="shrink-0 cursor-help rounded-full border border-emerald-200/80 bg-emerald-50 px-2 py-0.5 text-xs font-semibold tabular-nums text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300"
                                         tabindex="0"
                                         [matTooltip]="
                                             'subscriptionPlans.card.rateDiscountHint'
@@ -1176,7 +1239,7 @@
                                 </div>
                                 <p
                                     *ngIf="isBringBackPromoPlan(plan)"
-                                    class="mt-1 text-xs font-medium text-amber-800 dark:text-amber-300"
+                                    class="mt-1 text-xs font-semibold tabular-nums text-indigo-700 dark:text-indigo-300"
                                 >
                                     ${{ plan.amount | number: '1.0-0' }} → ${{
                                         bringBackFirstMonthCredits(plan) | number: '1.0-0'
@@ -1192,14 +1255,14 @@
                             >
                                 <div class="flex items-baseline gap-1">
                                     <span
-                                        class="text-lg font-semibold text-stone-700 dark:text-stone-200"
+                                        class="text-lg font-semibold text-zinc-600 dark:text-zinc-300"
                                         >$</span
                                     >
                                     <span
-                                        class="text-4xl font-bold tracking-tight text-stone-950 dark:text-white"
+                                        class="text-4xl font-bold tabular-nums tracking-tight text-zinc-900 dark:text-white"
                                         >{{ plan.amount | number: '1.0-0' }}</span
                                     >
-                                    <span class="text-sm text-stone-500 dark:text-stone-400"
+                                    <span class="text-sm text-zinc-500 dark:text-zinc-400"
                                         >/{{
                                             'subscriptionPlans.interval.' + plan.interval
                                                 | transloco
@@ -1208,7 +1271,7 @@
                                 </div>
                                 <p
                                     *ngIf="plan.interval === 'year'"
-                                    class="mt-1.5 text-xs text-stone-500 dark:text-stone-400"
+                                    class="mt-1.5 text-xs tabular-nums text-zinc-500 dark:text-zinc-400"
                                 >
                                     ${{ getAmountByMonth(plan) }}/{{
                                         'subscriptionPlans.interval.month' | transloco
@@ -1216,9 +1279,9 @@
                                     {{ 'subscriptionPlans.billedAnnually' | transloco }}
                                 </p>
                                 <p
-                                    class="mt-2 inline-flex items-center gap-1 rounded-full border border-emerald-200/90 bg-emerald-50/90 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300"
+                                    class="mt-2.5 inline-flex items-center gap-1 rounded-full border border-emerald-200/90 bg-emerald-50/90 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300"
                                 >
-                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">bolt</mat-icon>
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" aria-hidden="true">bolt</mat-icon>
                                     <ng-container *ngIf="getBaseMonthlyAmount(plan) > 0; else paygCreditsPill">
                                         100% converts to Unified Credits (${{
                                             getBaseMonthlyAmount(plan) | number: '1.0-0'
@@ -1231,35 +1294,25 @@
 
                                 <!-- True Unit Rate & Included Perks Panel -->
                                 <div
-                                    class="relative mt-4 overflow-hidden rounded-xl p-4"
+                                    class="mt-4 overflow-hidden rounded-xl p-4"
                                     [ngClass]="
                                         isRecommendedPlan(plan)
-                                            ? 'plan-rate border border-indigo-100/80 dark:border-indigo-900/40'
-                                            : 'bg-stone-50 ring-1 ring-stone-200/70 dark:bg-gray-950/60 dark:ring-gray-800'
+                                            ? 'border border-indigo-200/90 bg-gradient-to-br from-indigo-50/85 via-blue-50/50 to-white dark:border-indigo-900/60 dark:from-indigo-950/45 dark:via-slate-900/70 dark:to-zinc-900'
+                                            : 'border border-zinc-200/80 bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-950/60'
                                     "
                                 >
-                                    <ng-container *ngIf="isRecommendedPlan(plan)">
-                                        <div
-                                            class="plan-verdict__blob plan-verdict__blob--tr"
-                                            aria-hidden="true"
-                                        ></div>
-                                        <div
-                                            class="plan-verdict__blob plan-verdict__blob--bl"
-                                            aria-hidden="true"
-                                        ></div>
-                                    </ng-container>
-                                    <div class="relative z-10">
+                                    <div>
                                         <span
                                             class="inline-flex items-center gap-1 text-xs font-medium"
                                             [ngClass]="
                                                 isRecommendedPlan(plan)
                                                     ? 'text-indigo-700 dark:text-indigo-300'
-                                                    : 'text-stone-500 dark:text-stone-400'
+                                                    : 'text-zinc-500 dark:text-zinc-400'
                                             "
                                         >
                                             {{ 'subscriptionPlans.card.ratePerRequest' | transloco }}
                                             <mat-icon
-                                                class="!h-3.5 !w-3.5 cursor-help !text-[14px] opacity-70"
+                                                class="!h-3.5 !w-3.5 cursor-help !text-[14px] opacity-75"
                                                 tabindex="0"
                                                 [matTooltip]="
                                                     'subscriptionPlans.card.pricePerRequestHint'
@@ -1270,14 +1323,14 @@
                                         </span>
                                         <div class="mt-1.5 flex items-baseline gap-1">
                                             <span
-                                                class="text-3xl font-bold tabular-nums tracking-tight text-stone-950 dark:text-white"
+                                                class="text-3xl font-bold tabular-nums tracking-tight text-zinc-900 dark:text-white"
                                                 >${{
                                                     getEffectiveCostPerRequest(plan)
                                                         | number: '1.2-3'
                                                 }}</span
                                             >
                                             <span
-                                                class="text-sm text-stone-500 dark:text-stone-400"
+                                                class="text-sm text-zinc-500 dark:text-zinc-400"
                                                 >{{
                                                     'subscriptionPlans.requestSlider.perRequest'
                                                         | transloco
@@ -1285,17 +1338,17 @@
                                             >
                                         </div>
                                         <p
-                                            class="mt-1 text-xs font-medium text-emerald-700 dark:text-emerald-300"
+                                            class="mt-1 text-xs font-semibold tabular-nums text-emerald-700 dark:text-emerald-400"
                                         >
                                             {{ tier.smartCheckDiscountLabel }}
                                         </p>
 
                                         <ul
-                                            class="mt-3 space-y-2 border-t pt-3 text-xs text-stone-700 dark:text-stone-300"
+                                            class="mt-3 space-y-2 border-t pt-3 text-xs text-zinc-700 dark:text-zinc-300"
                                             [ngClass]="
                                                 isRecommendedPlan(plan)
-                                                    ? 'border-indigo-200/70 dark:border-indigo-800/50'
-                                                    : 'border-stone-200/80 dark:border-gray-800'
+                                                    ? 'border-indigo-200/70 dark:border-indigo-900/50'
+                                                    : 'border-zinc-200/80 dark:border-zinc-800'
                                             "
                                         >
                                             <li
@@ -1307,10 +1360,11 @@
                                                 >
                                                     <mat-icon
                                                         class="!h-4 !w-4 !text-[15px] !leading-none"
+                                                        aria-hidden="true"
                                                         >check_circle</mat-icon
                                                     >
                                                 </span>
-                                                <span class="leading-4">{{
+                                                <span class="leading-4 tabular-nums">{{
                                                     'subscriptionPlans.card.includedRequests'
                                                         | transloco
                                                             : {
@@ -1321,16 +1375,17 @@
                                             </li>
                                             <li class="flex items-start gap-2">
                                                 <span
-                                                    class="flex h-4 w-4 shrink-0 items-center justify-center text-sky-600 dark:text-sky-400"
+                                                    class="flex h-4 w-4 shrink-0 items-center justify-center text-blue-600 dark:text-blue-400"
                                                 >
                                                     <mat-icon
                                                         class="!h-4 !w-4 !text-[15px] !leading-none"
+                                                        aria-hidden="true"
                                                         >face</mat-icon
                                                     >
                                                 </span>
-                                                <span class="leading-4">
-                                                    <strong>{{ tier.humanIdPrice }}</strong> HumanID
-                                                    · <strong>{{ tier.scanAgentPrice }}</strong>
+                                                <span class="leading-4 tabular-nums">
+                                                    <strong class="font-semibold text-zinc-900 dark:text-white">{{ tier.humanIdPrice }}</strong> HumanID
+                                                    · <strong class="font-semibold text-zinc-900 dark:text-white">{{ tier.scanAgentPrice }}</strong>
                                                     Scan Agent OCR
                                                 </span>
                                             </li>
@@ -1340,11 +1395,12 @@
                                                 >
                                                     <mat-icon
                                                         class="!h-4 !w-4 !text-[15px] !leading-none"
+                                                        aria-hidden="true"
                                                         >groups</mat-icon
                                                     >
                                                 </span>
-                                                <span class="leading-4">
-                                                    <strong>{{ tier.freeMauLabel }}</strong>
+                                                <span class="leading-4 tabular-nums">
+                                                    <strong class="font-semibold text-zinc-900 dark:text-white">{{ tier.freeMauLabel }}</strong>
                                                     SmartAccess / mo
                                                 </span>
                                             </li>
@@ -1353,11 +1409,11 @@
                                         <!-- Subtle helper note ONLY when slider exceeds included credits -->
                                         <p
                                             *ngIf="getBlendedCostWhenOverIncluded(plan) as blended"
-                                            class="mt-3 border-t border-dashed border-stone-200/90 pt-2.5 text-[11px] leading-4 text-stone-500 dark:border-gray-700 dark:text-stone-400"
+                                            class="mt-3 border-t border-dashed border-zinc-200/90 pt-2.5 text-[11px] leading-4 tabular-nums text-zinc-500 dark:border-zinc-700 dark:text-zinc-400"
                                         >
                                             At {{ requestsPerMonth | number: '1.0-0' }} req/mo:
                                             est.
-                                            <strong class="text-stone-800 dark:text-stone-200"
+                                            <strong class="font-semibold text-zinc-900 dark:text-zinc-100"
                                                 >${{
                                                     getDisplayEstimatedTotal(plan) | number: '1.0-0'
                                                 }}/{{
@@ -1376,15 +1432,15 @@
                             <!-- CTA -->
                             <button
                                 type="button"
-                                class="mt-auto inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 text-sm font-semibold transition"
+                                class="mt-auto inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-900"
                                 [ngClass]="{
                                     'mt-5': true,
-                                    'bg-emerald-600/15 text-emerald-700 cursor-default dark:bg-emerald-400/20 dark:text-emerald-300 border border-emerald-500/20':
+                                    'cursor-default border border-emerald-200/90 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300':
                                         plan.code === currentSubscription?.subscriptionPlan?.code,
-                                    'bg-stone-950 text-white hover:bg-stone-800 dark:bg-white dark:text-stone-950 dark:hover:bg-stone-100 shadow-sm':
+                                    'bg-zinc-900 text-white shadow-xs hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white':
                                         plan.code !== currentSubscription?.subscriptionPlan?.code &&
                                         (isPlanCompetitive(plan) || isRecommendedPlan(plan)),
-                                    'border border-stone-300 bg-white text-stone-900 hover:bg-stone-50 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-100 dark:hover:bg-gray-700':
+                                    'border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800':
                                         plan.code !== currentSubscription?.subscriptionPlan?.code &&
                                         !(isPlanCompetitive(plan) || isRecommendedPlan(plan)),
                                 }"
@@ -1425,10 +1481,10 @@
                 <div *ngIf="currentSubscription" class="flex justify-center pt-2">
                     <button
                         type="button"
-                        class="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-stone-600 transition hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-gray-800"
+                        class="inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:ring-zinc-100"
                         (click)="switchToCurrent()"
                     >
-                        <mat-icon class="!h-4 !w-4 !text-base">arrow_back</mat-icon>
+                        <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">arrow_back</mat-icon>
                         <span>{{ 'subscriptionPlans.backToCurrentPlan' | transloco }}</span>
                     </button>
                 </div>
@@ -1437,81 +1493,87 @@
             <!-- UX-6: How Your Unified Credits Work Explainer Card -->
             <section
                 data-testid="unified-credits-explainer"
-                class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70 md:p-6"
+                class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6"
             >
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <span
-                            class="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-800 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-300"
+                            class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/90 bg-indigo-50/90 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-indigo-800 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-200"
                         >
-                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">account_balance_wallet</mat-icon>
+                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" aria-hidden="true">account_balance_wallet</mat-icon>
                             Unified Wallet
                         </span>
-                        <h2 class="mt-1.5 text-lg font-semibold text-stone-950 dark:text-white">
+                        <h2 class="mt-1.5 text-lg font-semibold tracking-tight text-zinc-900 dark:text-white">
                             How Your Unified Credits Work
                         </h2>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5">
                         <span
                             *ngIf="userCredits !== null"
-                            class="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-semibold text-stone-800 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-100"
+                            class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/90 bg-zinc-50 px-3 py-1 text-xs font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
                         >
                             Available Balance:
-                            <span class="tabular-nums text-sky-700 dark:text-sky-300"
+                            <span class="tabular-nums text-indigo-700 dark:text-indigo-300"
                                 >${{ userCredits | number: '1.2-2' }}</span
                             >
                         </span>
                         <a
                             routerLink="/add-credits"
-                            class="inline-flex items-center gap-1.5 rounded-xl bg-stone-950 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-stone-800 dark:bg-white dark:text-stone-950 dark:hover:bg-stone-200"
+                            class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-900"
                         >
-                            <mat-icon class="!h-4 !w-4 !text-[16px]">autorenew</mat-icon>
-                            {{
+                            <mat-icon
+                                class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900"
+                                aria-hidden="true"
+                                >autorenew</mat-icon
+                            >
+                            <span>{{
                                 autoRechargeEnabled
                                     ? 'Manage Auto-Recharge & Top-Ups'
                                     : 'Top Up or Enable Auto-Recharge'
-                            }}
+                            }}</span>
                         </a>
                     </div>
                 </div>
 
                 <div class="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
                     <div
-                        class="rounded-xl border border-stone-200/80 bg-stone-50/80 p-4 dark:border-gray-800 dark:bg-gray-950/60"
+                        class="rounded-xl border border-zinc-200/80 bg-zinc-50/75 p-4 dark:border-zinc-800 dark:bg-zinc-950/60"
                     >
-                        <div class="flex items-center gap-2 text-stone-950 dark:text-white">
-                            <mat-icon class="!h-5 !w-5 !text-[20px] text-indigo-600 dark:text-indigo-400"
+                        <div class="flex items-center gap-2 text-zinc-900 dark:text-white">
+                            <mat-icon class="!h-5 !w-5 !text-[20px] text-indigo-600 dark:text-indigo-400" aria-hidden="true"
                                 >calendar_month</mat-icon
                             >
                             <h3 class="text-sm font-semibold">Monthly Plan Credits</h3>
                         </div>
-                        <p class="mt-1.5 text-xs leading-5 text-stone-600 dark:text-stone-400">
+                        <p class="mt-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
                             100% of your plan fee converts to credits. Monthly credits
-                            <strong>burn first</strong> and refresh automatically every billing cycle.
+                            <strong class="font-semibold text-zinc-800 dark:text-zinc-200">burn first</strong>
+                            and refresh automatically every billing cycle.
                         </p>
                     </div>
 
                     <div
-                        class="rounded-xl border border-stone-200/80 bg-stone-50/80 p-4 dark:border-gray-800 dark:bg-gray-950/60"
+                        class="rounded-xl border border-zinc-200/80 bg-zinc-50/75 p-4 dark:border-zinc-800 dark:bg-zinc-950/60"
                     >
-                        <div class="flex items-center gap-2 text-stone-950 dark:text-white">
-                            <mat-icon class="!h-5 !w-5 !text-[20px] text-sky-600 dark:text-sky-400"
+                        <div class="flex items-center gap-2 text-zinc-900 dark:text-white">
+                            <mat-icon class="!h-5 !w-5 !text-[20px] text-blue-600 dark:text-blue-400" aria-hidden="true"
                                 >event_available</mat-icon
                             >
                             <h3 class="text-sm font-semibold">Top-Up Credits (12 Months)</h3>
                         </div>
-                        <p class="mt-1.5 text-xs leading-5 text-stone-600 dark:text-stone-400">
-                            Extra top-ups stay valid for <strong>12 months</strong> and work across
-                            SmartCheck, SmartEnroll, SmartAccess, HumanID, and SmartBusiness.
+                        <p class="mt-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
+                            Extra top-ups stay valid for
+                            <strong class="font-semibold text-zinc-800 dark:text-zinc-200">12 months</strong>
+                            and work across SmartCheck, SmartEnroll, SmartAccess, HumanID, and SmartBusiness.
                         </p>
                     </div>
 
                     <div
-                        class="rounded-xl border border-stone-200/80 bg-stone-50/80 p-4 dark:border-gray-800 dark:bg-gray-950/60"
+                        class="rounded-xl border border-zinc-200/80 bg-zinc-50/75 p-4 dark:border-zinc-800 dark:bg-zinc-950/60"
                     >
-                        <div class="flex items-center justify-between gap-2 text-stone-950 dark:text-white">
+                        <div class="flex items-center justify-between gap-2 text-zinc-900 dark:text-white">
                             <div class="flex items-center gap-2">
-                                <mat-icon class="!h-5 !w-5 !text-[20px] text-emerald-600 dark:text-emerald-400"
+                                <mat-icon class="!h-5 !w-5 !text-[20px] text-emerald-600 dark:text-emerald-400" aria-hidden="true"
                                     >autorenew</mat-icon
                                 >
                                 <h3 class="text-sm font-semibold">Auto-Recharge</h3>
@@ -1520,48 +1582,49 @@
                                 class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase"
                                 [ngClass]="
                                     autoRechargeEnabled
-                                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                        : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                                        ? 'border border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300'
+                                        : 'border border-zinc-200/90 bg-zinc-100 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
                                 "
                             >
                                 {{ autoRechargeEnabled ? 'ON' : 'OFF' }}
                             </span>
                         </div>
-                        <p class="mt-1.5 text-xs leading-5 text-stone-600 dark:text-stone-400">
+                        <p class="mt-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
                             Keeps live KYC &amp; API flows running without interruption when balance dips.
                             <a
                                 routerLink="/add-credits"
-                                class="font-medium text-sky-700 underline-offset-4 hover:underline dark:text-sky-300"
+                                class="font-semibold text-indigo-700 underline-offset-4 hover:underline dark:text-indigo-300"
                                 >Configure in Wallet →</a
                             >
                         </p>
                     </div>
 
                     <div
-                        class="rounded-xl border border-stone-200/80 bg-stone-50/80 p-4 dark:border-gray-800 dark:bg-gray-950/60"
+                        class="rounded-xl border border-zinc-200/80 bg-zinc-50/75 p-4 dark:border-zinc-800 dark:bg-zinc-950/60"
                     >
-                        <div class="flex items-center justify-between gap-2 text-stone-950 dark:text-white">
+                        <div class="flex items-center justify-between gap-2 text-zinc-900 dark:text-white">
                             <div class="flex items-center gap-2">
-                                <mat-icon class="!h-5 !w-5 !text-[20px] text-violet-600 dark:text-violet-400"
+                                <mat-icon class="!h-5 !w-5 !text-[20px] text-indigo-600 dark:text-indigo-400" aria-hidden="true"
                                     >science</mat-icon
                                 >
                                 <h3 class="text-sm font-semibold">Sandbox Mode</h3>
                             </div>
                             <span
-                                class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                class="rounded-full border border-emerald-200/80 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
                             >
                                 $0.00
                             </span>
                         </div>
-                        <p class="mt-1.5 text-xs leading-5 text-stone-600 dark:text-stone-400">
-                            Sandbox Mode is always <strong>$0.00</strong> — test every API endpoint,
-                            KYC flow, and biometric check before spending credits.
+                        <p class="mt-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
+                            Sandbox Mode is always
+                            <strong class="font-semibold tabular-nums text-zinc-800 dark:text-zinc-200">$0.00</strong>
+                            — test every API endpoint, KYC flow, and biometric check before spending credits.
                         </p>
                     </div>
                 </div>
             </section>
 
-            <!-- Unified Global Per-Item Credit Pricing Matrix (All 4 Core Products) -->
+            <!-- Unified Global Per-Item Credit Pricing Matrix (All Core Products) -->
             <app-unified-pricing-matrix [focus]="pricingFocus"></app-unified-pricing-matrix>
         </div>
     </main>
@@ -1572,32 +1635,39 @@
 <!-- ============================================ -->
 <div
     *ngIf="selectedFeatureForModal"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="api-feature-modal-title"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-sm"
     (click)="closeFeatureModal()"
 >
     <div
-        class="relative w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-6 shadow-xl dark:border-gray-800 dark:bg-gray-900"
+        class="relative w-full max-w-lg rounded-2xl border border-zinc-200/85 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900"
         (click)="$event.stopPropagation()"
     >
         <button
             type="button"
-            class="absolute top-4 right-4 inline-flex h-8 w-8 items-center justify-center rounded-lg text-stone-500 transition hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-gray-800"
+            aria-label="Close modal"
+            class="absolute top-4 right-4 inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:ring-zinc-100"
             (click)="closeFeatureModal()"
         >
-            <mat-icon class="!h-4 !w-4 !text-base">close</mat-icon>
+            <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">close</mat-icon>
         </button>
 
-        <div class="flex items-start gap-3">
+        <div class="flex items-start gap-3 pr-8">
             <div
-                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200"
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200/85 bg-zinc-50 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200"
             >
-                <mat-icon>link</mat-icon>
+                <mat-icon aria-hidden="true">link</mat-icon>
             </div>
             <div>
-                <h2 class="text-base font-semibold text-stone-950 dark:text-white">
+                <h2
+                    id="api-feature-modal-title"
+                    class="text-base font-semibold tracking-tight text-zinc-900 dark:text-white"
+                >
                     {{ getFeatureDisplayName(selectedFeatureForModal) }}
                 </h2>
-                <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                     {{
                         getCategoryDisplayName(selectedFeatureForModal.baseCategory) ||
                             'API Endpoint'
@@ -1609,43 +1679,43 @@
         <div class="mt-5 space-y-4">
             <div>
                 <span
-                    class="block text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                    class="block text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                 >
                     Endpoint URL
                 </span>
                 <button
                     type="button"
-                    class="mt-2 flex w-full items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-left text-xs text-stone-700 transition hover:bg-stone-100 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200 dark:hover:bg-gray-800"
+                    class="mt-2 flex w-full items-center justify-between gap-2 rounded-xl border border-zinc-200/85 bg-zinc-50 px-3 py-2 text-left text-xs text-zinc-700 transition hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus-visible:ring-zinc-100"
                     (click)="copyUrlToClipboard(selectedFeatureForModal.url)"
                 >
                     <span class="truncate font-mono">
                         {{ getFullEndpointUrl(selectedFeatureForModal.url) }}
                     </span>
-                    <mat-icon class="!h-4 !w-4 !text-base">content_copy</mat-icon>
+                    <mat-icon class="!h-4 !w-4 shrink-0 !text-base" aria-hidden="true">content_copy</mat-icon>
                 </button>
             </div>
 
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div *ngIf="selectedFeatureForModal.code">
                     <span
-                        class="block text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                        class="block text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                     >
                         Internal Code
                     </span>
                     <span
-                        class="mt-2 inline-flex rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-mono text-stone-700 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200"
+                        class="mt-2 inline-flex rounded-lg border border-zinc-200/85 bg-zinc-50 px-2.5 py-1 font-mono text-xs text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200"
                     >
                         {{ selectedFeatureForModal.code }}
                     </span>
                 </div>
                 <div *ngIf="selectedFeatureForModal.country">
                     <span
-                        class="block text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                        class="block text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                     >
                         Region
                     </span>
                     <span
-                        class="mt-2 inline-flex rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-medium text-stone-700 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200"
+                        class="mt-2 inline-flex rounded-lg border border-zinc-200/85 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
                     >
                         {{
                             getCountryDisplayName(selectedFeatureForModal.country) ||
@@ -1657,12 +1727,12 @@
 
             <div *ngIf="currentSubscription">
                 <span
-                    class="block text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                    class="block text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                 >
                     Your Pricing
                 </span>
                 <div class="mt-2 flex items-baseline gap-2">
-                    <span class="text-2xl font-bold tracking-tight text-stone-950 dark:text-white">
+                    <span class="text-2xl font-bold tabular-nums tracking-tight text-zinc-900 dark:text-white">
                         {{
                             getEffectivePriceForApi(
                                 selectedFeatureForModal,
@@ -1671,28 +1741,28 @@
                         }}
                     </span>
                     <span
-                        class="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                        class="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                     >
                         CREDITS
-                        <span class="font-normal normal-case text-stone-400">/ request</span>
+                        <span class="font-normal normal-case text-zinc-400 dark:text-zinc-500">/ request</span>
                     </span>
                 </div>
             </div>
             <div *ngIf="!currentSubscription">
                 <span
-                    class="block text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                    class="block text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                 >
                     Standard API Price
                 </span>
                 <div class="mt-2 flex items-baseline gap-2">
-                    <span class="text-2xl font-bold tracking-tight text-stone-950 dark:text-white">
+                    <span class="text-2xl font-bold tabular-nums tracking-tight text-zinc-900 dark:text-white">
                         {{ selectedFeatureForModal.price ?? 0 | number: '1.2-4' }}
                     </span>
                     <span
-                        class="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                        class="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                     >
                         CREDITS
-                        <span class="font-normal normal-case text-stone-400">/ request</span>
+                        <span class="font-normal normal-case text-zinc-400 dark:text-zinc-500">/ request</span>
                     </span>
                 </div>
             </div>
@@ -1701,12 +1771,12 @@
         <div class="mt-6">
             <button
                 type="button"
-                class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-stone-950 px-4 text-sm font-semibold text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-stone-950 dark:hover:bg-stone-200"
+                class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-900"
                 (click)="openPostmanForFeature(selectedFeatureForModal)"
                 [disabled]="!selectedFeatureForModal.code"
             >
                 <span>Open in Postman</span>
-                <mat-icon class="!h-4 !w-4 !text-base">arrow_forward</mat-icon>
+                <mat-icon class="!h-4 !w-4 !text-base !text-white dark:!text-zinc-900" aria-hidden="true">arrow_forward</mat-icon>
             </button>
         </div>
     </div>

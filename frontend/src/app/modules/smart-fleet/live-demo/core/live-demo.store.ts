@@ -249,9 +249,9 @@ function generateTimelineForScenario(
         if (day === 1) {
             eventType = 'check';
             noteEn =
-                'Onboarded with OCR + 1× Official Transit Registry (RUNT) · HumanID encrypted with 0 biometrics stored.';
+                'Onboarded with OCR + 1× Official Registry check · HumanID encrypted with 0 biometrics stored.';
             noteEs =
-                'Registro con OCR + 1× Registro Oficial (RUNT) · HumanID cifrado con 0 biometrías guardadas.';
+                'Registro con OCR + 1× Registro Oficial · HumanID cifrado con 0 biometrías guardadas.';
         } else if (
             TIER_RANK[tier] > TIER_RANK[prevTier] &&
             prevTier !== 'locked'
@@ -579,8 +579,8 @@ export class LiveDemoStore implements OnDestroy {
                     scenario.vertical === 'logistics'
                         ? 'Compuerta HumanID de Bodega Aprobada'
                         : 'Verificación HumanID de Turno Aprobada',
-                detailEn: `${scenario.credential.livenessScorePct}% liveness · 0 biometrics stored · Official Transit Registry (1× RUNT) anchored.`,
-                detailEs: `${scenario.credential.livenessScorePct}% prueba de vida · 0 biometrías guardadas · Registro Oficial (1× RUNT) anclado.`,
+                detailEn: `${scenario.credential.livenessScorePct}% liveness · 0 biometrics stored · 1× Official Registry anchored.`,
+                detailEs: `${scenario.credential.livenessScorePct}% prueba de vida · 0 biometrías guardadas · 1× Registro Oficial anclado.`,
                 timestampLabel: `Day ${dayPoint.day} · Bogotá`,
             },
         ];

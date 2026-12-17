@@ -42,10 +42,15 @@ import {
     parseSmartAgentRouteContext,
 } from '../support-rag.service';
 import { SupportTicketService } from '../support-ticket.service';
-import type {
-    SupportTicket,
-    SupportTicketCategory,
-    SupportTicketThread,
+import {
+    supportTicketPriorityBadgeClass,
+    supportTicketPriorityDotClass,
+    supportTicketStatusBadgeClass,
+    supportTicketStatusDotClass,
+    type SupportTicket,
+    type SupportTicketCategory,
+    type SupportTicketStatus,
+    type SupportTicketThread,
 } from '../support-ticket.types';
 
 export interface AskChatMessage {
@@ -705,6 +710,22 @@ export class FloatingSupportWidgetComponent implements OnInit {
 
     isTicketOpen(ticket: SupportTicket): boolean {
         return ticket.status === 'pending' || ticket.status === 'progress';
+    }
+
+    statusBadgeClass(status: SupportTicketStatus | string | undefined): string {
+        return supportTicketStatusBadgeClass(status);
+    }
+
+    statusDotClass(status: SupportTicketStatus | string | undefined): string {
+        return supportTicketStatusDotClass(status);
+    }
+
+    priorityBadgeClass(priority: string | undefined): string {
+        return supportTicketPriorityBadgeClass(priority);
+    }
+
+    priorityDotClass(priority: string | undefined): string {
+        return supportTicketPriorityDotClass(priority);
     }
 
     // ─── Tab 3: Help & Knowledge Base ────────────────────────────────────────────

@@ -189,7 +189,8 @@
         "smart_links_projects": "Smart Links",
         "smart_links_projects_subtitle": "統合認証リンク・QR・AIハンドオフ",
         "smart_reports": "SmartReports",
-        "smart_reports_subtitle": "PDFビルダー、テンプレート、バッチ処理"
+        "smart_reports_subtitle": "PDFビルダー、テンプレート、バッチ処理",
+        "smart_fleet_live_demo_subtitle": "インタラクティブ 2D/3D 検証スタジオ"
     },
     "smartBatchLanding": {
         "authRequiredTitle": "サインインが必要です",
@@ -7154,7 +7155,9 @@
                 "client_exists_email": "このメールアドレスはすでにVerifikアカウントに登録されています。別のメールアドレスを使用してください。",
                 "client_exists_phone": "この電話番号はすでにVerifikアカウントに登録されています。別の番号を使用してください。"
             },
-            "view_plans": "SmartCheckのプランを表示"
+            "view_plans": "SmartCheckのプランを表示",
+            "modal_desc": "メンバー情報、ロール権限、ワークスペースへのアクセスを設定します。",
+            "member": "メンバー情報"
         },
         "plans": " Plans",
         "notifications": {
@@ -8356,7 +8359,65 @@
         "sms": "SMS",
         "support": "優先サポート",
         "supportVIP": "VIPサポート",
-        "whiteLabel": "ホワイトラベル"
+        "whiteLabel": "ホワイトラベル",
+        "categories": {
+            "AntiSpoofing": "なりすまし防止",
+            "OCR": "書類OCR",
+            "Search": "検索",
+            "aml": "AML・制裁リスト",
+            "apiRequest": "APIリクエスト",
+            "apiRequestParent": "APIリクエスト",
+            "autodata": "車両データ",
+            "background_check": "バックグラウンド確認",
+            "biometrics": "生体認証",
+            "business": "法人確認",
+            "certificates": "証明書",
+            "communication": "コミュニケーション",
+            "company": "法人登記",
+            "covid": "医療・接種履歴",
+            "credits": "クレジット",
+            "data_sheet": "データシート",
+            "document": "書類確認",
+            "driver": "運転者記録",
+            "education_verification": "学歴確認",
+            "email": "メール確認",
+            "faceRecognition": "顔認識",
+            "faceVerification": "顔照合",
+            "finance": "金融・税務",
+            "general": "一般",
+            "health": "医療・社会保障",
+            "identity": "本人確認",
+            "identity_verification": "本人確認",
+            "judicial": "司法・法的記録",
+            "kyb": "KYB確認",
+            "kyc": "KYC確認",
+            "legal": "法務・裁判所",
+            "liveness": "ライブネス検知",
+            "look_ups": "照会・ディレクトリ",
+            "messaging": "メッセージ・OTP",
+            "military": "兵役記録",
+            "other": "その他のサービス",
+            "passwordlessLogin": "パスワードレス認証",
+            "payments": "決済・銀行",
+            "pep": "PEP・監視リスト",
+            "professional_license": "専門資格・免許",
+            "projects": "プロジェクト",
+            "sanctions": "制裁リスト",
+            "smartAccess": "SmartAccess",
+            "smartBusiness": "SmartBusiness",
+            "smartCheck": "SmartCheck",
+            "smartEnroll": "SmartEnroll",
+            "smartFleet": "SmartFleet",
+            "smartLinks": "SmartLinks",
+            "smartScan": "SmartScan",
+            "solutions": "ソリューション",
+            "transit": "交通・車両",
+            "vehicle": "車両確認",
+            "verification": "検証",
+            "voting": "選挙人名簿",
+            "webhooks": "Webhook",
+            "zelf": "HumanID・生体証明"
+        }
     },
     "subscriptionPlans": {
         "badge": "サブスクリプションプラン",
@@ -8887,7 +8948,8 @@
             "liveDemoBadge": "インタラクティブ 2D/3D",
             "liveDemoTitle": "ライドシェア・物流 HumanID ライブデモ",
             "liveDemoSubtitle": "ボゴタでの非保存生体シフト認証、なりすましブロック、適応型KYC ROIを体験。",
-            "liveDemoCta": "ライブデモを開く"
+            "liveDemoCta": "ライブデモを開く",
+            "configureMonitoring": "監視を設定"
         },
         "countries": {
             "co": "コロンビア",
@@ -9090,7 +9152,15 @@
             "statusCompliant": "配車可能",
             "statusExpiring": "30日以内に期限",
             "statusGrounded": "配車停止",
-            "statusUnchecked": "未確認"
+            "statusUnchecked": "未確認",
+            "emptyAll": "監視を開始するには最初の車両または運転者を追加してください",
+            "emptyHint": "強制保険・車検・運転免許・交通違反金を継続的に追跡します。",
+            "sortLabel": "並び替え",
+            "sortDefault": "並び順: デフォルト",
+            "sortRisk": "並び順: リスクが高い順",
+            "sortIdentifier": "並び順: 識別子 (A-Z)",
+            "sortAlerts": "並び順: アラートが多い順",
+            "sortChecked": "並び順: 最終チェック順"
         },
         "detail": {
             "tab": {
@@ -9120,7 +9190,8 @@
             "pdfsTitle": "Generated PDFs",
             "pdfsSubtitle": "The latest reports for this vehicle, single or bulk.",
             "pdfsEmpty": "No PDFs yet. Generate them from the vehicle list.",
-            "pdfsNoTemplate": "Report"
+            "pdfsNoTemplate": "Report",
+            "assignedDrivers": "割り当てられた運転者"
         },
         "rules": {
             "title": "監視ルール",
@@ -9273,7 +9344,18 @@
             "blueprintsLastMileBody": "車両とドライバーの交通違反を継続監視し、運行停止を防止します。",
             "blueprintsExecutiveTitle": "エンタープライズ統合コンプライアンス",
             "blueprintsExecutiveBody": "車両・ドライバーを網羅し、リアルタイムWebhook配車制御とメール通知を実行します。",
-            "thresholdDaysDriverLicense": "運転免許の期限がN日以内のときに通知"
+            "thresholdDaysDriverLicense": "運転免許の期限がN日以内のときに通知",
+            "configureByTarget": "対象別に設定",
+            "blueprintsRecommended": "推奨",
+            "blueprintsRideHailingDesc": "強制保険(SOAT)・車検(RTM)・交通違反金・運転免許の毎週チェック（30日前通知）。",
+            "blueprintsLastMileDesc": "SOAT・RTM の毎週チェック（15日前通知）に加え、車両・運転者の違反金変動を継続監視。",
+            "blueprintsExecutiveDesc": "SOAT・RTM・運転免許に加え、月次の所有者情報・車両事故履歴監査を含む包括コンプライアンス。",
+            "scopeAssetOrDriver": "特定の車両または運転者",
+            "scopeGroup": "フリートグループ",
+            "scopeFleetAll": "フリート全体",
+            "pickAssetOrDriverHint": "特定の車両または運転者1件に適用",
+            "pickGroupAllHint": "グループ内の全車両・運転者",
+            "pickFleetAllHint": "すべての車両・運転者 ({{count}})"
         },
         "alerts": {
             "title": "アラート",
@@ -9324,7 +9406,11 @@
             "type_license_expiring": "運転免許 期限間近",
             "type_license_expired": "運転免許 期限切れ",
             "type_new_driver_fine": "ドライバー新規違反",
-            "type_driver_fine_amount_changed": "ドライバー反則金額の変更"
+            "type_driver_fine_amount_changed": "ドライバー反則金額の変更",
+            "filterSeverity": "重要度",
+            "emptyHint": "監視ルールが期限切れ間近の書類・新規違反金・コンプライアンス変化を検出すると、ここに自動的に表示されます。",
+            "emptyConfigureRules": "監視ルールを設定",
+            "emptyAddAsset": "車両・運転者を追加"
         },
         "flow": {
             "caption": "Three steps: add vehicles, choose what to watch, then review alerts.",
@@ -9443,6 +9529,58 @@
             "empty": "ドライバーがまだいません。追加して免許と違反を監視しましょう。",
             "searchPlaceholder": "氏名、書類番号、グループ",
             "unlockedHint": "このドライバーで利用可能な継続チェック:"
+        },
+        "drawer": {
+            "vehicleSubtitle": "ナンバープレートまたは VIN で車両を登録し、継続的にコンプライアンスを監視します。",
+            "driverSubtitle": "運転者を登録して免許の有効性と交通違反金を監視します。",
+            "useVinInstead": "代わりに VIN を使用",
+            "usePlateInstead": "代わりにナンバープレートを使用",
+            "normalizedPreview": "正規化後:",
+            "ownerIdDisclosureTitle": "SOAT・車検・事故履歴の完全カバレッジのため所有者 ID を追加",
+            "ownerIdDisclosureHint": "交通違反金のみなら任意。保険・車検・事故履歴の完全確認に必要です。",
+            "upcomingCountriesHint": "近日対応予定: {{countries}}",
+            "driverNameSyncHint": "チェック時に公式運転免許照会と照合・同期されます。",
+            "assignedVehicle": "割り当て車両（任意）",
+            "assignedVehiclePlaceholder": "フリート車両のプレートを検索または入力",
+            "newGroupInline": "グループを作成",
+            "notesPlaceholder": "配車メモやシフト詳細（任意）",
+            "capabilitiesTitle": "利用可能な監視機能",
+            "officialNetworkLabel": "公式交通照会ネットワーク",
+            "addOwnerIdChip": "所有者 ID を追加",
+            "runInitialCheckLabel": "保存直後に初回コンプライアンスチェックを実行",
+            "runInitialCheckHint": "保存直後に該当する有効な監視ルールを実行します。",
+            "duplicatePlateWarning": "プレート {{plate}} はすでに登録されています。",
+            "duplicateDriverWarning": "この書類番号の運転者（{{name}}）はすでに登録されています。",
+            "duplicateExistsError": "この車両または運転者はすでに登録されています。",
+            "errorPlateMin": "4文字以上の有効なプレートを入力してください。",
+            "errorVinMin": "5文字以上の有効な VIN を入力してください。",
+            "errorOwnerDocRequired": "所有者の書類番号（4文字以上）を入力してください。",
+            "errorDocumentTypeRequired": "書類種別を選択してください。",
+            "errorDriverNameRequired": "運転者の氏名を入力してください。",
+            "errorDocumentNumberMin": "4文字以上の有効な書類番号を入力してください。"
+        },
+        "importModal": {
+            "title": "フリート資産の一括インポート",
+            "subtitle": "スプレッドシートまたは CSV をアップロードして複数の車両・運転者を一括登録します。",
+            "entityLabel": "インポート種別",
+            "downloadVehiclesTemplate": "車両 CSV テンプレート",
+            "downloadDriversTemplate": "運転者 CSV テンプレート",
+            "dropzoneCta": "クリックして選択するか、ファイルをここにドラッグ＆ドロップ",
+            "dropzoneHintVehicles": ".csv・.xlsx・.jsonl 形式に対応",
+            "dropzoneHintDrivers": ".csv・.jsonl 形式に対応",
+            "driverFormatNotice": "運転者の一括インポートは .csv / .jsonl に対応しています。運転者 CSV テンプレートをご利用ください。",
+            "unsupportedFile": "非対応のファイル形式です。.csv、.xlsx、または .jsonl を選択してください。",
+            "previewTitle": "プレビュー（先頭 5 行）",
+            "totalRowsCount": "{{count}} 行",
+            "validRowsCount": "{{count}} 件有効",
+            "invalidRowsCount": "{{count}} 件のエラー",
+            "xlsxServerNote": "Excel (.xlsx) ファイルはインポート実行時にサーバー側で検証・解析されます。",
+            "rejectionsSummary": "{{count}} 行をインポートできませんでした",
+            "downloadFailedCsv": "失敗行の CSV をダウンロード",
+            "importedToast": "{{total}} 行中 {{imported}} 行をインポートしました",
+            "submitCta": "行をインポート",
+            "errorMissingPlateOrVin": "プレートまたは VIN が不足しています",
+            "errorInvalidJsonLine": "無効な JSON 行"
         }
     },
     "smart_enroll": {
@@ -13235,7 +13373,12 @@
             "sourceLists": "International lists",
             "sourceInsurance": "Mandatory insurance",
             "sourceVehicle": "Vehicle registry",
-            "sourceCompanies": "Company registry"
+            "sourceCompanies": "Company registry",
+            "status": "ステータス",
+            "soat": "自賠責保険",
+            "rtm": "車検",
+            "fines": "交通違反罰金",
+            "valuation": "査定額"
         },
         "density": "表示密度",
         "densityOptions": {
@@ -14269,8 +14412,33 @@
             "smartEnrollWebhooks": "SmartEnroll Webhookとイベントのドキュメント",
             "smartEnrollSelfHosted": "SmartEnroll統合・導入ガイド",
             "documentLivenessScoring": "書類ライブネススコア、キャリブレーション閾値、フォレンジック分析の解説",
-            "webhooks": "Webhook ドキュメント"
+            "webhooks": "Webhook ドキュメント",
+            "smartFleetWebhooks": "SmartFleet コンプライアンス Webhook ドキュメント",
+            "plansAndPricing": "Verifik プラン・統合クレジット・ボリューム価格を確認"
         },
         "scoringLabel": "スコアと閾値"
+    },
+    "projectList": {
+        "searchPlaceholder": "プロジェクト名・ID・チームで検索...",
+        "filterAll": "すべて",
+        "filterActive": "有効",
+        "filterDraft": "下書き",
+        "viewCards": "カード",
+        "viewTable": "テーブル",
+        "noMatchesTitle": "条件に一致するプロジェクトがありません",
+        "noMatchesSubtitle": "検索キーワードをクリアするか、ステータス・チームフィルターを変更してください。",
+        "clearFilters": "フィルターをクリア",
+        "colProject": "プロジェクト",
+        "colStatus": "ステータス",
+        "colType": "構成",
+        "colTeam": "チーム",
+        "colMembers": "メンバー",
+        "colUpdated": "更新日時",
+        "colActions": "操作",
+        "quickJump": "クイック設定",
+        "openLive": "公開リンク",
+        "totalCount": "合計",
+        "activeCount": "有効",
+        "draftCount": "下書き"
     }
 }

@@ -1,9 +1,9 @@
 <!-- Panel Header -->
 <div class="mb-8">
-    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+    <h1 class="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">
         {{ 'settings.general.title' | transloco }}
     </h1>
-    <p class="mt-2 text-gray-600 dark:text-gray-400">
+    <p class="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">
         {{ 'settings.general.subtitle' | transloco }}
     </p>
 </div>
@@ -23,12 +23,12 @@
     <div class="content-card mb-6">
         <div class="card-body p-0">
             <!-- Logo Upload Section -->
-            <div class="p-6 border-b border-gray-100 dark:border-gray-700">
+            <div class="p-6 border-b border-zinc-200/80 dark:border-zinc-800">
                 <div class="flex flex-col gap-1 mb-6">
-                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                    <h3 class="text-base font-semibold text-zinc-900 dark:text-white">
                         {{ 'settings.general.logo' | transloco }}
                     </h3>
-                    <p class="text-sm text-gray-500">
+                    <p class="text-sm text-zinc-500 dark:text-zinc-400">
                         {{ 'settings.general.logo_desc' | transloco }}
                     </p>
                 </div>
@@ -37,7 +37,7 @@
                     <!-- Preview Circle -->
                     <div class="shrink-0">
                         <div
-                            class="w-32 h-32 rounded-full bg-gray-50 dark:bg-gray-800 border-2 border-dashed border-gray-300 dark:border-gray-600 flex items-center justify-center overflow-hidden"
+                            class="w-32 h-32 rounded-full bg-zinc-50 dark:bg-zinc-950 border-2 border-dashed border-zinc-300 dark:border-zinc-700 flex items-center justify-center overflow-hidden"
                         >
                             <img
                                 *ngIf="workspaceLogo"
@@ -47,7 +47,7 @@
                             />
                             <mat-icon
                                 *ngIf="!workspaceLogo"
-                                class="text-gray-400"
+                                class="text-zinc-400"
                                 style="
                                     width: 40px;
                                     height: 40px;
@@ -70,13 +70,13 @@
                         <ng-container *hasStaffPermission="'workspaceSettings.update'">
                             <label
                                 for="workspaceLogoInput"
-                                class="dropzone flex flex-col items-center justify-center w-full h-32 bg-gray-50 dark:bg-gray-800 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors mb-3"
+                                class="dropzone flex flex-col items-center justify-center w-full h-32 bg-zinc-50 dark:bg-zinc-950/60 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 cursor-pointer hover:bg-zinc-100/80 dark:hover:bg-zinc-900 transition-colors mb-3"
                                 (drop)="onWorkspaceLogoDropped($event)"
                                 (dragover)="onDragOver($event)"
                             >
                                 <div class="flex flex-col items-center justify-center pt-5 pb-6">
                                     <mat-icon
-                                        class="text-gray-400 mb-2"
+                                        class="text-zinc-400 mb-2"
                                         style="
                                             width: 32px;
                                             height: 32px;
@@ -84,13 +84,13 @@
                                         "
                                         >cloud_upload</mat-icon
                                     >
-                                    <p class="mb-1 text-sm text-gray-500 dark:text-gray-400">
-                                        <span class="font-semibold text-blue-600">{{
+                                    <p class="mb-1 text-sm text-zinc-500 dark:text-zinc-400">
+                                        <span class="font-semibold text-blue-600 dark:text-blue-400">{{
                                             'settings.profile.drag_drop' | transloco
                                         }}</span>
                                         {{ 'settings.profile.or_click' | transloco }}
                                     </p>
-                                    <p class="text-xs text-gray-500 dark:text-gray-400">
+                                    <p class="text-xs text-zinc-500 dark:text-zinc-400">
                                         {{ 'settings.profile.file_types' | transloco }}
                                     </p>
                                 </div>
@@ -115,23 +115,23 @@
             <!-- Workspace Name -->
             <div class="p-6">
                 <div class="flex flex-col gap-1 mb-6">
-                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                    <h3 class="text-base font-semibold text-zinc-900 dark:text-white">
                         {{ 'settings.general.workspace_name' | transloco }}
                     </h3>
-                    <p class="text-sm text-gray-500">
+                    <p class="text-sm text-zinc-500 dark:text-zinc-400">
                         {{ 'settings.general.workspace_name_desc' | transloco }}
                     </p>
                 </div>
 
                 <div class="flex flex-col gap-4 max-w-lg">
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                        <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                             {{ 'settings.general.name_label' | transloco }}
                         </label>
                         <input
                             type="text"
                             [(ngModel)]="workspaceName"
-                            class="h-11 px-4 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 w-full text-gray-900 dark:text-white"
+                            class="h-11 px-4 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 w-full text-zinc-900 dark:text-white"
                             [placeholder]="'settings.general.name_placeholder' | transloco"
                         />
                     </div>
@@ -139,9 +139,8 @@
                     <div class="flex justify-end">
                         <button
                             *hasStaffPermission="'workspaceSettings.update'"
-                            mat-flat-button
-                            color="primary"
-                            class="!bg-blue-600 hover:!bg-blue-700 text-white px-8 h-11 rounded-lg workspace-save-btn"
+                            type="button"
+                            class="inline-flex h-11 items-center justify-center rounded-xl bg-zinc-900 px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white workspace-save-btn"
                             (click)="saveWorkspace()"
                             [disabled]="isSavingWorkspace || !workspaceName?.trim()"
                         >
@@ -166,19 +165,19 @@
                 </div>
             </div>
 
-            <div class="border-t border-gray-200 p-6 dark:border-gray-800">
+            <div class="border-t border-zinc-200/80 p-6 dark:border-zinc-800">
                 <div class="mb-6 flex flex-col gap-1">
-                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                    <h3 class="text-base font-semibold text-zinc-900 dark:text-white">
                         {{ 'settings.general.support_timezone' | transloco }}
                     </h3>
-                    <p class="text-sm text-gray-500">
+                    <p class="text-sm text-zinc-500 dark:text-zinc-400">
                         {{ 'settings.general.support_timezone_desc' | transloco }}
                     </p>
                 </div>
                 <div class="flex max-w-lg flex-col gap-4">
                     <input
                         type="search"
-                        class="h-11 w-full rounded-lg border border-gray-300 bg-gray-50 px-4 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                        class="h-11 w-full rounded-xl border border-zinc-200 bg-white px-4 text-zinc-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                         [value]="timezoneInputText"
                         (input)="onTimezoneInput($any($event.target).value)"
                         [matAutocomplete]="timezoneAuto"
@@ -200,9 +199,7 @@
                     <div class="flex justify-end">
                         <button
                             *hasStaffPermission="'workspaceSettings.update'"
-                            mat-flat-button
-                            color="primary"
-                            class="!bg-blue-600 h-11 rounded-lg px-8 text-white hover:!bg-blue-700"
+                            class="inline-flex h-11 items-center justify-center rounded-xl bg-zinc-900 px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                             type="button"
                             (click)="saveSupportTimezone()"
                             [disabled]="savingTimezone || !userClientId"
@@ -219,17 +216,17 @@
     <div *ngIf="showDangerZone" class="danger-zone-card">
         <div class="flex items-start justify-between gap-4">
             <div>
-                <h3 class="text-lg font-bold text-red-700 dark:text-red-400 mb-2">
+                <h3 class="text-base font-semibold text-rose-700 dark:text-rose-400 mb-2">
                     {{ 'settings.general.delete_workspace' | transloco }}
                 </h3>
-                <p class="text-sm text-red-600/80 dark:text-red-400/80 max-w-2xl leading-relaxed">
+                <p class="text-sm text-rose-600/80 dark:text-rose-400/80 max-w-2xl leading-relaxed">
                     {{ 'settings.general.delete_warning' | transloco }}
                 </p>
             </div>
             <button
                 mat-stroked-button
                 color="warn"
-                class="!bg-white hover:!bg-red-50 dark:!bg-red-900/20 whitespace-nowrap"
+                class="!bg-white hover:!bg-rose-50 dark:!bg-rose-950/30 whitespace-nowrap"
                 (click)="openDeleteWorkspaceDialog()"
             >
                 {{ 'settings.general.delete_workspace' | transloco }}
@@ -240,18 +237,18 @@
 
 <!-- Delete Workspace Dialog -->
 <ng-template #deleteWorkspaceDialog>
-    <div class="delete-dialog flex flex-col bg-white dark:bg-gray-900 p-6">
+    <div class="delete-dialog flex flex-col bg-white dark:bg-zinc-900 p-6">
         <div class="flex items-start gap-4 mb-6">
             <div
-                class="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center"
+                class="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-950/40 flex items-center justify-center shrink-0"
             >
-                <mat-icon class="text-red-600 dark:text-red-400">warning</mat-icon>
+                <mat-icon class="text-rose-600 dark:text-rose-400">warning</mat-icon>
             </div>
             <div>
-                <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-2">
+                <h2 class="text-xl font-semibold text-zinc-900 dark:text-white mb-2">
                     {{ 'settings.general.delete_workspace' | transloco }}
                 </h2>
-                <p class="text-gray-500 dark:text-gray-400">
+                <p class="text-zinc-500 dark:text-zinc-400">
                     {{ 'settings.general.delete_confirm_message' | transloco }}
                 </p>
             </div>

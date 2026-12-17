@@ -13,121 +13,75 @@ import { SmartAccessProjectsService } from '../smart-access-projects.service';
     standalone: true,
     imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, TranslocoModule],
     template: `
-        <div class="wrap">
+        <div class="flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
             @if (loading()) {
-                <div class="state"><mat-spinner diameter="36"></mat-spinner></div>
+                <div class="flex justify-center py-20"><mat-spinner diameter="36"></mat-spinner></div>
             } @else if (error()) {
-                <div class="err">{{ error()! | transloco }}</div>
+                <div class="mx-auto mt-8 w-full max-w-3xl px-5">
+                    <div class="rounded-2xl border border-rose-200/90 bg-rose-50/90 p-4 text-sm text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300">
+                        {{ error()! | transloco }}
+                    </div>
+                </div>
             } @else {
                 @if (row(); as r) {
-                    <nav class="breadcrumb">
-                        <a routerLink="/chat" class="crumb">{{ 'smartAccessProjects.detail.breadcrumbBrand' | transloco }}</a>
-                        <span class="slash">/</span>
-                        <a routerLink="/smart-access/projects" class="crumb">{{ 'smartAccessProjects.title' | transloco }}</a>
-                        <span class="slash">/</span>
-                        <a [routerLink]="['/smart-access/projects', projectId]" class="crumb">{{ projectName || projectId }}</a>
-                        <span class="slash">/</span>
-                        <a [routerLink]="['/smart-access/projects', projectId, 'records']" class="crumb">{{ 'smartAccessProjects.recordsTitle' | transloco }}</a>
-                        <span class="slash">/</span>
-                        <span class="leaf">{{ r._id }}</span>
-                    </nav>
-                    <div class="head">
-                        <button mat-icon-button type="button" (click)="back()" [attr.aria-label]="'smartAccessProjects.backToProject' | transloco">
-                            <mat-icon>arrow_back</mat-icon>
-                        </button>
-                        <div>
-                            <h1 class="page-title">{{ 'smartAccessProjects.loginDetail.title' | transloco }}</h1>
-                            <p class="status-line">{{ r.status ?? '—' }}</p>
+                    <header class="border-b border-zinc-200/80 bg-white px-5 py-5 dark:border-zinc-800 dark:bg-zinc-950 md:px-8 md:py-6">
+                        <div class="mx-auto max-w-3xl">
+                            <nav class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                                <a routerLink="/chat" class="text-zinc-600 underline-offset-4 hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white">{{ 'smartAccessProjects.detail.breadcrumbBrand' | transloco }}</a>
+                                <span class="text-zinc-300 dark:text-zinc-700">/</span>
+                                <a routerLink="/smart-access/projects" class="text-zinc-600 underline-offset-4 hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white">{{ 'smartAccessProjects.title' | transloco }}</a>
+                                <span class="text-zinc-300 dark:text-zinc-700">/</span>
+                                <a [routerLink]="['/smart-access/projects', projectId]" class="text-zinc-600 underline-offset-4 hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white">{{ projectName || projectId }}</a>
+                                <span class="text-zinc-300 dark:text-zinc-700">/</span>
+                                <a [routerLink]="['/smart-access/projects', projectId, 'records']" class="text-zinc-600 underline-offset-4 hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white">{{ 'smartAccessProjects.recordsTitle' | transloco }}</a>
+                                <span class="text-zinc-300 dark:text-zinc-700">/</span>
+                                <span class="break-all font-mono font-semibold text-zinc-900 dark:text-white">{{ r._id }}</span>
+                            </nav>
+                            <div class="mt-4 flex items-center gap-3">
+                                <button
+                                    type="button"
+                                    (click)="back()"
+                                    class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200/90 bg-white text-zinc-600 shadow-xs transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+                                    [attr.aria-label]="'smartAccessProjects.backToProject' | transloco"
+                                >
+                                    <mat-icon class="!h-4.5 !w-4.5 !text-[18px]">arrow_back</mat-icon>
+                                </button>
+                                <div>
+                                    <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white md:text-2xl">{{ 'smartAccessProjects.loginDetail.title' | transloco }}</h1>
+                                    <p class="mt-0.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">{{ r.status ?? '—' }}</p>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="detail-card">
-                        <div class="row"><span>{{ 'smartAccessProjects.colName' | transloco }}</span><strong>{{ r.name ?? '—' }}</strong></div>
-                        <div class="row"><span>{{ 'smartAccessProjects.colEmail' | transloco }}</span><strong>{{ r.email ?? '—' }}</strong></div>
-                        <div class="row"><span>{{ 'smartAccessProjects.colPhone' | transloco }}</span><strong>{{ r.phone ?? '—' }}</strong></div>
-                        <div class="row"><span>{{ 'smartAccessProjects.colCreated' | transloco }}</span><strong>{{ r.createdAt ?? '—' }}</strong></div>
-                    </div>
+                    </header>
+                    <main class="mx-auto w-full max-w-3xl px-5 py-8 md:px-8">
+                        <div class="overflow-hidden rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
+                            <div class="flex items-center justify-between gap-4 border-b border-zinc-100 px-5 py-3.5 text-sm dark:border-zinc-800">
+                                <span class="text-zinc-500 dark:text-zinc-400">{{ 'smartAccessProjects.colName' | transloco }}</span>
+                                <strong class="font-semibold text-zinc-900 dark:text-white">{{ r.name ?? '—' }}</strong>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 border-b border-zinc-100 px-5 py-3.5 text-sm dark:border-zinc-800">
+                                <span class="text-zinc-500 dark:text-zinc-400">{{ 'smartAccessProjects.colEmail' | transloco }}</span>
+                                <strong class="font-semibold text-zinc-900 dark:text-white">{{ r.email ?? '—' }}</strong>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 border-b border-zinc-100 px-5 py-3.5 text-sm dark:border-zinc-800">
+                                <span class="text-zinc-500 dark:text-zinc-400">{{ 'smartAccessProjects.colPhone' | transloco }}</span>
+                                <strong class="font-semibold tabular-nums text-zinc-900 dark:text-white">{{ r.phone ?? '—' }}</strong>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 px-5 py-3.5 text-sm">
+                                <span class="text-zinc-500 dark:text-zinc-400">{{ 'smartAccessProjects.colCreated' | transloco }}</span>
+                                <strong class="font-semibold tabular-nums text-zinc-900 dark:text-white">{{ r.createdAt ?? '—' }}</strong>
+                            </div>
+                        </div>
+                    </main>
                 }
             }
         </div>
     `,
     styles: `
-        .wrap {
-            padding: 1.5rem 1.25rem 2.5rem;
-            max-width: 48rem;
-            margin: 0 auto;
-        }
-        .state {
-            padding: 3rem;
+        :host {
             display: flex;
-            justify-content: center;
-        }
-        .err {
-            border-radius: 12px;
-            border: 1px solid rgb(254 202 202);
-            background: rgb(254 242 242);
-            color: rgb(127 29 29);
-            padding: 0.85rem 1rem;
-        }
-        .breadcrumb {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.35rem;
-            margin-bottom: 1rem;
-            font-size: 0.8rem;
-            font-weight: 500;
-            color: rgb(100 116 139);
-        }
-        .slash {
-            color: rgb(203 213 225);
-        }
-        .crumb {
-            color: inherit;
-            text-decoration: underline;
-            text-underline-offset: 2px;
-            cursor: pointer;
-        }
-        .leaf {
-            font-weight: 600;
-            color: rgb(15 23 42);
-            word-break: break-all;
-        }
-        .head {
-            display: flex;
-            gap: 0.5rem;
-            align-items: flex-start;
-            margin-bottom: 1.25rem;
-        }
-        .page-title {
-            margin: 0;
-            font-size: 1.5rem;
-            font-weight: 650;
-        }
-        .status-line {
-            margin: 0.35rem 0 0;
-            color: rgb(100 116 139);
-        }
-        .detail-card {
-            border: 1px solid rgb(229 231 235);
-            border-radius: 14px;
-            overflow: hidden;
-            background: #fff;
-        }
-        .row {
-            display: flex;
-            justify-content: space-between;
-            gap: 1rem;
-            padding: 0.75rem 1rem;
-            border-bottom: 1px solid rgb(243 244 246);
-            font-size: 0.9rem;
-            color: rgb(71 85 105);
-        }
-        .row:last-child {
-            border-bottom: none;
-        }
-        .row strong {
-            color: rgb(17 24 39);
-            font-weight: 600;
+            flex: 1 1 auto;
+            min-width: 0;
         }
     `,
 })
