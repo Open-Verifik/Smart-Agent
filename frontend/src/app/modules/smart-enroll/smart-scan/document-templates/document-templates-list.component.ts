@@ -18,7 +18,9 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { forkJoin } from 'rxjs';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
 import {
     DocumentTypePreviewDialogComponent,
@@ -30,7 +32,28 @@ import {
     SmartScanService,
     type ScanTargetMode,
 } from '../smart-scan.service';
-import type { DocumentType, DocumentTypeField } from '../smart-scan.types';
+import type { DocumentType, DocumentTypeField, PromptTemplate } from '../smart-scan.types';
+import {
+    PromptTemplateSidesDialogComponent,
+    type PromptTemplateSidesDialogResult,
+} from './prompt-template-sides-dialog.component';
+
+/** One row in the templates catalog: a document type, or an API prompt template with no document type. */
+interface CatalogCard {
+    id: string;
+    name: string;
+    code: string;
+    country: string;
+    category: string;
+    fields: DocumentTypeField[];
+    frontImage?: string;
+    backImage?: string;
+    owned: boolean;
+    unlinkedPrompt: boolean;
+    requiresBackSide?: boolean;
+    documentType?: DocumentType;
+    promptTemplate?: PromptTemplate;
+}
 
 export type TemplateSourceFilter = 'all' | 'system' | 'custom';
 
@@ -91,6 +114,7 @@ const COUNTRY_FLAGS: Record<string, string> = {
         MatDialogModule,
         MatIconModule,
         MatProgressSpinnerModule,
+        MatSnackBarModule,
         MatTooltipModule,
         TranslocoModule,
     ],
@@ -104,12 +128,14 @@ export class DocumentTemplatesListComponent implements OnInit {
     private _router = inject(Router);
     private _route = inject(ActivatedRoute);
     private _dialog = inject(MatDialog);
+    private _snackBar = inject(MatSnackBar);
     private _transloco = inject(TranslocoService);
     private _authGate = inject(AuthRequiredGateService);
     private _cdr = inject(ChangeDetectorRef);
     private _destroyRef = inject(DestroyRef);
 
     templates = signal<DocumentType[]>([]);
+    unlinkedTemplates = signal<PromptTemplate[]>([]);
     loading = signal<boolean>(true);
     error = signal<string | null>(null);
 
@@ -144,15 +170,34 @@ export class DocumentTemplatesListComponent implements OnInit {
         return this.isBusinessMode ? BUSINESS_SCAN_CATEGORIES : PERSONAL_SCAN_CATEGORIES;
     }
 
+    readonly catalogItems = computed(() => {
+        const allowed = new Set(this.targetCategories);
+        const documents = this.templates().map((dt) => this.documentTypeCard(dt));
+        const unlinked = this.unlinkedTemplates()
+            .filter((template) => {
+                const category = this.normalizeCategory(template.documentCategory);
+                return !category || allowed.has(category);
+            })
+            .map((template) => this.promptTemplateCard(template));
+
+        return [...documents, ...unlinked].sort((left, right) => {
+            const country = this.normalizeCountryKey(left.country).localeCompare(
+                this.normalizeCountryKey(right.country)
+            );
+            if (country) return country;
+            return left.name.localeCompare(right.name);
+        });
+    });
+
     readonly countryStats = computed(() => {
         const counts = new Map<string, number>();
         const catFilter = this.selectedCategory();
         const srcFilter = this.selectedSource();
 
-        for (const dt of this.templates()) {
+        for (const dt of this.catalogItems()) {
             if (catFilter && dt.category !== catFilter) continue;
-            if (srcFilter === 'system' && dt.client) continue;
-            if (srcFilter === 'custom' && !dt.client) continue;
+            if (srcFilter === 'system' && dt.owned) continue;
+            if (srcFilter === 'custom' && !dt.owned) continue;
             const c = this.normalizeCountryKey(dt.country);
             if (!c) continue;
             counts.set(c, (counts.get(c) || 0) + 1);
@@ -181,11 +226,11 @@ export class DocumentTemplatesListComponent implements OnInit {
             counts.set(cat, 0);
         }
 
-        for (const dt of this.templates()) {
+        for (const dt of this.catalogItems()) {
             const c = this.normalizeCountryKey(dt.country);
             if (countryFilter && c !== countryFilter) continue;
-            if (srcFilter === 'system' && dt.client) continue;
-            if (srcFilter === 'custom' && !dt.client) continue;
+            if (srcFilter === 'system' && dt.owned) continue;
+            if (srcFilter === 'custom' && !dt.owned) continue;
             if (dt.category && counts.has(dt.category)) {
                 counts.set(dt.category, (counts.get(dt.category) || 0) + 1);
             }
@@ -204,12 +249,12 @@ export class DocumentTemplatesListComponent implements OnInit {
         let system = 0;
         let custom = 0;
 
-        for (const dt of this.templates()) {
+        for (const dt of this.catalogItems()) {
             const c = this.normalizeCountryKey(dt.country);
             if (countryFilter && c !== countryFilter) continue;
             if (catFilter && dt.category !== catFilter) continue;
             all++;
-            if (dt.client) custom++;
+            if (dt.owned) custom++;
             else system++;
         }
 
@@ -222,12 +267,12 @@ export class DocumentTemplatesListComponent implements OnInit {
         const source = this.selectedSource();
         const q = this.searchQuery().trim().toLowerCase();
 
-        return this.templates().filter((dt) => {
+        return this.catalogItems().filter((dt) => {
             const dtCountry = this.normalizeCountryKey(dt.country);
             if (country && dtCountry !== country) return false;
             if (category && dt.category !== category) return false;
-            if (source === 'system' && dt.client) return false;
-            if (source === 'custom' && !dt.client) return false;
+            if (source === 'system' && dt.owned) return false;
+            if (source === 'custom' && !dt.owned) return false;
 
             if (!q) return true;
 
@@ -290,12 +335,15 @@ export class DocumentTemplatesListComponent implements OnInit {
         this.loading.set(true);
         this.error.set(null);
 
-        this._scanService
-            .getDocumentTemplatesCatalog({ target: this.scanTarget })
+        forkJoin({
+            documentTypes: this._scanService.getDocumentTemplatesCatalog({ target: this.scanTarget }),
+            promptTemplates: this._scanService.listUnlinkedPromptTemplates(),
+        })
             .pipe(takeUntilDestroyed(this._destroyRef))
             .subscribe({
-                next: (rows) => {
-                    this.templates.set(rows);
+                next: ({ documentTypes, promptTemplates }) => {
+                    this.templates.set(documentTypes);
+                    this.unlinkedTemplates.set(promptTemplates);
                     this.loading.set(false);
                     this._cdr.markForCheck();
                 },
@@ -355,13 +403,14 @@ export class DocumentTemplatesListComponent implements OnInit {
         this.flippedCardId.set(this.flippedCardId() === id ? null : id);
     }
 
-    inspectTemplate(dt: DocumentType, event?: Event): void {
+    inspectTemplate(dt: CatalogCard, event?: Event): void {
         event?.stopPropagation();
         const data: DocumentTypePreviewData = {
             name: dt.name,
-            code: dt.code,
+            code: dt.code || undefined,
             country: this.getCountryLabel(dt.country),
             category: dt.category,
+            description: dt.promptTemplate?.description,
             fields: (dt.fields || []).map((f) => ({
                 name: f.name,
                 mapKey: f.mapKey,
@@ -381,8 +430,9 @@ export class DocumentTemplatesListComponent implements OnInit {
         });
     }
 
-    testScanWithTemplate(dt: DocumentType, event?: Event): void {
+    testScanWithTemplate(dt: CatalogCard, event?: Event): void {
         event?.stopPropagation();
+        if (!dt.documentType || !dt.code) return;
         this._router.navigate([`${this.scanBasePath}/new`], {
             queryParams: {
                 country: this.normalizeCountryKey(dt.country),
@@ -400,24 +450,106 @@ export class DocumentTemplatesListComponent implements OnInit {
         });
     }
 
-    editTemplate(dt: DocumentType, event?: Event): void {
+    editTemplate(dt: CatalogCard, event?: Event): void {
         event?.stopPropagation();
-        this._router.navigate([`${this.basePath}/${dt._id}`]);
+        if (dt.unlinkedPrompt && dt.promptTemplate) {
+            this.editUnlinkedTemplate(dt);
+            return;
+        }
+        if (!dt.documentType) return;
+        this._router.navigate([`${this.basePath}/${dt.documentType._id}`]);
     }
 
-    forkTemplate(dt: DocumentType, event?: Event): void {
+    forkTemplate(dt: CatalogCard, event?: Event): void {
         event?.stopPropagation();
+        if (!dt.documentType) return;
         this._router.navigate([`${this.basePath}/new`], {
-            queryParams: { fork: dt._id },
+            queryParams: { fork: dt.documentType._id },
         });
     }
 
-    previewFields(dt: DocumentType): DocumentTypeField[] {
+    previewFields(dt: { fields?: DocumentTypeField[] }): DocumentTypeField[] {
         return (dt.fields || []).slice(0, 4);
     }
 
-    remainingFieldCount(dt: DocumentType): number {
+    remainingFieldCount(dt: { fields?: DocumentTypeField[] }): number {
         return Math.max(0, (dt.fields?.length || 0) - 4);
+    }
+
+    private editUnlinkedTemplate(dt: CatalogCard): void {
+        const template = dt.promptTemplate;
+        if (!template?._id) return;
+
+        const ref = this._dialog.open(PromptTemplateSidesDialogComponent, {
+            data: {
+                templateId: template._id,
+                name: template.name,
+                requiresBackSide: Boolean(template.requiresBackSide),
+            },
+            width: '440px',
+            maxWidth: '94vw',
+            autoFocus: false,
+            panelClass: 'prompt-template-sides-dialog-panel',
+        });
+
+        ref.afterClosed()
+            .pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe((result: PromptTemplateSidesDialogResult | undefined) => {
+                if (!result) return;
+                this.unlinkedTemplates.update((rows) =>
+                    rows.map((row) =>
+                        row._id === template._id
+                            ? {
+                                  ...row,
+                                  ...(result.template || {}),
+                                  requiresBackSide: result.requiresBackSide,
+                              }
+                            : row
+                    )
+                );
+                this._snackBar.open(
+                    this._transloco.translate('smartScan.templatesCatalog.sidesSaved'),
+                    undefined,
+                    { duration: 3000 }
+                );
+                this._cdr.markForCheck();
+            });
+    }
+
+    private documentTypeCard(dt: DocumentType): CatalogCard {
+        return {
+            id: dt._id,
+            name: dt.name,
+            code: dt.code,
+            country: dt.country,
+            category: dt.category,
+            fields: dt.fields || [],
+            frontImage: dt.frontImage,
+            backImage: dt.backImage,
+            owned: Boolean(dt.client),
+            unlinkedPrompt: false,
+            documentType: dt,
+        };
+    }
+
+    private promptTemplateCard(template: PromptTemplate): CatalogCard {
+        const code = (template.documentTypes || []).find((value) => value && value !== 'custom') || '';
+        return {
+            id: `prompt:${template._id}`,
+            name: template.name,
+            code,
+            country: template.country || '',
+            category: this.normalizeCategory(template.documentCategory),
+            fields: template.fields || [],
+            owned: true,
+            unlinkedPrompt: true,
+            requiresBackSide: template.requiresBackSide,
+            promptTemplate: template,
+        };
+    }
+
+    private normalizeCategory(category?: string): string {
+        return (category || '').trim().toLowerCase().replace(/\s+/g, '_');
     }
 
     normalizeCountryKey(country?: string): string {
@@ -441,6 +573,15 @@ export class DocumentTemplatesListComponent implements OnInit {
         return key
             .replace(/_/g, ' ')
             .replace(/\b\w/g, (char) => char.toUpperCase());
+    }
+
+    categoryLabel(category?: string): string {
+        if (!category) {
+            return this._transloco.translate('smartScan.templatesCatalog.uncategorized');
+        }
+        const key = `smartScan.categories.${category}`;
+        const translated = this._transloco.translate(key);
+        return translated && translated !== key ? translated : category;
     }
 
     getCategoryIcon(category?: string): string {

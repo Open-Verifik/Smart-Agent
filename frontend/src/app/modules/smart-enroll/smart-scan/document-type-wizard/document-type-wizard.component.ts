@@ -321,17 +321,19 @@ export class DocumentTypeWizardComponent implements OnInit {
     }
 
     private prefillFromSystem(documentType: DocumentType) {
-        this.applyLoadedType(documentType);
         this.documentTypeId = '';
         this._scanService.getPromptTemplates(documentType._id).subscribe({
             next: (response) => {
                 const rows = Array.isArray(response.data) ? response.data : [];
                 const template = rows[0];
+                this.applyLoadedType(documentType, template);
                 if (template?.fields?.length) this.fields = this.copyFields(template.fields);
-                this.requiresBackSide = template?.requiresBackSide ?? Boolean(documentType.backImage);
                 this.openOwnedCopyOrStay(documentType.code);
             },
-            error: () => this.openOwnedCopyOrStay(documentType.code),
+            error: () => {
+                this.applyLoadedType(documentType);
+                this.openOwnedCopyOrStay(documentType.code);
+            },
         });
     }
 
@@ -576,14 +578,17 @@ export class DocumentTypeWizardComponent implements OnInit {
                     this.backToScan();
                     return;
                 }
-                this.applyLoadedType(documentType);
-                this.loadOwnedTemplates(id, documentType.name);
+                this.loadOwnedTemplates(id, documentType);
             },
             error: () => this.backToScan(),
         });
     }
 
-    private applyLoadedType(documentType: DocumentType) {
+    /**
+     * Reads front-only vs both sides from the linked template.
+     * Falls back to a back sample only when `requiresBackSide` is undefined.
+     */
+    private applyLoadedType(documentType: DocumentType, linkedTemplate?: PromptTemplate) {
         this.country = documentType.country || '';
         this.name = documentType.name || '';
         this.code = documentType.code || '';
@@ -591,7 +596,8 @@ export class DocumentTypeWizardComponent implements OnInit {
         this.version = documentType.version || '';
         this.frontImage = documentType.frontImage || '';
         this.backImage = documentType.backImage || '';
-        this.requiresBackSide = Boolean(documentType.backImage);
+        const template = linkedTemplate ?? this.embeddedPromptTemplate(documentType);
+        this.requiresBackSide = template?.requiresBackSide ?? Boolean(documentType.backImage);
         this.fields = this.copyFields(documentType.fields);
         this.selectedFeatureId = this.featureId(documentType.appFeature);
         this.fieldMap = {};
@@ -603,24 +609,33 @@ export class DocumentTypeWizardComponent implements OnInit {
         if (this.steps[this.stepIndex] === 'smartCheck') this.loadFeatures();
     }
 
-    private loadOwnedTemplates(documentTypeId: string, documentName: string) {
+    private loadOwnedTemplates(documentTypeId: string, documentType: DocumentType) {
         this._scanService.getPromptTemplates(documentTypeId).subscribe({
             next: (response) => {
                 const rows = Array.isArray(response.data) ? response.data : [];
-                this.splitTemplates(rows, documentName);
+                const template = this.splitTemplates(rows, documentType.name || '');
+                this.applyLoadedType(documentType, template);
                 this.loading = false;
                 this._cdr.markForCheck();
             },
             error: () => {
+                this.applyLoadedType(documentType);
                 this.loading = false;
                 this._cdr.markForCheck();
             },
         });
     }
 
-    private splitTemplates(rows: PromptTemplate[], documentName: string) {
+    /** Named template for this document, or the first linked row when the name does not match. */
+    private splitTemplates(rows: PromptTemplate[], documentName: string): PromptTemplate | undefined {
         const named = rows.find((row) => row.name === documentName) || rows[0];
         this.defaultTemplateId = named?._id || '';
+        return named;
+    }
+
+    private embeddedPromptTemplate(documentType: DocumentType): PromptTemplate | undefined {
+        const linked = documentType.promptTemplate;
+        return linked && typeof linked === 'object' ? linked : undefined;
     }
 
     private updateOwnedDocumentType(nextIndex = 3) {
