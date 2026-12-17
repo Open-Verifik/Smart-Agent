@@ -13675,7 +13675,8 @@
         "blocksHint": "Haz clic en cualquier bloque para insertarlo en la página actual.",
         "selectedBlockTitle": "Bloque seleccionado",
         "blockEyebrowPlaceholder": "Etiqueta opcional solo para este bloque...",
-        "globalOffHint": "desactivado globalmente arriba"
+        "globalOffHint": "desactivado globalmente arriba",
+        "languagePt": "Português"
     },
     "smartLinks": {
         "badge": "Enlace de Verificación",

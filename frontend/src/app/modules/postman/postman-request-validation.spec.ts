@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+    canDeletePostmanParamRow,
     getPostmanRequestValidationIssues,
     getPostmanXorParamLayout,
     getRequiredFieldKeysForXorOption,
@@ -388,5 +389,21 @@ describe('Date format and future-date validation (#1214)', () => {
             ],
         };
         expect(getPostmanRequestValidationIssues(futureExp, null)).toEqual([]);
+    });
+});
+
+describe('canDeletePostmanParamRow (#1216)', () => {
+    it('disallows deleting standalone required parameters marked with *', () => {
+        expect(canDeletePostmanParamRow(true)).toBe(false);
+        expect(canDeletePostmanParamRow(true, false, 'none')).toBe(false);
+        expect(canDeletePostmanParamRow(true, undefined, undefined)).toBe(false);
+    });
+
+    it('allows deleting optional/custom parameters and clearing XOR or Mexico license rows', () => {
+        expect(canDeletePostmanParamRow(false)).toBe(true);
+        expect(canDeletePostmanParamRow(false, false, 'none')).toBe(true);
+        expect(canDeletePostmanParamRow(true, true)).toBe(true);
+        expect(canDeletePostmanParamRow(true, false, 'curp')).toBe(true);
+        expect(canDeletePostmanParamRow(true, false, 'name')).toBe(true);
     });
 });

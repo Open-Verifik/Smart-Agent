@@ -1,14 +1,40 @@
 // Subscription Plans Component
 // Almost everything is Tailwind in the template; this file is intentionally minimal and
-// only carries native range-slider styles that cannot be expressed cleanly with utilities.
+// only carries native range-slider and number-input chrome styles that cannot be expressed cleanly with utilities.
+
+.subscription-page {
+  color-scheme: light;
+}
+
+.dark .subscription-page {
+  color-scheme: dark;
+}
+
+.estimator-number-input {
+  color-scheme: light;
+  -moz-appearance: textfield;
+  appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+  }
+}
+
+.dark .estimator-number-input {
+  color-scheme: dark;
+}
 
 .slider-input {
   appearance: none;
+  color-scheme: light;
   height: 6px;
   border-radius: 999px;
   --slider-fill-pct: 0%;
   --slider-fill-color: #18181b; // zinc-900
-  --slider-track-color: #e4e4e7; // zinc-200
+  --slider-track-color: #d4d4d8; // zinc-300
   background: linear-gradient(
     to right,
     var(--slider-fill-color) var(--slider-fill-pct),
@@ -17,15 +43,34 @@
   outline: none;
   cursor: pointer;
 
+  &::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: transparent;
+  }
+
+  &::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--slider-track-color);
+  }
+
+  &::-moz-range-progress {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--slider-fill-color);
+  }
+
   &::-webkit-slider-thumb {
     appearance: none;
+    margin-top: -6px;
     width: 18px;
     height: 18px;
     border-radius: 999px;
     background: #18181b; // zinc-900
     border: 2px solid #ffffff;
     cursor: pointer;
-    box-shadow: 0 1px 3px rgba(9, 9, 11, 0.25);
+    box-shadow: 0 1px 3px rgba(9, 9, 11, 0.28);
     transition: transform 120ms ease, box-shadow 120ms ease;
   }
 
@@ -36,7 +81,7 @@
     background: #18181b;
     border: 2px solid #ffffff;
     cursor: pointer;
-    box-shadow: 0 1px 3px rgba(9, 9, 11, 0.25);
+    box-shadow: 0 1px 3px rgba(9, 9, 11, 0.28);
     transition: transform 120ms ease, box-shadow 120ms ease;
   }
 
@@ -47,33 +92,35 @@
 
   &:focus-visible::-webkit-slider-thumb {
     transform: scale(1.06);
-    box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.2);
+    box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.22);
   }
 
   &:focus-visible::-moz-range-thumb {
     transform: scale(1.06);
-    box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.2);
+    box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.22);
   }
 
   .dark & {
+    color-scheme: dark;
     --slider-fill-color: #f4f4f5; // zinc-100
-    --slider-track-color: #3f3f46; // zinc-700
+    --slider-track-color: #52525b; // zinc-600 (WCAG >= 3:1 UI contrast on zinc-900)
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 
     &::-webkit-slider-thumb {
-      background: #f4f4f5;
+      background: #fafafa;
       border-color: #09090b;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 0 0 1px rgba(244, 244, 245, 0.35), 0 1px 4px rgba(0, 0, 0, 0.65);
     }
 
     &::-moz-range-thumb {
-      background: #f4f4f5;
+      background: #fafafa;
       border-color: #09090b;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 0 0 1px rgba(244, 244, 245, 0.35), 0 1px 4px rgba(0, 0, 0, 0.65);
     }
 
     &:focus-visible::-webkit-slider-thumb,
     &:focus-visible::-moz-range-thumb {
-      box-shadow: 0 0 0 3px rgba(244, 244, 245, 0.28);
+      box-shadow: 0 0 0 3px rgba(244, 244, 245, 0.32);
     }
   }
 }

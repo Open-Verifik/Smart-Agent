@@ -13675,7 +13675,8 @@
         "blocksHint": "Click any block below to insert it onto the current page.",
         "selectedBlockTitle": "Selected block",
         "blockEyebrowPlaceholder": "Optional section label override...",
-        "globalOffHint": "turned off globally above"
+        "globalOffHint": "turned off globally above",
+        "languagePt": "Português"
     },
     "smartLinks": {
         "badge": "Identity Verification Link",

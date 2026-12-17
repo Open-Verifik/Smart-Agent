@@ -220,6 +220,9 @@ import {
               [attr.aria-label]="'postman.sidebar.dragToMove' | transloco"
               [matTooltip]="'postman.sidebar.dragToMove' | transloco"
               matTooltipPosition="right"
+              [matTooltipHideDelay]="0"
+              matTooltipTouchGestures="off"
+              matTooltipClass="postman-endpoint-tooltip"
               (click)="$event.preventDefault(); $event.stopPropagation()"
             >
               <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
