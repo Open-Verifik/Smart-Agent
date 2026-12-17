@@ -1,17 +1,48 @@
-<section class="sr-theme-panel rounded-2xl border border-stone-200 bg-white p-3.5 dark:border-gray-800 dark:bg-gray-950">
-    <!-- Top header + global actions -->
+<section class="sr-theme-panel rounded-2xl border border-zinc-200/90 bg-white p-3.5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+    <!-- Top header + collapse toggle + global actions -->
     <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="min-w-0">
-            <h2 class="m-0 text-sm font-semibold text-stone-950 dark:text-white">{{ 'reportTheme.title' | transloco }}</h2>
-            <p class="m-0 mt-0.5 max-w-2xl text-xs leading-snug text-stone-500 dark:text-stone-400">
-                {{ 'reportTheme.hint' | transloco }}
-            </p>
-        </div>
+        <button
+            type="button"
+            class="group flex min-w-0 flex-1 items-center gap-2.5 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/20"
+            [attr.aria-expanded]="panelExpanded()"
+            (click)="togglePanel()"
+        >
+            <span
+                class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-600 transition group-hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                aria-hidden="true"
+            >
+                <svg
+                    class="h-4 w-4 transition-transform duration-150"
+                    [class.rotate-180]="panelExpanded()"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                >
+                    <path
+                        fill-rule="evenodd"
+                        d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                        clip-rule="evenodd"
+                    />
+                </svg>
+            </span>
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="m-0 text-sm font-semibold text-zinc-950 dark:text-zinc-50">{{ 'reportTheme.title' | transloco }}</h2>
+                    <span class="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                        {{ 'reportTheme.names.' + themeId() | transloco }}
+                    </span>
+                </div>
+                @if (panelExpanded()) {
+                    <p class="m-0 mt-0.5 max-w-2xl text-xs leading-snug text-zinc-500 dark:text-zinc-400">
+                        {{ 'reportTheme.hint' | transloco }}
+                    </p>
+                }
+            </div>
+        </button>
         <div class="flex flex-wrap items-center gap-2">
             @if (canUngroup()) {
                 <button
                     type="button"
-                    class="inline-flex min-h-8 items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-500/40 dark:bg-indigo-950/60 dark:text-indigo-200 dark:hover:bg-indigo-900/60"
+                    class="inline-flex min-h-8 items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                     [title]="'reportTheme.ungroupHint' | transloco"
                     (click)="ungroupRequested.emit()"
                 >
@@ -20,7 +51,7 @@
             }
             <button
                 type="button"
-                class="inline-flex min-h-8 items-center rounded-xl bg-stone-900 px-3 text-xs font-semibold text-white transition hover:bg-stone-800 dark:bg-indigo-600 dark:text-white dark:hover:bg-indigo-500"
+                class="inline-flex min-h-8 items-center rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
                 (click)="starterRequested.emit(themeId())"
             >
                 {{ 'reportTheme.useStarter' | transloco }}
@@ -28,16 +59,17 @@
         </div>
     </div>
 
-    <div class="mt-3 flex flex-col gap-2 rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800 dark:bg-gray-900/50">
+    @if (panelExpanded()) {
+    <div class="mt-3 flex flex-col gap-2 rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-800 dark:bg-zinc-950/50">
         <div class="min-w-0">
-            <p class="m-0 text-[11px] font-semibold text-stone-800 dark:text-stone-100">{{ 'reportTheme.language' | transloco }}</p>
-            <p class="m-0 mt-0.5 text-[10px] leading-snug text-stone-500 dark:text-stone-400">
+            <p class="m-0 text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">{{ 'reportTheme.language' | transloco }}</p>
+            <p class="m-0 mt-0.5 text-[10px] leading-snug text-zinc-500 dark:text-zinc-400">
                 {{ 'reportTheme.languageHint' | transloco }}
             </p>
         </div>
         <div class="grid w-full grid-cols-2 gap-1 sm:w-auto sm:min-w-[15.5rem]" role="radiogroup" [attr.aria-label]="'reportTheme.language' | transloco">
             <label
-                class="inline-flex min-h-8 cursor-pointer items-center justify-center rounded-lg border px-2 py-1.5 text-xs font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-500/40"
+                class="inline-flex min-h-8 cursor-pointer items-center justify-center rounded-lg border px-2 py-1.5 text-xs font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-zinc-900/20 dark:has-[:focus-visible]:ring-white/25"
                 [ngClass]="tokens().locale === 'en' ? selectedFormatClass : idleFormatClass"
             >
                 <input
@@ -51,7 +83,7 @@
                 {{ 'reportTheme.languageEn' | transloco }}
             </label>
             <label
-                class="inline-flex min-h-8 cursor-pointer items-center justify-center rounded-lg border px-2 py-1.5 text-xs font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-500/40"
+                class="inline-flex min-h-8 cursor-pointer items-center justify-center rounded-lg border px-2 py-1.5 text-xs font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-zinc-900/20 dark:has-[:focus-visible]:ring-white/25"
                 [ngClass]="tokens().locale !== 'en' ? selectedFormatClass : idleFormatClass"
             >
                 <input
@@ -76,8 +108,8 @@
                 class="overflow-hidden rounded-xl border text-left transition"
                 [ngClass]="
                     themeId() === theme
-                        ? 'border-indigo-500 bg-white ring-2 ring-indigo-500/35 dark:border-indigo-400 dark:bg-gray-900'
-                        : 'border-stone-200 bg-white hover:border-stone-300 dark:border-gray-800 dark:bg-gray-900/70 dark:hover:border-gray-600'
+                        ? 'border-zinc-950 bg-white ring-2 ring-zinc-950/15 dark:border-white dark:bg-zinc-900 dark:ring-white/20'
+                        : 'border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-950/60 dark:hover:border-zinc-600'
                 "
                 [attr.aria-selected]="themeId() === theme"
                 (click)="themeSelected.emit(theme)"
@@ -542,7 +574,7 @@
     <!-- Add report block strip -->
     <div class="mt-3 flex flex-wrap items-center gap-1.5">
         <span
-            class="mr-1 text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400"
+            class="mr-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
             [title]="'reportTheme.blocksHint' | transloco"
         >
             {{ 'reportTheme.blocks' | transloco }}:
@@ -550,7 +582,7 @@
         @for (block of blocks; track block) {
             <button
                 type="button"
-                class="inline-flex min-h-7 items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-2.5 text-[11px] font-semibold text-stone-800 transition hover:border-indigo-400 hover:bg-indigo-50 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:border-indigo-400 dark:hover:bg-indigo-950/50"
+                class="inline-flex min-h-7 items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 text-[11px] font-semibold text-zinc-800 transition hover:border-zinc-950 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:border-zinc-400 dark:hover:bg-zinc-800"
                 (click)="addBlock.emit(block)"
             >
                 <span aria-hidden="true">+</span>
@@ -561,17 +593,17 @@
 
     <!-- Context-aware selected block bar: only renders controls relevant to the selected block -->
     @if (blockConfig(); as config) {
-        <div class="mt-2.5 rounded-xl border border-stone-200 bg-stone-50 p-2.5 dark:border-gray-800 dark:bg-gray-900">
+        <div class="mt-2.5 rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 dark:border-zinc-800 dark:bg-zinc-950/60">
             <div class="flex flex-wrap items-end gap-3">
-                <label class="min-w-[14rem] flex-1 text-[11px] font-medium text-stone-600 dark:text-stone-300">
-                    <span class="font-semibold text-stone-800 dark:text-stone-100">
+                <label class="min-w-[14rem] flex-1 text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
+                    <span class="font-semibold text-zinc-800 dark:text-zinc-100">
                         {{ 'reportTheme.selectedBlockTitle' | transloco }}:
                         {{ blockKind() ? ('reportTheme.block.' + blockKind() | transloco) : ('reportTheme.blocks' | transloco) }}
                     </span>
                     · {{ 'reportTheme.eyebrow' | transloco }}
                     <input
                         type="text"
-                        class="mt-1 w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-950 placeholder:text-stone-400 dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:placeholder:text-stone-500"
+                        class="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-950 placeholder:text-zinc-400 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500"
                         [placeholder]="'reportTheme.blockEyebrowPlaceholder' | transloco"
                         [ngModel]="config.eyebrow || ''"
                         (ngModelChange)="patchConfig({ eyebrow: $event })"
@@ -582,7 +614,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         @if (showBlockWeights()) {
                             <label
-                                class="flex cursor-pointer items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-700 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-200"
+                                class="flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
                                 [title]="'reportTheme.showWeightsHint' | transloco"
                             >
                                 <input
@@ -592,13 +624,13 @@
                                 />
                                 <span>{{ 'reportTheme.showWeights' | transloco }}</span>
                                 @if (tokens().showWeights === false) {
-                                    <span class="text-[10px] text-indigo-600 dark:text-indigo-400">({{ 'reportTheme.globalOffHint' | transloco }})</span>
+                                    <span class="text-[10px] text-zinc-500 dark:text-zinc-400">({{ 'reportTheme.globalOffHint' | transloco }})</span>
                                 }
                             </label>
                         }
                         @if (showBlockFields()) {
                             <label
-                                class="flex cursor-pointer items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-700 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-200"
+                                class="flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
                                 [title]="'reportTheme.showFieldsHint' | transloco"
                             >
                                 <input
@@ -608,13 +640,13 @@
                                 />
                                 <span>{{ 'reportTheme.showFields' | transloco }}</span>
                                 @if (tokens().showFields === false) {
-                                    <span class="text-[10px] text-indigo-600 dark:text-indigo-400">({{ 'reportTheme.globalOffHint' | transloco }})</span>
+                                    <span class="text-[10px] text-zinc-500 dark:text-zinc-400">({{ 'reportTheme.globalOffHint' | transloco }})</span>
                                 }
                             </label>
                         }
                         @if (showBlockDeductions()) {
                             <label
-                                class="flex cursor-pointer items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-700 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-200"
+                                class="flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
                                 [title]="'reportTheme.showDeductionsHint' | transloco"
                             >
                                 <input
@@ -624,7 +656,7 @@
                                 />
                                 <span>{{ 'reportTheme.showDeductions' | transloco }}</span>
                                 @if (tokens().showDeductions === false) {
-                                    <span class="text-[10px] text-indigo-600 dark:text-indigo-400">({{ 'reportTheme.globalOffHint' | transloco }})</span>
+                                    <span class="text-[10px] text-zinc-500 dark:text-zinc-400">({{ 'reportTheme.globalOffHint' | transloco }})</span>
                                 }
                             </label>
                         }
@@ -632,5 +664,6 @@
                 }
             </div>
         </div>
+    }
     }
 </section>
