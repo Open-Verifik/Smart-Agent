@@ -1035,3 +1035,18 @@ export const getPostmanDependencyGuidanceKind = (
 export const endpointShowsGroupedRequestGuidance = (
     endpoint: ApiEndpoint | null | undefined
 ): boolean => getPostmanDependencyGuidanceKind(endpoint) != null;
+
+/**
+ * Required standalone parameters (marked with `*`) must not expose a destructive delete icon,
+ * while optional/custom rows and XOR/Mexico-license clearable rows remain removable/clearable.
+ */
+export const canDeletePostmanParamRow = (
+    isRequired: boolean,
+    xOrOptionRow?: boolean,
+    mexicoLicenseMode?: string | null
+): boolean => {
+    if (!isRequired) return true;
+    if (xOrOptionRow) return true;
+    if (mexicoLicenseMode && mexicoLicenseMode !== 'none') return true;
+    return false;
+};

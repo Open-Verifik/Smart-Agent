@@ -12,9 +12,11 @@ import {
     REPORT_THEME_IDS,
     THEME_BLOCK_KINDS,
     THEME_FONT_OPTIONS,
+    normalizeReportThemeLocale,
     themeBlockToggleSupport,
     type ReportDensity,
     type ReportThemeId,
+    type ReportThemeLocale,
     type ReportThemeTokens,
     type ScoreSettings,
     type ThemeBlockConfig,
@@ -48,6 +50,11 @@ export class ReportThemePanelComponent {
     readonly fonts = THEME_FONT_OPTIONS;
     readonly blocks = THEME_BLOCK_KINDS;
     readonly densities: ReportDensity[] = ['compact', 'balanced', 'full'];
+    readonly localeOptions: ReadonlyArray<{ value: ReportThemeLocale; labelKey: string }> = [
+        { value: 'en', labelKey: 'reportTheme.languageEn' },
+        { value: 'es', labelKey: 'reportTheme.languageEs' },
+        { value: 'pt', labelKey: 'reportTheme.languagePt' },
+    ];
 
     themeId = input.required<ReportThemeId>();
     tokens = input.required<ReportThemeTokens>();
@@ -70,6 +77,8 @@ export class ReportThemePanelComponent {
         const match = this.profileChoices().find((item) => item.id === selectedProfileId);
         return match ? this.profileLabel(match) : selectedProfileId;
     });
+
+    readonly activeLocale = computed<ReportThemeLocale>(() => normalizeReportThemeLocale(this.tokens().locale));
 
     readonly visibilitySummaryCount = computed(() => {
         const current = this.tokens();

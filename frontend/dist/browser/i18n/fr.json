@@ -13426,7 +13426,8 @@
         "blocksHint": "Cliquez sur un bloc ci-dessous pour l’ajouter à la page active.",
         "selectedBlockTitle": "Bloc sélectionné",
         "blockEyebrowPlaceholder": "Étiquette personnalisée pour ce bloc uniquement...",
-        "globalOffHint": "désactivé globalement ci-dessus"
+        "globalOffHint": "désactivé globalement ci-dessus",
+        "languagePt": "Português"
     },
     "plateReport": {
         "title": "Vehicle report",

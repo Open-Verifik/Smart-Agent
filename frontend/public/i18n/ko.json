@@ -13426,7 +13426,8 @@
         "blocksHint": "아래 블록을 클릭하여 현재 페이지에 추가하세요.",
         "selectedBlockTitle": "선택된 블록",
         "blockEyebrowPlaceholder": "이 블록에만 적용할 선택적 상단 라벨...",
-        "globalOffHint": "위 전역 설정에서 꺼짐"
+        "globalOffHint": "위 전역 설정에서 꺼짐",
+        "languagePt": "Português"
     },
     "plateReport": {
         "title": "Vehicle report",
