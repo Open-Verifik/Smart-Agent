@@ -67,35 +67,23 @@
                 {{ 'reportTheme.languageHint' | transloco }}
             </p>
         </div>
-        <div class="grid w-full grid-cols-2 gap-1 sm:w-auto sm:min-w-[15.5rem]" role="radiogroup" [attr.aria-label]="'reportTheme.language' | transloco">
-            <label
-                class="inline-flex min-h-8 cursor-pointer items-center justify-center rounded-lg border px-2 py-1.5 text-xs font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-zinc-900/20 dark:has-[:focus-visible]:ring-white/25"
-                [ngClass]="tokens().locale === 'en' ? selectedFormatClass : idleFormatClass"
-            >
-                <input
-                    class="sr-only"
-                    type="radio"
-                    name="reportThemeLocale"
-                    value="en"
-                    [checked]="tokens().locale === 'en'"
-                    (change)="patchTokens({ locale: 'en' })"
-                />
-                {{ 'reportTheme.languageEn' | transloco }}
-            </label>
-            <label
-                class="inline-flex min-h-8 cursor-pointer items-center justify-center rounded-lg border px-2 py-1.5 text-xs font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-zinc-900/20 dark:has-[:focus-visible]:ring-white/25"
-                [ngClass]="tokens().locale !== 'en' ? selectedFormatClass : idleFormatClass"
-            >
-                <input
-                    class="sr-only"
-                    type="radio"
-                    name="reportThemeLocale"
-                    value="es"
-                    [checked]="tokens().locale !== 'en'"
-                    (change)="patchTokens({ locale: 'es' })"
-                />
-                {{ 'reportTheme.languageEs' | transloco }}
-            </label>
+        <div class="grid w-full grid-cols-3 gap-1 sm:w-auto sm:min-w-[20rem]" role="radiogroup" [attr.aria-label]="'reportTheme.language' | transloco">
+            @for (option of localeOptions; track option.value) {
+                <label
+                    class="inline-flex min-h-8 cursor-pointer items-center justify-center rounded-lg border px-2 py-1.5 text-xs font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-zinc-900/20 dark:has-[:focus-visible]:ring-white/25"
+                    [ngClass]="activeLocale() === option.value ? selectedFormatClass : idleFormatClass"
+                >
+                    <input
+                        class="sr-only"
+                        type="radio"
+                        name="reportThemeLocale"
+                        [value]="option.value"
+                        [checked]="activeLocale() === option.value"
+                        (change)="patchTokens({ locale: option.value })"
+                    />
+                    {{ option.labelKey | transloco }}
+                </label>
+            }
         </div>
     </div>
 

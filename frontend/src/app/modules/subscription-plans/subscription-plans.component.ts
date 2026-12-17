@@ -660,6 +660,15 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
     }
 
     /**
+     * Accessible +/- stepper for the volume input so native browser spinner boxes
+     * are never needed (avoids white browser chrome in Dark Mode).
+     */
+    stepRequests(delta: number): void {
+        const current = Number(this.sliderValue) || 0;
+        this.onRequestsInput(current + delta);
+    }
+
+    /**
      * User typed a target monthly $ amount: pick the plan + R that get closest
      * to that target, then set reference + `requestsPerMonth` (not a static ref plan).
      * Tie-break: same error => higher R (more API volume for the same spend).
@@ -669,6 +678,14 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
         this._volumeTouchedByUser = true;
         this.targetMonthlyBudget = target;
         this._autoPickReferenceAndRequestsForTarget(target);
+    }
+
+    /**
+     * Accessible +/- stepper for the target monthly budget input.
+     */
+    stepBudget(delta: number): void {
+        const current = Number(this.targetMonthlyBudget) || 0;
+        this.onBudgetInput(Math.max(0, current + delta));
     }
 
     onReferencePlanChange(planId: string): void {

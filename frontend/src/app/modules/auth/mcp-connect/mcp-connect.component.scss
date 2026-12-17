@@ -1,0 +1,87 @@
+@use '../docs-connect/docs-connect.component.scss';
+
+.permissions-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.permissions-heading {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--dc-text-muted);
+}
+
+.permission-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 12px;
+    border: 1px solid var(--dc-border);
+    background: var(--dc-card-subtle);
+    cursor: pointer;
+
+    input[type='checkbox'] {
+        margin-top: 0.15rem;
+        accent-color: #2b3af0;
+        flex-shrink: 0;
+    }
+}
+
+.permission-item--locked {
+    opacity: 0.9;
+    cursor: default;
+}
+
+.permission-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.permission-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.permission-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--dc-text);
+}
+
+.permission-code {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+    font-size: 0.7rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 6px;
+    background: var(--dc-chip-bg);
+    color: var(--dc-text-secondary);
+}
+
+.permission-detail {
+    margin-top: 0.15rem;
+    font-size: 0.73rem;
+    color: var(--dc-text-muted);
+    line-height: 1.4;
+}
+
+.btn-link {
+    background: transparent;
+    border: 0;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--dc-text-muted);
+    cursor: pointer;
+    align-self: center;
+
+    &:hover {
+        color: var(--dc-text);
+        text-decoration: underline;
+    }
+}
