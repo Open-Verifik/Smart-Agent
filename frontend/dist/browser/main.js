@@ -133,7 +133,7 @@ import {
 } from "./chunk-SQKV3DX4.js";
 import {
   FuseConfirmationService
-} from "./chunk-YNQJLJIC.js";
+} from "./chunk-AZJKYWX3.js";
 import {
   cloneDeep_default,
   compact_default,
@@ -220,7 +220,7 @@ import {
 } from "./chunk-UNY3GGBI.js";
 import {
   AccountEnvironmentService
-} from "./chunk-7VNB3SGY.js";
+} from "./chunk-LNWH3NGG.js";
 import "./chunk-CIQS5UYJ.js";
 import {
   MatSnackBar,
@@ -11772,7 +11772,7 @@ var SettingsComponent = class _SettingsComponent {
       MatTooltip,
       TranslocoModule,
       TranslocoPipe
-    ], styles: ["/* angular:styles/component:scss;b15028c51fade7e1b34dce133b2d4ac47bcb143f44d3acfeff9e308479b827c3;/private/tmp/verifik-ui-dev/frontend/src/app/layout/common/settings/settings.component.ts */\nsettings {\n  position: static;\n  display: block;\n  flex: none;\n  width: auto;\n}\n/*# sourceMappingURL=settings.component.css.map */\n"], encapsulation: 2 });
+    ], styles: ["/* angular:styles/component:scss;b15028c51fade7e1b34dce133b2d4ac47bcb143f44d3acfeff9e308479b827c3;/private/tmp/verifik-sr-dev/frontend/src/app/layout/common/settings/settings.component.ts */\nsettings {\n  position: static;\n  display: block;\n  flex: none;\n  width: auto;\n}\n/*# sourceMappingURL=settings.component.css.map */\n"], encapsulation: 2 });
   }
 };
 (() => {
@@ -12433,7 +12433,7 @@ var SettingsComponent = class _SettingsComponent {
         </div>
     </div>
 </fuse-drawer>
-`, styles: ["/* angular:styles/component:scss;b15028c51fade7e1b34dce133b2d4ac47bcb143f44d3acfeff9e308479b827c3;/private/tmp/verifik-ui-dev/frontend/src/app/layout/common/settings/settings.component.ts */\nsettings {\n  position: static;\n  display: block;\n  flex: none;\n  width: auto;\n}\n/*# sourceMappingURL=settings.component.css.map */\n"] }]
+`, styles: ["/* angular:styles/component:scss;b15028c51fade7e1b34dce133b2d4ac47bcb143f44d3acfeff9e308479b827c3;/private/tmp/verifik-sr-dev/frontend/src/app/layout/common/settings/settings.component.ts */\nsettings {\n  position: static;\n  display: block;\n  flex: none;\n  width: auto;\n}\n/*# sourceMappingURL=settings.component.css.map */\n"] }]
   }], () => [{ type: Router }, { type: FuseConfigService }], null);
 })();
 (() => {
@@ -23532,7 +23532,7 @@ var AccountVerificationStripComponent = class _AccountVerificationStripComponent
                 </div>
             </section>
         }
-    `, styles: ["/* angular:styles/component:scss;7dc573952f3521f0e769c99cb9d1cb4ac421bb9dbbd3646bfec564998dbab44c;/private/tmp/verifik-ui-dev/frontend/src/app/layout/common/account-strips/account-verification-strip.component.ts */\n:host {\n  display: contents;\n}\n.verification-strip {\n  --strip-ink: #f8fafc;\n  --strip-muted: #cbd5e1;\n  position: relative;\n  isolation: isolate;\n  display: grid;\n  grid-template-columns: minmax(170px, 0.7fr) minmax(420px, 1.6fr) auto;\n  align-items: center;\n  gap: 20px;\n  width: 100%;\n  min-height: 72px;\n  overflow: hidden;\n  border-bottom: 1px solid rgba(125, 211, 252, 0.18);\n  background:\n    linear-gradient(\n      110deg,\n      rgba(14, 116, 144, 0.22),\n      transparent 32%),\n    linear-gradient(\n      90deg,\n      #07111f 0%,\n      #0b1728 52%,\n      #07111f 100%);\n  padding: 10px 20px;\n  color: var(--strip-ink);\n  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);\n}\n.verification-strip__glow {\n  position: absolute;\n  z-index: -1;\n  top: -70px;\n  right: 12%;\n  width: 260px;\n  height: 150px;\n  border-radius: 999px;\n  background: rgba(34, 211, 238, 0.12);\n  filter: blur(42px);\n  pointer-events: none;\n}\n.verification-strip__intro,\n.journey-step__copy {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n}\n.verification-strip__intro {\n  gap: 2px;\n}\n.verification-strip__eyebrow {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  color: #67e8f9;\n  font-size: 10px;\n  font-weight: 800;\n  letter-spacing: 0.12em;\n  line-height: 1;\n  text-transform: uppercase;\n}\n.verification-strip__eyebrow mat-icon {\n  width: 14px;\n  height: 14px;\n  font-size: 14px;\n}\n.verification-strip__title {\n  overflow: hidden;\n  color: white;\n  font-size: 15px;\n  font-weight: 750;\n  line-height: 1.25;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.verification-strip__journey {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  justify-content: center;\n  gap: 10px;\n}\n.journey-step {\n  display: flex;\n  min-width: 0;\n  max-width: 290px;\n  align-items: center;\n  gap: 9px;\n}\n.journey-step__number {\n  display: inline-flex;\n  width: 30px;\n  height: 30px;\n  flex: 0 0 30px;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid rgba(103, 232, 249, 0.38);\n  border-radius: 10px;\n  background: rgba(8, 145, 178, 0.16);\n  color: #a5f3fc;\n  font-size: 12px;\n  font-weight: 800;\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);\n}\n.journey-step__number mat-icon {\n  width: 16px;\n  height: 16px;\n  font-size: 16px;\n}\n.journey-step--pending .journey-step__number {\n  border-color: rgba(251, 191, 36, 0.4);\n  background: rgba(245, 158, 11, 0.14);\n  color: #fde68a;\n}\n.journey-step--warn .journey-step__number {\n  border-color: rgba(249, 115, 22, 0.45);\n  background: rgba(234, 88, 12, 0.18);\n  color: #fed7aa;\n}\n.verification-strip--tier1 {\n  min-height: 58px;\n  border-bottom-color: rgba(52, 211, 153, 0.22);\n  background:\n    linear-gradient(\n      110deg,\n      rgba(16, 185, 129, 0.16),\n      transparent 34%),\n    linear-gradient(\n      90deg,\n      #071419 0%,\n      #0b1f26 52%,\n      #071419 100%);\n}\n.verification-strip__eyebrow--emerald {\n  color: #6ee7b7;\n}\n.verification-strip__tier1-copy {\n  color: var(--strip-muted);\n  font-size: 12px;\n  line-height: 1.35;\n  text-align: center;\n}\n.verification-strip__ghost {\n  display: inline-flex;\n  min-height: 34px;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid rgba(148, 163, 184, 0.35);\n  border-radius: 10px;\n  padding: 0 12px;\n  color: #e2e8f0;\n  font-size: 11px;\n  font-weight: 700;\n  line-height: 1;\n  text-decoration: none;\n  transition: border-color 150ms ease, background 150ms ease;\n}\n.verification-strip__ghost:hover {\n  border-color: rgba(226, 232, 240, 0.65);\n  background: rgba(255, 255, 255, 0.08);\n}\n.verification-strip__dismiss {\n  width: 30px !important;\n  height: 30px !important;\n  color: #94a3b8 !important;\n}\n.verification-strip__dismiss:hover {\n  color: #f8fafc !important;\n}\n.journey-step--credits .journey-step__number {\n  border-color: rgba(52, 211, 153, 0.38);\n  background: rgba(16, 185, 129, 0.14);\n  color: #a7f3d0;\n}\n.journey-step__copy {\n  gap: 1px;\n}\n.journey-step__copy strong {\n  overflow: hidden;\n  color: #f8fafc;\n  font-size: 12px;\n  font-weight: 750;\n  line-height: 1.25;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.journey-step__copy span {\n  display: -webkit-box;\n  overflow: hidden;\n  color: var(--strip-muted);\n  font-size: 10.5px;\n  line-height: 1.25;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 2;\n}\n.verification-strip__arrow {\n  width: 16px;\n  height: 16px;\n  flex: 0 0 16px;\n  color: #475569;\n  font-size: 16px;\n}\n.verification-strip__actions {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  white-space: nowrap;\n}\n.verification-strip__secondary {\n  display: inline-flex;\n  min-height: 36px;\n  align-items: center;\n  justify-content: center;\n  gap: 7px;\n  border: 1px solid rgba(103, 232, 249, 0.75);\n  border-radius: 10px;\n  background: rgba(207, 250, 254, 0.96);\n  padding: 0 15px;\n  color: #083344;\n  font-size: 11px;\n  font-weight: 800;\n  line-height: 1;\n  text-decoration: none;\n  box-shadow: 0 6px 18px rgba(6, 182, 212, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7);\n  transition:\n    background 150ms ease,\n    border-color 150ms ease,\n    transform 150ms ease;\n}\n.verification-strip__secondary:hover {\n  border-color: #a5f3fc;\n  background: #ecfeff;\n  color: #083344;\n  transform: translateY(-1px);\n}\n.verification-strip__secondary:focus-visible {\n  outline: 2px solid #67e8f9;\n  outline-offset: 2px;\n}\n.verification-strip__primary {\n  border-radius: 10px;\n  background: #f8fafc !important;\n  color: #0f172a !important;\n  font-size: 11px;\n  font-weight: 800;\n  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.18);\n}\n.verification-strip__primary:not(:disabled):hover {\n  background: #cffafe !important;\n}\n.verification-strip__primary mat-icon,\n.verification-strip__secondary mat-icon {\n  width: 16px;\n  height: 16px;\n  font-size: 16px;\n}\n@media (max-width: 1100px) {\n  .verification-strip {\n    grid-template-columns: minmax(150px, 0.7fr) minmax(330px, 1.3fr) auto;\n    gap: 12px;\n    padding-inline: 14px;\n  }\n  .journey-step__copy span,\n  .verification-strip__secondary mat-icon {\n    display: none;\n  }\n}\n@media (max-width: 760px) {\n  .verification-strip {\n    grid-template-columns: 1fr auto;\n    min-height: 64px;\n  }\n  .verification-strip__intro {\n    display: none;\n  }\n  .verification-strip__journey {\n    justify-content: flex-start;\n  }\n}\n@media (max-width: 560px) {\n  .verification-strip {\n    grid-template-columns: 1fr;\n    gap: 8px;\n    padding-block: 10px;\n  }\n  .verification-strip__journey {\n    justify-content: center;\n  }\n  .verification-strip__actions {\n    justify-content: stretch;\n  }\n  .verification-strip__actions > * {\n    flex: 1 1 0;\n  }\n}\n/*# sourceMappingURL=account-verification-strip.component.css.map */\n"] }]
+    `, styles: ["/* angular:styles/component:scss;7dc573952f3521f0e769c99cb9d1cb4ac421bb9dbbd3646bfec564998dbab44c;/private/tmp/verifik-sr-dev/frontend/src/app/layout/common/account-strips/account-verification-strip.component.ts */\n:host {\n  display: contents;\n}\n.verification-strip {\n  --strip-ink: #f8fafc;\n  --strip-muted: #cbd5e1;\n  position: relative;\n  isolation: isolate;\n  display: grid;\n  grid-template-columns: minmax(170px, 0.7fr) minmax(420px, 1.6fr) auto;\n  align-items: center;\n  gap: 20px;\n  width: 100%;\n  min-height: 72px;\n  overflow: hidden;\n  border-bottom: 1px solid rgba(125, 211, 252, 0.18);\n  background:\n    linear-gradient(\n      110deg,\n      rgba(14, 116, 144, 0.22),\n      transparent 32%),\n    linear-gradient(\n      90deg,\n      #07111f 0%,\n      #0b1728 52%,\n      #07111f 100%);\n  padding: 10px 20px;\n  color: var(--strip-ink);\n  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);\n}\n.verification-strip__glow {\n  position: absolute;\n  z-index: -1;\n  top: -70px;\n  right: 12%;\n  width: 260px;\n  height: 150px;\n  border-radius: 999px;\n  background: rgba(34, 211, 238, 0.12);\n  filter: blur(42px);\n  pointer-events: none;\n}\n.verification-strip__intro,\n.journey-step__copy {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n}\n.verification-strip__intro {\n  gap: 2px;\n}\n.verification-strip__eyebrow {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  color: #67e8f9;\n  font-size: 10px;\n  font-weight: 800;\n  letter-spacing: 0.12em;\n  line-height: 1;\n  text-transform: uppercase;\n}\n.verification-strip__eyebrow mat-icon {\n  width: 14px;\n  height: 14px;\n  font-size: 14px;\n}\n.verification-strip__title {\n  overflow: hidden;\n  color: white;\n  font-size: 15px;\n  font-weight: 750;\n  line-height: 1.25;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.verification-strip__journey {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  justify-content: center;\n  gap: 10px;\n}\n.journey-step {\n  display: flex;\n  min-width: 0;\n  max-width: 290px;\n  align-items: center;\n  gap: 9px;\n}\n.journey-step__number {\n  display: inline-flex;\n  width: 30px;\n  height: 30px;\n  flex: 0 0 30px;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid rgba(103, 232, 249, 0.38);\n  border-radius: 10px;\n  background: rgba(8, 145, 178, 0.16);\n  color: #a5f3fc;\n  font-size: 12px;\n  font-weight: 800;\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);\n}\n.journey-step__number mat-icon {\n  width: 16px;\n  height: 16px;\n  font-size: 16px;\n}\n.journey-step--pending .journey-step__number {\n  border-color: rgba(251, 191, 36, 0.4);\n  background: rgba(245, 158, 11, 0.14);\n  color: #fde68a;\n}\n.journey-step--warn .journey-step__number {\n  border-color: rgba(249, 115, 22, 0.45);\n  background: rgba(234, 88, 12, 0.18);\n  color: #fed7aa;\n}\n.verification-strip--tier1 {\n  min-height: 58px;\n  border-bottom-color: rgba(52, 211, 153, 0.22);\n  background:\n    linear-gradient(\n      110deg,\n      rgba(16, 185, 129, 0.16),\n      transparent 34%),\n    linear-gradient(\n      90deg,\n      #071419 0%,\n      #0b1f26 52%,\n      #071419 100%);\n}\n.verification-strip__eyebrow--emerald {\n  color: #6ee7b7;\n}\n.verification-strip__tier1-copy {\n  color: var(--strip-muted);\n  font-size: 12px;\n  line-height: 1.35;\n  text-align: center;\n}\n.verification-strip__ghost {\n  display: inline-flex;\n  min-height: 34px;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid rgba(148, 163, 184, 0.35);\n  border-radius: 10px;\n  padding: 0 12px;\n  color: #e2e8f0;\n  font-size: 11px;\n  font-weight: 700;\n  line-height: 1;\n  text-decoration: none;\n  transition: border-color 150ms ease, background 150ms ease;\n}\n.verification-strip__ghost:hover {\n  border-color: rgba(226, 232, 240, 0.65);\n  background: rgba(255, 255, 255, 0.08);\n}\n.verification-strip__dismiss {\n  width: 30px !important;\n  height: 30px !important;\n  color: #94a3b8 !important;\n}\n.verification-strip__dismiss:hover {\n  color: #f8fafc !important;\n}\n.journey-step--credits .journey-step__number {\n  border-color: rgba(52, 211, 153, 0.38);\n  background: rgba(16, 185, 129, 0.14);\n  color: #a7f3d0;\n}\n.journey-step__copy {\n  gap: 1px;\n}\n.journey-step__copy strong {\n  overflow: hidden;\n  color: #f8fafc;\n  font-size: 12px;\n  font-weight: 750;\n  line-height: 1.25;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.journey-step__copy span {\n  display: -webkit-box;\n  overflow: hidden;\n  color: var(--strip-muted);\n  font-size: 10.5px;\n  line-height: 1.25;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 2;\n}\n.verification-strip__arrow {\n  width: 16px;\n  height: 16px;\n  flex: 0 0 16px;\n  color: #475569;\n  font-size: 16px;\n}\n.verification-strip__actions {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  white-space: nowrap;\n}\n.verification-strip__secondary {\n  display: inline-flex;\n  min-height: 36px;\n  align-items: center;\n  justify-content: center;\n  gap: 7px;\n  border: 1px solid rgba(103, 232, 249, 0.75);\n  border-radius: 10px;\n  background: rgba(207, 250, 254, 0.96);\n  padding: 0 15px;\n  color: #083344;\n  font-size: 11px;\n  font-weight: 800;\n  line-height: 1;\n  text-decoration: none;\n  box-shadow: 0 6px 18px rgba(6, 182, 212, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7);\n  transition:\n    background 150ms ease,\n    border-color 150ms ease,\n    transform 150ms ease;\n}\n.verification-strip__secondary:hover {\n  border-color: #a5f3fc;\n  background: #ecfeff;\n  color: #083344;\n  transform: translateY(-1px);\n}\n.verification-strip__secondary:focus-visible {\n  outline: 2px solid #67e8f9;\n  outline-offset: 2px;\n}\n.verification-strip__primary {\n  border-radius: 10px;\n  background: #f8fafc !important;\n  color: #0f172a !important;\n  font-size: 11px;\n  font-weight: 800;\n  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.18);\n}\n.verification-strip__primary:not(:disabled):hover {\n  background: #cffafe !important;\n}\n.verification-strip__primary mat-icon,\n.verification-strip__secondary mat-icon {\n  width: 16px;\n  height: 16px;\n  font-size: 16px;\n}\n@media (max-width: 1100px) {\n  .verification-strip {\n    grid-template-columns: minmax(150px, 0.7fr) minmax(330px, 1.3fr) auto;\n    gap: 12px;\n    padding-inline: 14px;\n  }\n  .journey-step__copy span,\n  .verification-strip__secondary mat-icon {\n    display: none;\n  }\n}\n@media (max-width: 760px) {\n  .verification-strip {\n    grid-template-columns: 1fr auto;\n    min-height: 64px;\n  }\n  .verification-strip__intro {\n    display: none;\n  }\n  .verification-strip__journey {\n    justify-content: flex-start;\n  }\n}\n@media (max-width: 560px) {\n  .verification-strip {\n    grid-template-columns: 1fr;\n    gap: 8px;\n    padding-block: 10px;\n  }\n  .verification-strip__journey {\n    justify-content: center;\n  }\n  .verification-strip__actions {\n    justify-content: stretch;\n  }\n  .verification-strip__actions > * {\n    flex: 1 1 0;\n  }\n}\n/*# sourceMappingURL=account-verification-strip.component.css.map */\n"] }]
   }], null, null);
 })();
 (() => {
@@ -23610,7 +23610,7 @@ var SandboxNoticeStripComponent = class _SandboxNoticeStripComponent {
                 </button>
             </div>
         }
-    `, styles: ["/* angular:styles/component:scss;c56154a65d2f25aeb30f9e3d4fddc8d29a75b1cfe211ec52ebd65b8c2849fb61;/private/tmp/verifik-ui-dev/frontend/src/app/layout/common/account-strips/sandbox-notice-strip.component.ts */\n:host {\n  display: contents;\n}\n/*# sourceMappingURL=sandbox-notice-strip.component.css.map */\n"] }]
+    `, styles: ["/* angular:styles/component:scss;c56154a65d2f25aeb30f9e3d4fddc8d29a75b1cfe211ec52ebd65b8c2849fb61;/private/tmp/verifik-sr-dev/frontend/src/app/layout/common/account-strips/sandbox-notice-strip.component.ts */\n:host {\n  display: contents;\n}\n/*# sourceMappingURL=sandbox-notice-strip.component.css.map */\n"] }]
   }], null, null);
 })();
 (() => {
@@ -23728,7 +23728,7 @@ var ProductionModeToggleComponent = class _ProductionModeToggleComponent {
                 ></mat-slide-toggle>
             </div>
         }
-    `, styles: ["/* angular:styles/component:scss;c56154a65d2f25aeb30f9e3d4fddc8d29a75b1cfe211ec52ebd65b8c2849fb61;/private/tmp/verifik-ui-dev/frontend/src/app/layout/common/account-strips/production-mode-toggle.component.ts */\n:host {\n  display: contents;\n}\n/*# sourceMappingURL=production-mode-toggle.component.css.map */\n"] }]
+    `, styles: ["/* angular:styles/component:scss;c56154a65d2f25aeb30f9e3d4fddc8d29a75b1cfe211ec52ebd65b8c2849fb61;/private/tmp/verifik-sr-dev/frontend/src/app/layout/common/account-strips/production-mode-toggle.component.ts */\n:host {\n  display: contents;\n}\n/*# sourceMappingURL=production-mode-toggle.component.css.map */\n"] }]
   }], null, null);
 })();
 (() => {
@@ -25465,7 +25465,7 @@ var SupportNavButtonComponent = class _SupportNavButtonComponent {
         >
             <mat-icon [svgIcon]="'heroicons_outline:lifebuoy'"></mat-icon>
         </button>
-    `, styles: ["/* angular:styles/component:scss;c56154a65d2f25aeb30f9e3d4fddc8d29a75b1cfe211ec52ebd65b8c2849fb61;/private/tmp/verifik-ui-dev/frontend/src/app/layout/common/support-nav-button/support-nav-button.component.ts */\n:host {\n  display: contents;\n}\n/*# sourceMappingURL=support-nav-button.component.css.map */\n"] }]
+    `, styles: ["/* angular:styles/component:scss;c56154a65d2f25aeb30f9e3d4fddc8d29a75b1cfe211ec52ebd65b8c2849fb61;/private/tmp/verifik-sr-dev/frontend/src/app/layout/common/support-nav-button/support-nav-button.component.ts */\n:host {\n  display: contents;\n}\n/*# sourceMappingURL=support-nav-button.component.css.map */\n"] }]
   }], null, null);
 })();
 (() => {
@@ -27575,7 +27575,7 @@ var VerifikSeasonalLogoComponent = class _VerifikSeasonalLogoComponent {
                 </svg>
             }
         </span>
-    `, styles: ["/* angular:styles/component:scss;a7fb534676d3280c6c9022bbfd8ec90a86857fafee594b1d505c9c02b5212075;/private/tmp/verifik-ui-dev/frontend/src/app/layout/common/seasonal-logo/seasonal-logo.component.ts */\n:host {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n.seasonal-logo__hat {\n  position: absolute;\n  height: auto;\n  aspect-ratio: 64/56;\n  filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.28));\n  transform-origin: center center;\n  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);\n}\n:host-context(.dark) .seasonal-logo__hat {\n  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));\n}\n.seasonal-logo:hover .seasonal-logo__hat {\n  transform: rotate(6deg) translateY(-1px);\n}\n.seasonal-logo__hat--icon {\n  top: -27%;\n  right: -27%;\n  width: 70%;\n}\n.seasonal-logo__hat--wordmark {\n  top: -32%;\n  left: 14.5%;\n  width: 21%;\n}\n@media (prefers-reduced-motion: reduce) {\n  .seasonal-logo__hat {\n    transition: none;\n  }\n}\n/*# sourceMappingURL=seasonal-logo.component.css.map */\n"] }]
+    `, styles: ["/* angular:styles/component:scss;a7fb534676d3280c6c9022bbfd8ec90a86857fafee594b1d505c9c02b5212075;/private/tmp/verifik-sr-dev/frontend/src/app/layout/common/seasonal-logo/seasonal-logo.component.ts */\n:host {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n.seasonal-logo__hat {\n  position: absolute;\n  height: auto;\n  aspect-ratio: 64/56;\n  filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.28));\n  transform-origin: center center;\n  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);\n}\n:host-context(.dark) .seasonal-logo__hat {\n  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));\n}\n.seasonal-logo:hover .seasonal-logo__hat {\n  transform: rotate(6deg) translateY(-1px);\n}\n.seasonal-logo__hat--icon {\n  top: -27%;\n  right: -27%;\n  width: 70%;\n}\n.seasonal-logo__hat--wordmark {\n  top: -32%;\n  left: 14.5%;\n  width: 21%;\n}\n@media (prefers-reduced-motion: reduce) {\n  .seasonal-logo__hat {\n    transition: none;\n  }\n}\n/*# sourceMappingURL=seasonal-logo.component.css.map */\n"] }]
   }], null, null);
 })();
 (() => {
@@ -31664,12 +31664,12 @@ var appRoutes = [
   // Bridge route for SSO authentication (no layout wrapper)
   {
     path: "bridge",
-    loadChildren: () => import("./chunk-IJM5TBSE.js").then((m) => m.default)
+    loadChildren: () => import("./chunk-4TVUNN3F.js").then((m) => m.default)
   },
   // Consent popup handoff for Verifik Docs live API testing (no layout wrapper)
   {
     path: "auth/docs-connect",
-    loadComponent: () => import("./chunk-RF6BQXIB.js").then((m) => m.DocsConnectComponent)
+    loadComponent: () => import("./chunk-K6RN7Y7R.js").then((m) => m.DocsConnectComponent)
   },
   {
     path: "proposal",
@@ -31681,11 +31681,11 @@ var appRoutes = [
   },
   {
     path: "smart-access-callback",
-    loadComponent: () => import("./chunk-3MC2XISC.js").then((m) => m.SmartAccessCallbackComponent)
+    loadComponent: () => import("./chunk-BWO2KBPT.js").then((m) => m.SmartAccessCallbackComponent)
   },
   {
     path: "smart-access-preview",
-    loadComponent: () => import("./chunk-3MC2XISC.js").then((m) => m.SmartAccessCallbackComponent)
+    loadComponent: () => import("./chunk-BWO2KBPT.js").then((m) => m.SmartAccessCallbackComponent)
   },
   /** Standalone plate report (no Verifik shell — for public / white-label domains). */
   {
@@ -31714,7 +31714,7 @@ var appRoutes = [
         path: "home",
         canActivate: [staffPermissionGuard],
         data: { permission: { resource: "home" } },
-        loadChildren: () => import("./chunk-WMTPIPSQ.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-ZGJNRB43.js").then((m) => m.default)
       },
       {
         path: "chat",
@@ -31726,13 +31726,13 @@ var appRoutes = [
         path: "postman",
         canActivate: [staffPermissionGuard],
         data: { permission: { resource: "smartCheckPlayground" } },
-        loadChildren: () => import("./chunk-OB64YPDZ.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-G7KNWJTV.js").then((m) => m.default)
       },
       {
         path: "check-list",
         canActivate: [staffPermissionGuard],
         data: { permission: { resource: "smartCheckLists" } },
-        loadChildren: () => import("./chunk-UG74V66U.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-OSYSRWLA.js").then((m) => m.default)
       },
       {
         path: "zelf-id",
@@ -31748,19 +31748,19 @@ var appRoutes = [
       },
       {
         path: "settings",
-        loadChildren: () => import("./chunk-6JQYDA7D.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-OFYKIBGV.js").then((m) => m.default)
       },
       {
         path: "smart-batch",
-        loadChildren: () => import("./chunk-2F5LMBS5.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-6LNOZQOH.js").then((m) => m.default)
       },
       {
         path: "smart-reports",
-        loadChildren: () => import("./chunk-2F5LMBS5.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-6LNOZQOH.js").then((m) => m.default)
       },
       {
         path: "smart-fleet",
-        loadChildren: () => import("./chunk-ATMC7WQF.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-IVMAQMVO.js").then((m) => m.default)
       },
       {
         path: "subscription-plans",
@@ -31777,11 +31777,11 @@ var appRoutes = [
         path: "add-credits",
         canActivate: [staffPermissionGuard],
         data: { permission: { resource: "billingCredits" } },
-        loadChildren: () => import("./chunk-7RCHMPML.js").then((m) => m.ADD_CREDITS_ROUTES)
+        loadChildren: () => import("./chunk-TJNG374Y.js").then((m) => m.ADD_CREDITS_ROUTES)
       },
       {
         path: "smart-access",
-        loadChildren: () => import("./chunk-ARKIFTUJ.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-B6MZTITM.js").then((m) => m.default)
       },
       {
         path: "smart-links",
@@ -31789,7 +31789,7 @@ var appRoutes = [
       },
       {
         path: "smart-enroll",
-        loadChildren: () => import("./chunk-VD4RRW3R.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-MPL3SJMY.js").then((m) => m.default)
       },
       {
         path: "smart-business",
@@ -31801,7 +31801,7 @@ var appRoutes = [
       },
       {
         path: "smart-monitor",
-        loadChildren: () => import("./chunk-YAXLYRAS.js").then((m) => m.default)
+        loadChildren: () => import("./chunk-VCUAJTCW.js").then((m) => m.default)
       },
       {
         path: "smart-tools",
