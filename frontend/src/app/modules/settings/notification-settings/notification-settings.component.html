@@ -4,14 +4,14 @@
         <header class="flex flex-col gap-3">
             <div class="flex items-start gap-3">
                 <div
-                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200"
+                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
                 >
                     <mat-icon>notifications_active</mat-icon>
                 </div>
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-3">
                         <h1
-                            class="text-2xl font-semibold tracking-tight text-stone-950 dark:text-white"
+                            class="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white"
                         >
                             {{ t('settings.notifications.title') }}
                         </h1>
@@ -20,7 +20,7 @@
                         <ng-container *ngIf="!loadingPrefs && userClientId">
                             <span
                                 *ngIf="!isPaused && hasAnyEnabled"
-                                class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/30 dark:text-emerald-300"
+                                class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 tabular-nums dark:border-emerald-900/70 dark:bg-emerald-950/30 dark:text-emerald-300"
                             >
                                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                                 {{
@@ -33,22 +33,22 @@
 
                             <span
                                 *ngIf="!isPaused && !hasAnyEnabled"
-                                class="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700 dark:border-amber-900/70 dark:bg-amber-950/30 dark:text-amber-300"
+                                class="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 dark:border-indigo-900/70 dark:bg-indigo-950/40 dark:text-indigo-300"
                             >
-                                <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                                <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
                                 {{ t('settings.notifications.status_none') }}
                             </span>
 
                             <span
                                 *ngIf="isPaused"
-                                class="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-medium text-stone-600 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-300"
+                                class="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                             >
-                                <span class="h-1.5 w-1.5 rounded-full bg-stone-400"></span>
+                                <span class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span>
                                 {{ t('settings.notifications.status_paused') }}
                             </span>
                         </ng-container>
                     </div>
-                    <p class="mt-1.5 text-sm leading-6 text-stone-500 dark:text-stone-400">
+                    <p class="mt-1.5 text-sm leading-6 text-zinc-500 dark:text-zinc-400">
                         {{ t('settings.notifications.subtitle') }}
                     </p>
                 </div>
@@ -65,10 +65,10 @@
             <!-- Loading -->
             <div
                 *ngIf="loadingPrefs"
-                class="flex flex-col items-center justify-center gap-3 rounded-2xl border border-stone-200/90 bg-white px-5 py-14 text-center shadow-sm dark:border-gray-800 dark:bg-gray-900/70"
+                class="flex flex-col items-center justify-center gap-3 rounded-2xl border border-zinc-200/85 bg-white px-5 py-14 text-center shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90"
             >
                 <mat-spinner diameter="32"></mat-spinner>
-                <p class="text-sm text-stone-500 dark:text-stone-400">
+                <p class="text-sm text-zinc-500 dark:text-zinc-400">
                     {{ t('settings.notifications.loading') }}
                 </p>
             </div>
@@ -76,11 +76,11 @@
             <form *ngIf="!loadingPrefs" [formGroup]="notificationsForm" class="flex flex-col gap-5">
                 <!-- Master pause card -->
                 <section
-                    class="rounded-2xl border bg-white p-5 shadow-sm transition-colors dark:bg-gray-900/70 md:p-6"
+                    class="rounded-2xl border p-5 shadow-sm transition-colors md:p-6"
                     [ngClass]="
                         isPaused
-                            ? 'border-amber-200/90 bg-amber-50/40 dark:border-amber-900/60 dark:bg-amber-950/20'
-                            : 'border-stone-200/90 dark:border-gray-800'
+                            ? 'border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900'
+                            : 'border-zinc-200/85 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
                     "
                 >
                     <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
@@ -89,8 +89,8 @@
                                 class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors"
                                 [ngClass]="
                                     isPaused
-                                        ? 'border-amber-200 bg-amber-100 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300'
-                                        : 'border-stone-200 bg-stone-50 text-stone-700 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200'
+                                        ? 'border-indigo-200 bg-indigo-100/80 text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-300'
+                                        : 'border-zinc-200 bg-zinc-50 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200'
                                 "
                             >
                                 <mat-icon>{{
@@ -98,11 +98,11 @@
                                 }}</mat-icon>
                             </div>
                             <div class="min-w-0">
-                                <h2 class="text-base font-semibold text-stone-950 dark:text-white">
+                                <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
                                     {{ t('settings.notifications.stop_all_title') }}
                                 </h2>
                                 <p
-                                    class="mt-1 max-w-xl text-sm leading-relaxed text-stone-500 dark:text-stone-400"
+                                    class="mt-1 max-w-xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400"
                                 >
                                     {{ t('settings.notifications.stop_all_desc') }}
                                 </p>
@@ -114,8 +114,8 @@
                                 class="text-xs font-medium uppercase tracking-[0.18em]"
                                 [ngClass]="
                                     isPaused
-                                        ? 'text-amber-700 dark:text-amber-300'
-                                        : 'text-stone-400 dark:text-stone-500'
+                                        ? 'text-indigo-700 dark:text-indigo-300'
+                                        : 'text-zinc-400 dark:text-zinc-500'
                                 "
                             >
                                 {{
@@ -136,23 +136,23 @@
 
                 <!-- Categories -->
                 <section
-                    class="rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900/70"
+                    class="rounded-2xl border border-zinc-200/85 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90"
                     [class.opacity-60]="isPaused"
                 >
                     <div
-                        class="flex flex-col gap-4 border-b border-stone-200/80 p-5 dark:border-gray-800 md:flex-row md:items-center md:justify-between md:p-6"
+                        class="flex flex-col gap-4 border-b border-zinc-200/80 p-5 dark:border-zinc-800 md:flex-row md:items-center md:justify-between md:p-6"
                     >
                         <div class="flex items-start gap-3">
                             <div
-                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200"
+                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200"
                             >
                                 <mat-icon>tune</mat-icon>
                             </div>
                             <div>
-                                <h2 class="text-base font-semibold text-stone-950 dark:text-white">
+                                <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
                                     {{ t('settings.notifications.specific_title') }}
                                 </h2>
-                                <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
+                                <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                                     {{ t('settings.notifications.specific_desc') }}
                                 </p>
                             </div>
@@ -160,7 +160,7 @@
 
                         <button
                             type="button"
-                            class="inline-flex min-h-9 items-center justify-center gap-2 self-start rounded-xl border border-stone-200 px-3 text-xs font-medium text-stone-700 transition hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
+                            class="inline-flex min-h-9 items-center justify-center gap-2 self-start rounded-xl border border-zinc-200 px-3 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
                             (click)="enableAll()"
                             [disabled]="saving || (!isPaused && enabledCount === totalCategories)"
                         >
@@ -169,25 +169,25 @@
                         </button>
                     </div>
 
-                    <ul class="divide-y divide-stone-200/80 dark:divide-gray-800">
+                    <ul class="divide-y divide-zinc-200/80 dark:divide-zinc-800">
                         <li
                             *ngFor="let cat of categories; trackBy: trackByCategoryKey"
-                            class="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-stone-50/60 dark:hover:bg-gray-800/40 md:px-6"
+                            class="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-zinc-50/60 dark:hover:bg-zinc-800/40 md:px-6"
                         >
                             <div class="flex min-w-0 items-start gap-3">
                                 <div
-                                    class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-stone-50 text-stone-600 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-300"
+                                    class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
                                 >
                                     <mat-icon class="!h-5 !w-5 !text-[20px]">{{
                                         cat.icon
                                     }}</mat-icon>
                                 </div>
                                 <div class="min-w-0">
-                                    <p class="text-sm font-medium text-stone-950 dark:text-white">
+                                    <p class="text-sm font-medium text-zinc-900 dark:text-white">
                                         {{ t(cat.titleKey) }}
                                     </p>
                                     <p
-                                        class="mt-0.5 text-xs leading-relaxed text-stone-500 dark:text-stone-400"
+                                        class="mt-0.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400"
                                     >
                                         {{ t(cat.descKey) }}
                                     </p>
@@ -208,25 +208,25 @@
 
                 <!-- Action bar -->
                 <div
-                    class="sticky bottom-0 z-10 flex flex-col gap-3 rounded-2xl border bg-white/95 p-4 shadow-sm backdrop-blur-sm dark:bg-gray-900/95 md:flex-row md:items-center md:justify-between md:p-5"
+                    class="sticky bottom-0 z-10 flex flex-col gap-3 rounded-2xl border bg-white/95 p-4 shadow-sm backdrop-blur-sm dark:bg-zinc-900/95 md:flex-row md:items-center md:justify-between md:p-5"
                     [ngClass]="
                         isDirty
-                            ? 'border-amber-300/80 dark:border-amber-700/50'
-                            : 'border-stone-200/90 dark:border-gray-800'
+                            ? 'border-indigo-300/80 dark:border-indigo-700/60'
+                            : 'border-zinc-200/85 dark:border-zinc-800'
                     "
                 >
                     <div class="flex items-center gap-2 text-sm">
                         <ng-container *ngIf="isDirty; else upToDate">
                             <span
-                                class="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700 dark:border-amber-900/70 dark:bg-amber-950/30 dark:text-amber-300"
+                                class="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 dark:border-indigo-900/70 dark:bg-indigo-950/40 dark:text-indigo-300"
                             >
-                                <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                                <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
                                 {{ t('settings.notifications.unsaved') }}
                             </span>
                         </ng-container>
                         <ng-template #upToDate>
                             <span
-                                class="inline-flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400"
+                                class="inline-flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400"
                             >
                                 <mat-icon class="!h-4 !w-4 !text-base text-emerald-500"
                                     >check_circle</mat-icon
@@ -239,7 +239,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <button
                             type="button"
-                            class="inline-flex min-h-10 items-center justify-center rounded-xl border border-stone-200 px-4 text-sm font-medium text-stone-700 transition hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
+                            class="inline-flex min-h-10 items-center justify-center rounded-xl border border-zinc-200 px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
                             (click)="discardChanges()"
                             [disabled]="!isDirty || saving"
                         >
@@ -248,7 +248,7 @@
 
                         <button
                             type="button"
-                            class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-stone-950 px-5 text-sm font-medium text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200"
+                            class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                             (click)="save()"
                             [disabled]="!isDirty || saving"
                         >

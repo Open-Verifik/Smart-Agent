@@ -106,24 +106,24 @@ function buildPalletStack(variant: 'saffron' | 'cardboard' | 'mixed'): THREE.Gro
 
 function buildForklift(): THREE.Group {
     const group = new THREE.Group();
-    const yellowMat = new THREE.MeshStandardMaterial({
-        color: '#F59E0B',
+    const bodyMat = new THREE.MeshStandardMaterial({
+        color: '#2563EB',
         roughness: 0.38,
         metalness: 0.15,
     });
     const darkMat = new THREE.MeshStandardMaterial({
-        color: '#1E293B',
+        color: '#18181B',
         roughness: 0.65,
         metalness: 0.3,
     });
     const steelMat = new THREE.MeshStandardMaterial({
-        color: '#94A3B8',
+        color: '#A1A1AA',
         roughness: 0.35,
         metalness: 0.7,
     });
 
     // Main counterweighted body
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.34, 0.82), yellowMat);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.34, 0.82), bodyMat);
     body.position.set(0, 0.28, -0.05);
     body.castShadow = true;
     group.add(body);
@@ -197,10 +197,10 @@ function buildFleetSprinterVan(): THREE.Group {
         roughness: 0.16,
         metalness: 0.35,
     });
-    const violetMat = new THREE.MeshStandardMaterial({
+    const accentMat = new THREE.MeshStandardMaterial({
         color: STAGE_COLORS.fleetViolet,
-        emissive: new THREE.Color('#4C1D95'),
-        emissiveIntensity: 0.2,
+        emissive: new THREE.Color('#1D4ED8'),
+        emissiveIntensity: 0.18,
         roughness: 0.3,
     });
     const wheelMat = new THREE.MeshStandardMaterial({ color: '#1E293B', roughness: 0.85 });
@@ -225,8 +225,8 @@ function buildFleetSprinterVan(): THREE.Group {
     windshield.rotation.x = -0.26;
     group.add(windshield);
 
-    // Fleet violet side swoosh stripe + side badge
-    const sideStripeL = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.11, 1.48), violetMat);
+    // Fleet blue side stripe + side badge
+    const sideStripeL = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.11, 1.48), accentMat);
     sideStripeL.position.set(-0.385, 0.31, -0.06);
     const sideStripeR = sideStripeL.clone();
     sideStripeR.position.x = 0.385;
@@ -234,7 +234,7 @@ function buildFleetSprinterVan(): THREE.Group {
 
     const sideBadgeTex = createSignTexture('Fleet', {
         bg: '#FFFFFF',
-        fg: '#7145D6',
+        fg: '#18181B',
         width: 256,
         height: 96,
         fontSize: 52,
@@ -300,10 +300,10 @@ function buildCrossDockWarehouse(): THREE.Group {
         color: '#D5DEE9',
         roughness: 0.6,
     });
-    const amberGlowMat = new THREE.MeshStandardMaterial({
-        color: '#FDE68A',
-        emissive: new THREE.Color('#F59E0B'),
-        emissiveIntensity: 0.85,
+    const bayGlowMat = new THREE.MeshStandardMaterial({
+        color: '#DBEAFE',
+        emissive: new THREE.Color('#3B82F6'),
+        emissiveIntensity: 0.65,
         roughness: 0.35,
     });
 
@@ -353,25 +353,25 @@ function buildCrossDockWarehouse(): THREE.Group {
         group.add(unit);
     }
 
-    // Upper clerestory glowing warm amber windows on +Z side wall (facing front-left)
+    // Upper clerestory windows on +Z side wall (facing front-left)
     for (let i = 0; i < 4; i++) {
         const wx = -1.25 + i * 0.82;
-        const win = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.05), amberGlowMat);
+        const win = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.05), bayGlowMat);
         win.position.set(wx, 1.78, d / 2 + 0.02);
         group.add(win);
     }
 
-    // 3 Multi-Bay Glowing Warm Amber Loading Docks along +X face (facing front-right!)
-    const dockDoorFrameMat = new THREE.MeshStandardMaterial({ color: '#94A3B8', roughness: 0.5 });
-    const rolledDoorMat = new THREE.MeshStandardMaterial({ color: '#CBD5E1', roughness: 0.55 });
-    const bumperMat = new THREE.MeshStandardMaterial({ color: '#F59E0B', roughness: 0.6 });
+    // 3 Multi-Bay Loading Docks along +X face (facing front-right)
+    const dockDoorFrameMat = new THREE.MeshStandardMaterial({ color: '#71717A', roughness: 0.5 });
+    const rolledDoorMat = new THREE.MeshStandardMaterial({ color: '#D4D4D8', roughness: 0.55 });
+    const bumperMat = new THREE.MeshStandardMaterial({ color: '#27272A', roughness: 0.6 });
 
     const bayZPositions = [-1.65, 0, 1.65];
     bayZPositions.forEach((bz, idx) => {
-        // Glowing warm interior opening recessed slightly on +X wall
+        // Interior opening recessed slightly on +X wall
         const bayInterior = new THREE.Mesh(
             new THREE.BoxGeometry(0.18, 1.18, 1.12),
-            amberGlowMat
+            bayGlowMat
         );
         bayInterior.position.set(w / 2 - 0.04, 0.66, bz);
         group.add(bayInterior);
@@ -422,10 +422,10 @@ function buildCrossDockWarehouse(): THREE.Group {
         group.add(canopy);
     });
 
-    // Warm interior ambient spill light near loading bays
-    const warmSpill = new THREE.PointLight('#F59E0B', 1.4, 5.5, 1.8);
-    warmSpill.position.set(w / 2 + 0.6, 1.1, 0);
-    group.add(warmSpill);
+    // Cool architectural interior ambient spill light near loading bays
+    const baySpill = new THREE.PointLight('#60A5FA', 1.1, 5.5, 1.8);
+    baySpill.position.set(w / 2 + 0.6, 1.1, 0);
+    group.add(baySpill);
 
     return group;
 }
@@ -498,7 +498,7 @@ function buildAnimatedConveyorBelt(): ConveyorHandle {
     // Animated cargo boxes moving smoothly along the conveyor
     const boxes: Array<{ mesh: THREE.Mesh; offset: number }> = [];
     const boxGeom = new THREE.BoxGeometry(0.32, 0.26, 0.32);
-    const boxColors = ['#D8B185', '#F59E0B', '#E2C097', '#D8B185'];
+    const boxColors = ['#D4D4D8', '#A1A1AA', '#E4E4E7', '#71717A'];
 
     boxColors.forEach((hex, idx) => {
         const mat = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.72 });
@@ -687,21 +687,21 @@ export function buildLogisticsScene(): DioramaSceneHandle {
     warehouse.position.set(-2.65, 0.01, -2.05);
     group.add(warehouse);
 
-    // 3. Stacked Teal-Blue (#3E6E85) & Terracotta (#D97B38) Shipping Containers
-    const tealBottom = buildShippingContainer('#3E6E85', 2.45, 0.98, 1.02);
+    // 3. Stacked Slate & Graphite Shipping Containers
+    const tealBottom = buildShippingContainer('#334155', 2.45, 0.98, 1.02);
     tealBottom.position.set(-4.75, 0.01, 2.35);
     tealBottom.rotation.y = Math.PI / 2;
 
-    const tealTop = buildShippingContainer('#4A7E96', 2.45, 0.98, 1.02);
+    const tealTop = buildShippingContainer('#475569', 2.45, 0.98, 1.02);
     tealTop.position.set(-4.75, 1.04, 2.35);
     tealTop.rotation.y = Math.PI / 2;
 
-    const terraSide = buildShippingContainer('#D97B38', 2.45, 0.98, 1.02);
+    const terraSide = buildShippingContainer('#27272A', 2.45, 0.98, 1.02);
     terraSide.position.set(-3.65, 0.01, 2.35);
     terraSide.rotation.y = Math.PI / 2;
 
-    // Back-right parked semi-trailer terracotta container
-    const trailerContainer = buildShippingContainer('#D97B38', 2.65, 1.04, 1.15);
+    // Back-right parked semi-trailer container
+    const trailerContainer = buildShippingContainer('#3F3F46', 2.65, 1.04, 1.15);
     trailerContainer.position.set(-0.6, 0.26, -5.15);
     // Trailer wheels & chassis
     const chassisMat = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.7 });
@@ -826,12 +826,12 @@ export function buildLogisticsScene(): DioramaSceneHandle {
 
     group.add(heroVanRadar.group, stagingVanRadar.group, roofRadar.group);
 
-    // 9. Overhead Violet/Cobalt Master Orbital Telemetry Pin + Dotted Aerial Telemetry Arcs
+    // 9. Overhead Blue Master Orbital Telemetry Pin + Dotted Aerial Telemetry Arcs
     const pinAnchor = new THREE.Vector3(-2.65, 4.95, -2.05);
     const masterOrbitalPin = createTeardropPin({
-        color: '#6D4AFF',
+        color: '#2563EB',
         innerColor: '#FFFFFF',
-        emissive: '#4F46E5',
+        emissive: '#1D4ED8',
         scale: 1.25,
     });
     masterOrbitalPin.position.copy(pinAnchor);

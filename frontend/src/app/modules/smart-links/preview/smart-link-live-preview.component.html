@@ -1,16 +1,18 @@
 <ng-container *transloco="let t">
     <ng-template #previewShell>
-        <!-- Header toolbar mirroring AccessSignInPreviewComponent -->
+        <!-- Header toolbar -->
         <div class="flex flex-shrink-0 flex-wrap items-center justify-between gap-3 p-4 md:p-5">
             <div class="flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-stone-100 text-stone-700 dark:bg-gray-800 dark:text-stone-200">
+                <div
+                    class="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200/80 bg-zinc-50 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                >
                     <mat-icon class="!h-5 !w-5">visibility</mat-icon>
                 </div>
                 <div class="flex flex-col">
-                    <p id="smart-link-preview-title" class="m-0 text-sm font-semibold text-stone-900 dark:text-white">
+                    <p id="smart-link-preview-title" class="m-0 text-sm font-semibold text-zinc-900 dark:text-white">
                         {{ t('smartLinks.preview.title') }}
                     </p>
-                    <p class="m-0 text-xs text-stone-500 dark:text-stone-400">
+                    <p class="m-0 text-xs text-zinc-500 dark:text-zinc-400">
                         {{ t('smartLinks.preview.subtitle') }}
                     </p>
                 </div>
@@ -19,47 +21,41 @@
             <div class="flex items-center gap-1">
                 <button
                     type="button"
-                    class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap"
-                    [class.bg-stone-100]="deviceType === 'desktop'"
-                    [class.text-stone-900]="deviceType === 'desktop'"
-                    [class.dark:bg-gray-800]="deviceType === 'desktop'"
-                    [class.dark:text-white]="deviceType === 'desktop'"
-                    [class.text-stone-500]="deviceType !== 'desktop'"
+                    class="rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap"
+                    [ngClass]="deviceType === 'desktop'
+                        ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                        : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white'"
                     (click)="setDeviceType('desktop')"
                 >
                     {{ t('smartLinks.preview.desktop') }}
                 </button>
                 <button
                     type="button"
-                    class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap"
-                    [class.bg-stone-100]="deviceType === 'tablet'"
-                    [class.text-stone-900]="deviceType === 'tablet'"
-                    [class.dark:bg-gray-800]="deviceType === 'tablet'"
-                    [class.dark:text-white]="deviceType === 'tablet'"
-                    [class.text-stone-500]="deviceType !== 'tablet'"
+                    class="rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap"
+                    [ngClass]="deviceType === 'tablet'
+                        ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                        : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white'"
                     (click)="setDeviceType('tablet')"
                 >
                     {{ t('smartLinks.preview.tablet') }}
                 </button>
                 <button
                     type="button"
-                    class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap"
-                    [class.bg-stone-100]="deviceType === 'mobile'"
-                    [class.text-stone-900]="deviceType === 'mobile'"
-                    [class.dark:bg-gray-800]="deviceType === 'mobile'"
-                    [class.dark:text-white]="deviceType === 'mobile'"
-                    [class.text-stone-500]="deviceType !== 'mobile'"
+                    class="rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap"
+                    [ngClass]="deviceType === 'mobile'
+                        ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                        : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white'"
                     (click)="setDeviceType('mobile')"
                 >
                     {{ t('smartLinks.preview.mobile') }}
                 </button>
                 <button
                     type="button"
-                    class="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-stone-100 transition-colors hover:bg-stone-200 dark:bg-gray-800 dark:hover:bg-gray-700"
+                    class="ml-1 flex h-8 w-8 items-center justify-center rounded-xl border border-zinc-200/80 bg-zinc-50 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700"
                     (click)="toggleFullscreen()"
                     [attr.aria-label]="t('smartLinks.preview.fullscreen')"
                 >
-                    <mat-icon class="!h-4 !w-4 text-stone-700 dark:text-stone-200">
+                    <mat-icon class="!h-4 !w-4 text-zinc-700 dark:text-zinc-200">
                         {{ isFullscreen ? 'close' : 'open_in_full' }}
                     </mat-icon>
                 </button>
@@ -67,42 +63,46 @@
         </div>
 
         <!-- Secondary bar: live handle URL + 3-step journey tabs (Identify / Verify / Verified) -->
-        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 bg-stone-50/80 px-4 py-2 dark:border-gray-800 dark:bg-gray-900/70 md:px-5">
+        <div
+            class="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200/80 bg-zinc-50/80 px-4 py-2 dark:border-zinc-800 dark:bg-zinc-950/70 md:px-5"
+        >
             <div class="flex min-w-0 items-center gap-2">
                 <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span>
-                <code class="truncate text-[11px] font-medium text-stone-600 dark:text-stone-300">{{ publicUrlPreview }}</code>
-                <span class="shrink-0 rounded-full border border-stone-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-stone-600 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-300">
+                <code class="truncate text-[11px] font-medium text-zinc-600 dark:text-zinc-300">{{ publicUrlPreview }}</code>
+                <span
+                    class="shrink-0 rounded-full border border-zinc-200/90 bg-white px-2 py-0.5 text-[10px] font-semibold text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                >
                     {{ verifyStyleLabel }}
                 </span>
             </div>
 
-            <div class="flex items-center gap-1 rounded-full bg-stone-200/70 p-0.5 dark:bg-gray-800">
+            <div class="flex items-center gap-1 rounded-xl bg-zinc-200/70 p-0.5 dark:bg-zinc-800">
                 <button
                     type="button"
-                    class="rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap"
+                    class="rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap"
                     [ngClass]="previewScreen === 'identify'
-                        ? 'bg-white text-stone-900 shadow-xs dark:bg-gray-700 dark:text-white'
-                        : 'text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white'"
+                        ? 'bg-white text-zinc-900 shadow-xs dark:bg-zinc-700 dark:text-white'
+                        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white'"
                     (click)="setPreviewScreen('identify')"
                 >
                     {{ t('smartLinks.preview.screenIdentify') }}
                 </button>
                 <button
                     type="button"
-                    class="rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap"
+                    class="rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap"
                     [ngClass]="previewScreen === 'verify'
-                        ? 'bg-white text-stone-900 shadow-xs dark:bg-gray-700 dark:text-white'
-                        : 'text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white'"
+                        ? 'bg-white text-zinc-900 shadow-xs dark:bg-zinc-700 dark:text-white'
+                        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white'"
                     (click)="setPreviewScreen('verify')"
                 >
                     {{ t('smartLinks.preview.screenVerify') }}
                 </button>
                 <button
                     type="button"
-                    class="rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap"
+                    class="rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap"
                     [ngClass]="previewScreen === 'verified'
-                        ? 'bg-white text-stone-900 shadow-xs dark:bg-gray-700 dark:text-white'
-                        : 'text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white'"
+                        ? 'bg-white text-zinc-900 shadow-xs dark:bg-zinc-700 dark:text-white'
+                        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white'"
                     (click)="setPreviewScreen('verified')"
                 >
                     {{ t('smartLinks.preview.screenVerified') }}
@@ -112,7 +112,7 @@
 
         <!-- Live themed preview canvas -->
         <div
-            class="relative flex min-h-0 flex-1 flex-col items-stretch overflow-auto border-t border-stone-200 transition-colors duration-200 dark:border-gray-700"
+            class="relative flex min-h-0 flex-1 flex-col items-stretch overflow-auto border-t border-zinc-200/80 transition-colors duration-200 dark:border-zinc-800"
             [ngStyle]="styleVars"
             [attr.data-style]="verifyStyleId || null"
             [style.color-scheme]="isDarkSurface ? 'dark' : 'light'"
@@ -435,7 +435,7 @@
         </div>
     </ng-template>
 
-    <div class="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white dark:border-gray-700 dark:bg-gray-900">
+    <div class="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
         <ng-container *ngTemplateOutlet="previewShell"></ng-container>
     </div>
 
@@ -448,7 +448,7 @@
         (click)="onDialogBackdropClick($event)"
     >
         @if (isFullscreen) {
-            <div class="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-900">
+            <div class="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-zinc-200/85 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
                 <ng-container *ngTemplateOutlet="previewShell"></ng-container>
             </div>
         }

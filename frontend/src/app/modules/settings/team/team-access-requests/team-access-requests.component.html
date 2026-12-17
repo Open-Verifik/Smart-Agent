@@ -9,8 +9,8 @@
                     class="px-3 py-1.5 rounded-full text-xs font-medium border transition-colors"
                     [ngClass]="
                         statusFilter === st
-                            ? 'bg-indigo-600 text-white border-indigo-600'
-                            : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'
+                            ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:border-zinc-100'
+                            : 'bg-white dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800'
                     "
                 >
                     {{ 'staffRbac.requestsTab.filter_' + st | transloco }}
@@ -21,7 +21,7 @@
         <mat-select
             [(ngModel)]="typeFilter"
             (ngModelChange)="loadRequests()"
-            class="w-48 h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+            class="w-48 h-9 px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs"
         >
             <mat-option value="all">{{ 'staffRbac.requestsTab.typeAll' | transloco }}</mat-option>
             <mat-option value="resource_access">{{ 'staffRbac.requestsTab.typeResource' | transloco }}</mat-option>
@@ -33,33 +33,33 @@
     @if (loading()) {
         <div class="flex justify-center py-12"><mat-spinner diameter="32"></mat-spinner></div>
     } @else if (requests().length === 0) {
-        <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-10 text-center">
-            <mat-icon class="!w-12 !h-12 !text-[48px] text-slate-300 dark:text-slate-600 mb-3">inbox</mat-icon>
-            <h3 class="text-base font-semibold text-slate-900 dark:text-white">
+        <div class="rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900/90 p-10 text-center">
+            <mat-icon class="!w-12 !h-12 !text-[48px] text-zinc-300 dark:text-zinc-600 mb-3">inbox</mat-icon>
+            <h3 class="text-base font-semibold text-zinc-900 dark:text-white">
                 {{ 'staffRbac.requestsTab.emptyTitle' | transloco }}
             </h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
                 {{ 'staffRbac.requestsTab.emptyDesc' | transloco }}
             </p>
         </div>
     } @else {
         <div class="space-y-3">
             @for (req of requests(); track req._id) {
-                <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 space-y-3">
+                <div class="rounded-2xl border border-zinc-200/85 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 shadow-sm p-5 space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                         <div class="space-y-1">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="font-semibold text-slate-900 dark:text-white">
+                                <span class="font-semibold text-zinc-900 dark:text-white">
                                     {{ requesterInfo(req).name }}
                                 </span>
-                                <span class="text-xs text-slate-500">{{ requesterInfo(req).email }}</span>
+                                <span class="text-xs text-zinc-500 dark:text-zinc-400">{{ requesterInfo(req).email }}</span>
                                 <span
                                     class="px-2 py-0.5 rounded-full text-[11px] font-medium"
                                     [ngClass]="{
-                                        'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300': req.status === 'pending',
+                                        'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300': req.status === 'pending',
                                         'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300': req.status === 'approved',
                                         'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300': req.status === 'rejected' || req.status === 'revoked',
-                                        'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300': req.status === 'expired' || req.status === 'cancelled',
+                                        'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300': req.status === 'expired' || req.status === 'cancelled',
                                     }"
                                 >
                                     {{ 'staffRbac.statuses.' + req.status | transloco }}
@@ -67,9 +67,9 @@
                             </div>
 
                             <!-- Request Details -->
-                            <div class="text-sm text-slate-700 dark:text-slate-200 pt-1">
+                            <div class="text-sm text-zinc-700 dark:text-zinc-200 pt-1">
                                 @if (req.requestType === 'budget_increase') {
-                                    <span class="font-medium text-indigo-600 dark:text-indigo-400">
+                                    <span class="font-semibold text-indigo-600 dark:text-indigo-400 tabular-nums">
                                         +${{ req.requestedTeamBudget?.requestedAmount | number : '1.2-2' }} USD
                                     </span>
                                     ·
@@ -84,7 +84,7 @@
                                 } @else {
                                     <div class="flex flex-wrap gap-2">
                                         @for (item of req.requestedResources || []; track item.resource) {
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium">
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-medium">
                                                 <span>{{ resourceLabel(item.resource) }}:</span>
                                                 <span class="text-indigo-600 dark:text-indigo-400">
                                                     @for (a of item.actions; track a; let last = $last) {
@@ -93,7 +93,7 @@
                                                 </span>
                                             </span>
                                         }
-                                        <span class="px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-xs font-medium">
+                                        <span class="px-2 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-xs font-medium">
                                             {{ 'staffRbac.durations.' + req.requestedDuration | transloco }}
                                         </span>
                                     </div>
@@ -101,18 +101,18 @@
                             </div>
                         </div>
 
-                        <div class="text-xs text-slate-400 shrink-0">
+                        <div class="text-xs text-zinc-400 dark:text-zinc-500 shrink-0 tabular-nums">
                             {{ req.createdAt | date : 'medium' }}
                         </div>
                     </div>
 
-                    <div class="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 rounded-lg p-3">
+                    <div class="text-xs text-zinc-600 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/70 dark:border-zinc-800 rounded-xl p-3">
                         <span class="font-semibold">{{ 'staffRbac.requestDialog.reasonLabel' | transloco }}:</span>
                         {{ req.reason }}
                     </div>
 
                     @if (req.reviewNote) {
-                        <div class="text-xs text-slate-500 italic">
+                        <div class="text-xs text-zinc-500 dark:text-zinc-400 italic">
                             {{ req.reviewedByName }}: "{{ req.reviewNote }}"
                         </div>
                     }
@@ -120,14 +120,12 @@
                     @if (req.status === 'pending' && permService.canApproveRequests()) {
                         <div class="flex flex-wrap items-center gap-2 pt-1">
                             <button
-                                mat-flat-button
-                                color="primary"
                                 type="button"
-                                class="shrink-0 whitespace-nowrap !px-4"
+                                class="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-zinc-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                                 [disabled]="actingId() === req._id"
                                 (click)="approveQuick(req)"
                             >
-                                <mat-icon class="!w-4 !h-4 !text-[16px] !mr-1.5">check</mat-icon>
+                                <mat-icon class="!w-4 !h-4 !text-[16px] !text-white dark:!text-zinc-900">check</mat-icon>
                                 {{ 'staffRbac.requestsTab.approveBtn' | transloco }}
                             </button>
                             <button
@@ -171,9 +169,9 @@
 
 <!-- Customize & Approve Dialog -->
 <ng-template #customizeApproveDialog>
-    <div class="p-6 space-y-4">
+    <div class="p-6 space-y-4 bg-white dark:bg-zinc-900">
         <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+            <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">
                 {{ 'staffRbac.requestsTab.customizeModalTitle' | transloco }}
             </h2>
             <button mat-icon-button type="button" (click)="closeModal()"><mat-icon>close</mat-icon></button>
@@ -182,8 +180,8 @@
         @if (reviewTarget?.requestType === 'resource_access') {
             <div class="space-y-3">
                 @for (item of customApproveResources; track item.resource) {
-                    <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2">
-                        <div class="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3 space-y-2">
+                        <div class="text-xs font-semibold text-zinc-800 dark:text-zinc-100">
                             {{ resourceLabel(item.resource) }}
                         </div>
                         <div class="flex flex-wrap gap-1.5">
@@ -191,11 +189,11 @@
                                 <button
                                     type="button"
                                     (click)="toggleApproveAction(item, act)"
-                                    class="px-2.5 py-1 rounded-md text-xs font-medium border"
+                                    class="px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors"
                                     [ngClass]="
                                         item.actions.includes(act)
-                                            ? 'bg-indigo-600 text-white border-indigo-600'
-                                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                                            ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:border-zinc-100'
+                                            : 'bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700'
                                     "
                                 >
                                     {{ actionLabel(act) }}
@@ -205,10 +203,10 @@
                     </div>
                 }
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                         {{ 'staffRbac.requestDialog.duration' | transloco }}
                     </label>
-                    <mat-select [(ngModel)]="customApproveDuration" class="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 text-sm">
+                    <mat-select [(ngModel)]="customApproveDuration" class="w-full h-10 px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 text-sm">
                         @for (d of durationOptions; track d) {
                             <mat-option [value]="d">{{ 'staffRbac.durations.' + d | transloco }}</mat-option>
                         }
@@ -217,32 +215,36 @@
             </div>
         } @else if (reviewTarget?.requestType === 'budget_increase') {
             <div>
-                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                     {{ 'staffRbac.requestDialog.boostAmountUsd' | transloco }}
                 </label>
                 <input
                     type="number"
                     min="1"
                     [(ngModel)]="customApproveAmount"
-                    class="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+                    class="w-full h-10 px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm tabular-nums"
                 />
             </div>
         }
 
         <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                 {{ 'staffRbac.requestsTab.reviewNoteLabel' | transloco }}
             </label>
             <textarea
                 rows="2"
                 [(ngModel)]="reviewNote"
-                class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+                class="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm"
             ></textarea>
         </div>
 
         <div class="flex justify-end gap-2">
             <button mat-button type="button" (click)="closeModal()">{{ 'staffRbac.common.cancel' | transloco }}</button>
-            <button mat-flat-button color="primary" type="button" (click)="submitCustomizeApprove()">
+            <button
+                type="button"
+                class="inline-flex h-9 items-center justify-center rounded-xl bg-zinc-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                (click)="submitCustomizeApprove()"
+            >
                 {{ 'staffRbac.requestsTab.approveBtn' | transloco }}
             </button>
         </div>
@@ -251,13 +253,13 @@
 
 <!-- Reject Dialog -->
 <ng-template #rejectDialog>
-    <div class="p-6 space-y-4">
-        <h2 class="text-lg font-bold text-slate-900 dark:text-white">{{ 'staffRbac.requestsTab.rejectModalTitle' | transloco }}</h2>
+    <div class="p-6 space-y-4 bg-white dark:bg-zinc-900">
+        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">{{ 'staffRbac.requestsTab.rejectModalTitle' | transloco }}</h2>
         <textarea
             rows="3"
             [(ngModel)]="reviewNote"
             [placeholder]="'staffRbac.requestsTab.rejectNotePlaceholder' | transloco"
-            class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+            class="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm"
         ></textarea>
         <div class="flex justify-end gap-2">
             <button mat-button type="button" (click)="closeModal()">{{ 'staffRbac.common.cancel' | transloco }}</button>
@@ -270,13 +272,13 @@
 
 <!-- Revoke Dialog -->
 <ng-template #revokeDialog>
-    <div class="p-6 space-y-4">
-        <h2 class="text-lg font-bold text-slate-900 dark:text-white">{{ 'staffRbac.requestsTab.revokeModalTitle' | transloco }}</h2>
+    <div class="p-6 space-y-4 bg-white dark:bg-zinc-900">
+        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">{{ 'staffRbac.requestsTab.revokeModalTitle' | transloco }}</h2>
         <textarea
             rows="3"
             [(ngModel)]="revokeReason"
             [placeholder]="'staffRbac.requestsTab.revokeReasonPlaceholder' | transloco"
-            class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+            class="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm"
         ></textarea>
         <div class="flex justify-end gap-2">
             <button mat-button type="button" (click)="closeModal()">{{ 'staffRbac.common.cancel' | transloco }}</button>

@@ -72,12 +72,12 @@
                 >
                     <defs>
                         <linearGradient id="trustCurveGrad" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0%" stop-color="#D97706" />
-                            <stop offset="22%" [attr.stop-color]="impostorPoint() ? '#F97316' : '#7145D6'" />
+                            <stop offset="0%" stop-color="#2563EB" />
+                            <stop offset="22%" [attr.stop-color]="impostorPoint() ? '#E11D48' : '#2563EB'" />
                             <stop offset="100%" stop-color="#10B981" />
                         </linearGradient>
                     </defs>
-                    <line x1="0" y1="36" x2="600" y2="36" stroke="#E2E8F0" stroke-width="1.5" />
+                    <line x1="0" y1="36" x2="600" y2="36" stroke="var(--demo-border, #e4e4e7)" stroke-width="1.5" />
                     <path
                         [attr.d]="curvePath()"
                         fill="none"

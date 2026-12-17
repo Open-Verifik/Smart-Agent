@@ -26,11 +26,15 @@ import { SafeHtmlDirective } from '../safe-html.directive';
 import { SupportTicketCreateDialogComponent } from '../create-dialog/support-ticket-create-dialog.component';
 import { SupportTicketService } from '../support-ticket.service';
 import { resolveSmartCheckApiDisplayLabel } from '../support-ticket-smartcheck-api-display';
-import type {
-    SupportTicket,
-    SupportTicketCategory,
-    SupportTicketStatus,
-    SupportTicketThread,
+import {
+    supportTicketPriorityBadgeClass,
+    supportTicketPriorityDotClass,
+    supportTicketStatusBadgeClass,
+    supportTicketStatusDotClass,
+    type SupportTicket,
+    type SupportTicketCategory,
+    type SupportTicketStatus,
+    type SupportTicketThread,
 } from '../support-ticket.types';
 
 /**
@@ -272,30 +276,19 @@ export class SupportTicketChatPanelComponent implements OnDestroy {
     }
 
     statusBadgeClass(status: SupportTicketStatus): string {
-        const map: Record<SupportTicketStatus, string> = {
-            pending:
-                'bg-amber-100 text-amber-950 ring-1 ring-amber-200/90 dark:bg-amber-950/35 dark:text-amber-100 dark:ring-amber-800/50',
-            progress:
-                'bg-sky-100 text-sky-950 ring-1 ring-sky-200/90 dark:bg-sky-950/35 dark:text-sky-100 dark:ring-sky-800/50',
-            resolved:
-                'bg-emerald-100 text-emerald-950 ring-1 ring-emerald-200/90 dark:bg-emerald-950/35 dark:text-emerald-100 dark:ring-emerald-800/50',
-            cancelled:
-                'bg-stone-200 text-stone-800 ring-1 ring-stone-300/90 dark:bg-stone-800 dark:text-stone-200 dark:ring-stone-600/50',
-        };
-        return map[status] ?? map.pending;
+        return supportTicketStatusBadgeClass(status);
+    }
+
+    statusDotClass(status: SupportTicketStatus): string {
+        return supportTicketStatusDotClass(status);
     }
 
     priorityBadgeClass(priority: string | undefined): string {
-        switch (priority) {
-            case 'critical':
-                return 'bg-red-100 text-red-950 ring-1 ring-red-300 dark:bg-red-950/40 dark:text-red-200 dark:ring-red-800/60';
-            case 'high':
-                return 'bg-orange-100 text-orange-950 ring-1 ring-orange-300 dark:bg-orange-950/40 dark:text-orange-200 dark:ring-orange-800/60';
-            case 'low':
-                return 'bg-stone-100 text-stone-800 ring-1 ring-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:ring-stone-700';
-            default:
-                return 'bg-blue-100 text-blue-950 ring-1 ring-blue-300 dark:bg-blue-950/40 dark:text-blue-200 dark:ring-blue-800/60';
-        }
+        return supportTicketPriorityBadgeClass(priority);
+    }
+
+    priorityDotClass(priority: string | undefined): string {
+        return supportTicketPriorityDotClass(priority);
     }
 
     isStaffInitiated(ticket: SupportTicket | null | undefined): boolean {

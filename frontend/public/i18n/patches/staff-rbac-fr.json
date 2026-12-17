@@ -248,7 +248,8 @@
       "apiKeys": "Clés API & Production",
       "team": "Équipe, Sous-équipes & Rôles",
       "workspaceSettings": "Paramètres & Rétention",
-      "smartReportsResults": "Exécutions et résultats"
+      "smartReportsResults": "Exécutions et résultats",
+      "supportTickets": "Support et tickets"
     },
     "restricted": {
       "title": "Accès restreint",

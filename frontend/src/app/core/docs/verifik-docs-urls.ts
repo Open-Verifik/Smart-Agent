@@ -9,9 +9,10 @@ export type VerifikDocsTopic =
     | 'biometricsLiveness'
     | 'biometricsCompare'
     | 'smartEnrollRecords'
-    | 'webhooks'
     | 'smartEnrollWebhooks'
-    | 'smartEnrollSelfHosted';
+    | 'smartEnrollSelfHosted'
+    | 'smartFleetWebhooks'
+    | 'plansAndPricing';
 
 export interface VerifikDocsUrls {
     docsHome: string;
@@ -59,15 +60,19 @@ const TOPIC_PATHS: Record<VerifikDocsTopic, { default: string; es?: string }> = 
         default: '/smartenroll/resume',
         es: '/smartenroll/reanudar',
     },
-    webhooks: {
-        default: '/resources/webhooks',
-    },
     smartEnrollWebhooks: {
         default: '/resources/smart-enroll-kyc-webhooks',
     },
     smartEnrollSelfHosted: {
         default: '/smart-enroll-self-hosted',
         es: '/smart-enroll-auto-alojado',
+    },
+    smartFleetWebhooks: {
+        default: '/resources/smart-fleet-webhooks',
+    },
+    plansAndPricing: {
+        default: '/plans-and-pricing',
+        es: '/planes-y-precios',
     },
 };
 

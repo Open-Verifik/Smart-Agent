@@ -34,17 +34,20 @@ import { SettingsService, StaffMember } from 'app/modules/settings/settings.serv
 import { catchError, forkJoin, of } from 'rxjs';
 import { EndpointPolicyPickerComponent } from '../endpoint-policy-picker/endpoint-policy-picker.component';
 
-const TEAM_COLORS = ['blue', 'emerald', 'indigo', 'amber', 'rose', 'violet', 'cyan', 'slate'] as const;
+const TEAM_COLORS = ['blue', 'emerald', 'indigo', 'sky', 'rose', 'teal', 'cyan', 'zinc'] as const;
 
 const COLOR_DOT_CLASSES: Record<string, string> = {
     blue: 'bg-blue-500',
     emerald: 'bg-emerald-500',
     indigo: 'bg-indigo-500',
-    amber: 'bg-amber-500',
+    sky: 'bg-sky-500',
+    amber: 'bg-sky-500',
     rose: 'bg-rose-500',
-    violet: 'bg-violet-500',
+    teal: 'bg-teal-500',
+    violet: 'bg-indigo-600',
     cyan: 'bg-cyan-500',
-    slate: 'bg-slate-500',
+    slate: 'bg-zinc-500',
+    zinc: 'bg-zinc-500',
 };
 
 @Component({
@@ -158,7 +161,7 @@ export class TeamSubteamsComponent implements OnInit {
     progressBarClass(team: TeamDto): string {
         const pct = team.budget?.percentUsed ?? 0;
         if (pct >= 95) return 'bg-rose-500';
-        if (pct >= 70) return 'bg-amber-500';
+        if (pct >= 70) return 'bg-blue-500';
         return 'bg-emerald-500';
     }
 

@@ -248,7 +248,8 @@
       "apiKeys": "API 키 및 운영 모드",
       "team": "구성원, 하위 팀 및 역할",
       "workspaceSettings": "워크스페이스 설정",
-      "smartReportsResults": "보고서 실행 및 결과"
+      "smartReportsResults": "보고서 실행 및 결과",
+      "supportTickets": "지원 및 티켓"
     },
     "restricted": {
       "title": "접근 제한됨",

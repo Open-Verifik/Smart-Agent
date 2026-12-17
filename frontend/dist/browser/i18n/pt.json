@@ -189,7 +189,8 @@
         "smart_links_projects": "Smart Links",
         "smart_links_projects_subtitle": "Links unificados de verificação, QR e IA",
         "smart_reports": "SmartReports",
-        "smart_reports_subtitle": "Construtor PDF, modelos e lotes"
+        "smart_reports_subtitle": "Construtor PDF, modelos e lotes",
+        "smart_fleet_live_demo_subtitle": "Estúdio interativo de verificação 2D/3D"
     },
     "smartBatchLanding": {
         "authRequiredTitle": "É necessário iniciar sessão",
@@ -7066,7 +7067,9 @@
                 "client_exists_email": "Este e-mail já pertence a uma conta Verifik. Use um e-mail diferente.",
                 "client_exists_phone": "Este número de telefone já pertence a uma conta Verifik. Use um número diferente."
             },
-            "view_plans": "Ver planos SmartCheck"
+            "view_plans": "Ver planos SmartCheck",
+            "modal_desc": "Configure a identidade do membro, permissões de função e acesso ao workspace.",
+            "member": "Identidade do membro"
         },
         "billing": {
             "title": "Dados de Faturamento",
@@ -8356,7 +8359,65 @@
         "sms": "Mensagens de texto",
         "support": "Suporte prioritário",
         "supportVIP": "Suporte VIP",
-        "whiteLabel": "Marca branca"
+        "whiteLabel": "Marca branca",
+        "categories": {
+            "AntiSpoofing": "Antifraude biométrica",
+            "OCR": "OCR de documentos",
+            "Search": "Pesquisa",
+            "aml": "PLD e sanções",
+            "apiRequest": "Consultas de API",
+            "apiRequestParent": "Consultas de API",
+            "autodata": "Dados veiculares",
+            "background_check": "Antecedentes",
+            "biometrics": "Biometria",
+            "business": "Verificação empresarial",
+            "certificates": "Certidões",
+            "communication": "Comunicação",
+            "company": "Registros empresariais",
+            "covid": "Saúde e vacinação",
+            "credits": "Créditos",
+            "data_sheet": "Fichas técnicas",
+            "document": "Verificação documental",
+            "driver": "Motoristas",
+            "education_verification": "Verificação acadêmica",
+            "email": "Verificação de e-mail",
+            "faceRecognition": "Reconhecimento facial",
+            "faceVerification": "Verificação facial",
+            "finance": "Finanças e impostos",
+            "general": "Geral",
+            "health": "Saúde e previdência",
+            "identity": "Verificação de identidade",
+            "identity_verification": "Verificação de identidade",
+            "judicial": "Judicial",
+            "kyb": "Verificação KYB",
+            "kyc": "Verificação KYC",
+            "legal": "Jurídico e tribunais",
+            "liveness": "Prova de vida",
+            "look_ups": "Consultas e diretórios",
+            "messaging": "Mensagens e OTP",
+            "military": "Serviço militar",
+            "other": "Outros serviços",
+            "passwordlessLogin": "Acesso sem senha",
+            "payments": "Pagamentos e bancos",
+            "pep": "PEP e listas restritivas",
+            "professional_license": "Licenças profissionais",
+            "projects": "Projetos",
+            "sanctions": "Sanções e listas",
+            "smartAccess": "SmartAccess",
+            "smartBusiness": "SmartBusiness",
+            "smartCheck": "SmartCheck",
+            "smartEnroll": "SmartEnroll",
+            "smartFleet": "SmartFleet",
+            "smartLinks": "SmartLinks",
+            "smartScan": "SmartScan",
+            "solutions": "Soluções",
+            "transit": "Trânsito e veículos",
+            "vehicle": "Verificação veicular",
+            "verification": "Verificação",
+            "voting": "Registro eleitoral",
+            "webhooks": "Webhooks",
+            "zelf": "HumanID e provas biométricas"
+        }
     },
     "subscriptionPlans": {
         "badge": "Planos de Assinatura",
@@ -8887,7 +8948,8 @@
             "liveDemoBadge": "Interativo 2D/3D",
             "liveDemoTitle": "Demo ao Vivo HumanID · Mobilidade e Logística",
             "liveDemoSubtitle": "Explore a verificação biométrica sem armazenamento no início de turno, bloqueio de impostores e ROI de KYC adaptativo em Bogotá.",
-            "liveDemoCta": "Abrir demo ao vivo"
+            "liveDemoCta": "Abrir demo ao vivo",
+            "configureMonitoring": "Configurar monitoramento"
         },
         "countries": {
             "co": "Colômbia",
@@ -9090,7 +9152,15 @@
             "statusCompliant": "Liberado",
             "statusExpiring": "Vencendo <=30d",
             "statusGrounded": "Bloqueado",
-            "statusUnchecked": "Sem verificação"
+            "statusUnchecked": "Sem verificação",
+            "emptyAll": "Adicione seu primeiro veículo ou motorista para iniciar o monitoramento",
+            "emptyHint": "Acompanhe continuamente seguro obrigatório, inspeções técnicas, CNH e multas de trânsito.",
+            "sortLabel": "Ordenar ativos",
+            "sortDefault": "Ordem: Padrão",
+            "sortRisk": "Ordem: Maior risco",
+            "sortIdentifier": "Ordem: Identificador (A-Z)",
+            "sortAlerts": "Ordem: Mais alertas",
+            "sortChecked": "Ordem: Última verificação"
         },
         "detail": {
             "tab": {
@@ -9120,7 +9190,8 @@
             "pdfsTitle": "Generated PDFs",
             "pdfsSubtitle": "The latest reports for this vehicle, single or bulk.",
             "pdfsEmpty": "No PDFs yet. Generate them from the vehicle list.",
-            "pdfsNoTemplate": "Report"
+            "pdfsNoTemplate": "Report",
+            "assignedDrivers": "Motorista(s) atribuído(s)"
         },
         "rules": {
             "title": "Regras de monitoramento",
@@ -9273,7 +9344,18 @@
             "blueprintsLastMileBody": "Monitoramento contínuo de multas de veículos e motoristas para evitar retenções.",
             "blueprintsExecutiveTitle": "Conformidade Executiva e Corporativa",
             "blueprintsExecutiveBody": "Cobertura completa de veículos e motoristas com webhooks em tempo real e alertas por e-mail.",
-            "thresholdDaysDriverLicense": "Alertar quando a carteira vencer em N dias"
+            "thresholdDaysDriverLicense": "Alertar quando a carteira vencer em N dias",
+            "configureByTarget": "Configurar por alvo",
+            "blueprintsRecommended": "Recomendado",
+            "blueprintsRideHailingDesc": "Verificações semanais de seguro obrigatório (SOAT), inspeção técnica (RTM), multas de trânsito e CNH (alerta de 30 dias).",
+            "blueprintsLastMileDesc": "SOAT e RTM semanais (aviso de 15 dias) além de monitoramento contínuo de novas multas de veículos e motoristas.",
+            "blueprintsExecutiveDesc": "Conformidade completa de veículos e motoristas com SOAT, RTM e CNH, além de auditorias mensais de propriedade e sinistros.",
+            "scopeAssetOrDriver": "Um veículo ou motorista",
+            "scopeGroup": "Grupo da frota",
+            "scopeFleetAll": "Toda a frota",
+            "pickAssetOrDriverHint": "Aplicar a um veículo ou motorista específico",
+            "pickGroupAllHint": "Todos os veículos e motoristas do grupo",
+            "pickFleetAllHint": "Todos os veículos e motoristas ({{count}})"
         },
         "alerts": {
             "title": "Alertas",
@@ -9324,7 +9406,11 @@
             "type_license_expiring": "Carteira prestes a vencer",
             "type_license_expired": "Carteira vencida",
             "type_new_driver_fine": "Nova multa de motorista",
-            "type_driver_fine_amount_changed": "Saldo de multa do motorista alterado"
+            "type_driver_fine_amount_changed": "Saldo de multa do motorista alterado",
+            "filterSeverity": "Severidade",
+            "emptyHint": "Os alertas aparecem aqui automaticamente quando as regras detectam documentos a vencer, novas multas ou mudanças de conformidade.",
+            "emptyConfigureRules": "Configurar regras",
+            "emptyAddAsset": "Adicionar veículo ou motorista"
         },
         "flow": {
             "caption": "Three steps: add vehicles, choose what to watch, then review alerts.",
@@ -9443,6 +9529,58 @@
             "empty": "Nenhum motorista ainda. Adicione um para monitorar validade da carteira e multas.",
             "searchPlaceholder": "Nome, documento ou grupo",
             "unlockedHint": "Verificações contínuas disponíveis para este motorista:"
+        },
+        "drawer": {
+            "vehicleSubtitle": "Cadastre um veículo por placa ou VIN para monitoramento contínuo.",
+            "driverSubtitle": "Cadastre um motorista para monitorar validade da CNH e multas de trânsito.",
+            "useVinInstead": "Usar VIN em vez disso",
+            "usePlateInstead": "Usar placa em vez disso",
+            "normalizedPreview": "Normalizado:",
+            "ownerIdDisclosureTitle": "Adicionar documento do proprietário para cobertura completa de SOAT, RTM e sinistros",
+            "ownerIdDisclosureHint": "Opcional para multas. Obrigatório para verificação completa de seguro, inspeção e sinistros.",
+            "upcomingCountriesHint": "Em breve: {{countries}}",
+            "driverNameSyncHint": "Verificado e sincronizado com a consulta oficial da carteira de habilitação.",
+            "assignedVehicle": "Veículo atribuído (opcional)",
+            "assignedVehiclePlaceholder": "Pesquisar placa da frota ou digitar uma placa",
+            "newGroupInline": "Criar grupo",
+            "notesPlaceholder": "Notas opcionais de despacho ou detalhes do turno",
+            "capabilitiesTitle": "Recursos de monitoramento desbloqueados",
+            "officialNetworkLabel": "Rede Oficial de Trânsito",
+            "addOwnerIdChip": "Adicionar ID proprietário",
+            "runInitialCheckLabel": "Executar verificação inicial imediatamente",
+            "runInitialCheckHint": "Aciona as regras de monitoramento ativas aplicáveis logo após salvar.",
+            "duplicatePlateWarning": "A placa {{plate}} já existe na sua frota.",
+            "duplicateDriverWarning": "Já existe um motorista com este documento ({{name}}) na sua frota.",
+            "duplicateExistsError": "Este veículo ou motorista já existe na sua frota.",
+            "errorPlateMin": "Informe uma placa válida com pelo menos 4 caracteres.",
+            "errorVinMin": "Informe um VIN válido com pelo menos 5 caracteres.",
+            "errorOwnerDocRequired": "Informe o número do documento do proprietário (mínimo 4 caracteres).",
+            "errorDocumentTypeRequired": "Selecione um tipo de documento.",
+            "errorDriverNameRequired": "Informe o nome completo do motorista.",
+            "errorDocumentNumberMin": "Informe um número de documento válido (mínimo 4 caracteres)."
+        },
+        "importModal": {
+            "title": "Importação em massa da frota",
+            "subtitle": "Envie uma planilha ou CSV para cadastrar vários veículos ou motoristas de uma vez.",
+            "entityLabel": "Tipo de importação",
+            "downloadVehiclesTemplate": "Modelo CSV de veículos",
+            "downloadDriversTemplate": "Modelo CSV de motoristas",
+            "dropzoneCta": "Clique para procurar ou arraste e solte um arquivo aqui",
+            "dropzoneHintVehicles": "Suporta arquivos .csv, .xlsx e .jsonl",
+            "dropzoneHintDrivers": "Suporta arquivos .csv e .jsonl",
+            "driverFormatNotice": "A importação de motoristas suporta .csv e .jsonl. Baixe o modelo CSV de motoristas para começar.",
+            "unsupportedFile": "Tipo de arquivo não suportado. Escolha um arquivo .csv, .xlsx ou .jsonl.",
+            "previewTitle": "Prévia (primeiras 5 linhas)",
+            "totalRowsCount": "{{count}} linhas",
+            "validRowsCount": "{{count}} válidas",
+            "invalidRowsCount": "{{count}} com erro",
+            "xlsxServerNote": "Arquivos Excel (.xlsx) são validados e processados no servidor ao clicar em Importar.",
+            "rejectionsSummary": "{{count}} linha(s) não puderam ser importadas",
+            "downloadFailedCsv": "Baixar CSV de linhas com erro",
+            "importedToast": "{{imported}} de {{total}} linhas importadas",
+            "submitCta": "Importar linhas",
+            "errorMissingPlateOrVin": "Placa ou VIN ausente",
+            "errorInvalidJsonLine": "Linha JSON inválida"
         }
     },
     "smart_enroll": {
@@ -13235,7 +13373,12 @@
             "sourceLists": "International lists",
             "sourceInsurance": "Mandatory insurance",
             "sourceVehicle": "Vehicle registry",
-            "sourceCompanies": "Company registry"
+            "sourceCompanies": "Company registry",
+            "status": "Status",
+            "soat": "Seguro obrigatório",
+            "rtm": "Inspeção técnica",
+            "fines": "Multas de trânsito",
+            "valuation": "Avaliação"
         },
         "density": "Densidade",
         "densityOptions": {
@@ -14269,8 +14412,33 @@
             "smartEnrollWebhooks": "Documentação de webhooks e eventos do SmartEnroll",
             "smartEnrollSelfHosted": "Guia de integração do SmartEnroll",
             "documentLivenessScoring": "Como funcionam os escores, limiares de calibração e análise forense",
-            "webhooks": "Docs de webhooks"
+            "webhooks": "Docs de webhooks",
+            "smartFleetWebhooks": "Documentação dos webhooks de conformidade SmartFleet",
+            "plansAndPricing": "Explore os planos Verifik, créditos unificados e preços por volume"
         },
         "scoringLabel": "Pontuação e Calibração"
+    },
+    "projectList": {
+        "searchPlaceholder": "Buscar projetos por nome, ID ou equipe...",
+        "filterAll": "Todos",
+        "filterActive": "Ativos",
+        "filterDraft": "Rascunhos",
+        "viewCards": "Cartões",
+        "viewTable": "Tabela",
+        "noMatchesTitle": "Nenhum projeto corresponde aos filtros",
+        "noMatchesSubtitle": "Tente limpar a busca ou alterar os filtros de status e equipe.",
+        "clearFilters": "Limpar filtros",
+        "colProject": "Projeto",
+        "colStatus": "Status",
+        "colType": "Configuração",
+        "colTeam": "Equipe",
+        "colMembers": "Membros",
+        "colUpdated": "Atualizado",
+        "colActions": "Ações",
+        "quickJump": "Acesso rápido",
+        "openLive": "Link ao vivo",
+        "totalCount": "Total",
+        "activeCount": "Ativos",
+        "draftCount": "Rascunhos"
     }
 }
