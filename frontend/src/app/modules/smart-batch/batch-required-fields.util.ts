@@ -143,10 +143,16 @@ export const dependenciesAskedOfTheUser = (
             if (mode && group && group !== mode) return false;
             return !supplied.has(canonicalChainField(dependency.field));
         })
-        .map((dependency) => ({
-            ...dependency,
-            required: mode && !dependency.requiredWhen?.field ? true : Boolean(dependency.required),
-        }));
+        .map((dependency) => {
+            const group = (dependency.dependencyGroup ?? '').trim();
+            return {
+                ...dependency,
+                required:
+                    mode && group === mode && !dependency.requiredWhen?.field
+                        ? true
+                        : Boolean(dependency.required),
+            };
+        });
 };
 
 const usesFlowInputPlan = (config: BatchConfiguration | null | undefined): boolean => {

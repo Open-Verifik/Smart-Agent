@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/smart-batch/agent-kit/smart-report-agent-kit.component.scss"],
-  "sourcesContent": [":host {\n    display: block;\n}\n\n.sr-kit-tablist {\n    scrollbar-width: none;\n}\n\n.sr-kit-tablist::-webkit-scrollbar {\n    display: none;\n}\n\n.sr-kit-tab {\n    position: relative;\n}\n\n/* Non-color active indicator for WCAG 1.4.1 & forced-colors mode, zero layout shift */\n.sr-kit-tab[aria-selected='true']::after {\n    content: '';\n    position: absolute;\n    inset-inline: 0.75rem;\n    inset-block-end: -0.25rem;\n    border-block-end: 2px solid currentColor;\n}\n\n.sr-kit-code {\n    margin: 0;\n    padding: 1rem 1.25rem;\n    border-radius: 0.9rem;\n    border: 1px solid #1e293b;\n    background: #0f172a;\n    color: #e2e8f0;\n    color-scheme: dark;\n    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n    font-size: 0.78rem;\n    line-height: 1.55;\n    overflow-x: auto;\n    max-height: 28rem;\n    white-space: pre-wrap;\n    word-break: break-word;\n}\n"],
-  "mappings": ";AAAA;AACI,WAAA;;AAGJ,CAAA;AACI,mBAAA;;AAGJ,CAJA,cAIA;AACI,WAAA;;AAGJ,CAAA;AACI,YAAA;;AAIJ,CALA,UAKA,CAAA,mBAAA;AACI,WAAA;AACA,YAAA;AACA,gBAAA;AACA,mBAAA;AACA,oBAAA,IAAA,MAAA;;AAGJ,CAAA;AACI,UAAA;AACA,WAAA,KAAA;AACA,iBAAA;AACA,UAAA,IAAA,MAAA;AACA,cAAA;AACA,SAAA;AACA,gBAAA;AACA;IAAA,YAAA;IAAA,cAAA;IAAA,KAAA;IAAA,MAAA;IAAA,QAAA;IAAA;AACA,aAAA;AACA,eAAA;AACA,cAAA;AACA,cAAA;AACA,eAAA;AACA,cAAA;;",
-  "names": []
-}

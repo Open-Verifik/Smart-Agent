@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/smart-batch/report-preview/report-preview.component.scss"],
-  "sourcesContent": [".rp-page {\n    contain: layout style;\n}\n"],
-  "mappings": ";AAAA,CAAA;AACI,WAAA,OAAA;;",
-  "names": []
-}

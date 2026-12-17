@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/core/utils/insufficient-credits.util.ts"],
-  "sourcesContent": ["/**\n * True when an API or notification payload is a credit-balance shortage\n * (including the backend typo \"enought\").\n */\nexport const isInsufficientCreditsError = (\n    err:\n        | {\n              code?: string | null;\n              error?: string | null;\n              message?: string | null;\n          }\n        | string\n        | null\n        | undefined\n): boolean => {\n    if (typeof err === 'string') return mentionsCreditShortage(err);\n    if (!err) return false;\n    return mentionsCreditShortage(`${err.message ?? ''} ${err.error ?? ''} ${err.code ?? ''}`);\n};\n\nconst mentionsCreditShortage = (text: string): boolean => {\n    const msg = text.toLowerCase();\n    return (\n        msg.includes('enought') ||\n        msg.includes('not enough') ||\n        msg.includes('insufficient') ||\n        (msg.includes('credit') && (msg.includes('enough') || msg.includes('falt') || msg.includes('insuf')))\n    );\n};\n"],
-  "mappings": ";AAIO,IAAM,6BAA6B,CACtC,QASS;AACT,MAAI,OAAO,QAAQ;AAAU,WAAO,uBAAuB,GAAG;AAC9D,MAAI,CAAC;AAAK,WAAO;AACjB,SAAO,uBAAuB,GAAG,IAAI,WAAW,EAAE,IAAI,IAAI,SAAS,EAAE,IAAI,IAAI,QAAQ,EAAE,EAAE;AAC7F;AAEA,IAAM,yBAAyB,CAAC,SAAyB;AACrD,QAAM,MAAM,KAAK,YAAW;AAC5B,SACI,IAAI,SAAS,SAAS,KACtB,IAAI,SAAS,YAAY,KACzB,IAAI,SAAS,cAAc,KAC1B,IAAI,SAAS,QAAQ,MAAM,IAAI,SAAS,QAAQ,KAAK,IAAI,SAAS,MAAM,KAAK,IAAI,SAAS,OAAO;AAE1G;",
-  "names": []
-}

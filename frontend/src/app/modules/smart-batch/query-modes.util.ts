@@ -9,6 +9,7 @@ export interface QueryModeCondition {
 export interface QueryModeField {
     field: string;
     required: boolean;
+    inGroup: boolean;
     enums: string[];
     description: string;
     dateFormat?: string;
@@ -50,14 +51,16 @@ const readField = (value: unknown): (QueryModeField & { group: string }) | null 
     const row = value as Record<string, unknown>;
     const field = typeof row.field === 'string' ? row.field.trim() : '';
     if (!field || !isClientVisibleBatchDependencyField(field)) return null;
+    const group = row.dependencyGroup == null ? '' : String(row.dependencyGroup).trim();
     return {
         field,
         required: row.required === true,
+        inGroup: group.length > 0,
         enums: Array.isArray(row.enum) ? row.enum.map((item) => String(item)) : [],
         description: typeof row.description === 'string' ? row.description : '',
         dateFormat: typeof row.dateFormat === 'string' ? row.dateFormat : undefined,
         requiredWhen: readCondition(row.requiredWhen),
-        group: row.dependencyGroup == null ? '' : String(row.dependencyGroup).trim(),
+        group,
     };
 };
 
@@ -67,7 +70,12 @@ const fieldRank = (field: string): number => {
 };
 
 const sortFields = (fields: QueryModeField[]): QueryModeField[] =>
-    [...fields].sort((left, right) => fieldRank(left.field) - fieldRank(right.field) || left.field.localeCompare(right.field));
+    [...fields].sort(
+        (left, right) =>
+            Number(right.inGroup) - Number(left.inGroup) ||
+            fieldRank(left.field) - fieldRank(right.field) ||
+            left.field.localeCompare(right.field)
+    );
 
 const groupRank = (fields: QueryModeField[]): number => {
     const names = new Set(fields.map((field) => canonicalChainField(field.field)));

@@ -3,12 +3,14 @@ import { chainProfileForFeature } from './endpoint-chain.util';
 import { queryModesForFeature } from './query-modes.util';
 import {
     addEndpointNode,
+    addExtraPort,
     applyQueryMode,
     autoConnect,
     chainStepFeedTemplatesFromGraph,
     compatibleInputWires,
     connectPorts,
     emptyFlowGraph,
+    extraPortsFor,
     fieldsLikelyCompatible,
     flattenFlowGraph,
     FLOW_RESULT_ID,
@@ -23,10 +25,12 @@ import {
     layoutFlowGraph,
     FLOW_COL_GAP,
     FLOW_ROW_GAP,
+    nodeQueryInputs,
     outgoingEdges,
     parseFlowGraph,
     planEndpointLink,
     pruneInvalidEndpointWires,
+    removeFlowNode,
     restoreUnfedInputs,
     sameFlowLayout,
     FLOW_WIRE_COLORS,
@@ -280,6 +284,85 @@ describe('endpoint-flow-graph', () => {
 
         graph = connectPorts(graph, 'citizen', 'fullName', 'fbi', 'fullName');
         expect(flowSeedFields(graph, profiles)).toEqual(['documentType', 'documentNumber']);
+    });
+
+    it('keeps ungrouped shared modifiers optional on multi-mode endpoints and optional deps off required seeds on single-mode endpoints', () => {
+        const adverse = {
+            _id: 'adv',
+            code: 'colombia_api_adverse_media',
+            name: 'Adverse Media',
+            dependencies: [
+                { field: 'fullName', required: false, dependencyGroup: '2' },
+                { field: 'documentType', required: false, dependencyGroup: '1', enum: ['CC', 'CE'] },
+                { field: 'documentNumber', required: false, dependencyGroup: '1' },
+                { field: 'country', required: false },
+                { field: 'lang', required: false },
+            ],
+        };
+        const jepms = {
+            _id: 'jepms',
+            code: 'colombia_api_rama_jepms',
+            name: 'JEPMS',
+            dependencies: [
+                { field: 'documentNumber', required: true },
+                { field: 'city', required: false },
+            ],
+        };
+        const profiles = {
+            adv: { inputs: ['fullName', 'documentType', 'documentNumber', 'country', 'lang'], outputs: [], inputEnums: {} },
+            jepms: { inputs: ['documentNumber', 'city'], outputs: [], inputEnums: {} },
+        };
+        const modes = queryModesForFeature(adverse);
+        let graph = addEndpointNode(emptyFlowGraph(), adverse as never, 0, 0);
+        graph = addEndpointNode(graph, jepms as never, 0, 200);
+        graph = applyQueryMode(graph, 'adv', modes[0].id, modes);
+
+        const advNode = graph.nodes.find((n) => n.id === 'adv')!;
+        expect(nodeQueryInputs(graph, advNode)).toEqual({
+            required: ['fullName'],
+            optional: ['country', 'lang'],
+        });
+        expect(flowSeedFields(graph, profiles)).toEqual(['fullName', 'documentNumber']);
+        expect(flowOptionalSeedFields(graph, profiles)).toEqual(['country', 'lang', 'city']);
+    });
+
+    it('ignores orphaned flow-start pinned outputs and prunes them on applyQueryMode and removeFlowNode', () => {
+        const fbi = {
+            _id: 'fbi',
+            code: 'world_api_fbi',
+            name: 'FBI',
+            dependencies: [
+                { field: 'fullName', required: false, dependencyGroup: '2' },
+                { field: 'documentType', required: false, dependencyGroup: '1' },
+                { field: 'documentNumber', required: false, dependencyGroup: '1' },
+                { field: 'dateOfBirth', required: false, dependencyGroup: '1', requiredWhen: { field: 'documentType', in: ['CCPA'] } },
+            ],
+        };
+        const profiles = {
+            fbi: { inputs: ['fullName', 'documentType', 'documentNumber', 'dateOfBirth'], outputs: [], inputEnums: {} },
+        };
+        const modes = queryModesForFeature(fbi);
+        let graph = addEndpointNode(emptyFlowGraph(), fbi as never, 0, 0);
+        graph = applyQueryMode(graph, 'fbi', modes[1].id, modes);
+        graph = addExtraPort(graph, FLOW_START_ID, 'outputs', 'dateOfBirth');
+
+        // Orphaned pinned output with 0 edges is NOT forced as a required seed
+        expect(flowSeedFields(graph, profiles)).toEqual(['documentType', 'documentNumber']);
+
+        // When wired from flow-start, it IS included in seed
+        graph = connectPorts(graph, FLOW_START_ID, 'dateOfBirth', 'fbi', 'dateOfBirth');
+        expect(flowSeedFields(graph, profiles)).toEqual(['documentType', 'documentNumber', 'dateOfBirth']);
+
+        // Switching to Full Name mode drops the dateOfBirth wire and prunes it from flow-start outputs
+        graph = applyQueryMode(graph, 'fbi', modes[0].id, modes);
+        expect(extraPortsFor(graph, FLOW_START_ID, 'outputs')).toEqual([]);
+        expect(flowSeedFields(graph, profiles)).toEqual(['fullName']);
+
+        // Removing a node prunes orphaned flow-start outputs while keeping remaining node ports intact
+        graph = addExtraPort(graph, FLOW_START_ID, 'outputs', 'fullName');
+        graph = connectPorts(graph, FLOW_START_ID, 'fullName', 'fbi', 'fullName');
+        graph = removeFlowNode(graph, 'fbi');
+        expect(extraPortsFor(graph, FLOW_START_ID, 'outputs')).toEqual([]);
     });
 });
 
