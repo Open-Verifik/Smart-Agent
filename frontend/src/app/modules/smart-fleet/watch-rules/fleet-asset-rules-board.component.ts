@@ -17,6 +17,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import {
     FleetAsset,
@@ -69,6 +70,7 @@ interface RuleTestView {
         MatProgressSpinnerModule,
         MatSnackBarModule,
         FleetChannelIconComponent,
+        VerifikDocsLinkComponent,
     ],
     templateUrl: './fleet-asset-rules-board.component.html',
     encapsulation: ViewEncapsulation.None,
@@ -146,7 +148,7 @@ export class FleetAssetRulesBoardComponent implements OnInit {
 
     channelTone(channel: FleetChannel, selected: boolean): string {
         return selected
-            ? 'bg-white/20 text-white dark:bg-gray-950/15 dark:text-gray-950'
+            ? 'bg-white/15 text-white dark:bg-zinc-900/15 dark:text-zinc-900'
             : fleetChannelTone(channel);
     }
 

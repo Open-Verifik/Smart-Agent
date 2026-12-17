@@ -248,7 +248,8 @@
       "billingUsage": "Usage Metrics & Cost Centers",
       "apiKeys": "API Keys & Live Environment",
       "team": "Staff, Sub-Teams & Roles",
-      "workspaceSettings": "Workspace Settings & Retention"
+      "workspaceSettings": "Workspace Settings & Retention",
+      "supportTickets": "Support & Tickets"
     },
     "restricted": {
       "title": "Access Restricted",

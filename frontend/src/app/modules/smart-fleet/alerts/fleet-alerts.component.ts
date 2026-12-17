@@ -19,6 +19,7 @@ import { RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { HasStaffPermissionDirective } from 'app/core/permissions';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import { FleetNavComponent } from '../fleet-nav.component';
 import { FleetChannelIconComponent } from '../watch-rules/fleet-channel-icon.component';
 import {
@@ -51,6 +52,7 @@ const ALERT_TYPE_KEY_OVERRIDES: Record<string, string> = {
         FleetNavComponent,
         FleetChannelIconComponent,
         HasStaffPermissionDirective,
+        VerifikDocsLinkComponent,
     ],
     templateUrl: './fleet-alerts.component.html',
     encapsulation: ViewEncapsulation.None,
@@ -511,16 +513,22 @@ export class FleetAlertsComponent implements OnInit {
         return 'smartFleet.checkType.custom';
     }
 
+    tr(key: string, fallback: string, params?: Record<string, unknown>): string {
+        const translated = this._transloco.translate(key, params);
+
+        return translated && translated !== key ? translated : fallback;
+    }
+
     deliveryTone(status: string): string {
         switch (status) {
             case 'sent':
-                return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-200';
+                return 'border border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300';
             case 'failed':
-                return 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-200';
+                return 'border border-rose-200/80 bg-rose-50 text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300';
             case 'skipped':
-                return 'bg-stone-100 text-stone-400 dark:bg-gray-800 dark:text-stone-500';
+                return 'border border-zinc-200/80 bg-zinc-100 text-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-500';
             default:
-                return 'bg-stone-100 text-stone-600 dark:bg-gray-800 dark:text-stone-300';
+                return 'border border-zinc-200/80 bg-zinc-100 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300';
         }
     }
 
@@ -531,14 +539,25 @@ export class FleetAlertsComponent implements OnInit {
         return `${name}: ${state}`;
     }
 
+    severityDotClass(severity: string): string {
+        switch (severity) {
+            case 'critical':
+                return 'bg-rose-500';
+            case 'warning':
+                return 'bg-blue-500';
+            default:
+                return 'bg-zinc-400 dark:bg-zinc-500';
+        }
+    }
+
     severityClasses(severity: string): string {
         switch (severity) {
             case 'critical':
-                return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300';
+                return 'border border-rose-200/80 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300';
             case 'warning':
-                return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300';
+                return 'border border-blue-200/80 bg-blue-50 text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300';
             default:
-                return 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300';
+                return 'border border-zinc-200/80 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300';
         }
     }
 

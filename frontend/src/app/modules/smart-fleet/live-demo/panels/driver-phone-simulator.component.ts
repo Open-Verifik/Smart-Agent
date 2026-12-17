@@ -158,8 +158,8 @@ export class DriverPhoneSimulatorComponent implements OnDestroy {
                 state: 'completed',
             },
             {
-                id: 'runt',
-                label: this.t('driver.step.runt'),
+                id: 'registry',
+                label: this.t('driver.step.registry'),
                 state: 'completed',
             },
             {
@@ -197,7 +197,7 @@ export class DriverPhoneSimulatorComponent implements OnDestroy {
 
     readonly qrPayloadText = computed<string>(() => {
         const s = this.scenario();
-        return `verifik://humanid/v2/${s.credential.credentialId}?plate=${s.plate}&registry=1xRUNT&biometrics=0`;
+        return `verifik://humanid/v2/${s.credential.credentialId}?plate=${s.plate}&registry=official&biometrics=0`;
     });
 
     readonly verifyBtnLabel = computed<string>(() =>
@@ -243,7 +243,7 @@ export class DriverPhoneSimulatorComponent implements OnDestroy {
                 margin: 1,
                 errorCorrectionLevel: 'M',
                 color: {
-                    dark: '#1E1B4B',
+                    dark: '#18181B',
                     light: '#FFFFFF',
                 },
             })

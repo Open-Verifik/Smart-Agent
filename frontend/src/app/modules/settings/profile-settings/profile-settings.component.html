@@ -1,9 +1,9 @@
 <!-- Panel Header -->
 <div class="mb-8">
-    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+    <h1 class="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">
         {{ 'settings.profile.title' | transloco }}
     </h1>
-    <p class="mt-2 text-gray-600 dark:text-gray-400">
+    <p class="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">
         {{ 'settings.profile.subtitle' | transloco }}
     </p>
 </div>
@@ -18,12 +18,12 @@
 <div *ngIf="userClientId" class="content-card mb-6">
     <div class="card-body p-0">
         <!-- Photo Upload Section -->
-        <div class="p-6 border-b border-gray-100 dark:border-gray-700">
+        <div class="p-6 border-b border-zinc-200/80 dark:border-zinc-800">
             <div class="flex flex-col gap-1 mb-6">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                <h3 class="text-base font-semibold text-zinc-900 dark:text-white">
                     {{ 'settings.profile.photo' | transloco }}
                 </h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
+                <p class="text-sm text-zinc-500 dark:text-zinc-400">
                     {{ 'settings.profile.photo_desc' | transloco }}
                 </p>
             </div>
@@ -32,7 +32,7 @@
                 <!-- Preview Circle -->
                 <div class="shrink-0">
                     <div
-                        class="w-32 h-32 rounded-full bg-gray-50 dark:bg-gray-900 border-2 border-dashed border-gray-300 dark:border-gray-600 flex items-center justify-center overflow-hidden"
+                        class="w-32 h-32 rounded-full bg-zinc-50 dark:bg-zinc-950 border-2 border-dashed border-zinc-300 dark:border-zinc-700 flex items-center justify-center overflow-hidden"
                     >
                         <img
                             *ngIf="avatar"
@@ -42,7 +42,7 @@
                         />
                         <div
                             *ngIf="!avatar"
-                            class="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600 text-white text-4xl font-semibold"
+                            class="w-full h-full flex items-center justify-center bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 text-4xl font-semibold"
                         >
                             {{ getUserInitial() }}
                         </div>
@@ -60,13 +60,13 @@
                     />
                     <label
                         for="avatarInput"
-                        class="dropzone flex flex-col items-center justify-center w-full h-32 bg-gray-50 dark:bg-gray-900 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mb-3"
+                        class="dropzone flex flex-col items-center justify-center w-full h-32 bg-zinc-50 dark:bg-zinc-950/60 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 cursor-pointer hover:bg-zinc-100/80 dark:hover:bg-zinc-900 transition-colors mb-3"
                         (drop)="onFileDropped($event)"
                         (dragover)="onDragOver($event)"
                     >
                         <div class="flex flex-col items-center justify-center pt-5 pb-6">
                             <mat-icon
-                                class="text-gray-400 dark:text-gray-500 mb-2"
+                                class="text-zinc-400 dark:text-zinc-500 mb-2"
                                 style="
                                     width: 32px;
                                     height: 32px;
@@ -74,13 +74,13 @@
                                 "
                                 >cloud_upload</mat-icon
                             >
-                            <p class="mb-1 text-sm text-gray-500 dark:text-gray-400">
+                            <p class="mb-1 text-sm text-zinc-500 dark:text-zinc-400">
                                 <span class="font-semibold text-blue-600 dark:text-blue-400">{{
                                     'settings.profile.drag_drop' | transloco
                                 }}</span>
                                 {{ 'settings.profile.or_click' | transloco }}
                             </p>
-                            <p class="text-xs text-gray-500 dark:text-gray-400">
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400">
                                 {{ 'settings.profile.file_types' | transloco }}
                             </p>
                         </div>
@@ -98,10 +98,10 @@
         <!-- Personal Info Form -->
         <form *ngIf="profileLoaded" [formGroup]="profileForm" class="p-6">
             <div class="flex flex-col gap-1 mb-6">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                <h3 class="text-base font-semibold text-zinc-900 dark:text-white">
                     {{ 'settings.profile.personal_info' | transloco }}
                 </h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
+                <p class="text-sm text-zinc-500 dark:text-zinc-400">
                     {{ 'settings.profile.privacy_info' | transloco }}
                 </p>
             </div>
@@ -109,37 +109,37 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                 <!-- Name -->
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                    <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                         {{ 'settings.profile.full_name' | transloco }}
                     </label>
                     <input
                         type="text"
                         formControlName="name"
-                        class="h-11 px-4 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 w-full text-gray-900 dark:text-white transition-all"
+                        class="h-11 px-4 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 w-full text-zinc-900 dark:text-white transition-all"
                     />
                 </div>
 
                 <!-- Email -->
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                    <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                         {{ 'settings.profile.email' | transloco }}
                     </label>
                     <input
                         type="email"
                         formControlName="email"
-                        class="h-11 px-4 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 w-full text-gray-900 dark:text-white transition-all"
+                        class="h-11 px-4 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 w-full text-zinc-900 dark:text-white transition-all"
                     />
                 </div>
 
                 <!-- Country Code -->
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                    <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                         {{ 'settings.profile.prefix' | transloco }}
                     </label>
                     <div class="relative">
                         <select
                             formControlName="countryCode"
-                            class="h-11 pl-4 pr-10 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 w-full appearance-none text-gray-900 dark:text-white transition-all"
+                            class="h-11 pl-4 pr-10 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 w-full appearance-none text-zinc-900 dark:text-white transition-all"
                         >
                             <option
                                 *ngFor="let country of countryCodes"
@@ -150,7 +150,7 @@
                             </option>
                         </select>
                         <mat-icon
-                            class="absolute right-3 top-3 pointer-events-none text-gray-400 dark:text-gray-500"
+                            class="absolute right-3 top-3 pointer-events-none text-zinc-400 dark:text-zinc-500"
                             style="width: 20px; height: 20px; font-size: 20px"
                             >expand_more</mat-icon
                         >
@@ -159,46 +159,45 @@
 
                 <!-- Phone -->
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                    <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                         {{ 'settings.profile.phone' | transloco }}
                     </label>
                     <input
                         type="text"
                         formControlName="phone"
-                        class="h-11 px-4 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-500 dark:text-gray-500 cursor-not-allowed w-full focus:outline-none"
+                        class="h-11 px-4 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl text-zinc-500 dark:text-zinc-500 cursor-not-allowed w-full focus:outline-none tabular-nums"
                     />
                 </div>
 
                 <!-- Company -->
                 <div class="col-span-1 md:col-span-2 flex flex-col gap-1.5">
-                    <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                    <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                         {{ 'settings.profile.company' | transloco }}
                     </label>
                     <input
                         type="text"
                         formControlName="company"
-                        class="h-11 px-4 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 w-full text-gray-900 dark:text-white transition-all"
+                        class="h-11 px-4 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 w-full text-zinc-900 dark:text-white transition-all"
                     />
                 </div>
 
                 <!-- Address -->
                 <div class="col-span-1 md:col-span-2 flex flex-col gap-1.5">
-                    <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                    <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                         {{ 'settings.profile.address' | transloco }}
                     </label>
                     <input
                         type="text"
                         formControlName="address"
-                        class="h-11 px-4 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 w-full text-gray-900 dark:text-white transition-all"
+                        class="h-11 px-4 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 w-full text-zinc-900 dark:text-white transition-all"
                     />
                 </div>
             </div>
 
             <div class="flex justify-end">
                 <button
-                    mat-flat-button
-                    color="primary"
-                    class="!bg-blue-600 hover:!bg-blue-700 text-white px-8 h-11 rounded-lg profile-save-btn"
+                    type="button"
+                    class="inline-flex h-11 items-center justify-center rounded-xl bg-zinc-900 px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white profile-save-btn"
                     (click)="saveProfile()"
                     [disabled]="isSavingProfile || profileForm.invalid"
                 >

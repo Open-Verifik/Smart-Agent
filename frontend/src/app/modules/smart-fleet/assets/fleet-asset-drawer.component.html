@@ -1,0 +1,803 @@
+<dialog
+    #drawerDialog
+    closedby="any"
+    class="fleet-drawer-dialog"
+    aria-labelledby="fleet-asset-drawer-title"
+    (close)="onNativeClose()"
+    (pointerdown)="onPointerDown($event)"
+    (pointerup)="onPointerUp($event)"
+>
+    <form
+        *ngIf="open()"
+        novalidate
+        (submit)="submit($event)"
+        class="flex h-full max-h-[100dvh] min-h-0 flex-col bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100"
+    >
+        <!-- Sticky Drawer Header -->
+        <header class="shrink-0 border-b border-zinc-200/85 bg-white px-5 py-4 dark:border-zinc-800 dark:bg-zinc-950">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex min-w-0 items-center gap-3">
+                    <span
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200/90 bg-zinc-50 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                        aria-hidden="true"
+                    >
+                        <mat-icon class="!h-5 !w-5 !text-[20px]">
+                            {{ isDriver() ? 'badge' : 'directions_car' }}
+                        </mat-icon>
+                    </span>
+                    <div class="min-w-0">
+                        <h1
+                            id="fleet-asset-drawer-title"
+                            class="truncate text-base font-semibold tracking-tight text-zinc-900 dark:text-white"
+                        >
+                            {{ drawerTitleKey() | transloco }}
+                        </h1>
+                        <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                            {{
+                                (isDriver()
+                                    ? 'smartFleet.drawer.driverSubtitle'
+                                    : 'smartFleet.drawer.vehicleSubtitle'
+                                ) | transloco
+                            }}
+                        </p>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    (click)="closeDrawer()"
+                    [disabled]="isSaving()"
+                    [attr.aria-label]="'smartFleet.cancel' | transloco"
+                    class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200/90 bg-white text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
+                >
+                    <mat-icon class="!h-4.5 !w-4.5 !text-[18px]">close</mat-icon>
+                </button>
+            </div>
+
+            <!-- Create Mode Entity Segmented Switcher -->
+            <div
+                *ngIf="!isEditMode()"
+                role="radiogroup"
+                [attr.aria-label]="drawerTitleKey() | transloco"
+                class="mt-3.5 grid grid-cols-2 rounded-xl border border-zinc-200/90 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900"
+            >
+                <button
+                    type="button"
+                    role="radio"
+                    [attr.aria-checked]="!isDriver()"
+                    (click)="setEntityType('vehicle')"
+                    class="inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all"
+                    [ngClass]="
+                        !isDriver()
+                            ? 'bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900'
+                            : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+                    "
+                >
+                    <mat-icon
+                        class="!h-4 !w-4 !text-[16px]"
+                        [ngClass]="!isDriver() ? '!text-white dark:!text-zinc-900' : ''"
+                    >
+                        directions_car
+                    </mat-icon>
+                    <span>{{ 'smartFleet.assets.assetTypeVehicle' | transloco }}</span>
+                </button>
+                <button
+                    type="button"
+                    role="radio"
+                    [attr.aria-checked]="isDriver()"
+                    (click)="setEntityType('driver')"
+                    class="inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all"
+                    [ngClass]="
+                        isDriver()
+                            ? 'bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900'
+                            : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+                    "
+                >
+                    <mat-icon
+                        class="!h-4 !w-4 !text-[16px]"
+                        [ngClass]="isDriver() ? '!text-white dark:!text-zinc-900' : ''"
+                    >
+                        badge
+                    </mat-icon>
+                    <span>{{ 'smartFleet.assets.assetTypeDriver' | transloco }}</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Scrollable Drawer Body -->
+        <div class="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5">
+            <!-- Server Error Banner -->
+            <div
+                *ngIf="serverError() as err"
+                role="alert"
+                class="flex items-start gap-2.5 rounded-xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 p-3 text-xs font-medium text-rose-900 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-zinc-900 dark:to-indigo-950/40 dark:text-rose-100"
+            >
+                <mat-icon class="!h-4 !w-4 shrink-0 !text-[16px] text-rose-600 dark:text-rose-400">error_outline</mat-icon>
+                <span class="leading-relaxed">{{ err }}</span>
+            </div>
+
+            <!-- VEHICLE FORM -->
+            <ng-container *ngIf="!isDriver(); else driverFormBody">
+                <!-- Primary Identifier: Plate-First Quick Add (or VIN Toggle) -->
+                <div class="space-y-3 rounded-xl border border-zinc-200/85 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
+                    <div class="flex items-center justify-between gap-2">
+                        <label
+                            [for]="identifierMode() === 'vin' ? 'drawer-vehicle-vin' : 'drawer-vehicle-plate'"
+                            class="text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-300"
+                        >
+                            {{
+                                (identifierMode() === 'vin'
+                                    ? 'smartFleet.assets.vin'
+                                    : 'smartFleet.assets.plate'
+                                ) | transloco
+                            }}
+                            <span class="text-rose-600" aria-hidden="true">*</span>
+                        </label>
+                        <button
+                            type="button"
+                            (click)="toggleVinMode()"
+                            class="text-xs font-semibold text-zinc-600 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:decoration-zinc-700 dark:hover:text-white"
+                        >
+                            {{
+                                (identifierMode() === 'vin'
+                                    ? 'smartFleet.drawer.usePlateInstead'
+                                    : 'smartFleet.drawer.useVinInstead'
+                                ) | transloco
+                            }}
+                        </button>
+                    </div>
+
+                    <!-- Plate Input -->
+                    <ng-container *ngIf="identifierMode() !== 'vin'; else vinInputBlock">
+                        <div>
+                            <input
+                                id="drawer-vehicle-plate"
+                                type="text"
+                                name="plate"
+                                required
+                                minlength="4"
+                                autofocus
+                                autocorrect="off"
+                                autocapitalize="characters"
+                                spellcheck="false"
+                                [ngModel]="draft().plate"
+                                (ngModelChange)="updateField('plate', $event)"
+                                (blur)="markTouched('plate')"
+                                [attr.aria-invalid]="fieldError('plate') ? 'true' : 'false'"
+                                [attr.aria-describedby]="fieldError('plate') ? 'drawer-plate-error' : null"
+                                [placeholder]="placeholders().plate"
+                                class="w-full rounded-xl border border-zinc-200/90 bg-white px-3.5 py-2.5 font-mono text-base font-semibold uppercase tracking-wider text-zinc-900 placeholder:font-normal placeholder:tracking-normal placeholder:text-zinc-400 transition-colors focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-zinc-300"
+                            />
+                            <!-- Live Normalization Preview -->
+                            <div *ngIf="normalizedPlatePreview() as norm" class="mt-1.5 flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+                                <span>{{ 'smartFleet.drawer.normalizedPreview' | transloco }}</span>
+                                <span class="rounded-md bg-zinc-200/80 px-1.5 py-0.5 font-mono font-semibold text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100">
+                                    {{ norm }}
+                                </span>
+                            </div>
+                            <!-- Inline Validation Error -->
+                            <p
+                                *ngIf="fieldError('plate') as errKey"
+                                id="drawer-plate-error"
+                                class="mt-1.5 flex items-center gap-1 text-xs font-medium text-rose-600 dark:text-rose-400"
+                            >
+                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" aria-hidden="true">error_outline</mat-icon>
+                                <span>{{ errKey | transloco }}</span>
+                            </p>
+                            <!-- Duplicate Plate Warning -->
+                            <div
+                                *ngIf="validation().duplicateAsset as dup"
+                                role="status"
+                                class="mt-2 flex items-start gap-2 rounded-lg border border-rose-200/90 bg-rose-50/80 px-3 py-2 text-xs text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
+                            >
+                                <mat-icon class="!h-4 !w-4 shrink-0 !text-[16px]">warning_amber</mat-icon>
+                                <span>
+                                    {{
+                                        'smartFleet.drawer.duplicatePlateWarning'
+                                            | transloco: { plate: dup.plate || '' }
+                                    }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Expandable Owner ID Disclosure (Full SOAT / RTM / Claims Coverage) -->
+                        <div class="rounded-xl border border-zinc-200/85 bg-white dark:border-zinc-800 dark:bg-zinc-950/60">
+                            <button
+                                type="button"
+                                (click)="toggleOwnerDisclosure()"
+                                [attr.aria-expanded]="ownerDisclosureOpen()"
+                                class="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs font-semibold text-zinc-800 transition-colors hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-zinc-900/70"
+                            >
+                                <span class="flex items-center gap-2">
+                                    <mat-icon class="!h-4 !w-4 !text-[16px] text-zinc-500">verified_user</mat-icon>
+                                    <span>{{ 'smartFleet.drawer.ownerIdDisclosureTitle' | transloco }}</span>
+                                </span>
+                                <mat-icon
+                                    class="!h-4 !w-4 !text-[16px] text-zinc-400 transition-transform"
+                                    [class.rotate-180]="ownerDisclosureOpen()"
+                                >
+                                    expand_more
+                                </mat-icon>
+                            </button>
+
+                            <div *ngIf="ownerDisclosureOpen()" class="space-y-3 border-t border-zinc-100 px-3.5 py-3 dark:border-zinc-800">
+                                <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                                    {{ 'smartFleet.drawer.ownerIdDisclosureHint' | transloco }}
+                                </p>
+                                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                    <div class="flex flex-col gap-1">
+                                        <label
+                                            for="drawer-owner-doc-type"
+                                            class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                        >
+                                            {{ 'smartFleet.assets.documentType' | transloco }}
+                                        </label>
+                                        <div class="relative">
+                                            <select
+                                                id="drawer-owner-doc-type"
+                                                name="ownerDocumentType"
+                                                [ngModel]="draft().ownerDocumentType || 'CC'"
+                                                (ngModelChange)="updateField('ownerDocumentType', $event)"
+                                                class="fleet-drawer-select w-full rounded-xl border border-zinc-200/90 bg-white py-2 pl-3 pr-8 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-zinc-300"
+                                            >
+                                                <option *ngFor="let type of coDocumentTypes" [value]="type">
+                                                    {{ 'smartFleet.assets.docType.' + type | transloco }}
+                                                </option>
+                                            </select>
+                                            <mat-icon class="fleet-drawer-select-chevron pointer-events-none absolute right-2.5 top-1/2 !h-4 !w-4 -translate-y-1/2 !text-[16px] text-zinc-400">
+                                                expand_more
+                                            </mat-icon>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-col gap-1">
+                                        <label
+                                            for="drawer-owner-doc-number"
+                                            class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                        >
+                                            {{ 'smartFleet.assets.documentNumber' | transloco }}
+                                        </label>
+                                        <input
+                                            id="drawer-owner-doc-number"
+                                            type="text"
+                                            name="ownerDocumentNumber"
+                                            autocorrect="off"
+                                            autocapitalize="none"
+                                            spellcheck="false"
+                                            [ngModel]="draft().ownerDocumentNumber"
+                                            (ngModelChange)="updateField('ownerDocumentNumber', $event)"
+                                            (blur)="markTouched('ownerDocumentNumber')"
+                                            [attr.aria-invalid]="fieldError('ownerDocumentNumber') ? 'true' : 'false'"
+                                            [placeholder]="'smartFleet.drivers.documentNumberPlaceholder' | transloco"
+                                            class="w-full rounded-xl border border-zinc-200/90 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-zinc-300"
+                                        />
+                                        <p
+                                            *ngIf="fieldError('ownerDocumentNumber') as errKey"
+                                            class="mt-0.5 flex items-center gap-1 text-xs font-medium text-rose-600 dark:text-rose-400"
+                                        >
+                                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" aria-hidden="true">error_outline</mat-icon>
+                                            <span>{{ errKey | transloco }}</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
+
+                    <!-- VIN Input Block -->
+                    <ng-template #vinInputBlock>
+                        <div>
+                            <input
+                                id="drawer-vehicle-vin"
+                                type="text"
+                                name="vin"
+                                required
+                                minlength="5"
+                                autofocus
+                                autocorrect="off"
+                                autocapitalize="characters"
+                                spellcheck="false"
+                                [ngModel]="draft().vin"
+                                (ngModelChange)="updateField('vin', $event)"
+                                (blur)="markTouched('vin')"
+                                [attr.aria-invalid]="fieldError('vin') ? 'true' : 'false'"
+                                placeholder="1HGCM82633A004352"
+                                class="w-full rounded-xl border border-zinc-200/90 bg-white px-3.5 py-2.5 font-mono text-sm font-semibold uppercase tracking-wide text-zinc-900 placeholder:font-normal placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-zinc-300"
+                            />
+                            <div *ngIf="normalizedVinPreview() as normVin" class="mt-1.5 flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+                                <span>{{ 'smartFleet.drawer.normalizedPreview' | transloco }}</span>
+                                <span class="rounded-md bg-zinc-200/80 px-1.5 py-0.5 font-mono font-semibold text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100">
+                                    {{ normVin }}
+                                </span>
+                            </div>
+                            <p
+                                *ngIf="fieldError('vin') as errKey"
+                                class="mt-1.5 flex items-center gap-1 text-xs font-medium text-rose-600 dark:text-rose-400"
+                            >
+                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" aria-hidden="true">error_outline</mat-icon>
+                                <span>{{ errKey | transloco }}</span>
+                            </p>
+                        </div>
+                    </ng-template>
+                </div>
+
+                <!-- Vehicle Details Grid: Nickname & Country -->
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="flex flex-col gap-1.5">
+                        <label
+                            for="drawer-vehicle-nickname"
+                            class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                        >
+                            {{ 'smartFleet.assets.nickname' | transloco }}
+                        </label>
+                        <input
+                            id="drawer-vehicle-nickname"
+                            type="text"
+                            name="nickname"
+                            [ngModel]="draft().nickname"
+                            (ngModelChange)="updateField('nickname', $event)"
+                            placeholder="Toyota Corolla 2024"
+                            class="w-full rounded-xl border border-zinc-200/90 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-zinc-300"
+                        />
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label
+                            for="drawer-vehicle-country"
+                            class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                        >
+                            {{ 'smartFleet.assets.country' | transloco }}
+                        </label>
+                        <div class="relative">
+                            <select
+                                id="drawer-vehicle-country"
+                                name="country"
+                                [ngModel]="draft().country || 'co'"
+                                (ngModelChange)="updateField('country', $event)"
+                                class="fleet-drawer-select w-full rounded-xl border border-zinc-200/90 bg-white py-2 pl-3 pr-8 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-zinc-300"
+                            >
+                                <option *ngFor="let option of liveCountries()" [value]="option.code">
+                                    {{ getCountryFlag(option.code) }} {{ countryLabel(option.code) }}
+                                </option>
+                            </select>
+                            <mat-icon class="fleet-drawer-select-chevron pointer-events-none absolute right-2.5 top-1/2 !h-4 !w-4 -translate-y-1/2 !text-[16px] text-zinc-400">
+                                expand_more
+                            </mat-icon>
+                        </div>
+                        <p *ngIf="upcomingCountryCodes().length" class="text-[11px] text-zinc-400 dark:text-zinc-500">
+                            {{
+                                'smartFleet.drawer.upcomingCountriesHint'
+                                    | transloco: { countries: upcomingCountryCodes().join(', ') }
+                            }}
+                        </p>
+                    </div>
+                </div>
+            </ng-container>
+
+            <!-- DRIVER FORM -->
+            <ng-template #driverFormBody>
+                <div class="space-y-4">
+                    <!-- Driver Full Name -->
+                    <div class="flex flex-col gap-1.5">
+                        <label
+                            for="drawer-driver-name"
+                            class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                        >
+                            {{ 'smartFleet.drivers.fullName' | transloco }}
+                            <span class="text-rose-600" aria-hidden="true">*</span>
+                        </label>
+                        <input
+                            id="drawer-driver-name"
+                            type="text"
+                            name="driverNickname"
+                            required
+                            autofocus
+                            autocomplete="name"
+                            [ngModel]="draft().nickname"
+                            (ngModelChange)="updateField('nickname', $event)"
+                            (blur)="markTouched('nickname')"
+                            [attr.aria-invalid]="fieldError('nickname') ? 'true' : 'false'"
+                            [placeholder]="'smartFleet.drivers.fullNamePlaceholder' | transloco"
+                            class="w-full rounded-xl border border-zinc-200/90 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-zinc-300"
+                        />
+                        <p class="text-[11px] text-zinc-500 dark:text-zinc-400">
+                            {{ 'smartFleet.drawer.driverNameSyncHint' | transloco }}
+                        </p>
+                        <p
+                            *ngIf="fieldError('nickname') as errKey"
+                            class="flex items-center gap-1 text-xs font-medium text-rose-600 dark:text-rose-400"
+                        >
+                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" aria-hidden="true">error_outline</mat-icon>
+                            <span>{{ errKey | transloco }}</span>
+                        </p>
+                    </div>
+
+                    <!-- Driver Identity Document -->
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div class="flex flex-col gap-1.5">
+                            <label
+                                for="drawer-driver-doc-type"
+                                class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                            >
+                                {{ 'smartFleet.drivers.documentType' | transloco }}
+                                <span class="text-rose-600" aria-hidden="true">*</span>
+                            </label>
+                            <div class="relative">
+                                <select
+                                    id="drawer-driver-doc-type"
+                                    name="driverDocType"
+                                    required
+                                    [ngModel]="draft().ownerDocumentType || 'CC'"
+                                    (ngModelChange)="updateField('ownerDocumentType', $event)"
+                                    class="fleet-drawer-select w-full rounded-xl border border-zinc-200/90 bg-white py-2 pl-3 pr-8 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-zinc-300"
+                                >
+                                    <option *ngFor="let type of driverDocumentTypes" [value]="type">
+                                        {{ driverDocTypeLabel(type) }}
+                                    </option>
+                                </select>
+                                <mat-icon class="fleet-drawer-select-chevron pointer-events-none absolute right-2.5 top-1/2 !h-4 !w-4 -translate-y-1/2 !text-[16px] text-zinc-400">
+                                    expand_more
+                                </mat-icon>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label
+                                for="drawer-driver-doc-number"
+                                class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                            >
+                                {{ 'smartFleet.drivers.documentNumber' | transloco }}
+                                <span class="text-rose-600" aria-hidden="true">*</span>
+                            </label>
+                            <input
+                                id="drawer-driver-doc-number"
+                                type="text"
+                                name="driverDocNumber"
+                                required
+                                minlength="4"
+                                autocorrect="off"
+                                autocapitalize="none"
+                                spellcheck="false"
+                                [ngModel]="draft().ownerDocumentNumber"
+                                (ngModelChange)="updateField('ownerDocumentNumber', $event)"
+                                (blur)="markTouched('ownerDocumentNumber')"
+                                [attr.aria-invalid]="fieldError('ownerDocumentNumber') ? 'true' : 'false'"
+                                [placeholder]="'smartFleet.drivers.documentNumberPlaceholder' | transloco"
+                                class="w-full rounded-xl border border-zinc-200/90 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-zinc-300"
+                            />
+                            <p
+                                *ngIf="fieldError('ownerDocumentNumber') as errKey"
+                                class="flex items-center gap-1 text-xs font-medium text-rose-600 dark:text-rose-400"
+                            >
+                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" aria-hidden="true">error_outline</mat-icon>
+                                <span>{{ errKey | transloco }}</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Duplicate Driver Warning -->
+                    <div
+                        *ngIf="validation().duplicateAsset as dup"
+                        role="status"
+                        class="flex items-start gap-2 rounded-lg border border-rose-200/90 bg-rose-50/80 px-3 py-2 text-xs text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
+                    >
+                        <mat-icon class="!h-4 !w-4 shrink-0 !text-[16px]">warning_amber</mat-icon>
+                        <span>
+                            {{
+                                'smartFleet.drawer.duplicateDriverWarning'
+                                    | transloco: { name: dup.nickname || dup.ownerDocumentNumber || '' }
+                            }}
+                        </span>
+                    </div>
+
+                    <!-- Country & License Category (Aligned 2-Column Row) -->
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div class="flex flex-col gap-1.5">
+                            <label
+                                for="drawer-driver-country"
+                                class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                            >
+                                {{ 'smartFleet.assets.country' | transloco }}
+                            </label>
+                            <div class="relative">
+                                <select
+                                    id="drawer-driver-country"
+                                    name="driverCountry"
+                                    [ngModel]="draft().country || 'co'"
+                                    (ngModelChange)="updateField('country', $event)"
+                                    class="fleet-drawer-select w-full rounded-xl border border-zinc-200/90 bg-white py-2 pl-3 pr-8 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-zinc-300"
+                                >
+                                    <option *ngFor="let option of liveCountries()" [value]="option.code">
+                                        {{ getCountryFlag(option.code) }} {{ countryLabel(option.code) }}
+                                    </option>
+                                </select>
+                                <mat-icon class="fleet-drawer-select-chevron pointer-events-none absolute right-2.5 top-1/2 !h-4 !w-4 -translate-y-1/2 !text-[16px] text-zinc-400">
+                                    expand_more
+                                </mat-icon>
+                            </div>
+                            <p *ngIf="upcomingCountryCodes().length" class="text-[11px] text-zinc-400 dark:text-zinc-500">
+                                {{
+                                    'smartFleet.drawer.upcomingCountriesHint'
+                                        | transloco: { countries: upcomingCountryCodes().join(', ') }
+                                }}
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label
+                                for="drawer-driver-license-category"
+                                class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                            >
+                                {{ 'smartFleet.drivers.licenseCategory' | transloco }}
+                            </label>
+                            <div class="relative">
+                                <select
+                                    id="drawer-driver-license-category"
+                                    name="driverLicenseCategory"
+                                    [ngModel]="metadataString('licenseCategory')"
+                                    (ngModelChange)="updateMetadata('licenseCategory', $event)"
+                                    class="fleet-drawer-select w-full rounded-xl border border-zinc-200/90 bg-white py-2 pl-3 pr-8 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-zinc-300"
+                                >
+                                    <option value="">-</option>
+                                    <option *ngFor="let category of driverLicenseCategories" [value]="category">
+                                        {{ category }}
+                                    </option>
+                                </select>
+                                <mat-icon class="fleet-drawer-select-chevron pointer-events-none absolute right-2.5 top-1/2 !h-4 !w-4 -translate-y-1/2 !text-[16px] text-zinc-400">
+                                    expand_more
+                                </mat-icon>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Searchable Assigned Vehicle Combobox -->
+                    <div class="relative flex flex-col gap-1.5">
+                        <label
+                            for="drawer-driver-assigned-vehicle"
+                            class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                        >
+                            {{ 'smartFleet.drawer.assignedVehicle' | transloco }}
+                        </label>
+                        <div class="relative">
+                            <mat-icon
+                                class="pointer-events-none absolute left-3 top-1/2 !h-4 !w-4 -translate-y-1/2 !text-[16px] text-zinc-400"
+                                aria-hidden="true"
+                            >
+                                directions_car
+                            </mat-icon>
+                            <input
+                                id="drawer-driver-assigned-vehicle"
+                                type="text"
+                                name="assignedPlate"
+                                role="combobox"
+                                autocomplete="off"
+                                autocorrect="off"
+                                autocapitalize="characters"
+                                spellcheck="false"
+                                [attr.aria-expanded]="vehicleComboOpen()"
+                                aria-controls="drawer-vehicle-combobox-list"
+                                [ngModel]="vehicleComboQuery()"
+                                (ngModelChange)="onVehicleComboInput($event)"
+                                (focus)="onVehicleComboFocus()"
+                                (blur)="onVehicleComboBlur()"
+                                (keydown)="onVehicleComboKeydown($event)"
+                                [placeholder]="'smartFleet.drawer.assignedVehiclePlaceholder' | transloco"
+                                class="w-full rounded-xl border border-zinc-200/90 bg-white py-2 pl-9 pr-8 font-mono text-sm uppercase text-zinc-900 placeholder:font-sans placeholder:normal-case placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-zinc-300"
+                            />
+                            <button
+                                *ngIf="vehicleComboQuery()"
+                                type="button"
+                                (mousedown)="$event.preventDefault()"
+                                (click)="clearAssignedVehicle()"
+                                [attr.aria-label]="'smartFleet.cancel' | transloco"
+                                class="absolute right-2.5 top-1/2 inline-flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                            >
+                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">close</mat-icon>
+                            </button>
+                        </div>
+
+                        <!-- Combobox Suggestions Dropdown -->
+                        <div
+                            *ngIf="vehicleComboOpen() && assignableVehicles().length"
+                            id="drawer-vehicle-combobox-list"
+                            role="listbox"
+                            class="absolute left-0 right-0 top-[calc(100%+4px)] z-20 max-h-48 overflow-y-auto rounded-xl border border-zinc-200/90 bg-white p-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900"
+                        >
+                            <button
+                                *ngFor="let vehicle of assignableVehicles()"
+                                type="button"
+                                role="option"
+                                (mousedown)="$event.preventDefault(); selectAssignedVehicle(vehicle)"
+                                class="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                            >
+                                <span class="flex min-w-0 items-center gap-2">
+                                    <span class="rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono font-semibold text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100">
+                                        {{ vehicle.plate }}
+                                    </span>
+                                    <span *ngIf="vehicle.nickname" class="truncate text-zinc-600 dark:text-zinc-300">
+                                        {{ vehicle.nickname }}
+                                    </span>
+                                </span>
+                                <span *ngIf="vehicle.group" class="shrink-0 text-[11px] text-zinc-400 dark:text-zinc-500">
+                                    {{ vehicle.group }}
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </ng-template>
+
+            <!-- SHARED: Group Selector with Inline "+ Create group" -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <label
+                        for="drawer-asset-group"
+                        class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                    >
+                        {{ 'smartFleet.assets.group' | transloco }}
+                    </label>
+                    <button
+                        type="button"
+                        (click)="toggleInlineCreateGroup()"
+                        class="inline-flex items-center gap-1 text-xs font-semibold text-zinc-700 transition-colors hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+                    >
+                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">{{ creatingGroupOpen() ? 'close' : 'add' }}</mat-icon>
+                        <span>{{ 'smartFleet.drawer.newGroupInline' | transloco }}</span>
+                    </button>
+                </div>
+
+                <div class="relative">
+                    <select
+                        id="drawer-asset-group"
+                        name="group"
+                        [ngModel]="draft().group || ''"
+                        (ngModelChange)="updateField('group', $event)"
+                        class="fleet-drawer-select w-full rounded-xl border border-zinc-200/90 bg-white py-2 pl-3 pr-8 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-zinc-300"
+                    >
+                        <option value="">{{ 'smartFleet.assets.noGroup' | transloco }}</option>
+                        <option *ngFor="let group of allGroups()" [value]="group">{{ group }}</option>
+                    </select>
+                    <mat-icon class="fleet-drawer-select-chevron pointer-events-none absolute right-2.5 top-1/2 !h-4 !w-4 -translate-y-1/2 !text-[16px] text-zinc-400">
+                        expand_more
+                    </mat-icon>
+                </div>
+
+                <!-- Inline Create Group Bar -->
+                <div
+                    *ngIf="creatingGroupOpen()"
+                    class="rounded-xl border border-zinc-200/90 bg-zinc-50/80 p-3 dark:border-zinc-800 dark:bg-zinc-900/70"
+                >
+                    <div class="flex items-center gap-2">
+                        <input
+                            type="text"
+                            name="inlineGroupName"
+                            [ngModel]="newGroupName()"
+                            (ngModelChange)="newGroupName.set($event); newGroupError.set(null)"
+                            (keydown.enter)="$event.preventDefault(); createGroupInline()"
+                            [placeholder]="'smartFleet.groups.namePlaceholder' | transloco"
+                            class="min-w-0 flex-1 rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+                        />
+                        <button
+                            type="button"
+                            [disabled]="!newGroupName().trim() || isCreatingGroup()"
+                            (click)="createGroupInline()"
+                            class="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                        >
+                            <mat-spinner *ngIf="isCreatingGroup()" diameter="14"></mat-spinner>
+                            <span>{{ 'smartFleet.groups.addVehicle' | transloco }}</span>
+                        </button>
+                    </div>
+                    <p *ngIf="newGroupError() as err" class="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">
+                        {{ err }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- SHARED: Notes -->
+            <div class="flex flex-col gap-1.5">
+                <label
+                    for="drawer-asset-notes"
+                    class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                >
+                    {{ 'smartFleet.assets.notes' | transloco }}
+                </label>
+                <input
+                    id="drawer-asset-notes"
+                    type="text"
+                    name="notes"
+                    [ngModel]="draft().notes"
+                    (ngModelChange)="updateField('notes', $event)"
+                    [placeholder]="'smartFleet.drawer.notesPlaceholder' | transloco"
+                    class="w-full rounded-xl border border-zinc-200/90 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-zinc-300"
+                />
+            </div>
+
+            <!-- Plain-English Monitoring Capabilities Preview (ZERO raw API routes or upstream vendor names) -->
+            <div class="rounded-xl border border-zinc-200/85 bg-zinc-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-900/60">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-semibold text-zinc-900 dark:text-white">
+                        {{ 'smartFleet.drawer.capabilitiesTitle' | transloco }}
+                    </p>
+                    <span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                        {{ 'smartFleet.drawer.officialNetworkLabel' | transloco }}
+                    </span>
+                </div>
+                <ul class="mt-2.5 space-y-1.5">
+                    <li
+                        *ngFor="let item of capabilities()"
+                        class="flex items-center justify-between gap-2 rounded-lg border border-zinc-200/70 bg-white px-3 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-950/70"
+                    >
+                        <span class="flex min-w-0 items-center gap-2 font-medium text-zinc-800 dark:text-zinc-200">
+                            <span
+                                class="h-1.5 w-1.5 shrink-0 rounded-full"
+                                [ngClass]="item.ready ? 'bg-emerald-500' : 'bg-zinc-300 dark:bg-zinc-600'"
+                                aria-hidden="true"
+                            ></span>
+                            <span class="truncate">{{ item.labelKey | transloco }}</span>
+                        </span>
+                        <span
+                            class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                            [ngClass]="
+                                item.ready
+                                    ? 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:ring-emerald-800/60'
+                                    : item.requiresOwnerId
+                                      ? 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200/80 dark:bg-blue-950/50 dark:text-blue-300 dark:ring-blue-800/60'
+                                      : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'
+                            "
+                        >
+                            {{
+                                (item.ready
+                                    ? 'smartFleet.assets.checkReady'
+                                    : item.requiresOwnerId
+                                      ? 'smartFleet.drawer.addOwnerIdChip'
+                                      : 'smartFleet.assets.checkMissingIds'
+                                ) | transloco
+                            }}
+                        </span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Optional Run Initial Check Immediately (Create Mode) -->
+            <label
+                *ngIf="!isEditMode()"
+                class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-zinc-200/85 bg-white p-3 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:bg-zinc-900"
+            >
+                <input
+                    type="checkbox"
+                    name="runInitialCheck"
+                    [ngModel]="runInitialCheck()"
+                    (ngModelChange)="runInitialCheck.set($event)"
+                    class="fleet-drawer-checkbox mt-0.5 h-4 w-4 shrink-0 rounded border-zinc-300 dark:border-zinc-600"
+                />
+                <span class="min-w-0">
+                    <span class="block text-xs font-semibold text-zinc-900 dark:text-white">
+                        {{ 'smartFleet.drawer.runInitialCheckLabel' | transloco }}
+                    </span>
+                    <span class="mt-0.5 block text-[11px] text-zinc-500 dark:text-zinc-400">
+                        {{ 'smartFleet.drawer.runInitialCheckHint' | transloco }}
+                    </span>
+                </span>
+            </label>
+        </div>
+
+        <!-- Sticky Drawer Footer -->
+        <footer class="flex shrink-0 items-center justify-end gap-2.5 border-t border-zinc-200/85 bg-zinc-50/80 px-5 py-3.5 dark:border-zinc-800 dark:bg-zinc-900/80">
+            <button
+                type="button"
+                (click)="closeDrawer()"
+                [disabled]="isSaving()"
+                class="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-zinc-200/90 bg-white px-4 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            >
+                {{ 'smartFleet.cancel' | transloco }}
+            </button>
+            <button
+                type="submit"
+                [disabled]="isSaving()"
+                class="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+            >
+                <mat-spinner *ngIf="isSaving()" diameter="14"></mat-spinner>
+                <span>{{ 'smartFleet.assets.save' | transloco }}</span>
+            </button>
+        </footer>
+    </form>
+</dialog>

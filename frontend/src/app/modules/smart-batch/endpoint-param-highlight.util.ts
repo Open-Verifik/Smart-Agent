@@ -188,11 +188,11 @@ export const featureParamChips = (feature: FeatureParamShape): FeatureParamChip[
 
 export const requiredParamChipClass = (required: boolean): string =>
     required
-        ? 'border-orange-200 bg-orange-50 text-orange-800 dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300'
-        : 'border-stone-200 bg-stone-50 text-stone-500 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-400';
+        ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300'
+        : 'border-zinc-200 bg-zinc-50 text-zinc-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400';
 
 export const paramEnumChipClass =
-    'border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-800/50 dark:bg-violet-900/20 dark:text-violet-300';
+    'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800/50 dark:bg-indigo-950/40 dark:text-indigo-300';
 
 export const humanizeParamField = (field: string): string =>
     field
@@ -278,11 +278,11 @@ export const PARAM_HIGHLIGHT_TONES: Record<
     },
     'plate-only': {
         chipIdle:
-            'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200',
-        chipActive: 'border-amber-600 bg-amber-500 text-stone-950 dark:border-amber-400 dark:bg-amber-400',
-        card: 'border-amber-500 bg-amber-50 ring-2 ring-amber-400 dark:border-amber-400 dark:bg-amber-950/40 dark:ring-amber-500',
-        badge: 'bg-amber-500 text-stone-950',
-        swatch: 'bg-amber-500',
+            'border-indigo-300 bg-indigo-50 text-indigo-900 dark:border-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-200',
+        chipActive: 'border-indigo-600 bg-indigo-600 text-white dark:border-indigo-400 dark:bg-indigo-500',
+        card: 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-400 dark:border-indigo-400 dark:bg-indigo-950/40 dark:ring-indigo-500',
+        badge: 'bg-indigo-600 text-white',
+        swatch: 'bg-indigo-500',
     },
     'nit-only': {
         chipIdle:

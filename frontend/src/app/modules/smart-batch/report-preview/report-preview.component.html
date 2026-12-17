@@ -94,23 +94,23 @@
                             @if (isOverlaySelected('watermark') && !isLayerQuiet('watermark')) {
                                 <div
                                     data-overlay-handle
-                                    class="absolute left-1/2 z-30 flex h-6 w-6 -translate-x-1/2 cursor-grab items-center justify-center rounded-full border border-amber-400 bg-white shadow-md hover:bg-amber-50"
+                                    class="absolute left-1/2 z-30 flex h-6 w-6 -translate-x-1/2 cursor-grab items-center justify-center rounded-full border border-indigo-400 bg-white shadow-md hover:bg-indigo-50"
                                     [style.top.px]="rotateHandleTop(viewWatermarkY)"
                                     (pointerdown)="startRotate($event, 'watermark')"
                                 >
                                     <mat-icon
-                                        class="!h-4 !w-4 !text-[16px] text-amber-600"
+                                        class="!h-4 !w-4 !text-[16px] text-indigo-600"
                                         style="pointer-events: none"
                                         >rotate_right</mat-icon
                                     >
                                 </div>
                                 <div
                                     data-overlay-handle
-                                    class="absolute bottom-[-19px] right-[-19px] z-30 flex h-6 w-6 cursor-nwse-resize items-center justify-center rounded-full border border-amber-400 bg-white shadow-md hover:bg-amber-50"
+                                    class="absolute bottom-[-19px] right-[-19px] z-30 flex h-6 w-6 cursor-nwse-resize items-center justify-center rounded-full border border-indigo-400 bg-white shadow-md hover:bg-indigo-50"
                                     (pointerdown)="startResize($event, 'watermark')"
                                 >
                                     <mat-icon
-                                        class="!h-4 !w-4 !text-[16px] rotate-90 text-amber-600"
+                                        class="!h-4 !w-4 !text-[16px] rotate-90 text-indigo-600"
                                         style="pointer-events: none"
                                         >open_in_full</mat-icon
                                     >
@@ -991,7 +991,7 @@
                 class="min-w-0 break-words"
                 [class.flex-1]="isPairInline(section)"
                 [class.ring-1]="isFieldPartSelected(section, 'value')"
-                [class.ring-orange-400]="isFieldPartSelected(section, 'value')"
+                [class.ring-blue-500]="isFieldPartSelected(section, 'value')"
                 [class.rounded-sm]="isFieldPartSelected(section, 'value')"
                 [style.font-size.px]="roleFontSize(section, 'value')"
                 [style.font-weight]="roleFontWeight(section, 'value')"
@@ -1301,7 +1301,7 @@
                                     <td
                                         class="min-w-0 align-top leading-snug [overflow-wrap:break-word] [word-break:normal]"
                                         [class.ring-1]="isCellSelected(section, dtColumns[colIndex].key, 'value')"
-                                        [class.ring-orange-400]="isCellSelected(section, dtColumns[colIndex].key, 'value')"
+                                        [class.ring-blue-500]="isCellSelected(section, dtColumns[colIndex].key, 'value')"
                                         [style.padding-left.px]="tableDensityPadX(dtColumns.length)"
                                         [style.padding-right.px]="tableDensityPadX(dtColumns.length)"
                                         [style.padding-top.px]="tableDensityPadY(dtColumns.length)"
@@ -1495,7 +1495,7 @@
                                         class="min-w-0 break-words"
                                         [class.flex-1]="isPairInline(section)"
                                         [class.ring-1]="isCellSelected(section, entry.key, 'value')"
-                                        [class.ring-orange-400]="isCellSelected(section, entry.key, 'value')"
+                                        [class.ring-blue-500]="isCellSelected(section, entry.key, 'value')"
                                         [class.rounded-sm]="isCellSelected(section, entry.key, 'value')"
                                         [style.font-family]="roleFontFamily(section, 'value', entry.key)"
                                         [style.font-size.px]="roleFontSize(section, 'value', entry.key)"
@@ -1604,7 +1604,7 @@
                                                 <td
                                                     class="min-w-0 align-top leading-snug [overflow-wrap:break-word] [word-break:normal]"
                                                     [class.ring-1]="isCellSelected(section, tableColumnKey(chunk.table.key, column.key), 'value')"
-                                                    [class.ring-orange-400]="isCellSelected(section, tableColumnKey(chunk.table.key, column.key), 'value')"
+                                                    [class.ring-blue-500]="isCellSelected(section, tableColumnKey(chunk.table.key, column.key), 'value')"
                                                     [style.padding-left.px]="tableDensityPadX(chunk.table.columns.length)"
                                                     [style.padding-right.px]="tableDensityPadX(chunk.table.columns.length)"
                                                     [style.padding-top.px]="tableDensityPadY(chunk.table.columns.length)"
@@ -1790,7 +1790,7 @@
                                         class="min-w-0 break-words"
                                         [class.flex-1]="isPairInline(section)"
                                         [class.ring-1]="isCellSelected(section, entry.key, 'value')"
-                                        [class.ring-orange-400]="isCellSelected(section, entry.key, 'value')"
+                                        [class.ring-blue-500]="isCellSelected(section, entry.key, 'value')"
                                         [style.font-family]="roleFontFamily(section, 'value', entry.key)"
                                         [style.font-size.px]="roleFontSize(section, 'value', entry.key)"
                                         [style.font-weight]="roleFontWeight(section, 'value', entry.key)"
@@ -1897,7 +1897,7 @@
                                                 <td
                                                     class="min-w-0 align-top leading-snug [overflow-wrap:break-word] [word-break:normal]"
                                                     [class.ring-1]="isCellSelected(section, tableColumnKey(chunk.table.key, column.key), 'value')"
-                                                    [class.ring-orange-400]="isCellSelected(section, tableColumnKey(chunk.table.key, column.key), 'value')"
+                                                    [class.ring-blue-500]="isCellSelected(section, tableColumnKey(chunk.table.key, column.key), 'value')"
                                                     [style.padding-left.px]="tableDensityPadX(chunk.table.columns.length)"
                                                     [style.padding-right.px]="tableDensityPadX(chunk.table.columns.length)"
                                                     [style.padding-top.px]="tableDensityPadY(chunk.table.columns.length)"
@@ -2014,7 +2014,7 @@
                             @if (block.status === 'error') {
                                 <p class="text-sm text-rose-700">{{ block.errorMessage }}</p>
                             } @else if (block.status === 'skipped') {
-                                <p class="text-sm text-amber-700">
+                                <p class="text-sm text-indigo-700">
                                     {{ block.skipMessage || 'No ejecutado para este registro.' }}
                                 </p>
                             } @else {

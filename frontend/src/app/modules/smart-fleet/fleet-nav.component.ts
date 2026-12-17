@@ -5,6 +5,7 @@ import {
     effect,
     EventEmitter,
     inject,
+    Input,
     OnInit,
     Output,
     signal,
@@ -49,10 +50,9 @@ interface FleetNavItem {
             fleet-nav .fleet-nav {
                 display: flex;
                 flex-wrap: nowrap;
-                align-items: stretch;
+                align-items: center;
                 gap: 0.25rem;
                 width: 100%;
-                padding-inline: 0.5rem;
                 overflow-x: auto;
                 overflow-y: hidden;
                 scroll-snap-type: inline proximity;
@@ -68,94 +68,111 @@ interface FleetNavItem {
             fleet-nav .fleet-nav__link {
                 position: relative;
                 display: inline-flex;
-                flex: none;
+                flex: 0 0 auto;
                 align-items: center;
                 justify-content: center;
                 gap: 0.45rem;
-                min-height: 2.875rem;
-                padding: 0.625rem 0.875rem;
+                min-height: 2.75rem;
+                padding: 0.7rem 0.875rem;
+                font-size: 0.8125rem;
+                font-weight: 500;
+                line-height: 1.25;
                 white-space: nowrap;
                 scroll-snap-align: start;
                 text-decoration: none;
+                color: rgb(113 113 122);
+                transition: color 150ms ease;
                 -webkit-tap-highlight-color: transparent;
             }
 
+            fleet-nav .fleet-nav__link::after {
+                content: "";
+                position: absolute;
+                inset-inline: 0.5rem;
+                inset-block-end: 0;
+                block-size: 2px;
+                border-radius: 9999px;
+                background-color: transparent;
+                transition: background-color 150ms ease;
+            }
+
+            fleet-nav .fleet-nav__link:hover {
+                color: rgb(24 24 27);
+            }
+
             fleet-nav .fleet-nav__link:focus-visible {
-                outline: 2px solid var(--fleet-accent);
+                outline: 2px solid var(--fleet-focus, #2563eb);
                 outline-offset: -2px;
-                border-radius: 0.5rem;
+                border-radius: 0.375rem;
             }
 
             fleet-nav .fleet-nav__link[aria-current="page"] {
-                color: var(--fleet-accent);
+                color: rgb(24 24 27);
                 font-weight: 600;
             }
 
             fleet-nav .fleet-nav__link[aria-current="page"]::after {
-                content: "";
-                position: absolute;
-                inset: auto 0 0;
-                border-block-end: 3px solid var(--fleet-accent);
+                background-color: #18181b;
+                border-block-end: 2px solid currentColor;
+            }
+
+            .dark fleet-nav .fleet-nav__link {
+                color: rgb(161 161 170);
+            }
+
+            .dark fleet-nav .fleet-nav__link:hover {
+                color: rgb(250 250 250);
+            }
+
+            .dark fleet-nav .fleet-nav__link[aria-current="page"] {
+                color: rgb(255 255 255);
+            }
+
+            .dark fleet-nav .fleet-nav__link[aria-current="page"]::after {
+                background-color: #fafafa;
             }
 
             fleet-nav .fleet-nav__link mat-icon {
                 flex-shrink: 0;
-                width: 1.125rem;
-                height: 1.125rem;
-                font-size: 1.125rem;
-                line-height: 1.125rem;
+                width: 1rem;
+                height: 1rem;
+                font-size: 1rem;
+                line-height: 1rem;
             }
 
             fleet-nav .fleet-nav__label {
-                font-size: 0.875rem;
+                font-size: 0.8125rem;
                 line-height: 1.25;
             }
 
             fleet-nav .mat-mdc-progress-spinner {
                 --mdc-circular-progress-active-indicator-color: currentColor;
             }
-
-            @media (min-width: 1024px) {
-                fleet-nav .fleet-nav {
-                    gap: 0.5rem;
-                    max-height: 52px;
-                    padding-inline: 0.75rem;
-                }
-
-                fleet-nav .fleet-nav__link {
-                    min-height: 3rem;
-                    max-height: 3.25rem;
-                    padding: 0.625rem 0.9rem;
-                }
-            }
         `,
     ],
     template: `
         <div class="flex flex-col gap-3">
             <nav
-                class="fleet-nav rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900"
+                class="fleet-nav -mx-1 border-b border-zinc-200/80 bg-white px-1 dark:border-zinc-800 dark:bg-zinc-950"
                 [attr.aria-label]="'smartFleet.title' | transloco"
             >
                 @for (item of items; track item.link) {
                     <a
                         [routerLink]="item.link"
-                        class="fleet-nav__link rounded-lg font-medium transition-colors"
+                        class="fleet-nav__link"
                         [attr.aria-current]="isActive(item) ? 'page' : null"
-                        [ngClass]="
-                            isActive(item)
-                                ? 'text-amber-600 dark:text-amber-400'
-                                : 'text-stone-600 hover:bg-stone-100/80 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-gray-800/70 dark:hover:text-white'
-                        "
                     >
-                        <mat-icon class="shrink-0">{{ item.icon }}</mat-icon>
+                        <mat-icon class="shrink-0" aria-hidden="true">{{ item.icon }}</mat-icon>
                         <span class="fleet-nav__label">{{ item.label | transloco }}</span>
                         @if (item.showAlertBadge && openAlertsCount() > 0) {
                             <span
                                 class="inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums"
                                 [ngClass]="
                                     criticalAlertsCount() > 0
-                                        ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
-                                        : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200'
+                                        ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                                        : isActive(item)
+                                          ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                                          : 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
                                 "
                                 [attr.aria-label]="
                                     'smartFleet.nav.openAlertsCount'
@@ -171,21 +188,21 @@ interface FleetNavItem {
 
             @if (env.isSandboxModeActive()) {
                 <div
-                    class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/80 bg-white px-4 py-2.5 text-sm shadow-sm dark:border-amber-500/30 dark:bg-gray-900"
+                    class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-4 py-2.5 text-sm dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900"
                     role="region"
                     [attr.aria-label]="'smartFleet.sandbox.labTitle' | transloco"
                 >
                     <div class="flex min-w-0 flex-wrap items-center gap-2.5">
                         <span
-                            class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-900/40 dark:text-amber-200"
+                            class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-0.5 text-xs font-semibold text-indigo-800 dark:border-indigo-800/70 dark:bg-indigo-950/70 dark:text-indigo-200"
                         >
                             <span
-                                class="h-2 w-2 rounded-full bg-emerald-500"
+                                class="h-1.5 w-1.5 rounded-full bg-emerald-500"
                                 aria-hidden="true"
                             ></span>
                             {{ 'smartFleet.sandbox.labTitle' | transloco }}
                         </span>
-                        <span class="text-xs text-stone-600 dark:text-stone-300 sm:text-sm">
+                        <span class="text-xs text-zinc-600 dark:text-zinc-300 sm:text-sm">
                             {{ 'smartFleet.sandbox.instantIndicator' | transloco }}
                         </span>
                     </div>
@@ -193,7 +210,7 @@ interface FleetNavItem {
                     <div class="flex flex-wrap items-center gap-2">
                         <button
                             type="button"
-                            class="fleet-tactile-btn inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-amber-500 dark:text-gray-950 dark:hover:bg-amber-400"
+                            class="fleet-tactile-btn inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                             [disabled]="sandboxWorking()"
                             (click)="seedDemo()"
                         >
@@ -201,14 +218,14 @@ interface FleetNavItem {
                                 <mat-spinner diameter="14"></mat-spinner>
                                 <span>{{ 'smartFleet.sandbox.loadingDemo' | transloco }}</span>
                             } @else {
-                                <mat-icon class="!h-4 !w-4 !text-[16px] leading-4">bolt</mat-icon>
+                                <mat-icon class="!h-4 !w-4 !text-[16px] leading-4 !text-white dark:!text-zinc-900" aria-hidden="true">bolt</mat-icon>
                                 <span>{{ 'smartFleet.sandbox.loadDemo' | transloco }}</span>
                             }
                         </button>
 
                         <button
                             type="button"
-                            class="fleet-tactile-btn inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200 dark:hover:bg-gray-700"
+                            class="fleet-tactile-btn inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                             [disabled]="sandboxWorking()"
                             (click)="resetDemo()"
                         >
@@ -216,13 +233,13 @@ interface FleetNavItem {
                                 <mat-spinner diameter="14"></mat-spinner>
                                 <span>{{ 'smartFleet.sandbox.resettingDemo' | transloco }}</span>
                             } @else {
-                                <mat-icon class="!h-4 !w-4 !text-[16px] leading-4">restart_alt</mat-icon>
+                                <mat-icon class="!h-4 !w-4 !text-[16px] leading-4" aria-hidden="true">restart_alt</mat-icon>
                                 <span>{{ 'smartFleet.sandbox.resetDemo' | transloco }}</span>
                             }
                         </button>
                     </div>
                 </div>
-            } @else {
+            } @else if (showCreditsChip) {
                 <unified-credit-chip product="smartFleet" class="block [&>div]:!mb-0" />
             }
         </div>
@@ -234,6 +251,12 @@ export class FleetNavComponent implements OnInit {
     private _snackBar = inject(MatSnackBar);
     private _transloco = inject(TranslocoService);
     readonly env = inject(AccountEnvironmentService);
+
+    /**
+     * Option A: Hide the 68px Unified Credits banner on operational & demo routes by default;
+     * opt-in only when explicitly requested.
+     */
+    @Input() showCreditsChip = false;
 
     @Output() sandboxDemoAction = new EventEmitter<'seeded' | 'reset'>();
 
@@ -368,7 +391,6 @@ export class FleetNavComponent implements OnInit {
                 this._fleet.getAssets(this._currentAssetFilters()).pipe(catchError(() => of(null))),
                 this._fleet.getWatchRules().pipe(catchError(() => of(null))),
                 this._fleet.getAlerts().pipe(catchError(() => of(null))),
-                this._fleet.getPlanOverview().pipe(catchError(() => of(null))),
             ])
         );
     }

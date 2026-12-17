@@ -124,7 +124,7 @@ export interface ReportValueRulesDialogResult {
                         }
                     </select>
                     @if (!(data.fieldOptions || []).length) {
-                        <p class="mt-1 text-xs text-amber-700 dark:text-amber-300">{{ 'reportRules.noFields' | transloco }}</p>
+                        <p class="mt-1 text-xs font-medium text-indigo-700 dark:text-indigo-300">{{ 'reportRules.noFields' | transloco }}</p>
                     }
                     @if (selectedFieldOption()?.tableColumnKey) {
                         <label class="mt-3 block text-xs font-medium text-stone-700 dark:text-stone-200">{{ 'reportRules.tableMode.label' | transloco }}</label>

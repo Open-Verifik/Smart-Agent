@@ -311,7 +311,7 @@ export class CryptoProofDialogComponent {
                 },
                 {
                     aspect: 'Consulta a Registro Oficial',
-                    verifik: '1× RUNT al ingreso, anclado en credencial',
+                    verifik: '1× Registro Oficial al ingreso, anclado en credencial',
                     legacy: 'Consultas repetidas y costosas cada mes',
                 },
                 {
@@ -333,8 +333,8 @@ export class CryptoProofDialogComponent {
                 legacy: 'Permanent exposure of unchangeable biometrics',
             },
             {
-                aspect: 'Official Transit Registry',
-                verifik: '1× RUNT at onboarding, cryptographically anchored',
+                aspect: 'Official Registry',
+                verifik: '1× Official Registry at onboarding, cryptographically anchored',
                 legacy: 'Repeated recurring lookups every billing cycle',
             },
             {

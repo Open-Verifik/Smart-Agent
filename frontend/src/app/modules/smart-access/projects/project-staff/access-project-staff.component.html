@@ -1,317 +1,945 @@
 <ng-container *transloco="let t">
-    <div class="page">
-        <div class="inner">
-            <header class="hero">
-                <div>
-                    <h1 class="title">{{ t('smartAccessProjects.staff.title') }}</h1>
-                    <p class="subtitle">{{ t('smartAccessProjects.staff.subtitle') }}</p>
-                    @if (project()?.name) {
-                        <p class="project-name">{{ project()!.name }}</p>
+    <div class="flex min-h-full min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
+        <!-- Full-Bleed Monochrome Enterprise Header -->
+        <header class="border-b border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="mx-auto max-w-5xl px-5 py-5 md:px-7 md:py-6">
+                <!-- Breadcrumb -->
+                <nav
+                    aria-label="Breadcrumb"
+                    class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400"
+                >
+                    <a
+                        routerLink="/chat"
+                        class="text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-950 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100"
+                    >
+                        Verifik
+                    </a>
+                    <mat-icon
+                        aria-hidden="true"
+                        class="icon-size-4 mx-1.5 text-zinc-400 dark:text-zinc-600"
+                        svgIcon="heroicons_solid:chevron-right"
+                    ></mat-icon>
+                    <a
+                        routerLink="/smart-access/projects"
+                        class="text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-950 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100"
+                    >
+                        {{ t('nav.smart_access') }}
+                    </a>
+                    @if (project()?._id && project()?.name) {
+                        <mat-icon
+                            aria-hidden="true"
+                            class="icon-size-4 mx-1.5 text-zinc-400 dark:text-zinc-600"
+                            svgIcon="heroicons_solid:chevron-right"
+                        ></mat-icon>
+                        <a
+                            [routerLink]="['/smart-access/projects', project()!._id]"
+                            class="max-w-[200px] truncate text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-950 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100"
+                        >
+                            {{ project()!.name }}
+                        </a>
                     }
-                </div>
-                <a class="doc-link" [href]="docUrl()" target="_blank" rel="noopener noreferrer">
-                    {{ t('smartAccessProjects.staff.documentation') }}
-                </a>
-            </header>
+                    <mat-icon
+                        aria-hidden="true"
+                        class="icon-size-4 mx-1.5 text-zinc-400 dark:text-zinc-600"
+                        svgIcon="heroicons_solid:chevron-right"
+                    ></mat-icon>
+                    <span aria-current="page" class="font-semibold text-zinc-950 dark:text-zinc-50">
+                        {{ t('smartAccessProjects.staff.title') }}
+                    </span>
+                </nav>
 
+                <!-- Heading + Right Actions -->
+                <div class="mt-4 flex flex-wrap items-start justify-between gap-4">
+                    <div class="flex min-w-0 items-start gap-3">
+                        <button
+                            type="button"
+                            (click)="goBack()"
+                            [attr.aria-label]="t('smartAccessProjects.staff.goBack')"
+                            class="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-900"
+                        >
+                            <mat-icon
+                                aria-hidden="true"
+                                class="!h-4 !w-4 !text-[16px]"
+                                svgIcon="heroicons_outline:arrow-left"
+                            ></mat-icon>
+                        </button>
+
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <h1 class="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+                                    {{ t('smartAccessProjects.staff.title') }}
+                                </h1>
+                                @if (!loading() && sortedMembers().length > 0) {
+                                    <span
+                                        class="inline-flex items-center rounded-full border border-zinc-200/90 bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                    >
+                                        {{ sortedMembers().length }}
+                                    </span>
+                                }
+                            </div>
+                            <p class="mt-1 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">
+                                {{ t('smartAccessProjects.staff.subtitle') }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a
+                            routerLink="/settings/team"
+                            class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-zinc-200/80 bg-zinc-50/80 px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-900"
+                        >
+                            <mat-icon
+                                aria-hidden="true"
+                                class="!h-3.5 !w-3.5 !text-[14px] text-zinc-500 dark:text-zinc-400"
+                                svgIcon="heroicons_outline:cog-6-tooth"
+                            ></mat-icon>
+                            <span>{{ t('nav.settings') }}</span>
+                            <span aria-hidden="true" class="text-zinc-400 dark:text-zinc-500">&rsaquo;</span>
+                            <span>{{ t('settings.team.title') }}</span>
+                        </a>
+
+                        <a
+                            [href]="docUrl()"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-900"
+                        >
+                            <span>{{ t('smartAccessProjects.staff.documentation') }}</span>
+                            <mat-icon
+                                aria-hidden="true"
+                                class="!h-3.5 !w-3.5 !text-[14px] text-zinc-500 dark:text-zinc-400"
+                                svgIcon="heroicons_outline:arrow-top-right-on-square"
+                            ></mat-icon>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-5 py-6 md:px-7 md:py-7">
             @if (loadError()) {
-                <div class="banner-error">{{ loadError()! | transloco }}</div>
+                <div
+                    role="alert"
+                    class="flex items-start gap-2.5 rounded-2xl border border-rose-200/90 bg-gradient-to-r from-rose-50/90 via-white to-indigo-50/50 px-4 py-3 text-sm font-medium text-rose-900 dark:border-rose-900/60 dark:from-rose-950/40 dark:via-zinc-900 dark:to-indigo-950/30 dark:text-rose-200"
+                >
+                    <mat-icon
+                        aria-hidden="true"
+                        class="mt-0.5 !h-4 !w-4 shrink-0 !text-[16px] text-rose-600 dark:text-rose-400"
+                        svgIcon="heroicons_outline:exclamation-circle"
+                    ></mat-icon>
+                    <span>{{ loadError()! | transloco }}</span>
+                </div>
             }
 
             @if (loading() && !projectMembers().length && !staffs().length) {
-                <div class="state-loading">
-                    <mat-progress-spinner diameter="40" mode="indeterminate"></mat-progress-spinner>
+                <div
+                    class="flex flex-col items-center justify-center rounded-2xl border border-zinc-200/80 bg-white py-16 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                    <mat-progress-spinner diameter="36" mode="indeterminate"></mat-progress-spinner>
                 </div>
             } @else if (project()) {
-                <section class="panel">
-                    <div class="table-head grid-row members-head">
-                        <span class="th">{{ t('smartAccessProjects.staff.username') }}</span>
-                        <span class="th hide-sm">{{ t('smartAccessProjects.staff.lastActive') }}</span>
-                        <span class="th">{{ t('smartAccessProjects.staff.role') }}</span>
-                        <span class="th">{{ t('smartAccessProjects.staff.invitation') }}</span>
-                        <span class="th th-actions"></span>
+                <!-- Current Project Members -->
+                <section class="flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <h2
+                                id="project-members-heading"
+                                class="text-base font-semibold tracking-tight text-zinc-950 dark:text-zinc-50"
+                            >
+                                {{ t('smartAccessProjects.list.members') }}
+                            </h2>
+                            <span
+                                class="inline-flex items-center rounded-full border border-zinc-200/90 bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                            >
+                                {{ sortedMembers().length }}
+                            </span>
+                        </div>
                     </div>
 
-                    @for (member of sortedMembers(); track member._id) {
-                        <div class="grid-row data-row members-row">
-                            <div class="cell-user">
-                                <div class="avatar">{{ formatAcronym(member.staff?.name) }}</div>
-                                <div>
-                                    <div class="name">{{ member.staff?.name }}</div>
-                                    <div class="muted show-sm">
-                                        @if (member.lastActive) {
-                                            {{ lastActiveDisplay(member.lastActive) }}
-                                        } @else {
-                                            {{ t('smartAccessProjects.list.neverLoggedIn') }}
-                                        }
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="cell-muted hide-sm">
-                                @if (member.lastActive) {
-                                    {{ lastActiveDisplay(member.lastActive) }}
-                                } @else {
-                                    {{ t('smartAccessProjects.list.neverLoggedIn') }}
-                                }
-                            </div>
-                            <div class="cell-role">
-                                @if (!canUpdateRole(member)) {
-                                    <span>{{ t('smartAccessProjects.staff.roles.' + member.role) }}</span>
-                                } @else {
-                                    <select
-                                        class="role-select"
-                                        [value]="member.role"
-                                        [disabled]="isUpdatingOrRemoving(member)"
-                                        (change)="onMemberRoleChange(member, $event)"
-                                    >
-                                        @for (role of roles; track role) {
-                                            <option [value]="role">{{ t('smartAccessProjects.staff.roles.' + role) }}</option>
-                                        }
-                                    </select>
-                                }
-                            </div>
-                            <div class="cell-invite">
-                                @if (member.acceptedAt) {
-                                    {{ t('smartAccessProjects.staff.accepted') }}
-                                } @else {
-                                    {{ t('smartAccessProjects.staff.invited') }}
-                                }
-                            </div>
-                            <div class="cell-actions">
-                                @if (canRemoveMember(member)) {
-                                    <button
-                                        type="button"
-                                        class="link-danger"
-                                        [disabled]="isUpdatingOrRemoving(member)"
-                                        (click)="removeMember(member)"
-                                    >
-                                        {{ t('smartAccessProjects.staff.removeFromProject') }}
-                                    </button>
-                                }
-                            </div>
-                        </div>
-                    }
+                    <div
+                        class="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+                    >
+                        @if (sortedMembers().length > 0) {
+                            <div
+                                tabindex="0"
+                                role="region"
+                                aria-labelledby="project-members-heading"
+                                class="staff-table-wrap overflow-x-auto"
+                            >
+                                <table class="staff-table w-full text-left">
+                                    <caption class="sr-only">
+                                        {{ t('smartAccessProjects.list.members') }}
+                                    </caption>
+                                    <thead class="bg-zinc-50/80 dark:bg-zinc-950/60">
+                                        <tr>
+                                            <th
+                                                scope="col"
+                                                class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                            >
+                                                {{ t('smartAccessProjects.staff.username') }}
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                class="hidden text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 sm:table-cell"
+                                            >
+                                                {{ t('smartAccessProjects.staff.lastActive') }}
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                            >
+                                                {{ t('smartAccessProjects.staff.role') }}
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                            >
+                                                {{ t('smartAccessProjects.staff.invitation') }}
+                                            </th>
+                                            <th scope="col" class="text-right">
+                                                <span class="sr-only">{{ t('settings.team.actions') }}</span>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (member of sortedMembers(); track member._id) {
+                                            <tr class="transition-colors hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40">
+                                                <th scope="row" class="font-normal">
+                                                    <div class="flex min-w-0 items-center gap-3">
+                                                        <div
+                                                            aria-hidden="true"
+                                                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-xs font-semibold text-white dark:bg-zinc-100 dark:text-zinc-950"
+                                                        >
+                                                            {{ formatAcronym(member.staff?.name) }}
+                                                        </div>
+                                                        <div class="min-w-0">
+                                                            <div
+                                                                class="truncate text-sm font-semibold text-zinc-950 dark:text-zinc-50"
+                                                            >
+                                                                {{ member.staff?.name }}
+                                                            </div>
+                                                            @if (member.staff?.email) {
+                                                                <div
+                                                                    class="truncate text-xs text-zinc-500 dark:text-zinc-400"
+                                                                >
+                                                                    {{ member.staff!.email }}
+                                                                </div>
+                                                            }
+                                                            <div
+                                                                class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400 sm:hidden"
+                                                            >
+                                                                @if (member.lastActive) {
+                                                                    {{ lastActiveDisplay(member.lastActive) }}
+                                                                } @else {
+                                                                    {{ t('smartAccessProjects.list.neverLoggedIn') }}
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </th>
 
-                    @if (!sortedMembers().length && !loading()) {
-                        <div class="empty-block">
-                            <p class="empty-title">{{ t('smartAccessProjects.staff.noMembers') }}</p>
-                            <p class="empty-sub">{{ t('smartAccessProjects.staff.noMembersHint') }}</p>
-                        </div>
-                    }
+                                                <td
+                                                    class="hidden whitespace-nowrap text-sm text-zinc-600 dark:text-zinc-400 sm:table-cell"
+                                                >
+                                                    @if (member.lastActive) {
+                                                        {{ lastActiveDisplay(member.lastActive) }}
+                                                    } @else {
+                                                        <span class="text-zinc-400 dark:text-zinc-500">
+                                                            {{ t('smartAccessProjects.list.neverLoggedIn') }}
+                                                        </span>
+                                                    }
+                                                </td>
+
+                                                <td class="whitespace-nowrap">
+                                                    @if (!canUpdateRole(member)) {
+                                                        <span
+                                                            class="inline-flex items-center rounded-full border border-zinc-200/90 bg-zinc-100/90 px-2.5 py-0.5 text-xs font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                                        >
+                                                            {{ t('smartAccessProjects.staff.roles.' + member.role) }}
+                                                        </span>
+                                                    } @else {
+                                                        <div class="relative inline-flex items-center">
+                                                            <select
+                                                                class="staff-select appearance-none rounded-xl border border-zinc-200 bg-white py-1.5 pl-3 pr-9 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus-visible:ring-zinc-100"
+                                                                [attr.aria-label]="
+                                                                    t('smartAccessProjects.staff.role') +
+                                                                    ': ' +
+                                                                    (member.staff?.name || '')
+                                                                "
+                                                                [value]="member.role"
+                                                                [disabled]="isUpdatingOrRemoving(member)"
+                                                                (change)="onMemberRoleChange(member, $event)"
+                                                            >
+                                                                @for (role of roles; track role) {
+                                                                    <option [value]="role">
+                                                                        {{ t('smartAccessProjects.staff.roles.' + role) }}
+                                                                    </option>
+                                                                }
+                                                            </select>
+                                                            <mat-icon
+                                                                aria-hidden="true"
+                                                                class="pointer-events-none absolute right-2.5 !h-4 !w-4 !text-[16px] text-zinc-500 dark:text-zinc-400"
+                                                                svgIcon="heroicons_outline:chevron-down"
+                                                            ></mat-icon>
+                                                        </div>
+                                                    }
+                                                </td>
+
+                                                <td class="whitespace-nowrap">
+                                                    @if (member.acceptedAt) {
+                                                        <span
+                                                            class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/70 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300"
+                                                        >
+                                                            <span
+                                                                aria-hidden="true"
+                                                                class="h-1.5 w-1.5 rounded-full bg-emerald-500"
+                                                            ></span>
+                                                            {{ t('smartAccessProjects.staff.accepted') }}
+                                                        </span>
+                                                    } @else {
+                                                        <span
+                                                            class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-300"
+                                                        >
+                                                            <span
+                                                                aria-hidden="true"
+                                                                class="h-1.5 w-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500"
+                                                            ></span>
+                                                            {{ t('smartAccessProjects.staff.invited') }}
+                                                        </span>
+                                                    }
+                                                </td>
+
+                                                <td class="whitespace-nowrap text-right">
+                                                    @if (canRemoveMember(member)) {
+                                                        <button
+                                                            type="button"
+                                                            [disabled]="isUpdatingOrRemoving(member)"
+                                                            [attr.aria-label]="
+                                                                t('smartAccessProjects.staff.removeFromProject') +
+                                                                ': ' +
+                                                                (member.staff?.name || '')
+                                                            "
+                                                            (click)="removeMember(member)"
+                                                            class="inline-flex min-h-[32px] items-center rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 disabled:cursor-not-allowed disabled:opacity-45 dark:text-rose-400 dark:hover:bg-rose-950/40 dark:focus-visible:ring-rose-400"
+                                                        >
+                                                            {{ t('smartAccessProjects.staff.removeFromProject') }}
+                                                        </button>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        } @else if (!loading()) {
+                            <div class="flex flex-col items-center justify-center px-6 py-12 text-center">
+                                <div
+                                    class="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-zinc-200 bg-zinc-50 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400"
+                                >
+                                    <mat-icon
+                                        aria-hidden="true"
+                                        class="!h-5 !w-5 !text-[20px]"
+                                        svgIcon="heroicons_outline:user-group"
+                                    ></mat-icon>
+                                </div>
+                                <p class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                    {{ t('smartAccessProjects.staff.noMembers') }}
+                                </p>
+                                <p class="mt-1 max-w-md text-xs text-zinc-500 dark:text-zinc-400">
+                                    {{ t('smartAccessProjects.staff.noMembersHint') }}
+                                </p>
+                            </div>
+                        }
+                    </div>
                 </section>
 
+                <!-- People to Invite -->
                 @if (canInvite()) {
-                    <h2 class="section-title">{{ t('smartAccessProjects.staff.inviteTitle') }}</h2>
-                    <p class="section-sub">{{ t('smartAccessProjects.staff.inviteSubtitle') }}</p>
+                    <section class="flex flex-col gap-3">
+                        <div class="flex flex-wrap items-end justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <h2
+                                        id="invite-staff-heading"
+                                        class="text-base font-semibold tracking-tight text-zinc-950 dark:text-zinc-50"
+                                    >
+                                        {{ t('smartAccessProjects.staff.inviteTitle') }}
+                                    </h2>
+                                    <span
+                                        class="inline-flex items-center rounded-full border border-zinc-200/90 bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                    >
+                                        {{ staffs().length }}
+                                    </span>
+                                </div>
+                                <p class="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
+                                    {{ t('smartAccessProjects.staff.inviteSubtitle') }}
+                                </p>
+                            </div>
 
-                    <section class="panel">
-                        <div class="table-head grid-row invite-head">
-                            @if (staffs().length) {
-                                <mat-checkbox
-                                    class="chk"
-                                    [checked]="isAllSelected"
-                                    [disabled]="saving()"
-                                    [indeterminate]="!isAllSelected && hasSelectedStaff"
-                                    (change)="selectAll()"
-                                ></mat-checkbox>
-                            } @else {
-                                <span class="chk-spacer"></span>
+                            @if (staffs().length > 3) {
+                                <search class="w-full sm:w-64">
+                                    <label for="invite-staff-search" class="sr-only">
+                                        {{ t('smartAccessProjects.searchRecords') }}
+                                    </label>
+                                    <div class="relative flex items-center">
+                                        <mat-icon
+                                            aria-hidden="true"
+                                            class="pointer-events-none absolute left-3 !h-4 !w-4 !text-[16px] text-zinc-400 dark:text-zinc-500"
+                                            svgIcon="heroicons_outline:magnifying-glass"
+                                        ></mat-icon>
+                                        <input
+                                            id="invite-staff-search"
+                                            type="search"
+                                            autocorrect="off"
+                                            autocapitalize="none"
+                                            spellcheck="false"
+                                            [value]="inviteSearch()"
+                                            (input)="onInviteSearchChange($any($event.target).value)"
+                                            [placeholder]="t('smartAccessProjects.searchRecords')"
+                                            class="w-full rounded-xl border border-zinc-200 bg-white py-2 pl-9 pr-8 text-xs text-zinc-900 placeholder:text-zinc-400 transition-colors hover:border-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:hover:border-zinc-600 dark:focus-visible:ring-zinc-100"
+                                        />
+                                        @if (inviteSearch()) {
+                                            <button
+                                                type="button"
+                                                (click)="onInviteSearchChange('')"
+                                                [attr.aria-label]="t('projectList.clearFilters')"
+                                                class="absolute right-2 inline-flex h-6 w-6 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                                            >
+                                                <mat-icon
+                                                    aria-hidden="true"
+                                                    class="!h-3.5 !w-3.5 !text-[14px]"
+                                                    svgIcon="heroicons_outline:x-mark"
+                                                ></mat-icon>
+                                            </button>
+                                        }
+                                    </div>
+                                </search>
                             }
-                            <span class="th">{{ t('smartAccessProjects.staff.username') }}</span>
-                            <span class="th hide-sm">{{ t('smartAccessProjects.staff.email') }}</span>
-                            <span class="th">{{ t('smartAccessProjects.staff.role') }}</span>
-                            <span class="th th-actions"></span>
                         </div>
 
-                        @for (staff of paginatedStaff(); track staff._id) {
-                            <div class="grid-row invite-row" [class.selected]="staff.selected">
-                                <mat-checkbox
-                                    class="chk"
-                                    [checked]="staff.selected"
-                                    [disabled]="isInviting(staff) || saving()"
-                                    (change)="toggleSelection(staff)"
-                                ></mat-checkbox>
-                                <div class="cell-user">
-                                    <div class="avatar">{{ formatAcronym(staff.name) }}</div>
-                                    <div>
-                                        <div class="name">{{ staff.name }}</div>
-                                        <div class="muted show-sm">{{ staff.email }}</div>
-                                    </div>
-                                </div>
-                                <div class="cell-muted hide-sm">{{ staff.email }}</div>
-                                <div class="cell-role">
-                                    <select
-                                        class="role-select"
-                                        [value]="staff.role || 'viewer'"
-                                        [disabled]="isInviting(staff) || saving()"
-                                        (change)="onInviteRoleChange(staff, $event)"
+                        <div
+                            class="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+                        >
+                            @if (staffs().length > 0) {
+                                @if (filteredStaffs().length > 0) {
+                                    <div
+                                        tabindex="0"
+                                        role="region"
+                                        aria-labelledby="invite-staff-heading"
+                                        class="staff-table-wrap overflow-x-auto"
                                     >
-                                        @for (role of roles; track role) {
-                                            <option [value]="role">{{ t('smartAccessProjects.staff.roles.' + role) }}</option>
-                                        }
-                                    </select>
-                                </div>
-                                <div class="cell-actions end">
-                                    <button
-                                        mat-flat-button
-                                        color="primary"
-                                        type="button"
-                                        class="btn-add"
-                                        [disabled]="!canInvite() || isInviting(staff) || saving()"
-                                        (click)="createMember(staff)"
-                                    >
-                                        @if (!isInviting(staff)) {
-                                            {{ t('smartAccessProjects.staff.addToProject') }}
-                                        } @else {
-                                            <mat-progress-spinner diameter="20" mode="indeterminate"></mat-progress-spinner>
-                                        }
-                                    </button>
-                                </div>
-                            </div>
-                        }
+                                        <table class="staff-table w-full text-left">
+                                            <caption class="sr-only">
+                                                {{ t('smartAccessProjects.staff.inviteTitle') }}
+                                            </caption>
+                                            <thead class="bg-zinc-50/80 dark:bg-zinc-950/60">
+                                                <tr>
+                                                    <th scope="col" class="w-11">
+                                                        <input
+                                                            type="checkbox"
+                                                            class="staff-checkbox"
+                                                            [checked]="isAllSelected"
+                                                            [indeterminate]="!isAllSelected && hasSomeFilteredSelected"
+                                                            [disabled]="saving()"
+                                                            [attr.aria-label]="t('smartAccessProjects.staff.inviteTitle')"
+                                                            (change)="selectAll()"
+                                                        />
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                                    >
+                                                        {{ t('smartAccessProjects.staff.username') }}
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        class="hidden text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 sm:table-cell"
+                                                    >
+                                                        {{ t('smartAccessProjects.staff.email') }}
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                                    >
+                                                        {{ t('smartAccessProjects.staff.role') }}
+                                                    </th>
+                                                    <th scope="col" class="text-right">
+                                                        <span class="sr-only">{{ t('settings.team.actions') }}</span>
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @for (staff of paginatedStaff(); track staff._id) {
+                                                    <tr
+                                                        class="transition-colors hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40"
+                                                        [ngClass]="
+                                                            staff.selected
+                                                                ? 'bg-zinc-50/90 dark:bg-zinc-800/50'
+                                                                : ''
+                                                        "
+                                                    >
+                                                        <td class="w-11">
+                                                            <input
+                                                                type="checkbox"
+                                                                class="staff-checkbox"
+                                                                [checked]="!!staff.selected"
+                                                                [disabled]="isInviting(staff) || saving()"
+                                                                [attr.aria-label]="staff.name || staff.email"
+                                                                (change)="toggleSelection(staff)"
+                                                            />
+                                                        </td>
 
-                        @if (totalPages > 1) {
-                            <div class="pager">
-                                <button mat-icon-button type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1)">
-                                    <mat-icon>chevron_left</mat-icon>
-                                </button>
-                                <span class="pager-label">{{ t('smartAccessProjects.staff.page', { current: currentPage(), total: totalPages }) }}</span>
-                                <button
-                                    mat-icon-button
-                                    type="button"
-                                    [disabled]="currentPage() === totalPages"
-                                    (click)="changePage(currentPage() + 1)"
-                                >
-                                    <mat-icon>chevron_right</mat-icon>
-                                </button>
-                            </div>
-                        }
+                                                        <th scope="row" class="font-normal">
+                                                            <div class="flex min-w-0 items-center gap-3">
+                                                                <div
+                                                                    aria-hidden="true"
+                                                                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-xs font-semibold text-white dark:bg-zinc-100 dark:text-zinc-950"
+                                                                >
+                                                                    {{ formatAcronym(staff.name) }}
+                                                                </div>
+                                                                <div class="min-w-0">
+                                                                    <div
+                                                                        class="truncate text-sm font-semibold text-zinc-950 dark:text-zinc-50"
+                                                                    >
+                                                                        {{ staff.name }}
+                                                                    </div>
+                                                                    <div
+                                                                        class="truncate text-xs text-zinc-500 dark:text-zinc-400 sm:hidden"
+                                                                    >
+                                                                        {{ staff.email }}
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </th>
 
-                        @if (staffs().length === 0 && !loading()) {
-                            @if (sortedMembers().length) {
-                                <div class="empty-block">
-                                    <p class="empty-title">{{ t('smartAccessProjects.staff.noStaffAvailable') }}</p>
-                                    <p class="empty-sub">
-                                        {{ t('smartAccessProjects.staff.noStaffAvailableHintBefore') }}
-                                        <a routerLink="/settings/team" class="hint-here-link">{{
-                                            t('smartAccessProjects.staff.noStaffAvailableHintLink')
-                                        }}</a>{{ t('smartAccessProjects.staff.noStaffAvailableHintAfter') }}
-                                    </p>
-                                </div>
-                            } @else {
-                                <div class="empty-block">
-                                    <p class="empty-title">{{ t('smartAccessProjects.staff.noStaff') }}</p>
-                                    <p class="empty-sub">{{ t('smartAccessProjects.staff.noStaffHint') }}</p>
-                                </div>
-                            }
+                                                        <td
+                                                            class="hidden text-sm text-zinc-600 dark:text-zinc-400 sm:table-cell"
+                                                        >
+                                                            {{ staff.email }}
+                                                        </td>
 
-                            @if (canInvite() && canManageWorkspaceStaff() && workspaceStaffContextLoaded) {
-                                <div
-                                    class="workspace-limit-banner"
-                                    [class.banner-ok]="hasSubscription && canAddMoreWorkspaceStaff()"
-                                    [class.banner-warn]="hasSubscription && !canAddMoreWorkspaceStaff()"
-                                    [class.banner-bad]="!hasSubscription"
-                                >
-                                    <p class="workspace-limit-text">
-                                        @if (hasSubscription) {
-                                            {{ t('settings.team.limit_info_1') }}
-                                            <span class="font-semibold">{{
-                                                selectedSubscription?.name === 'PyG' ? 'PAYG' : selectedSubscription?.name
-                                            }}</span>
-                                            {{ t('settings.team.limit_info_2') }}
-                                            <span class="font-semibold">{{ staffLimit }}</span>
-                                            {{ t('settings.team.limit_info_3') }}
-                                            (<span class="font-semibold">{{ workspaceStaffCount }}/{{ staffLimit }}</span>
-                                            {{ t('settings.team.used') }})
-                                        } @else {
-                                            {{ t('settings.team.no_plan_warning') }}
-                                        }
-                                        <a routerLink="/subscription-plans" class="workspace-limit-plans">{{
-                                            t('settings.team.view_plans')
-                                        }}</a>
-                                    </p>
-                                </div>
+                                                        <td class="whitespace-nowrap">
+                                                            <div class="relative inline-flex items-center">
+                                                                <select
+                                                                    class="staff-select appearance-none rounded-xl border border-zinc-200 bg-white py-1.5 pl-3 pr-9 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus-visible:ring-zinc-100"
+                                                                    [attr.aria-label]="
+                                                                        t('smartAccessProjects.staff.role') +
+                                                                        ': ' +
+                                                                        (staff.name || staff.email)
+                                                                    "
+                                                                    [value]="staff.role || 'viewer'"
+                                                                    [disabled]="isInviting(staff) || saving()"
+                                                                    (change)="onInviteRoleChange(staff, $event)"
+                                                                >
+                                                                    @for (role of roles; track role) {
+                                                                        <option [value]="role">
+                                                                            {{
+                                                                                t('smartAccessProjects.staff.roles.' + role)
+                                                                            }}
+                                                                        </option>
+                                                                    }
+                                                                </select>
+                                                                <mat-icon
+                                                                    aria-hidden="true"
+                                                                    class="pointer-events-none absolute right-2.5 !h-4 !w-4 !text-[16px] text-zinc-500 dark:text-zinc-400"
+                                                                    svgIcon="heroicons_outline:chevron-down"
+                                                                ></mat-icon>
+                                                            </div>
+                                                        </td>
 
-                                <div class="inline-workspace-form" [formGroup]="workspaceStaffForm">
-                                    <h3 class="inline-form-title">{{ t('smartAccessProjects.staff.inlineWorkspaceTitle') }}</h3>
-                                    <p class="inline-form-sub">{{ t('smartAccessProjects.staff.inlineWorkspaceSubtitle') }}</p>
-
-                                    <label class="inline-label">{{ t('settings.team.full_name') }}</label>
-                                    <input class="inline-input" type="text" formControlName="name" />
-
-                                    <label class="inline-label">{{ t('settings.team.email') }}</label>
-                                    <input class="inline-input" type="email" formControlName="email" />
-
-                                    <div class="inline-grid-2">
-                                        <div>
-                                            <label class="inline-label">{{ t('settings.team.country_code') }}</label>
-                                            <select class="inline-select" formControlName="countryCode">
-                                                @for (c of countryCodes; track c.dialCode + c.name) {
-                                                    <option [value]="c.dialCode">{{ c.dialCode }} {{ c.name }}</option>
+                                                        <td class="whitespace-nowrap text-right">
+                                                            <button
+                                                                type="button"
+                                                                [disabled]="!canInvite() || isInviting(staff) || saving()"
+                                                                [attr.aria-label]="
+                                                                    t('smartAccessProjects.staff.addToProject') +
+                                                                    ': ' +
+                                                                    (staff.name || staff.email)
+                                                                "
+                                                                (click)="createMember(staff)"
+                                                                class="inline-flex min-h-[32px] min-w-[68px] items-center justify-center rounded-xl bg-zinc-950 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-900"
+                                                            >
+                                                                @if (!isInviting(staff)) {
+                                                                    {{ t('smartAccessProjects.staff.addToProject') }}
+                                                                } @else {
+                                                                    <span
+                                                                        aria-hidden="true"
+                                                                        class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
+                                                                    ></span>
+                                                                }
+                                                            </button>
+                                                        </td>
+                                                    </tr>
                                                 }
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label class="inline-label">{{ t('settings.team.phone') }}</label>
-                                            <input class="inline-input" type="tel" formControlName="phone" />
-                                        </div>
+                                            </tbody>
+                                        </table>
                                     </div>
 
-                                    <label class="inline-label">{{ t('settings.team.role') }}</label>
-                                    <select class="inline-select" formControlName="role">
-                                        <option value="empleado">{{ t('settings.team.role_empleado') }}</option>
-                                        <option value="contabilidad">{{ t('settings.team.role_contabilidad') }}</option>
-                                        <option value="desarrollador">{{ t('settings.team.role_desarrollador') }}</option>
-                                        <option value="administrador">{{ t('settings.team.role_administrador') }}</option>
-                                    </select>
-
-                                    <div class="inline-form-actions">
-                                        <button
-                                            mat-flat-button
-                                            color="primary"
-                                            type="button"
-                                            class="btn-submit-workspace"
-                                            [disabled]="
-                                                isSavingWorkspaceStaff ||
-                                                workspaceStaffForm.invalid ||
-                                                !canAddMoreWorkspaceStaff()
-                                            "
-                                            (click)="saveWorkspaceStaff()"
+                                    @if (totalPages > 1) {
+                                        <div
+                                            class="flex items-center justify-between border-t border-zinc-100 bg-zinc-50/60 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/40"
                                         >
-                                            @if (!isSavingWorkspaceStaff) {
-                                                {{ t('settings.team.save') }}
-                                            } @else {
-                                                <mat-progress-spinner diameter="20" mode="indeterminate"></mat-progress-spinner>
-                                            }
+                                            <span class="text-xs font-medium tabular-nums text-zinc-500 dark:text-zinc-400">
+                                                {{
+                                                    t('smartAccessProjects.staff.page', {
+                                                        current: currentPage(),
+                                                        total: totalPages,
+                                                    })
+                                                }}
+                                            </span>
+                                            <div class="flex items-center gap-1.5">
+                                                <button
+                                                    type="button"
+                                                    [disabled]="currentPage() === 1"
+                                                    [attr.aria-label]="
+                                                        t('smartAccessProjects.staff.page', {
+                                                            current: currentPage() - 1,
+                                                            total: totalPages,
+                                                        })
+                                                    "
+                                                    (click)="changePage(currentPage() - 1)"
+                                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                                >
+                                                    <mat-icon aria-hidden="true" class="!h-4 !w-4 !text-[18px]">
+                                                        chevron_left
+                                                    </mat-icon>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    [disabled]="currentPage() === totalPages"
+                                                    [attr.aria-label]="
+                                                        t('smartAccessProjects.staff.page', {
+                                                            current: currentPage() + 1,
+                                                            total: totalPages,
+                                                        })
+                                                    "
+                                                    (click)="changePage(currentPage() + 1)"
+                                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                                >
+                                                    <mat-icon aria-hidden="true" class="!h-4 !w-4 !text-[18px]">
+                                                        chevron_right
+                                                    </mat-icon>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    }
+                                } @else {
+                                    <div class="flex flex-col items-center justify-center px-6 py-10 text-center">
+                                        <p class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                            {{ t('smartAccessProjects.recordsEmpty') }}
+                                        </p>
+                                        <button
+                                            type="button"
+                                            (click)="onInviteSearchChange('')"
+                                            class="mt-3 inline-flex min-h-[34px] items-center rounded-xl border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                        >
+                                            {{ t('projectList.clearFilters') }}
                                         </button>
                                     </div>
+                                }
+                            } @else if (!loading()) {
+                                <div class="flex flex-col gap-5 p-5 sm:p-6">
+                                    <!-- Empty Staff Notice -->
+                                    <div class="flex flex-col items-center justify-center py-4 text-center">
+                                        <div
+                                            class="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-zinc-200 bg-zinc-50 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400"
+                                        >
+                                            <mat-icon
+                                                aria-hidden="true"
+                                                class="!h-5 !w-5 !text-[20px]"
+                                                svgIcon="heroicons_outline:user-group"
+                                            ></mat-icon>
+                                        </div>
+                                        @if (sortedMembers().length) {
+                                            <p class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                                {{ t('smartAccessProjects.staff.noStaffAvailable') }}
+                                            </p>
+                                            <p class="mt-1 max-w-md text-xs text-zinc-500 dark:text-zinc-400">
+                                                {{ t('smartAccessProjects.staff.noStaffAvailableHintBefore') }}
+                                                <a
+                                                    routerLink="/settings/team"
+                                                    class="font-semibold text-zinc-950 underline decoration-zinc-400 underline-offset-2 transition-colors hover:decoration-zinc-950 dark:text-zinc-100 dark:decoration-zinc-500 dark:hover:decoration-zinc-100"
+                                                >
+                                                    {{ t('smartAccessProjects.staff.noStaffAvailableHintLink') }}
+                                                </a>
+                                                {{ t('smartAccessProjects.staff.noStaffAvailableHintAfter') }}
+                                            </p>
+                                        } @else {
+                                            <p class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                                {{ t('smartAccessProjects.staff.noStaff') }}
+                                            </p>
+                                            <p class="mt-1 max-w-md text-xs text-zinc-500 dark:text-zinc-400">
+                                                {{ t('smartAccessProjects.staff.noStaffHint') }}
+                                            </p>
+                                        }
+                                    </div>
+
+                                    <!-- Workspace Seat Limit Banner + Inline Create Staff Form -->
+                                    @if (canInvite() && canManageWorkspaceStaff() && workspaceStaffContextLoaded) {
+                                        <div
+                                            role="status"
+                                            class="flex items-start gap-3 rounded-2xl border px-4 py-3.5 text-sm leading-relaxed"
+                                            [ngClass]="
+                                                hasSubscription
+                                                    ? 'border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white text-indigo-950 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-blue-950/30 dark:to-zinc-900 dark:text-indigo-100'
+                                                    : 'border-rose-200/90 bg-gradient-to-r from-rose-50/90 via-white to-indigo-50/60 text-rose-950 dark:border-rose-900/60 dark:from-rose-950/40 dark:via-zinc-900 dark:to-indigo-950/30 dark:text-rose-100'
+                                            "
+                                        >
+                                            <mat-icon
+                                                aria-hidden="true"
+                                                class="mt-0.5 !h-4 !w-4 shrink-0 !text-[16px]"
+                                                [ngClass]="
+                                                    hasSubscription
+                                                        ? 'text-indigo-600 dark:text-indigo-300'
+                                                        : 'text-rose-600 dark:text-rose-300'
+                                                "
+                                                [svgIcon]="
+                                                    hasSubscription
+                                                        ? 'heroicons_outline:information-circle'
+                                                        : 'heroicons_outline:exclamation-circle'
+                                                "
+                                            ></mat-icon>
+                                            <p class="m-0 text-xs sm:text-sm">
+                                                @if (hasSubscription) {
+                                                    {{ t('settings.team.limit_info_1') }}
+                                                    <span class="font-semibold">{{
+                                                        selectedSubscription?.name === 'PyG'
+                                                            ? 'PAYG'
+                                                            : selectedSubscription?.name
+                                                    }}</span>
+                                                    {{ t('settings.team.limit_info_2') }}
+                                                    <span class="font-semibold tabular-nums">{{ staffLimit }}</span>
+                                                    {{ t('settings.team.limit_info_3') }}
+                                                    (<span class="font-semibold tabular-nums"
+                                                        >{{ workspaceStaffCount }}/{{ staffLimit }}</span
+                                                    >
+                                                    {{ t('settings.team.used') }})
+                                                } @else {
+                                                    {{ t('settings.team.no_plan_warning') }}
+                                                }
+                                                <a
+                                                    routerLink="/subscription-plans"
+                                                    class="ml-1.5 font-semibold underline underline-offset-2 transition-opacity hover:opacity-80"
+                                                >
+                                                    {{ t('settings.team.view_plans') }}
+                                                </a>
+                                            </p>
+                                        </div>
+
+                                        <form
+                                            [formGroup]="workspaceStaffForm"
+                                            (ngSubmit)="saveWorkspaceStaff()"
+                                            aria-labelledby="inline-workspace-form-heading"
+                                            class="rounded-2xl border border-zinc-200/80 bg-zinc-50/60 p-5 dark:border-zinc-800 dark:bg-zinc-950/50"
+                                        >
+                                            <h3
+                                                id="inline-workspace-form-heading"
+                                                class="text-sm font-semibold text-zinc-950 dark:text-zinc-50"
+                                            >
+                                                {{ t('smartAccessProjects.staff.inlineWorkspaceTitle') }}
+                                            </h3>
+                                            <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                                                {{ t('smartAccessProjects.staff.inlineWorkspaceSubtitle') }}
+                                            </p>
+
+                                            <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                                <div class="flex flex-col gap-1.5">
+                                                    <label
+                                                        for="workspace-staff-name"
+                                                        class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                                    >
+                                                        {{ t('settings.team.full_name') }}
+                                                        <span aria-hidden="true" class="text-rose-500">*</span>
+                                                    </label>
+                                                    <input
+                                                        id="workspace-staff-name"
+                                                        name="name"
+                                                        type="text"
+                                                        autocomplete="name"
+                                                        required
+                                                        formControlName="name"
+                                                        class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 transition-colors hover:border-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus-visible:ring-zinc-100"
+                                                    />
+                                                </div>
+
+                                                <div class="flex flex-col gap-1.5">
+                                                    <label
+                                                        for="workspace-staff-email"
+                                                        class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                                    >
+                                                        {{ t('settings.team.email') }}
+                                                        <span aria-hidden="true" class="text-rose-500">*</span>
+                                                    </label>
+                                                    <input
+                                                        id="workspace-staff-email"
+                                                        name="email"
+                                                        type="email"
+                                                        autocomplete="email"
+                                                        autocorrect="off"
+                                                        autocapitalize="none"
+                                                        spellcheck="false"
+                                                        required
+                                                        formControlName="email"
+                                                        class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 transition-colors hover:border-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus-visible:ring-zinc-100"
+                                                    />
+                                                </div>
+
+                                                <div class="flex flex-col gap-1.5">
+                                                    <label
+                                                        for="workspace-staff-country"
+                                                        class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                                    >
+                                                        {{ t('settings.team.country_code') }}
+                                                    </label>
+                                                    <div class="relative flex items-center">
+                                                        <select
+                                                            id="workspace-staff-country"
+                                                            name="countryCode"
+                                                            formControlName="countryCode"
+                                                            class="staff-select w-full appearance-none rounded-xl border border-zinc-200 bg-white py-2 pl-3 pr-9 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus-visible:ring-zinc-100"
+                                                        >
+                                                            @for (c of countryCodes; track c.dialCode + c.name) {
+                                                                <option [value]="c.dialCode">
+                                                                    {{ c.dialCode }} {{ c.name }}
+                                                                </option>
+                                                            }
+                                                        </select>
+                                                        <mat-icon
+                                                            aria-hidden="true"
+                                                            class="pointer-events-none absolute right-2.5 !h-4 !w-4 !text-[16px] text-zinc-500 dark:text-zinc-400"
+                                                            svgIcon="heroicons_outline:chevron-down"
+                                                        ></mat-icon>
+                                                    </div>
+                                                </div>
+
+                                                <div class="flex flex-col gap-1.5">
+                                                    <label
+                                                        for="workspace-staff-phone"
+                                                        class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                                    >
+                                                        {{ t('settings.team.phone') }}
+                                                        <span aria-hidden="true" class="text-rose-500">*</span>
+                                                    </label>
+                                                    <input
+                                                        id="workspace-staff-phone"
+                                                        name="phone"
+                                                        type="tel"
+                                                        inputmode="tel"
+                                                        autocomplete="tel-national"
+                                                        required
+                                                        formControlName="phone"
+                                                        class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 transition-colors hover:border-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus-visible:ring-zinc-100"
+                                                    />
+                                                </div>
+
+                                                <div class="flex flex-col gap-1.5 sm:col-span-2">
+                                                    <label
+                                                        for="workspace-staff-role"
+                                                        class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                                    >
+                                                        {{ t('settings.team.role') }}
+                                                    </label>
+                                                    <div class="relative flex items-center sm:max-w-xs">
+                                                        <select
+                                                            id="workspace-staff-role"
+                                                            name="role"
+                                                            formControlName="role"
+                                                            class="staff-select w-full appearance-none rounded-xl border border-zinc-200 bg-white py-2 pl-3 pr-9 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus-visible:ring-zinc-100"
+                                                        >
+                                                            <option value="empleado">
+                                                                {{ t('settings.team.role_empleado') }}
+                                                            </option>
+                                                            <option value="contabilidad">
+                                                                {{ t('settings.team.role_contabilidad') }}
+                                                            </option>
+                                                            <option value="desarrollador">
+                                                                {{ t('settings.team.role_desarrollador') }}
+                                                            </option>
+                                                            <option value="administrador">
+                                                                {{ t('settings.team.role_administrador') }}
+                                                            </option>
+                                                        </select>
+                                                        <mat-icon
+                                                            aria-hidden="true"
+                                                            class="pointer-events-none absolute right-2.5 !h-4 !w-4 !text-[16px] text-zinc-500 dark:text-zinc-400"
+                                                            svgIcon="heroicons_outline:chevron-down"
+                                                        ></mat-icon>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="mt-5 flex justify-end">
+                                                <button
+                                                    type="submit"
+                                                    [disabled]="
+                                                        isSavingWorkspaceStaff ||
+                                                        workspaceStaffForm.invalid ||
+                                                        !canAddMoreWorkspaceStaff()
+                                                    "
+                                                    class="inline-flex min-h-[38px] min-w-[120px] items-center justify-center rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-900"
+                                                >
+                                                    @if (!isSavingWorkspaceStaff) {
+                                                        {{ t('settings.team.save') }}
+                                                    } @else {
+                                                        <span
+                                                            aria-hidden="true"
+                                                            class="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                                                        ></span>
+                                                    }
+                                                </button>
+                                            </div>
+                                        </form>
+                                    }
                                 </div>
                             }
-                        }
+                        </div>
                     </section>
                 }
 
-                <footer class="footer-actions">
-                    <button mat-stroked-button type="button" class="btn-outline" (click)="goBack()">
-                        {{ t('smartAccessProjects.staff.goBack') }}
+                <!-- Footer Action Bar -->
+                <footer
+                    class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200/80 pt-5 dark:border-zinc-800"
+                >
+                    <button
+                        type="button"
+                        (click)="goBack()"
+                        class="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-950"
+                    >
+                        <mat-icon
+                            aria-hidden="true"
+                            class="!h-4 !w-4 !text-[16px]"
+                            svgIcon="heroicons_outline:arrow-left"
+                        ></mat-icon>
+                        <span>{{ t('smartAccessProjects.staff.goBack') }}</span>
                     </button>
+
                     @if (canInvite()) {
                         <button
-                            mat-flat-button
-                            color="primary"
                             type="button"
                             [disabled]="isSavingDisabled"
                             (click)="createMembers()"
+                            class="inline-flex min-h-[40px] min-w-[160px] items-center justify-center gap-2 rounded-xl bg-zinc-950 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-950"
                         >
                             @if (!saving()) {
-                                {{ t('smartAccessProjects.staff.sendInvitations') }}
+                                <span>{{ t('smartAccessProjects.staff.sendInvitations') }}</span>
+                                @if (selectedCount > 0) {
+                                    <span
+                                        class="inline-flex min-w-[20px] items-center justify-center rounded-full bg-white/20 px-1.5 py-0.5 text-xs font-semibold tabular-nums dark:bg-zinc-950/15"
+                                    >
+                                        {{ selectedCount }}
+                                    </span>
+                                }
                             } @else {
-                                <mat-progress-spinner diameter="20" mode="indeterminate"></mat-progress-spinner>
+                                <span
+                                    aria-hidden="true"
+                                    class="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                                ></span>
                             }
                         </button>
                     }
                 </footer>
             }
-        </div>
+        </main>
     </div>
 </ng-container>

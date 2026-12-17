@@ -1,31 +1,38 @@
 <div
     *ngIf="isOpen"
-    class="dialog-backdrop fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="plan-change-dialog-title"
+    class="dialog-backdrop fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-sm"
     (click)="onBackdropClick($event)"
 >
     <div
-        class="relative w-full max-w-3xl overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xl dark:border-gray-800 dark:bg-gray-900"
+        class="relative max-h-[92dvh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-2xl border border-zinc-200/85 bg-white shadow-xl dark:border-zinc-800 dark:bg-zinc-900"
     >
         <button
             type="button"
-            class="absolute top-4 right-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg text-stone-500 transition hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-gray-800"
+            aria-label="Close dialog"
+            class="absolute top-4 right-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-zinc-100"
             (click)="onCancel()"
         >
-            <mat-icon class="!h-4 !w-4 !text-base">close</mat-icon>
+            <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">close</mat-icon>
         </button>
 
         <div class="grid grid-cols-1 md:grid-cols-[1.05fr_1fr]">
             <!-- LEFT: Plan Details -->
             <div
-                class="border-b border-stone-200 p-6 md:border-b-0 md:border-r dark:border-gray-800"
+                class="border-b border-zinc-200/85 p-6 md:border-b-0 md:border-r dark:border-zinc-800"
             >
-                <div class="flex items-center gap-3">
-                    <h2 class="text-xl font-semibold tracking-tight text-stone-950 dark:text-white">
+                <div class="flex flex-wrap items-center gap-2.5 pr-8">
+                    <h2
+                        id="plan-change-dialog-title"
+                        class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white"
+                    >
                         {{ formattedPlan?.name }}
                     </h2>
                     <span
                         *ngIf="formattedPlan?.interval"
-                        class="inline-flex rounded-full border border-stone-200 bg-stone-100 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider text-stone-600 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-300"
+                        class="inline-flex rounded-full border border-zinc-200/90 bg-zinc-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300"
                     >
                         {{
                             formattedPlan?.interval === 'year'
@@ -35,39 +42,40 @@
                     </span>
                 </div>
 
-                <p class="mt-2 text-sm text-stone-500 dark:text-stone-400">
+                <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
                     {{ reviewPlanTranslocoKey | transloco }}
                 </p>
 
                 <div
                     *ngIf="formattedPlan?.interval === 'year'"
-                    class="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/30 dark:text-emerald-300"
+                    class="mt-4 inline-flex items-center gap-1.5 rounded-full border border-emerald-200/90 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/40 dark:text-emerald-300"
                 >
-                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">savings</mat-icon>
+                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" aria-hidden="true">savings</mat-icon>
                     <span>{{ 'subscriptionPlans.dialog.twoMonthsFree' | transloco }}</span>
                 </div>
 
                 <div class="mt-6">
                     <h3
-                        class="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                        class="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                     >
                         {{ 'subscriptionPlans.dialog.whatsIncluded' | transloco }}
                     </h3>
 
-                    <div class="mt-3 space-y-2" *ngIf="hasMeaningfulBenefits">
+                    <div class="mt-3 space-y-2.5" *ngIf="hasMeaningfulBenefits">
                         <ng-container *ngFor="let benefit of formattedPlan?.benefits">
                             <div
                                 *ngIf="benefit.key !== 'OCR'"
-                                class="flex items-start gap-2 text-sm text-stone-700 dark:text-stone-200"
+                                class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-200"
                             >
                                 <mat-icon
-                                    class="!h-4 !w-4 !text-base text-emerald-600 dark:text-emerald-400"
+                                    class="!h-4 !w-4 shrink-0 !text-base text-emerald-600 dark:text-emerald-400"
+                                    aria-hidden="true"
                                     >check_circle</mat-icon
                                 >
                                 <span>{{ 'pricing.' + benefit.key | transloco }}</span>
                                 <span
                                     *ngIf="benefit.value"
-                                    class="ml-auto text-xs font-medium text-stone-500 dark:text-stone-400"
+                                    class="ml-auto font-medium tabular-nums text-xs text-zinc-500 dark:text-zinc-400"
                                     >{{ benefit.value }}</span
                                 >
                             </div>
@@ -75,15 +83,16 @@
                     </div>
 
                     <div *ngIf="!hasMeaningfulBenefits" class="mt-3">
-                        <p class="text-sm leading-6 text-stone-500 dark:text-stone-400">
+                        <p class="text-sm leading-6 text-zinc-500 dark:text-zinc-400">
                             {{ 'subscriptionPlans.dialog.includedFallback' | transloco }}
                         </p>
                         <div class="mt-3 space-y-2">
                             <div
-                                class="flex items-start gap-2 text-sm text-stone-700 dark:text-stone-200"
+                                class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-200"
                             >
                                 <mat-icon
-                                    class="!h-4 !w-4 !text-base text-emerald-600 dark:text-emerald-400"
+                                    class="!h-4 !w-4 shrink-0 !text-base text-emerald-600 dark:text-emerald-400"
+                                    aria-hidden="true"
                                     >check_circle</mat-icon
                                 >
                                 <span>{{
@@ -91,10 +100,11 @@
                                 }}</span>
                             </div>
                             <div
-                                class="flex items-start gap-2 text-sm text-stone-700 dark:text-stone-200"
+                                class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-200"
                             >
                                 <mat-icon
-                                    class="!h-4 !w-4 !text-base text-emerald-600 dark:text-emerald-400"
+                                    class="!h-4 !w-4 shrink-0 !text-base text-emerald-600 dark:text-emerald-400"
+                                    aria-hidden="true"
                                     >check_circle</mat-icon
                                 >
                                 <span>{{
@@ -105,22 +115,22 @@
                         <button
                             type="button"
                             *ngIf="hasBetterDiscountOptions"
-                            class="mt-4 inline-flex items-center gap-2 text-sm font-medium text-stone-950 underline-offset-4 hover:underline dark:text-white"
+                            class="mt-4 inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold text-zinc-900 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:text-white dark:focus-visible:ring-zinc-100"
                             (click)="onCompareDiscountedPlans()"
                         >
                             <span>{{
                                 'subscriptionPlans.dialog.compareDiscountedPlansShort' | transloco
                             }}</span>
-                            <mat-icon class="!h-4 !w-4 !text-base">arrow_forward</mat-icon>
+                            <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">arrow_forward</mat-icon>
                         </button>
                     </div>
                 </div>
             </div>
 
             <!-- RIGHT: Order Summary -->
-            <div class="bg-stone-50/60 p-6 dark:bg-gray-950/40">
+            <div class="bg-zinc-50/75 p-6 dark:bg-zinc-950/60">
                 <h3
-                    class="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                    class="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                 >
                     {{ 'subscriptionPlans.dialog.orderSummary' | transloco }}
                 </h3>
@@ -129,23 +139,23 @@
                     <ng-container
                         *ngIf="!formattedPlan?.showUsageEstimateSummary; else dialogUsageHero"
                     >
-                        <div class="flex items-baseline justify-between">
-                            <span class="text-sm text-stone-700 dark:text-stone-200">
+                        <div class="flex items-baseline justify-between gap-2">
+                            <span class="text-sm text-zinc-700 dark:text-zinc-200">
                                 {{ formattedPlan?.name }}
                                 {{ 'subscriptionPlans.dialog.planLabel' | transloco }}
                             </span>
                             <span
-                                class="text-2xl font-bold tracking-tight text-stone-950 dark:text-white"
+                                class="text-2xl font-bold tabular-nums tracking-tight text-zinc-900 dark:text-white"
                                 >${{ formattedPlan?.amountByMonth | number: '1.0-0'
                                 }}<span
-                                    class="ml-0.5 text-xs font-medium text-stone-500 dark:text-stone-400"
+                                    class="ml-0.5 text-xs font-medium text-zinc-500 dark:text-zinc-400"
                                     >/{{ 'subscriptionPlans.interval.month' | transloco }}</span
                                 ></span
                             >
                         </div>
                         <p
                             *ngIf="formattedPlan?.interval === 'year'"
-                            class="mt-2 text-xs text-stone-500 dark:text-stone-400"
+                            class="mt-2 text-xs tabular-nums text-zinc-500 dark:text-zinc-400"
                         >
                             {{ 'subscriptionPlans.dialog.monthlyEquivalent' | transloco }}: ${{
                                 formattedPlan?.amountByMonth | number: '1.2-2'
@@ -154,34 +164,34 @@
                     </ng-container>
                     <ng-template #dialogUsageHero>
                         <span
-                            class="block text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                            class="block text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                         >
                             {{ 'subscriptionPlans.requestSlider.estimatedTotal' | transloco }}
                         </span>
                         <div class="mt-2 flex items-baseline gap-1">
-                            <span class="text-lg font-semibold text-stone-700 dark:text-stone-200"
+                            <span class="text-lg font-semibold text-zinc-700 dark:text-zinc-200"
                                 >$</span
                             >
                             <span
-                                class="text-4xl font-bold tracking-tight text-stone-950 dark:text-white"
+                                class="text-4xl font-bold tabular-nums tracking-tight text-zinc-900 dark:text-white"
                                 >{{ formattedPlan?.estimatedTotal | number: '1.0-0' }}</span
                             >
-                            <span class="text-sm text-stone-500 dark:text-stone-400"
+                            <span class="text-sm text-zinc-500 dark:text-zinc-400"
                                 >/{{ 'subscriptionPlans.interval.month' | transloco }}</span
                             >
                         </div>
-                        <p class="mt-2 text-xs text-stone-500 dark:text-stone-400">
+                        <p class="mt-2 text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
                             ~{{ formatNumber(formattedPlan?.requestsPerMonth) }}
                             {{ 'subscriptionPlans.requestSlider.requests' | transloco }}
                             ·
-                            <span class="font-semibold text-stone-800 dark:text-stone-100"
+                            <span class="font-semibold text-zinc-900 dark:text-zinc-100"
                                 >${{ formattedPlan?.effectiveCostPerReq | number: '1.2-4' }}</span
                             >
                             {{ 'subscriptionPlans.requestSlider.perRequest' | transloco }}
                         </p>
                         <p
                             *ngIf="formattedPlan?.includedRequests"
-                            class="mt-1 text-xs text-stone-500 dark:text-stone-400"
+                            class="mt-1 text-xs tabular-nums text-zinc-500 dark:text-zinc-400"
                         >
                             {{
                                 'subscriptionPlans.card.includes'
@@ -195,13 +205,13 @@
                         </p>
                         <p
                             *ngIf="recommendedPlanName && recommendedPlanName === newPlan?.name"
-                            class="mt-2 text-xs font-medium text-emerald-700 dark:text-emerald-300"
+                            class="mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400"
                         >
                             {{ 'subscriptionPlans.card.lowestForVolume' | transloco }}
                         </p>
                         <p
                             *ngIf="costDeltaVsBest > 0 && recommendedPlanName"
-                            class="mt-2 text-xs font-medium text-amber-700 dark:text-amber-400"
+                            class="mt-2 text-xs font-medium tabular-nums text-indigo-700 dark:text-indigo-300"
                         >
                             {{
                                 'subscriptionPlans.card.deltaVsBest'
@@ -216,7 +226,7 @@
                         </p>
                         <p
                             *ngIf="formattedPlan?.interval === 'year'"
-                            class="mt-2 text-xs italic text-stone-500 dark:text-stone-400"
+                            class="mt-2 text-xs italic text-zinc-500 dark:text-zinc-400"
                         >
                             {{ 'subscriptionPlans.billedAnnually' | transloco }}
                         </p>
@@ -225,24 +235,25 @@
 
                 <p
                     *ngIf="formattedPlan?.showUsageEstimateSummary"
-                    class="mt-3 text-xs text-stone-500 dark:text-stone-400"
+                    class="mt-3 text-xs text-zinc-500 dark:text-zinc-400"
                 >
                     {{ 'subscriptionPlans.dialog.usageNote' | transloco }}
                 </p>
 
+                <!-- Bring-Back Promo Callout (Indigo/Blue Enterprise Gradient) -->
                 <div
                     *ngIf="showBringBackPromo"
-                    class="mt-4 rounded-xl border border-amber-200/90 bg-gradient-to-br from-amber-50 via-white to-orange-50/80 p-3.5 dark:border-amber-900/60 dark:from-amber-950/40 dark:via-gray-950 dark:to-gray-950"
+                    class="mt-4 rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white p-3.5 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900"
                 >
                     <div class="flex items-start gap-2.5">
                         <div
-                            class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-600/15 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300"
+                            class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-indigo-200/80 bg-indigo-100/80 text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/70 dark:text-indigo-300"
                         >
-                            <mat-icon class="!h-4 !w-4 !text-base">local_offer</mat-icon>
+                            <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">local_offer</mat-icon>
                         </div>
                         <div class="min-w-0 space-y-1.5">
                             <p
-                                class="inline-flex rounded-full border border-amber-200/90 bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-950 dark:border-amber-800 dark:bg-amber-900/50 dark:text-amber-200"
+                                class="inline-flex rounded-full border border-indigo-200/90 bg-white/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-indigo-800 dark:border-indigo-800/70 dark:bg-indigo-950/70 dark:text-indigo-200"
                             >
                                 {{
                                     'subscriptionPlans.dialog.bringBack.badge'
@@ -250,7 +261,7 @@
                                 }}
                             </p>
                             <p
-                                class="text-sm font-semibold leading-snug text-amber-950 dark:text-amber-50"
+                                class="text-sm font-semibold tabular-nums leading-snug text-zinc-900 dark:text-white"
                             >
                                 {{
                                     'subscriptionPlans.dialog.bringBack.payReceive'
@@ -263,7 +274,7 @@
                                 }}
                             </p>
                             <p
-                                class="text-xs leading-relaxed text-amber-900/90 dark:text-amber-100/85"
+                                class="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300"
                             >
                                 {{
                                     'subscriptionPlans.dialog.bringBack.note'
@@ -280,25 +291,25 @@
 
                 <!-- Dates -->
                 <div
-                    class="mt-5 grid grid-cols-2 gap-2 rounded-xl border border-stone-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900/60"
+                    class="mt-5 grid grid-cols-2 gap-2 rounded-xl border border-zinc-200/85 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/80"
                 >
                     <div>
                         <span
-                            class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                            class="block text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                         >
                             {{ 'subscriptionPlans.dialog.starts' | transloco }}
                         </span>
-                        <span class="mt-1 block text-xs font-medium text-stone-900 dark:text-white">
+                        <span class="mt-1 block text-xs font-medium tabular-nums text-zinc-900 dark:text-white">
                             {{ formattedPlan?.startDate | date: 'mediumDate' }}
                         </span>
                     </div>
                     <div>
                         <span
-                            class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                            class="block text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                         >
                             {{ 'subscriptionPlans.dialog.renews' | transloco }}
                         </span>
-                        <span class="mt-1 block text-xs font-medium text-stone-900 dark:text-white">
+                        <span class="mt-1 block text-xs font-medium tabular-nums text-zinc-900 dark:text-white">
                             {{ formattedPlan?.endDate | date: 'mediumDate' }}
                         </span>
                     </div>
@@ -307,44 +318,44 @@
                 <!-- Plan change indicator -->
                 <div
                     *ngIf="currentPlan"
-                    class="mt-4 flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white p-3 text-xs dark:border-gray-800 dark:bg-gray-900/60"
+                    class="mt-4 flex items-center justify-between gap-3 rounded-xl border border-zinc-200/85 bg-white p-3 text-xs dark:border-zinc-800 dark:bg-zinc-900/80"
                 >
                     <div class="flex flex-col">
                         <span
-                            class="text-[10px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                            class="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                             >{{ 'subscriptionPlans.dialog.from' | transloco }}</span
                         >
-                        <span class="mt-0.5 text-sm font-medium text-stone-900 dark:text-white">{{
+                        <span class="mt-0.5 text-sm font-medium text-zinc-900 dark:text-white">{{
                             currentPlan?.name || ''
                         }}</span>
                     </div>
-                    <mat-icon class="!h-4 !w-4 !text-base text-stone-400 dark:text-stone-300">arrow_forward</mat-icon>
+                    <mat-icon class="!h-4 !w-4 !text-base text-zinc-400 dark:text-zinc-500" aria-hidden="true">arrow_forward</mat-icon>
                     <div class="flex flex-col text-right">
                         <span
-                            class="text-[10px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                            class="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
                             >{{ 'subscriptionPlans.dialog.to' | transloco }}</span
                         >
-                        <span class="mt-0.5 text-sm font-medium text-stone-900 dark:text-white">{{
+                        <span class="mt-0.5 text-sm font-medium text-zinc-900 dark:text-white">{{
                             formattedPlan?.name
                         }}</span>
                     </div>
                 </div>
 
-                <p class="mt-4 text-xs text-stone-500 dark:text-stone-400">
+                <p class="mt-4 text-xs text-zinc-500 dark:text-zinc-400">
                     {{ 'subscriptionPlans.dialog.cancelNote' | transloco }}
                 </p>
 
                 <div class="mt-5 flex gap-2">
                     <button
                         type="button"
-                        class="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-stone-200 px-4 text-sm font-medium text-stone-700 transition hover:bg-stone-50 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
+                        class="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-zinc-200/90 bg-white px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus-visible:ring-zinc-100"
                         (click)="onCancel()"
                     >
                         {{ 'subscriptionPlans.dialog.cancel' | transloco }}
                     </button>
                     <button
                         type="button"
-                        class="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-stone-950 px-4 text-sm font-semibold text-white transition hover:bg-stone-800 dark:bg-white dark:text-stone-950 dark:hover:bg-stone-200"
+                        class="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-zinc-900 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-900"
                         (click)="onConfirm()"
                     >
                         {{ confirmActionTranslocoKey | transloco }}
@@ -352,9 +363,9 @@
                 </div>
 
                 <div
-                    class="mt-4 flex items-center gap-2 text-[11px] text-stone-500 dark:text-stone-400"
+                    class="mt-4 flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400"
                 >
-                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">lock</mat-icon>
+                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" aria-hidden="true">lock</mat-icon>
                     <span>{{ 'subscriptionPlans.dialog.secureTransaction' | transloco }}</span>
                 </div>
             </div>

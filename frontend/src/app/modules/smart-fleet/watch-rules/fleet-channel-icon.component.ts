@@ -2,14 +2,14 @@ import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { FleetChannel } from '../smart-fleet.service';
 
-/** Tinted tile behind a channel icon when the button is not selected. */
+/** Subtle monochrome surface with semantic icon tint behind a channel icon. */
 export function fleetChannelTone(channel: FleetChannel): string {
     const tones: Record<FleetChannel, string> = {
-        email: 'bg-sky-100 text-sky-700 dark:bg-sky-400/25 dark:text-sky-100',
-        webhook: 'bg-violet-100 text-violet-700 dark:bg-violet-400/25 dark:text-violet-100',
-        inApp: 'bg-amber-100 text-amber-800 dark:bg-amber-400/25 dark:text-amber-100',
-        sms: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-400/25 dark:text-indigo-100',
-        whatsapp: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-400/25 dark:text-emerald-100',
+        email: 'border border-zinc-200/80 bg-zinc-100 text-blue-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-blue-400',
+        webhook: 'border border-zinc-200/80 bg-zinc-100 text-indigo-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-indigo-400',
+        inApp: 'border border-zinc-200/80 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200',
+        sms: 'border border-zinc-200/80 bg-zinc-100 text-slate-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-slate-300',
+        whatsapp: 'border border-zinc-200/80 bg-zinc-100 text-emerald-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-emerald-400',
     };
 
     return tones[channel];
@@ -22,7 +22,7 @@ export function fleetChannelTone(channel: FleetChannel): string {
     template: `
         <svg
             *ngIf="channel === 'email'"
-            class="h-6 w-6"
+            class="h-5 w-5"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -34,7 +34,7 @@ export function fleetChannelTone(channel: FleetChannel): string {
         </svg>
         <svg
             *ngIf="channel === 'webhook'"
-            class="h-6 w-6"
+            class="h-5 w-5"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -48,7 +48,7 @@ export function fleetChannelTone(channel: FleetChannel): string {
         </svg>
         <svg
             *ngIf="channel === 'inApp'"
-            class="h-6 w-6"
+            class="h-5 w-5"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -60,7 +60,7 @@ export function fleetChannelTone(channel: FleetChannel): string {
         </svg>
         <svg
             *ngIf="channel === 'sms'"
-            class="h-6 w-6"
+            class="h-5 w-5"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -71,7 +71,7 @@ export function fleetChannelTone(channel: FleetChannel): string {
         </svg>
         <svg
             *ngIf="channel === 'whatsapp'"
-            class="h-6 w-6"
+            class="h-5 w-5"
             viewBox="0 0 24 24"
             fill="currentColor"
             aria-hidden="true"

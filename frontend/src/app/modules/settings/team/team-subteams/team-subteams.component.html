@@ -2,48 +2,47 @@
     <!-- Header + Create CTA -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="min-w-0 flex-1">
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+            <h2 class="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white">
                 {{ 'staffRbac.teams.title' | transloco }}
             </h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400">
+            <p class="text-sm text-zinc-500 dark:text-zinc-400">
                 {{ 'staffRbac.teams.subtitle' | transloco }}
             </p>
         </div>
         <button
             *hasStaffPermission="'team.create'"
-            mat-flat-button
-            color="primary"
-            class="shrink-0 whitespace-nowrap !px-4 !rounded-lg"
+            type="button"
+            class="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-zinc-900 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
             (click)="openTeamModal()"
         >
-            <mat-icon class="!w-4 !h-4 !text-[16px] !mr-1.5">add</mat-icon>
+            <mat-icon class="!w-4 !h-4 !text-[16px] !text-white dark:!text-zinc-900">add</mat-icon>
             {{ 'staffRbac.teams.createBtn' | transloco }}
         </button>
     </div>
 
     <!-- Summary Strip -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4">
-            <div class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+        <div class="rounded-2xl border border-zinc-200/85 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 shadow-sm p-4">
+            <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                 {{ 'staffRbac.teams.totalTeams' | transloco }}
             </div>
-            <div class="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
+            <div class="mt-1 text-2xl font-semibold text-zinc-900 dark:text-white tabular-nums">
                 {{ teams().length }}
             </div>
         </div>
-        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4">
-            <div class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+        <div class="rounded-2xl border border-zinc-200/85 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 shadow-sm p-4">
+            <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                 {{ 'staffRbac.teams.allocatedCap' | transloco }}
             </div>
-            <div class="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
+            <div class="mt-1 text-2xl font-semibold text-zinc-900 dark:text-white tabular-nums">
                 ${{ totalMonthlyCap() | number : '1.2-2' }}
             </div>
         </div>
-        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4">
-            <div class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+        <div class="rounded-2xl border border-zinc-200/85 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 shadow-sm p-4">
+            <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                 {{ 'staffRbac.teams.spendThisMonth' | transloco }}
             </div>
-            <div class="mt-1 text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+            <div class="mt-1 text-2xl font-semibold text-indigo-600 dark:text-indigo-400 tabular-nums">
                 ${{ totalCurrentSpend() | number : '1.2-2' }}
             </div>
         </div>
@@ -54,25 +53,25 @@
             <mat-spinner diameter="32"></mat-spinner>
         </div>
     } @else if (teams().length === 0) {
-        <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-10 text-center">
-            <mat-icon class="!w-12 !h-12 !text-[48px] text-slate-300 dark:text-slate-600 mb-3">groups</mat-icon>
-            <h3 class="text-base font-semibold text-slate-900 dark:text-white">
+        <div class="rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900/90 p-10 text-center">
+            <mat-icon class="!w-12 !h-12 !text-[48px] text-zinc-300 dark:text-zinc-600 mb-3">groups</mat-icon>
+            <h3 class="text-base font-semibold text-zinc-900 dark:text-white">
                 {{ 'staffRbac.teams.emptyTitle' | transloco }}
             </h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+            <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1 max-w-md mx-auto">
                 {{ 'staffRbac.teams.emptyDesc' | transloco }}
             </p>
         </div>
     } @else {
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             @for (team of teams(); track team._id) {
-                <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 flex flex-col gap-4">
+                <div class="rounded-2xl border border-zinc-200/85 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 shadow-sm p-5 flex flex-col gap-4">
                     <div class="flex items-start justify-between gap-3">
                         <div class="flex items-start gap-3 min-w-0">
                             <span class="w-3 h-3 rounded-full mt-1.5 shrink-0" [ngClass]="dotClass(team.color)"></span>
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h3 class="text-base font-semibold text-slate-900 dark:text-white truncate">
+                                    <h3 class="text-base font-semibold text-zinc-900 dark:text-white truncate">
                                         {{ team.name }}
                                     </h3>
                                     <span
@@ -85,12 +84,12 @@
                                     >
                                         {{ (team.status === 'paused' ? 'staffRbac.teams.statusPaused' : 'staffRbac.teams.statusActive') | transloco }}
                                     </span>
-                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
                                         {{ team.budgetEnforcement === 'soft' ? ('staffRbac.teams.softCap' | transloco) : ('staffRbac.teams.hardCap' | transloco) }}
                                     </span>
                                     @if (team.endpointPolicy && team.endpointPolicy.mode !== 'all') {
                                         <span
-                                            class="px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1"
+                                            class="px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1 tabular-nums"
                                             [ngClass]="
                                                 team.endpointPolicy.mode === 'blocklist'
                                                     ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
@@ -109,7 +108,7 @@
                                         </span>
                                     }
                                     @if ((team.budget?.featureBudgets?.length || team.featureBudgets?.length || 0) > 0) {
-                                        <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 inline-flex items-center gap-1">
+                                        <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200/80 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-900/60 inline-flex items-center gap-1 tabular-nums">
                                             <mat-icon class="!w-3 !h-3 !text-[12px]">savings</mat-icon>
                                             {{
                                                 'staffRbac.endpoints.badgeCaps'
@@ -124,14 +123,14 @@
                                         </span>
                                     }
                                     @if (parentTeamName(team); as pName) {
-                                        <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-cyan-50 text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-300 inline-flex items-center gap-1">
+                                        <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 inline-flex items-center gap-1">
                                             <mat-icon class="!w-3 !h-3 !text-[12px]">account_tree</mat-icon>
                                             {{ pName }}
                                         </span>
                                     }
                                 </div>
                                 @if (team.description) {
-                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 line-clamp-2">
                                         {{ team.description }}
                                     </p>
                                 }
@@ -139,7 +138,7 @@
                         </div>
 
                         <button mat-icon-button [matMenuTriggerFor]="teamMenu">
-                            <mat-icon class="text-slate-400">more_vert</mat-icon>
+                            <mat-icon class="text-zinc-400">more_vert</mat-icon>
                         </button>
                         <mat-menu #teamMenu="matMenu">
                             <button *hasStaffPermission="'team.update'" mat-menu-item (click)="openTeamModal(team)">
@@ -170,19 +169,19 @@
                     </div>
 
                     <!-- Budget Progress -->
-                    <div class="rounded-xl bg-slate-50 dark:bg-slate-800/50 p-3.5 space-y-2">
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="font-medium text-slate-600 dark:text-slate-300">
+                    <div class="rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/70 dark:border-zinc-800 p-3.5 space-y-2">
+                        <div class="flex items-center justify-between text-xs tabular-nums">
+                            <span class="font-medium text-zinc-600 dark:text-zinc-300">
                                 {{ 'staffRbac.teams.monthlyUsage' | transloco }}
                             </span>
                             @if (team.budget?.effectiveCap != null) {
-                                <span class="font-semibold text-slate-900 dark:text-white">
+                                <span class="font-semibold text-zinc-900 dark:text-white">
                                     ${{ (team.budget?.currentPeriodUsage ?? team.currentPeriodUsage) | number : '1.2-2' }}
                                     /
                                     ${{ team.budget?.effectiveCap | number : '1.2-2' }} USD
                                 </span>
                             } @else {
-                                <span class="font-semibold text-slate-700 dark:text-slate-200">
+                                <span class="font-semibold text-zinc-700 dark:text-zinc-200">
                                     ${{ (team.budget?.currentPeriodUsage ?? team.currentPeriodUsage) | number : '1.2-2' }}
                                     · {{ 'staffRbac.teams.unlimited' | transloco }}
                                 </span>
@@ -190,7 +189,7 @@
                         </div>
 
                         @if (team.budget?.effectiveCap != null) {
-                            <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                            <div class="h-2 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
                                 <div
                                     class="h-full rounded-full transition-all"
                                     [ngClass]="progressBarClass(team)"
@@ -199,7 +198,7 @@
                             </div>
                         }
 
-                        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">
                             <div class="flex items-center gap-2">
                                 <span>
                                     <mat-icon class="!w-3.5 !h-3.5 !text-[14px] align-middle mr-0.5">person</mat-icon>
@@ -252,9 +251,9 @@
 
 <!-- Create / Edit Team Dialog -->
 <ng-template #teamFormDialog>
-    <div class="p-6 max-h-[88vh] overflow-y-auto space-y-4 bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-700/80">
+    <div class="p-6 max-h-[88vh] overflow-y-auto space-y-4 bg-white dark:bg-zinc-900 border border-zinc-200/85 dark:border-zinc-800">
         <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+            <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">
                 {{ (editingTeam ? 'staffRbac.teams.editModalTitle' : 'staffRbac.teams.createModalTitle') | transloco }}
             </h2>
             <button mat-icon-button type="button" (click)="closeModal()"><mat-icon>close</mat-icon></button>

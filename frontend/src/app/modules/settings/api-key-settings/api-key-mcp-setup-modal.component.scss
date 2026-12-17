@@ -12,7 +12,7 @@
     align-items: center;
     gap: 0.625rem;
     min-width: 0;
-    color: rgb(120 113 108);
+    color: rgb(113 113 122);
 }
 
 .mcp-setup-step__index {
@@ -22,7 +22,7 @@
     width: 1.75rem;
     height: 1.75rem;
     border-radius: 9999px;
-    border: 1px solid rgb(214 211 209);
+    border: 1px solid rgb(212 212 216);
     font-size: 0.75rem;
     font-weight: 700;
     flex-shrink: 0;
@@ -36,13 +36,13 @@
 
 .mcp-setup-step.is-active,
 .mcp-setup-step.is-complete {
-    color: rgb(67 56 202);
+    color: rgb(24 24 27);
 }
 
 .mcp-setup-step.is-active .mcp-setup-step__index,
 .mcp-setup-step.is-complete .mcp-setup-step__index {
-    border-color: rgb(79 70 229);
-    background: rgb(79 70 229);
+    border-color: rgb(24 24 27);
+    background: rgb(24 24 27);
     color: white;
 }
 
@@ -54,10 +54,21 @@
 }
 
 .dark .mcp-setup-step {
-    color: rgb(168 162 158);
+    color: rgb(161 161 170);
+}
+
+.dark .mcp-setup-step__index {
+    border-color: rgb(63 63 70);
 }
 
 .dark .mcp-setup-step.is-active,
 .dark .mcp-setup-step.is-complete {
-    color: rgb(165 180 252);
+    color: rgb(244 244 245);
+}
+
+.dark .mcp-setup-step.is-active .mcp-setup-step__index,
+.dark .mcp-setup-step.is-complete .mcp-setup-step__index {
+    border-color: rgb(244 244 245);
+    background: rgb(244 244 245);
+    color: rgb(24 24 27);
 }

@@ -54,26 +54,26 @@ export interface SendSampleModalResult {
         TranslocoModule,
     ],
     template: `
-        <div class="flex flex-col w-full max-w-lg">
+        <div class="flex flex-col w-full max-w-lg bg-white dark:bg-zinc-900">
             <!-- Header -->
             <div class="px-6 pt-6 pb-4">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div
-                            class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/25"
+                            class="w-11 h-11 rounded-xl bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center shadow-xs"
                         >
-                            <mat-icon class="!w-6 !h-6 text-white icon-size-6">send</mat-icon>
+                            <mat-icon class="!w-5 !h-5 !text-[20px] !text-white dark:!text-zinc-900">send</mat-icon>
                         </div>
                         <div>
-                            <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+                            <h2 class="text-lg font-bold tracking-tight text-zinc-900 dark:text-white">
                                 {{ (isSample ? 'smartReport.sendSampleReport' : 'smartReport.sendReport') | transloco }}
                             </h2>
-                            <p class="text-sm text-slate-500 dark:text-slate-400">
+                            <p class="text-sm text-zinc-500 dark:text-zinc-400">
                                 {{ 'smartReport.enterRecipientsAndSubject' | transloco }}
                             </p>
                         </div>
                     </div>
-                    <button mat-icon-button (click)="onCancel()" class="!-mr-2">
+                    <button mat-icon-button (click)="onCancel()" class="!-mr-2 text-zinc-500 dark:text-zinc-400">
                         <mat-icon>close</mat-icon>
                     </button>
                 </div>
@@ -104,8 +104,8 @@ export interface SendSampleModalResult {
                 </mat-form-field>
 
                 @if (allowSendAll) {
-                    <div class="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-                        <p class="mb-3 text-sm text-slate-600 dark:text-slate-400">
+                    <div class="rounded-xl border border-zinc-200/90 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-950/60">
+                        <p class="mb-3 text-sm text-zinc-600 dark:text-zinc-400">
                             {{ 'smartReport.emailScopeHint' | transloco }}
                         </p>
                         <mat-radio-group formControlName="emailScope" class="flex flex-col gap-2">
@@ -125,18 +125,20 @@ export interface SendSampleModalResult {
                     </div>
                 }
 
-                <div class="flex gap-3 pt-2 justify-end border-t border-slate-200 dark:border-slate-700">
-                    <button mat-button type="button" (click)="onCancel()" class="!text-slate-600">
+                <div class="flex gap-2.5 pt-3 justify-end border-t border-zinc-200/85 dark:border-zinc-800">
+                    <button
+                        type="button"
+                        (click)="onCancel()"
+                        class="inline-flex min-h-10 items-center justify-center rounded-xl border border-zinc-200/90 bg-white px-4 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                    >
                         {{ 'smartReport.cancel' | transloco }}
                     </button>
                     <button
-                        mat-flat-button
-                        color="primary"
                         type="submit"
                         [disabled]="form.invalid || form.pending"
-                        class="!rounded-xl !bg-indigo-600 !text-white"
+                        class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-4 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                     >
-                        <mat-icon class="!w-4 !h-4 mr-1">send</mat-icon>
+                        <mat-icon class="!w-4 !h-4 !text-[16px] !text-white dark:!text-zinc-900">send</mat-icon>
                         {{ (isSample ? 'smartReport.sendSample' : 'smartReport.sendReport') | transloco }}
                     </button>
                 </div>

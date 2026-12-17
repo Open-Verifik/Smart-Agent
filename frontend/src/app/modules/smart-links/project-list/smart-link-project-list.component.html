@@ -1,274 +1,352 @@
 <ng-container *transloco="let t">
-    <div class="page">
-        <div class="inner">
-            <header class="hero">
-                <div class="hero-icon">
-                    <mat-icon svgIcon="heroicons_outline:link"></mat-icon>
-                </div>
-                <div>
-                    <h1 class="title">{{ t('smartLinks.list.title') }}</h1>
-                    <p class="subtitle">{{ t('smartLinks.list.subtitle') }}</p>
-                </div>
-            </header>
+    <div class="flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
+        <!-- Unified Monochrome Command Header -->
+        <header class="border-b border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+            <div class="mx-auto max-w-6xl px-5 py-5 md:px-8 md:py-6">
+                <nav
+                    aria-label="Breadcrumb"
+                    class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400"
+                >
+                    <a
+                        routerLink="/chat"
+                        class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
+                    >
+                        Verifik
+                    </a>
+                    <mat-icon class="!mx-1.5 !h-4 !w-4 !text-[16px] text-zinc-400" aria-hidden="true">
+                        chevron_right
+                    </mat-icon>
+                    <span class="text-zinc-600 dark:text-zinc-400">{{ t('nav.smart_links') }}</span>
+                    <mat-icon class="!mx-1.5 !h-4 !w-4 !text-[16px] text-zinc-400" aria-hidden="true">
+                        chevron_right
+                    </mat-icon>
+                    <span class="font-semibold text-zinc-900 dark:text-white" aria-current="page">
+                        {{ t('smartLinks.list.title') }}
+                    </span>
+                </nav>
 
-            <div class="crumb">
-                <a routerLink="/chat" class="crumb-link">Verifik</a>
-                <span class="crumb-sep">/</span>
-                <span class="crumb-here">{{ t('nav.smart_links') }}</span>
-                <span class="crumb-sep">/</span>
-                <span class="crumb-here">{{ t('smartLinks.list.title') }}</span>
-            </div>
-
-            <div class="mb-4 flex flex-wrap items-center justify-end gap-3">
-                <app-team-filter-select
-                    [value]="selectedTeam()"
-                    (valueChange)="onTeamFilterChange($event)"
-                    (teamsLoaded)="availableTeams.set($event)"
-                ></app-team-filter-select>
-            </div>
-
-            @if (!isAuthenticated()) {
-                <div class="empty-hero-card">
-                    <div class="empty-hero-icon">
-                        <mat-icon svgIcon="heroicons_outline:link"></mat-icon>
-                    </div>
-                    <h2 class="empty-hero-title">{{ t('smartLinks.list.emptyTitle') }}</h2>
-                    <p class="empty-hero-text">{{ t('smartLinks.list.emptySubtitle') }}</p>
-                    <div class="mt-6 flex flex-wrap justify-center gap-3">
-                        <button
-                            mat-flat-button
-                            color="primary"
-                            type="button"
-                            class="empty-hero-cta"
-                            (click)="promptSignIn()"
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex min-w-0 items-center gap-3.5">
+                        <div
+                            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200/90 bg-zinc-900 text-white shadow-xs dark:border-zinc-700 dark:bg-zinc-100 dark:text-zinc-900"
                         >
-                            {{ t('smartLinks.list.signInCta') }}
-                        </button>
+                            <mat-icon
+                                class="!h-5 !w-5 !text-white dark:!text-zinc-900"
+                                svgIcon="heroicons_outline:link"
+                            ></mat-icon>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <h1 class="m-0 text-xl font-semibold tracking-tight text-zinc-900 dark:text-white md:text-2xl">
+                                    {{ t('smartLinks.list.title') }}
+                                </h1>
+                                @if (isAuthenticated() && !loading() && projects().length > 0) {
+                                    <span
+                                        class="inline-flex items-center rounded-full border border-zinc-200/90 bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                    >
+                                        {{ projects().length }}
+                                    </span>
+                                }
+                            </div>
+                            <p class="mt-0.5 mb-0 text-xs text-zinc-500 dark:text-zinc-400 sm:text-sm">
+                                {{ t('smartLinks.list.subtitle') }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+                        <app-team-filter-select
+                            [value]="selectedTeam()"
+                            (valueChange)="onTeamFilterChange($event)"
+                            (teamsLoaded)="availableTeams.set($event)"
+                        ></app-team-filter-select>
+
+                        @if (isAuthenticated()) {
+                            <button
+                                *hasStaffPermission="'smartLinks.create'"
+                                type="button"
+                                class="sl-btn-primary inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                                (click)="createNew()"
+                            >
+                                <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900" aria-hidden="true">add</mat-icon>
+                                <span>{{ t('smartLinks.list.createCta') }}</span>
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex flex-auto flex-col px-5 py-7 md:px-8 md:py-9">
+            <div class="mx-auto w-full max-w-6xl">
+                @if (!isAuthenticated()) {
+                    <div
+                        class="mx-auto max-w-xl rounded-2xl border border-zinc-200/85 bg-white px-6 py-11 text-center shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
+                    >
+                        <div
+                            class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-zinc-200/80 bg-zinc-50 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                        >
+                            <mat-icon class="!h-7 !w-7" svgIcon="heroicons_outline:link"></mat-icon>
+                        </div>
+                        <h2 class="m-0 text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+                            {{ t('smartLinks.list.emptyTitle') }}
+                        </h2>
+                        <p class="mx-auto mt-2 mb-0 max-w-md text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+                            {{ t('smartLinks.list.emptySubtitle') }}
+                        </p>
+                        <div class="mt-6 flex flex-wrap justify-center gap-3">
+                            <button
+                                type="button"
+                                class="sl-btn-primary inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                                (click)="promptSignIn()"
+                            >
+                                {{ t('smartLinks.list.signInCta') }}
+                            </button>
+                            <button
+                                type="button"
+                                class="sl-btn-secondary inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-5 py-2 text-sm font-semibold text-zinc-800 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                (click)="createNew()"
+                            >
+                                {{ t('smartLinks.list.createCta') }}
+                            </button>
+                        </div>
+                    </div>
+                } @else if (loading()) {
+                    <div class="flex justify-center py-20">
+                        <mat-progress-spinner diameter="40" mode="indeterminate"></mat-progress-spinner>
+                    </div>
+                } @else if (error()) {
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200/90 bg-rose-50/90 px-4 py-3.5 text-sm text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
+                    >
+                        <span>{{ error() }}</span>
                         <button
-                            mat-stroked-button
                             type="button"
-                            class="empty-hero-cta"
+                            class="sl-btn-secondary inline-flex min-h-[34px] items-center rounded-lg border border-rose-200 bg-white px-3 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-50 dark:border-rose-800 dark:bg-zinc-900 dark:text-rose-200 dark:hover:bg-rose-950/60"
+                            (click)="loadProjects()"
+                        >
+                            {{ t('smartLinks.actions.retry') }}
+                        </button>
+                    </div>
+                } @else if (projects().length === 0) {
+                    <div
+                        class="mx-auto max-w-xl rounded-2xl border border-zinc-200/85 bg-white px-6 py-11 text-center shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
+                    >
+                        <div
+                            class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-zinc-200/80 bg-zinc-50 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                        >
+                            <mat-icon class="!h-7 !w-7" svgIcon="heroicons_outline:plus-circle"></mat-icon>
+                        </div>
+                        <h2 class="m-0 text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+                            {{ t('smartLinks.list.emptyTitle') }}
+                        </h2>
+                        <p class="mx-auto mt-2 mb-0 max-w-md text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+                            {{ t('smartLinks.list.emptySubtitle') }}
+                        </p>
+                        <button
+                            *hasStaffPermission="'smartLinks.create'"
+                            type="button"
+                            class="sl-btn-primary mt-6 inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                             (click)="createNew()"
                         >
-                            {{ t('smartLinks.list.createCta') }}
+                            <mat-icon class="!h-4 !w-4 !text-white dark:!text-zinc-900" svgIcon="heroicons_outline:plus-circle"></mat-icon>
+                            <span>{{ t('smartLinks.list.createCta') }}</span>
                         </button>
                     </div>
-                </div>
-            } @else if (loading()) {
-                <div class="state-loading">
-                    <mat-progress-spinner diameter="40" mode="indeterminate"></mat-progress-spinner>
-                </div>
-            } @else if (error()) {
-                <div class="banner-error flex items-center justify-between gap-3">
-                    <span>{{ error() }}</span>
-                    <button mat-stroked-button type="button" (click)="loadProjects()">
-                        {{ t('smartLinks.actions.retry') }}
-                    </button>
-                </div>
-            } @else if (projects().length === 0) {
-                <div class="empty-hero-card">
-                    <div class="empty-hero-icon">
-                        <mat-icon svgIcon="heroicons_outline:plus-circle"></mat-icon>
-                    </div>
-                    <h2 class="empty-hero-title">{{ t('smartLinks.list.emptyTitle') }}</h2>
-                    <p class="empty-hero-text">{{ t('smartLinks.list.emptySubtitle') }}</p>
-                    <button
-                        *hasStaffPermission="'smartLinks.create'"
-                        mat-flat-button
-                        color="primary"
-                        type="button"
-                        class="empty-hero-cta"
-                        (click)="createNew()"
-                    >
-                        <mat-icon svgIcon="heroicons_outline:plus-circle"></mat-icon>
-                        {{ t('smartLinks.list.createCta') }}
-                    </button>
-                </div>
-            } @else {
-                @if (projects().length > 3) {
-                    <div class="mb-5 max-w-md">
-                        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
-                            <mat-icon matPrefix class="mr-1.5 text-stone-400">search</mat-icon>
-                            <input
-                                matInput
-                                type="search"
-                                [ngModel]="searchTerm()"
-                                (ngModelChange)="searchTerm.set($event)"
-                                [placeholder]="t('smartLinks.list.searchPlaceholder')"
-                                autocorrect="off"
-                                autocapitalize="none"
-                                spellcheck="false"
-                            />
-                        </mat-form-field>
-                    </div>
-                }
-
-                <div class="grid">
-                    <!-- Dashed Create New Card mirroring AccessProjectListComponent -->
-                    <button
-                        *hasStaffPermission="'smartLinks.create'"
-                        type="button"
-                        class="card card-create"
-                        (click)="createNew()"
-                        [attr.aria-label]="t('smartLinks.list.createCta')"
-                    >
-                        <div class="card-create-icon">
-                            <mat-icon svgIcon="heroicons_outline:plus-circle"></mat-icon>
+                } @else {
+                    @if (projects().length > 3) {
+                        <div class="mb-5 max-w-md">
+                            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+                                <mat-icon matPrefix class="mr-1.5 text-zinc-400">search</mat-icon>
+                                <input
+                                    matInput
+                                    type="search"
+                                    [ngModel]="searchTerm()"
+                                    (ngModelChange)="searchTerm.set($event)"
+                                    [placeholder]="t('smartLinks.list.searchPlaceholder')"
+                                    autocorrect="off"
+                                    autocapitalize="none"
+                                    spellcheck="false"
+                                />
+                            </mat-form-field>
                         </div>
-                        <div class="card-create-copy">
-                            <h2 class="card-create-title">{{ t('smartLinks.list.createCta') }}</h2>
-                            <p class="card-create-text">{{ t('smartLinks.list.newProjectSubtitle') }}</p>
-                        </div>
-                        <span class="card-create-cta">
-                            {{ t('smartLinks.list.createCta') }}
-                            <span aria-hidden="true">›</span>
-                        </span>
-                    </button>
+                    }
 
-                    @for (project of filteredProjects(); track project._id) {
-                        @let flow = flowOf(project);
-                        <article class="card" (click)="openDetail(project, $event)">
-                            <div class="card-top">
-                                <div class="card-brand">
-                                    @if (project.branding?.logo) {
-                                        <img class="logo" [src]="project.branding.logo" alt="" />
-                                    } @else {
-                                        <div class="logo-fallback">
-                                            <mat-icon svgIcon="heroicons_outline:link"></mat-icon>
-                                        </div>
-                                    }
-                                </div>
-                                <div class="card-heading">
-                                    <h2 class="card-title">{{ project.name || project._id }}</h2>
-                                    <div class="status-row">
-                                        <span
-                                            class="pill"
-                                            [class.pill-on]="!isDraftFlow(flow)"
-                                            [class.pill-off]="isDraftFlow(flow)"
-                                        >
-                                            <span class="pill-dot"></span>
-                                            {{
-                                                isDraftFlow(flow)
-                                                    ? t('smartAccessProjects.list.draft')
-                                                    : t('smartAccessProjects.list.active')
-                                            }}
-                                        </span>
-                                        <mat-slide-toggle
-                                            color="primary"
-                                            [checked]="!isDraftFlow(flow)"
-                                            (click)="$event.stopPropagation()"
-                                            (change)="onFlowStatusToggle($event, project)"
-                                        ></mat-slide-toggle>
-                                        @if (teamBadge(project); as tb) {
-                                            <span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700">
-                                                <span class="h-1.5 w-1.5 rounded-full" [style.backgroundColor]="tb.color || '#6366f1'"></span>
-                                                {{ tb.name }}
-                                            </span>
+                    <div class="sl-project-grid">
+                        <!-- Dashed Create New Card -->
+                        <button
+                            *hasStaffPermission="'smartLinks.create'"
+                            type="button"
+                            class="card card-create"
+                            (click)="createNew()"
+                            [attr.aria-label]="t('smartLinks.list.createCta')"
+                        >
+                            <div class="card-create-icon">
+                                <mat-icon svgIcon="heroicons_outline:plus-circle"></mat-icon>
+                            </div>
+                            <div class="card-create-copy">
+                                <h2 class="card-create-title">{{ t('smartLinks.list.createCta') }}</h2>
+                                <p class="card-create-text">{{ t('smartLinks.list.newProjectSubtitle') }}</p>
+                            </div>
+                            <span class="card-create-cta">
+                                {{ t('smartLinks.list.createCta') }}
+                                <span aria-hidden="true">›</span>
+                            </span>
+                        </button>
+
+                        @for (project of filteredProjects(); track project._id) {
+                            @let flow = flowOf(project);
+                            <article class="card" (click)="openDetail(project, $event)">
+                                <div class="card-top">
+                                    <div class="card-brand">
+                                        @if (project.branding?.logo) {
+                                            <img class="logo" [src]="project.branding.logo" alt="" />
+                                        } @else {
+                                            <div class="logo-fallback">
+                                                <mat-icon svgIcon="heroicons_outline:link"></mat-icon>
+                                            </div>
                                         }
                                     </div>
-                                </div>
+                                    <div class="card-heading">
+                                        <h2 class="card-title">{{ project.name || project._id }}</h2>
+                                        <div class="status-row">
+                                            <span
+                                                class="pill"
+                                                [class.pill-on]="!isDraftFlow(flow)"
+                                                [class.pill-off]="isDraftFlow(flow)"
+                                            >
+                                                <span class="pill-dot"></span>
+                                                {{
+                                                    isDraftFlow(flow)
+                                                        ? t('smartAccessProjects.list.draft')
+                                                        : t('smartAccessProjects.list.active')
+                                                }}
+                                            </span>
+                                            <mat-slide-toggle
+                                                color="primary"
+                                                [checked]="!isDraftFlow(flow)"
+                                                (click)="$event.stopPropagation()"
+                                                (change)="onFlowStatusToggle($event, project)"
+                                            ></mat-slide-toggle>
+                                            @if (teamBadge(project); as tb) {
+                                                <span
+                                                    class="inline-flex items-center gap-1 rounded-full border border-zinc-200/90 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                                >
+                                                    <span class="h-1.5 w-1.5 rounded-full" [style.backgroundColor]="tb.color || '#6366f1'"></span>
+                                                    {{ tb.name }}
+                                                </span>
+                                            }
+                                        </div>
+                                    </div>
 
-                                <button
-                                    type="button"
-                                    mat-icon-button
-                                    class="menu-btn"
-                                    [matMenuTriggerFor]="projectMenu"
-                                    (click)="$event.stopPropagation()"
-                                    [attr.aria-label]="t('smartAccessProjects.list.moreActions')"
-                                >
-                                    <mat-icon svgIcon="heroicons_outline:ellipsis-vertical"></mat-icon>
-                                </button>
-
-                                <mat-menu #projectMenu="matMenu">
-                                    <button mat-menu-item type="button" (click)="mintTestLink(project, $event)">
-                                        <mat-icon class="menu-item-icon" svgIcon="heroicons_outline:qr-code"></mat-icon>
-                                        <span>{{ t('smartLinks.list.mintTest') }}</span>
-                                    </button>
-                                    <button mat-menu-item type="button" (click)="openLiveLink(project, $event)">
-                                        <mat-icon class="menu-item-icon" svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
-                                        <span>{{ t('smartLinks.list.openLive') }}</span>
-                                    </button>
-                                    <button mat-menu-item type="button" (click)="copyPublicUrl(project, $event)">
-                                        <mat-icon class="menu-item-icon" svgIcon="heroicons_outline:link"></mat-icon>
-                                        <span>{{ t('smartLinks.actions.copyUrl') }}</span>
-                                    </button>
-                                    <button mat-menu-item type="button" (click)="openSetup(project, 0, $event)">
-                                        {{ t('smartLinks.list.setup') }}
-                                    </button>
-                                    <button mat-menu-item type="button" (click)="openDetail(project, $event)">
-                                        {{ t('smartLinks.list.openHub') }}
-                                    </button>
-                                    <button mat-menu-item type="button" (click)="openSessions(project, $event)">
-                                        {{ t('smartLinks.sessions.viewAllBtn') }}
-                                    </button>
-                                    <mat-divider></mat-divider>
-                                    <button *hasStaffPermission="'smartLinks.delete'" mat-menu-item type="button" class="!text-red-600 dark:!text-red-400" (click)="openDeleteHubDialog(project, $event)">
-                                        <mat-icon class="menu-item-icon !text-red-600 dark:!text-red-400">delete_outline</mat-icon>
-                                        <span>{{ t('smartLinks.actions.deleteHub') }}</span>
-                                    </button>
-                                </mat-menu>
-                            </div>
-
-                            <!-- Compact public URL bar -->
-                            @if (publicUrl(project); as url) {
-                                <div class="slug-strip" (click)="$event.stopPropagation()">
-                                    <code class="slug-strip__code">{{ url }}</code>
                                     <button
                                         type="button"
-                                        class="slug-strip__copy"
-                                        (click)="copyPublicUrl(project, $event)"
-                                        [attr.aria-label]="t('smartLinks.actions.copyUrl')"
+                                        mat-icon-button
+                                        class="menu-btn"
+                                        [matMenuTriggerFor]="projectMenu"
+                                        (click)="$event.stopPropagation()"
+                                        [attr.aria-label]="t('smartAccessProjects.list.moreActions')"
                                     >
-                                        <mat-icon>{{ copiedProjectId() === project._id ? 'check' : 'content_copy' }}</mat-icon>
+                                        <mat-icon svgIcon="heroicons_outline:ellipsis-vertical"></mat-icon>
+                                    </button>
+
+                                    <mat-menu #projectMenu="matMenu">
+                                        <button mat-menu-item type="button" (click)="mintTestLink(project, $event)">
+                                            <mat-icon class="menu-item-icon" svgIcon="heroicons_outline:qr-code"></mat-icon>
+                                            <span>{{ t('smartLinks.list.mintTest') }}</span>
+                                        </button>
+                                        <button mat-menu-item type="button" (click)="openLiveLink(project, $event)">
+                                            <mat-icon class="menu-item-icon" svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
+                                            <span>{{ t('smartLinks.list.openLive') }}</span>
+                                        </button>
+                                        <button mat-menu-item type="button" (click)="copyPublicUrl(project, $event)">
+                                            <mat-icon class="menu-item-icon" svgIcon="heroicons_outline:link"></mat-icon>
+                                            <span>{{ t('smartLinks.actions.copyUrl') }}</span>
+                                        </button>
+                                        <button mat-menu-item type="button" (click)="openSetup(project, 0, $event)">
+                                            {{ t('smartLinks.list.setup') }}
+                                        </button>
+                                        <button mat-menu-item type="button" (click)="openDetail(project, $event)">
+                                            {{ t('smartLinks.list.openHub') }}
+                                        </button>
+                                        <button mat-menu-item type="button" (click)="openSessions(project, $event)">
+                                            {{ t('smartLinks.sessions.viewAllBtn') }}
+                                        </button>
+                                        <mat-divider></mat-divider>
+                                        <button
+                                            *hasStaffPermission="'smartLinks.delete'"
+                                            mat-menu-item
+                                            type="button"
+                                            class="!text-rose-600 dark:!text-rose-400"
+                                            (click)="openDeleteHubDialog(project, $event)"
+                                        >
+                                            <mat-icon class="menu-item-icon !text-rose-600 dark:!text-rose-400">delete_outline</mat-icon>
+                                            <span>{{ t('smartLinks.actions.deleteHub') }}</span>
+                                        </button>
+                                    </mat-menu>
+                                </div>
+
+                                <!-- Compact public URL bar -->
+                                @if (publicUrl(project); as url) {
+                                    <div class="slug-strip" (click)="$event.stopPropagation()">
+                                        <code class="slug-strip__code">{{ url }}</code>
+                                        <button
+                                            type="button"
+                                            class="slug-strip__copy"
+                                            (click)="copyPublicUrl(project, $event)"
+                                            [attr.aria-label]="t('smartLinks.actions.copyUrl')"
+                                        >
+                                            <mat-icon>{{ copiedProjectId() === project._id ? 'check' : 'content_copy' }}</mat-icon>
+                                        </button>
+                                    </div>
+                                }
+
+                                <!-- Step shortcut rows -->
+                                <div class="rows" (click)="$event.stopPropagation()">
+                                    <button type="button" class="row" (click)="openSetup(project, 1, $event)">
+                                        <mat-icon class="row-ic" svgIcon="heroicons_outline:finger-print"></mat-icon>
+                                        <span class="row-label">{{ t('smartLinks.setup.steps.s1') }}</span>
+                                        <span class="row-chev" aria-hidden="true">›</span>
+                                    </button>
+                                    <button type="button" class="row" (click)="openSetup(project, 2, $event)">
+                                        <mat-icon class="row-ic" svgIcon="heroicons_outline:code-bracket"></mat-icon>
+                                        <span class="row-label">{{ t('smartLinks.setup.steps.s2') }}</span>
+                                        <span class="row-chev" aria-hidden="true">›</span>
+                                    </button>
+                                    <button type="button" class="row row-last" (click)="openSetup(project, 3, $event)">
+                                        <mat-icon class="row-ic" svgIcon="heroicons_outline:paint-brush"></mat-icon>
+                                        <span class="row-label">{{ t('smartLinks.setup.steps.s3') }} · {{ styleLabel(flow) }}</span>
+                                        <span class="row-chev" aria-hidden="true">›</span>
                                     </button>
                                 </div>
-                            }
 
-                            <!-- Step shortcut rows matching SmartAccess -->
-                            <div class="rows" (click)="$event.stopPropagation()">
-                                <button type="button" class="row" (click)="openSetup(project, 1, $event)">
-                                    <mat-icon class="row-ic" svgIcon="heroicons_outline:finger-print"></mat-icon>
-                                    <span class="row-label">{{ t('smartLinks.setup.steps.s1') }}</span>
-                                    <span class="row-chev" aria-hidden="true">›</span>
-                                </button>
-                                <button type="button" class="row" (click)="openSetup(project, 2, $event)">
-                                    <mat-icon class="row-ic" svgIcon="heroicons_outline:code-bracket"></mat-icon>
-                                    <span class="row-label">{{ t('smartLinks.setup.steps.s2') }}</span>
-                                    <span class="row-chev" aria-hidden="true">›</span>
-                                </button>
-                                <button type="button" class="row row-last" (click)="openSetup(project, 3, $event)">
-                                    <mat-icon class="row-ic" svgIcon="heroicons_outline:paint-brush"></mat-icon>
-                                    <span class="row-label">{{ t('smartLinks.setup.steps.s3') }} · {{ styleLabel(flow) }}</span>
-                                    <span class="row-chev" aria-hidden="true">›</span>
-                                </button>
-                            </div>
-
-                            <div class="meta">
-                                {{ t('smartAccessProjects.updated') }}: {{ formatUpdated(project.updatedAt) }}
-                            </div>
-
-                            <div class="card-actions" (click)="$event.stopPropagation()">
-                                <button type="button" class="btn-live" (click)="openLiveLink(project, $event)">
-                                    <mat-icon class="btn-live-icon" svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
-                                    {{ t('smartLinks.list.openLive') }}
-                                </button>
-                                <div class="card-actions-row">
-                                    <button type="button" class="btn-primary" (click)="openSetup(project, 0, $event)">
-                                        {{ t('smartLinks.list.setup') }}
-                                    </button>
-                                    <button type="button" class="btn-secondary" (click)="openDetail(project, $event)">
-                                        {{ t('smartLinks.list.openHub') }}
-                                    </button>
+                                <div class="meta tabular-nums">
+                                    {{ t('smartAccessProjects.updated') }}: {{ formatUpdated(project.updatedAt) }}
                                 </div>
-                            </div>
-                        </article>
-                    }
-                </div>
-            }
-        </div>
+
+                                <div class="card-actions" (click)="$event.stopPropagation()">
+                                    <button type="button" class="btn-live" (click)="openLiveLink(project, $event)">
+                                        <mat-icon class="btn-live-icon" svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
+                                        {{ t('smartLinks.list.openLive') }}
+                                    </button>
+                                    <div class="card-actions-row">
+                                        <button type="button" class="btn-primary" (click)="openSetup(project, 0, $event)">
+                                            {{ t('smartLinks.list.setup') }}
+                                        </button>
+                                        <button type="button" class="btn-secondary" (click)="openDetail(project, $event)">
+                                            {{ t('smartLinks.list.openHub') }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </article>
+                        }
+                    </div>
+                }
+            </div>
+        </main>
     </div>
 
-    <!-- Native modal dialog for Mint Test Link & QR (per modern-web-guidance dialog spec) -->
+    <!-- Native modal dialog for Mint Test Link & QR -->
     <dialog
         #mintDialog
         class="sl-mint-dialog"
@@ -286,7 +364,13 @@
                         </h2>
                         <p class="sl-mint-card__sub">{{ mintTargetProject()!.name }}</p>
                     </div>
-                    <button mat-icon-button type="button" (click)="closeMintModal()" [attr.aria-label]="t('close')">
+                    <button
+                        mat-icon-button
+                        type="button"
+                        class="!text-zinc-500 hover:!text-zinc-900 dark:!text-zinc-400 dark:hover:!text-white"
+                        (click)="closeMintModal()"
+                        [attr.aria-label]="t('close')"
+                    >
                         <mat-icon>close</mat-icon>
                     </button>
                 </div>
@@ -320,12 +404,14 @@
                     </mat-form-field>
                 </div>
 
-                <div class="mb-3 flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 dark:border-gray-800 dark:bg-gray-900">
+                <div
+                    class="mb-3 flex items-center justify-between gap-3 rounded-xl border border-zinc-200/85 bg-zinc-50 px-3.5 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/70"
+                >
                     <div class="min-w-0">
-                        <p class="m-0 text-xs font-semibold text-stone-900 dark:text-white">
+                        <p class="m-0 text-xs font-semibold text-zinc-900 dark:text-white">
                             {{ t('smartLinks.detail.requireDocumentLabel') }}
                         </p>
-                        <p class="m-0 text-[11px] text-stone-500 dark:text-stone-300">
+                        <p class="m-0 text-[11px] text-zinc-500 dark:text-zinc-400">
                             {{ t('smartLinks.mintModal.requireDocHint') }}
                         </p>
                     </div>
@@ -338,13 +424,15 @@
                 </div>
 
                 <!-- Optional Send Immediately controls -->
-                <div class="mb-4 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 dark:border-gray-800 dark:bg-gray-900">
+                <div
+                    class="mb-4 rounded-xl border border-zinc-200/85 bg-zinc-50 px-3.5 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/70"
+                >
                     <div class="flex items-center justify-between gap-3">
                         <div class="min-w-0">
-                            <p class="m-0 text-xs font-semibold text-stone-900 dark:text-white">
+                            <p class="m-0 text-xs font-semibold text-zinc-900 dark:text-white">
                                 {{ t('smartLinks.mintModal.sendImmediatelyLabel') }}
                             </p>
-                            <p class="m-0 text-[11px] text-stone-500 dark:text-stone-300">
+                            <p class="m-0 text-[11px] text-zinc-500 dark:text-zinc-400">
                                 {{ t('smartLinks.mintModal.sendImmediatelyHint') }}
                             </p>
                         </div>
@@ -402,15 +490,17 @@
 
                     <div class="mt-3 flex justify-end">
                         <button
-                            mat-flat-button
-                            color="primary"
                             type="button"
-                            class="rounded-xl whitespace-nowrap"
+                            class="sl-btn-primary inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                             [disabled]="mintLoading()"
                             (click)="regenerateTestLink()"
                         >
-                            <mat-icon class="!h-4 !w-4 mr-1">{{ mintSendImmediately ? 'send' : 'autorenew' }}</mat-icon>
-                            {{ mintSendImmediately ? t('smartLinks.mintModal.generateAndSendBtn') : t('smartLinks.mintModal.regenerateBtn') }}
+                            <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900">
+                                {{ mintSendImmediately ? 'send' : 'autorenew' }}
+                            </mat-icon>
+                            <span>
+                                {{ mintSendImmediately ? t('smartLinks.mintModal.generateAndSendBtn') : t('smartLinks.mintModal.regenerateBtn') }}
+                            </span>
                         </button>
                     </div>
                 </div>
@@ -418,12 +508,14 @@
                 @if (mintLoading()) {
                     <div class="flex flex-col items-center gap-3 py-8">
                         <mat-progress-spinner diameter="32" mode="indeterminate"></mat-progress-spinner>
-                        <p class="m-0 text-xs text-stone-500 dark:text-stone-300">
+                        <p class="m-0 text-xs text-zinc-500 dark:text-zinc-400">
                             {{ t('smartLinks.mintModal.minting') }}
                         </p>
                     </div>
                 } @else if (mintError()) {
-                    <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
+                    <div
+                        class="rounded-xl border border-rose-200/90 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+                    >
                         {{ mintError() }}
                     </div>
                 } @else if (mintedSession()) {
@@ -432,10 +524,12 @@
                             <div
                                 class="flex w-full items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium"
                                 [ngClass]="disp.status === 'sent'
-                                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200'
-                                    : 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200'"
+                                    ? 'border-emerald-200/90 bg-emerald-50 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200'
+                                    : 'border-rose-200/90 bg-rose-50 text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200'"
                             >
-                                <mat-icon class="!h-4 !w-4 shrink-0">{{ disp.status === 'sent' ? 'check_circle' : 'warning_amber' }}</mat-icon>
+                                <mat-icon class="!h-4 !w-4 shrink-0">
+                                    {{ disp.status === 'sent' ? 'check_circle' : 'error_outline' }}
+                                </mat-icon>
                                 <span class="min-w-0 flex-1 break-words">
                                     {{
                                         disp.status === 'sent'
@@ -453,20 +547,23 @@
                         <img
                             [src]="mintedSession()!.qrDataUrl || staticQrDataUrl()"
                             alt="SmartLink QR"
-                            class="h-44 w-44 rounded-xl border border-stone-200 bg-white p-2 dark:border-gray-700"
+                            class="h-44 w-44 rounded-xl border border-zinc-200/90 bg-white p-2 shadow-xs dark:border-zinc-700"
                         />
 
                         <div class="w-full space-y-2">
-                            <span class="block text-xs font-semibold text-stone-600 dark:text-stone-300">
+                            <span class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                                 {{ t('smartLinks.mintModal.signedUrl') }}
                             </span>
-                            <div class="flex items-center gap-2 rounded-xl bg-stone-100 px-3 py-2 dark:bg-gray-800">
-                                <code class="min-w-0 flex-1 break-all text-xs text-stone-800 dark:text-stone-200">
+                            <div
+                                class="flex items-center gap-2 rounded-xl border border-zinc-200/80 bg-zinc-50 px-3 py-2 dark:border-zinc-800 dark:bg-zinc-950"
+                            >
+                                <code class="min-w-0 flex-1 break-all text-xs text-zinc-800 dark:text-zinc-200">
                                     {{ mintedSession()!.url }}
                                 </code>
                                 <button
                                     mat-icon-button
                                     type="button"
+                                    class="!text-zinc-500 hover:!text-zinc-900 dark:!text-zinc-400 dark:hover:!text-white"
                                     (click)="copyValue(mintedSession()!.url)"
                                     [attr.aria-label]="t('smartLinks.actions.copy')"
                                 >
@@ -475,17 +572,16 @@
                             </div>
                         </div>
 
-                        <div class="flex w-full items-center justify-between text-xs text-stone-500 dark:text-stone-300">
+                        <div class="flex w-full items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
                             <span>
                                 {{ t('smartLinks.mintModal.shortCode') }}:
-                                <strong class="font-mono text-stone-900 dark:text-white">{{ mintedSession()!.shortCode }}</strong>
+                                <strong class="font-mono text-zinc-900 dark:text-white">{{ mintedSession()!.shortCode }}</strong>
                             </span>
                             <a
-                                mat-stroked-button
                                 [href]="mintedSession()!.url"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="rounded-full whitespace-nowrap"
+                                class="sl-btn-secondary inline-flex min-h-[34px] items-center justify-center rounded-xl border border-zinc-200/90 bg-white px-3.5 text-xs font-semibold text-zinc-800 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
                             >
                                 {{ t('smartLinks.list.openLive') }}
                             </a>
