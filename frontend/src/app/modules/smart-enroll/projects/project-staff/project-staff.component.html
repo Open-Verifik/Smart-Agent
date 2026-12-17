@@ -1,476 +1,889 @@
 <ng-container *transloco="let t">
-    <div class="flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
-        <div class="mx-auto w-full max-w-4xl px-5 py-8 md:px-8 md:py-10">
-            <header class="mb-6 flex flex-wrap items-start justify-between gap-4">
-                <div class="max-w-2xl">
-                    <h1 class="text-2xl font-semibold tracking-tight text-stone-950 dark:text-white md:text-3xl">
-                        {{ t('smartEnrollProjects.staff.title') }}
-                    </h1>
-                    <p class="mt-2 text-sm leading-6 text-stone-500 dark:text-stone-400 md:text-base">
-                        {{ t('smartEnrollProjects.staff.subtitle') }}
-                    </p>
-                    @if (project()?.name) {
-                        <p class="mt-2 text-sm font-semibold text-stone-700 dark:text-stone-300">
-                            {{ project()!.name }}
-                        </p>
-                    }
-                </div>
-                <a
-                    class="inline-flex min-h-10 shrink-0 items-center text-sm font-medium text-indigo-600 transition hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
-                    [href]="docUrl()"
-                    target="_blank"
-                    rel="noopener noreferrer"
+    <div class="flex min-h-full min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
+        <!-- Full-Bleed Monochrome Enterprise Header -->
+        <header class="border-b border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="mx-auto w-full max-w-5xl px-5 py-5 md:px-8 md:py-6">
+                <!-- Breadcrumb -->
+                <nav
+                    aria-label="Breadcrumb"
+                    class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400"
                 >
-                    {{ t('smartEnrollProjects.staff.documentation') }}
-                </a>
-            </header>
+                    <a
+                        routerLink="/chat"
+                        class="cursor-pointer text-zinc-500 underline-offset-4 transition-colors hover:text-zinc-950 hover:underline dark:text-zinc-400 dark:hover:text-zinc-50"
+                    >
+                        Verifik
+                    </a>
+                    <mat-icon
+                        aria-hidden="true"
+                        class="mx-1.5 !h-3.5 !w-3.5 !text-[14px] text-zinc-400 dark:text-zinc-600"
+                        [svgIcon]="'heroicons_solid:chevron-right'"
+                    ></mat-icon>
+                    <a
+                        routerLink="/smart-enroll/projects"
+                        class="cursor-pointer text-zinc-500 underline-offset-4 transition-colors hover:text-zinc-950 hover:underline dark:text-zinc-400 dark:hover:text-zinc-50"
+                    >
+                        {{ t('nav.smart_enroll') }}
+                    </a>
+                    @if (project()) {
+                        <mat-icon
+                            aria-hidden="true"
+                            class="mx-1.5 !h-3.5 !w-3.5 !text-[14px] text-zinc-400 dark:text-zinc-600"
+                            [svgIcon]="'heroicons_solid:chevron-right'"
+                        ></mat-icon>
+                        <a
+                            [routerLink]="['/smart-enroll/projects', project()!._id]"
+                            class="max-w-[220px] cursor-pointer truncate text-zinc-500 underline-offset-4 transition-colors hover:text-zinc-950 hover:underline dark:text-zinc-400 dark:hover:text-zinc-50"
+                        >
+                            {{ project()!.name || project()!._id }}
+                        </a>
+                    }
+                    <mat-icon
+                        aria-hidden="true"
+                        class="mx-1.5 !h-3.5 !w-3.5 !text-[14px] text-zinc-400 dark:text-zinc-600"
+                        [svgIcon]="'heroicons_solid:chevron-right'"
+                    ></mat-icon>
+                    <span aria-current="page" class="font-semibold text-zinc-950 dark:text-zinc-50">
+                        {{ t('smartEnrollProjects.staff.title') }}
+                    </span>
+                </nav>
 
+                <!-- Title + Actions Row -->
+                <div class="mt-4 flex flex-wrap items-start justify-between gap-4">
+                    <div class="flex min-w-0 flex-1 items-start gap-3">
+                        <button
+                            type="button"
+                            (click)="goBack()"
+                            [attr.aria-label]="t('smartEnrollProjects.staff.goBack')"
+                            class="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200/90 bg-white text-zinc-600 shadow-sm transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100/20"
+                        >
+                            <mat-icon aria-hidden="true" class="!h-[18px] !w-[18px] !text-[18px]">arrow_back</mat-icon>
+                        </button>
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <h1
+                                    id="project-staff-heading"
+                                    class="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50"
+                                >
+                                    {{ t('smartEnrollProjects.staff.title') }}
+                                </h1>
+                                @if (sortedMembers().length > 0) {
+                                    <span
+                                        class="inline-flex items-center rounded-full border border-zinc-200/90 bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                    >
+                                        {{ sortedMembers().length }}
+                                    </span>
+                                }
+                            </div>
+                            <p class="mt-1 max-w-2xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+                                {{ t('smartEnrollProjects.staff.subtitle') }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <a
+                        class="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border border-zinc-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-800 shadow-sm transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100/20"
+                        [href]="docUrl()"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <span>{{ t('smartEnrollProjects.staff.documentation') }}</span>
+                        <mat-icon aria-hidden="true" class="!h-3.5 !w-3.5 !text-[14px]">north_east</mat-icon>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Container -->
+        <main class="mx-auto w-full max-w-5xl flex-1 px-5 py-7 md:px-8 md:py-9">
             @if (loadError()) {
                 <div
-                    class="mb-4 flex gap-3 rounded-xl border border-red-200/80 bg-red-50 px-4 py-3 text-sm dark:border-red-900/50 dark:bg-red-950/30"
+                    class="mb-5 flex items-start gap-3 rounded-2xl border border-rose-200/90 bg-rose-50/90 px-4 py-3.5 text-sm dark:border-rose-900/60 dark:bg-rose-950/40"
                     role="alert"
+                    aria-live="polite"
                 >
-                    <mat-icon class="shrink-0 text-red-600 dark:text-red-400" style="width: 20px; height: 20px; font-size: 20px"
-                        >error_outline</mat-icon
+                    <mat-icon
+                        aria-hidden="true"
+                        class="mt-0.5 shrink-0 !h-5 !w-5 !text-[20px] text-rose-600 dark:text-rose-400"
                     >
-                    <p class="m-0 flex-1 leading-relaxed text-red-950 dark:text-red-100">{{ loadError()! | transloco }}</p>
+                        error_outline
+                    </mat-icon>
+                    <p class="m-0 flex-1 leading-relaxed text-rose-950 dark:text-rose-100">
+                        {{ loadError()! | transloco }}
+                    </p>
                 </div>
             }
 
             @if (loading() && !projectMembers().length && !staffs().length) {
-                <div class="flex justify-center py-16">
-                    <mat-progress-spinner diameter="40" mode="indeterminate"></mat-progress-spinner>
+                <div
+                    class="flex flex-col items-center justify-center rounded-2xl border border-zinc-200/80 bg-white py-20 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+                    role="status"
+                >
+                    <mat-progress-spinner diameter="36" mode="indeterminate"></mat-progress-spinner>
                 </div>
             } @else if (project()) {
-                <!-- Current members -->
+                <!-- Current Project Members Card -->
                 <section
-                    class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900/70"
+                    aria-labelledby="project-staff-heading"
+                    class="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
                 >
-                    <div
-                        class="members-head hidden border-b border-stone-200/80 bg-stone-50/50 px-4 py-3 dark:border-gray-800 dark:bg-gray-950/50 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] md:gap-3 md:px-5"
-                    >
-                        <span class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">{{
-                            t('smartEnrollProjects.staff.username')
-                        }}</span>
-                        <span class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">{{
-                            t('smartEnrollProjects.staff.lastActive')
-                        }}</span>
-                        <span class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">{{
-                            t('smartEnrollProjects.staff.role')
-                        }}</span>
-                        <span class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">{{
-                            t('smartEnrollProjects.staff.invitation')
-                        }}</span>
-                        <span class="sr-only">{{ t('smartEnrollProjects.staff.removeFromProject') }}</span>
-                    </div>
-
-                    @for (member of sortedMembers(); track member._id) {
+                    @if (sortedMembers().length > 0) {
                         <div
-                            class="members-row border-b border-stone-100 px-4 py-4 last:border-b-0 dark:border-gray-800 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] md:items-center md:gap-3 md:px-5 md:py-3"
+                            class="staff-table-region overflow-x-auto"
+                            role="region"
+                            tabindex="0"
+                            aria-labelledby="project-staff-heading"
                         >
-                            <div class="flex min-w-0 items-center gap-3">
-                                <div
-                                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-indigo-600 text-[0.65rem] font-bold text-white"
-                                >
-                                    {{ formatAcronym(member.staff?.name) }}
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="truncate text-sm font-semibold text-stone-950 dark:text-white">
-                                        {{ member.staff?.name }}
-                                    </div>
-                                    <div class="mt-0.5 text-xs text-stone-500 dark:text-stone-400 md:hidden">
-                                        @if (member.lastActive) {
-                                            {{ lastActiveDisplay(member.lastActive) }}
-                                        } @else {
-                                            {{ t('smartEnrollProjects.list.neverLoggedIn') }}
-                                        }
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="hidden text-sm text-stone-600 dark:text-stone-400 md:block">
-                                @if (member.lastActive) {
-                                    {{ lastActiveDisplay(member.lastActive) }}
-                                } @else {
-                                    {{ t('smartEnrollProjects.list.neverLoggedIn') }}
-                                }
-                            </div>
-                            <div class="mt-2 text-sm md:mt-0">
-                                @if (!canUpdateRole(member)) {
-                                    <span class="font-medium text-stone-800 dark:text-stone-200">{{
-                                        t('smartEnrollProjects.staff.roles.' + member.role)
-                                    }}</span>
-                                } @else {
-                                    <select
-                                        class="w-full max-w-full rounded-xl border border-stone-200 bg-stone-50/80 px-3 py-2 text-sm text-stone-950 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 disabled:opacity-60 dark:border-gray-700 dark:bg-gray-950/50 dark:text-stone-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/20 md:w-auto"
-                                        [value]="member.role"
-                                        [disabled]="isUpdatingOrRemoving(member)"
-                                        (change)="onMemberRoleChange(member, $event)"
-                                    >
-                                        @for (role of roles; track role) {
-                                            <option [value]="role">{{ t('smartEnrollProjects.staff.roles.' + role) }}</option>
-                                        }
-                                    </select>
-                                }
-                            </div>
-                            <div class="mt-1 text-sm text-stone-600 dark:text-stone-400 md:mt-0">
-                                @if (member.acceptedAt) {
-                                    {{ t('smartEnrollProjects.staff.accepted') }}
-                                } @else {
-                                    {{ t('smartEnrollProjects.staff.invited') }}
-                                }
-                            </div>
-                            <div class="mt-2 flex justify-end md:mt-0">
-                                @if (canRemoveMember(member)) {
-                                    <button
-                                        type="button"
-                                        class="text-xs font-semibold text-red-600 underline underline-offset-2 transition hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400 dark:hover:text-red-300"
-                                        [disabled]="isUpdatingOrRemoving(member)"
-                                        (click)="removeMember(member)"
-                                    >
-                                        {{ t('smartEnrollProjects.staff.removeFromProject') }}
-                                    </button>
-                                }
-                            </div>
+                            <table class="staff-table members-table w-full border-collapse text-left">
+                                <thead class="border-b border-zinc-200/80 bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-950/60">
+                                    <tr>
+                                        <th
+                                            scope="col"
+                                            class="px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                        >
+                                            {{ t('smartEnrollProjects.staff.username') }}
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                        >
+                                            {{ t('smartEnrollProjects.staff.lastActive') }}
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                        >
+                                            {{ t('smartEnrollProjects.staff.role') }}
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                        >
+                                            {{ t('smartEnrollProjects.staff.invitation') }}
+                                        </th>
+                                        <th scope="col" class="px-5 py-3 text-right">
+                                            <span class="sr-only">{{ t('smartEnrollProjects.staff.removeFromProject') }}</span>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                                    @for (member of sortedMembers(); track member._id) {
+                                        <tr class="transition-colors hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40">
+                                            <th scope="row" class="staff-row-header px-5 py-3.5 font-normal">
+                                                <div class="flex min-w-0 items-center gap-3">
+                                                    <div
+                                                        aria-hidden="true"
+                                                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-xs font-semibold tracking-tight text-white dark:bg-zinc-100 dark:text-zinc-950"
+                                                    >
+                                                        {{ formatAcronym(member.staff?.name) }}
+                                                    </div>
+                                                    <div class="min-w-0">
+                                                        <div class="truncate text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                                                            {{ member.staff?.name }}
+                                                        </div>
+                                                        @if (member.staff?.email) {
+                                                            <div class="truncate text-xs text-zinc-500 dark:text-zinc-400">
+                                                                {{ member.staff!.email }}
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </th>
+                                            <td
+                                                class="whitespace-nowrap px-4 py-3.5 text-sm tabular-nums text-zinc-600 dark:text-zinc-400"
+                                                [attr.data-label]="t('smartEnrollProjects.staff.lastActive')"
+                                            >
+                                                @if (member.lastActive) {
+                                                    {{ lastActiveDisplay(member.lastActive) }}
+                                                } @else {
+                                                    <span class="text-zinc-400 dark:text-zinc-500">{{
+                                                        t('smartEnrollProjects.list.neverLoggedIn')
+                                                    }}</span>
+                                                }
+                                            </td>
+                                            <td
+                                                class="px-4 py-3.5 text-sm"
+                                                [attr.data-label]="t('smartEnrollProjects.staff.role')"
+                                            >
+                                                @if (!canUpdateRole(member)) {
+                                                    <span
+                                                        class="inline-flex items-center rounded-full border border-zinc-200/90 bg-zinc-100/90 px-2.5 py-1 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                                    >
+                                                        {{ t('smartEnrollProjects.staff.roles.' + member.role) }}
+                                                    </span>
+                                                } @else {
+                                                    <div class="relative inline-flex min-w-[136px] items-center">
+                                                        <select
+                                                            class="staff-native-select w-full appearance-none rounded-xl border border-zinc-200 bg-white py-1.5 pl-3 pr-9 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-300 focus:border-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/15 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus:border-zinc-500 dark:focus-visible:ring-zinc-100/15"
+                                                            [attr.aria-label]="
+                                                                t('smartEnrollProjects.staff.role') +
+                                                                ': ' +
+                                                                (member.staff?.name || '')
+                                                            "
+                                                            [value]="member.role"
+                                                            [disabled]="isUpdatingOrRemoving(member)"
+                                                            (change)="onMemberRoleChange(member, $event)"
+                                                        >
+                                                            @for (role of roles; track role) {
+                                                                <option [value]="role">
+                                                                    {{ t('smartEnrollProjects.staff.roles.' + role) }}
+                                                                </option>
+                                                            }
+                                                        </select>
+                                                        <mat-icon
+                                                            aria-hidden="true"
+                                                            class="pointer-events-none absolute right-2.5 !h-4 !w-4 !text-[16px] text-zinc-500 dark:text-zinc-400"
+                                                        >
+                                                            expand_more
+                                                        </mat-icon>
+                                                    </div>
+                                                }
+                                            </td>
+                                            <td
+                                                class="whitespace-nowrap px-4 py-3.5 text-sm"
+                                                [attr.data-label]="t('smartEnrollProjects.staff.invitation')"
+                                            >
+                                                @if (member.acceptedAt) {
+                                                    <span
+                                                        class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300"
+                                                    >
+                                                        <span
+                                                            aria-hidden="true"
+                                                            class="h-1.5 w-1.5 rounded-full bg-emerald-500"
+                                                        ></span>
+                                                        {{ t('smartEnrollProjects.staff.accepted') }}
+                                                    </span>
+                                                } @else {
+                                                    <span
+                                                        class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/90 bg-zinc-100/80 px-2.5 py-0.5 text-xs font-medium text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                    >
+                                                        <span
+                                                            aria-hidden="true"
+                                                            class="h-1.5 w-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500"
+                                                        ></span>
+                                                        {{ t('smartEnrollProjects.staff.invited') }}
+                                                    </span>
+                                                }
+                                            </td>
+                                            <td class="staff-actions-cell whitespace-nowrap px-5 py-3.5 text-right">
+                                                @if (canRemoveMember(member)) {
+                                                    <button
+                                                        type="button"
+                                                        class="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-zinc-500 transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/30 disabled:cursor-not-allowed disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                                                        [disabled]="isUpdatingOrRemoving(member)"
+                                                        (click)="removeMember(member)"
+                                                    >
+                                                        @if (member.removing) {
+                                                            <mat-progress-spinner
+                                                                diameter="14"
+                                                                mode="indeterminate"
+                                                            ></mat-progress-spinner>
+                                                        } @else {
+                                                            <mat-icon
+                                                                aria-hidden="true"
+                                                                class="!h-4 !w-4 !text-[16px]"
+                                                            >
+                                                                person_remove
+                                                            </mat-icon>
+                                                        }
+                                                        <span>{{ t('smartEnrollProjects.staff.removeFromProject') }}</span>
+                                                    </button>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
                         </div>
                     }
 
                     @if (!sortedMembers().length && !loading()) {
-                        <div class="px-5 py-10 text-center">
-                            <p class="text-sm font-semibold text-stone-950 dark:text-white">
+                        <div class="px-6 py-12 text-center">
+                            <div
+                                class="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-zinc-200/80 bg-zinc-50 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400"
+                            >
+                                <mat-icon aria-hidden="true" class="!h-5 !w-5 !text-[20px]">group</mat-icon>
+                            </div>
+                            <p class="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
                                 {{ t('smartEnrollProjects.staff.noMembers') }}
                             </p>
-                            <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
+                            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                                 {{ t('smartEnrollProjects.staff.noMembersHint') }}
                             </p>
                         </div>
                     }
                 </section>
 
+                <!-- People to Invite Section -->
                 @if (canInvite()) {
-                    <div class="mt-8 mb-3">
-                        <h2 class="text-base font-semibold text-stone-950 dark:text-white">
-                            {{ t('smartEnrollProjects.staff.inviteTitle') }}
-                        </h2>
-                        <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
-                            {{ t('smartEnrollProjects.staff.inviteSubtitle') }}
-                        </p>
+                    <div class="mt-9 mb-3.5 flex flex-wrap items-end justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <h2
+                                    id="invite-staff-heading"
+                                    class="text-base font-semibold tracking-tight text-zinc-950 dark:text-zinc-50"
+                                >
+                                    {{ t('smartEnrollProjects.staff.inviteTitle') }}
+                                </h2>
+                                <span
+                                    class="inline-flex items-center rounded-full border border-zinc-200/90 bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                >
+                                    {{ staffs().length }}
+                                </span>
+                            </div>
+                            <p class="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
+                                {{ t('smartEnrollProjects.staff.inviteSubtitle') }}
+                            </p>
+                        </div>
+
+                        @if (staffs().length > 3) {
+                            <search class="w-full sm:w-64">
+                                <div class="relative flex items-center">
+                                    <mat-icon
+                                        aria-hidden="true"
+                                        class="pointer-events-none absolute left-3 !h-4 !w-4 !text-[16px] text-zinc-400 dark:text-zinc-500"
+                                    >
+                                        search
+                                    </mat-icon>
+                                    <input
+                                        type="search"
+                                        name="inviteSearch"
+                                        [value]="inviteSearch()"
+                                        (input)="onInviteSearchChange($any($event.target).value)"
+                                        [attr.aria-label]="
+                                            t('smartEnrollProjects.staff.username') +
+                                            ' / ' +
+                                            t('smartEnrollProjects.staff.email')
+                                        "
+                                        [placeholder]="
+                                            t('smartEnrollProjects.staff.username') +
+                                            ' / ' +
+                                            t('smartEnrollProjects.staff.email')
+                                        "
+                                        autocorrect="off"
+                                        autocapitalize="none"
+                                        spellcheck="false"
+                                        enterkeyhint="search"
+                                        class="h-9 w-full rounded-xl border border-zinc-200/90 bg-white pl-9 pr-8 text-sm text-zinc-900 placeholder:text-zinc-400 transition-colors hover:border-zinc-300 focus:border-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/15 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:hover:border-zinc-600 dark:focus:border-zinc-500 dark:focus-visible:ring-zinc-100/15"
+                                    />
+                                    @if (inviteSearch()) {
+                                        <button
+                                            type="button"
+                                            (click)="clearInviteSearch()"
+                                            [attr.aria-label]="t('projectList.clearFilters')"
+                                            class="absolute right-2 inline-flex h-6 w-6 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                                        >
+                                            <mat-icon aria-hidden="true" class="!h-3.5 !w-3.5 !text-[14px]">close</mat-icon>
+                                        </button>
+                                    }
+                                </div>
+                            </search>
+                        }
                     </div>
 
                     <section
-                        class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900/70"
+                        aria-labelledby="invite-staff-heading"
+                        class="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
                     >
-                        <div
-                            class="invite-head hidden border-b border-stone-200/80 bg-stone-50/50 px-4 py-3 dark:border-gray-800 dark:bg-gray-950/50 md:grid md:grid-cols-[auto_minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1fr)_auto] md:items-center md:gap-3 md:px-5"
-                        >
-                            @if (staffs().length) {
-                                <mat-checkbox
-                                    [checked]="isAllSelected"
-                                    [disabled]="saving()"
-                                    [indeterminate]="!isAllSelected && hasSelectedStaff"
-                                    (change)="selectAll()"
-                                ></mat-checkbox>
-                            } @else {
-                                <span class="w-10"></span>
-                            }
-                            <span class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">{{
-                                t('smartEnrollProjects.staff.username')
-                            }}</span>
-                            <span class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">{{
-                                t('smartEnrollProjects.staff.email')
-                            }}</span>
-                            <span class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">{{
-                                t('smartEnrollProjects.staff.role')
-                            }}</span>
-                            <span class="sr-only">{{ t('smartEnrollProjects.staff.addToProject') }}</span>
-                        </div>
-
-                        @for (staff of paginatedStaff(); track staff._id) {
+                        @if (staffs().length > 0 && filteredStaffs().length > 0) {
                             <div
-                                class="invite-row border-b border-stone-100 px-4 py-4 last:border-b-0 dark:border-gray-800 md:grid md:grid-cols-[auto_minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1fr)_auto] md:items-center md:gap-3 md:px-5 md:py-3"
-                                [class.is-selected]="staff.selected"
+                                class="staff-table-region overflow-x-auto"
+                                role="region"
+                                tabindex="0"
+                                aria-labelledby="invite-staff-heading"
                             >
-                                <mat-checkbox
-                                    [checked]="staff.selected"
-                                    [disabled]="isInviting(staff) || saving()"
-                                    (change)="toggleSelection(staff)"
-                                ></mat-checkbox>
-                                <div class="flex min-w-0 items-center gap-3">
-                                    <div
-                                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-indigo-600 text-[0.65rem] font-bold text-white"
+                                <table class="staff-table invite-table w-full border-collapse text-left">
+                                    <thead
+                                        class="border-b border-zinc-200/80 bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-950/60"
                                     >
-                                        {{ formatAcronym(staff.name) }}
-                                    </div>
-                                    <div class="min-w-0">
-                                        <div class="truncate text-sm font-semibold text-stone-950 dark:text-white">
-                                            {{ staff.name }}
-                                        </div>
-                                        <div class="mt-0.5 truncate text-xs text-stone-500 dark:text-stone-400 md:hidden">
-                                            {{ staff.email }}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="hidden truncate text-sm text-stone-600 dark:text-stone-400 md:block">
-                                    {{ staff.email }}
-                                </div>
-                                <div class="mt-2 md:mt-0">
-                                    <select
-                                        class="w-full max-w-full rounded-xl border border-stone-200 bg-stone-50/80 px-3 py-2 text-sm text-stone-950 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 disabled:opacity-60 dark:border-gray-700 dark:bg-gray-950/50 dark:text-stone-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/20 md:w-auto"
-                                        [value]="staff.role || 'viewer'"
-                                        [disabled]="isInviting(staff) || saving()"
-                                        (change)="onInviteRoleChange(staff, $event)"
-                                    >
-                                        @for (role of roles; track role) {
-                                            <option [value]="role">{{ t('smartEnrollProjects.staff.roles.' + role) }}</option>
+                                        <tr>
+                                            <th scope="col" class="w-12 py-3 pl-5 pr-2">
+                                                <mat-checkbox
+                                                    [checked]="isAllSelected"
+                                                    [disabled]="saving()"
+                                                    [indeterminate]="!isAllSelected && hasSelectedFilteredStaff"
+                                                    (change)="selectAll()"
+                                                ></mat-checkbox>
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                            >
+                                                {{ t('smartEnrollProjects.staff.username') }}
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                            >
+                                                {{ t('smartEnrollProjects.staff.email') }}
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                            >
+                                                {{ t('smartEnrollProjects.staff.role') }}
+                                            </th>
+                                            <th scope="col" class="px-5 py-3 text-right">
+                                                <span class="sr-only">{{ t('smartEnrollProjects.staff.addToProject') }}</span>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                                        @for (staff of paginatedStaff(); track staff._id) {
+                                            <tr
+                                                class="invite-row transition-colors hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40"
+                                                [class.is-selected]="staff.selected"
+                                            >
+                                                <td class="staff-checkbox-cell w-12 py-3.5 pl-5 pr-2">
+                                                    <mat-checkbox
+                                                        [checked]="staff.selected"
+                                                        [disabled]="isInviting(staff) || saving()"
+                                                        (change)="toggleSelection(staff)"
+                                                    ></mat-checkbox>
+                                                </td>
+                                                <th scope="row" class="staff-row-header px-4 py-3.5 font-normal">
+                                                    <div class="flex min-w-0 items-center gap-3">
+                                                        <div
+                                                            aria-hidden="true"
+                                                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-xs font-semibold tracking-tight text-white dark:bg-zinc-100 dark:text-zinc-950"
+                                                        >
+                                                            {{ formatAcronym(staff.name) }}
+                                                        </div>
+                                                        <div class="min-w-0">
+                                                            <div
+                                                                class="truncate text-sm font-semibold text-zinc-950 dark:text-zinc-50"
+                                                            >
+                                                                {{ staff.name }}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </th>
+                                                <td
+                                                    class="max-w-[260px] truncate px-4 py-3.5 text-sm text-zinc-600 dark:text-zinc-400"
+                                                    [attr.data-label]="t('smartEnrollProjects.staff.email')"
+                                                >
+                                                    {{ staff.email }}
+                                                </td>
+                                                <td
+                                                    class="px-4 py-3.5 text-sm"
+                                                    [attr.data-label]="t('smartEnrollProjects.staff.role')"
+                                                >
+                                                    <div class="relative inline-flex min-w-[136px] items-center">
+                                                        <select
+                                                            class="staff-native-select w-full appearance-none rounded-xl border border-zinc-200 bg-white py-1.5 pl-3 pr-9 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-300 focus:border-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/15 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus:border-zinc-500 dark:focus-visible:ring-zinc-100/15"
+                                                            [attr.aria-label]="
+                                                                t('smartEnrollProjects.staff.role') + ': ' + (staff.name || '')
+                                                            "
+                                                            [value]="staff.role || 'viewer'"
+                                                            [disabled]="isInviting(staff) || saving()"
+                                                            (change)="onInviteRoleChange(staff, $event)"
+                                                        >
+                                                            @for (role of roles; track role) {
+                                                                <option [value]="role">
+                                                                    {{ t('smartEnrollProjects.staff.roles.' + role) }}
+                                                                </option>
+                                                            }
+                                                        </select>
+                                                        <mat-icon
+                                                            aria-hidden="true"
+                                                            class="pointer-events-none absolute right-2.5 !h-4 !w-4 !text-[16px] text-zinc-500 dark:text-zinc-400"
+                                                        >
+                                                            expand_more
+                                                        </mat-icon>
+                                                    </div>
+                                                </td>
+                                                <td class="staff-actions-cell whitespace-nowrap px-5 py-3.5 text-right">
+                                                    <button
+                                                        type="button"
+                                                        class="inline-flex min-h-[36px] min-w-[76px] items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:ring-zinc-100/30"
+                                                        [disabled]="!canInvite() || isInviting(staff) || saving()"
+                                                        (click)="createMember(staff)"
+                                                    >
+                                                        @if (!isInviting(staff)) {
+                                                            <span>{{ t('smartEnrollProjects.staff.addToProject') }}</span>
+                                                        } @else {
+                                                            <mat-progress-spinner
+                                                                class="obsidian-spinner"
+                                                                diameter="16"
+                                                                mode="indeterminate"
+                                                            ></mat-progress-spinner>
+                                                        }
+                                                    </button>
+                                                </td>
+                                            </tr>
                                         }
-                                    </select>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            @if (totalPages > 1) {
+                                <div
+                                    class="flex items-center justify-between border-t border-zinc-200/80 bg-zinc-50/50 px-5 py-3 dark:border-zinc-800 dark:bg-zinc-950/40"
+                                >
+                                    <span class="text-xs font-medium tabular-nums text-zinc-500 dark:text-zinc-400">
+                                        {{
+                                            t('smartEnrollProjects.staff.page', {
+                                                current: currentPage(),
+                                                total: totalPages,
+                                            })
+                                        }}
+                                    </span>
+                                    <div class="flex items-center gap-1.5">
+                                        <button
+                                            type="button"
+                                            class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200/90 bg-white text-zinc-600 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/15 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+                                            [disabled]="currentPage() === 1"
+                                            (click)="changePage(currentPage() - 1)"
+                                        >
+                                            <mat-icon aria-hidden="true" class="!h-4 !w-4 !text-[16px]">chevron_left</mat-icon>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200/90 bg-white text-zinc-600 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/15 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+                                            [disabled]="currentPage() === totalPages"
+                                            (click)="changePage(currentPage() + 1)"
+                                        >
+                                            <mat-icon aria-hidden="true" class="!h-4 !w-4 !text-[16px]">chevron_right</mat-icon>
+                                        </button>
+                                    </div>
                                 </div>
-                                <div class="mt-2 flex justify-end md:mt-0">
+                            }
+                        } @else if (staffs().length > 0 && filteredStaffs().length === 0) {
+                            <div class="px-6 py-10 text-center">
+                                <p class="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                                    {{ t('smartEnrollProjects.staff.noStaffAvailable') }}
+                                </p>
+                                <div class="mt-3">
                                     <button
-                                        mat-flat-button
-                                        color="primary"
                                         type="button"
-                                        class="!min-h-10 !rounded-xl px-4"
-                                        [disabled]="!canInvite() || isInviting(staff) || saving()"
-                                        (click)="createMember(staff)"
+                                        (click)="clearInviteSearch()"
+                                        class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 shadow-sm transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
                                     >
-                                        @if (!isInviting(staff)) {
-                                            {{ t('smartEnrollProjects.staff.addToProject') }}
-                                        } @else {
-                                            <mat-progress-spinner diameter="20" mode="indeterminate"></mat-progress-spinner>
-                                        }
+                                        {{ t('projectList.clearFilters') }}
                                     </button>
                                 </div>
                             </div>
                         }
 
-                        @if (totalPages > 1) {
-                            <div class="flex items-center justify-center gap-2 border-t border-stone-100 px-4 py-3 dark:border-gray-800">
-                                <button
-                                    mat-icon-button
-                                    type="button"
-                                    class="!text-stone-600 dark:!text-stone-400"
-                                    [disabled]="currentPage() === 1"
-                                    (click)="changePage(currentPage() - 1)"
-                                >
-                                    <mat-icon>chevron_left</mat-icon>
-                                </button>
-                                <span class="text-sm text-stone-600 dark:text-stone-400">{{
-                                    t('smartEnrollProjects.staff.page', { current: currentPage(), total: totalPages })
-                                }}</span>
-                                <button
-                                    mat-icon-button
-                                    type="button"
-                                    class="!text-stone-600 dark:!text-stone-400"
-                                    [disabled]="currentPage() === totalPages"
-                                    (click)="changePage(currentPage() + 1)"
-                                >
-                                    <mat-icon>chevron_right</mat-icon>
-                                </button>
-                            </div>
-                        }
-
                         @if (staffs().length === 0 && !loading()) {
                             @if (sortedMembers().length) {
-                                <div class="px-5 py-10 text-center">
-                                    <p class="text-sm font-semibold text-stone-950 dark:text-white">
+                                <div class="px-6 pt-10 pb-6 text-center">
+                                    <div
+                                        class="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-zinc-200/80 bg-zinc-50 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400"
+                                    >
+                                        <mat-icon aria-hidden="true" class="!h-5 !w-5 !text-[20px]">person_add</mat-icon>
+                                    </div>
+                                    <p class="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
                                         {{ t('smartEnrollProjects.staff.noStaffAvailable') }}
                                     </p>
-                                    <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
+                                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                                         {{ t('smartEnrollProjects.staff.noStaffAvailableHintBefore') }}
                                         <a
                                             routerLink="/settings/team"
-                                            class="font-semibold text-indigo-600 underline underline-offset-2 dark:text-indigo-400"
+                                            class="font-semibold text-zinc-900 underline decoration-zinc-400 underline-offset-4 transition-colors hover:text-zinc-700 hover:decoration-zinc-700 dark:text-zinc-100 dark:decoration-zinc-500 dark:hover:text-white"
                                             >{{ t('smartEnrollProjects.staff.noStaffAvailableHintLink') }}</a
                                         >{{ t('smartEnrollProjects.staff.noStaffAvailableHintAfter') }}
                                     </p>
                                 </div>
                             } @else {
-                                <div class="px-5 py-10 text-center">
-                                    <p class="text-sm font-semibold text-stone-950 dark:text-white">
+                                <div class="px-6 pt-10 pb-6 text-center">
+                                    <div
+                                        class="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-zinc-200/80 bg-zinc-50 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400"
+                                    >
+                                        <mat-icon aria-hidden="true" class="!h-5 !w-5 !text-[20px]">group_add</mat-icon>
+                                    </div>
+                                    <p class="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
                                         {{ t('smartEnrollProjects.staff.noStaff') }}
                                     </p>
-                                    <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
+                                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                                         {{ t('smartEnrollProjects.staff.noStaffHint') }}
                                     </p>
                                 </div>
                             }
 
                             @if (canInvite() && canManageWorkspaceStaff() && workspaceStaffContextLoaded) {
+                                <!-- Workspace Seat Limit Banner (Zero-Yellow Alert Rule) -->
                                 <div
-                                    class="mx-4 mb-4 flex gap-3 rounded-xl border px-4 py-3 text-sm md:mx-5"
+                                    class="mx-5 mb-5 flex items-start gap-3 rounded-xl border px-4 py-3.5 text-sm md:mx-6"
                                     [ngClass]="{
-                                        'border-blue-200/90 bg-blue-50 dark:border-blue-900/50 dark:bg-blue-950/30':
+                                        'border-indigo-200/80 bg-gradient-to-r from-indigo-50/90 via-blue-50/70 to-white text-indigo-950 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 dark:text-indigo-100':
                                             hasSubscription && canAddMoreWorkspaceStaff(),
-                                        'border-amber-200/90 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-950/30':
+                                        'border-indigo-300/90 bg-gradient-to-r from-indigo-50 via-blue-50/80 to-white text-indigo-950 dark:border-indigo-800/70 dark:from-indigo-950/70 dark:via-slate-900 dark:to-zinc-900 dark:text-indigo-100':
                                             hasSubscription && !canAddMoreWorkspaceStaff(),
-                                        'border-red-200/90 bg-red-50 dark:border-red-900/50 dark:bg-red-950/30': !hasSubscription,
+                                        'border-rose-200/80 bg-gradient-to-r from-rose-50/90 via-indigo-50/40 to-white text-rose-950 dark:border-rose-900/60 dark:from-rose-950/40 dark:via-indigo-950/20 dark:to-zinc-900 dark:text-rose-100':
+                                            !hasSubscription,
                                     }"
                                 >
                                     <mat-icon
-                                        class="mt-0.5 shrink-0"
+                                        aria-hidden="true"
+                                        class="mt-0.5 shrink-0 !h-5 !w-5 !text-[20px]"
                                         [ngClass]="{
-                                            'text-blue-600 dark:text-blue-400': hasSubscription && canAddMoreWorkspaceStaff(),
-                                            'text-amber-600 dark:text-amber-400': hasSubscription && !canAddMoreWorkspaceStaff(),
-                                            'text-red-600 dark:text-red-400': !hasSubscription,
-                                        }"
-                                        style="width: 20px; height: 20px; font-size: 20px"
-                                        >info</mat-icon
-                                    >
-                                    <p
-                                        class="m-0 flex-1 leading-relaxed"
-                                        [ngClass]="{
-                                            'text-blue-950 dark:text-blue-100': hasSubscription && canAddMoreWorkspaceStaff(),
-                                            'text-amber-950 dark:text-amber-100': hasSubscription && !canAddMoreWorkspaceStaff(),
-                                            'text-red-950 dark:text-red-100': !hasSubscription,
+                                            'text-indigo-600 dark:text-indigo-400': hasSubscription,
+                                            'text-rose-600 dark:text-rose-400': !hasSubscription,
                                         }"
                                     >
+                                        info_outline
+                                    </mat-icon>
+                                    <p class="m-0 flex-1 leading-relaxed">
                                         @if (hasSubscription) {
                                             {{ t('settings.team.limit_info_1') }}
                                             <span class="font-semibold">{{
                                                 selectedSubscription?.name === 'PyG' ? 'PAYG' : selectedSubscription?.name
                                             }}</span>
                                             {{ t('settings.team.limit_info_2') }}
-                                            <span class="font-semibold">{{ staffLimit }}</span>
+                                            <span class="font-semibold tabular-nums">{{ staffLimit }}</span>
                                             {{ t('settings.team.limit_info_3') }}
-                                            (<span class="font-semibold">{{ workspaceStaffCount }}/{{ staffLimit }}</span>
+                                            (<span class="font-semibold tabular-nums"
+                                                >{{ workspaceStaffCount }}/{{ staffLimit }}</span
+                                            >
                                             {{ t('settings.team.used') }})
                                         } @else {
                                             {{ t('settings.team.no_plan_warning') }}
                                         }
                                         <a
                                             routerLink="/subscription-plans"
-                                            class="ml-1 font-semibold underline underline-offset-2"
+                                            class="ml-1.5 font-semibold underline underline-offset-2 transition-opacity hover:opacity-80"
                                             [ngClass]="{
-                                                'text-blue-700 dark:text-blue-300': hasSubscription && canAddMoreWorkspaceStaff(),
-                                                'text-amber-700 dark:text-amber-300': hasSubscription && !canAddMoreWorkspaceStaff(),
-                                                'text-red-700 dark:text-red-300': !hasSubscription,
+                                                'text-indigo-700 dark:text-indigo-300': hasSubscription,
+                                                'text-rose-700 dark:text-rose-300': !hasSubscription,
                                             }"
                                             >{{ t('settings.team.view_plans') }}</a
                                         >
                                     </p>
                                 </div>
 
-                                <div
-                                    class="mx-4 mb-5 rounded-xl border border-stone-200/90 bg-stone-50/50 p-4 dark:border-gray-700 dark:bg-gray-950/50 md:mx-5 md:p-5"
+                                <!-- Inline Workspace Staff Form (Accessible Form Pattern) -->
+                                <form
+                                    class="mx-5 mb-6 rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-5 dark:border-zinc-800 dark:bg-zinc-950/60 md:mx-6 md:p-6"
                                     [formGroup]="workspaceStaffForm"
+                                    (ngSubmit)="saveWorkspaceStaff()"
+                                    aria-labelledby="inline-workspace-form-title"
+                                    novalidate
                                 >
-                                    <h3 class="text-sm font-semibold text-stone-950 dark:text-white">
+                                    <h3
+                                        id="inline-workspace-form-title"
+                                        class="text-sm font-semibold text-zinc-950 dark:text-zinc-50"
+                                    >
                                         {{ t('smartEnrollProjects.staff.inlineWorkspaceTitle') }}
                                     </h3>
-                                    <p class="mt-1 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
+                                    <p class="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
                                         {{ t('smartEnrollProjects.staff.inlineWorkspaceSubtitle') }}
                                     </p>
 
-                                    <label class="mt-4 block text-sm font-semibold text-stone-950 dark:text-white">{{
-                                        t('settings.team.full_name')
-                                    }}</label>
-                                    <input
-                                        class="mt-1.5 h-11 w-full rounded-xl border border-stone-200 bg-white px-4 text-sm text-stone-950 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-950/50 dark:text-stone-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/20"
-                                        type="text"
-                                        formControlName="name"
-                                    />
-
-                                    <label class="mt-4 block text-sm font-semibold text-stone-950 dark:text-white">{{
-                                        t('settings.team.email')
-                                    }}</label>
-                                    <input
-                                        class="mt-1.5 h-11 w-full rounded-xl border border-stone-200 bg-white px-4 text-sm text-stone-950 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-950/50 dark:text-stone-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/20"
-                                        type="email"
-                                        formControlName="email"
-                                    />
-
-                                    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                                    <div class="mt-5 grid gap-4 sm:grid-cols-2">
                                         <div>
-                                            <label class="block text-sm font-semibold text-stone-950 dark:text-white">{{
-                                                t('settings.team.country_code')
-                                            }}</label>
-                                            <select
-                                                class="mt-1.5 h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-950 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-950/50 dark:text-stone-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/20"
-                                                formControlName="countryCode"
+                                            <label
+                                                for="ws-staff-name"
+                                                class="block text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
                                             >
-                                                @for (c of countryCodes; track c.dialCode + c.name) {
-                                                    <option [value]="c.dialCode">{{ c.dialCode }} {{ c.name }}</option>
-                                                }
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label class="block text-sm font-semibold text-stone-950 dark:text-white">{{
-                                                t('settings.team.phone')
-                                            }}</label>
+                                                {{ t('settings.team.full_name') }}
+                                                <span aria-hidden="true" class="text-rose-500">*</span>
+                                            </label>
                                             <input
-                                                class="mt-1.5 h-11 w-full rounded-xl border border-stone-200 bg-white px-4 text-sm text-stone-950 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-950/50 dark:text-stone-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/20"
-                                                type="tel"
-                                                formControlName="phone"
+                                                id="ws-staff-name"
+                                                name="name"
+                                                type="text"
+                                                formControlName="name"
+                                                autocomplete="name"
+                                                enterkeyhint="next"
+                                                required
+                                                minlength="2"
+                                                [attr.aria-invalid]="
+                                                    workspaceStaffForm.get('name')?.touched &&
+                                                    workspaceStaffForm.get('name')?.invalid
+                                                        ? 'true'
+                                                        : null
+                                                "
+                                                class="staff-form-control mt-1.5 h-11 w-full rounded-xl border border-zinc-200 bg-white px-3.5 text-sm text-zinc-950 transition-colors hover:border-zinc-300 focus:border-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/15 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus:border-zinc-500 dark:focus-visible:ring-zinc-100/15"
                                             />
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                for="ws-staff-email"
+                                                class="block text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
+                                            >
+                                                {{ t('settings.team.email') }}
+                                                <span aria-hidden="true" class="text-rose-500">*</span>
+                                            </label>
+                                            <input
+                                                id="ws-staff-email"
+                                                name="email"
+                                                type="email"
+                                                formControlName="email"
+                                                autocomplete="email"
+                                                autocorrect="off"
+                                                autocapitalize="none"
+                                                spellcheck="false"
+                                                enterkeyhint="next"
+                                                required
+                                                [attr.aria-invalid]="
+                                                    workspaceStaffForm.get('email')?.touched &&
+                                                    workspaceStaffForm.get('email')?.invalid
+                                                        ? 'true'
+                                                        : null
+                                                "
+                                                class="staff-form-control mt-1.5 h-11 w-full rounded-xl border border-zinc-200 bg-white px-3.5 text-sm text-zinc-950 transition-colors hover:border-zinc-300 focus:border-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/15 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus:border-zinc-500 dark:focus-visible:ring-zinc-100/15"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                for="ws-staff-country"
+                                                class="block text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
+                                            >
+                                                {{ t('settings.team.country_code') }}
+                                            </label>
+                                            <div class="relative mt-1.5 flex items-center">
+                                                <select
+                                                    id="ws-staff-country"
+                                                    name="countryCode"
+                                                    formControlName="countryCode"
+                                                    autocomplete="tel-country-code"
+                                                    class="staff-native-select h-11 w-full appearance-none rounded-xl border border-zinc-200 bg-white pl-3.5 pr-10 text-sm text-zinc-950 transition-colors hover:border-zinc-300 focus:border-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/15 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus:border-zinc-500 dark:focus-visible:ring-zinc-100/15"
+                                                >
+                                                    @for (c of countryCodes; track c.dialCode + c.name) {
+                                                        <option [value]="c.dialCode">{{ c.dialCode }} {{ c.name }}</option>
+                                                    }
+                                                </select>
+                                                <mat-icon
+                                                    aria-hidden="true"
+                                                    class="pointer-events-none absolute right-3 !h-4 !w-4 !text-[16px] text-zinc-500 dark:text-zinc-400"
+                                                >
+                                                    expand_more
+                                                </mat-icon>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                for="ws-staff-phone"
+                                                class="block text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
+                                            >
+                                                {{ t('settings.team.phone') }}
+                                                <span aria-hidden="true" class="text-rose-500">*</span>
+                                            </label>
+                                            <input
+                                                id="ws-staff-phone"
+                                                name="phone"
+                                                type="tel"
+                                                inputmode="tel"
+                                                formControlName="phone"
+                                                autocomplete="tel-national"
+                                                enterkeyhint="next"
+                                                required
+                                                [attr.aria-invalid]="
+                                                    workspaceStaffForm.get('phone')?.touched &&
+                                                    workspaceStaffForm.get('phone')?.invalid
+                                                        ? 'true'
+                                                        : null
+                                                "
+                                                class="staff-form-control mt-1.5 h-11 w-full rounded-xl border border-zinc-200 bg-white px-3.5 text-sm text-zinc-950 transition-colors hover:border-zinc-300 focus:border-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/15 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus:border-zinc-500 dark:focus-visible:ring-zinc-100/15"
+                                            />
+                                        </div>
+
+                                        <div class="sm:col-span-2 sm:max-w-xs">
+                                            <label
+                                                for="ws-staff-role"
+                                                class="block text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
+                                            >
+                                                {{ t('settings.team.role') }}
+                                            </label>
+                                            <div class="relative mt-1.5 flex items-center">
+                                                <select
+                                                    id="ws-staff-role"
+                                                    name="role"
+                                                    formControlName="role"
+                                                    class="staff-native-select h-11 w-full appearance-none rounded-xl border border-zinc-200 bg-white pl-3.5 pr-10 text-sm text-zinc-950 transition-colors hover:border-zinc-300 focus:border-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/15 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus:border-zinc-500 dark:focus-visible:ring-zinc-100/15"
+                                                >
+                                                    <option value="empleado">{{ t('settings.team.role_empleado') }}</option>
+                                                    <option value="contabilidad">
+                                                        {{ t('settings.team.role_contabilidad') }}
+                                                    </option>
+                                                    <option value="desarrollador">
+                                                        {{ t('settings.team.role_desarrollador') }}
+                                                    </option>
+                                                    <option value="administrador">
+                                                        {{ t('settings.team.role_administrador') }}
+                                                    </option>
+                                                </select>
+                                                <mat-icon
+                                                    aria-hidden="true"
+                                                    class="pointer-events-none absolute right-3 !h-4 !w-4 !text-[16px] text-zinc-500 dark:text-zinc-400"
+                                                >
+                                                    expand_more
+                                                </mat-icon>
+                                            </div>
                                         </div>
                                     </div>
 
-                                    <label class="mt-4 block text-sm font-semibold text-stone-950 dark:text-white">{{
-                                        t('settings.team.role')
-                                    }}</label>
-                                    <select
-                                        class="mt-1.5 h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-950 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-950/50 dark:text-stone-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/20 sm:max-w-xs"
-                                        formControlName="role"
-                                    >
-                                        <option value="empleado">{{ t('settings.team.role_empleado') }}</option>
-                                        <option value="contabilidad">{{ t('settings.team.role_contabilidad') }}</option>
-                                        <option value="desarrollador">{{ t('settings.team.role_desarrollador') }}</option>
-                                        <option value="administrador">{{ t('settings.team.role_administrador') }}</option>
-                                    </select>
-
                                     <div class="mt-5">
                                         <button
-                                            mat-flat-button
-                                            color="primary"
-                                            type="button"
-                                            class="!min-h-11 w-full !rounded-xl px-5 sm:w-auto"
+                                            type="submit"
+                                            class="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-zinc-950 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:ring-zinc-100/30 sm:w-auto sm:min-w-[132px]"
                                             [disabled]="
                                                 isSavingWorkspaceStaff ||
                                                 workspaceStaffForm.invalid ||
                                                 !canAddMoreWorkspaceStaff()
                                             "
-                                            (click)="saveWorkspaceStaff()"
                                         >
                                             @if (!isSavingWorkspaceStaff) {
-                                                {{ t('settings.team.save') }}
+                                                <span>{{ t('settings.team.save') }}</span>
                                             } @else {
-                                                <mat-progress-spinner diameter="20" mode="indeterminate"></mat-progress-spinner>
+                                                <mat-progress-spinner
+                                                    class="obsidian-spinner"
+                                                    diameter="18"
+                                                    mode="indeterminate"
+                                                ></mat-progress-spinner>
                                             }
                                         </button>
                                     </div>
-                                </div>
+                                </form>
                             }
                         }
                     </section>
                 }
 
-                <footer class="mt-6 flex flex-wrap items-center justify-between gap-3">
+                <!-- Footer Action Bar -->
+                <footer
+                    class="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200/80 pt-5 dark:border-zinc-800"
+                >
                     <button
-                        mat-stroked-button
                         type="button"
-                        class="!min-h-11 !rounded-xl !border-stone-200 !font-medium dark:!border-gray-700"
+                        class="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-zinc-200/90 bg-white px-4 py-2 text-sm font-medium text-zinc-700 shadow-sm transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/15 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100/15"
                         (click)="goBack()"
                     >
-                        {{ t('smartEnrollProjects.staff.goBack') }}
+                        <mat-icon aria-hidden="true" class="!h-4 !w-4 !text-[16px]">arrow_back</mat-icon>
+                        <span>{{ t('smartEnrollProjects.staff.goBack') }}</span>
                     </button>
+
                     @if (canInvite()) {
                         <button
-                            mat-flat-button
-                            color="primary"
                             type="button"
-                            class="flex !min-h-11 !rounded-xl items-center justify-center gap-2 px-5"
+                            class="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-zinc-950 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:ring-zinc-100/30"
                             [disabled]="isSavingDisabled"
                             (click)="createMembers()"
                         >
                             @if (!saving()) {
-                                {{ t('smartEnrollProjects.staff.sendInvitations') }}
+                                <span>{{ t('smartEnrollProjects.staff.sendInvitations') }}</span>
+                                @if (selectedCount > 0) {
+                                    <span
+                                        class="inline-flex min-w-[20px] items-center justify-center rounded-full bg-white/20 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-white dark:bg-zinc-950/15 dark:text-zinc-950"
+                                    >
+                                        {{ selectedCount }}
+                                    </span>
+                                }
                             } @else {
-                                <mat-progress-spinner diameter="20" mode="indeterminate"></mat-progress-spinner>
+                                <mat-progress-spinner
+                                    class="obsidian-spinner"
+                                    diameter="18"
+                                    mode="indeterminate"
+                                ></mat-progress-spinner>
                             }
                         </button>
                     }
                 </footer>
             }
-        </div>
+        </main>
     </div>
 </ng-container>

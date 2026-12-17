@@ -189,7 +189,8 @@
         "smart_links_projects": "Smart Links",
         "smart_links_projects_subtitle": "Unified verification links, QR & AI handoffs",
         "smart_reports": "SmartReports",
-        "smart_reports_subtitle": "PDF Builder, templates & batch reports"
+        "smart_reports_subtitle": "PDF Builder, templates & batch reports",
+        "smart_fleet_live_demo_subtitle": "Interactive 2D/3D verification studio"
     },
     "plateReport": {
         "title": "Vehicle report",
@@ -7515,7 +7516,9 @@
                 "client_exists_email": "This email already belongs to a Verifik account. Use a different email.",
                 "client_exists_phone": "This phone number already belongs to a Verifik account. Use a different number."
             },
-            "view_plans": "View SmartCheck plans"
+            "view_plans": "View SmartCheck plans",
+            "modal_desc": "Configure member identity, role permissions, and workspace access.",
+            "member": "Member Identity"
         },
         "billing": {
             "title": "Billing Details",
@@ -8639,7 +8642,65 @@
         "sms": "Text messages",
         "support": "Priority support",
         "supportVIP": "VIP support",
-        "whiteLabel": "White label"
+        "whiteLabel": "White label",
+        "categories": {
+            "AntiSpoofing": "Anti-Spoofing",
+            "OCR": "Document OCR",
+            "Search": "Search",
+            "aml": "AML & Sanctions",
+            "apiRequest": "API Requests",
+            "apiRequestParent": "API Requests",
+            "autodata": "Vehicle & Auto Data",
+            "background_check": "Background Checks",
+            "biometrics": "Biometrics",
+            "business": "Business Verification",
+            "certificates": "Certificates",
+            "communication": "Communication",
+            "company": "Company Registries",
+            "covid": "Health & Vaccination",
+            "credits": "Credits",
+            "data_sheet": "Data Sheets",
+            "document": "Document Verification",
+            "driver": "Driver Records",
+            "education_verification": "Education Verification",
+            "email": "Email Verification",
+            "faceRecognition": "Face Recognition",
+            "faceVerification": "Face Verification",
+            "finance": "Financial & Tax",
+            "general": "General",
+            "health": "Health & Social Security",
+            "identity": "Identity Verification",
+            "identity_verification": "Identity Verification",
+            "judicial": "Judicial & Legal",
+            "kyb": "KYB Verification",
+            "kyc": "KYC Verification",
+            "legal": "Legal & Courts",
+            "liveness": "Liveness Detection",
+            "look_ups": "Lookups & Directories",
+            "messaging": "Messaging & OTP",
+            "military": "Military Service",
+            "other": "Other Services",
+            "passwordlessLogin": "Passwordless Login",
+            "payments": "Payments & Banking",
+            "pep": "PEP & Watchlists",
+            "professional_license": "Professional Licenses",
+            "projects": "Projects",
+            "sanctions": "Sanctions & Watchlists",
+            "smartAccess": "SmartAccess",
+            "smartBusiness": "SmartBusiness",
+            "smartCheck": "SmartCheck",
+            "smartEnroll": "SmartEnroll",
+            "smartFleet": "SmartFleet",
+            "smartLinks": "SmartLinks",
+            "smartScan": "SmartScan",
+            "solutions": "Solutions",
+            "transit": "Transit & Vehicles",
+            "vehicle": "Vehicle Verification",
+            "verification": "Verification",
+            "voting": "Electoral & Voting",
+            "webhooks": "Webhooks",
+            "zelf": "HumanID & Biometric Proofs"
+        }
     },
     "subscriptionPlans": {
         "badge": "Subscription Plans",
@@ -9244,7 +9305,8 @@
             "liveDemoBadge": "Interactive 2D/3D",
             "liveDemoTitle": "Ride-Sharing & Logistics HumanID Live Demo",
             "liveDemoSubtitle": "Explore zero-storage biometric shift verification, impostor blocking, and adaptive KYC ROI in Bogotá.",
-            "liveDemoCta": "Launch Live Demo"
+            "liveDemoCta": "Launch Live Demo",
+            "configureMonitoring": "Configure monitoring"
         },
         "countries": {
             "co": "Colombia",
@@ -9447,7 +9509,15 @@
             "statusCompliant": "Clear to dispatch",
             "statusExpiring": "Expiring <=30d",
             "statusGrounded": "Grounded",
-            "statusUnchecked": "Unchecked"
+            "statusUnchecked": "Unchecked",
+            "emptyAll": "Add your first vehicle or driver to start monitoring",
+            "emptyHint": "Track mandatory insurance, technical inspections, driver licenses, and traffic fines continuously.",
+            "sortLabel": "Sort assets",
+            "sortDefault": "Sort: Default",
+            "sortRisk": "Sort: Highest risk",
+            "sortIdentifier": "Sort: Identifier (A-Z)",
+            "sortAlerts": "Sort: Most alerts",
+            "sortChecked": "Sort: Last checked"
         },
         "detail": {
             "pdfsTitle": "Generated PDFs",
@@ -9477,7 +9547,8 @@
             "inspectTitle": "Developer inspect",
             "inspectSubtitle": "Raw latest snapshots, fingerprints, lastKnownState, and rule feature codes",
             "copyInspect": "Copy JSON",
-            "inspectCopied": "Inspect payload copied"
+            "inspectCopied": "Inspect payload copied",
+            "assignedDrivers": "Assigned driver(s)"
         },
         "rules": {
             "title": "Watch rules",
@@ -9630,7 +9701,18 @@
             "blueprintsLastMileBody": "Continuous Traffic Fines and Driver Fines delta monitoring to prevent unexpected vehicle holds.",
             "blueprintsExecutiveTitle": "Executive & Enterprise Compliance",
             "blueprintsExecutiveBody": "Full vehicle and driver coverage with real-time webhook dispatch gating and email alerts.",
-            "thresholdDaysDriverLicense": "Alert when driver license expires within N days"
+            "thresholdDaysDriverLicense": "Alert when driver license expires within N days",
+            "configureByTarget": "Configure by target",
+            "blueprintsRecommended": "Recommended",
+            "blueprintsRideHailingDesc": "Weekly Mandatory Insurance (SOAT), Technical Inspection (RTM), Traffic Fines, and Driver License checks (30-day alert).",
+            "blueprintsLastMileDesc": "Weekly SOAT and RTM (15-day notice) plus Traffic Fines and Driver Fines delta monitoring to prevent delivery holds.",
+            "blueprintsExecutiveDesc": "Full vehicle and driver compliance covering SOAT, RTM, Driver License, plus monthly Ownership and Vehicle Claims audits.",
+            "scopeAssetOrDriver": "Single vehicle or driver",
+            "scopeGroup": "Fleet group",
+            "scopeFleetAll": "Entire fleet",
+            "pickAssetOrDriverHint": "Target one specific vehicle or driver",
+            "pickGroupAllHint": "Every vehicle and driver in the group",
+            "pickFleetAllHint": "All vehicles and drivers ({{count}})"
         },
         "alerts": {
             "title": "Alerts",
@@ -9681,7 +9763,11 @@
             "type_license_expiring": "Driver license expiring soon",
             "type_license_expired": "Driver license expired",
             "type_new_driver_fine": "New driver traffic fine",
-            "type_driver_fine_amount_changed": "Driver fine balance changed"
+            "type_driver_fine_amount_changed": "Driver fine balance changed",
+            "filterSeverity": "Severity",
+            "emptyHint": "Alerts appear here automatically when Watch Rules detect expiring documents, new traffic fines, or compliance changes.",
+            "emptyConfigureRules": "Configure Watch Rules",
+            "emptyAddAsset": "Add Vehicle or Driver"
         },
         "sandbox": {
             "labTitle": "Sandbox Mobility Lab",
@@ -9726,6 +9812,58 @@
             "empty": "No drivers yet. Add a driver to monitor license validity and traffic fines.",
             "searchPlaceholder": "Driver name, document number, or group",
             "unlockedHint": "Continuous checks available for this driver:"
+        },
+        "drawer": {
+            "vehicleSubtitle": "Register a vehicle by plate or VIN for continuous compliance monitoring.",
+            "driverSubtitle": "Register a driver to monitor license validity and traffic fines.",
+            "useVinInstead": "Use VIN instead",
+            "usePlateInstead": "Use Plate instead",
+            "normalizedPreview": "Normalized:",
+            "ownerIdDisclosureTitle": "Add Owner ID for full SOAT, Technical Inspection & Claims coverage",
+            "ownerIdDisclosureHint": "Optional for traffic fines. Required for full insurance, technical inspection, and claims verification.",
+            "upcomingCountriesHint": "Coming soon: {{countries}}",
+            "driverNameSyncHint": "Verified and synced against official driver license lookup when checked.",
+            "assignedVehicle": "Assigned vehicle (optional)",
+            "assignedVehiclePlaceholder": "Search fleet plate or type a custom plate",
+            "newGroupInline": "Create group",
+            "notesPlaceholder": "Optional dispatch notes or shift details",
+            "capabilitiesTitle": "Monitoring capabilities unlocked",
+            "officialNetworkLabel": "Official Transit Network",
+            "addOwnerIdChip": "Add Owner ID",
+            "runInitialCheckLabel": "Run initial compliance check immediately",
+            "runInitialCheckHint": "Triggers applicable active monitoring rules right after saving.",
+            "duplicatePlateWarning": "Plate {{plate}} already exists in your fleet.",
+            "duplicateDriverWarning": "A driver with this document ({{name}}) already exists in your fleet.",
+            "duplicateExistsError": "This vehicle or driver already exists in your fleet.",
+            "errorPlateMin": "Enter a valid plate with at least 4 characters.",
+            "errorVinMin": "Enter a valid VIN with at least 5 characters.",
+            "errorOwnerDocRequired": "Enter the owner document number (at least 4 characters).",
+            "errorDocumentTypeRequired": "Select a document type.",
+            "errorDriverNameRequired": "Enter the driver's full name.",
+            "errorDocumentNumberMin": "Enter a valid document number (at least 4 characters)."
+        },
+        "importModal": {
+            "title": "Bulk import fleet assets",
+            "subtitle": "Upload a spreadsheet or CSV to onboard multiple vehicles or drivers at once.",
+            "entityLabel": "Import type",
+            "downloadVehiclesTemplate": "Vehicles CSV template",
+            "downloadDriversTemplate": "Drivers CSV template",
+            "dropzoneCta": "Click to browse or drag and drop a file here",
+            "dropzoneHintVehicles": "Supports .csv, .xlsx, and .jsonl files",
+            "dropzoneHintDrivers": "Supports .csv and .jsonl files",
+            "driverFormatNotice": "Driver bulk import supports .csv and .jsonl files. Download the Drivers CSV template to get started.",
+            "unsupportedFile": "Unsupported file type. Please choose a .csv, .xlsx, or .jsonl file.",
+            "previewTitle": "Preview (first 5 rows)",
+            "totalRowsCount": "{{count}} rows",
+            "validRowsCount": "{{count}} valid",
+            "invalidRowsCount": "{{count}} issues",
+            "xlsxServerNote": "Excel (.xlsx) files are validated and parsed on the server when you click Import.",
+            "rejectionsSummary": "{{count}} row(s) could not be imported",
+            "downloadFailedCsv": "Download failed rows CSV",
+            "importedToast": "{{imported}} of {{total}} rows imported",
+            "submitCta": "Import rows",
+            "errorMissingPlateOrVin": "Missing plate or VIN",
+            "errorInvalidJsonLine": "Invalid JSON line"
         }
     },
     "smart_enroll": {
@@ -13484,7 +13622,12 @@
             "sourceLists": "International lists",
             "sourceInsurance": "Mandatory insurance",
             "sourceVehicle": "Vehicle registry",
-            "sourceCompanies": "Company registry"
+            "sourceCompanies": "Company registry",
+            "status": "Status",
+            "soat": "Mandatory Insurance",
+            "rtm": "Technical Inspection",
+            "fines": "Traffic Fines",
+            "valuation": "Valuation"
         },
         "density": "Density",
         "densityOptions": {
@@ -14201,8 +14344,33 @@
             "smartEnrollWebhooks": "SmartEnroll webhooks & event payloads documentation",
             "smartEnrollSelfHosted": "SmartEnroll integration & deployment guide",
             "documentLivenessScoring": "How Document Liveness scores, calibration thresholds & forensics work",
-            "webhooks": "Webhooks docs"
+            "webhooks": "Webhooks docs",
+            "smartFleetWebhooks": "SmartFleet compliance webhooks documentation",
+            "plansAndPricing": "Explore Verifik plans, unified credits, and volume pricing"
         },
         "scoringLabel": "Scoring & Calibration"
+    },
+    "projectList": {
+        "searchPlaceholder": "Search projects by name, ID, or team...",
+        "filterAll": "All",
+        "filterActive": "Active",
+        "filterDraft": "Draft",
+        "viewCards": "Cards",
+        "viewTable": "Table",
+        "noMatchesTitle": "No projects match your filters",
+        "noMatchesSubtitle": "Try clearing the search query or switching status and team filters.",
+        "clearFilters": "Clear filters",
+        "colProject": "Project",
+        "colStatus": "Status",
+        "colType": "Configuration",
+        "colTeam": "Team",
+        "colMembers": "Members",
+        "colUpdated": "Updated",
+        "colActions": "Actions",
+        "quickJump": "Quick setup",
+        "openLive": "Live link",
+        "totalCount": "Total",
+        "activeCount": "Active",
+        "draftCount": "Draft"
     }
 }

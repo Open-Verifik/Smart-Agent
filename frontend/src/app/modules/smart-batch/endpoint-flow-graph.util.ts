@@ -877,16 +877,16 @@ export const cubicWire = (from: { x: number; y: number }, to: { x: number; y: nu
 /** Distinct strokes for each connection; wraps only after the palette is exhausted. */
 export const FLOW_WIRE_COLORS = [
     '#0284c7',
-    '#7c3aed',
-    '#e11d48',
-    '#d97706',
-    '#059669',
-    '#c026d3',
-    '#0d9488',
-    '#ea580c',
     '#4f46e5',
-    '#65a30d',
-    '#db2777',
+    '#e11d48',
+    '#0f766e',
+    '#059669',
+    '#2563eb',
+    '#0d9488',
+    '#334155',
+    '#4338ca',
+    '#047857',
+    '#be123c',
     '#0891b2',
 ] as const;
 

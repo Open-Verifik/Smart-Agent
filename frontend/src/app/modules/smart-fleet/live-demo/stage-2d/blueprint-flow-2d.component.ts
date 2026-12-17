@@ -148,18 +148,18 @@ export class BlueprintFlow2dComponent {
                 subtitle: this.stage1DocSubtitle(),
                 description: isLog
                     ? es
-                        ? 'SmartEnroll (AppRegistration · 1× KYC): escaneo único de ID de mensajero, licencia comercial C2 y tarjeta de propiedad + 1× verificación RUNT, generando el registro anclado que se enlaza con HumanAuthn.'
-                        : 'SmartEnroll (AppRegistration · 1× KYC): one-time scan of Courier ID, commercial C2 license, and cargo vehicle card + 1× Official Transit Registry (RUNT) check, creating the anchored record linked into HumanAuthn.'
+                        ? 'SmartEnroll (AppRegistration · 1× KYC): escaneo único de ID de mensajero, licencia comercial C2 y tarjeta de propiedad + 1× consulta al Registro Oficial, generando el registro anclado que se enlaza con HumanAuthn.'
+                        : 'SmartEnroll (AppRegistration · 1× KYC): one-time scan of Courier ID, commercial C2 license, and cargo vehicle card + 1× Official Registry check, creating the anchored record linked into HumanAuthn.'
                     : es
-                      ? 'SmartEnroll (AppRegistration · 1× KYC): cédula colombiana, licencia y SOAT escaneados una vez + 1× Registro Oficial (RUNT), emitiendo el AppRegistration verificado que se enlaza a HumanAuthn.'
-                      : 'SmartEnroll (AppRegistration · 1× KYC): Colombian Cédula, license, and SOAT scanned once + 1× Official Transit Registry (RUNT) check, issuing the verified AppRegistration linked into HumanAuthn.',
+                      ? 'SmartEnroll (AppRegistration · 1× KYC): cédula colombiana, licencia y SOAT escaneados una vez + 1× Registro Oficial, emitiendo el AppRegistration verificado que se enlaza a HumanAuthn.'
+                      : 'SmartEnroll (AppRegistration · 1× KYC): Colombian Cédula, license, and SOAT scanned once + 1× Official Registry check, issuing the verified AppRegistration linked into HumanAuthn.',
                 status: 'completed',
                 statusLabel: 'SmartEnroll · 1× KYC',
                 metricLabel: es ? 'Flujo SmartEnroll' : 'SmartEnroll Flow',
                 metricValue: `AppRegistration · ${scenario.ocrDocument.ocrConfidencePct}% OCR`,
                 secondaryLabel: es
-                    ? 'Placa / Ancla 1× RUNT'
-                    : 'Plate / 1× RUNT Anchor',
+                    ? 'Placa / 1× Registro Oficial'
+                    : 'Plate / 1× Official Registry',
                 secondaryValue: `${scenario.plate} · ${scenario.ocrDocument.cedulaNumber}`,
                 buttonLeftPct: 17.85,
                 buttonTopPct: 26.3,

@@ -1,167 +1,199 @@
-<div class="fleet-shell flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
-    <header
-        class="fleet-shell__header border-b border-stone-200/90 bg-white/90 px-4 py-4 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90 sm:px-5 sm:py-6 md:px-8 md:py-8"
-    >
-        <div class="mx-auto flex w-full max-w-7xl flex-col gap-5">
+<div class="fleet-shell flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
+    <header class="border-b border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+        <div class="mx-auto flex w-full max-w-[1480px] flex-col px-5 pt-4 md:px-7 md:pt-5">
             <fleet-nav />
 
-            <div
-                class="flex flex-wrap items-center text-xs font-medium leading-none text-stone-500 dark:text-stone-400"
+            <!-- Breadcrumb -->
+            <nav
+                aria-label="Breadcrumb"
+                class="mt-3 flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400"
             >
                 <a
                     routerLink="/smart-fleet"
-                    class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
-                    >{{ 'smartFleet.title' | transloco }}</a
+                    class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
                 >
-                <mat-icon
-                    class="icon-size-4 mx-2 text-stone-400"
-                    svgIcon="heroicons_solid:chevron-right"
-                ></mat-icon>
+                    {{ 'smartFleet.title' | transloco }}
+                </a>
+                <mat-icon class="icon-size-4 mx-1.5 text-zinc-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
                 <a
                     routerLink="/smart-fleet/assets"
                     [queryParams]="isDriver() ? { type: 'driver' } : null"
-                    class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
-                    >{{ (isDriver() ? 'smartFleet.drivers.title' : 'smartFleet.nav.assets') | transloco }}</a
+                    class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
                 >
-                <mat-icon
-                    class="icon-size-4 mx-2 text-stone-400"
-                    svgIcon="heroicons_solid:chevron-right"
-                ></mat-icon>
-                <span class="cursor-default text-stone-600 dark:text-stone-300">{{
-                    headerTitle()
-                }}</span>
-            </div>
+                    {{ (isDriver() ? 'smartFleet.drivers.title' : 'smartFleet.nav.assets') | transloco }}
+                </a>
+                <mat-icon class="icon-size-4 mx-1.5 text-zinc-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
+                <span class="font-semibold text-zinc-900 dark:text-white">{{ headerTitle() }}</span>
+            </nav>
 
-            <div class="fleet-page-head flex flex-wrap items-start justify-between gap-3">
+            <!-- Identity Header + Actions -->
+            <div class="mt-3.5 flex flex-wrap items-start justify-between gap-4 pb-4">
                 <div class="flex min-w-0 items-start gap-3">
-                    <button
-                        mat-icon-button
-                        type="button"
+                    <a
                         routerLink="/smart-fleet/assets"
                         [queryParams]="isDriver() ? { type: 'driver' } : null"
                         [matTooltip]="'smartFleet.back' | transloco"
-                        class="shrink-0 !text-stone-600 dark:!text-stone-300"
+                        [attr.aria-label]="'smartFleet.back' | transloco"
+                        class="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-zinc-200/90 bg-white text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
                     >
-                        <mat-icon>arrow_back</mat-icon>
-                    </button>
+                        <mat-icon class="!h-4 !w-4 !text-[16px]">arrow_back</mat-icon>
+                    </a>
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
                             <span
-                                class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+                                class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-zinc-200/90 bg-zinc-50 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
                                 aria-hidden="true"
                             >
-                                <mat-icon class="icon-size-5">{{ isDriver() ? 'badge' : 'directions_car' }}</mat-icon>
+                                <mat-icon class="!h-4.5 !w-4.5 !text-[18px]">
+                                    {{ isDriver() ? 'badge' : 'directions_car' }}
+                                </mat-icon>
                             </span>
                             <h1
-                                class="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white md:text-3xl"
+                                class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white md:text-2xl"
                                 [class.font-mono]="!isDriver()"
                             >
                                 {{ headerTitle() }}
                             </h1>
                             <span
                                 *ngIf="isDriver() && asset()?.ownerDocumentNumber"
-                                class="rounded-lg bg-stone-100 px-2.5 py-1 font-mono text-xs font-semibold text-stone-800 dark:bg-gray-800 dark:text-stone-200"
+                                class="rounded-lg bg-zinc-100 px-2 py-0.5 font-mono text-xs font-semibold text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200"
                             >
                                 {{ driverDocLabel() }}
                             </span>
                             <span
                                 *ngIf="isDriver() && licenseCategory() as cat"
-                                class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300"
+                                class="rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
                             >
                                 {{ 'smartFleet.drivers.licenseCategory' | transloco }}: {{ cat }}
                             </span>
-                            <span
-                                *ngIf="isDriver() && assignedPlate() as plate"
-                                class="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 font-mono text-xs font-semibold text-stone-700 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200"
-                            >
-                                <mat-icon class="icon-size-3.5 text-stone-400">directions_car</mat-icon>
-                                {{ plate }}
-                            </span>
+
+                            <!-- Driver -> Linked Vehicle Badge (Clickable when matched in fleet) -->
+                            <ng-container *ngIf="isDriver() && assignedPlate() as plate">
+                                <a
+                                    *ngIf="linkedVehicle() as vehicle; else unlinkedPlateChip"
+                                    [routerLink]="['/smart-fleet/assets', vehicle._id]"
+                                    class="inline-flex items-center gap-1.5 rounded-lg border border-blue-200/80 bg-blue-50/70 px-2.5 py-0.5 font-mono text-xs font-semibold text-blue-800 transition-colors hover:bg-blue-100/80 dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-200 dark:hover:bg-blue-900/60"
+                                >
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">directions_car</mat-icon>
+                                    <span>{{ vehicle.plate }}</span>
+                                    <span *ngIf="vehicle.nickname" class="font-sans font-medium opacity-80">
+                                        · {{ vehicle.nickname }}
+                                    </span>
+                                    <mat-icon class="!h-3 !w-3 !text-[12px]">open_in_new</mat-icon>
+                                </a>
+                                <ng-template #unlinkedPlateChip>
+                                    <span class="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono text-xs font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
+                                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-zinc-400">directions_car</mat-icon>
+                                        {{ plate }}
+                                    </span>
+                                </ng-template>
+                            </ng-container>
+
                             <span
                                 *ngIf="asset()"
-                                class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-medium text-stone-700 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-300"
+                                class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/90 bg-zinc-50 px-2 py-0.5 text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
                             >
-                                <span aria-hidden="true">{{
-                                    getCountryFlag(asset()?.country || 'co')
-                                }}</span>
+                                <span aria-hidden="true">{{ getCountryFlag(asset()?.country || 'co') }}</span>
                                 {{ countryLabel(asset()?.country) }}
                             </span>
                             <span
                                 *ngIf="asset()"
-                                class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold uppercase tracking-wide"
+                                class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold"
                                 [ngClass]="dispatchBadgeClasses(dispatchStatus())"
                             >
-                                <mat-icon class="icon-size-4" aria-hidden="true">{{
-                                    dispatchBadgeIcon(dispatchStatus())
-                                }}</mat-icon>
+                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" aria-hidden="true">
+                                    {{ dispatchBadgeIcon(dispatchStatus()) }}
+                                </mat-icon>
                                 {{ dispatchBadgeKey(dispatchStatus()) | transloco }}
                             </span>
                         </div>
-                        <div class="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
-                            <span *ngIf="!isDriver() && asset()?.nickname">{{ asset()?.nickname }}</span>
+
+                        <!-- Secondary metadata + Vehicle -> Linked Drivers (bidirectional!) -->
+                        <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                            <span *ngIf="!isDriver() && asset()?.nickname" class="font-medium text-zinc-700 dark:text-zinc-200">
+                                {{ asset()?.nickname }}
+                            </span>
                             <span
                                 *ngIf="asset()?.group"
-                                class="inline-flex items-center rounded-lg bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-700 dark:bg-gray-800 dark:text-stone-300"
+                                class="inline-flex items-center rounded-md bg-zinc-100 px-2 py-0.5 font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                             >
                                 {{ asset()?.group }}
                             </span>
+
+                            <!-- Bidirectional Assigned Drivers on Vehicle Detail -->
+                            <ng-container *ngIf="!isDriver() && linkedDrivers().length">
+                                <span class="text-zinc-400" aria-hidden="true">·</span>
+                                <span class="font-medium text-zinc-500 dark:text-zinc-400">
+                                    {{ 'smartFleet.detail.assignedDrivers' | transloco }}:
+                                </span>
+                                <a
+                                    *ngFor="let driver of linkedDrivers()"
+                                    [routerLink]="['/smart-fleet/assets', driver._id]"
+                                    class="inline-flex items-center gap-1 rounded-lg border border-blue-200/80 bg-blue-50/70 px-2 py-0.5 text-xs font-semibold text-blue-800 transition-colors hover:bg-blue-100/80 dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-200 dark:hover:bg-blue-900/60"
+                                >
+                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">badge</mat-icon>
+                                    <span>{{ driver.nickname || driver.ownerDocumentNumber }}</span>
+                                    <mat-icon class="!h-3 !w-3 !text-[12px]">open_in_new</mat-icon>
+                                </a>
+                            </ng-container>
                         </div>
-                        <div
-                            class="mt-3 flex flex-wrap gap-3 text-xs text-stone-600 dark:text-stone-300"
-                            *ngIf="asset()"
-                        >
-                            <span
-                                class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 dark:border-gray-700 dark:bg-gray-950"
-                            >
-                                <mat-icon class="icon-size-4 text-stone-400">history</mat-icon>
+
+                        <!-- Timestamps Strip -->
+                        <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300" *ngIf="asset()">
+                            <span class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/90 bg-zinc-50 px-2.5 py-1 dark:border-zinc-800 dark:bg-zinc-900">
+                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-zinc-400">history</mat-icon>
                                 {{ 'smartFleet.assets.lastChecked' | transloco }}:
-                                <strong class="font-semibold text-stone-900 dark:text-white">{{
-                                    formatDate(asset()?.lastCheckedAt)
-                                }}</strong>
+                                <strong class="font-semibold tabular-nums text-zinc-900 dark:text-white">
+                                    {{ formatDate(asset()?.lastCheckedAt) }}
+                                </strong>
                             </span>
                             <span
-                                class="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200"
+                                class="inline-flex items-center gap-1.5 rounded-lg border border-blue-200/80 bg-blue-50/70 px-2.5 py-1 text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-200"
                                 [matTooltip]="scheduleHint()"
                             >
-                                <mat-icon class="icon-size-4">schedule</mat-icon>
+                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">schedule</mat-icon>
                                 {{ 'smartFleet.assets.nextCheck' | transloco }}:
-                                <strong class="font-semibold">{{
-                                    formatDate(asset()?.nextCheckAt)
-                                }}</strong>
+                                <strong class="font-semibold tabular-nums">
+                                    {{ formatDate(asset()?.nextCheckAt) }}
+                                </strong>
                             </span>
+                            <span class="text-xs text-zinc-500 dark:text-zinc-400">{{ scheduleHint() }}</span>
                         </div>
-                        <p class="mt-2 text-xs text-stone-500 dark:text-stone-400">
-                            {{ scheduleHint() }}
-                        </p>
                     </div>
                 </div>
-                <div class="fleet-actions flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
+
+                <!-- Right Command Buttons -->
+                <div class="flex shrink-0 flex-wrap items-center gap-2">
                     <button
-                        mat-stroked-button
                         type="button"
                         (click)="openEdit()"
-                        class="fleet-tactile-btn w-full rounded-xl !px-5 !py-2 sm:w-auto"
+                        class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 shadow-xs transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                     >
-                        <mat-icon class="mr-2 icon-size-5">edit</mat-icon>
-                        {{ 'smartFleet.assets.edit' | transloco }}
+                        <mat-icon class="!h-4 !w-4 !text-[16px]">edit</mat-icon>
+                        <span>{{ 'smartFleet.assets.edit' | transloco }}</span>
                     </button>
                     <button
-                        mat-flat-button
                         type="button"
                         [disabled]="isChecking()"
                         (click)="checkNow()"
-                        class="fleet-tactile-btn w-full rounded-xl !bg-amber-600 !px-6 !py-2 !text-white hover:!bg-amber-700 dark:!bg-amber-500 dark:!text-gray-950 dark:hover:!bg-amber-400 sm:w-auto"
+                        class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                     >
-                        <mat-spinner *ngIf="isChecking()" diameter="18" class="mr-2"></mat-spinner>
-                        <mat-icon *ngIf="!isChecking()" class="mr-2 icon-size-5">refresh</mat-icon>
-                        {{ 'smartFleet.assets.checkNow' | transloco }}
+                        <mat-spinner *ngIf="isChecking()" diameter="14"></mat-spinner>
+                        <mat-icon
+                            *ngIf="!isChecking()"
+                            class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900"
+                        >
+                            refresh
+                        </mat-icon>
+                        <span>{{ 'smartFleet.assets.checkNow' | transloco }}</span>
                     </button>
                 </div>
             </div>
 
+            <!-- Monochrome 2px Underline Detail Tabs -->
             <div
                 role="tablist"
-                class="fleet-tablist border-b border-stone-200 dark:border-gray-800"
+                class="fleet-detail-tablist -mx-1 border-t border-zinc-100 px-1 dark:border-zinc-800/80"
                 [attr.aria-label]="headerTitle()"
                 (keydown)="onTabKeydown($event)"
             >
@@ -169,11 +201,11 @@
                     *ngFor="let tab of visibleTabs()"
                     type="button"
                     role="tab"
+                    class="fleet-detail-tab"
                     [id]="'fleet-detail-tab-' + tab"
                     [attr.aria-selected]="activeTab() === tab"
                     [attr.tabindex]="activeTab() === tab ? 0 : -1"
                     (click)="setActiveTab(tab)"
-                    class="px-4 py-2.5 text-sm font-medium text-stone-600 transition-colors hover:text-stone-900 dark:text-stone-400 dark:hover:text-white"
                 >
                     {{ 'smartFleet.detail.tab.' + tab | transloco }}
                 </button>
@@ -181,10 +213,11 @@
         </div>
     </header>
 
-    <main class="fleet-shell__main flex flex-auto flex-col px-4 py-6 sm:px-5 sm:py-8 md:px-8 md:py-10">
-        <div class="mx-auto flex w-full max-w-7xl flex-col gap-6">
+    <main class="flex flex-auto flex-col px-5 pb-24 pt-6 md:px-7">
+        <div class="mx-auto flex w-full max-w-[1480px] flex-col gap-5">
+            <!-- Loading Skeleton -->
             <div class="grid gap-4" *ngIf="isLoading() && !asset()">
-                <div class="rounded-2xl border border-stone-200/90 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
+                <div class="rounded-2xl border border-zinc-200/85 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/90">
                     <div class="fleet-skeleton h-5 w-44"></div>
                     <div class="mt-4 space-y-3">
                         <div class="fleet-skeleton h-10 w-full"></div>
@@ -194,374 +227,28 @@
                 </div>
             </div>
 
-            <!-- Edit asset / driver modal dialog -->
-            <dialog
-                #editAssetDialog
-                class="fleet-modal-dialog"
-                aria-labelledby="fleet-detail-edit-title"
-                (close)="onEditDialogNativeClose()"
-                (pointerdown)="onEditDialogPointerDown($event)"
-                (pointerup)="onEditDialogPointerUp($event)"
-            >
-                <form
-                    *ngIf="showEditForm() && asset()"
-                    (submit)="saveEdit($event)"
-                    class="flex max-h-[90dvh] min-h-0 flex-col overflow-hidden"
-                >
-                    <div class="fleet-modal-dialog__header">
-                        <div class="flex min-w-0 flex-1 items-start gap-3">
-                            <span
-                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
-                            >
-                                <mat-icon class="icon-size-5">{{
-                                    editDraft().type === 'driver' ? 'badge' : 'directions_car'
-                                }}</mat-icon>
-                            </span>
-                            <div class="min-w-0">
-                                <h2 id="fleet-detail-edit-title" class="text-base font-semibold text-stone-900 dark:text-white">
-                                    {{
-                                        (editDraft().type === 'driver'
-                                            ? 'smartFleet.drivers.editDriver'
-                                            : 'smartFleet.assets.editAsset') | transloco
-                                    }}
-                                </h2>
-                                <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
-                                    {{ headerTitle() }}
-                                </p>
-                            </div>
-                        </div>
+            <!-- Shared Slide-Over Drawer (replaces duplicated Edit modal) -->
+            <fleet-asset-drawer
+                [open]="showEditForm()"
+                [editingAsset]="asset()"
+                [existingAssets]="fleetDirectory()"
+                [groups]="groupNames()"
+                [countryOptions]="countryOptions()"
+                [availableChecks]="availableChecks()"
+                (closed)="cancelEdit()"
+                (saved)="onDrawerSaved($event)"
+                (groupCreated)="onGroupCreated($event)"
+            />
 
-                        <button
-                            type="button"
-                            (click)="cancelEdit()"
-                            [attr.aria-label]="'smartFleet.cancel' | transloco"
-                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-stone-200/80 bg-stone-100/70 text-stone-500 transition-colors hover:bg-stone-200/80 hover:text-stone-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-100"
-                        >
-                            <mat-icon class="icon-size-5">close</mat-icon>
-                        </button>
-                    </div>
-
-                    <div class="fleet-modal-dialog__body">
-
-                <div class="mt-4 grid gap-4 md:grid-cols-3" *ngIf="editDraft().type === 'driver'; else editVehicleFields">
-                    <div class="fleet-field flex flex-col gap-1">
-                        <label for="detail-edit-driver-country" class="text-xs font-medium uppercase text-stone-500 dark:text-stone-400">{{
-                            'smartFleet.assets.country' | transloco
-                        }}</label>
-                        <select
-                            id="detail-edit-driver-country"
-                            [ngModel]="editDraft().country"
-                            (ngModelChange)="setEditCountry($event)"
-                            name="editCountry"
-                            class="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-amber-400"
-                        >
-                            <option
-                                *ngFor="let option of countryOptions()"
-                                [value]="option.code"
-                                [disabled]="!option.available"
-                            >
-                                {{ countryOptionLabel(option) }}
-                            </option>
-                        </select>
-                    </div>
-                    <div class="fleet-field flex flex-col gap-1">
-                        <label for="detail-edit-driver-name" class="text-xs font-medium uppercase text-stone-500 dark:text-stone-400">
-                            {{ 'smartFleet.drivers.fullName' | transloco }} <span aria-hidden="true">*</span>
-                        </label>
-                        <input
-                            id="detail-edit-driver-name"
-                            type="text"
-                            required
-                            [ngModel]="editDraft().nickname"
-                            (ngModelChange)="updateEditDraft('nickname', $event)"
-                            name="editNickname"
-                            [placeholder]="'smartFleet.drivers.fullNamePlaceholder' | transloco"
-                            class="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-amber-400"
-                        />
-                        <span class="fleet-field-error">
-                            <mat-icon class="icon-size-4" aria-hidden="true">error_outline</mat-icon>
-                            {{ 'smartFleet.drivers.fullName' | transloco }}
-                        </span>
-                    </div>
-                    <div class="fleet-field flex flex-col gap-1">
-                        <label for="detail-edit-driver-group" class="text-xs font-medium uppercase text-stone-500 dark:text-stone-400">{{
-                            'smartFleet.assets.group' | transloco
-                        }}</label>
-                        <input
-                            id="detail-edit-driver-group"
-                            type="text"
-                            [ngModel]="editDraft().group"
-                            (ngModelChange)="updateEditDraft('group', $event)"
-                            name="editGroup"
-                            class="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-amber-400"
-                        />
-                    </div>
-                    <div class="fleet-field flex flex-col gap-1">
-                        <label for="detail-edit-driver-doc-type" class="text-xs font-medium uppercase text-stone-500 dark:text-stone-400">
-                            {{ 'smartFleet.drivers.documentType' | transloco }} <span aria-hidden="true">*</span>
-                        </label>
-                        <select
-                            id="detail-edit-driver-doc-type"
-                            required
-                            [ngModel]="editDraft().ownerDocumentType"
-                            (ngModelChange)="updateEditDraft('ownerDocumentType', $event)"
-                            name="editDocType"
-                            class="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-amber-400"
-                        >
-                            <option *ngFor="let type of driverDocumentTypes" [value]="type">
-                                {{ driverDocTypeLabel(type) }}
-                            </option>
-                        </select>
-                    </div>
-                    <div class="fleet-field flex flex-col gap-1">
-                        <label for="detail-edit-driver-doc-number" class="text-xs font-medium uppercase text-stone-500 dark:text-stone-400">
-                            {{ 'smartFleet.drivers.documentNumber' | transloco }} <span aria-hidden="true">*</span>
-                        </label>
-                        <input
-                            id="detail-edit-driver-doc-number"
-                            type="text"
-                            required
-                            minlength="4"
-                            autocorrect="off"
-                            autocapitalize="none"
-                            spellcheck="false"
-                            [ngModel]="editDraft().ownerDocumentNumber"
-                            (ngModelChange)="updateEditDraft('ownerDocumentNumber', $event)"
-                            name="editDocNumber"
-                            [placeholder]="'smartFleet.drivers.documentNumberPlaceholder' | transloco"
-                            class="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-amber-400"
-                        />
-                        <span class="fleet-field-error">
-                            <mat-icon class="icon-size-4" aria-hidden="true">error_outline</mat-icon>
-                            {{ 'smartFleet.drivers.documentRequired' | transloco }}
-                        </span>
-                    </div>
-                    <div class="fleet-field flex flex-col gap-1">
-                        <label for="detail-edit-driver-category" class="text-xs font-medium uppercase text-stone-500 dark:text-stone-400">{{
-                            'smartFleet.drivers.licenseCategory' | transloco
-                        }}</label>
-                        <select
-                            id="detail-edit-driver-category"
-                            [ngModel]="editMetadataString('licenseCategory')"
-                            (ngModelChange)="updateEditMetadata('licenseCategory', $event)"
-                            name="editLicenseCategory"
-                            class="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-amber-400"
-                        >
-                            <option value="">-</option>
-                            <option *ngFor="let category of driverLicenseCategories" [value]="category">
-                                {{ category }}
-                            </option>
-                        </select>
-                    </div>
-                    <div class="fleet-field flex flex-col gap-1">
-                        <label for="detail-edit-driver-plate" class="text-xs font-medium uppercase text-stone-500 dark:text-stone-400">{{
-                            'smartFleet.assets.plate' | transloco
-                        }}</label>
-                        <input
-                            id="detail-edit-driver-plate"
-                            type="text"
-                            autocorrect="off"
-                            autocapitalize="characters"
-                            spellcheck="false"
-                            [ngModel]="editMetadataString('assignedPlate')"
-                            (ngModelChange)="updateEditMetadata('assignedPlate', $event)"
-                            name="editAssignedPlate"
-                            [placeholder]="editPlaceholders().plate"
-                            class="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm uppercase text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-amber-400"
-                        />
-                    </div>
-                    <div class="fleet-field flex flex-col gap-1 md:col-span-2">
-                        <label for="detail-edit-driver-notes" class="text-xs font-medium uppercase text-stone-500 dark:text-stone-400">{{
-                            'smartFleet.assets.notes' | transloco
-                        }}</label>
-                        <input
-                            id="detail-edit-driver-notes"
-                            type="text"
-                            [ngModel]="editDraft().notes"
-                            (ngModelChange)="updateEditDraft('notes', $event)"
-                            name="editNotes"
-                            class="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-amber-400"
-                        />
-                    </div>
-                </div>
-
-                <ng-template #editVehicleFields>
-                    <div class="mt-4 grid gap-4 md:grid-cols-3">
-                        <div class="fleet-field flex flex-col gap-1">
-                            <label for="detail-edit-country" class="text-xs font-medium uppercase text-stone-500 dark:text-stone-400">{{
-                                'smartFleet.assets.country' | transloco
-                            }}</label>
-                            <select
-                                id="detail-edit-country"
-                                [ngModel]="editDraft().country"
-                                (ngModelChange)="setEditCountry($event)"
-                                name="editCountry"
-                                class="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-amber-400"
-                            >
-                                <option
-                                    *ngFor="let option of countryOptions()"
-                                    [value]="option.code"
-                                    [disabled]="!option.available"
-                                >
-                                    {{ countryOptionLabel(option) }}
-                                </option>
-                            </select>
-                        </div>
-                        <div class="fleet-field flex flex-col gap-1">
-                            <label for="detail-edit-plate" class="text-xs font-medium uppercase text-stone-500 dark:text-stone-400">{{
-                                'smartFleet.assets.plate' | transloco
-                            }}</label>
-                            <input
-                                id="detail-edit-plate"
-                                type="text"
-                                autocorrect="off"
-                                autocapitalize="characters"
-                                spellcheck="false"
-                                [ngModel]="editDraft().plate"
-                                (ngModelChange)="updateEditDraft('plate', $event)"
-                                name="editPlate"
-                                class="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm uppercase text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-amber-400"
-                                [placeholder]="editPlaceholders().plate"
-                            />
-                        </div>
-                        <div class="fleet-field flex flex-col gap-1">
-                            <label for="detail-edit-nickname" class="text-xs font-medium uppercase text-stone-500 dark:text-stone-400">{{
-                                'smartFleet.assets.nickname' | transloco
-                            }}</label>
-                            <input
-                                id="detail-edit-nickname"
-                                type="text"
-                                [ngModel]="editDraft().nickname"
-                                (ngModelChange)="updateEditDraft('nickname', $event)"
-                                name="editNickname"
-                                class="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-amber-400"
-                            />
-                        </div>
-                        <div class="fleet-field flex flex-col gap-1">
-                            <label for="detail-edit-group" class="text-xs font-medium uppercase text-stone-500 dark:text-stone-400">{{
-                                'smartFleet.assets.group' | transloco
-                            }}</label>
-                            <input
-                                id="detail-edit-group"
-                                type="text"
-                                [ngModel]="editDraft().group"
-                                (ngModelChange)="updateEditDraft('group', $event)"
-                                name="editGroup"
-                                class="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-amber-400"
-                            />
-                        </div>
-                        <div class="fleet-field flex flex-col gap-1">
-                            <label for="detail-edit-doc-type" class="text-xs font-medium uppercase text-stone-500 dark:text-stone-400">{{
-                                'smartFleet.assets.documentType' | transloco
-                            }}</label>
-                            <select
-                                *ngIf="(editDraft().country || 'co') === 'co'; else editDocTypeTextInput"
-                                id="detail-edit-doc-type"
-                                [ngModel]="editDraft().ownerDocumentType || ''"
-                                (ngModelChange)="updateEditDraft('ownerDocumentType', $event)"
-                                name="editDocType"
-                                class="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-amber-400"
-                            >
-                                <option value="">-</option>
-                                <option *ngFor="let type of coDocumentTypes" [value]="type">
-                                    {{ 'smartFleet.assets.docType.' + type | transloco }}
-                                </option>
-                            </select>
-                            <ng-template #editDocTypeTextInput>
-                                <input
-                                    id="detail-edit-doc-type"
-                                    type="text"
-                                    autocorrect="off"
-                                    autocapitalize="characters"
-                                    spellcheck="false"
-                                    [ngModel]="editDraft().ownerDocumentType"
-                                    (ngModelChange)="updateEditDraft('ownerDocumentType', $event)"
-                                    name="editDocType"
-                                    class="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm uppercase text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-amber-400"
-                                    [placeholder]="editPlaceholders().documentType"
-                                />
-                            </ng-template>
-                        </div>
-                        <div class="fleet-field flex flex-col gap-1">
-                            <label for="detail-edit-doc-number" class="text-xs font-medium uppercase text-stone-500 dark:text-stone-400">{{
-                                'smartFleet.assets.documentNumber' | transloco
-                            }}</label>
-                            <input
-                                id="detail-edit-doc-number"
-                                type="text"
-                                autocorrect="off"
-                                autocapitalize="none"
-                                spellcheck="false"
-                                [ngModel]="editDraft().ownerDocumentNumber"
-                                (ngModelChange)="updateEditDraft('ownerDocumentNumber', $event)"
-                                name="editDocNumber"
-                                class="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-amber-400"
-                            />
-                        </div>
-                        <div class="fleet-field flex flex-col gap-1">
-                            <label for="detail-edit-vin" class="text-xs font-medium uppercase text-stone-500 dark:text-stone-400">{{
-                                'smartFleet.assets.vin' | transloco
-                            }}</label>
-                            <input
-                                id="detail-edit-vin"
-                                type="text"
-                                autocorrect="off"
-                                autocapitalize="characters"
-                                spellcheck="false"
-                                [ngModel]="editDraft().vin"
-                                (ngModelChange)="updateEditDraft('vin', $event)"
-                                name="editVin"
-                                class="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm uppercase text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-amber-400"
-                            />
-                        </div>
-                        <div class="fleet-field flex flex-col gap-1 md:col-span-2">
-                            <label for="detail-edit-notes" class="text-xs font-medium uppercase text-stone-500 dark:text-stone-400">{{
-                                'smartFleet.assets.notes' | transloco
-                            }}</label>
-                            <input
-                                id="detail-edit-notes"
-                                type="text"
-                                [ngModel]="editDraft().notes"
-                                (ngModelChange)="updateEditDraft('notes', $event)"
-                                name="editNotes"
-                                class="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-amber-400"
-                            />
-                        </div>
-                    </div>
-                </ng-template>
-                    </div>
-
-                    <div class="fleet-modal-dialog__footer fleet-form-actions">
-                        <button
-                            mat-stroked-button
-                            type="button"
-                            (click)="cancelEdit()"
-                            class="rounded-xl"
-                        >
-                            {{ 'smartFleet.cancel' | transloco }}
-                        </button>
-                        <button
-                            mat-flat-button
-                            type="submit"
-                            [disabled]="isSaving()"
-                            class="fleet-tactile-btn rounded-xl !bg-amber-600 !px-6 !py-2 !text-white hover:!bg-amber-700 dark:!bg-amber-500 dark:!text-gray-950 dark:hover:!bg-amber-400"
-                        >
-                            <mat-spinner *ngIf="isSaving()" diameter="18" class="mr-2"></mat-spinner>
-                            {{ 'smartFleet.assets.save' | transloco }}
-                        </button>
-                    </div>
-                </form>
-            </dialog>
-
-            <!-- Asset report: newest snapshot per check, rendered from the shared model -->
+            <!-- Asset report: newest snapshot per check -->
             <div
                 *ngIf="activeTab() === 'report'"
                 role="tabpanel"
                 aria-labelledby="fleet-detail-tab-report"
-                class="flex flex-col gap-6"
+                class="flex flex-col gap-5"
             >
                 <p
-                    class="rounded-2xl border border-stone-200/90 bg-white px-5 py-12 text-center text-sm text-stone-500 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-stone-400"
+                    class="rounded-2xl border border-zinc-200/85 bg-white px-5 py-12 text-center text-sm text-zinc-500 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 dark:text-zinc-400"
                     *ngIf="!report().length"
                 >
                     {{ 'smartFleet.detail.noSnapshots' | transloco }}
@@ -569,48 +256,38 @@
 
                 <div
                     *ngFor="let section of report()"
-                    class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900"
+                    class="overflow-hidden rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
                 >
-                    <div
-                        class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200/90 px-5 py-4 dark:border-gray-800"
-                    >
-                        <h2 class="text-base font-semibold text-stone-900 dark:text-white">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/80 px-5 py-3.5 dark:border-zinc-800">
+                        <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">
                             {{ 'smartFleet.checkType.' + section.checkType | transloco }}
                         </h2>
-                        <span class="text-xs text-stone-500 dark:text-stone-400">{{
-                            formatDate(section.observedAt)
-                        }}</span>
+                        <span class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                            {{ formatDate(section.observedAt) }}
+                        </span>
                     </div>
 
                     <div
-                        class="px-5 py-4 text-sm text-red-600 dark:text-red-400"
+                        class="px-5 py-4 text-sm text-rose-600 dark:text-rose-400"
                         *ngIf="!section.isSuccessful"
                     >
                         {{ 'smartFleet.detail.checkFailed' | transloco }}: {{ section.error }}
                     </div>
 
                     <table class="fleet-kv-table w-full" *ngIf="section.rows.length">
-                        <tbody class="divide-y divide-stone-200/90 dark:divide-gray-800">
+                        <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/80">
                             <tr *ngFor="let row of section.rows">
-                                <td
-                                    class="w-2/5 px-5 py-2.5 text-xs uppercase text-stone-500 dark:text-stone-400"
-                                >
+                                <td class="w-2/5 px-5 py-2.5 text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                                     {{ row.labelKey | transloco }}
                                 </td>
-                                <td
-                                    class="px-5 py-2.5 text-sm font-semibold"
-                                    [ngClass]="rowClasses(row.variant)"
-                                >
+                                <td class="px-5 py-2.5 text-sm font-semibold" [ngClass]="rowClasses(row.variant)">
                                     {{ row.value }}
                                 </td>
                             </tr>
                         </tbody>
                     </table>
 
-                    <div
-                        class="border-t border-stone-200/90 dark:border-gray-800"
-                        *ngIf="section.list?.length"
-                    >
+                    <div class="border-t border-zinc-200/80 dark:border-zinc-800" *ngIf="section.list?.length">
                         <div
                             tabindex="0"
                             role="region"
@@ -621,11 +298,11 @@
                                 <caption class="sr-only">
                                     {{ 'smartFleet.checkType.' + section.checkType | transloco }}
                                 </caption>
-                                <thead class="bg-stone-50 dark:bg-gray-950/50">
-                                    <tr class="text-left text-xs font-medium uppercase text-stone-500 dark:text-stone-400">
+                                <thead class="bg-zinc-50 dark:bg-zinc-950/60">
+                                    <tr class="text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                                         <th
                                             scope="col"
-                                            class="border-b border-stone-200/90 px-5 py-2.5 dark:border-gray-800"
+                                            class="border-b border-zinc-200/80 px-5 py-2.5 dark:border-zinc-800"
                                             [class.fleet-sticky-cell]="first"
                                             *ngFor="let column of listColumns(section.list); let first = first"
                                         >
@@ -639,13 +316,13 @@
                                             <th
                                                 *ngIf="first"
                                                 scope="row"
-                                                class="fleet-sticky-cell border-b border-stone-200/90 px-5 py-2 font-medium text-stone-900 dark:border-gray-800 dark:text-white"
+                                                class="fleet-sticky-cell border-b border-zinc-100 px-5 py-2 font-medium text-zinc-900 dark:border-zinc-800/80 dark:text-white"
                                             >
                                                 {{ cell(row, column) }}
                                             </th>
                                             <td
                                                 *ngIf="!first"
-                                                class="border-b border-stone-200/90 px-5 py-2 text-stone-700 dark:border-gray-800 dark:text-stone-300"
+                                                class="border-b border-zinc-100 px-5 py-2 text-zinc-700 dark:border-zinc-800/80 dark:text-zinc-300"
                                             >
                                                 {{ cell(row, column) }}
                                             </td>
@@ -663,10 +340,10 @@
                 *ngIf="activeTab() === 'timeline'"
                 role="tabpanel"
                 aria-labelledby="fleet-detail-tab-timeline"
-                class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900"
+                class="overflow-hidden rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
             >
                 <p
-                    class="px-5 py-12 text-center text-sm text-stone-500 dark:text-stone-400"
+                    class="px-5 py-12 text-center text-sm text-zinc-500 dark:text-zinc-400"
                     *ngIf="!snapshots().length"
                 >
                     {{ 'smartFleet.detail.noSnapshots' | transloco }}
@@ -680,32 +357,42 @@
                 >
                     <table class="w-full text-left">
                         <caption class="sr-only">{{ 'smartFleet.detail.tab.timeline' | transloco }}</caption>
-                        <thead class="bg-stone-50 dark:bg-gray-950/50">
-                            <tr class="text-left text-xs font-medium uppercase text-stone-500 dark:text-stone-400">
-                                <th scope="col" class="fleet-sticky-cell border-b border-stone-200/90 px-5 py-3 dark:border-gray-800">{{ 'smartFleet.detail.observedAt' | transloco }}</th>
-                                <th scope="col" class="border-b border-stone-200/90 px-5 py-3 dark:border-gray-800">{{ 'smartFleet.detail.check' | transloco }}</th>
-                                <th scope="col" class="border-b border-stone-200/90 px-5 py-3 dark:border-gray-800">{{ 'smartFleet.detail.result' | transloco }}</th>
-                                <th scope="col" class="border-b border-stone-200/90 px-5 py-3 dark:border-gray-800">{{ 'smartFleet.detail.credits' | transloco }}</th>
+                        <thead class="bg-zinc-50 dark:bg-zinc-950/60">
+                            <tr class="text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                <th scope="col" class="fleet-sticky-cell border-b border-zinc-200/80 px-5 py-3 dark:border-zinc-800">
+                                    {{ 'smartFleet.detail.observedAt' | transloco }}
+                                </th>
+                                <th scope="col" class="border-b border-zinc-200/80 px-5 py-3 dark:border-zinc-800">
+                                    {{ 'smartFleet.detail.check' | transloco }}
+                                </th>
+                                <th scope="col" class="border-b border-zinc-200/80 px-5 py-3 dark:border-zinc-800">
+                                    {{ 'smartFleet.detail.result' | transloco }}
+                                </th>
+                                <th scope="col" class="border-b border-zinc-200/80 px-5 py-3 dark:border-zinc-800">
+                                    {{ 'smartFleet.detail.credits' | transloco }}
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr *ngFor="let snapshot of snapshots()" class="text-sm">
-                                <th scope="row" class="fleet-sticky-cell border-b border-stone-200/90 px-5 py-2.5 text-xs font-normal text-stone-500 dark:border-gray-800 dark:text-stone-400">
+                                <th scope="row" class="fleet-sticky-cell border-b border-zinc-100 px-5 py-2.5 text-xs font-normal tabular-nums text-zinc-500 dark:border-zinc-800/80 dark:text-zinc-400">
                                     {{ formatDate(snapshot.observedAt) }}
                                 </th>
-                                <td class="border-b border-stone-200/90 px-5 py-2.5 text-stone-700 dark:border-gray-800 dark:text-stone-300">
-                                    <span class="font-medium text-stone-900 dark:text-white">{{ 'smartFleet.checkType.' + snapshot.checkType | transloco }}</span>
-                                    <span *ngIf="snapshotSummary(snapshot) as summary" class="mt-0.5 block text-xs text-stone-500 dark:text-stone-400">
+                                <td class="border-b border-zinc-100 px-5 py-2.5 text-zinc-700 dark:border-zinc-800/80 dark:text-zinc-300">
+                                    <span class="font-medium text-zinc-900 dark:text-white">
+                                        {{ 'smartFleet.checkType.' + snapshot.checkType | transloco }}
+                                    </span>
+                                    <span *ngIf="snapshotSummary(snapshot) as summary" class="mt-0.5 block text-xs text-zinc-500 dark:text-zinc-400">
                                         {{ summary }}
                                     </span>
                                 </td>
-                                <td class="border-b border-stone-200/90 px-5 py-2.5 dark:border-gray-800">
+                                <td class="border-b border-zinc-100 px-5 py-2.5 dark:border-zinc-800/80">
                                     <span
-                                        class="rounded-lg px-2 py-0.5 text-xs font-medium"
+                                        class="rounded-full px-2 py-0.5 text-xs font-semibold"
                                         [ngClass]="
                                             snapshot.isSuccessful !== false
-                                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
-                                                : 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
+                                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                                                : 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300'
                                         "
                                     >
                                         {{
@@ -716,12 +403,13 @@
                                         }}
                                     </span>
                                     <span
-                                        class="ml-2 text-xs text-red-500 dark:text-red-400"
+                                        class="ml-2 text-xs text-rose-600 dark:text-rose-400"
                                         *ngIf="snapshot.isSuccessful === false"
-                                        >{{ snapshotErrorText(snapshot) }}</span
                                     >
+                                        {{ snapshotErrorText(snapshot) }}
+                                    </span>
                                 </td>
-                                <td class="border-b border-stone-200/90 px-5 py-2.5 text-stone-600 dark:border-gray-800 dark:text-stone-300">
+                                <td class="border-b border-zinc-100 px-5 py-2.5 tabular-nums text-zinc-600 dark:border-zinc-800/80 dark:text-zinc-300">
                                     {{ snapshot.creditsSpent ?? 0 }}
                                 </td>
                             </tr>
@@ -735,65 +423,61 @@
                 *ngIf="activeTab() === 'alerts'"
                 role="tabpanel"
                 aria-labelledby="fleet-detail-tab-alerts"
-                class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900"
+                class="overflow-hidden rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
             >
                 <p
-                    class="px-5 py-12 text-center text-sm text-stone-500 dark:text-stone-400"
+                    class="px-5 py-12 text-center text-sm text-zinc-500 dark:text-zinc-400"
                     *ngIf="!alerts().length"
                 >
                     {{ 'smartFleet.alerts.empty' | transloco }}
                 </p>
-                <div class="divide-y divide-stone-200/90 dark:divide-gray-800">
-                    <div
-                        *ngFor="let alert of alerts()"
-                        class="flex flex-wrap items-start gap-3 px-5 py-4"
-                    >
+                <div class="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                    <div *ngFor="let alert of alerts()" class="flex flex-wrap items-start gap-3 px-5 py-4">
                         <span
-                            class="rounded-lg px-2 py-0.5 text-xs font-semibold uppercase"
+                            class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase"
                             [ngClass]="severityClasses(alert.severity)"
-                            >{{ 'smartFleet.severity.' + alert.severity | transloco }}</span
                         >
+                            {{ 'smartFleet.severity.' + alert.severity | transloco }}
+                        </span>
                         <div class="min-w-0 flex-1">
-                            <p class="text-sm font-semibold text-stone-900 dark:text-white">
+                            <p class="text-sm font-semibold text-zinc-900 dark:text-white">
                                 {{ alertTitle(alert) }}
                             </p>
-                            <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                            <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                                 {{ alert.message }}
                             </p>
-                            <p class="mt-1 text-xs text-stone-400">
+                            <p class="mt-1 text-xs tabular-nums text-zinc-400 dark:text-zinc-500">
                                 {{ formatDate(alert.detectedAt) }}
                             </p>
                             <div class="mt-2 flex flex-wrap gap-1.5">
                                 <span
                                     *ngFor="let delivery of alert.deliveries || []"
-                                    class="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium"
+                                    class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium"
                                     [ngClass]="deliveryClasses(delivery)"
                                     [matTooltip]="delivery.error || delivery.target || ''"
                                 >
                                     {{ 'smartFleet.channel.' + delivery.channel | transloco }}:
                                     {{ 'smartFleet.alerts.delivery.' + delivery.status | transloco }}
                                 </span>
-                                <span
-                                    *ngIf="!alert.deliveries?.length"
-                                    class="text-[11px] text-stone-400"
-                                    >{{ deliverySummary(alert) }}</span
-                                >
+                                <span *ngIf="!alert.deliveries?.length" class="text-[11px] text-zinc-400">
+                                    {{ deliverySummary(alert) }}
+                                </span>
                             </div>
                         </div>
                         <button
-                            mat-stroked-button
                             type="button"
                             *ngIf="!alert.acknowledgedAt"
                             (click)="acknowledge(alert)"
-                            class="shrink-0 rounded-xl"
+                            class="shrink-0 rounded-xl border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                         >
                             {{ 'smartFleet.alerts.acknowledge' | transloco }}
                         </button>
                         <span
-                            class="shrink-0 text-xs text-emerald-600 dark:text-emerald-400"
+                            class="shrink-0 text-xs font-medium text-emerald-600 dark:text-emerald-400"
                             *ngIf="alert.acknowledgedAt"
-                            >{{ 'smartFleet.alerts.acknowledged' | transloco }}</span
                         >
+                            {{ 'smartFleet.alerts.acknowledged' | transloco }}
+                        </span>
                     </div>
                 </div>
             </div>
@@ -803,77 +487,70 @@
                 *ngIf="activeTab() === 'rules'"
                 role="tabpanel"
                 aria-labelledby="fleet-detail-tab-rules"
-                class="rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900"
+                class="rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
             >
-                <div
-                    class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200/90 px-5 py-4 dark:border-gray-800"
-                >
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/80 px-5 py-4 dark:border-zinc-800">
                     <div>
-                        <h2 class="text-sm font-semibold text-stone-900 dark:text-white">
+                        <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">
                             {{ 'smartFleet.detail.rulesTitle' | transloco }}
                         </h2>
-                        <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                        <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                             {{ scheduleHint() }}
                         </p>
                     </div>
                     <a
-                        mat-flat-button
                         [routerLink]="createRuleLink()"
                         [queryParams]="createRuleQuery()"
-                        class="fleet-tactile-btn rounded-xl !bg-amber-600 !px-4 !py-2 !text-white hover:!bg-amber-700 dark:!bg-amber-500 dark:!text-gray-950 dark:hover:!bg-amber-400"
+                        class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                     >
-                        <mat-icon class="mr-1 icon-size-5">add</mat-icon>
-                        {{ 'smartFleet.rules.addRule' | transloco }}
+                        <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900">add</mat-icon>
+                        <span>{{ 'smartFleet.rules.addRule' | transloco }}</span>
                     </a>
                 </div>
                 <p
-                    class="px-5 py-12 text-center text-sm text-stone-500 dark:text-stone-400"
+                    class="px-5 py-12 text-center text-sm text-zinc-500 dark:text-zinc-400"
                     *ngIf="!rules().length"
                 >
                     {{ 'smartFleet.rules.emptyForAsset' | transloco }}
                     <a
                         [routerLink]="createRuleLink()"
                         [queryParams]="createRuleQuery()"
-                        class="font-semibold text-amber-700 underline underline-offset-4 dark:text-amber-400"
-                        >{{ 'smartFleet.rules.createOne' | transloco }}</a
+                        class="font-semibold text-zinc-900 underline underline-offset-4 dark:text-white"
                     >
+                        {{ 'smartFleet.rules.createOne' | transloco }}
+                    </a>
                 </p>
-                <div class="divide-y divide-stone-200/90 dark:divide-gray-800" *ngIf="rules().length">
+                <div class="divide-y divide-zinc-100 dark:divide-zinc-800/80" *ngIf="rules().length">
                     <div
                         *ngFor="let rule of rules()"
                         class="flex flex-wrap items-center gap-3 px-5 py-3 text-sm"
                         [class.opacity-50]="rule.isActive === false"
                     >
-                        <span class="font-semibold text-stone-900 dark:text-white">{{
-                            rule.name || ('smartFleet.checkType.' + rule.checkType | transloco)
-                        }}</span>
-                        <span
-                            class="rounded-lg bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
-                            >{{ ruleScopeLabel(rule) }}</span
-                        >
-                        <span
-                            class="rounded-lg bg-stone-100 px-2 py-0.5 text-xs font-medium uppercase text-stone-600 dark:bg-gray-800 dark:text-stone-300"
-                            >{{ 'smartFleet.frequency.' + rule.frequency | transloco }}</span
-                        >
-                        <span
-                            class="text-xs text-stone-500 dark:text-stone-400"
-                            *ngIf="rule.thresholdDays"
-                            >{{
-                                'smartFleet.rules.thresholdSummary'
-                                    | transloco: { days: rule.thresholdDays }
-                            }}</span
-                        >
+                        <span class="font-semibold text-zinc-900 dark:text-white">
+                            {{ rule.name || ('smartFleet.checkType.' + rule.checkType | transloco) }}
+                        </span>
+                        <span class="rounded-md bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
+                            {{ ruleScopeLabel(rule) }}
+                        </span>
+                        <span class="rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-medium uppercase text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                            {{ 'smartFleet.frequency.' + rule.frequency | transloco }}
+                        </span>
+                        <span class="text-xs text-zinc-500 dark:text-zinc-400" *ngIf="rule.thresholdDays">
+                            {{ 'smartFleet.rules.thresholdSummary' | transloco: { days: rule.thresholdDays } }}
+                        </span>
                         <span
                             *ngFor="let channel of rule.channels || []"
-                            class="rounded-lg bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600 dark:bg-gray-800 dark:text-stone-300"
-                            >{{ 'smartFleet.channel.' + channel | transloco }}</span
+                            class="rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
                         >
+                            {{ 'smartFleet.channel.' + channel | transloco }}
+                        </span>
                         <a
-                            class="ml-auto text-xs font-semibold text-amber-700 underline underline-offset-4 dark:text-amber-400"
+                            class="ml-auto text-xs font-semibold text-zinc-700 underline underline-offset-4 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
                             [routerLink]="createRuleLink()"
                             [queryParams]="editRuleQuery(rule)"
-                            >{{ 'smartFleet.rules.edit' | transloco }}</a
                         >
+                            {{ 'smartFleet.rules.edit' | transloco }}
+                        </a>
                     </div>
                 </div>
             </div>
@@ -883,48 +560,45 @@
                 *ngIf="activeTab() === 'pdfs' && !isDriver()"
                 role="tabpanel"
                 aria-labelledby="fleet-detail-tab-pdfs"
-                class="rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900"
+                class="rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
             >
-                <div class="border-b border-stone-200/90 px-5 py-4 dark:border-gray-800">
-                    <h2 class="text-sm font-semibold text-stone-900 dark:text-white">
+                <div class="border-b border-zinc-200/80 px-5 py-4 dark:border-zinc-800">
+                    <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">
                         {{ 'smartFleet.detail.pdfsTitle' | transloco }}
                     </h2>
-                    <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                    <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                         {{ 'smartFleet.detail.pdfsSubtitle' | transloco }}
                     </p>
                 </div>
                 <p
                     *ngIf="!savedReports().length"
-                    class="px-5 py-10 text-center text-sm text-stone-500 dark:text-stone-400"
+                    class="px-5 py-10 text-center text-sm text-zinc-500 dark:text-zinc-400"
                 >
                     {{ 'smartFleet.detail.pdfsEmpty' | transloco }}
                 </p>
-                <div class="divide-y divide-stone-200/90 dark:divide-gray-800" *ngIf="savedReports().length">
-                    <div
-                        *ngFor="let report of savedReports()"
-                        class="flex flex-wrap items-center gap-3 px-5 py-3"
-                    >
-                        <mat-icon class="icon-size-6 text-amber-600 dark:text-amber-400">picture_as_pdf</mat-icon>
+                <div class="divide-y divide-zinc-100 dark:divide-zinc-800/80" *ngIf="savedReports().length">
+                    <div *ngFor="let report of savedReports()" class="flex flex-wrap items-center gap-3 px-5 py-3">
+                        <mat-icon class="!h-5 !w-5 !text-[20px] text-zinc-700 dark:text-zinc-300">picture_as_pdf</mat-icon>
                         <div class="min-w-0 flex-1">
-                            <p class="truncate text-sm font-medium text-stone-900 dark:text-white">
+                            <p class="truncate text-sm font-medium text-zinc-900 dark:text-white">
                                 {{ report.templateName || ('smartFleet.detail.pdfsNoTemplate' | transloco) }}
                             </p>
-                            <p class="text-xs text-stone-500 dark:text-stone-400">
+                            <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
                                 {{ formatDate(report.createdAt) }}
                             </p>
                         </div>
                         <button
-                            mat-icon-button
                             type="button"
-                            class="!text-amber-600 dark:!text-amber-400"
+                            class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-50 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
                             [disabled]="downloadingReport() !== null"
                             [matTooltip]="'smartFleet.assets.reportDownload' | transloco"
+                            [attr.aria-label]="'smartFleet.assets.reportDownload' | transloco"
                             (click)="downloadSavedReport(report)"
                         >
-                            <mat-spinner *ngIf="downloadingReport() === reportKey(report)" diameter="18"></mat-spinner>
-                            <mat-icon *ngIf="downloadingReport() !== reportKey(report)" class="icon-size-5"
-                                >download</mat-icon
-                            >
+                            <mat-spinner *ngIf="downloadingReport() === reportKey(report)" diameter="16"></mat-spinner>
+                            <mat-icon *ngIf="downloadingReport() !== reportKey(report)" class="!h-4.5 !w-4.5 !text-[18px]">
+                                download
+                            </mat-icon>
                         </button>
                     </div>
                 </div>
@@ -935,33 +609,27 @@
                 *ngIf="activeTab() === 'inspect'"
                 role="tabpanel"
                 aria-labelledby="fleet-detail-tab-inspect"
-                class="rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900"
+                class="rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
             >
-                <div
-                    class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200/90 px-5 py-4 dark:border-gray-800"
-                >
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/80 px-5 py-4 dark:border-zinc-800">
                     <div>
-                        <h2 class="text-sm font-semibold text-stone-900 dark:text-white">
+                        <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">
                             {{ 'smartFleet.detail.inspectTitle' | transloco }}
                         </h2>
-                        <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                        <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                             {{ 'smartFleet.detail.inspectSubtitle' | transloco }}
                         </p>
                     </div>
                     <button
-                        mat-stroked-button
                         type="button"
                         (click)="copyInspect()"
-                        class="rounded-xl"
+                        class="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                     >
-                        <mat-icon class="mr-1 icon-size-5">content_copy</mat-icon>
-                        {{ 'smartFleet.detail.copyInspect' | transloco }}
+                        <mat-icon class="!h-4 !w-4 !text-[16px]">content_copy</mat-icon>
+                        <span>{{ 'smartFleet.detail.copyInspect' | transloco }}</span>
                     </button>
                 </div>
-                <pre
-                    class="max-h-[32rem] overflow-auto px-5 py-4 font-mono text-xs leading-relaxed text-stone-700 dark:text-stone-300"
-                    >{{ inspectJson() }}</pre
-                >
+                <pre class="max-h-[32rem] overflow-auto px-5 py-4 font-mono text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">{{ inspectJson() }}</pre>
             </div>
         </div>
     </main>

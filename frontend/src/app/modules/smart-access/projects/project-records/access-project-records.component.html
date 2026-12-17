@@ -1,77 +1,92 @@
-<div class="flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
+<div class="flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
     <header
-        class="border-b border-stone-200/90 bg-white/90 px-5 py-6 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90 md:px-8 md:py-8"
+        class="border-b border-zinc-200/80 bg-white px-5 py-5 dark:border-zinc-800 dark:bg-zinc-950 md:px-8 md:py-6"
     >
         <div class="mx-auto max-w-6xl">
-            <div class="flex flex-wrap items-center text-xs font-medium leading-none text-stone-500 dark:text-stone-400">
-                <a routerLink="/chat" class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300">Verifik</a>
-                <mat-icon class="icon-size-4 mx-2 text-stone-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
+            <div class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400">
+                <a routerLink="/chat" class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white">Verifik</a>
+                <mat-icon class="icon-size-4 mx-1.5 text-zinc-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
                 <a
                     routerLink="/smart-access/projects"
-                    class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
+                    class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
                     >{{ 'smartAccessProjects.title' | transloco }}</a
                 >
-                <mat-icon class="icon-size-4 mx-2 text-stone-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
+                <mat-icon class="icon-size-4 mx-1.5 text-zinc-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
                 <a
                     [routerLink]="['/smart-access/projects', projectId]"
-                    class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
+                    class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
                     >{{ projectName() || projectId }}</a
                 >
-                <mat-icon class="icon-size-4 mx-2 text-stone-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
-                <span class="cursor-default text-stone-600 dark:text-stone-300">{{ 'smartAccessProjects.recordsTitle' | transloco }}</span>
+                <mat-icon class="icon-size-4 mx-1.5 text-zinc-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
+                <span class="cursor-default font-semibold text-zinc-900 dark:text-white">{{ 'smartAccessProjects.recordsTitle' | transloco }}</span>
             </div>
 
-            <div class="mt-5 flex flex-wrap items-start justify-between gap-4">
-                <div class="flex min-w-0 items-start gap-3">
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex min-w-0 items-center gap-3">
                     <button
-                        mat-icon-button
                         type="button"
                         (click)="goToProject()"
-                        class="shrink-0 !text-stone-600 dark:!text-stone-300"
+                        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200/90 bg-white text-zinc-600 shadow-xs transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
                         [attr.aria-label]="'smartAccessProjects.backToProject' | transloco"
                     >
-                        <mat-icon>arrow_back</mat-icon>
+                        <mat-icon class="!h-4.5 !w-4.5 !text-[18px]">arrow_back</mat-icon>
                     </button>
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2.5">
-                            <h1 class="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white md:text-3xl">
+                            <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white md:text-2xl">
                                 {{ 'smartAccessProjects.recordsTitle' | transloco }}
                             </h1>
                             @if (project()) {
                                 <span
-                                    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                                    class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
                                     [ngClass]="
                                         isDraft()
-                                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
-                                            : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                            ? 'border-zinc-200 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
+                                            : 'border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-300'
                                     "
                                 >
                                     {{ (isDraft() ? 'smartAccessProjects.list.draft' : 'smartAccessProjects.list.active') | transloco }}
                                 </span>
                             }
                         </div>
-                        <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">
+                        <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400 sm:text-sm">
                             {{ 'smartAccessProjects.recordsSubtitle' | transloco }}
                         </p>
                     </div>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <button mat-stroked-button type="button" class="shrink-0 !rounded-xl" (click)="goToUsers()">
-                        <mat-icon class="mr-1 !h-4 !w-4">group</mat-icon>
-                        {{ 'smartAccessProjects.developerKit.openUsers' | transloco }}
+                    <button
+                        type="button"
+                        (click)="goToUsers()"
+                        class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 shadow-xs transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                    >
+                        <mat-icon class="!h-4 !w-4 !text-[16px]">group</mat-icon>
+                        <span>{{ 'smartAccessProjects.developerKit.openUsers' | transloco }}</span>
                     </button>
-                    <button mat-stroked-button type="button" class="shrink-0 !rounded-xl" (click)="goToProject()">
-                        {{ 'smartAccessProjects.backToProject' | transloco }}
+                    <button
+                        type="button"
+                        (click)="goToProject()"
+                        class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 shadow-xs transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                    >
+                        <span>{{ 'smartAccessProjects.backToProject' | transloco }}</span>
                     </button>
                     @if (isDraft()) {
-                        <button mat-flat-button color="primary" type="button" class="shrink-0 !rounded-xl" (click)="goToSetup(0)">
-                            {{ 'smartAccessProjects.setup.continue_setup' | transloco }}
+                        <button
+                            type="button"
+                            (click)="goToSetup(0)"
+                            class="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                        >
+                            <span>{{ 'smartAccessProjects.setup.continue_setup' | transloco }}</span>
                         </button>
                     } @else {
-                        <button mat-flat-button color="primary" type="button" class="shrink-0 !rounded-xl" (click)="openHostedSignIn()">
-                            <mat-icon class="mr-1 !h-4 !w-4">open_in_new</mat-icon>
-                            {{ 'smartAccessProjects.list.openLiveSignIn' | transloco }}
+                        <button
+                            type="button"
+                            (click)="openHostedSignIn()"
+                            class="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                        >
+                            <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900">open_in_new</mat-icon>
+                            <span>{{ 'smartAccessProjects.list.openLiveSignIn' | transloco }}</span>
                         </button>
                     }
                 </div>
@@ -122,12 +137,12 @@
                     <!-- Populated or Filtered-Empty: Always-on Persistent Developer Strip + Clean Filters + Responsive Table -->
                     <section
                         aria-label="Developer integration quick bar"
-                        class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200/90 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-900/60"
+                        class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200/85 bg-white px-4 py-3 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
                     >
                         <div class="flex flex-wrap items-center gap-2">
                             <button
                                 type="button"
-                                class="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-semibold text-stone-800 transition hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-100 dark:hover:bg-gray-700"
+                                class="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
                                 (click)="copyStripHostedUrl()"
                             >
                                 <mat-icon aria-hidden="true" class="!h-3.5 !w-3.5 !text-sm">{{
@@ -142,7 +157,7 @@
 
                             <button
                                 type="button"
-                                class="inline-flex min-h-[34px] items-center rounded-full border border-stone-200 px-3 py-1 text-xs font-semibold text-stone-700 transition hover:bg-stone-100 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
+                                class="inline-flex min-h-[34px] items-center rounded-full border border-zinc-200 px-3 py-1 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
                                 (click)="openDeveloperKit('api')"
                             >
                                 {{ 'smartAccessProjects.developerKit.tabs.api' | transloco }}
@@ -150,7 +165,7 @@
 
                             <button
                                 type="button"
-                                class="inline-flex min-h-[34px] items-center rounded-full border border-stone-200 px-3 py-1 text-xs font-semibold text-stone-700 transition hover:bg-stone-100 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
+                                class="inline-flex min-h-[34px] items-center rounded-full border border-zinc-200 px-3 py-1 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
                                 (click)="openDeveloperKit('oidc')"
                             >
                                 {{ 'smartAccessProjects.developerKit.tabs.oidc' | transloco }}
@@ -158,12 +173,12 @@
 
                             <button
                                 type="button"
-                                class="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-stone-200 px-3 py-1 text-xs font-semibold text-stone-700 transition hover:bg-stone-100 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
+                                class="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-zinc-200 px-3 py-1 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
                                 (click)="openDeveloperKit('webhooks')"
                             >
                                 <span
                                     class="h-2 w-2 rounded-full"
-                                    [ngClass]="webhookSummary().active ? 'bg-emerald-500' : 'bg-amber-500'"
+                                    [ngClass]="webhookSummary().active ? 'bg-emerald-500' : 'bg-zinc-400'"
                                 ></span>
                                 {{
                                     (webhookSummary().active
@@ -174,7 +189,7 @@
 
                             <button
                                 type="button"
-                                class="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-800 transition hover:bg-violet-100 dark:border-violet-800/70 dark:bg-violet-950/60 dark:text-violet-200 dark:hover:bg-violet-900/60"
+                                class="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-800/70 dark:bg-indigo-950/50 dark:text-indigo-300 dark:hover:bg-indigo-900/50"
                                 (click)="openDeveloperKit('mcp')"
                             >
                                 <mat-icon aria-hidden="true" class="!h-3.5 !w-3.5 !text-sm">hub</mat-icon>
@@ -267,15 +282,19 @@
 
                     @if (viewState() === 'filtered_empty') {
                         <div
-                            class="mt-6 flex flex-col items-center justify-center rounded-2xl border border-stone-200/90 bg-white px-6 py-12 text-center dark:border-gray-700 dark:bg-gray-900/40"
+                            class="mt-6 flex flex-col items-center justify-center rounded-2xl border border-zinc-200/85 bg-white px-6 py-12 text-center shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
                         >
-                            <h2 class="text-base font-semibold text-stone-900 dark:text-white">
+                            <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
                                 {{ 'smartAccessProjects.recordsFilteredEmptyTitle' | transloco }}
                             </h2>
-                            <p class="mt-1 max-w-md text-sm text-stone-500 dark:text-stone-400">
+                            <p class="mt-1 max-w-md text-sm text-zinc-500 dark:text-zinc-400">
                                 {{ 'smartAccessProjects.recordsFilteredEmptySubtitle' | transloco }}
                             </p>
-                            <button mat-flat-button color="primary" type="button" class="mt-4 !rounded-xl" (click)="clearFilters()">
+                            <button
+                                type="button"
+                                class="mt-4 inline-flex items-center rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                                (click)="clearFilters()"
+                            >
                                 {{ 'smartAccessProjects.clearFilters' | transloco }}
                             </button>
                         </div>
@@ -284,7 +303,7 @@
                             tabindex="0"
                             role="region"
                             aria-labelledby="sa-records-table-heading"
-                            class="sa-records-table-card mt-4 overflow-auto rounded-2xl border border-stone-200/90 bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900/40"
+                            class="sa-records-table-card mt-4 overflow-auto rounded-2xl border border-zinc-200/85 bg-white shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-900/90 dark:focus-visible:ring-zinc-100"
                         >
                             <h2 id="sa-records-table-heading" class="sr-only">
                                 {{ 'smartAccessProjects.recordsTitle' | transloco }}
@@ -614,7 +633,7 @@
                             <span class="text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">Device Fingerprint &amp; User-Agent</span>
                             <div class="flex items-center gap-2">
                                 @if (rec.device?.duplicatedDevice) {
-                                    <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                    <span class="rounded-full border border-indigo-200/80 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/60 dark:text-indigo-300">
                                         DUPLICATED DEVICE
                                     </span>
                                 }
@@ -702,7 +721,7 @@
                     <button
                         type="button"
                         (click)="closeRecordInspector()"
-                        class="rounded-xl bg-stone-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
+                        class="rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                     >
                         Close
                     </button>

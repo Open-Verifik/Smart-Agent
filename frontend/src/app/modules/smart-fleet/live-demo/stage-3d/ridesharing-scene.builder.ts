@@ -33,26 +33,26 @@ function buildArchitecturalBuilding(options: {
     const palette =
         tone === 'amber'
             ? {
-                  wall: '#F5B841',
-                  pane: '#FFF3C4',
-                  paneHighlight: '#FDE68A',
-                  frame: '#D9931E',
-                  roof: '#E8A528',
+                  wall: '#27272A',
+                  pane: '#3B82F6',
+                  paneHighlight: '#60A5FA',
+                  frame: '#18181B',
+                  roof: '#18181B',
               }
             : tone === 'cool'
               ? {
-                    wall: '#E6EBF2',
-                    pane: '#B8C4D6',
-                    paneHighlight: '#CFD9E7',
-                    frame: '#CDD5E1',
-                    roof: '#DDE3EC',
+                    wall: '#E4E4E7',
+                    pane: '#A1A1AA',
+                    paneHighlight: '#D4D4D8',
+                    frame: '#D4D4D8',
+                    roof: '#D4D4D8',
                 }
               : {
-                    wall: '#F5F7FA',
-                    pane: '#C2CDD9',
-                    paneHighlight: '#D6DFEA',
-                    frame: '#D5DDE8',
-                    roof: '#EAEFF6',
+                    wall: '#FAFAFA',
+                    pane: '#CBD5E1',
+                    paneHighlight: '#E2E8F0',
+                    frame: '#E4E4E7',
+                    roof: '#F4F4F5',
                 };
 
     const facadeTex = createFacadeWindowTexture(cols, rows, palette);
@@ -60,8 +60,8 @@ function buildArchitecturalBuilding(options: {
         map: facadeTex,
         roughness: tone === 'amber' ? 0.42 : 0.65,
         metalness: 0.04,
-        emissive: tone === 'amber' ? new THREE.Color('#D97706') : new THREE.Color('#000000'),
-        emissiveIntensity: tone === 'amber' ? 0.1 : 0,
+        emissive: tone === 'amber' ? new THREE.Color('#1D4ED8') : new THREE.Color('#000000'),
+        emissiveIntensity: tone === 'amber' ? 0.14 : 0,
     });
     const topMat = new THREE.MeshStandardMaterial({
         color: palette.roof,
@@ -69,7 +69,7 @@ function buildArchitecturalBuilding(options: {
         metalness: 0.03,
     });
     const trimMat = new THREE.MeshStandardMaterial({
-        color: tone === 'amber' ? '#E5A124' : '#E2E8F0',
+        color: tone === 'amber' ? '#3F3F46' : '#E4E4E7',
         roughness: 0.6,
     });
 
@@ -112,7 +112,7 @@ function buildArchitecturalBuilding(options: {
     // Optional rooftop mechanical penthouse / HVAC
     if (options.roofDetails !== false) {
         const hvacMat = new THREE.MeshStandardMaterial({
-            color: tone === 'amber' ? '#F3B848' : '#E2E8F0',
+            color: tone === 'amber' ? '#3F3F46' : '#E4E4E7',
             roughness: 0.75,
         });
         const unit = new THREE.Mesh(
@@ -227,28 +227,28 @@ function buildFleetSedan(isHero: boolean): THREE.Group {
     group.add(tlLeft, tlRight);
 
     if (isHero) {
-        // Fleet violet racing stripe & side accent
-        const violetMat = new THREE.MeshStandardMaterial({
+        // Fleet blue racing stripe & side accent
+        const accentMat = new THREE.MeshStandardMaterial({
             color: STAGE_COLORS.fleetViolet,
-            emissive: new THREE.Color('#4C1D95'),
-            emissiveIntensity: 0.22,
+            emissive: new THREE.Color('#1D4ED8'),
+            emissiveIntensity: 0.2,
             roughness: 0.28,
         });
 
-        const stripeLeft = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.075, 1.18), violetMat);
+        const stripeLeft = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.075, 1.18), accentMat);
         stripeLeft.position.set(-0.33, 0.22, 0);
         const stripeRight = stripeLeft.clone();
         stripeRight.position.x = 0.33;
         group.add(stripeLeft, stripeRight);
 
-        // Signature fleet violet roof beacon
-        const beacon = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 0.14), violetMat);
+        // Signature fleet roof beacon
+        const beacon = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 0.14), accentMat);
         beacon.position.set(0, 0.565, 0.02);
         beacon.castShadow = true;
         group.add(beacon);
 
-        // Hood violet swoosh accent
-        const hoodStripe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.015, 0.34), violetMat);
+        // Hood swoosh accent
+        const hoodStripe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.015, 0.34), accentMat);
         hoodStripe.position.set(0, 0.345, 0.45);
         group.add(hoodStripe);
     }
@@ -530,7 +530,7 @@ export function buildRidesharingScene(): DioramaSceneHandle {
         cols: 3,
         rows: 3,
         tone: 'white',
-        awningColor: '#C4B5FD',
+        awningColor: '#CBD5E1',
     });
     whiteCorner.position.set(-2.75, 0.075, -2.55);
     buildingsGroup.add(whiteCorner);
@@ -546,7 +546,7 @@ export function buildRidesharingScene(): DioramaSceneHandle {
     backTall.position.set(-4.95, 0.075, -3.55);
     buildingsGroup.add(backTall);
 
-    // Highlighted Warm Amber-Gold Destination Building (#F5B841) along upper-right avenue!
+    // Highlighted Graphite Destination Building along upper-right avenue
     const destinationPos = new THREE.Vector3(-2.65, 0.075, -4.85);
     const destinationBuilding = buildArchitecturalBuilding({
         width: 2.05,
@@ -555,7 +555,7 @@ export function buildRidesharingScene(): DioramaSceneHandle {
         cols: 3,
         rows: 3,
         tone: 'amber',
-        awningColor: '#FDE68A',
+        awningColor: '#3B82F6',
         roofDetails: false,
     });
     destinationBuilding.position.copy(destinationPos);
@@ -638,7 +638,7 @@ export function buildRidesharingScene(): DioramaSceneHandle {
         cols: 3,
         rows: 2,
         tone: 'white',
-        awningColor: '#DDD6FE',
+        awningColor: '#CBD5E1',
     });
     frontRight1.position.set(3.45, 0.075, 3.15);
     buildingsGroup.add(frontRight1);

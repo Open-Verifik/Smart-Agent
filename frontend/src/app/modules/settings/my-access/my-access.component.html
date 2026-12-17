@@ -2,22 +2,31 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="min-w-0 flex-1">
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">
+            <h1 class="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">
                 {{ 'staffRbac.myAccess.title' | transloco }}
             </h1>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
+            <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1 max-w-2xl">
                 {{ 'staffRbac.myAccess.subtitle' | transloco }}
             </p>
         </div>
 
         <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
-            <button mat-stroked-button type="button" class="shrink-0 whitespace-nowrap !px-4" (click)="refreshAll()" [disabled]="refreshing()">
-                <mat-icon class="!w-4 !h-4 !text-[16px] !mr-1.5">refresh</mat-icon>
+            <button
+                type="button"
+                class="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 shadow-sm transition-colors hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                (click)="refreshAll()"
+                [disabled]="refreshing()"
+            >
+                <mat-icon class="!w-4 !h-4 !text-[16px]">refresh</mat-icon>
                 {{ 'staffRbac.restricted.refreshAccess' | transloco }}
             </button>
             @if (permService.isStaff() && permService.canRequestAccess()) {
-                <button mat-flat-button color="primary" type="button" class="shrink-0 whitespace-nowrap !px-4" (click)="openRequestAccess()">
-                    <mat-icon class="!w-4 !h-4 !text-[16px] !mr-1.5">lock_open</mat-icon>
+                <button
+                    type="button"
+                    class="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-zinc-900 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                    (click)="openRequestAccess()"
+                >
+                    <mat-icon class="!w-4 !h-4 !text-[16px] !text-white dark:!text-zinc-900">lock_open</mat-icon>
                     {{ 'staffRbac.myAccess.requestAccessBtn' | transloco }}
                 </button>
             }
@@ -27,13 +36,13 @@
     <!-- Role & Sub-Team Summary Cards -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <!-- Role Card -->
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 space-y-3">
+        <div class="rounded-2xl border border-zinc-200/85 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 shadow-sm p-5 space-y-3">
             <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0 flex-1">
-                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                         {{ 'staffRbac.myAccess.currentRoleLabel' | transloco }}
                     </div>
-                    <div class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+                    <div class="text-lg font-semibold text-zinc-900 dark:text-white mt-0.5">
                         @if (permService.customRole(); as cr) {
                             {{ cr.name }}
                         } @else if (!permService.isStaff()) {
@@ -43,7 +52,7 @@
                         }
                     </div>
                     @if (permService.isStaff() && roleMeta && !permService.customRole()) {
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                             {{ roleMeta.descriptionKey | transloco }}
                         </p>
                     }
@@ -57,16 +66,16 @@
         </div>
 
         <!-- Sub-Team Budget Card -->
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 space-y-3">
+        <div class="rounded-2xl border border-zinc-200/85 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 shadow-sm p-5 space-y-3">
             @if (permService.team(); as team) {
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0 flex-1">
-                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                        <div class="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                             {{ 'staffRbac.myAccess.subTeamLabel' | transloco }}
                         </div>
                         <div class="flex items-center gap-2 mt-0.5">
-                            <span class="text-lg font-bold text-slate-900 dark:text-white">{{ team.name }}</span>
-                            <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                            <span class="text-lg font-semibold text-zinc-900 dark:text-white">{{ team.name }}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
                                 {{ team.budgetEnforcement === 'soft' ? ('staffRbac.teams.softCap' | transloco) : ('staffRbac.teams.hardCap' | transloco) }}
                             </span>
                         </div>
@@ -80,21 +89,21 @@
 
                 @if (team.budget?.effectiveCap != null) {
                     <div class="space-y-1.5">
-                        <div class="flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+                        <div class="flex justify-between text-xs font-medium text-zinc-600 dark:text-zinc-300 tabular-nums">
                             <span>{{ 'staffRbac.teams.monthlyUsage' | transloco }}</span>
                             <span>
                                 ${{ (team.budget?.currentPeriodUsage ?? 0) | number : '1.2-2' }} /
                                 ${{ team.budget?.effectiveCap | number : '1.2-2' }} USD
                             </span>
                         </div>
-                        <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                        <div class="h-2 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
                             <div
                                 class="h-full rounded-full transition-all"
                                 [ngClass]="
                                     (team.budget?.percentUsed || 0) >= 95
                                         ? 'bg-rose-500'
                                         : (team.budget?.percentUsed || 0) >= 70
-                                          ? 'bg-amber-500'
+                                          ? 'bg-blue-500'
                                           : 'bg-emerald-500'
                                 "
                                 [style.width.%]="team.budget?.percentUsed || 0"
@@ -102,15 +111,15 @@
                         </div>
                     </div>
                 } @else {
-                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400">
                         {{ 'staffRbac.teams.unlimited' | transloco }}
                     </p>
                 }
             } @else {
-                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <div class="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                     {{ 'staffRbac.myAccess.subTeamLabel' | transloco }}
                 </div>
-                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
                     {{ 'staffRbac.myAccess.noSubTeamAssigned' | transloco }}
                 </p>
             }
@@ -119,13 +128,13 @@
 
     <!-- Quick Feature Request Bar -->
     @if (permService.isStaff() && permService.canRequestAccess() && requestableResources.length > 0) {
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
-            <div class="text-sm font-medium text-slate-700 dark:text-slate-200 shrink-0">
+        <div class="rounded-2xl border border-zinc-200/85 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="text-sm font-medium text-zinc-700 dark:text-zinc-200 shrink-0">
                 {{ 'staffRbac.myAccess.needSpecificFeature' | transloco }}
             </div>
             <mat-select
                 [(ngModel)]="quickRequestResource"
-                class="min-w-0 flex-1 h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 text-sm"
+                class="min-w-0 flex-1 h-10 px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 text-sm"
             >
                 @for (r of requestableResources; track r.key) {
                     <mat-option [value]="r.key">{{ r.group }} — {{ r.labelKey | transloco }}</mat-option>
@@ -137,7 +146,7 @@
             </button>
         </div>
     } @else if (permService.isStaff() && !permService.canRequestAccess()) {
-        <div class="rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20 p-4 text-sm text-amber-900 dark:text-amber-200">
+        <div class="rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 p-4 text-sm text-zinc-800 dark:text-zinc-100">
             {{
                 (permService.allowAccessRequests()
                     ? 'staffRbac.restricted.requestsDisabledByRoleHint'
@@ -148,25 +157,25 @@
 
     <!-- Active Temporary Grants -->
     @if (permService.temporaryGrants().length > 0) {
-        <div class="rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50/40 dark:bg-amber-950/20 p-5 space-y-3">
-            <h2 class="text-sm font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
-                <mat-icon class="!w-4 !h-4 !text-[16px]">bolt</mat-icon>
+        <div class="rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 p-5 space-y-3 shadow-sm">
+            <h2 class="text-sm font-semibold text-indigo-900 dark:text-indigo-200 flex items-center gap-1.5">
+                <mat-icon class="!w-4 !h-4 !text-[16px] text-indigo-600 dark:text-indigo-400">bolt</mat-icon>
                 {{ 'staffRbac.myAccess.activeJitGrants' | transloco }}
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 @for (g of permService.temporaryGrants(); track g._id) {
-                    <div class="rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 px-3.5 py-2.5 flex items-center justify-between gap-2">
+                    <div class="rounded-xl bg-white dark:bg-zinc-900/90 border border-indigo-200/80 dark:border-indigo-900/60 px-3.5 py-2.5 flex items-center justify-between gap-2">
                         <div>
-                            <div class="text-sm font-semibold text-slate-900 dark:text-white">
+                            <div class="text-sm font-semibold text-zinc-900 dark:text-white">
                                 {{ resourceLabel(g.resource) }}
                             </div>
-                            <div class="text-xs text-slate-500">
+                            <div class="text-xs text-zinc-500 dark:text-zinc-400">
                                 @for (a of g.actions; track a; let last = $last) {
                                     <span>{{ actionLabel(a) }}{{ last ? '' : ', ' }}</span>
                                 }
                             </div>
                         </div>
-                        <span class="text-xs font-medium text-amber-700 dark:text-amber-300 shrink-0">
+                        <span class="text-xs font-medium text-indigo-700 dark:text-indigo-300 shrink-0 tabular-nums">
                             {{ g.permanent ? ('staffRbac.durations.permanent' | transloco) : (g.expiresAt | date : 'short') }}
                         </span>
                     </div>
@@ -177,25 +186,25 @@
 
     <!-- My Submitted Requests -->
     @if (permService.isStaff()) {
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 space-y-3">
-            <h2 class="text-base font-bold text-slate-900 dark:text-white">
+        <div class="rounded-2xl border border-zinc-200/85 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 shadow-sm p-5 space-y-3">
+            <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
                 {{ 'staffRbac.myAccess.submittedRequestsTitle' | transloco }}
             </h2>
 
             @if (loadingRequests()) {
                 <div class="flex justify-center py-6"><mat-spinner diameter="24"></mat-spinner></div>
             } @else if (myRequests().length === 0) {
-                <p class="text-sm text-slate-500 dark:text-slate-400">
+                <p class="text-sm text-zinc-500 dark:text-zinc-400">
                     {{ 'staffRbac.myAccess.noSubmittedRequests' | transloco }}
                 </p>
             } @else {
-                <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                <div class="divide-y divide-zinc-200/80 dark:divide-zinc-800">
                     @for (req of myRequests(); track req._id) {
                         <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div class="space-y-0.5">
-                                <div class="flex items-center gap-2 text-sm font-medium text-slate-900 dark:text-white">
+                                <div class="flex flex-wrap items-center gap-2 text-sm font-medium text-zinc-900 dark:text-white">
                                     @if (req.requestType === 'budget_increase') {
-                                        <span>+${{ req.requestedTeamBudget?.requestedAmount | number : '1.2-2' }} USD</span>
+                                        <span class="tabular-nums">+${{ req.requestedTeamBudget?.requestedAmount | number : '1.2-2' }} USD</span>
                                     } @else if (req.requestType === 'role_upgrade') {
                                         <span>{{ 'staffRbac.requestsTab.typeRole' | transloco }}: {{ req.requestedRole?.role || 'Custom' }}</span>
                                     } @else {
@@ -206,16 +215,16 @@
                                     <span
                                         class="px-2 py-0.5 rounded-full text-[11px] font-medium"
                                         [ngClass]="{
-                                            'bg-amber-100 text-amber-800': req.status === 'pending',
-                                            'bg-emerald-100 text-emerald-800': req.status === 'approved',
-                                            'bg-rose-100 text-rose-800': req.status === 'rejected' || req.status === 'revoked',
-                                            'bg-slate-100 text-slate-600': req.status === 'expired' || req.status === 'cancelled',
+                                            'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300': req.status === 'pending',
+                                            'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300': req.status === 'approved',
+                                            'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300': req.status === 'rejected' || req.status === 'revoked',
+                                            'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300': req.status === 'expired' || req.status === 'cancelled',
                                         }"
                                     >
                                         {{ 'staffRbac.statuses.' + req.status | transloco }}
                                     </span>
                                 </div>
-                                <div class="text-xs text-slate-500">
+                                <div class="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
                                     {{ req.reason }} · {{ req.createdAt | date : 'short' }}
                                     @if (req.reviewNote) {
                                         · "{{ req.reviewNote }}"
@@ -237,7 +246,7 @@
     <!-- Effective Permissions Matrix (Read-Only) -->
     @if (permService.isStaff()) {
         <div class="space-y-3">
-            <h2 class="text-base font-bold text-slate-900 dark:text-white">
+            <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
                 {{ 'staffRbac.myAccess.effectiveMatrixTitle' | transloco }}
             </h2>
             <app-staff-permission-matrix

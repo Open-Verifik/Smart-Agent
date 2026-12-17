@@ -1,35 +1,40 @@
 <div
-    class="purchase-credits-dialog-card flex w-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900"
+    class="purchase-credits-dialog-card flex w-full flex-col overflow-hidden rounded-2xl border border-zinc-200/85 bg-white shadow-xl dark:border-zinc-800 dark:bg-zinc-900"
 >
     <!-- Normal Purchase Flow -->
     <ng-container *ngIf="!kycRequired">
-        <header class="purchase-credits-dialog-header shrink-0 border-b border-stone-200/90 px-5 py-5 dark:border-gray-800 md:p-6">
-            <h2 class="text-xl font-semibold tracking-tight text-stone-950 dark:text-white">
+        <header
+            class="purchase-credits-dialog-header shrink-0 border-b border-zinc-200/85 px-5 py-5 dark:border-zinc-800 md:p-6"
+        >
+            <h2 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
                 {{ 'addCredits.purchaseDialog.title' | transloco }}
             </h2>
-            <p class="purchase-credits-dialog-lead mt-2 text-sm leading-6 text-stone-500 dark:text-stone-400">
+            <p class="purchase-credits-dialog-lead mt-1.5 text-sm leading-6 text-zinc-500 dark:text-zinc-400">
                 {{ 'addCredits.hero.subtitle' | transloco }}
             </p>
         </header>
 
-        <mat-dialog-content class="purchase-credits-dialog-content !flex !flex-col !gap-6 px-5 py-6 dark:text-stone-100 md:p-6">
+        <mat-dialog-content
+            class="purchase-credits-dialog-content !flex !flex-col !gap-6 px-5 py-6 dark:text-zinc-100 md:p-6"
+        >
             <!-- Notice (payment guardrails, declines, etc.) -->
             <div
                 *ngIf="error"
-                class="flex gap-3 rounded-xl border border-amber-200/80 bg-amber-50 px-4 py-3 text-sm dark:border-amber-900/50 dark:bg-amber-950/30"
+                class="flex gap-3 rounded-xl border border-rose-200/90 bg-rose-50/90 px-4 py-3 text-sm dark:border-rose-900/60 dark:bg-rose-950/40"
                 role="alert"
             >
                 <mat-icon
-                    class="shrink-0 text-amber-600 dark:text-amber-400"
-                    style="font-size: 22px; width: 22px; height: 22px"
-                    >info</mat-icon
+                    class="shrink-0 text-rose-600 dark:text-rose-400"
+                    style="font-size: 20px; width: 20px; height: 20px"
+                    aria-hidden="true"
+                    >error_outline</mat-icon
                 >
-                <p class="m-0 flex-1 leading-relaxed text-amber-950 dark:text-amber-100">{{ error }}</p>
+                <p class="m-0 flex-1 leading-relaxed text-rose-950 dark:text-rose-100">{{ error }}</p>
             </div>
 
             <!-- Amount Selection Section -->
             <section class="flex flex-col gap-3">
-                <label class="text-sm font-semibold text-stone-950 dark:text-white">
+                <label class="text-sm font-semibold text-zinc-900 dark:text-white">
                     {{ 'addCredits.purchaseDialog.selectAmount' | transloco }}
                 </label>
 
@@ -37,32 +42,35 @@
                 <button
                     *ngIf="!amountExpanded && hasSelectedAmount()"
                     type="button"
-                    class="flex min-h-[2.75rem] items-center justify-between gap-3 rounded-xl border border-indigo-500 bg-indigo-50 px-4 py-3 text-left transition ring-2 ring-indigo-500/20 disabled:opacity-50 dark:border-indigo-400 dark:bg-indigo-950/40"
+                    class="flex min-h-[2.75rem] items-center justify-between gap-3 rounded-xl border-2 border-zinc-900 bg-zinc-50/80 px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 disabled:opacity-50 dark:border-zinc-100 dark:bg-zinc-800/60 dark:focus-visible:ring-zinc-100"
                     (click)="expandAmounts()"
                     [disabled]="loading"
                 >
-                    <span class="text-base font-semibold text-indigo-700 dark:text-indigo-200">
+                    <span class="text-base font-bold tabular-nums text-zinc-900 dark:text-white">
                         ${{ selectedAmount }}
                     </span>
                     <span
-                        class="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 dark:text-indigo-300"
+                        class="inline-flex items-center gap-1 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
                     >
                         {{ 'addCredits.purchaseDialog.change' | transloco }}
-                        <mat-icon style="width: 18px; height: 18px; font-size: 18px">expand_more</mat-icon>
+                        <mat-icon style="width: 18px; height: 18px; font-size: 18px" aria-hidden="true"
+                            >expand_more</mat-icon
+                        >
                     </span>
                 </button>
 
                 <ng-container *ngIf="amountExpanded">
+                    <!-- Obsidian Amount Selector Chips -->
                     <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
                         <button
                             *ngFor="let amount of creditAmounts"
                             type="button"
-                            class="flex h-11 min-h-[2.75rem] items-center justify-center rounded-xl border text-base font-semibold transition disabled:opacity-50"
+                            class="flex h-11 min-h-[2.75rem] items-center justify-center rounded-xl border text-base font-semibold tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-1 disabled:opacity-50 dark:focus-visible:ring-zinc-100"
                             [ngClass]="{
-                                'border-indigo-500 bg-indigo-50 text-indigo-700 shadow-sm ring-2 ring-indigo-500/20 dark:border-indigo-400 dark:bg-indigo-950/40 dark:text-indigo-200':
+                                'border-zinc-900 bg-zinc-900 text-white shadow-xs dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900':
                                     selectedAmount === amount && !isCustomAmount,
-                                'border-stone-200 bg-transparent text-stone-900 hover:border-stone-300 dark:border-gray-700 dark:text-white dark:hover:border-gray-600':
-                                    selectedAmount !== amount || isCustomAmount
+                                'border-zinc-200/90 bg-white text-zinc-900 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-zinc-800/70':
+                                    selectedAmount !== amount || isCustomAmount,
                             }"
                             (click)="selectPresetAmount(amount)"
                             [disabled]="loading"
@@ -74,20 +82,25 @@
                     <div class="flex flex-col gap-2 pt-1">
                         <button
                             type="button"
-                            class="inline-flex items-center gap-2 self-start text-sm font-medium text-indigo-600 transition hover:text-indigo-500 disabled:opacity-50 dark:text-indigo-400 dark:hover:text-indigo-300"
+                            class="inline-flex items-center gap-1.5 self-start rounded-lg px-1 py-0.5 text-sm font-medium text-indigo-700 transition hover:text-indigo-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-50 dark:text-indigo-300 dark:hover:text-indigo-200"
                             [class.font-semibold]="isCustomAmount"
                             (click)="toggleCustomAmount()"
                             [disabled]="loading"
                         >
-                            <mat-icon class="text-lg" style="width: 18px; height: 18px">edit</mat-icon>
+                            <mat-icon class="text-lg" style="width: 18px; height: 18px" aria-hidden="true"
+                                >edit</mat-icon
+                            >
                             <span>{{ 'addCredits.purchaseDialog.customAmount' | transloco }}</span>
                         </button>
 
-                        <div *ngIf="isCustomAmount" class="flex items-center gap-3 rounded-xl border border-stone-200 bg-stone-50/80 px-4 py-3 dark:border-gray-700 dark:bg-gray-950/50">
-                            <span class="text-lg font-semibold text-stone-500 dark:text-stone-400">$</span>
+                        <div
+                            *ngIf="isCustomAmount"
+                            class="flex items-center gap-3 rounded-xl border border-zinc-200/90 bg-zinc-50/80 px-4 py-3 transition focus-within:border-zinc-900 focus-within:ring-2 focus-within:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950/70 dark:focus-within:border-zinc-400"
+                        >
+                            <span class="text-lg font-semibold text-zinc-500 dark:text-zinc-400">$</span>
                             <input
                                 type="number"
-                                class="min-w-0 flex-1 border-0 bg-transparent text-lg font-semibold text-stone-950 outline-none dark:text-white"
+                                class="min-w-0 flex-1 border-0 bg-transparent text-lg font-semibold tabular-nums text-zinc-900 outline-none dark:text-white dark:[color-scheme:dark]"
                                 [(ngModel)]="customAmountValue"
                                 (ngModelChange)="onCustomAmountChange($event)"
                                 (blur)="onCustomAmountCommitted()"
@@ -100,23 +113,25 @@
                         </div>
                     </div>
 
-                    <p class="text-xs text-stone-500 dark:text-stone-400">
+                    <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
                         {{ 'addCredits.purchaseDialog.minimum' | transloco }} ·
                         {{ 'addCredits.purchaseDialog.maximum' | transloco }}
                         ${{ maxPurchaseUsd | number: '1.0-0' }}
                     </p>
                 </ng-container>
 
+                <!-- Bring-Back Credits Hint (Indigo/Blue Enterprise Gradient) -->
                 <div
                     *ngIf="showBringBackCreditsHint()"
-                    class="flex gap-3 rounded-xl border border-amber-200/90 bg-amber-50 px-4 py-3 text-sm dark:border-amber-800 dark:bg-amber-950/40"
+                    class="flex gap-3 rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-4 py-3 text-sm dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900"
                 >
                     <mat-icon
-                        class="shrink-0 text-amber-800 dark:text-amber-400"
+                        class="shrink-0 text-indigo-700 dark:text-indigo-400"
                         style="width: 22px; height: 22px; font-size: 22px"
+                        aria-hidden="true"
                         >celebration</mat-icon
                     >
-                    <p class="m-0 flex-1 leading-relaxed text-amber-950 dark:text-amber-50">
+                    <p class="m-0 flex-1 leading-relaxed tabular-nums text-zinc-800 dark:text-zinc-100">
                         {{
                             'addCredits.promo.bringBack.dialogMultiplied'
                                 | transloco
@@ -129,16 +144,18 @@
                     </p>
                 </div>
 
+                <!-- Week-One Double Credits Hint (Emerald) -->
                 <div
                     *ngIf="showWeekOneDoubleCreditsHint()"
-                    class="flex gap-3 rounded-xl border border-emerald-200/90 bg-emerald-50 px-4 py-3 text-sm dark:border-emerald-800 dark:bg-emerald-950/40"
+                    class="flex gap-3 rounded-xl border border-emerald-200/90 bg-emerald-50/90 px-4 py-3 text-sm dark:border-emerald-900/60 dark:bg-emerald-950/40"
                 >
                     <mat-icon
                         class="shrink-0 text-emerald-700 dark:text-emerald-400"
                         style="width: 22px; height: 22px; font-size: 22px"
+                        aria-hidden="true"
                         >celebration</mat-icon
                     >
-                    <p class="m-0 flex-1 leading-relaxed text-emerald-950 dark:text-emerald-50">
+                    <p class="m-0 flex-1 leading-relaxed tabular-nums text-emerald-950 dark:text-emerald-100">
                         {{
                             'addCredits.promo.weekOneUsd50.dialogDouble'
                                 | transloco
@@ -153,7 +170,7 @@
 
             <!-- Payment Method Selection -->
             <section class="flex flex-col gap-3">
-                <label class="text-sm font-semibold text-stone-950 dark:text-white">
+                <label class="text-sm font-semibold text-zinc-900 dark:text-white">
                     {{ 'addCredits.purchaseDialog.paymentMethod' | transloco }}
                 </label>
 
@@ -161,18 +178,18 @@
                     <button
                         *ngFor="let option of visiblePaymentOptions()"
                         type="button"
-                        class="flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition disabled:opacity-50"
+                        class="flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 disabled:opacity-50 dark:focus-visible:ring-zinc-100"
                         [ngClass]="{
-                            'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-500/20 dark:border-indigo-400 dark:bg-indigo-950/40':
+                            'border-2 border-zinc-900 bg-zinc-50/80 dark:border-zinc-100 dark:bg-zinc-800/60':
                                 isPaymentOptionSelected(option.id),
-                            'border-stone-200 hover:border-stone-300 dark:border-gray-700 dark:hover:border-gray-600':
-                                !isPaymentOptionSelected(option.id)
+                            'border-zinc-200/90 bg-white hover:border-zinc-400 hover:bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-950/50 dark:hover:border-zinc-600':
+                                !isPaymentOptionSelected(option.id),
                         }"
                         (click)="methodsExpanded ? selectPaymentOption(option.id) : expandPaymentOptions()"
                         [disabled]="loading"
                     >
                         <div
-                            class="flex h-10 w-[4.75rem] shrink-0 items-center justify-center rounded-md border border-stone-200 bg-white px-2 text-sm font-bold tracking-tight text-stone-900 dark:border-gray-600 dark:bg-gray-950 dark:text-white"
+                            class="flex h-10 w-[4.75rem] shrink-0 items-center justify-center rounded-lg border border-zinc-200/90 bg-white px-2 text-sm font-bold tracking-tight text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                         >
                             <img
                                 *ngIf="option.logoSrc"
@@ -184,10 +201,10 @@
                         </div>
 
                         <div class="min-w-0 flex-1">
-                            <span class="block truncate font-medium leading-snug text-stone-900 dark:text-stone-100">
+                            <span class="block truncate font-semibold leading-snug text-zinc-900 dark:text-zinc-100">
                                 {{ option.title }}
                             </span>
-                            <span class="block text-xs text-stone-500 dark:text-stone-400">
+                            <span class="block text-xs text-zinc-500 dark:text-zinc-400">
                                 {{ option.subtitle }}
                             </span>
                         </div>
@@ -195,31 +212,34 @@
                         <!-- Collapsed, the selected row doubles as the way back to the full list. -->
                         <span
                             *ngIf="!methodsExpanded && canCollapsePaymentOptions()"
-                            class="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-indigo-600 dark:text-indigo-300"
+                            class="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
                         >
                             {{ 'addCredits.purchaseDialog.change' | transloco }}
-                            <mat-icon style="width: 18px; height: 18px; font-size: 18px">expand_more</mat-icon>
+                            <mat-icon style="width: 18px; height: 18px; font-size: 18px" aria-hidden="true"
+                                >expand_more</mat-icon
+                            >
                         </span>
                     </button>
                 </div>
 
                 <div
                     *ngIf="isPseOnly()"
-                    class="flex gap-3 rounded-xl border border-stone-200 bg-stone-50/80 px-4 py-3 text-sm dark:border-gray-700 dark:bg-gray-950/50"
+                    class="flex gap-3 rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-4 py-3 text-sm dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900"
                 >
                     <mat-icon
-                        class="shrink-0 text-stone-500 dark:text-stone-400"
+                        class="shrink-0 text-indigo-700 dark:text-indigo-400"
                         style="width: 22px; height: 22px; font-size: 22px"
+                        aria-hidden="true"
                         >account_balance</mat-icon
                     >
-                    <p class="m-0 flex-1 leading-relaxed text-stone-600 dark:text-stone-300">
+                    <p class="m-0 flex-1 leading-relaxed text-zinc-700 dark:text-zinc-200">
                         {{ 'addCredits.purchaseDialog.bold.firstPurchasePseNote' | transloco }}
                     </p>
                 </div>
 
                 <p
                     *ngIf="isBoldOptionSelected('COP') && boldCopTotalLabel()"
-                    class="text-xs leading-relaxed text-stone-500 dark:text-stone-400"
+                    class="text-xs leading-relaxed tabular-nums text-zinc-500 dark:text-zinc-400"
                 >
                     {{
                         'addCredits.purchaseDialog.bold.quoteApprox'
@@ -229,44 +249,43 @@
 
                 <p
                     *ngIf="isBoldOptionSelected('COP') && boldQuoteLoading && !boldCopTotalLabel()"
-                    class="text-xs leading-relaxed text-stone-500 dark:text-stone-400"
+                    class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400"
                 >
                     {{ 'addCredits.purchaseDialog.bold.quoteLoading' | transloco }}
                 </p>
 
-                <p *ngIf="boldFxUnavailable" class="text-xs leading-relaxed text-amber-700 dark:text-amber-400">
+                <p *ngIf="boldFxUnavailable" class="text-xs leading-relaxed text-rose-600 dark:text-rose-400">
                     {{ 'addCredits.purchaseDialog.errors.boldFxUnavailable' | transloco }}
                 </p>
 
-                <p *ngIf="needsAddCard()" class="text-xs leading-relaxed text-stone-500 dark:text-stone-400">
+                <p *ngIf="needsAddCard()" class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
                     {{ 'addCredits.purchaseDialog.stripe.addCardHint' | transloco }}
                 </p>
 
-                <p *ngIf="paymentMethod === 'bold'" class="text-xs leading-relaxed text-stone-500 dark:text-stone-400">
+                <p *ngIf="paymentMethod === 'bold'" class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
                     {{ 'addCredits.purchaseDialog.bold.hint' | transloco }}
                 </p>
             </section>
         </mat-dialog-content>
 
-        <div class="purchase-credits-dialog-footer flex shrink-0 flex-col-reverse gap-2 border-t border-stone-200/90 px-5 py-4 dark:border-gray-800 sm:flex-row sm:justify-end sm:gap-3 md:px-6">
+        <div
+            class="purchase-credits-dialog-footer flex shrink-0 flex-col-reverse gap-2 border-t border-zinc-200/85 bg-zinc-50/70 px-5 py-4 dark:border-zinc-800 dark:bg-zinc-950/60 sm:flex-row sm:justify-end sm:gap-3 md:px-6"
+        >
             <button
-                mat-stroked-button
                 type="button"
-                class="!min-h-11 w-full !rounded-xl !border-stone-200 !font-medium sm:w-auto dark:!border-gray-700"
+                class="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-zinc-200/90 bg-white px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 disabled:opacity-50 sm:w-auto dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus-visible:ring-zinc-100"
                 (click)="close()"
                 [disabled]="loading"
             >
                 {{ 'addCredits.purchaseDialog.cancel' | transloco }}
             </button>
             <button
-                mat-flat-button
-                color="primary"
                 type="button"
-                class="flex !min-h-11 w-full shrink-0 items-center justify-center gap-2 !rounded-xl px-5 sm:w-auto"
+                class="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 text-sm font-semibold text-white shadow-xs transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-900"
                 (click)="purchase()"
                 [disabled]="!canSubmit()"
             >
-                <mat-spinner *ngIf="loading" diameter="20" class="inline-block"></mat-spinner>
+                <mat-spinner *ngIf="loading" diameter="18" class="inline-block"></mat-spinner>
                 <ng-container *ngIf="!loading">
                     <span>{{
                         (needsAddCard()
@@ -278,9 +297,15 @@
                     }}</span>
                     <span
                         *ngIf="!needsAddCard()"
-                        class="rounded bg-white/20 px-2 py-0.5 text-sm"
+                        class="rounded-md bg-white/15 px-2 py-0.5 text-xs font-semibold tabular-nums text-white dark:bg-zinc-900/15 dark:text-zinc-900"
                     >
-                        {{ isBoldOptionSelected('COP') && boldCopTotalLabel() ? boldCopTotalLabel() : hasSelectedAmount() ? '$' + selectedAmount : '' }}
+                        {{
+                            isBoldOptionSelected('COP') && boldCopTotalLabel()
+                                ? boldCopTotalLabel()
+                                : hasSelectedAmount()
+                                  ? '$' + selectedAmount
+                                  : ''
+                        }}
                     </span>
                 </ng-container>
                 <span *ngIf="loading">{{ 'addCredits.purchaseDialog.purchasing' | transloco }}</span>
@@ -291,37 +316,37 @@
     <!-- KYC Required State -->
     <div *ngIf="kycRequired" class="flex flex-col items-center px-6 py-10 text-center md:py-12">
         <div
-            class="mb-6 flex h-[5.25rem] w-[5.25rem] items-center justify-center rounded-full bg-stone-100 ring-[12px] ring-stone-100/70 dark:bg-gray-800 dark:ring-gray-900/70"
+            class="mb-6 flex h-[5.25rem] w-[5.25rem] items-center justify-center rounded-full border border-zinc-200/80 bg-zinc-100 ring-[12px] ring-zinc-100/70 dark:border-zinc-700 dark:bg-zinc-800 dark:ring-zinc-900/70"
         >
-            <mat-icon class="text-stone-600 dark:text-stone-300" style="width: 48px; height: 48px; font-size: 48px"
+            <mat-icon
+                class="text-zinc-700 dark:text-zinc-200"
+                style="width: 48px; height: 48px; font-size: 48px"
+                aria-hidden="true"
                 >verified_user</mat-icon
             >
         </div>
 
         <div class="mx-auto flex max-w-sm flex-col items-center gap-4">
-            <h3 class="text-lg font-semibold tracking-tight text-stone-950 dark:text-white">
+            <h3 class="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white">
                 {{ 'addCredits.purchaseDialog.kyc.title' | transloco }}
             </h3>
-            <p class="text-sm leading-6 text-stone-600 dark:text-stone-400">
+            <p class="text-sm leading-6 text-zinc-600 dark:text-zinc-400">
                 {{ 'addCredits.purchaseDialog.kyc.description' | transloco }}
             </p>
 
             <button
-                mat-flat-button
-                color="primary"
                 type="button"
-                class="!mt-1 w-full !min-h-11 !rounded-xl !px-5"
+                class="mt-1 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 text-sm font-semibold text-white transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-900"
                 (click)="startKyc()"
                 [disabled]="loading"
             >
-                <mat-spinner *ngIf="loading" diameter="24" class="inline-block"></mat-spinner>
+                <mat-spinner *ngIf="loading" diameter="20" class="inline-block"></mat-spinner>
                 <span *ngIf="!loading">{{ 'addCredits.purchaseDialog.kyc.startKyc' | transloco }}</span>
             </button>
 
             <button
-                mat-button
                 type="button"
-                class="!min-h-10 !rounded-xl text-sm font-medium text-stone-600 dark:text-stone-400"
+                class="inline-flex min-h-10 items-center justify-center rounded-xl px-4 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:ring-zinc-100"
                 (click)="close()"
                 [disabled]="loading"
             >

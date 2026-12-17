@@ -2,8 +2,6 @@
 <div class="home-banners">
 @for (banner of banners(); track trackById($index, banner)) {
     <section class="home-banner" [attr.data-category]="banner.category">
-        <span class="home-banner__blob home-banner__blob--tr" aria-hidden="true"></span>
-        <span class="home-banner__blob home-banner__blob--bl" aria-hidden="true"></span>
         <div class="home-banner__main">
             <span class="home-banner__icon" aria-hidden="true">
                 <mat-icon [svgIcon]="categoryIcon(banner.category)"></mat-icon>

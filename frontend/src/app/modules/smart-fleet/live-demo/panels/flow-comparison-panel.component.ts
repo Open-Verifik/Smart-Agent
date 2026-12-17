@@ -68,12 +68,12 @@ export class FlowComparisonPanelComponent {
         return {
             smartEnrollBullets: isEs
                 ? [
-                      'OCR de Cédula, Licencia y SOAT + 1× Registro Oficial (RUNT)',
+                      'OCR de Cédula, Licencia y SOAT + 1× Registro Oficial',
                       'Validaciones: documentValidation, informationValidation, compareFaceVerification',
                       'Persiste AppRegistration auditable, revisión manual y exportación CV PDF',
                   ]
                 : [
-                      'ID, License & SOAT OCR + 1× Official Transit Registry (RUNT)',
+                      'ID, License & SOAT OCR + 1× Official Registry check',
                       'Populates documentValidation, informationValidation & compareFaceVerification',
                       'Persistent AppRegistration audit log, manual review queue & PDF CV export',
                   ],

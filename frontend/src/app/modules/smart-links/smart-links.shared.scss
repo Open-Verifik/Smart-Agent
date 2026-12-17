@@ -6,24 +6,24 @@
     }
 
     :is(input, select, textarea):not(.mat-mdc-input-element):is(:user-invalid, .user-invalid-fallback) {
-        border-color: #f87171;
-        background-color: rgba(127, 29, 29, 0.25);
+        border-color: #fb7185;
+        background-color: rgba(136, 19, 55, 0.25);
     }
 
     .mat-mdc-form-field:has(:is(input, textarea):is(:user-invalid, .user-invalid-fallback))
         :is(.mdc-notched-outline__leading, .mdc-notched-outline__notch, .mdc-notched-outline__trailing) {
-        border-color: #f87171;
+        border-color: #fb7185;
     }
 }
 
 :is(input, select, textarea):not(.mat-mdc-input-element):is(:user-invalid, .user-invalid-fallback) {
-    border-color: #dc2626;
-    background-color: rgba(254, 242, 242, 0.7);
+    border-color: #e11d48;
+    background-color: rgba(255, 241, 242, 0.75);
 }
 
 .mat-mdc-form-field:has(:is(input, textarea):is(:user-invalid, .user-invalid-fallback))
     :is(.mdc-notched-outline__leading, .mdc-notched-outline__notch, .mdc-notched-outline__trailing) {
-    border-color: #dc2626;
+    border-color: #e11d48;
 }
 
 :is(
@@ -38,7 +38,10 @@
     .btn-live,
     .btn-primary,
     .btn-secondary,
-    .card-create-cta
+    .card-create-cta,
+    .sl-btn-primary,
+    .sl-btn-secondary,
+    .sl-btn-danger
 ) {
     white-space: nowrap;
 }
@@ -56,13 +59,16 @@
         .btn-live,
         .btn-primary,
         .btn-secondary,
-        .record-stepper-btn
+        .record-stepper-btn,
+        .sl-btn-primary,
+        .sl-btn-secondary,
+        .sl-btn-danger
     ) {
-        min-height: 48px;
+        min-height: 44px;
     }
 
     button[mat-icon-button] {
-        min-width: 48px;
-        min-height: 48px;
+        min-width: 44px;
+        min-height: 44px;
     }
 }

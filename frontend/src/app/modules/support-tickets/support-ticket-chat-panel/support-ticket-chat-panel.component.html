@@ -1,33 +1,45 @@
-<div class="flex h-full min-h-0 flex-auto flex-col bg-card">
+<div class="flex h-full min-h-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
     @if (!hasSession()) {
         <div class="flex flex-auto flex-col items-center justify-center gap-4 p-6 text-center">
-            <mat-icon
-                class="icon-size-14 text-hint"
-                [svgIcon]="'heroicons_outline:lifebuoy'"
-            ></mat-icon>
-            <div class="text-lg font-medium">
+            <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-zinc-200/85 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90">
+                <mat-icon
+                    class="icon-size-7 text-zinc-500 dark:text-zinc-400"
+                    [svgIcon]="'heroicons_outline:lifebuoy'"
+                ></mat-icon>
+            </div>
+            <div class="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                 {{ 'supportTickets.quickChat.guest.title' | transloco }}
             </div>
-            <p class="text-secondary max-w-sm text-sm">
+            <p class="max-w-sm text-sm text-zinc-500 dark:text-zinc-400">
                 {{ 'supportTickets.quickChat.guest.body' | transloco }}
             </p>
-            <button mat-flat-button color="primary" type="button" (click)="openSignIn()">
+            <button
+                type="button"
+                class="inline-flex items-center justify-center rounded-xl bg-zinc-900 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/40 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100/40"
+                (click)="openSignIn()"
+            >
                 {{ 'supportTickets.quickChat.guest.signIn' | transloco }}
             </button>
         </div>
     } @else if (!canUseApi()) {
         <div class="flex flex-auto flex-col items-center justify-center gap-4 p-6 text-center">
-            <mat-icon
-                class="icon-size-14 text-hint"
-                [svgIcon]="'heroicons_outline:lock-closed'"
-            ></mat-icon>
-            <div class="text-lg font-medium">
+            <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-zinc-200/85 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90">
+                <mat-icon
+                    class="icon-size-7 text-zinc-500 dark:text-zinc-400"
+                    [svgIcon]="'heroicons_outline:lock-closed'"
+                ></mat-icon>
+            </div>
+            <div class="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                 {{ 'supportTickets.quickChat.workspaceOnly.title' | transloco }}
             </div>
-            <p class="text-secondary max-w-sm text-sm">
+            <p class="max-w-sm text-sm text-zinc-500 dark:text-zinc-400">
                 {{ 'supportTickets.quickChat.workspaceOnly.body' | transloco }}
             </p>
-            <button mat-flat-button color="primary" type="button" (click)="openSignIn()">
+            <button
+                type="button"
+                class="inline-flex items-center justify-center rounded-xl bg-zinc-900 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/40 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100/40"
+                (click)="openSignIn()"
+            >
                 {{ 'supportTickets.quickChat.workspaceOnly.signIn' | transloco }}
             </button>
         </div>
@@ -35,23 +47,35 @@
         <div class="flex min-h-0 flex-auto flex-col overflow-hidden">
             <!-- Ticket list (full width when visible) -->
             <div
-                class="border-divider flex min-h-0 min-w-0 w-full flex-1 flex-col"
+                class="flex min-h-0 min-w-0 w-full flex-1 flex-col"
                 [class.hidden]="!showListPane()"
             >
                 <div
-                    class="border-divider flex flex-0 items-center justify-between gap-2 border-b px-3 py-3"
+                    class="flex flex-0 items-center justify-between gap-2 border-b border-zinc-200/80 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950"
                 >
-                    <span
-                        class="text-secondary truncate text-xs font-semibold uppercase tracking-wide"
-                        >{{ 'supportTickets.quickChat.listHeading' | transloco }}</span
-                    >
+                    <div class="flex min-w-0 items-center gap-2">
+                        <span
+                            class="truncate text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                            >{{ 'supportTickets.quickChat.listHeading' | transloco }}</span
+                        >
+                        @if (tickets().length > 0) {
+                            <span
+                                class="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                            >
+                                {{ tickets().length }}
+                            </span>
+                        }
+                    </div>
                     <button
-                        mat-icon-button
                         type="button"
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-white shadow-sm transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/40 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100/40"
                         [attr.aria-label]="'supportTickets.quickChat.newTicketAria' | transloco"
                         (click)="openNewTicket()"
                     >
-                        <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                        <mat-icon
+                            class="icon-size-4 !text-white dark:!text-zinc-900"
+                            [svgIcon]="'heroicons_outline:plus'"
+                        ></mat-icon>
                     </button>
                 </div>
 
@@ -60,18 +84,17 @@
                         <mat-spinner diameter="32"></mat-spinner>
                     </div>
                 } @else if (listError()) {
-                    <div class="text-secondary p-4 text-center text-sm">
+                    <div class="p-4 text-center text-sm text-rose-600 dark:text-rose-400">
                         {{ listError()! | transloco }}
                     </div>
                 } @else if (!tickets().length) {
                     <div
-                        class="text-secondary flex flex-auto flex-col items-center justify-center gap-2 p-4 text-center text-sm"
+                        class="flex flex-auto flex-col items-center justify-center gap-3 p-6 text-center text-sm text-zinc-500 dark:text-zinc-400"
                     >
                         <span>{{ 'supportTickets.quickChat.emptyList' | transloco }}</span>
                         <button
-                            mat-stroked-button
-                            color="primary"
                             type="button"
+                            class="inline-flex items-center justify-center rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/40 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100/40"
                             (click)="openNewTicket()"
                         >
                             {{ 'supportTickets.quickChat.newTicketCta' | transloco }}
@@ -79,7 +102,7 @@
                     </div>
                 } @else {
                     <div
-                        class="flex min-h-0 flex-auto flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain p-3"
+                        class="chat-panel-scroll flex min-h-0 flex-auto flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain p-3"
                         fuseScrollbar
                         [fuseScrollbarOptions]="{
                             wheelPropagation: false,
@@ -89,26 +112,26 @@
                         @for (t of tickets(); track trackByTicketId($index, t)) {
                             <button
                                 type="button"
-                                class="group flex w-full min-w-0 gap-3 rounded-xl border px-3 py-3 text-left shadow-sm transition-[box-shadow,border-color,background-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 dark:focus-visible:ring-primary/40"
+                                class="group flex w-full min-w-0 gap-3 rounded-xl border px-3 py-3 text-left shadow-sm transition-[box-shadow,border-color,background-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 dark:focus-visible:ring-zinc-100/30"
                                 [ngClass]="
                                     selectedTicket()?._id === t._id
-                                        ? 'border-primary/35 bg-primary/[0.06] ring-2 ring-primary/35 dark:border-primary/40 dark:bg-primary/[0.08] dark:ring-primary/30'
-                                        : 'border-stone-200/90 bg-white/95 hover:border-stone-300/95 hover:shadow-md dark:border-stone-700/85 dark:bg-stone-900/55 dark:hover:border-stone-600/90'
+                                        ? 'border-zinc-900 bg-zinc-50 ring-1 ring-zinc-900/15 dark:border-zinc-100 dark:bg-zinc-900 dark:ring-zinc-100/20'
+                                        : 'border-zinc-200/85 bg-white hover:border-zinc-300 hover:bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-zinc-700 dark:hover:bg-zinc-900'
                                 "
                                 (click)="selectTicket(t)"
                             >
                                 <div
-                                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-stone-100 dark:bg-stone-800/90"
+                                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200/80 bg-zinc-50 text-zinc-500 dark:border-zinc-700/80 dark:bg-zinc-800/80 dark:text-zinc-400"
                                 >
                                     <mat-icon
-                                        class="text-hint icon-size-5"
+                                        class="icon-size-5"
                                         [svgIcon]="'heroicons_outline:ticket'"
                                     ></mat-icon>
                                 </div>
                                 <div class="flex min-w-0 flex-1 flex-col gap-1">
-                                    <div class="flex w-full min-w-0 items-start gap-2">
+                                    <div class="flex w-full min-w-0 flex-wrap items-center gap-1.5">
                                         <span
-                                            class="text-default min-w-0 flex-1 truncate text-sm font-semibold leading-snug"
+                                            class="min-w-0 flex-1 truncate text-sm font-semibold leading-snug text-zinc-900 tabular-nums dark:text-zinc-100"
                                         >
                                             {{
                                                 'supportTickets.quickChat.ticketPrefix'
@@ -117,36 +140,47 @@
                                             {{ t.title }}
                                         </span>
                                         <span
-                                            class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wide"
+                                            class="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wide"
                                             [ngClass]="statusBadgeClass(t.status)"
                                         >
-                                            {{
+                                            <span
+                                                class="h-1.5 w-1.5 rounded-full"
+                                                [ngClass]="statusDotClass(t.status)"
+                                                aria-hidden="true"
+                                            ></span>
+                                            <span>{{
                                                 'supportTickets.quickChat.status.' + t.status | transloco
-                                            }}
+                                            }}</span>
                                         </span>
                                         @if (t.priority && t.priority !== 'normal' && t.priority !== 'low') {
                                             <span
-                                                class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wide"
+                                                class="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wide"
                                                 [ngClass]="priorityBadgeClass(t.priority)"
                                             >
-                                                {{ t.priority }}
+                                                <span
+                                                    class="h-1.5 w-1.5 rounded-full"
+                                                    [ngClass]="priorityDotClass(t.priority)"
+                                                    aria-hidden="true"
+                                                ></span>
+                                                <span>{{ t.priority }}</span>
                                             </span>
                                         }
                                         @if (isAwaitingClientReply(t)) {
                                             <span
-                                                class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium bg-purple-100 text-purple-900 ring-1 ring-purple-200 dark:bg-purple-950/40 dark:text-purple-200 dark:ring-purple-800/50"
+                                                class="inline-flex shrink-0 items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200/80 dark:bg-indigo-950/50 dark:text-indigo-300 dark:ring-indigo-800/60"
                                             >
-                                                {{ 'supportTickets.quickChat.initiatedByVerifik' | transloco }}
+                                                <span class="h-1.5 w-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400" aria-hidden="true"></span>
+                                                <span>{{ 'supportTickets.quickChat.initiatedByVerifik' | transloco }}</span>
                                             </span>
                                         }
                                     </div>
                                     <div
-                                        class="text-secondary flex min-w-0 items-center gap-x-1.5 text-xs leading-relaxed"
+                                        class="flex min-w-0 items-center gap-x-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400"
                                     >
                                         <span class="min-w-0 shrink truncate">{{
                                             categoryLabelKey(t.category) | transloco
                                         }}</span>
-                                        <span class="text-hint shrink-0" aria-hidden="true">·</span>
+                                        <span class="shrink-0 text-zinc-300 dark:text-zinc-600" aria-hidden="true">·</span>
                                         <time
                                             class="shrink-0 tabular-nums"
                                             [attr.datetime]="t.updatedAt"
@@ -155,13 +189,13 @@
                                     </div>
                                     @if (listRowSubject(t); as subj) {
                                         <p
-                                            class="text-secondary line-clamp-2 text-xs leading-relaxed"
+                                            class="line-clamp-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300"
                                         >
                                             {{ subj }}
                                         </p>
                                     }
                                     @if (apiDisplayLabelForTicket(t); as apiLabel) {
-                                        <p class="text-hint truncate text-[11px] leading-relaxed">
+                                        <p class="truncate font-mono text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
                                             {{ apiLabel }}
                                         </p>
                                     }
@@ -174,7 +208,7 @@
 
             <!-- Detail (full width when visible; master-detail — never shown beside list) -->
             <div
-                class="flex min-h-0 min-w-0 w-full flex-1 flex-col bg-stone-50 dark:bg-stone-950/30"
+                class="flex min-h-0 min-w-0 w-full flex-1 flex-col bg-[#FAFAFA] dark:bg-zinc-950"
                 [class.hidden]="!showDetailPane()"
             >
                 @if (loadingDetail() && !selectedTicket()) {
@@ -183,20 +217,19 @@
                     </div>
                 } @else if (detailError() && !selectedTicket()) {
                     <div
-                        class="border-divider flex flex-0 items-center border-b border-stone-200/90 bg-white px-2 py-2 dark:border-stone-800 dark:bg-stone-950/40"
+                        class="flex flex-0 items-center border-b border-zinc-200/80 bg-white px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-950"
                     >
                         <button
-                            mat-icon-button
                             type="button"
-                            class="shrink-0"
+                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:ring-zinc-100/30"
                             [attr.aria-label]="'supportTickets.quickChat.backAria' | transloco"
                             (click)="clearSelection()"
                         >
-                            <mat-icon [svgIcon]="'heroicons_outline:arrow-left'"></mat-icon>
+                            <mat-icon class="icon-size-4" [svgIcon]="'heroicons_outline:arrow-left'"></mat-icon>
                         </button>
                     </div>
                     <div
-                        class="text-secondary flex flex-auto flex-col items-center justify-center p-6 text-center text-sm"
+                        class="flex flex-auto flex-col items-center justify-center p-6 text-center text-sm text-zinc-500 dark:text-zinc-400"
                     >
                         {{ detailError()! | transloco }}
                     </div>
@@ -205,28 +238,28 @@
                 @if (selectedTicket()) {
                     @if (detailError()) {
                         <div
-                            class="text-secondary border-b border-stone-200/90 bg-amber-50/80 px-3 py-2 text-center text-xs dark:border-stone-800 dark:bg-amber-950/20"
+                            class="border-b border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-3 py-2 text-center text-xs font-medium text-indigo-900 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 dark:text-indigo-200"
+                            role="status"
                         >
                             {{ detailError()! | transloco }}
                         </div>
                     }
 
                     <div
-                        class="border-divider flex flex-0 flex-col gap-2 border-b border-stone-200/90 bg-white px-3 py-3 dark:border-stone-800 dark:bg-stone-950/40 sm:px-4"
+                        class="flex flex-0 flex-col gap-2 border-b border-zinc-200/80 bg-white px-3 py-3 dark:border-zinc-800 dark:bg-zinc-950 sm:px-4"
                     >
-                        <div class="flex items-start gap-2">
+                        <div class="flex items-start gap-2.5">
                             <button
-                                mat-icon-button
                                 type="button"
-                                class="shrink-0"
+                                class="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200/85 bg-white text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:ring-zinc-100/30"
                                 [attr.aria-label]="'supportTickets.quickChat.backAria' | transloco"
                                 (click)="clearSelection()"
                             >
-                                <mat-icon [svgIcon]="'heroicons_outline:arrow-left'"></mat-icon>
+                                <mat-icon class="icon-size-4" [svgIcon]="'heroicons_outline:arrow-left'"></mat-icon>
                             </button>
                             <div class="min-w-0 flex-auto">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <div class="truncate text-sm font-semibold text-default">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <div class="truncate text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
                                         {{
                                             'supportTickets.quickChat.ticketPrefix'
                                                 | transloco: { num: selectedTicket()!.number }
@@ -234,56 +267,67 @@
                                         {{ selectedTicket()!.title }}
                                     </div>
                                     <span
-                                        class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wide"
+                                        class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wide"
                                         [ngClass]="statusBadgeClass(selectedTicket()!.status)"
                                     >
-                                        {{
+                                        <span
+                                            class="h-1.5 w-1.5 rounded-full"
+                                            [ngClass]="statusDotClass(selectedTicket()!.status)"
+                                            aria-hidden="true"
+                                        ></span>
+                                        <span>{{
                                             'supportTickets.quickChat.status.' +
                                                 selectedTicket()!.status | transloco
-                                        }}
+                                        }}</span>
                                     </span>
                                     @if (selectedTicket()!.priority) {
                                         <span
-                                            class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wide"
+                                            class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wide"
                                             [ngClass]="priorityBadgeClass(selectedTicket()!.priority)"
                                         >
-                                            {{ selectedTicket()!.priority }}
+                                            <span
+                                                class="h-1.5 w-1.5 rounded-full"
+                                                [ngClass]="priorityDotClass(selectedTicket()!.priority)"
+                                                aria-hidden="true"
+                                            ></span>
+                                            <span>{{ selectedTicket()!.priority }}</span>
                                         </span>
                                     }
                                     @if (isAwaitingClientReply(selectedTicket())) {
                                         <span
-                                            class="rounded-full px-2 py-0.5 text-[10px] font-medium bg-purple-100 text-purple-900 ring-1 ring-purple-200 dark:bg-purple-950/40 dark:text-purple-200 dark:ring-purple-800/50"
+                                            class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200/80 dark:bg-indigo-950/50 dark:text-indigo-300 dark:ring-indigo-800/60"
                                         >
-                                            {{ 'supportTickets.quickChat.awaitingYourReply' | transloco }}
+                                            <span class="h-1.5 w-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400" aria-hidden="true"></span>
+                                            <span>{{ 'supportTickets.quickChat.awaitingYourReply' | transloco }}</span>
                                         </span>
                                     }
                                 </div>
                                 <div
-                                    class="text-secondary mt-1 flex flex-col gap-1 border-t border-stone-200/80 pt-2 text-xs dark:border-stone-700/70"
+                                    class="mt-2 flex flex-col gap-1 border-t border-zinc-200/80 pt-2 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400"
                                 >
                                     <div>
                                         <span
-                                            class="font-medium text-stone-600 dark:text-stone-400"
+                                            class="font-medium text-zinc-600 dark:text-zinc-400"
                                             >{{
                                                 'supportTickets.quickChat.metaCategory' | transloco
                                             }}</span
                                         >
                                         {{ ' ' }}
-                                        <span>{{
+                                        <span class="text-zinc-900 dark:text-zinc-200">{{
                                             categoryLabelKey(selectedTicket()!.category) | transloco
                                         }}</span>
                                     </div>
                                     @if (selectedTicket()!.subject?.trim()) {
                                         <div>
                                             <span
-                                                class="font-medium text-stone-600 dark:text-stone-400"
+                                                class="font-medium text-zinc-600 dark:text-zinc-400"
                                                 >{{
                                                     'supportTickets.quickChat.metaSubject'
                                                         | transloco
                                                 }}</span
                                             >
                                             {{ ' ' }}
-                                            <span class="text-default">{{
+                                            <span class="text-zinc-900 dark:text-zinc-100">{{
                                                 selectedTicket()!.subject
                                             }}</span>
                                         </div>
@@ -291,13 +335,13 @@
                                     @if (selectedTicket()!.api?.trim()) {
                                         <div>
                                             <span
-                                                class="font-medium text-stone-600 dark:text-stone-400"
+                                                class="font-medium text-zinc-600 dark:text-zinc-400"
                                                 >{{
                                                     'supportTickets.quickChat.metaApi' | transloco
                                                 }}</span
                                             >
                                             {{ ' ' }}
-                                            <span class="text-default">{{
+                                            <span class="font-mono text-zinc-900 dark:text-zinc-100">{{
                                                 ticketApiDisplayLabel()
                                             }}</span>
                                         </div>
@@ -310,20 +354,20 @@
                     <div class="relative flex min-h-0 flex-auto flex-col">
                         @if (loadingDetail()) {
                             <div
-                                class="bg-card/80 absolute inset-0 z-10 flex items-center justify-center backdrop-blur-[1px]"
+                                class="absolute inset-0 z-10 flex items-center justify-center bg-white/80 backdrop-blur-[1px] dark:bg-zinc-950/80"
                             >
                                 <mat-spinner diameter="36"></mat-spinner>
                             </div>
                         }
                         <div
-                            class="flex min-h-0 flex-auto flex-col-reverse overflow-x-hidden overflow-y-auto overscroll-y-contain p-4"
+                            class="chat-panel-scroll flex min-h-0 flex-auto flex-col-reverse overflow-x-hidden overflow-y-auto overscroll-y-contain p-4"
                             fuseScrollbar
                             [fuseScrollbarOptions]="{
                                 wheelPropagation: false,
                                 suppressScrollX: true,
                             }"
                         >
-                            <div class="flex flex-auto shrink flex-col gap-0.5">
+                            <div class="flex flex-auto shrink flex-col gap-1">
                                 @for (
                                     thread of sortedThreadsList();
                                     track trackByThreadId($index, thread);
@@ -341,16 +385,21 @@
                                         }"
                                     >
                                         <div
-                                            class="max-w-[min(92%,40rem)] rounded-xl px-3 py-2 shadow-sm"
+                                            class="max-w-[min(92%,40rem)] rounded-2xl px-3.5 py-2.5 shadow-sm"
                                             [ngClass]="{
-                                                'border border-stone-200 bg-stone-100 text-stone-900 dark:border-stone-600 dark:bg-stone-800/95 dark:text-stone-50':
+                                                'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900':
                                                     !isSupportMessage(thread),
-                                                'border border-stone-200 bg-white text-stone-900 dark:border-stone-600 dark:bg-stone-900/70 dark:text-stone-50':
+                                                'border border-zinc-200/85 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900/90 dark:text-zinc-100':
                                                     isSupportMessage(thread),
                                             }"
                                         >
                                             <div
-                                                class="text-xs font-medium text-stone-600 dark:text-stone-400"
+                                                class="text-[11px] font-semibold"
+                                                [ngClass]="
+                                                    isSupportMessage(thread)
+                                                        ? 'text-zinc-500 dark:text-zinc-400'
+                                                        : 'text-zinc-300 dark:text-zinc-600'
+                                                "
                                             >
                                                 {{
                                                     isSupportMessage(thread)
@@ -366,7 +415,12 @@
                                             ></div>
                                             @if (populatedThreadAttachments(thread).length) {
                                                 <div
-                                                    class="mt-2 flex flex-col gap-1 border-t border-stone-200/90 pt-2 dark:border-stone-600/80"
+                                                    class="mt-2.5 flex flex-col gap-1 border-t pt-2"
+                                                    [ngClass]="
+                                                        isSupportMessage(thread)
+                                                            ? 'border-zinc-200/80 dark:border-zinc-800'
+                                                            : 'border-white/15 dark:border-zinc-900/15'
+                                                    "
                                                 >
                                                     @for (
                                                         att of populatedThreadAttachments(thread);
@@ -374,7 +428,12 @@
                                                     ) {
                                                         <button
                                                             type="button"
-                                                            class="inline-flex max-w-full items-center gap-2 rounded-lg border border-stone-200 bg-stone-50/80 px-2 py-1.5 text-left text-xs font-medium text-stone-800 transition hover:bg-stone-100 dark:border-stone-600 dark:bg-stone-800/50 dark:text-stone-100 dark:hover:bg-stone-800"
+                                                            class="inline-flex max-w-full items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 dark:focus-visible:ring-zinc-100/30"
+                                                            [ngClass]="
+                                                                isSupportMessage(thread)
+                                                                    ? 'border-zinc-200 bg-zinc-50 text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:hover:bg-zinc-800'
+                                                                    : 'border-white/20 bg-white/10 text-white hover:bg-white/20 dark:border-zinc-900/15 dark:bg-zinc-900/10 dark:text-zinc-900 dark:hover:bg-zinc-900/15'
+                                                            "
                                                             [attr.aria-label]="
                                                                 'supportTickets.quickChat.attachmentDownloadAria'
                                                                     | transloco
@@ -387,7 +446,7 @@
                                                             (click)="openThreadAttachment(att)"
                                                         >
                                                             <mat-icon
-                                                                class="icon-size-4 shrink-0 text-stone-500 dark:text-stone-400"
+                                                                class="icon-size-4 shrink-0 opacity-75"
                                                                 [svgIcon]="
                                                                     'heroicons_outline:paper-clip'
                                                                 "
@@ -397,7 +456,7 @@
                                                             }}</span>
                                                             @if (att.size != null) {
                                                                 <span
-                                                                    class="shrink-0 text-[10px] text-stone-500 dark:text-stone-400"
+                                                                    class="shrink-0 text-[10px] tabular-nums opacity-75"
                                                                     >{{
                                                                         formatBytes(att.size)
                                                                     }}</span
@@ -409,7 +468,7 @@
                                             }
                                         </div>
                                         <div
-                                            class="text-secondary mt-0.5 text-xs"
+                                            class="mt-1 text-[11px] tabular-nums text-zinc-400 dark:text-zinc-500"
                                             [ngClass]="{
                                                 'mr-1': !isSupportMessage(thread),
                                                 'ml-1': isSupportMessage(thread),
@@ -424,11 +483,11 @@
                     </div>
 
                     <div
-                        class="border-divider flex flex-0 flex-col gap-2 border-t border-stone-200/90 bg-white p-3 dark:border-stone-800 dark:bg-stone-950/40"
+                        class="flex flex-0 flex-col gap-2 border-t border-zinc-200/80 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-950"
                     >
                         <div class="flex flex-col gap-2">
                             @if (replyUploadedAttachments().length >= replyMaxAttachments) {
-                                <p class="text-hint m-0 text-[11px]">
+                                <p class="m-0 text-[11px] font-medium text-indigo-700 dark:text-indigo-300">
                                     {{
                                         'supportTickets.quickChat.newTicket.attachmentsMaxReached'
                                             | transloco
@@ -437,23 +496,22 @@
                             }
                             @if (replyUploadedAttachments().length > 0) {
                                 <ul
-                                    class="border-divider m-0 flex list-none flex-col gap-1 rounded-xl border p-2"
+                                    class="m-0 flex list-none flex-col gap-1 rounded-xl border border-zinc-200/85 bg-zinc-50/80 p-2 dark:border-zinc-800 dark:bg-zinc-900/90"
                                 >
                                     @for (a of replyUploadedAttachments(); track a._id) {
-                                        <li class="flex min-w-0 items-center gap-2 text-xs">
+                                        <li class="flex min-w-0 items-center gap-2 text-xs text-zinc-800 dark:text-zinc-200">
                                             <mat-icon
-                                                class="text-secondary icon-size-4 shrink-0"
+                                                class="icon-size-4 shrink-0 text-zinc-400 dark:text-zinc-500"
                                                 [svgIcon]="'heroicons_outline:paper-clip'"
                                             ></mat-icon>
                                             <span
-                                                class="text-default min-w-0 flex-1 truncate"
+                                                class="min-w-0 flex-1 truncate font-medium"
                                                 [title]="a.name"
                                                 >{{ truncateFileLabel(a.name) }}</span
                                             >
                                             <button
-                                                mat-icon-button
                                                 type="button"
-                                                class="shrink-0"
+                                                class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 dark:focus-visible:ring-zinc-100/30"
                                                 [attr.aria-label]="
                                                     'supportTickets.quickChat.newTicket.removeAttachmentAria'
                                                         | transloco: { name: a.name }
@@ -464,6 +522,7 @@
                                                 (click)="removeReplyAttachment(a._id)"
                                             >
                                                 <mat-icon
+                                                    class="icon-size-4"
                                                     [svgIcon]="'heroicons_outline:trash'"
                                                 ></mat-icon>
                                             </button>
@@ -503,9 +562,8 @@
                                 ></textarea>
                             </mat-form-field>
                             <button
-                                mat-icon-button
                                 type="button"
-                                class="mb-0.5 text-stone-700 dark:text-stone-200"
+                                class="mb-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-white shadow-sm transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/40 disabled:opacity-45 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100/40"
                                 [disabled]="
                                     !replyDraft().trim() ||
                                     sendingReply() ||
@@ -515,9 +573,10 @@
                                 (click)="sendReply()"
                             >
                                 @if (sendingReply()) {
-                                    <mat-spinner diameter="22"></mat-spinner>
+                                    <mat-spinner diameter="18"></mat-spinner>
                                 } @else {
                                     <mat-icon
+                                        class="icon-size-4 !text-white dark:!text-zinc-900"
                                         [svgIcon]="'heroicons_outline:paper-airplane'"
                                     ></mat-icon>
                                 }

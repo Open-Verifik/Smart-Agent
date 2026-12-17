@@ -59,10 +59,10 @@ describe('smart-link-session.util', () => {
         expect(sessionStatePillClass('COMPLETED')).toContain('emerald');
         expect(sessionStatePillClass('OPENED')).toContain('blue');
         expect(sessionStatePillClass('ROUTED')).toContain('blue');
-        expect(sessionStatePillClass('FAILED')).toContain('red');
-        expect(sessionStatePillClass('REVOKED')).toContain('amber');
-        expect(sessionStatePillClass('EXPIRED')).toContain('amber');
-        expect(sessionStatePillClass('CREATED')).toContain('stone');
+        expect(sessionStatePillClass('FAILED')).toContain('rose');
+        expect(sessionStatePillClass('REVOKED')).toContain('rose');
+        expect(sessionStatePillClass('EXPIRED')).toContain('rose');
+        expect(sessionStatePillClass('CREATED')).toContain('zinc');
 
         expect(interactionIcon('CREATED')).toBe('add_link');
         expect(interactionIcon('CHILD_SPAWNED')).toBe('call_split');
@@ -77,8 +77,9 @@ describe('smart-link-session.util', () => {
         expect(interactionBadgeClass('CHILD_SPAWNED')).toContain('indigo');
         expect(interactionBadgeClass('OTP_SENT')).toContain('blue');
         expect(interactionBadgeClass('IN_PROGRESS')).toContain('blue');
-        expect(interactionBadgeClass('FAILED')).toContain('red');
-        expect(interactionBadgeClass('REVOKED')).toContain('amber');
+        expect(interactionBadgeClass('FAILED')).toContain('rose');
+        expect(interactionBadgeClass('REVOKED')).toContain('rose');
+        expect(interactionBadgeClass('CREATED')).toContain('zinc');
     });
 
     it('extracts linked selfie data URLs and detects zero-retention suppression', () => {

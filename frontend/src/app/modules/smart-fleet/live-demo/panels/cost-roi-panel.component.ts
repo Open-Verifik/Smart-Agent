@@ -128,7 +128,7 @@ export class CostRoiPanelComponent {
 
         return [
             { id: 'ocr', label: this.t('driver.step.ocr'), state: 'completed' },
-            { id: 'runt', label: this.t('driver.step.runt'), state: 'completed' },
+            { id: 'registry', label: this.t('driver.step.registry'), state: 'completed' },
             {
                 id: 'humanid',
                 label: this.t('driver.step.humanid'),

@@ -25,10 +25,15 @@ import {
     SupportRagService,
 } from '../support-rag.service';
 import { SupportTicketService } from '../support-ticket.service';
-import type {
-    SupportTicket,
-    SupportTicketCategory,
-    SupportTicketThread,
+import {
+    supportTicketPriorityBadgeClass,
+    supportTicketPriorityDotClass,
+    supportTicketStatusBadgeClass,
+    supportTicketStatusDotClass,
+    type SupportTicket,
+    type SupportTicketCategory,
+    type SupportTicketStatus,
+    type SupportTicketThread,
 } from '../support-ticket.types';
 
 interface FullPageAskMessage {
@@ -521,6 +526,22 @@ export class SupportCenterPageComponent implements OnInit {
 
     isTicketOpen(ticket: SupportTicket): boolean {
         return ticket.status === 'pending' || ticket.status === 'progress';
+    }
+
+    statusBadgeClass(status: SupportTicketStatus | string | undefined): string {
+        return supportTicketStatusBadgeClass(status);
+    }
+
+    statusDotClass(status: SupportTicketStatus | string | undefined): string {
+        return supportTicketStatusDotClass(status);
+    }
+
+    priorityBadgeClass(priority: string | undefined): string {
+        return supportTicketPriorityBadgeClass(priority);
+    }
+
+    priorityDotClass(priority: string | undefined): string {
+        return supportTicketPriorityDotClass(priority);
     }
 
     private _loadTicketById(id: string): void {

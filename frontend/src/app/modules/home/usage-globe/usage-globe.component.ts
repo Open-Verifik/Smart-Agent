@@ -329,8 +329,8 @@ export class UsageGlobeComponent {
         const dark = this._document.body.classList.contains('dark');
 
         return dark
-            ? { dark: 1, mapBrightness: 4, mapBaseBrightness: 0.02, baseColor: [0.32, 0.33, 0.4], markerColor: [0.55, 0.6, 1], glowColor: [0.12, 0.13, 0.22], arcColor: [0.55, 0.6, 1] }
-            : { dark: 0, mapBrightness: 6, mapBaseBrightness: 0, baseColor: [1, 1, 1], markerColor: [0.31, 0.27, 0.9], glowColor: [0.93, 0.93, 1], arcColor: [0.39, 0.4, 0.95] };
+            ? { dark: 1, mapBrightness: 4, mapBaseBrightness: 0.02, baseColor: [0.28, 0.28, 0.32], markerColor: [0.38, 0.58, 1], glowColor: [0.1, 0.1, 0.14], arcColor: [0.38, 0.58, 1] }
+            : { dark: 0, mapBrightness: 6, mapBaseBrightness: 0, baseColor: [1, 1, 1], markerColor: [0.15, 0.26, 1], glowColor: [0.95, 0.96, 1], arcColor: [0.25, 0.35, 0.96] };
     }
 
     /** Keep the camera from tipping over the poles when centring on far-south hubs. */

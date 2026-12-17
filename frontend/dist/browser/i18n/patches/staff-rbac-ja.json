@@ -248,7 +248,8 @@
       "apiKeys": "API キー・本番モード",
       "team": "スタッフ・サブチーム・ロール",
       "workspaceSettings": "ワークスペース設定",
-      "smartReportsResults": "レポート実行と結果"
+      "smartReportsResults": "レポート実行と結果",
+      "supportTickets": "サポート・チケット"
     },
     "restricted": {
       "title": "アクセス制限",
