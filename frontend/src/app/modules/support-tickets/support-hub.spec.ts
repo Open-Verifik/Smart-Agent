@@ -18,6 +18,11 @@ import {
 } from './support-ticket-smartcheck-api-display';
 import { SUPPORT_TICKET_SMARTCHECK_APIS } from './support-ticket-smartcheck-apis.constants';
 import { isBackendDownloadUrl } from '../../core/services/attachment.service';
+import {
+    clientTicketPriority,
+    readSupportCanEscalate,
+    withoutClientPriority,
+} from './support-ticket.service';
 
 describe('SafeHtmlDirective & Markdown sanitizer', () => {
     it('allows https/http/mailto/relative URLs and blocks javascript:/data:/vbscript: schemes', () => {
@@ -227,5 +232,41 @@ describe('Support ticket SmartCheck endpoint picker helpers', () => {
         expect(ticketCategoryUsesApiPicker('billing')).toBe(false);
         expect(ticketSubjectSubtitle({ title: 'Help', subject: 'DNI 404' })).toBe('DNI 404');
         expect(ticketSubjectSubtitle({ title: 'Same', subject: 'Same' })).toBeNull();
+    });
+});
+
+describe('support escalation eligibility', () => {
+    it('treats only an explicit true on a client-facing support response as permission', () => {
+        expect(readSupportCanEscalate({ canEscalate: true })).toBe(true);
+        expect(readSupportCanEscalate({ data: { _id: 'ticket', canEscalate: true } })).toBe(true);
+        expect(readSupportCanEscalate({ canEscalate: false })).toBe(false);
+        expect(readSupportCanEscalate({ canEscalate: 'true' })).toBe(false);
+        expect(readSupportCanEscalate({ canEscalate: 1 })).toBe(false);
+        expect(readSupportCanEscalate({})).toBeUndefined();
+        expect(readSupportCanEscalate({ data: [{ canEscalate: true }] })).toBeUndefined();
+        expect(readSupportCanEscalate(null)).toBeUndefined();
+        expect(readSupportCanEscalate(undefined)).toBeUndefined();
+    });
+
+    it('omits priority and urgent on create unless escalation is allowed', () => {
+        const base = {
+            title: 'API 401',
+            category: 'integration' as const,
+            priority: 'critical' as const,
+            urgent: true,
+            threads: [{ message: '<p>Help</p>' }],
+        };
+
+        const blocked = withoutClientPriority(base, false);
+        expect(blocked).not.toHaveProperty('priority');
+        expect(blocked).not.toHaveProperty('urgent');
+        expect(blocked.title).toBe('API 401');
+        expect(blocked.threads).toEqual(base.threads);
+        expect(base.priority).toBe('critical');
+
+        expect(withoutClientPriority(base, true)).toMatchObject({ priority: 'critical', urgent: true });
+        expect(clientTicketPriority(false, true)).toEqual({});
+        expect(clientTicketPriority(true, true)).toEqual({ priority: 'critical' });
+        expect(clientTicketPriority(true, false)).toEqual({ priority: 'normal' });
     });
 });
