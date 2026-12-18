@@ -62,8 +62,12 @@ export class ReportThemePanelComponent {
     blockConfig = input<ThemeBlockConfig | null>(null);
     blockKind = input<ThemeBlockKind | null>(null);
     canUngroup = input(false);
+    popoverMode = input(false);
+    hasActiveTheme = input(true);
     /** API profiles, or the adapter fallback (`cabify_driver`) when that route is down. */
     profiles = input<ScoreProfileOption[]>(FALLBACK_SCORE_PROFILES);
+
+    readonly showBody = computed(() => this.popoverMode() || this.panelExpanded());
 
     readonly profileChoices = computed(() => {
         const list = this.profiles();
@@ -101,12 +105,14 @@ export class ReportThemePanelComponent {
 
     themeSelected = output<ReportThemeId>();
     starterRequested = output<ReportThemeId>();
+    localeChange = output<ReportThemeLocale>();
     ungroupRequested = output<void>();
     tokensChange = output<ReportThemeTokens>();
     scoreChange = output<ScoreSettings>();
     addBlock = output<ThemeBlockKind>();
     configChange = output<ThemeBlockConfig>();
     logoRejected = output<void>();
+    closeRequested = output<void>();
 
     patchTokens(patch: Partial<ReportThemeTokens>): void {
         this.tokensChange.emit({ ...this.tokens(), ...patch });

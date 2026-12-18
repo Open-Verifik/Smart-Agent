@@ -394,4 +394,33 @@ describe('backend theme object & Colombia vehicle sample model', () => {
         expect(ts).toContain('this._transloco');
         expect(ts).toContain('.load(lang)');
     });
+
+    it('emits dedicated localeChange from report-theme-panel instead of patchTokens so language switches preserve the active theme', () => {
+        const panelHtml = fs.readFileSync(path.resolve(__dirname, 'report-theme-panel.component.html'), 'utf8');
+        const panelTs = fs.readFileSync(path.resolve(__dirname, 'report-theme-panel.component.ts'), 'utf8');
+        const visitaTs = fs.readFileSync(
+            path.resolve(__dirname, '../visita-guide/visita-guide.component.ts'),
+            'utf8'
+        );
+
+        expect(panelTs).toContain('localeChange = output<ReportThemeLocale>()');
+        expect(panelHtml).toContain('(change)="localeChange.emit(option.value)"');
+        expect(panelHtml).not.toContain('patchTokens({ locale:');
+        expect(visitaTs).toContain('if (tokens.page && tokens.page !== previous.page)');
+        expect(visitaTs).toContain('if (tokens.accent && tokens.accent !== previous.accent)');
+    });
+
+    it('mounts report-theme-panel inside the Studio header popover and auto-closes when a theme is picked', () => {
+        const visitaHtml = fs.readFileSync(
+            path.resolve(__dirname, '../visita-guide/visita-guide.component.html'),
+            'utf8'
+        );
+
+        expect(visitaHtml).toContain('popovertarget="studio-report-theme-popover"');
+        expect(visitaHtml).toContain('id="studio-report-theme-popover"');
+        expect(visitaHtml).toContain('(themeSelected)="onThemePickedFromPopover($event, reportThemePopover, false)"');
+        expect(visitaHtml).toContain('(starterRequested)="onThemePickedFromPopover($event, reportThemePopover, true)"');
+        expect(visitaHtml).toContain('(localeChange)="setReportLanguage($event)"');
+        expect(visitaHtml.match(/<report-theme-panel/g)?.length).toBe(1);
+    });
 });
