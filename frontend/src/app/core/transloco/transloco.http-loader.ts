@@ -122,6 +122,25 @@ const mergeKybVerificationPatch = (
     .pipe(
       map((patch) => deepMergeTranslations(merged, patch)),
       catchError(() => of(merged)),
+      switchMap((withKyb) => mergeZelfCheckPatch(http, lang, withKyb)),
+    );
+
+/**
+ * ZelfCheck dashboard copy (main locale files are root-owned).
+ */
+const mergeZelfCheckPatch = (
+  http: HttpClient,
+  lang: string,
+  merged: Translation,
+): Observable<Translation> =>
+  http
+    .get<Translation>(`./i18n/patches/zelfcheck-${lang}.json`, {
+      responseType: 'json',
+      observe: 'body',
+    })
+    .pipe(
+      map((patch) => deepMergeTranslations(merged, patch)),
+      catchError(() => of(merged)),
     );
 
 /** Optional patch files for AppFeature URL strings (avoids editing root-owned features-*.json). */
