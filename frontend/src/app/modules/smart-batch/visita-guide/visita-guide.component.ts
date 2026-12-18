@@ -976,6 +976,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     documentZoom = signal(1);
     documentHover = signal<'paper' | 'page' | null>(null);
     layoutLayersPanelOpen = signal<boolean>(false);
+    reportThemePopoverOpen = signal<boolean>(false);
+    private _themeAppliedExplicitly = signal<boolean>(false);
     layoutLayersPageFilter = signal<'current' | 'all'>('current');
     activeLayoutPage = signal<number>(1);
     private _documentViewportAbort: AbortController | null = null;
@@ -5227,8 +5229,12 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         if (parsedTheme.themeId) {
             this._state.reportTheme.set(parsedTheme.themeId);
             this._state.themeTokens.set(parsedTheme.tokens);
-        } else if (snapshot.themeTokens) {
-            this._state.themeTokens.set({ ...defaultThemeTokens(this.reportTheme()), ...snapshot.themeTokens });
+            this._themeAppliedExplicitly.set(true);
+        } else {
+            this._themeAppliedExplicitly.set(false);
+            if (snapshot.themeTokens) {
+                this._state.themeTokens.set({ ...defaultThemeTokens(this.reportTheme()), ...snapshot.themeTokens });
+            }
         }
         if (snapshot.scoreSettings) this._state.scoreSettings.set(parsedTheme.scoreSettings);
         else if (snapshot.scoreScale === 'unit' || snapshot.scoreScale === 'percent') {
@@ -6265,7 +6271,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             this._state.selectedTemplate.set({
                 ...tpl,
                 reportTheme: { ...tpl.reportTheme, locale: target },
-                themeTokens: { ...currentTokens, locale: target },
+                ...(tpl.themeTokens ? { themeTokens: { ...tpl.themeTokens, locale: target } } : {}),
             });
         }
         this._transloco
@@ -6400,6 +6406,42 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         };
     }
 
+    hasActiveReportTheme = computed(() => this._themeAppliedExplicitly() || this._themedLayout());
+
+    onReportThemeTriggerClick(event: Event, popoverEl: HTMLElement): void {
+        event.stopPropagation();
+        if (typeof HTMLElement !== 'undefined' && Object.hasOwn(HTMLElement.prototype, 'popover')) {
+            return;
+        }
+        this.reportThemePopoverOpen.update((open) => !open);
+        if (typeof popoverEl.togglePopover === 'function') {
+            popoverEl.togglePopover();
+        }
+    }
+
+    onReportThemePopoverToggle(event: Event): void {
+        const nextState = (event as Event & { newState?: string }).newState;
+        this.reportThemePopoverOpen.set(nextState === 'open');
+    }
+
+    closeReportThemePopover(popoverEl: HTMLElement): void {
+        this.reportThemePopoverOpen.set(false);
+        if (typeof popoverEl.hidePopover === 'function') {
+            try {
+                if (popoverEl.matches(':popover-open')) {
+                    popoverEl.hidePopover();
+                }
+            } catch {
+                // Ignore if already closed or unsupported
+            }
+        }
+    }
+
+    onThemePickedFromPopover(theme: ReportThemeId, popoverEl: HTMLElement, replaceLayout = false): void {
+        this.applyReportTheme(theme, replaceLayout);
+        this.closeReportThemePopover(popoverEl);
+    }
+
     /**
      * Apply a theme's colors and fonts. `replaceLayout` drops the current sheet
      * in for that theme's starter (cover, score, categories, findings, checks, sources).
@@ -6407,6 +6449,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     applyReportTheme(theme: ReportThemeId, replaceLayout = false): void {
         const locale: ReportThemeLocale = normalizeReportThemeLocale(this.themeTokens().locale);
         const tokens = { ...defaultThemeTokens(theme), locale };
+        this._themeAppliedExplicitly.set(true);
         this._state.reportTheme.set(theme);
         this._state.themeTokens.set(tokens);
         this._state.pageBackgroundColor.set(tokens.page);
@@ -6458,14 +6501,19 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     onThemeTokens(tokens: ReportThemeTokens): void {
-        const previousLocale = normalizeReportThemeLocale(this.themeTokens().locale);
+        const previous = this.themeTokens();
+        const previousLocale = normalizeReportThemeLocale(previous.locale);
         const nextLocale = normalizeReportThemeLocale(tokens.locale);
         this._state.themeTokens.set({ ...tokens, locale: nextLocale });
-        this._state.primaryColor.set(tokens.accent);
-        if (tokens.page) {
+        if (tokens.accent && tokens.accent !== previous.accent) {
+            this._state.primaryColor.set(tokens.accent);
+        }
+        if (tokens.page && tokens.page !== previous.page) {
             this._state.pageBackgroundColor.set(tokens.page);
         }
-        this._state.customFonts.set(mergeThemeFonts(this.customFonts(), tokens));
+        if (tokens.displayFont !== previous.displayFont || tokens.bodyFont !== previous.bodyFont) {
+            this._state.customFonts.set(mergeThemeFonts(this.customFonts(), tokens));
+        }
         if (nextLocale !== previousLocale) {
             this.setReportLanguage(nextLocale);
         }
@@ -6615,6 +6663,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             this.scoreSettings().format,
             this._activeReportLang()
         );
+        this._themeAppliedExplicitly.set(false);
         this._state.pageBackgroundColor.set(tokens.page || '#07111f');
         this.layoutSections.set(nextSections);
         this.selectedLayoutSectionId.set(nextSections[0]?.id ?? null);
@@ -11634,10 +11683,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             template.scoreScale
         );
         if (parsedTheme.themeId) {
+            this._themeAppliedExplicitly.set(true);
             this._state.reportTheme.set(parsedTheme.themeId);
             this._state.themeTokens.set(parsedTheme.tokens);
             this._state.primaryColor.set(parsedTheme.tokens.accent);
             this._state.pageBackgroundColor.set(parsedTheme.tokens.page);
+        } else {
+            this._themeAppliedExplicitly.set(false);
         }
         if (parsedTheme.themeId || template.scoreSettings || template.scoreScale) {
             this._state.scoreSettings.set(parsedTheme.scoreSettings);

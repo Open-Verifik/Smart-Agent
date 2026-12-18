@@ -41,6 +41,8 @@ export interface LocalizedText {
 export interface SimpleUseCase {
     id: SimpleUseCaseId;
     recommendedTier: SimpleTierId;
+    /** Optional tailored block IDs when the catalog contains them (otherwise falls back to `recommendedTier`). */
+    recommendedBlockIds?: readonly string[];
     label: LocalizedText;
     hint: LocalizedText;
 }
@@ -89,33 +91,46 @@ export const SIMPLE_USE_CASES: readonly SimpleUseCase[] = [
     {
         id: 'hr_screening',
         recommendedTier: 'standard',
+        recommendedBlockIds: ['identity_core', 'police_records', 'judicial_disciplinary', 'labor_social'],
         label: { es: 'RRHH / Empleados', en: 'HR / Employees' },
         hint: {
-            es: 'Identidad, antecedentes policiales, judiciales y ADRES',
-            en: 'Identity, police, court records & health affiliation',
+            es: 'Identidad, Policía Nacional, antecedentes disciplinarios/judiciales y ADRES',
+            en: 'Identity, National Police, disciplinary/court records & ADRES health affiliation',
         },
     },
     {
         id: 'tenant_screening',
         recommendedTier: 'standard',
+        recommendedBlockIds: ['identity_core', 'police_records', 'judicial_disciplinary', 'financial_risk'],
         label: { es: 'Arrendamiento / Inquilinos', en: 'Landlords / Tenants' },
         hint: {
-            es: 'Identidad, Policía, Rama Judicial y Deudores BDME',
-            en: 'Identity, Police, Courts & State Debtors',
+            es: 'Identidad, Policía Nacional, antecedentes judiciales y Deudores BDME',
+            en: 'Identity, National Police, court records & State Debtors (BDME)',
         },
     },
     {
         id: 'background_check',
         recommendedTier: 'full',
+        recommendedBlockIds: [
+            'identity_core',
+            'police_records',
+            'judicial_disciplinary',
+            'financial_risk',
+            'labor_social',
+            'compliance_local',
+            'pep_screening',
+            'global_sanctions_core',
+        ],
         label: { es: 'Compliance / SARLAFT', en: 'Compliance / AML' },
         hint: {
-            es: 'Incluye INPEC, PEP, medios adversos y listas globales',
-            en: 'Includes correctional, PEP, adverse media & global watchlists',
+            es: 'Incluye INPEC, PACO, medios adversos, PEP (local + global) y sanciones Tier-1 (OFAC, ONU, UE, UK, INTERPOL, CSL)',
+            en: 'Includes INPEC, PACO, adverse media, PEP (local + global) & Tier-1 sanctions (OFAC, UN, EU, UK, INTERPOL, CSL)',
         },
     },
     {
         id: 'general',
         recommendedTier: 'basic',
+        recommendedBlockIds: ['identity_core'],
         label: { es: 'Validación rápida', en: 'Quick ID Check' },
         hint: {
             es: 'Existencia y nombre legal oficial solo con cédula',
@@ -126,7 +141,7 @@ export const SIMPLE_USE_CASES: readonly SimpleUseCase[] = [
 
 type CodeSlot = string | readonly string[];
 
-interface CoBlockSpec {
+interface CuratedBlockSpec {
     id: string;
     label: LocalizedText;
     description: LocalizedText;
@@ -134,7 +149,25 @@ interface CoBlockSpec {
     slots: readonly CodeSlot[];
 }
 
-const CO_CITIZEN_BLOCK_SPECS: readonly CoBlockSpec[] = [
+const GLOBAL_SANCTIONS_CORE_SLOTS: readonly CodeSlot[] = [
+    'world_api_ofac',
+    'world_api_onu',
+    'world_api_eu_fsf',
+    'world_api_ofsi',
+    'world_api_interpol',
+    'world_api_csl',
+];
+
+const GLOBAL_ENFORCEMENT_EDD_SLOTS: readonly CodeSlot[] = [
+    'world_api_fbi',
+    'world_api_dea',
+    'world_api_europol',
+    'world_api_world_bank',
+    'world_api_iadb',
+    'world_api_offshore_leaks',
+];
+
+const CO_CITIZEN_BLOCK_SPECS: readonly CuratedBlockSpec[] = [
     {
         id: 'identity_core',
         label: {
@@ -148,24 +181,24 @@ const CO_CITIZEN_BLOCK_SPECS: readonly CoBlockSpec[] = [
         required: true,
         slots: [
             [
-                'colombia_api_identity_lookup_premium',
                 'colombia_api_identity_lookup',
                 'colombia_api_identity_lookup_registraduria',
+                'colombia_api_identity_lookup_premium',
             ],
         ],
     },
     {
         id: 'police_records',
         label: {
-            es: 'Antecedentes policiales y RNMC',
-            en: 'National Police & RNMC',
+            es: 'Antecedentes policiales (Policía Nacional)',
+            en: 'National Police Background Check',
         },
         description: {
-            es: 'Policía Nacional y medidas correctivas (versión solo cédula).',
-            en: 'National Police criminal check & corrective measures (ID-only).',
+            es: 'Consulta oficial de antecedentes judiciales en la Policía Nacional.',
+            en: 'Official National Police criminal background verification.',
         },
         required: false,
-        slots: ['colombia_special_api_police_identity_lookup', 'colombia_api_police_rnmc_premium'],
+        slots: ['colombia_special_api_police_identity_lookup'],
     },
     {
         id: 'judicial_disciplinary',
@@ -214,58 +247,105 @@ const CO_CITIZEN_BLOCK_SPECS: readonly CoBlockSpec[] = [
     {
         id: 'compliance_local',
         label: {
-            es: 'Compliance Colombia (INPEC, PEP, Medios, SECOP)',
-            en: 'Colombia Compliance (INPEC, PEP, Adverse Media, SECOP)',
+            es: 'Compliance Colombia (INPEC, PACO, Medios, SECOP)',
+            en: 'Colombia Compliance (INPEC, PACO, Adverse Media, SECOP)',
         },
         description: {
-            es: 'Registro penitenciario, PEP nacional, prensa adversa y contratos estatales.',
-            en: 'Correctional status, local PEP, adverse news & state contracts.',
+            es: 'Registro penitenciario, sanciones anticorrupción, prensa adversa y contratos estatales.',
+            en: 'Correctional status, anti-corruption sanctions, adverse news & state contracts.',
         },
         required: false,
         slots: [
             'colombia_inpec_lookup',
-            'colombia_pep_lookup',
+            'colombia_api_paco_sanctions',
             ['colombia_api_adverse_media', 'world_api_adverse_media'],
             'api_colombia_contracts',
         ],
     },
     {
-        id: 'global_watchlists',
+        id: 'pep_screening',
         label: {
-            es: 'Listas globales (OFAC, ONU, INTERPOL, FBI, DEA, PEP)',
-            en: 'Global Watchlists (OFAC, UN, INTERPOL, FBI, DEA, PEP)',
+            es: 'Screening PEP (Global + Colombia)',
+            en: 'PEP Screening (Global + Colombia)',
         },
         description: {
-            es: 'Cruce internacional SARLAFT/AML encadenado automáticamente por nombre.',
-            en: 'International AML screening auto-chained by verified full name.',
+            es: 'Personas Expuestas Políticamente en listas internacionales y registro nacional.',
+            en: 'Politically Exposed Persons across international & national registries.',
+        },
+        required: false,
+        slots: ['world_api_pep', 'colombia_pep_lookup'],
+    },
+    {
+        id: 'global_sanctions_core',
+        label: {
+            es: 'Sanciones globales · Tier-1 AML (OFAC, ONU, UE, UK, INTERPOL, CSL)',
+            en: 'Global Sanctions · Tier-1 AML (OFAC, UN, EU, UK OFSI, INTERPOL, CSL)',
+        },
+        description: {
+            es: 'Listas restrictivas internacionales clave encadenadas automáticamente por nombre.',
+            en: 'Core international AML sanctions auto-chained by verified full name.',
+        },
+        required: false,
+        slots: GLOBAL_SANCTIONS_CORE_SLOTS,
+    },
+    {
+        id: 'global_enforcement_edd',
+        label: {
+            es: 'Listas extendidas y EDD (FBI, DEA, Europol, Banco Mundial, BID, Offshore)',
+            en: 'Extended Enforcement & EDD (FBI, DEA, Europol, World Bank, IADB, Offshore)',
+        },
+        description: {
+            es: 'Agencias de seguridad, bancos multilaterales y filtraciones offshore (opcional).',
+            en: 'Law enforcement, multilateral debarment & offshore leaks screening (optional).',
+        },
+        required: false,
+        slots: GLOBAL_ENFORCEMENT_EDD_SLOTS,
+    },
+    {
+        id: 'rnmc_premium',
+        label: {
+            es: 'Medidas correctivas RNMC (solo cédula)',
+            en: 'RNMC Corrective Measures (ID-only)',
+        },
+        description: {
+            es: 'Consulta RNMC de la Policía sin solicitar fecha de expedición.',
+            en: 'Police corrective measures lookup without requiring ID issue date.',
+        },
+        required: false,
+        slots: ['colombia_api_police_rnmc_premium'],
+    },
+    {
+        id: 'pep_deep_co',
+        label: {
+            es: 'PEP Colombia profundo (5 registros + Líderes Mundiales)',
+            en: 'Deep Colombia PEP (5 Registries + World Leaders)',
+        },
+        description: {
+            es: 'Estructura de gobierno, candidatos, partidos, cuerpo diplomático y misiones exteriores.',
+            en: 'Government structure, candidates, political parties, diplomats & foreign missions.',
         },
         required: false,
         slots: [
-            'world_api_ofac',
-            'world_api_onu',
-            'world_api_interpol',
-            'world_api_fbi',
-            'world_api_dea',
-            'world_api_pep',
-            'world_api_adverse_media',
+            'colombia_api_pep_estructura_gobierno',
+            'colombia_api_pep_candidatos',
+            'colombia_api_pep_partidos_politicos',
+            'colombia_api_pep_cuerpo_diplomatico',
+            'colombia_api_pep_misiones_exterior',
+            'world_api_cia_world_leaders',
         ],
     },
     {
         id: 'hr_extra',
         label: {
-            es: 'Extra RRHH (Afiliaciones, SENA y Situación Militar)',
-            en: 'HR Extra (Affiliations, SENA & Military Status)',
+            es: 'Extra RRHH (SENA y Situación Militar)',
+            en: 'HR Extra (SENA & Military Status)',
         },
         description: {
-            es: 'Afiliaciones pensionales/ARL, certificados SENA y libreta militar.',
-            en: 'Pension/ARL affiliations, SENA certificates & military record.',
+            es: 'Certificados SENA y libreta militar (100% solo cédula).',
+            en: 'SENA certificates & military status record (100% ID-only).',
         },
         required: false,
-        slots: [
-            'colombia_api_affiliations',
-            'colombia_api_sena',
-            'colombia_api_military_situation',
-        ],
+        slots: ['colombia_api_sena', 'colombia_api_military_situation'],
     },
 ];
 
@@ -279,7 +359,8 @@ const CO_TIER_BLOCK_IDS: Record<SimpleTierId, readonly string[]> = {
         'financial_risk',
         'labor_social',
         'compliance_local',
-        'global_watchlists',
+        'pep_screening',
+        'global_sanctions_core',
     ],
 };
 
@@ -299,16 +380,16 @@ const CO_TIER_COPY: Record<
         badge: { es: 'RECOMENDADO', en: 'RECOMMENDED' },
         name: { es: 'Estándar · RRHH y Arrendamiento', en: 'Standard · HR & Tenants' },
         description: {
-            es: 'Identidad, Policía, RNMC, Procuraduría, Contraloría, Rama Judicial, Deudores BDME y ADRES.',
-            en: 'Identity, Police, RNMC, Attorney General, Comptroller, Courts, State Debtors & ADRES.',
+            es: 'Identidad, Policía Nacional, Procuraduría, Contraloría, Rama Judicial, Deudores BDME y ADRES.',
+            en: 'Identity, National Police, Attorney General, Comptroller, Courts, State Debtors & ADRES.',
         },
     },
     full: {
         badge: { es: '360° COMPLIANCE', en: '360° COMPLIANCE' },
         name: { es: 'Completo 360° · Compliance y Global', en: 'Full 360° · Compliance & Global' },
         description: {
-            es: 'Todo el Estándar + INPEC, PEP, Medios Adversos, SECOP y listas globales (OFAC, ONU, INTERPOL, FBI, DEA).',
-            en: 'All Standard checks + INPEC, PEP, Adverse Media, SECOP & global watchlists (OFAC, UN, INTERPOL, FBI, DEA).',
+            es: 'Estándar + INPEC, PACO, Medios Adversos, SECOP, PEP (local y global) y sanciones Tier-1 (OFAC, ONU, UE, UK, INTERPOL, CSL).',
+            en: 'Standard + INPEC, PACO, Adverse Media, SECOP, PEP (local & global) & Tier-1 sanctions (OFAC, UN, EU, UK OFSI, INTERPOL, CSL).',
         },
     },
 };
@@ -463,7 +544,10 @@ const isColombiaCitizenContext = (
     return nonEmptyCountries.length === 1 && isColombiaCountry(nonEmptyCountries[0]);
 };
 
-const resolveCoBlocks = (availableFeatures: readonly AppFeature[]): SimpleBlockGroup[] => {
+const resolveBlockSpecs = (
+    specs: readonly CuratedBlockSpec[],
+    availableFeatures: readonly AppFeature[]
+): SimpleBlockGroup[] => {
     const byCode = new Map<string, AppFeature>();
     for (const feature of availableFeatures) {
         if (feature.code && !byCode.has(feature.code)) {
@@ -472,7 +556,7 @@ const resolveCoBlocks = (availableFeatures: readonly AppFeature[]): SimpleBlockG
     }
 
     const blocks: SimpleBlockGroup[] = [];
-    for (const spec of CO_CITIZEN_BLOCK_SPECS) {
+    for (const spec of specs) {
         const resolved: AppFeature[] = [];
         for (const slot of spec.slots) {
             if (typeof slot === 'string') {
@@ -501,6 +585,48 @@ const resolveCoBlocks = (availableFeatures: readonly AppFeature[]): SimpleBlockG
     }
     return blocks;
 };
+
+const DYNAMIC_GLOBAL_WATCHLIST_SPECS: readonly CuratedBlockSpec[] = [
+    {
+        id: 'global_sanctions_core',
+        label: {
+            es: 'Sanciones globales · Tier-1 AML (OFAC, ONU, UE, UK, INTERPOL, CSL)',
+            en: 'Global Sanctions · Tier-1 AML (OFAC, UN, EU, UK OFSI, INTERPOL, CSL)',
+        },
+        description: {
+            es: 'Listas restrictivas internacionales clave encadenadas automáticamente por nombre.',
+            en: 'Core international AML sanctions auto-chained by verified full name.',
+        },
+        required: false,
+        slots: GLOBAL_SANCTIONS_CORE_SLOTS,
+    },
+    {
+        id: 'pep_screening',
+        label: {
+            es: 'Screening PEP global y medios adversos',
+            en: 'Global PEP & Adverse Media',
+        },
+        description: {
+            es: 'Personas Expuestas Políticamente a nivel mundial y cobertura de prensa adversa.',
+            en: 'Worldwide Politically Exposed Persons & adverse media screening.',
+        },
+        required: false,
+        slots: ['world_api_pep', 'world_api_adverse_media'],
+    },
+    {
+        id: 'global_enforcement_edd',
+        label: {
+            es: 'Listas extendidas y EDD (FBI, DEA, Europol, Banco Mundial, BID, Offshore)',
+            en: 'Extended Enforcement & EDD (FBI, DEA, Europol, World Bank, IADB, Offshore)',
+        },
+        description: {
+            es: 'Agencias de seguridad, bancos multilaterales y filtraciones offshore (opcional).',
+            en: 'Law enforcement, multilateral debarment & offshore leaks screening (optional).',
+        },
+        required: false,
+        slots: GLOBAL_ENFORCEMENT_EDD_SLOTS,
+    },
+];
 
 const primaryFieldsForMode = (mode: QueryMode): string[] => [
     ...new Set(
@@ -587,49 +713,97 @@ const buildDynamicCatalog = (
     const lowFriction = availableFeatures.filter(isLowFrictionDefaultFeature);
     const pool = lowFriction.length ? lowFriction : [...availableFeatures];
 
+    // Separate local (country-specific) sources from world/global watchlists so 120+ niche
+    // world sanctions never flood a single block or inflate Full 360°.
+    const localPool = pool.filter((feature) => !isWatchlistFeature(feature));
+    const watchlistPool = pool.filter(isWatchlistFeature);
+
     const grouped = new Map<string, AppFeature[]>();
-    for (const feature of pool) {
+    for (const feature of localPool) {
         const blockId = dynamicBlockIdForFeature(feature);
         const list = grouped.get(blockId) ?? [];
         list.push(feature);
         grouped.set(blockId, list);
     }
 
-    const orderedIds = [...grouped.keys()].sort(
+    const orderedLocalIds = [...grouped.keys()].sort(
         (a, b) => (DYNAMIC_BLOCK_META[a]?.order ?? 99) - (DYNAMIC_BLOCK_META[b]?.order ?? 99)
     );
 
-    const primaryBlockId =
+    const curatedGlobalBlocks = resolveBlockSpecs(DYNAMIC_GLOBAL_WATCHLIST_SPECS, availableFeatures);
+
+    // If a country has local PEP endpoints, attach them to `pep_screening` automatically.
+    const localPepFeatures = localPool.filter((feature) =>
+        /pep|politically[_ -]?exposed/i.test(`${feature.code ?? ''} ${feature.url ?? ''}`)
+    );
+    if (localPepFeatures.length) {
+        const pepBlock = curatedGlobalBlocks.find((block) => block.id === 'pep_screening');
+        if (pepBlock) {
+            pepBlock.features = dedupeFeatures([...pepBlock.features, ...localPepFeatures]);
+            pepBlock.estimatedUsd = sumEstimatedUsd(pepBlock.features);
+        }
+    }
+
+    const fallbackWatchlistBlocks: SimpleBlockGroup[] =
+        !curatedGlobalBlocks.length && watchlistPool.length
+            ? [
+                  {
+                      id: 'watchlists_media',
+                      label: DYNAMIC_BLOCK_META['watchlists_media'].label,
+                      description: DYNAMIC_BLOCK_META['watchlists_media'].description,
+                      required: false,
+                      features: dedupeFeatures(watchlistPool).slice(0, 8),
+                      estimatedUsd: sumEstimatedUsd(dedupeFeatures(watchlistPool).slice(0, 8)),
+                  },
+              ]
+            : [];
+
+    const globalBlocks = curatedGlobalBlocks.length ? curatedGlobalBlocks : fallbackWatchlistBlocks;
+
+    const primaryLocalId =
         entities.includes('vehicle') && grouped.has('vehicle_registry')
             ? 'vehicle_registry'
             : entities.includes('company') && grouped.has('company_registry')
               ? 'company_registry'
               : grouped.has('identity')
                 ? 'identity'
-                : orderedIds[0] ?? 'other';
+                : orderedLocalIds[0];
 
-    const blocks: SimpleBlockGroup[] = orderedIds.map((id) => {
+    const localBlocks: SimpleBlockGroup[] = orderedLocalIds.map((id) => {
         const meta = DYNAMIC_BLOCK_META[id] ?? DYNAMIC_BLOCK_META['other'];
         const features = dedupeFeatures(grouped.get(id) ?? []);
         return {
             id,
             label: meta.label,
             description: meta.description,
-            required: id === primaryBlockId && orderedIds.length > 1,
+            required: id === primaryLocalId && orderedLocalIds.length + globalBlocks.length > 1,
             features,
             estimatedUsd: sumEstimatedUsd(features),
         };
     });
 
-    const primaryBlock = blocks.find((block) => block.id === primaryBlockId) ?? blocks[0];
+    const blocks: SimpleBlockGroup[] = [...localBlocks, ...globalBlocks];
+    const primaryBlock =
+        localBlocks.find((block) => block.id === primaryLocalId) ?? localBlocks[0] ?? globalBlocks[0];
+
     const basicFeatures = primaryBlock
-        ? [[...primaryBlock.features].sort((a, b) => scoreCoreCandidate(b) - scoreCoreCandidate(a))[0]].filter(Boolean)
+        ? localBlocks.length
+            ? [[...primaryBlock.features].sort((a, b) => scoreCoreCandidate(b) - scoreCoreCandidate(a))[0]].filter(Boolean)
+            : primaryBlock.features
         : [];
 
-    const localBlocks = blocks.filter((block) => block.id !== 'watchlists_media');
-    const standardBlocks = localBlocks.length ? localBlocks : blocks;
-    const standardFeatures = dedupeFeatures(standardBlocks.flatMap((block) => block.features));
-    const fullFeatures = dedupeFeatures(blocks.flatMap((block) => block.features));
+    const coreGlobalIds = new Set(['global_sanctions_core', 'pep_screening', 'watchlists_media']);
+    const standardBlocks = localBlocks.length
+        ? localBlocks
+        : globalBlocks.filter((block) => coreGlobalIds.has(block.id));
+    const resolvedStandardBlocks = standardBlocks.length ? standardBlocks : blocks.slice(0, 1);
+    const standardFeatures = dedupeFeatures(resolvedStandardBlocks.flatMap((block) => block.features));
+
+    const fullBlocks = localBlocks.length
+        ? [...localBlocks, ...globalBlocks.filter((block) => coreGlobalIds.has(block.id))]
+        : blocks;
+    const resolvedFullBlocks = fullBlocks.length ? fullBlocks : blocks;
+    const fullFeatures = dedupeFeatures(resolvedFullBlocks.flatMap((block) => block.features));
 
     const tiers: SimpleTierCard[] = [
         {
@@ -650,23 +824,31 @@ const buildDynamicCatalog = (
             badge: { es: 'RECOMENDADO', en: 'RECOMMENDED' },
             name: { es: 'Estándar · Verificación local', en: 'Standard · Local Verification' },
             description: {
-                es: 'Identidad o registro principal más fuentes locales compatibles.',
-                en: 'Core lookup plus compatible local background sources.',
+                es: localBlocks.length
+                    ? 'Identidad o registro principal más fuentes locales compatibles.'
+                    : 'Sanciones globales Tier-1 (OFAC, ONU, UE, UK, INTERPOL, CSL) y PEP global.',
+                en: localBlocks.length
+                    ? 'Core lookup plus compatible local background sources.'
+                    : 'Tier-1 global sanctions (OFAC, UN, EU, UK OFSI, INTERPOL, CSL) & Global PEP.',
             },
-            blockIds: standardBlocks.map((block) => block.id),
+            blockIds: resolvedStandardBlocks.map((block) => block.id),
             features: standardFeatures,
             sourceCount: standardFeatures.length,
             estimatedUsd: sumEstimatedUsd(standardFeatures),
         },
         {
             id: 'full',
-            badge: { es: '360° COMPLETO', en: '360° FULL' },
-            name: { es: 'Completo 360° · Todas las fuentes', en: 'Full 360° · All Sources' },
+            badge: { es: '360° COMPLIANCE', en: '360° COMPLIANCE' },
+            name: { es: 'Completo 360° · Compliance y Global', en: 'Full 360° · Compliance & Global' },
             description: {
-                es: 'Todas las fuentes compatibles sin campos complejos, incluyendo listas globales.',
-                en: 'All compatible low-friction sources including global watchlists.',
+                es: localBlocks.length
+                    ? 'Fuentes locales + sanciones globales Tier-1 (OFAC, ONU, UE, UK, INTERPOL, CSL) y PEP.'
+                    : 'Sanciones globales Tier-1, PEP, medios adversos y listas extendidas de EDD.',
+                en: localBlocks.length
+                    ? 'Local sources + Tier-1 global sanctions (OFAC, UN, EU, UK OFSI, INTERPOL, CSL) & PEP.'
+                    : 'Tier-1 global sanctions, PEP, adverse media & extended EDD watchlists.',
             },
-            blockIds: blocks.map((block) => block.id),
+            blockIds: resolvedFullBlocks.map((block) => block.id),
             features: fullFeatures,
             sourceCount: fullFeatures.length,
             estimatedUsd: sumEstimatedUsd(fullFeatures),
@@ -698,7 +880,7 @@ export const buildSimplePackCatalog = (options: {
     const entities = options.entities ?? [];
 
     if (isColombiaCitizenContext(countries, entities)) {
-        const blocks = resolveCoBlocks(availableFeatures);
+        const blocks = resolveBlockSpecs(CO_CITIZEN_BLOCK_SPECS, availableFeatures);
         if (blocks.length > 0) {
             const byBlockId = new Map(blocks.map((block) => [block.id, block]));
             const tiers: SimpleTierCard[] = (['basic', 'standard', 'full'] as const).map((tierId) => {
@@ -740,9 +922,9 @@ const findIdentitySourceNode = (
     profiles: Record<string, ChainProfile>
 ): FlowGraphNode | null => {
     const preferredCodes = [
-        'colombia_api_identity_lookup_premium',
         'colombia_api_identity_lookup',
         'colombia_api_identity_lookup_registraduria',
+        'colombia_api_identity_lookup_premium',
     ];
     for (const code of preferredCodes) {
         const match = nodes.find((node) => node.feature?.code === code);
@@ -1114,6 +1296,48 @@ export const matchActiveSimpleTier = (
         }
     }
     return 'custom';
+};
+
+/**
+ * Resolves the tailored feature list for a SimpleUseCase against a catalog.
+ */
+export const featuresForSimpleUseCase = (
+    catalog: SimplePackCatalog,
+    useCase: SimpleUseCase
+): AppFeature[] => {
+    if (useCase.recommendedBlockIds?.length) {
+        const byBlockId = new Map(catalog.blocks.map((block) => [block.id, block]));
+        const matchedBlocks = useCase.recommendedBlockIds
+            .map((id) => byBlockId.get(id))
+            .filter((block): block is SimpleBlockGroup => Boolean(block));
+        if (matchedBlocks.length) {
+            return dedupeFeatures(matchedBlocks.flatMap((block) => block.features));
+        }
+    }
+    const tier = catalog.tiers.find((item) => item.id === useCase.recommendedTier);
+    return tier ? dedupeFeatures(tier.features) : [];
+};
+
+/**
+ * Matches the currently selected feature IDs against `catalog.useCases`, returning
+ * the exact matching use case ID or `null` when customized.
+ */
+export const matchActiveSimpleUseCase = (
+    catalog: SimplePackCatalog,
+    selectedFeatureIds: readonly string[]
+): SimpleUseCaseId | null => {
+    const selectedSet = new Set(selectedFeatureIds.filter(Boolean));
+    if (!selectedSet.size) return null;
+
+    for (const useCase of catalog.useCases) {
+        const ids = featuresForSimpleUseCase(catalog, useCase)
+            .map((feature) => feature._id)
+            .filter(Boolean);
+        if (ids.length === selectedSet.size && ids.every((id) => selectedSet.has(id))) {
+            return useCase.id;
+        }
+    }
+    return null;
 };
 
 /**
