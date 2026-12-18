@@ -362,3 +362,93 @@
 :host-context(.dark) .sr-confirm-dialog::backdrop {
     background: rgba(2, 6, 23, 0.72);
 }
+
+/* Native popover Report Theme panel (CSS Anchor Positioning + viewport fallback) */
+.sr-theme-trigger[aria-expanded='true'] {
+    border-color: #18181b;
+    background: #f4f4f5;
+    color: #09090b;
+}
+
+:host-context(.dark) .sr-theme-trigger[aria-expanded='true'] {
+    border-color: #e4e4e7;
+    background: #27272a;
+    color: #fafafa;
+}
+
+.sr-theme-popover {
+    width: min(42.5rem, calc(100vw - 2rem));
+    max-width: calc(100vw - 2rem);
+    max-height: min(78vh, 42.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0;
+    border: 0;
+    border-radius: 1rem;
+    background: transparent;
+    color: inherit;
+}
+
+@supports (position-area: block-end) {
+    .sr-theme-popover[popover] {
+        inset: auto;
+        margin: 0;
+        margin-block-start: 0.5rem;
+        position-area: block-end span-inline-start;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+}
+
+@supports not (position-area: block-end) {
+    .sr-theme-popover[popover] {
+        position: fixed;
+        inset: 4.25rem auto auto 50%;
+        translate: -50% 0;
+        margin: 0;
+    }
+}
+
+@supports not selector(:popover-open) {
+    .sr-theme-popover[popover]:not(.sr-theme-popover--fallback-open):not(.\:popover-open) {
+        display: none;
+    }
+
+    .sr-theme-popover[popover].sr-theme-popover--fallback-open {
+        display: block;
+        z-index: 90;
+    }
+}
+
+.sr-theme-popover[popover]:is(:popover-open, .\:popover-open) {
+    display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .sr-theme-popover[popover] {
+        opacity: 0;
+        transition: opacity, translate, display, overlay;
+        transition-duration: 0.16s;
+        transition-behavior: allow-discrete;
+
+        @supports selector(:popover-open) and (position-area: block-end) {
+            translate: 0 -0.35rem;
+        }
+    }
+
+    .sr-theme-popover[popover]:popover-open {
+        opacity: 1;
+        transition-duration: 0.12s;
+
+        @supports selector(:popover-open) and (position-area: block-end) {
+            translate: 0 0;
+        }
+
+        @starting-style {
+            opacity: 0;
+
+            @supports selector(:popover-open) and (position-area: block-end) {
+                translate: 0 -0.35rem;
+            }
+        }
+    }
+}
