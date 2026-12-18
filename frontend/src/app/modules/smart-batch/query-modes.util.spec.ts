@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allowedQueryFields, queryModesForFeature } from './query-modes.util';
+import { allowedQueryFields, pickBestQueryMode, queryModesForFeature } from './query-modes.util';
 
 const fbi = {
     dependencies: [
@@ -58,5 +58,69 @@ describe('queryModesForFeature', () => {
         expect([...(allowedQueryFields(fbi, '2') ?? [])]).toEqual(['fullName']);
         expect(allowedQueryFields(fbi, '1')?.has('documentNumber')).toBe(true);
         expect(allowedQueryFields({ dependencies: [{ field: 'plate', required: true }] }, '1')).toBeNull();
+    });
+
+    it('marks grouped fields inGroup=true and orders primary group fields ahead of ungrouped shared modifiers', () => {
+        const adverseMedia = {
+            dependencies: [
+                { field: 'country', required: false },
+                { field: 'lang', required: false },
+                { field: 'fullName', required: false, dependencyGroup: '2' },
+                { field: 'documentType', required: false, dependencyGroup: '1', enum: ['CC', 'CE'] },
+                { field: 'documentNumber', required: false, dependencyGroup: '1' },
+            ],
+        };
+        const modes = queryModesForFeature(adverseMedia);
+        expect(modes).toHaveLength(2);
+        expect(modes[0].fields.map((f) => [f.field, f.inGroup])).toEqual([
+            ['fullName', true],
+            ['country', false],
+            ['lang', false],
+        ]);
+        expect(modes[1].fields.map((f) => [f.field, f.inGroup])).toEqual([
+            ['documentType', true],
+            ['documentNumber', true],
+            ['country', false],
+            ['lang', false],
+        ]);
+    });
+
+    it('pickBestQueryMode prefers Option B (documentType + documentNumber) when sibling endpoints already require those fields', () => {
+        const adverseMedia = {
+            dependencies: [
+                { field: 'country', required: false },
+                { field: 'lang', required: false },
+                { field: 'fullName', required: false, dependencyGroup: '2' },
+                { field: 'documentType', required: false, dependencyGroup: '1', enum: ['CC', 'CE', 'NIT', 'PPT'] },
+                { field: 'documentNumber', required: false, dependencyGroup: '1' },
+            ],
+        };
+        const modes = queryModesForFeature(adverseMedia);
+
+        // No sibling context → falls back to modes[0] (Option A: fullName)
+        expect(pickBestQueryMode(modes, { availableFields: new Set() })?.id).toBe('2');
+
+        // Sibling already asks for documentType (CC) + documentNumber → picks Option B (0 added fields)
+        expect(
+            pickBestQueryMode(modes, {
+                availableFields: new Set(['documentType', 'documentNumber']),
+                fieldEnums: { documentType: ['CC'] },
+            })?.id
+        ).toBe('1');
+
+        // Sibling asks for documentType with disjoint enum (PASSPORT only) → falls back to Option A
+        expect(
+            pickBestQueryMode(modes, {
+                availableFields: new Set(['documentType', 'documentNumber']),
+                fieldEnums: { documentType: ['PASSPORT'] },
+            })?.id
+        ).toBe('2');
+
+        // Sibling already asks for fullName → keeps Option A (0 added fields)
+        expect(
+            pickBestQueryMode(modes, {
+                availableFields: new Set(['fullName']),
+            })?.id
+        ).toBe('2');
     });
 });

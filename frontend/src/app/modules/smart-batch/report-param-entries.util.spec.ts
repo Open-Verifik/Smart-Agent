@@ -20,7 +20,9 @@ import {
     layoutTableRulesKey,
     layoutTableRowIndex,
     PARAM_FIELD_I18N_KEY,
+    PARAM_LABELS_BY_LANG,
     relativeLayoutItemKey,
+    resolveLocalizedOverrideLabel,
     setHiddenParamKey,
     shouldAutoSpanFullRow,
     sortByKeyOrder,
@@ -547,5 +549,53 @@ describe('applySmartFormatToSection', () => {
         expect(formatted.keyOverrides?.['fullName']?.hidden).toBeFalsy();
         expect(formatted.keyOverrides?.['firstName']?.hidden).toBeFalsy();
         expect(formatted.keyOverrides?.['lastName']?.hidden).toBeFalsy();
+    });
+});
+
+describe('bilingual report param labels & localized overrides', () => {
+    it('provides ES and EN dictionaries including Adverse Media, Watchlists, HR, Judicial and Vehicle keys', () => {
+        expect(PARAM_LABELS_BY_LANG.es['hasAdverseMedia']).toBe('Medios adversos detectados');
+        expect(PARAM_LABELS_BY_LANG.en['hasAdverseMedia']).toBe('Adverse media detected');
+        expect(PARAM_LABELS_BY_LANG.en['riskScore']).toBe('Risk score');
+        expect(PARAM_LABELS_BY_LANG.es['riskLevel']).toBe('Nivel de riesgo');
+        expect(PARAM_LABELS_BY_LANG.en['matchedKeywords']).toBe('Matched keywords');
+        expect(PARAM_LABELS_BY_LANG.en['foundInFbi']).toBe('FBI Match');
+        expect(PARAM_LABELS_BY_LANG.en['soat']).toBe('SOAT insurance');
+    });
+
+    it('swaps auto-default labels cleanly across ES and EN while preserving custom labels', () => {
+        expect(displayParamLabel('foundInFbi', 'Hallazgo en FBI', 'en')).toBe('FBI Match');
+        expect(displayParamLabel('foundInFbi', 'FBI Match', 'es')).toBe('Hallazgo en FBI');
+        expect(displayParamLabel('hasAdverseMedia', 'Medios adversos detectados', 'en')).toBe('Adverse media detected');
+        expect(displayParamLabel('hasAdverseMedia', 'Custom media flag', 'en')).toBe('Custom media flag');
+        expect(humanizeParamKey('articles.publishedAt', 'en')).toBe('Articles · Published date');
+        expect(humanizeParamKey('articles.publishedAt', 'es')).toBe('Artículos · Fecha de publicación');
+    });
+
+    it('resolves per-language override labels first, then custom label, then bilingual default', () => {
+        const dualOverride = {
+            label: 'Riesgo mediático',
+            labels: { es: 'Riesgo mediático', en: 'Media Risk' },
+        };
+        expect(resolveLocalizedOverrideLabel(dualOverride, 'riskLevel', 'en')).toBe('Media Risk');
+        expect(resolveLocalizedOverrideLabel(dualOverride, 'riskLevel', 'es')).toBe('Riesgo mediático');
+
+        // Auto-default saved in ES swaps to EN when toggled
+        expect(resolveLocalizedOverrideLabel({ label: 'Hallazgo en OFAC' }, 'foundInOfac', 'en')).toBe('OFAC Match');
+        // Custom label without per-language entry stays intact
+        expect(resolveLocalizedOverrideLabel({ label: 'OFAC Screening' }, 'foundInOfac', 'es')).toBe('OFAC Screening');
+        // No override falls back to target language dictionary
+        expect(resolveLocalizedOverrideLabel(undefined, 'totalArticles', 'en')).toBe('Total articles');
+    });
+
+    it('formats hasAdverseMedia booleans and NotFound payloads in English when lang is en', () => {
+        expect(formatParamDisplayValue('hasAdverseMedia', true, { lang: 'en' })).toBe('Match found');
+        expect(formatParamDisplayValue('hasAdverseMedia', false, { lang: 'en' })).toBe('No matches found');
+        expect(formatParamDisplayValue('hasAdverseMedia', true, { lang: 'es' })).toBe('Con hallazgos');
+        const rows = collectScalarParams({ code: 'NotFound', message: 'Record not found.' }, { lang: 'en' });
+        expect(rows).toEqual([
+            { key: 'code', label: 'Status', value: 'No records' },
+            { key: 'message', label: 'Detail', value: 'No records were found in the official source.' },
+        ]);
     });
 });

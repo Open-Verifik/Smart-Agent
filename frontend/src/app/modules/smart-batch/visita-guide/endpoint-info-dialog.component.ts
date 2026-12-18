@@ -531,7 +531,8 @@ export class EndpointInfoDialogComponent implements OnInit {
     }
 
     optionTitle(option: QueryMode): string {
-        const primary = option.fields.filter((field) => !field.requiredWhen?.values.length);
+        const grouped = option.fields.filter((field) => field.inGroup && !field.requiredWhen?.values.length);
+        const primary = grouped.length ? grouped : option.fields.filter((field) => !field.requiredWhen?.values.length);
         return (primary.length ? primary : option.fields).map((field) => this.fieldLabel(field.field)).join(' + ');
     }
 
@@ -798,11 +799,10 @@ export class EndpointInfoDialogComponent implements OnInit {
 
     private _sheet(field: QueryModeField): SheetParam {
         const leaf = canonicalChainField(field.field).toLowerCase();
-        const identity = ['fullname', 'name', 'firstname', 'lastname', 'documenttype', 'documentnumber', 'plate', 'vin'].includes(leaf);
         return {
             field: field.field,
             label: this.fieldLabel(field.field),
-            required: !field.requiredWhen && (field.required || identity),
+            required: !field.requiredWhen && (field.required || field.inGroup),
             type: field.enums.length ? 'enum' : field.dateFormat || DATE_FIELDS.has(leaf) ? 'date' : 'text',
             enums: field.enums,
             description: this._paramDescription(field.field, field.description),
@@ -817,7 +817,9 @@ export class EndpointInfoDialogComponent implements OnInit {
     }
 
     private _modeNames(option: QueryMode): Set<string> {
-        return new Set(option.fields.map((field) => canonicalChainField(field.field)));
+        const grouped = option.fields.filter((field) => field.inGroup);
+        const list = grouped.length ? grouped : option.fields;
+        return new Set(list.map((field) => canonicalChainField(field.field)));
     }
 
     private _modeKey(option: QueryMode, kind: 'title' | 'hint'): string {

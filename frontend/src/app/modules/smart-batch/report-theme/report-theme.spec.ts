@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import { describe, expect, it } from 'vitest';
 import { decisionForScore, formatDeduction, formatScore } from './report-theme.format';
 import {
@@ -379,5 +381,17 @@ describe('backend theme object & Colombia vehicle sample model', () => {
                 showDeductions: false,
             });
         }
+    });
+
+    it('routes all report-theme-block template copy through tReport() using reportLocale() instead of app UI transloco pipe', () => {
+        const html = fs.readFileSync(path.resolve(__dirname, 'report-theme-block.component.html'), 'utf8');
+        const ts = fs.readFileSync(path.resolve(__dirname, 'report-theme-block.component.ts'), 'utf8');
+
+        expect(html).not.toContain('| transloco');
+        expect(html).toContain('tReport(');
+        expect(ts).toContain('readonly reportLocale = computed<ReportThemeLocale>');
+        expect(ts).toContain('tReport(key: string');
+        expect(ts).toContain('this._transloco');
+        expect(ts).toContain('.load(lang)');
     });
 });

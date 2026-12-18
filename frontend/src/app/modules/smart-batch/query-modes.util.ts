@@ -9,6 +9,7 @@ export interface QueryModeCondition {
 export interface QueryModeField {
     field: string;
     required: boolean;
+    inGroup: boolean;
     enums: string[];
     description: string;
     dateFormat?: string;
@@ -50,14 +51,16 @@ const readField = (value: unknown): (QueryModeField & { group: string }) | null 
     const row = value as Record<string, unknown>;
     const field = typeof row.field === 'string' ? row.field.trim() : '';
     if (!field || !isClientVisibleBatchDependencyField(field)) return null;
+    const group = row.dependencyGroup == null ? '' : String(row.dependencyGroup).trim();
     return {
         field,
         required: row.required === true,
+        inGroup: group.length > 0,
         enums: Array.isArray(row.enum) ? row.enum.map((item) => String(item)) : [],
         description: typeof row.description === 'string' ? row.description : '',
         dateFormat: typeof row.dateFormat === 'string' ? row.dateFormat : undefined,
         requiredWhen: readCondition(row.requiredWhen),
-        group: row.dependencyGroup == null ? '' : String(row.dependencyGroup).trim(),
+        group,
     };
 };
 
@@ -67,7 +70,12 @@ const fieldRank = (field: string): number => {
 };
 
 const sortFields = (fields: QueryModeField[]): QueryModeField[] =>
-    [...fields].sort((left, right) => fieldRank(left.field) - fieldRank(right.field) || left.field.localeCompare(right.field));
+    [...fields].sort(
+        (left, right) =>
+            Number(right.inGroup) - Number(left.inGroup) ||
+            fieldRank(left.field) - fieldRank(right.field) ||
+            left.field.localeCompare(right.field)
+    );
 
 const groupRank = (fields: QueryModeField[]): number => {
     const names = new Set(fields.map((field) => canonicalChainField(field.field)));
@@ -112,4 +120,69 @@ export const allowedQueryFields = (
     if (modes.length < 2) return null;
     const mode = modes.find((item) => item.id === modeId) ?? modes[0];
     return new Set(mode.fields.map((field) => canonicalChainField(field.field)));
+};
+
+export interface QueryModeMatchContext {
+    /** Canonical fields already required/supplied by sibling endpoints in the flow. */
+    availableFields: ReadonlySet<string>;
+    /** Allowed enum values per canonical field from sibling endpoints (optional). */
+    fieldEnums?: Record<string, readonly string[]>;
+}
+
+const primaryFieldsOfMode = (mode: QueryMode): QueryModeField[] => {
+    const grouped = mode.fields.filter((field) => (field.inGroup || field.required) && !field.requiredWhen?.values.length);
+    if (grouped.length) return grouped;
+    const unconditional = mode.fields.filter((field) => !field.requiredWhen?.values.length);
+    return unconditional.length ? unconditional : mode.fields;
+};
+
+const enumsOverlapNormalized = (left?: readonly string[], right?: readonly string[]): boolean => {
+    if (!left?.length || !right?.length) return true;
+    const allowed = new Set(left.map((v) => v.trim().toUpperCase()).filter(Boolean));
+    return right.some((v) => allowed.has(v.trim().toUpperCase()));
+};
+
+/**
+ * Pick the query option that best matches fields already required by sibling
+ * endpoints in the flow (fewest extra inputs first, then most reused inputs).
+ * Falls back to `modes[0]` when there is no sibling context.
+ */
+export const pickBestQueryMode = (
+    modes: QueryMode[],
+    context?: QueryModeMatchContext
+): QueryMode | undefined => {
+    if (!modes.length) return undefined;
+    if (modes.length === 1 || !context?.availableFields.size) return modes[0];
+
+    let best = modes[0];
+    let bestScore: { compatible: number; added: number; reused: number; index: number } | null = null;
+
+    modes.forEach((mode, index) => {
+        const primary = primaryFieldsOfMode(mode);
+        const compatible = primary.every((field) => {
+            const key = canonicalChainField(field.field);
+            return enumsOverlapNormalized(context.fieldEnums?.[key], field.enums);
+        })
+            ? 1
+            : 0;
+        let reused = 0;
+        for (const field of primary) {
+            if (context.availableFields.has(canonicalChainField(field.field))) reused += 1;
+        }
+        const added = primary.length - reused;
+        const score = { compatible, added, reused, index };
+        if (
+            !bestScore ||
+            score.compatible > bestScore.compatible ||
+            (score.compatible === bestScore.compatible && score.added < bestScore.added) ||
+            (score.compatible === bestScore.compatible &&
+                score.added === bestScore.added &&
+                score.reused > bestScore.reused)
+        ) {
+            best = mode;
+            bestScore = score;
+        }
+    });
+
+    return best;
 };
