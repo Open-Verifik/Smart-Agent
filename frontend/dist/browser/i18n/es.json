@@ -1508,7 +1508,8 @@
         "simpleRemoveEndpoint": "Quitar",
         "simpleIncludesTitle": "Qué incluye este reporte",
         "simpleReportLanguage": "Idioma del reporte",
-        "simplePreviewSample": "Vista previa con datos de muestra (gratis)"
+        "simplePreviewSample": "Vista previa con datos de muestra (gratis)",
+        "optionalInputFields": "Parámetros opcionales ({{count}})"
     },
     "smartBatchSystemPresets": {
         "cloning": "Clonando plantilla predefinida...",

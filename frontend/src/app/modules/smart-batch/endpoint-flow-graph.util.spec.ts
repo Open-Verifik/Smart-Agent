@@ -30,6 +30,7 @@ import {
     parseFlowGraph,
     planEndpointLink,
     pruneInvalidEndpointWires,
+    queryModeFor,
     removeFlowNode,
     restoreUnfedInputs,
     sameFlowLayout,
@@ -554,5 +555,51 @@ describe('endpoint chaining', () => {
         const edge = restored?.edges.find((item) => item.to === 'health' && item.toPort === 'date');
         expect(edge?.from).toBe('cedula');
         expect(edge?.fromPort).toBe('fechaExpedicion');
+    });
+
+    it('auto-selects Option B (documentType + documentNumber) for adverse media when paired with /co/cedula in either order', () => {
+        const adverse = {
+            _id: 'adverse',
+            code: 'colombia_api_adverse_media',
+            name: 'Adverse Media',
+            dependencies: [
+                { field: 'fullName', required: false, dependencyGroup: '2' },
+                { field: 'documentType', required: false, dependencyGroup: '1', enum: ['CC', 'CE', 'NIT', 'PPT'] },
+                { field: 'documentNumber', required: false, dependencyGroup: '1' },
+                { field: 'country', required: false },
+                { field: 'lang', required: false },
+            ],
+        };
+        const cedula = {
+            _id: 'cedula',
+            code: 'colombia_api_identity_lookup',
+            name: 'Cédula',
+            dependencies: [
+                { field: 'documentType', required: true, enum: ['CC'] },
+                { field: 'documentNumber', required: true },
+            ],
+        };
+        const profiles = {
+            adverse: {
+                inputs: ['fullName', 'documentType', 'documentNumber', 'country', 'lang'],
+                outputs: ['articles'],
+                inputEnums: { documentType: ['CC', 'CE', 'NIT', 'PPT'] },
+            },
+            cedula: {
+                inputs: ['documentType', 'documentNumber'],
+                outputs: ['fullName'],
+                inputEnums: { documentType: ['CC'] },
+            },
+        };
+
+        for (const ordered of [
+            [adverse, cedula],
+            [cedula, adverse],
+        ]) {
+            const graph = graphFromLinearChain(ordered as never, profiles);
+            expect(queryModeFor(graph, 'adverse')).toBe('1');
+            expect(flowSeedFields(graph, profiles)).toEqual(['documentType', 'documentNumber']);
+            expect(flowOptionalSeedFields(graph, profiles)).toEqual(['country', 'lang']);
+        }
     });
 });

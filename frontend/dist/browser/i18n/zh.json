@@ -1191,7 +1191,8 @@
         "simpleRemoveEndpoint": "移除",
         "simpleIncludesTitle": "报告包含内容",
         "simpleReportLanguage": "报告语言",
-        "simplePreviewSample": "使用示例数据预览（免费）"
+        "simplePreviewSample": "使用示例数据预览（免费）",
+        "optionalInputFields": "可选参数（{{count}}）"
     },
     "smartBatchSystemPresets": {
         "cloning": "正在复制模板预设...",
