@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
     classifyParamField,
+    isCanonicalParamRequired,
     matchesParamHighlight,
     featureParamChips,
     matchesRequiredParamFilters,
+    paramFieldLabelKey,
     requiredVisibleFields,
 } from './endpoint-param-highlight.util';
 
@@ -163,5 +165,43 @@ describe('featureParamChips', () => {
             { field: 'documentNumber', required: true, enums: [] },
             { field: 'dateOfBirth', required: false, enums: [] },
         ]);
+    });
+
+    it('exposes primary grouped chips, param filter matches, and document-only highlight for multi-mode endpoints', () => {
+        const adverse = {
+            code: 'colombia_api_adverse_media',
+            name: 'Adverse Media',
+            dependencies: [
+                { field: 'fullName', required: false, dependencyGroup: '2' },
+                { field: 'documentType', required: false, dependencyGroup: '1', enum: ['CC', 'CE'] },
+                { field: 'documentNumber', required: false, dependencyGroup: '1' },
+                { field: 'country', required: false },
+                { field: 'lang', required: false },
+            ],
+        };
+        const chips = featureParamChips(adverse);
+        expect(chips.map((c) => c.field)).toEqual(['fullName', 'documentType', 'documentNumber']);
+        expect(chips.every((c) => c.required)).toBe(true);
+        expect(chips.find((c) => c.field === 'documentType')?.enums).toEqual(['CC', 'CE']);
+        expect(isCanonicalParamRequired(adverse, 'fullName')).toBe(true);
+        expect(isCanonicalParamRequired(adverse, 'country')).toBe(false);
+        expect(matchesRequiredParamFilters(adverse, ['fullName'])).toBe(true);
+        expect(matchesRequiredParamFilters(adverse, ['documentType', 'documentNumber'])).toBe(true);
+        expect(matchesRequiredParamFilters(adverse, ['plate'])).toBe(false);
+        expect(matchesParamHighlight(adverse, 'document-only')).toBe(true);
+        expect(matchesParamHighlight(adverse, 'plate-only')).toBe(false);
+    });
+
+    it('maps extended param field label keys', () => {
+        expect(paramFieldLabelKey('date')).toBe('visitaGuide.paramFieldIssueDate');
+        expect(paramFieldLabelKey('firstSurname')).toBe('visitaGuide.paramFieldFirstSurname');
+        expect(paramFieldLabelKey('secondSurname')).toBe('visitaGuide.paramFieldSecondSurname');
+        expect(paramFieldLabelKey('firstName')).toBe('visitaGuide.paramFieldFirstName');
+        expect(paramFieldLabelKey('lastName')).toBe('visitaGuide.paramFieldLastName');
+        expect(paramFieldLabelKey('processNumber')).toBe('visitaGuide.paramFieldProcessNumber');
+        expect(paramFieldLabelKey('city')).toBe('visitaGuide.paramFieldCity');
+        expect(paramFieldLabelKey('country')).toBe('visitaGuide.paramFieldCountry');
+        expect(paramFieldLabelKey('lang')).toBe('visitaGuide.paramFieldLanguage');
+        expect(paramFieldLabelKey('includeFormer')).toBe('visitaGuide.paramFieldIncludeFormer');
     });
 });

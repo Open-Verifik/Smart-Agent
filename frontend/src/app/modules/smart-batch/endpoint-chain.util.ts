@@ -143,6 +143,9 @@ export const enrichChainProfile = (feature: FeatureParamShape, profile: ChainPro
     for (const field of inputs) {
         if (SEED_FIELDS.has(field)) outputs.add(field);
     }
+    if (outputs.has('lastName') || outputs.has('primerApellido') || outputs.has('firstLastName')) {
+        outputs.add('firstSurname');
+    }
     const group = featureGroup(feature);
     if (group === 'vehicle' && (inputs.includes('plate') || inputs.includes('vin'))) {
         outputs.add('plate');
@@ -187,6 +190,12 @@ export const outputFeedingInput = (outputs: string[], input: string): string | n
     if (available.includes(want)) return want;
     if (want === 'date' && available.includes('fechaExpedicion')) return 'fechaExpedicion';
     if (want === 'fechaExpedicion' && available.includes('date')) return 'date';
+    if (
+        want === 'firstSurname' &&
+        (available.includes('lastName') || available.includes('primerApellido') || available.includes('firstLastName'))
+    ) {
+        return 'firstSurname';
+    }
     return null;
 };
 

@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { take } from 'rxjs';
 import type { ReportSection } from '../smart-report.service';
 import {
     categoryShare,
@@ -18,6 +19,7 @@ import {
     readThemeBlockConfig,
     themeBlockKindFromType,
     type ReportThemeId,
+    type ReportThemeLocale,
     type ReportThemeTokens,
     type ScoreDisplayFormat,
     type ScoreTone,
@@ -87,6 +89,32 @@ export class ReportThemeBlockComponent {
 
     editingField = signal<ThemeInlineField | null>(null);
     editingDraft = signal('');
+    private readonly _loadedLocaleRev = signal(0);
+
+    readonly reportLocale = computed<ReportThemeLocale>(() => normalizeReportThemeLocale(this.tokens().locale));
+
+    constructor() {
+        effect(() => {
+            const lang = this.reportLocale();
+            this._transloco
+                .load(lang)
+                .pipe(take(1))
+                .subscribe({
+                    next: () => this._loadedLocaleRev.update((rev) => rev + 1),
+                    error: () => {
+                        /* fallback to active lang */
+                    },
+                });
+        });
+    }
+
+    tReport(key: string, params?: Record<string, unknown>): string {
+        this._loadedLocaleRev();
+        const lang = this.reportLocale();
+        const translated = this._transloco.translate(key, params, lang);
+        if (translated && translated !== key) return translated;
+        return this._transloco.translate(key, params);
+    }
 
     readonly kind = computed(() => themeBlockKindFromType(this.section().type));
     readonly config = computed(() => readThemeBlockConfig(this.section().config));
@@ -113,7 +141,7 @@ export class ReportThemeBlockComponent {
     readonly shown = computed(() => (this.enabled() ? this.score() : null));
 
     translateOrCustom(custom: string | undefined, fallbackKey: string): string {
-        return custom?.trim() || this._transloco.translate(fallbackKey);
+        return custom?.trim() || this.tReport(fallbackKey);
     }
 
     startInlineEdit(field: ThemeInlineField, currentValue: string, event: Event): void {
@@ -194,15 +222,15 @@ export class ReportThemeBlockComponent {
         const driving = score.checks.find((check) => check.id === 'driving');
         const vehicle = score.checks.find((check) => check.id === 'vehicle');
         return [
-            { label: this._transloco.translate('reportTheme.sample.person'), value: score.subjectName, ok: true },
+            { label: this.tReport('reportTheme.sample.person'), value: score.subjectName, ok: true },
             { label: score.documentLabel, value: score.documentMasked, ok: true },
             {
-                label: this._transloco.translate('reportTheme.sample.license'),
-                value: this._transloco.translate('reportTheme.sample.licenseShort', { klass: score.licenseClass }),
+                label: this.tReport('reportTheme.sample.license'),
+                value: this.tReport('reportTheme.sample.licenseShort', { klass: score.licenseClass }),
                 ok: driving?.status === 'clear',
             },
             {
-                label: this._transloco.translate('reportTheme.sample.vehicle'),
+                label: this.tReport('reportTheme.sample.vehicle'),
                 value: score.plate,
                 ok: vehicle?.status === 'clear',
             },
@@ -215,26 +243,26 @@ export class ReportThemeBlockComponent {
         if (score.decision === 'review' && t.headlineReview?.trim()) return t.headlineReview.trim();
         if (score.decision === 'reject' && t.headlineReject?.trim()) return t.headlineReject.trim();
         if (score.headlineText?.trim()) return score.headlineText.trim();
-        return this._transloco.translate(this.decisionKey(score.decision));
+        return this.tReport(this.decisionKey(score.decision));
     }
 
     eyebrowLabel(score: VerificationScoreModel, fallbackKey: string): string {
         if (this.usesCustomEyebrow()) return this.config().eyebrow;
         if (this.tokens().eyebrow?.trim()) return this.tokens().eyebrow.trim();
         if (score.eyebrowText?.trim()) return score.eyebrowText.trim();
-        return this._transloco.translate(fallbackKey);
+        return this.tReport(fallbackKey);
     }
 
     coverHeadingLabel(score: VerificationScoreModel): string {
         if (this.usesCustomEyebrow()) return this.config().eyebrow;
         if (this.tokens().coverTitle?.trim()) return this.tokens().coverTitle.trim();
         if (score.coverTitleText?.trim()) return score.coverTitleText.trim();
-        return this._transloco.translate('reportTheme.sample.titleDriver');
+        return this.tReport('reportTheme.sample.titleDriver');
     }
 
     summaryLabel(score: VerificationScoreModel): string {
         if (score.summaryText?.trim()) return score.summaryText.trim();
-        return this._transloco.translate(this.summaryKey(score.decision));
+        return this.tReport(this.summaryKey(score.decision));
     }
 
     toneColor(tone: ScoreTone | 'clear' | 'fail' | 'approve' | 'review' | 'reject'): string {

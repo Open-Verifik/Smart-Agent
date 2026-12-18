@@ -60,9 +60,11 @@ import {
     chunkLayoutSheetItems,
     collectLayoutSheetItems,
     displayParamLabel,
+    formatParamDisplayValue,
     formatReportCellValue,
     humanizeParamKey,
     isAutoOmittedParamKey,
+    resolveLocalizedOverrideLabel,
     tableDataName,
     LayoutSheetChunk,
     tableColumnPath,
@@ -84,6 +86,7 @@ import {
     normalizeReportThemeId,
     themeBlockKindFromType,
     type ReportThemeId,
+    type ReportThemeLocale,
     type ScoreDisplayFormat,
     type VerificationScoreModel,
 } from '../report-theme/report-theme.model';
@@ -425,8 +428,8 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     private _iconMarkupCache = new Map<string, SafeHtml>();
     private _sanitizedIconCache = new Map<string, string | null>();
     private _autolinkCache = new Map<string, SafeHtml>();
-    private _sheetChunksWeakCache = new WeakMap<ReportSection, { dataRef: unknown; chunks: LayoutSheetChunk[] }>();
-    private _sheetChunksSigCache = new Map<string, { sig: string; dataRef: unknown; chunks: LayoutSheetChunk[] }>();
+    private _sheetChunksWeakCache = new WeakMap<ReportSection, { dataRef: unknown; lang: 'es' | 'en'; chunks: LayoutSheetChunk[] }>();
+    private _sheetChunksSigCache = new Map<string, { sig: string; dataRef: unknown; lang: 'es' | 'en'; chunks: LayoutSheetChunk[] }>();
 
     /** All paper cards in the rendered preview. The first card is used as the
      *  reference for canonical-to-screen scaling and overlay anchoring. */
@@ -562,6 +565,25 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
 
     /** Opened template preview: every row, column, icon and image, not a sample. */
     fullContent = input<boolean>(false);
+
+    /** Explicit report output language (`es` | `en` | `pt`), independent of the app UI language. */
+    reportLocale = input<ReportThemeLocale | null>(null);
+
+    readonly effectiveReportLocale = computed<ReportThemeLocale>(() => {
+        const explicit = this.reportLocale();
+        if (explicit === 'en' || explicit === 'es' || explicit === 'pt') return explicit;
+        const tpl = this.template();
+        const themeObj = tpl?.reportTheme && typeof tpl.reportTheme === 'object' ? tpl.reportTheme : null;
+        const fromTheme = themeObj?.locale ?? tpl?.themeTokens?.locale;
+        if (fromTheme === 'en' || fromTheme === 'es' || fromTheme === 'pt') return fromTheme;
+        return (this._activeLang() ?? this._transloco.getActiveLang() ?? 'es').toLowerCase().startsWith('en')
+            ? 'en'
+            : 'es';
+    });
+
+    readonly effectiveParamLang = computed<'es' | 'en'>(() =>
+        this.effectiveReportLocale() === 'en' ? 'en' : 'es'
+    );
 
     // Output
     @Output() signaturePositionChange = new EventEmitter<{ x: number; y: number; page?: number }>();
@@ -2064,8 +2086,8 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         if (kind === 'cellLabel' && key) {
             return this.entryLabel(section, { key, label: fallback || key });
         }
-        if (section.type === 'header') return section.staticContent || section.label || '';
-        return section.label || '';
+        if (section.type === 'header') return section.staticContent || this._sectionDisplayLabel(section);
+        return this._sectionDisplayLabel(section);
     }
 
     /**
@@ -3066,7 +3088,9 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
 
     themeTokens() {
         const tpl = this.template();
-        return extractReportThemeConfig(tpl?.reportTheme, tpl?.themeTokens, tpl?.scoreSettings, tpl?.scoreScale).tokens;
+        const tokens = extractReportThemeConfig(tpl?.reportTheme, tpl?.themeTokens, tpl?.scoreSettings, tpl?.scoreScale).tokens;
+        const explicit = this.reportLocale();
+        return explicit ? { ...tokens, locale: explicit } : tokens;
     }
 
     /**
@@ -3179,6 +3203,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
                 hiddenKeys: section.hiddenKeys,
                 keyOrder: section.keyOrder,
                 keyOverrides: section.keyOverrides,
+                lang: this.effectiveParamLang(),
             })
         );
         if (type === 'table') {
@@ -5236,16 +5261,30 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     }
 
     private _previewLocale(): string {
-        return (this._activeLang() ?? this._transloco.getActiveLang() ?? 'es').split('-')[0].toLowerCase();
+        return this.effectiveReportLocale();
+    }
+
+    private _sectionDisplayLabel(section: ReportSection): string {
+        const locale = this.effectiveReportLocale();
+        const localized = section.labels?.[locale]?.trim();
+        return localized || section.label || '';
     }
 
     /**
      * The consulted value. A `keyOverrides[key].value` left by older templates is
      * ignored, as the PDF ignores it: values change with every query.
      */
-    boundValue(_section: ReportSection, _key: string, fallback: unknown): string {
+    boundValue(_section: ReportSection, key: string, fallback: unknown): string {
         if (fallback == null) return '';
-        if (typeof fallback === 'object') return formatReportCellValue(fallback);
+        const lang = this.effectiveParamLang();
+        if (typeof fallback === 'object') return formatReportCellValue(fallback, lang);
+        if (
+            typeof fallback === 'boolean' ||
+            (typeof fallback === 'string' &&
+                (fallback.trim().toLowerCase() === 'true' || fallback.trim().toLowerCase() === 'false'))
+        ) {
+            return formatParamDisplayValue(key, fallback, { lang });
+        }
         return String(fallback);
     }
 
@@ -5262,7 +5301,10 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         this.previewData();
         this._activeLang();
         const fill = (text: string) => substituteReportPlaceholders(text, this.previewData(), this._previewLocale());
-        if (kind === 'title') return fill(section.staticContent || section.label || fallback || '');
+        if (kind === 'title') {
+            const label = this._sectionDisplayLabel(section);
+            return fill(section.staticContent || label || fallback || '');
+        }
         if (kind === 'body') return fill(section.staticContent || fallback || '');
         if (kind === 'itemTitle') return fill(section.itemTitle || fallback || '');
         if (kind === 'itemTemplate') return fill(section.itemTemplate || fallback || '');
@@ -5356,7 +5398,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     }
 
     private _humanize(key: string): string {
-        return humanizeParamKey(key);
+        return humanizeParamKey(key, this.effectiveParamLang());
     }
 
     // ============================================
@@ -5504,16 +5546,31 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     }
 
     entryLabel(section: ReportSection, entry: { key: string; label: string }): string {
-        return displayParamLabel(entry.key, section.keyOverrides?.[entry.key]?.label || entry.label);
+        const lang = this.effectiveParamLang();
+        const override = section.keyOverrides?.[entry.key];
+        if (override?.labels?.[lang]?.trim() || override?.label?.trim()) {
+            return resolveLocalizedOverrideLabel(override, entry.key, lang);
+        }
+        return displayParamLabel(entry.key, entry.label, lang);
     }
 
     tableLabel(section: ReportSection, table: { key: string; label: string }): string {
         this._activeLang();
-        const custom = section.keyOverrides?.[table.key]?.label;
-        if (typeof custom === 'string') return custom.trim();
-        const name = tableDataName(table.key) || (section.label || '').trim();
-        if (!name) return this._transloco.translate('smartReport.sheetTable');
-        return this._transloco.translate('smartReport.sheetTableOf', { name });
+        const lang = this.effectiveParamLang();
+        const override = section.keyOverrides?.[table.key];
+        const custom = override?.labels?.[lang] ?? override?.label;
+        if (typeof custom === 'string' && custom.trim()) return custom.trim();
+        const name = tableDataName(table.key, lang) || this._sectionDisplayLabel(section).trim();
+        if (!name) {
+            const translated = this._transloco.translate('smartReport.sheetTable', undefined, lang);
+            return translated && translated !== 'smartReport.sheetTable'
+                ? translated
+                : this._transloco.translate('smartReport.sheetTable');
+        }
+        const translated = this._transloco.translate('smartReport.sheetTableOf', { name }, lang);
+        return translated && translated !== 'smartReport.sheetTableOf'
+            ? translated
+            : this._transloco.translate('smartReport.sheetTableOf', { name });
     }
 
     tableFill(section: ReportSection, key: string): string {
@@ -6120,17 +6177,18 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
 
     sheetChunks(section: ReportSection): LayoutSheetChunk[] {
         const dataRef = this.previewData();
+        const lang = this.effectiveParamLang();
         const cachedWeak = this._sheetChunksWeakCache.get(section);
-        if (cachedWeak && cachedWeak.dataRef === dataRef) {
+        if (cachedWeak && cachedWeak.dataRef === dataRef && cachedWeak.lang === lang) {
             return cachedWeak.chunks;
         }
 
         const id = section.id || '__sec__';
         const customCells = (section as any).customCells ?? [];
-        const sig = `${id}:${section.dataPath}:${section.type}:${JSON.stringify(section.keyOverrides ?? {})}:${JSON.stringify(section.hiddenKeys ?? [])}:${JSON.stringify(section.keyOrder ?? [])}:${JSON.stringify(customCells)}:${JSON.stringify(section.columns ?? [])}:${JSON.stringify(section.style ?? {})}:${section.frame?.height ?? 0}:${section.frame?.fixedBox ?? false}`;
+        const sig = `${lang}:${id}:${section.dataPath}:${section.type}:${JSON.stringify(section.keyOverrides ?? {})}:${JSON.stringify(section.hiddenKeys ?? [])}:${JSON.stringify(section.keyOrder ?? [])}:${JSON.stringify(customCells)}:${JSON.stringify(section.columns ?? [])}:${JSON.stringify(section.style ?? {})}:${section.frame?.height ?? 0}:${section.frame?.fixedBox ?? false}`;
 
         const cachedSig = this._sheetChunksSigCache.get(id);
-        if (cachedSig && cachedSig.sig === sig && cachedSig.dataRef === dataRef) {
+        if (cachedSig && cachedSig.sig === sig && cachedSig.dataRef === dataRef && cachedSig.lang === lang) {
             this._sheetChunksWeakCache.set(section, cachedSig);
             return cachedSig.chunks;
         }
@@ -6140,10 +6198,11 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
                 hiddenKeys: section.hiddenKeys,
                 keyOrder: section.keyOrder,
                 keyOverrides: section.keyOverrides,
+                lang,
             })
         );
 
-        const entry = { sig, dataRef, chunks };
+        const entry = { sig, dataRef, lang, chunks };
         this._sheetChunksWeakCache.set(section, entry);
         this._sheetChunksSigCache.set(id, entry);
         return chunks;
