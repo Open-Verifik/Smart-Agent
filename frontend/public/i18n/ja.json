@@ -1191,7 +1191,8 @@
         "simpleRemoveEndpoint": "削除",
         "simpleIncludesTitle": "このレポートに含まれる内容",
         "simpleReportLanguage": "レポート言語",
-        "simplePreviewSample": "サンプルデータでプレビュー（無料）"
+        "simplePreviewSample": "サンプルデータでプレビュー（無料）",
+        "optionalInputFields": "任意のパラメーター（{{count}}）"
     },
     "smartBatchSystemPresets": {
         "cloning": "テンプレートプリセットを複製中...",

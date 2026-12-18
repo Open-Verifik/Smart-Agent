@@ -1191,7 +1191,8 @@
         "simpleRemoveEndpoint": "제거",
         "simpleIncludesTitle": "리포트 포함 내용",
         "simpleReportLanguage": "리포트 언어",
-        "simplePreviewSample": "샘플 데이터로 미리보기(무료)"
+        "simplePreviewSample": "샘플 데이터로 미리보기(무료)",
+        "optionalInputFields": "선택 매개변수 ({{count}})"
     },
     "smartBatchSystemPresets": {
         "cloning": "템플릿 프리셋 복제 중...",

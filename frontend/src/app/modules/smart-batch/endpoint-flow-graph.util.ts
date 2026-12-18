@@ -1,6 +1,6 @@
 import { canonicalChainField, ChainProfile, enumsOverlap, outputFeedingInput } from './endpoint-chain.util';
 import { requiredVisibleFields } from './endpoint-param-highlight.util';
-import { QueryMode, queryModesForFeature } from './query-modes.util';
+import { pickBestQueryMode, QueryMode, QueryModeMatchContext, queryModesForFeature } from './query-modes.util';
 import { isClientVisibleBatchDependencyField } from './smart-batch-dependency.constants';
 import { AppFeature } from './smart-batch.service';
 
@@ -439,6 +439,66 @@ export const queryModeFor = (graph: FlowGraph, nodeId: string): string | undefin
 export const setQueryMode = (graph: FlowGraph, nodeId: string, modeId: string): FlowGraph =>
     patchNodePorts(graph, nodeId, { queryMode: modeId });
 
+/**
+ * Collect canonical input fields (and enum constraints) already required by
+ * sibling endpoints in the flow so multi-mode endpoints auto-select the option
+ * that reuses existing inputs instead of asking the user for redundant fields.
+ */
+export const flowSiblingInputContext = (
+    graph: FlowGraph,
+    excludeNodeId?: string
+): QueryModeMatchContext => {
+    const availableFields = new Set<string>();
+    const fieldEnums: Record<string, string[]> = {};
+    const addEnums = (field: string, values?: readonly string[] | null): void => {
+        if (!values?.length) return;
+        const key = canonicalChainField(field);
+        const current = new Set(fieldEnums[key] ?? []);
+        for (const value of values) {
+            const trimmed = String(value).trim();
+            if (trimmed) current.add(trimmed);
+        }
+        if (current.size) fieldEnums[key] = [...current];
+    };
+
+    for (const sibling of endpointNodes(graph)) {
+        if (sibling.id === excludeNodeId || !sibling.feature) continue;
+        const siblingModes = queryModesForFeature(sibling.feature);
+        if (siblingModes.length < 2) {
+            for (const dep of sibling.feature.dependencies ?? []) {
+                const raw = dep as { field?: string; required?: boolean; requiredWhen?: unknown; enum?: string[] | null };
+                if (!raw?.field || !isClientVisibleBatchDependencyField(raw.field)) continue;
+                if (raw.requiredWhen || raw.required === false) continue;
+                const canonical = canonicalChainField(raw.field);
+                const edge = incomingEdgeForField(graph, sibling.id, canonical);
+                if (edge && edge.from !== FLOW_START_ID) continue;
+                availableFields.add(canonical);
+                addEnums(canonical, raw.enum);
+            }
+            for (const field of requiredVisibleFields(sibling.feature)) {
+                const canonical = canonicalChainField(field);
+                const edge = incomingEdgeForField(graph, sibling.id, canonical);
+                if (edge && edge.from !== FLOW_START_ID) continue;
+                availableFields.add(canonical);
+            }
+            continue;
+        }
+        const storedId = queryModeFor(graph, sibling.id);
+        const storedMode = storedId ? siblingModes.find((item) => item.id === storedId) : undefined;
+        if (!storedMode) continue;
+        for (const field of storedMode.fields) {
+            if (!(field.inGroup || field.required) || field.requiredWhen?.values.length) continue;
+            const canonical = canonicalChainField(field.field);
+            const edge = incomingEdgeForField(graph, sibling.id, canonical);
+            if (edge && edge.from !== FLOW_START_ID) continue;
+            availableFields.add(canonical);
+            addEnums(canonical, field.enums);
+        }
+    }
+
+    return { availableFields, fieldEnums };
+};
+
 /** Inputs of the selected query option. Null when the endpoint has a single way to query. */
 export const nodeQueryInputs = (
     graph: FlowGraph,
@@ -446,7 +506,11 @@ export const nodeQueryInputs = (
 ): { required: string[]; optional: string[] } | null => {
     const modes = node.feature ? queryModesForFeature(node.feature) : [];
     if (modes.length < 2) return null;
-    const mode = modes.find((item) => item.id === queryModeFor(graph, node.id)) ?? modes[0];
+    const stored = queryModeFor(graph, node.id);
+    const mode =
+        (stored ? modes.find((item) => item.id === stored) : undefined) ??
+        pickBestQueryMode(modes, flowSiblingInputContext(graph, node.id)) ??
+        modes[0];
     const hidden = new Set(hiddenPortsFor(graph, node.id, 'inputs'));
     const fixed = graph.fixed[node.id] ?? {};
     const required: string[] = [];
@@ -744,6 +808,13 @@ export const graphFromLinearChain = (
     features.forEach((feature, index) => {
         graph = addEndpointNode(graph, feature, 80 + (index + 1) * 340, 160);
     });
+    for (const node of endpointNodes(graph)) {
+        if (!node.feature) continue;
+        const modes = queryModesForFeature(node.feature);
+        if (modes.length < 2) continue;
+        const best = pickBestQueryMode(modes, flowSiblingInputContext(graph, node.id));
+        if (best) graph = applyQueryMode(graph, node.id, best.id, modes);
+    }
     return layoutFlowGraph(graph);
 };
 

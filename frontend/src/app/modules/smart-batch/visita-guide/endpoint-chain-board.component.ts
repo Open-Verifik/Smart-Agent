@@ -63,12 +63,13 @@ import {
     graphFromLinearChain,
     wireColorForIndex,
     applyQueryMode,
+    flowSiblingInputContext,
     nodeQueryInputs,
     pruneInvalidEndpointWires,
     queryModeFor,
 } from '../endpoint-flow-graph.util';
 import { canonicalChainField, ChainProfile, chainProfileForFeature, outputFeedingInput } from '../endpoint-chain.util';
-import { QueryMode, queryModesForFeature } from '../query-modes.util';
+import { pickBestQueryMode, QueryMode, queryModesForFeature } from '../query-modes.util';
 import {
     canonicalParamFilterId,
     featureParamChips,
@@ -3407,6 +3408,7 @@ export class EndpointChainBoardComponent {
     selectQueryMode(node: FlowGraphNode, modeId: string): void {
         const modes = this.queryModes(node);
         if (!modes.some((mode) => mode.id === modeId)) return;
+        this._manualQueryModeNodes.add(node.id);
         const feature = this._featureOf(node);
         let graph = applyQueryMode(this.graph(), node.id, modeId, modes);
         if (feature && graph.nodes.some((item) => item.id === node.id && item.feature && !item.feature.dependencies?.length)) {
@@ -3712,17 +3714,62 @@ export class EndpointChainBoardComponent {
         return isWorldCountry(feature.country);
     }
 
+    private readonly _manualQueryModeNodes = new Set<string>();
+
     private _place(feature: AppFeature, x: number, y: number): void {
         if (!feature._id || usedFeatureIds(this.graph()).includes(feature._id)) return;
         this._hydrate([feature]);
         let graph = addEndpointNode(this.graph(), feature, x, y);
         const modes = queryModesForFeature(feature);
-        if (modes.length > 1) graph = applyQueryMode(graph, feature._id, modes[0].id, modes);
+        if (modes.length > 1) {
+            const best =
+                pickBestQueryMode(modes, flowSiblingInputContext(this._hydrateGraphForContext(graph), feature._id)) ??
+                modes[0];
+            graph = applyQueryMode(graph, feature._id, best.id, modes);
+        }
         const target = nodeById(graph, feature._id);
         if (target) graph = this._wireInputsFromStart(graph, target);
+        graph = this._reconcileAutoQueryModes(graph, feature._id);
         this.graph.set(graph);
         this.selectNode(feature._id, false);
         this._emit();
+    }
+
+    private _hydrateGraphForContext(graph: FlowGraph): FlowGraph {
+        return {
+            ...graph,
+            nodes: graph.nodes.map((node) => (node.kind === 'endpoint' ? this._nodeWithFeature(node) : node)),
+        };
+    }
+
+    /**
+     * When a new endpoint is placed (e.g. /v2/co/cedula after Adverse Media),
+     * switch any auto-chosen multi-mode sibling to the option that best matches
+     * the flow's required inputs so the user is not asked for redundant fields.
+     */
+    private _reconcileAutoQueryModes(graph: FlowGraph, addedNodeId: string): FlowGraph {
+        let next = graph;
+        const endpoints = next.nodes.filter((node) => node.kind === 'endpoint');
+        for (const existing of endpoints) {
+            if (existing.id === addedNodeId || this._manualQueryModeNodes.has(existing.id)) continue;
+            const hasEndpointFeed = next.edges.some(
+                (edge) => edge.to === existing.id && edge.toPort !== '*' && edge.from !== FLOW_START_ID
+            );
+            if (hasEndpointFeed) continue;
+            const resolved = this._nodeWithFeature(existing);
+            const nodeModes = resolved.feature ? queryModesForFeature(resolved.feature) : [];
+            if (nodeModes.length < 2) continue;
+            const currentId = queryModeFor(next, existing.id);
+            const best = pickBestQueryMode(
+                nodeModes,
+                flowSiblingInputContext(this._hydrateGraphForContext(next), existing.id)
+            );
+            if (!best || best.id === currentId) continue;
+            next = applyQueryMode(next, existing.id, best.id, nodeModes);
+            const updatedNode = nodeById(next, existing.id);
+            if (updatedNode) next = this._wireInputsFromStart(next, this._nodeWithFeature(updatedNode));
+        }
+        return next;
     }
 
     /** Each input of the endpoint comes from Datos de entrada, including fields the flow did not have yet. */

@@ -1191,7 +1191,8 @@
         "simpleRemoveEndpoint": "Retirer",
         "simpleIncludesTitle": "Ce que ce rapport inclut",
         "simpleReportLanguage": "Langue du rapport",
-        "simplePreviewSample": "Aperçu avec données d’exemple (gratuit)"
+        "simplePreviewSample": "Aperçu avec données d’exemple (gratuit)",
+        "optionalInputFields": "Paramètres optionnels ({{count}})"
     },
     "smartBatchSystemPresets": {
         "cloning": "Clonage du modèle prédéfini...",

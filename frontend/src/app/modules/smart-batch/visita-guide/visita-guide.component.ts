@@ -729,6 +729,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     executor = this._state.executor;
     inputValues = this._state.inputValues;
     inputFields = this._state.inputFields;
+    requiredInputFields = computed(() => this.inputFields().filter((field) => field.required));
+    optionalInputFields = computed(() => this.inputFields().filter((field) => !field.required));
     wantsReport = this._state.wantsReport;
     batch = this._state.batch;
     configuration = this._state.configuration;
