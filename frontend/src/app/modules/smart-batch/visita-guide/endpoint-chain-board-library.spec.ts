@@ -99,4 +99,39 @@ describe('EndpointChainBoardComponent endpoint library close UX (#1193)', () => 
         expect(methodMatch![0]).toContain('this.closeLibrary();');
         expect(methodMatch![0]).toContain('this.continueChain.emit();');
     });
+
+    it('renders ES | EN report language toggles in Studio toolbar, Preview, and Generate steps and passes reportLocale to report-preview', () => {
+        expect(visitaHtml).toContain('data-testid="studio-report-language-toggle"');
+        expect(visitaHtml).toContain('data-testid="preview-report-language-toggle"');
+        expect(visitaHtml).toContain('data-testid="generate-report-language-toggle"');
+        expect(visitaHtml).toContain(`(click)="setReportLanguage('es')"`);
+        expect(visitaHtml).toContain(`(click)="setReportLanguage('en')"`);
+        expect(visitaHtml).toContain('[reportLocale]="reportLanguage()"');
+    });
+
+    it('renders boolean Yes/No selects, dateFormat hints, and usedBy captions in the input step', () => {
+        expect(visitaHtml).toContain(`field.inputType === 'boolean'`);
+        expect(visitaHtml).toContain('visitaGuide.paramFieldDateFormatHint');
+        expect(visitaHtml).toContain('visitaGuide.paramFieldUsedBy');
+        expect(visitaHtml).toContain('visitaGuide.paramFieldYes');
+        expect(visitaHtml).toContain('visitaGuide.paramFieldNo');
+    });
+
+    it('renders Simple Mode / Advanced Flow toggle, 2-column builder, pitfall actions, report language pill, and document-only chip', () => {
+        expect(boardSource).toContain('data-testid="endpoints-mode-toggle"');
+        expect(boardSource).toContain('data-testid="endpoints-mode-simple"');
+        expect(boardSource).toContain('data-testid="endpoints-mode-advanced"');
+        expect(boardSource).toContain('lg:grid-cols-[minmax(0,1fr)_340px]');
+        expect(boardSource).toContain('data-testid="simple-blocks-customizer"');
+        expect(boardSource).toContain('data-testid="simple-pitfall-swap-btn"');
+        expect(boardSource).toContain('data-testid="simple-pitfall-remove-btn"');
+        expect(boardSource).toContain('data-testid="simple-report-language-toggle"');
+        expect(boardSource).toContain('data-testid="simple-continue-btn"');
+        expect(boardSource).toContain('data-testid="simple-preview-sample-btn"');
+        expect(boardSource).toContain('data-testid="library-document-only-chip"');
+
+        expect(visitaHtml).toContain('[selectedEntities]="entities()"');
+        expect(visitaHtml).toContain('(reportLocaleChange)="setReportLanguage($event)"');
+        expect(visitaHtml).toContain('(previewSample)="previewEndpointsWithSample()"');
+    });
 });

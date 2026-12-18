@@ -1,6 +1,6 @@
 import { canonicalChainField } from './endpoint-chain.util';
 import { FLOW_START_ID, parseFlowGraph } from './endpoint-flow-graph.util';
-import { queryModesForFeature } from './query-modes.util';
+import { pickBestQueryMode, queryModesForFeature } from './query-modes.util';
 import { BatchConfiguration, BatchStep } from './smart-batch.service';
 import { isClientVisibleBatchDependencyField } from './smart-batch-dependency.constants';
 
@@ -82,7 +82,23 @@ export const queryModeForBatchStep = (
         return '';
     }
     const modes = queryModesForFeature(feature);
-    return modes.length > 1 ? modes[0].id : '';
+    if (modes.length < 2) return '';
+    const availableFields = new Set<string>();
+    const fieldEnums: Record<string, string[]> = {};
+    for (const other of getEnabledSteps(config)) {
+        if (featureIdOf(other) === featureId) continue;
+        const otherFeature = typeof other.appFeature === 'object' ? other.appFeature : undefined;
+        if (!otherFeature || queryModesForFeature(otherFeature).length >= 2) continue;
+        for (const dep of getStepDependencies(other)) {
+            if (!dep.required || dep.requiredWhen?.field) continue;
+            const key = canonicalChainField(dep.field);
+            availableFields.add(key);
+            if (dep.enum?.length) {
+                fieldEnums[key] = [...new Set([...(fieldEnums[key] ?? []), ...dep.enum])];
+            }
+        }
+    }
+    return (pickBestQueryMode(modes, { availableFields, fieldEnums }) ?? modes[0]).id;
 };
 
 const isPinnedDefaultValue = (value: unknown): boolean => {
@@ -143,10 +159,16 @@ export const dependenciesAskedOfTheUser = (
             if (mode && group && group !== mode) return false;
             return !supplied.has(canonicalChainField(dependency.field));
         })
-        .map((dependency) => ({
-            ...dependency,
-            required: mode && !dependency.requiredWhen?.field ? true : Boolean(dependency.required),
-        }));
+        .map((dependency) => {
+            const group = (dependency.dependencyGroup ?? '').trim();
+            return {
+                ...dependency,
+                required:
+                    mode && group === mode && !dependency.requiredWhen?.field
+                        ? true
+                        : Boolean(dependency.required),
+            };
+        });
 };
 
 const usesFlowInputPlan = (config: BatchConfiguration | null | undefined): boolean => {
