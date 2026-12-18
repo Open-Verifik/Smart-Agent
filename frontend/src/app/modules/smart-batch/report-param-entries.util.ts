@@ -76,14 +76,21 @@ export const orderRecordKeys = (
 
 export const collectLayoutSheetItems = (
     value: unknown,
-    options?: { hiddenKeys?: string[]; keyOrder?: string[]; keyOverrides?: Record<string, unknown> }
+    options?: {
+        hiddenKeys?: string[];
+        keyOrder?: string[];
+        keyOverrides?: Record<string, unknown>;
+        lang?: 'es' | 'en';
+    }
 ): LayoutSheetItem[] => {
     const hiddenKeys = options?.hiddenKeys;
+    const lang = options?.lang ?? 'es';
     const fields: LayoutSheetItem[] = collectScalarParams(value, {
         hiddenKeys,
         skipObjectArrays: true,
         maxDepth: 8,
         maxItems: 400,
+        lang,
     }).map((entry) => ({
         kind: 'field',
         key: entry.key,
@@ -94,6 +101,7 @@ export const collectLayoutSheetItems = (
         hiddenKeys,
         keyOrder: options?.keyOrder,
         keyOverrides: options?.keyOverrides,
+        lang,
     }).map((table) => ({
         kind: 'table',
         key: table.key,
@@ -127,40 +135,293 @@ export type LayoutParamGroup = {
 const BLOB_KEY_PATTERN = /base64|pdfbytes|pdfdata/i;
 const ROOT_TABLE_KEY = '__list';
 
-export const DEFAULT_PARAM_LABELS: Record<string, string> = {
-    tipoTarifa: 'Tipo de tarifa',
-    soat: 'SOAT',
-    consultStats: 'Estadísticas de consultas',
-    successPercent: 'Porcentaje de éxito',
-    foundPercent: 'Porcentaje encontradas',
-    failedPercent: 'Porcentaje de fallos',
-    arrayName: 'Nombres desglosados',
-    fullName: 'Nombre completo',
-    firstName: 'Nombres',
-    lastName: 'Apellidos',
-    firstSurname: 'Primer apellido',
-    secondSurname: 'Segundo apellido',
-    lastSurname: 'Segundo apellido',
-    consultedSubject: 'Sujeto consultado',
-    foundInFbi: 'Hallazgo en FBI',
-    foundInDea: 'Hallazgo en DEA',
-    foundInOnu: 'Hallazgo en ONU',
-    foundInOfac: 'Hallazgo en OFAC',
-    foundInInterpol: 'Hallazgo en Interpol',
-    details: 'Resultado de la consulta',
-    legend: 'Nota legal',
-    records: 'Registros asociados',
-    code: 'Estado',
-    message: 'Detalle',
-    status: 'Estado',
-    hasRecords: 'Posee registros',
-    hasAntecedentes: 'Posee registros',
-    hasMatches: 'Posee registros',
-    documentNumber: 'Número de documento',
-    documentType: 'Tipo de documento',
+export const PARAM_LABELS_BY_LANG: Record<'es' | 'en', Record<string, string>> = {
+    es: {
+        // Stats & generic
+        consultStats: 'Estadísticas de consultas',
+        successPercent: 'Porcentaje de éxito',
+        foundPercent: 'Porcentaje encontradas',
+        failedPercent: 'Porcentaje de fallos',
+        details: 'Resultado de la consulta',
+        legend: 'Nota legal',
+        records: 'Registros asociados',
+        code: 'Estado',
+        message: 'Detalle',
+        status: 'Estado',
+        summary: 'Resumen',
+        observations: 'Observaciones',
+        notes: 'Notas',
+        // Identity
+        arrayName: 'Nombres desglosados',
+        fullName: 'Nombre completo',
+        firstName: 'Nombres',
+        lastName: 'Apellidos',
+        firstSurname: 'Primer apellido',
+        secondSurname: 'Segundo apellido',
+        lastSurname: 'Segundo apellido',
+        consultedSubject: 'Sujeto consultado',
+        documentNumber: 'Número de documento',
+        documentType: 'Tipo de documento',
+        dateOfBirth: 'Fecha de nacimiento',
+        fechaNacimiento: 'Fecha de nacimiento',
+        fechaExpedicion: 'Fecha de expedición',
+        expirationDate: 'Fecha de vencimiento',
+        nationality: 'Nacionalidad',
+        gender: 'Género',
+        email: 'Correo electrónico',
+        phone: 'Teléfono',
+        address: 'Dirección',
+        city: 'Ciudad',
+        country: 'País',
+        // HR / Affiliations
+        eps: 'EPS',
+        afp: 'AFP',
+        arl: 'ARL',
+        ccf: 'Caja de compensación',
+        regime: 'Régimen',
+        regimen: 'Régimen',
+        affiliationStatus: 'Estado de afiliación',
+        estadoAfiliacion: 'Estado de afiliación',
+        employer: 'Empleador',
+        empleador: 'Empleador',
+        salary: 'Salario',
+        salario: 'Salario',
+        pensionFund: 'Fondo de pensiones',
+        healthProvider: 'Entidad de salud',
+        profession: 'Profesión',
+        profesion: 'Profesión',
+        licenseNumber: 'Número de licencia',
+        licenseCategory: 'Categoría de licencia',
+        licenseStatus: 'Estado de licencia',
+        // Criminal / Judicial
+        hasRecords: 'Posee registros',
+        hasAntecedentes: 'Posee registros',
+        hasMatches: 'Posee registros',
+        hasAlerts: 'Posee alertas',
+        hasSanctions: 'Posee sanciones',
+        processNumber: 'Número de proceso',
+        numeroProceso: 'Número de proceso',
+        radicado: 'Número de radicado',
+        court: 'Despacho judicial',
+        despacho: 'Despacho judicial',
+        juzgado: 'Juzgado',
+        offense: 'Delito',
+        delito: 'Delito',
+        sentence: 'Sentencia',
+        sentencia: 'Sentencia',
+        caseStatus: 'Estado del proceso',
+        estadoProceso: 'Estado del proceso',
+        plaintiff: 'Demandante',
+        demandante: 'Demandante',
+        defendant: 'Demandado',
+        demandado: 'Demandado',
+        filingDate: 'Fecha de radicación',
+        fechaRadicacion: 'Fecha de radicación',
+        lastAction: 'Última actuación',
+        ultimaActuacion: 'Última actuación',
+        // Watchlists & PEP
+        foundInFbi: 'Hallazgo en FBI',
+        foundInDea: 'Hallazgo en DEA',
+        foundInOnu: 'Hallazgo en ONU',
+        foundInOfac: 'Hallazgo en OFAC',
+        foundInInterpol: 'Hallazgo en Interpol',
+        isPep: 'Persona expuesta políticamente (PEP)',
+        pepStatus: 'Estado PEP',
+        sanctionList: 'Lista de sanciones',
+        matchScore: 'Puntaje de coincidencia',
+        aliases: 'Alias',
+        position: 'Cargo',
+        cargo: 'Cargo',
+        entity: 'Entidad',
+        entidad: 'Entidad',
+        // Adverse Media
+        hasAdverseMedia: 'Medios adversos detectados',
+        riskScore: 'Puntaje de riesgo',
+        riskLevel: 'Nivel de riesgo',
+        totalArticles: 'Total de artículos',
+        articles: 'Artículos',
+        title: 'Título',
+        source: 'Fuente',
+        publishedAt: 'Fecha de publicación',
+        severity: 'Severidad',
+        matchedKeywords: 'Palabras clave coincidentes',
+        snippet: 'Extracto',
+        url: 'Enlace',
+        category: 'Categoría',
+        sentiment: 'Sentimiento',
+        // Vehicle
+        tipoTarifa: 'Tipo de tarifa',
+        soat: 'SOAT',
+        noPlaca: 'Placa',
+        placa: 'Placa',
+        licensePlate: 'Placa',
+        marca: 'Marca',
+        linea: 'Línea',
+        modelo: 'Modelo',
+        color: 'Color',
+        cilindraje: 'Cilindraje',
+        cilidraje: 'Cilindraje',
+        claseVehiculo: 'Clase de vehículo',
+        tipoServicio: 'Tipo de servicio',
+        estadoDelVehiculo: 'Estado del vehículo',
+        vin: 'VIN',
+        numeroMotor: 'Número de motor',
+        numeroChasis: 'Número de chasis',
+        noPoliza: 'Número de póliza',
+        fechaVencimiento: 'Fecha de vencimiento',
+        tecnoMecanica: 'Revisión técnico-mecánica',
+        multas: 'Multas',
+        cantMultasPagar: 'Multas por pagar',
+        ownershipDuration: 'Tiempo de propiedad',
+        tiempoPropiedad: 'Tiempo de propiedad',
+    },
+    en: {
+        // Stats & generic
+        consultStats: 'Query statistics',
+        successPercent: 'Success rate',
+        foundPercent: 'Found rate',
+        failedPercent: 'Failure rate',
+        details: 'Query result',
+        legend: 'Legal notice',
+        records: 'Associated records',
+        code: 'Status',
+        message: 'Detail',
+        status: 'Status',
+        summary: 'Summary',
+        observations: 'Observations',
+        notes: 'Notes',
+        // Identity
+        arrayName: 'Parsed names',
+        fullName: 'Full name',
+        firstName: 'First name',
+        lastName: 'Last name',
+        firstSurname: 'First surname',
+        secondSurname: 'Second surname',
+        lastSurname: 'Second surname',
+        consultedSubject: 'Queried subject',
+        documentNumber: 'Document number',
+        documentType: 'Document type',
+        dateOfBirth: 'Date of birth',
+        fechaNacimiento: 'Date of birth',
+        fechaExpedicion: 'Issue date',
+        expirationDate: 'Expiration date',
+        nationality: 'Nationality',
+        gender: 'Gender',
+        email: 'Email',
+        phone: 'Phone',
+        address: 'Address',
+        city: 'City',
+        country: 'Country',
+        // HR / Affiliations
+        eps: 'Health insurer (EPS)',
+        afp: 'Pension fund (AFP)',
+        arl: 'Occupational risk (ARL)',
+        ccf: 'Compensation fund',
+        regime: 'Regime',
+        regimen: 'Regime',
+        affiliationStatus: 'Affiliation status',
+        estadoAfiliacion: 'Affiliation status',
+        employer: 'Employer',
+        empleador: 'Employer',
+        salary: 'Salary',
+        salario: 'Salary',
+        pensionFund: 'Pension fund',
+        healthProvider: 'Health provider',
+        profession: 'Profession',
+        profesion: 'Profession',
+        licenseNumber: 'License number',
+        licenseCategory: 'License category',
+        licenseStatus: 'License status',
+        // Criminal / Judicial
+        hasRecords: 'Has records',
+        hasAntecedentes: 'Has records',
+        hasMatches: 'Has matches',
+        hasAlerts: 'Has alerts',
+        hasSanctions: 'Has sanctions',
+        processNumber: 'Case number',
+        numeroProceso: 'Case number',
+        radicado: 'Filing number',
+        court: 'Court',
+        despacho: 'Court',
+        juzgado: 'Court',
+        offense: 'Offense',
+        delito: 'Offense',
+        sentence: 'Sentence',
+        sentencia: 'Sentence',
+        caseStatus: 'Case status',
+        estadoProceso: 'Case status',
+        plaintiff: 'Plaintiff',
+        demandante: 'Plaintiff',
+        defendant: 'Defendant',
+        demandado: 'Defendant',
+        filingDate: 'Filing date',
+        fechaRadicacion: 'Filing date',
+        lastAction: 'Last action',
+        ultimaActuacion: 'Last action',
+        // Watchlists & PEP
+        foundInFbi: 'FBI Match',
+        foundInDea: 'DEA Match',
+        foundInOnu: 'UN Match',
+        foundInOfac: 'OFAC Match',
+        foundInInterpol: 'Interpol Match',
+        isPep: 'Politically exposed person (PEP)',
+        pepStatus: 'PEP status',
+        sanctionList: 'Sanction list',
+        matchScore: 'Match score',
+        aliases: 'Aliases',
+        position: 'Position',
+        cargo: 'Position',
+        entity: 'Entity',
+        entidad: 'Entity',
+        // Adverse Media
+        hasAdverseMedia: 'Adverse media detected',
+        riskScore: 'Risk score',
+        riskLevel: 'Risk level',
+        totalArticles: 'Total articles',
+        articles: 'Articles',
+        title: 'Title',
+        source: 'Source',
+        publishedAt: 'Published date',
+        severity: 'Severity',
+        matchedKeywords: 'Matched keywords',
+        snippet: 'Excerpt',
+        url: 'URL',
+        category: 'Category',
+        sentiment: 'Sentiment',
+        // Vehicle
+        tipoTarifa: 'Rate type',
+        soat: 'SOAT insurance',
+        noPlaca: 'License plate',
+        placa: 'License plate',
+        licensePlate: 'License plate',
+        marca: 'Make',
+        linea: 'Model line',
+        modelo: 'Model year',
+        color: 'Color',
+        cilindraje: 'Engine displacement',
+        cilidraje: 'Engine displacement',
+        claseVehiculo: 'Vehicle class',
+        tipoServicio: 'Service type',
+        estadoDelVehiculo: 'Vehicle status',
+        vin: 'VIN',
+        numeroMotor: 'Engine number',
+        numeroChasis: 'Chassis number',
+        noPoliza: 'Policy number',
+        fechaVencimiento: 'Expiration date',
+        tecnoMecanica: 'Technical inspection',
+        multas: 'Traffic fines',
+        cantMultasPagar: 'Unpaid fines',
+        ownershipDuration: 'Ownership duration',
+        tiempoPropiedad: 'Ownership duration',
+    },
 };
 
-const PARAM_KEY_LABELS: Record<string, string> = { ...DEFAULT_PARAM_LABELS };
+export const DEFAULT_PARAM_LABELS: Record<string, string> = PARAM_LABELS_BY_LANG.es;
+
+export interface LocalizedLabelOverride {
+    label?: string;
+    labels?: { es?: string; en?: string; pt?: string };
+}
 
 export const PARAM_FIELD_I18N_KEY: Record<string, string> = {
     arrayName: 'visitaGuide.arrayName',
@@ -204,7 +465,8 @@ export const lookupNormalizedKey = <T>(map: Record<string, T>, key: string): T |
 
 export const translateParamField = (
     field: string,
-    translate?: (key: string) => string
+    translate?: (key: string) => string,
+    lang: 'es' | 'en' = 'es'
 ): string => {
     const leaf = paramKeyLeaf(field);
     const i18nKey = lookupNormalizedKey(PARAM_FIELD_I18N_KEY, leaf);
@@ -214,11 +476,11 @@ export const translateParamField = (
             return translated;
         }
     }
-    const defaultLabel = lookupNormalizedKey(DEFAULT_PARAM_LABELS, leaf);
+    const defaultLabel = lookupNormalizedKey(PARAM_LABELS_BY_LANG[lang], leaf);
     if (defaultLabel) {
         return defaultLabel;
     }
-    return humanizeParamKey(field);
+    return humanizeParamKey(field, lang);
 };
 
 export const formatParamDisplayValue = (
@@ -236,7 +498,7 @@ export const formatParamDisplayValue = (
     if (isBool) {
         const boolVal = typeof value === 'boolean' ? value : value.trim().toLowerCase() === 'true';
         if (
-            /^(foundIn|isFound|hasMatch|hasRecord|hasAntecedentes|hasMatches|hasAlert|hasSanction|isPep|pep)/i.test(
+            /^(foundIn|isFound|hasMatch|hasRecord|hasAntecedentes|hasMatches|hasAlert|hasSanction|hasAdverseMedia|isPep|pep)/i.test(
                 leaf
             )
         ) {
@@ -550,9 +812,9 @@ const splitParamSegment = (segment: string): string =>
         .replace(/^./, (letter) => letter.toUpperCase())
         .trim();
 
-const humanizeSegment = (segment: string): string => {
+const humanizeSegment = (segment: string, lang: 'es' | 'en' = 'es'): string => {
     if (/^\d+$/.test(segment)) return String(Number(segment) + 1);
-    return PARAM_KEY_LABELS[segment] ?? splitParamSegment(segment);
+    return PARAM_LABELS_BY_LANG[lang][segment] ?? splitParamSegment(segment);
 };
 
 const paramKeyLeaf = (key: string): string =>
@@ -568,37 +830,58 @@ const sameLabel = (left: string, right: string): boolean =>
     left.localeCompare(right, 'es', { sensitivity: 'accent' }) === 0 ||
     left.toLocaleLowerCase('es').trim() === right.toLocaleLowerCase('es').trim();
 
-export const humanizeParamKey = (key: string): string =>
-    key.split('.').filter((part) => part && part !== ROOT_TABLE_KEY).map(humanizeSegment).join(' · ') ||
-    key;
+export const humanizeParamKey = (key: string, lang: 'es' | 'en' = 'es'): string =>
+    key
+        .split('.')
+        .filter((part) => part && part !== ROOT_TABLE_KEY)
+        .map((segment) => humanizeSegment(segment, lang))
+        .join(' · ') || key;
 
 /** Name of the records a table shows, with the table's own word first. */
-export const tableDataName = (key: string): string => {
+export const tableDataName = (key: string, lang: 'es' | 'en' = 'es'): string => {
     const parts = String(key || '')
         .split('.')
         .filter((part) => part && part !== ROOT_TABLE_KEY)
-        .map((part) => humanizeSegment(part));
+        .map((part) => humanizeSegment(part, lang));
     return parts.reverse().join(' · ');
 };
 
 /** Prefer the field's own name. A path such as `item.nombre` must not keep the parent word in front. */
-export const displayParamLabel = (key: string, fallback?: string): string => {
+export const displayParamLabel = (key: string, fallback?: string, lang: 'es' | 'en' = 'es'): string => {
     const base = layoutTableRulesKey(key);
     const leaf = paramKeyLeaf(base);
-    const mapped = PARAM_KEY_LABELS[leaf];
+    const otherLang: 'es' | 'en' = lang === 'en' ? 'es' : 'en';
+    const mapped = PARAM_LABELS_BY_LANG[lang][leaf] ?? lookupNormalizedKey(PARAM_LABELS_BY_LANG[lang], leaf);
+    const otherMapped =
+        PARAM_LABELS_BY_LANG[otherLang][leaf] ?? lookupNormalizedKey(PARAM_LABELS_BY_LANG[otherLang], leaf);
     const naive = splitParamSegment(leaf);
-    const autoFull = humanizeParamKey(base);
+    const autoFull = humanizeParamKey(base, lang);
+    const otherAutoFull = humanizeParamKey(base, otherLang);
     if (
         fallback &&
         !sameLabel(fallback, base) &&
         !sameLabel(fallback, leaf) &&
         !sameLabel(fallback, naive) &&
         !sameLabel(fallback, autoFull) &&
-        !(mapped && sameLabel(fallback, mapped))
+        !sameLabel(fallback, otherAutoFull) &&
+        !(mapped && sameLabel(fallback, mapped)) &&
+        !(otherMapped && sameLabel(fallback, otherMapped))
     ) {
         return fallback;
     }
     return mapped || naive || fallback || leaf;
+};
+
+/** Resolve an override label in the active report language, honoring per-language custom labels first. */
+export const resolveLocalizedOverrideLabel = (
+    override: LocalizedLabelOverride | undefined | null,
+    key: string,
+    lang: 'es' | 'en' = 'es'
+): string => {
+    const localized = override?.labels?.[lang]?.trim();
+    if (localized) return localized;
+    const fallback = override?.label?.trim();
+    return displayParamLabel(key, fallback || undefined, lang);
 };
 
 const isScalar = (value: unknown): boolean =>
@@ -624,7 +907,7 @@ const isPeriodObject = (value: unknown): value is Record<string, unknown> => {
     return keys.some((key) => value[key] != null && value[key] !== '');
 };
 
-const formatPeriodObject = (value: Record<string, unknown>): string => {
+const formatPeriodObject = (value: Record<string, unknown>, lang: 'es' | 'en' = 'es'): string => {
     const years = value.years ?? value.anios ?? value.años ?? value.anos;
     const months = value.months ?? value.meses;
     const days = value.days ?? value.dias;
@@ -636,9 +919,15 @@ const formatPeriodObject = (value: Record<string, unknown>): string => {
         if (num === 0) return;
         parts.push(num === 1 ? `1 ${singular}` : `${num} ${plural}`);
     };
-    push(years, 'año', 'años');
-    push(months, 'mes', 'meses');
-    push(days, 'día', 'días');
+    if (lang === 'en') {
+        push(years, 'year', 'years');
+        push(months, 'month', 'months');
+        push(days, 'day', 'days');
+    } else {
+        push(years, 'año', 'años');
+        push(months, 'mes', 'meses');
+        push(days, 'día', 'días');
+    }
     return parts.length ? parts.join(', ') : '—';
 };
 
@@ -770,12 +1059,12 @@ const isObjectRecordArray = (value: unknown): value is Record<string, unknown>[]
     !value.every((item) => isCodeDescriptionObject(item));
 
 /** Display string for a table cell or bound field (mirrors backend `_sheetCellText`). */
-export const formatReportCellValue = (value: unknown): string => {
+export const formatReportCellValue = (value: unknown, lang: 'es' | 'en' = 'es'): string => {
     if (value == null) return '—';
     if (isScalar(value)) return String(value);
     if (isCodeDescriptionObject(value)) return formatCodeDescriptionLine(value);
-    if (isPeriodObject(value)) return formatPeriodObject(value);
-    const nested = collectScalarParams(value, { maxItems: 12, maxDepth: 4, skipObjectArrays: false });
+    if (isPeriodObject(value)) return formatPeriodObject(value, lang);
+    const nested = collectScalarParams(value, { maxItems: 12, maxDepth: 4, skipObjectArrays: false, lang });
     if (!nested.length) return '—';
     return nested.map((entry) => `${entry.label}: ${entry.value}`).join('; ');
 };
@@ -817,20 +1106,24 @@ export const collectScalarParams = (
     const push = (key: string, rawVal: unknown, inNotFoundNode?: boolean): void => {
         if (isAutoOmittedParamKey(key) || isHiddenParamKey(key, hidden) || rows.length >= maxItems) return;
         const leaf = paramKeyLeaf(key);
+        const lang = options?.lang ?? 'es';
         let text: string;
         const inNotFound = inNotFoundNode || isNotFoundRoot;
         if (inNotFound && leaf.toLowerCase() === 'code' && /^not_?found$/i.test(String(rawVal ?? ''))) {
-            text = 'Sin registros';
+            text = lang === 'en' ? 'No records' : 'Sin registros';
         } else if (
             inNotFound &&
             leaf.toLowerCase() === 'message' &&
             /^record not found/i.test(String(rawVal ?? ''))
         ) {
-            text = 'No se encontraron registros en la fuente oficial.';
+            text =
+                lang === 'en'
+                    ? 'No records were found in the official source.'
+                    : 'No se encontraron registros en la fuente oficial.';
         } else {
-            text = formatParamDisplayValue(key, rawVal, { lang: options?.lang });
+            text = formatParamDisplayValue(key, rawVal, { lang });
         }
-        rows.push({ key, label: translateParamField(key, options?.translate), value: text });
+        rows.push({ key, label: translateParamField(key, options?.translate, lang), value: text });
     };
 
     const walk = (node: unknown, prefix: string, depth: number): void => {
@@ -987,9 +1280,10 @@ const orderColumnKeys = (
 const tableFromRecords = (
     records: Record<string, unknown>[],
     key: string,
-    options?: { keyOrder?: string[]; hiddenKeys?: string[]; keyOverrides?: Record<string, unknown> }
+    options?: { keyOrder?: string[]; hiddenKeys?: string[]; keyOverrides?: Record<string, unknown>; lang?: 'es' | 'en' }
 ): NestedObjectTable | null => {
     const tableKey = key || ROOT_TABLE_KEY;
+    const lang = options?.lang ?? 'es';
     const columnKeys: string[] = [];
     for (const record of records) {
         for (const column of Object.keys(record)) {
@@ -1001,12 +1295,12 @@ const tableFromRecords = (
     if (!ordered.length) return null;
     return {
         key: tableKey,
-        label: humanizeParamKey(tableKey),
-        columns: ordered.map((column) => ({ key: column, label: humanizeParamKey(column) })),
+        label: humanizeParamKey(tableKey, lang),
+        columns: ordered.map((column) => ({ key: column, label: humanizeParamKey(column, lang) })),
         rows: records.map((record) => {
             const row: Record<string, string> = {};
             for (const column of ordered) {
-                row[column] = cellText(record[column]);
+                row[column] = cellText(record[column], lang);
             }
             return row;
         }),
@@ -1040,12 +1334,14 @@ export const collectObjectTables = (
         keyOrder?: string[];
         keyOverrides?: Record<string, unknown>;
         hideColumns?: boolean;
+        lang?: 'es' | 'en';
     }
 ): NestedObjectTable[] => {
     const hidden = options?.hiddenKeys ?? [];
     const maxTables = options?.maxTables ?? 12;
     const hideColumns = options?.hideColumns !== false;
     const keyOrder = options?.keyOrder;
+    const lang = options?.lang ?? 'es';
     const tables: NestedObjectTable[] = [];
     const seen = new WeakSet<object>();
 
@@ -1067,6 +1363,7 @@ export const collectObjectTables = (
             keyOrder,
             hiddenKeys: hidden,
             keyOverrides: options?.keyOverrides,
+            lang,
         });
         const visible = table ? (hideColumns ? withVisibleColumns(table, hidden) : table) : null;
         if (visible && !isHiddenParamKey(visible.key, hidden)) tables.push(visible);

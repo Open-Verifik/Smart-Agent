@@ -1,5 +1,6 @@
 import { isClientVisibleBatchDependencyField } from './smart-batch-dependency.constants';
 import { featureGroup } from './feature-group.util';
+import { queryModesForFeature } from './query-modes.util';
 
 export type ParamHighlight = 'document-only' | 'plate-only' | 'nit-only';
 export type ParamKind = 'document' | 'plate' | 'date' | 'other';
@@ -7,6 +8,7 @@ export type ParamKind = 'document' | 'plate' | 'date' | 'other';
 export interface FeatureParamShape {
     code?: string;
     name?: string;
+    nameES?: string;
     url?: string;
     description?: string;
     requiredParams?: string[];
@@ -14,6 +16,10 @@ export interface FeatureParamShape {
         field?: string;
         required?: boolean;
         requiredWhen?: unknown;
+        dependencyGroup?: string;
+        dateFormat?: string;
+        type?: string;
+        description?: string;
         enum?: string[];
     }[];
 }
@@ -84,8 +90,18 @@ const PARAM_FIELD_LABEL_KEYS: Record<string, string> = {
     plate: 'visitaGuide.paramFieldPlate',
     dateOfBirth: 'visitaGuide.paramFieldDateOfBirth',
     fechaExpedicion: 'visitaGuide.paramFieldIssueDate',
+    date: 'visitaGuide.paramFieldIssueDate',
     expirationDate: 'visitaGuide.paramFieldExpirationDate',
     fullName: 'visitaGuide.paramFieldFullName',
+    firstName: 'visitaGuide.paramFieldFirstName',
+    lastName: 'visitaGuide.paramFieldLastName',
+    firstSurname: 'visitaGuide.paramFieldFirstSurname',
+    secondSurname: 'visitaGuide.paramFieldSecondSurname',
+    processNumber: 'visitaGuide.paramFieldProcessNumber',
+    city: 'visitaGuide.paramFieldCity',
+    country: 'visitaGuide.paramFieldCountry',
+    lang: 'visitaGuide.paramFieldLanguage',
+    includeFormer: 'visitaGuide.paramFieldIncludeFormer',
     vin: 'visitaGuide.paramFieldVin',
 };
 
@@ -138,8 +154,17 @@ const uniqueFields = (fields: string[]): string[] => {
     return result;
 };
 
-/** Client-visible params this endpoint asks for, including conditionally required ones. */
+/** Client-visible params this endpoint asks for, including conditionally required ones and multi-mode primary group fields. */
 export const declaredVisibleFields = (feature: FeatureParamShape): string[] => {
+    const modes = queryModesForFeature(feature);
+    const modeFields =
+        modes.length >= 2
+            ? modes.flatMap((mode) =>
+                  mode.fields
+                      .filter((field) => field.inGroup && !field.requiredWhen?.values.length)
+                      .map((field) => field.field)
+              )
+            : [];
     const fromDeps = (feature.dependencies ?? [])
         .filter((dep) => {
             const field = dep.field ?? '';
@@ -148,7 +173,8 @@ export const declaredVisibleFields = (feature: FeatureParamShape): string[] => {
         })
         .map((dep) => dep.field as string);
 
-    if (fromDeps.length) return uniqueFields(fromDeps);
+    const combined = uniqueFields([...fromDeps, ...modeFields]);
+    if (combined.length) return combined;
 
     return uniqueFields(
         (feature.requiredParams ?? []).filter((field) => isClientVisibleBatchDependencyField(field))
@@ -166,6 +192,18 @@ export const enumsForCanonicalParam = (feature: FeatureParamShape, canonical: st
 };
 
 export const isCanonicalParamRequired = (feature: FeatureParamShape, canonical: string): boolean => {
+    const modes = queryModesForFeature(feature);
+    if (modes.length >= 2) {
+        const inPrimaryGroup = modes.some((mode) =>
+            mode.fields.some(
+                (field) =>
+                    field.inGroup &&
+                    !field.requiredWhen?.values.length &&
+                    canonicalParamFilterId(field.field) === canonical
+            )
+        );
+        if (inPrimaryGroup) return true;
+    }
     const deps = (feature.dependencies ?? []).filter(
         (dep) => dep.field && canonicalParamFilterId(dep.field) === canonical
     );
@@ -219,15 +257,44 @@ export const collectRequiredParamFields = (features: FeatureParamShape[]): strin
     });
 };
 
+const exactFieldsMatch = (candidate: string[], selected: Set<string>): boolean =>
+    candidate.length === selected.size && candidate.every((field) => selected.has(field));
+
 export const matchesRequiredParamFilters = (
     feature: FeatureParamShape,
     fields: string[]
 ): boolean => {
     if (!fields.length) return true;
-    const required = featureParamFilterIds(feature);
-    if (required.length !== fields.length) return false;
     const selected = new Set(fields);
-    return required.every((field) => selected.has(field));
+    if (exactFieldsMatch(featureParamFilterIds(feature), selected)) return true;
+    const modes = queryModesForFeature(feature);
+    if (modes.length >= 2) {
+        return modes.some((mode) => {
+            const primary = uniqueFields(
+                mode.fields
+                    .filter((field) => field.inGroup && !field.requiredWhen?.values.length)
+                    .map((field) => canonicalParamFilterId(field.field))
+            );
+            return exactFieldsMatch(primary, selected);
+        });
+    }
+    return false;
+};
+
+const kindsMatchHighlight = (
+    kinds: Set<ParamKind>,
+    feature: FeatureParamShape,
+    highlight: ParamHighlight
+): boolean => {
+    if (kinds.size === 0) return false;
+    const only = !kinds.has('date') && !kinds.has('other') && kinds.size > 0;
+    if (highlight === 'plate-only') {
+        return only && kinds.has('plate') && !kinds.has('document');
+    }
+    if (highlight === 'document-only') {
+        return only && kinds.has('document') && !kinds.has('plate') && featureGroup(feature) !== 'company';
+    }
+    return only && kinds.has('document') && !kinds.has('plate') && featureGroup(feature) === 'company';
 };
 
 export const matchesParamHighlight = (
@@ -235,23 +302,16 @@ export const matchesParamHighlight = (
     highlight: ParamHighlight | null
 ): boolean => {
     if (!highlight) return false;
-    const kinds = requiredParamKinds(feature);
-    if (kinds.size === 0) return false;
-
-    const only =
-        !kinds.has('date') &&
-        !kinds.has('other') &&
-        kinds.size > 0;
-
-    if (highlight === 'plate-only') {
-        return only && kinds.has('plate') && !kinds.has('document');
+    const modes = queryModesForFeature(feature);
+    if (modes.length >= 2) {
+        return modes.some((mode) => {
+            const primaryFields = mode.fields
+                .filter((field) => field.inGroup && !field.requiredWhen?.values.length)
+                .map((field) => field.field);
+            return kindsMatchHighlight(new Set(primaryFields.map(classifyParamField)), feature, highlight);
+        });
     }
-
-    if (highlight === 'document-only') {
-        return only && kinds.has('document') && !kinds.has('plate') && featureGroup(feature) !== 'company';
-    }
-
-    return only && kinds.has('document') && !kinds.has('plate') && featureGroup(feature) === 'company';
+    return kindsMatchHighlight(requiredParamKinds(feature), feature, highlight);
 };
 
 export const paramKindLabelKey = (kind: ParamKind): string => {

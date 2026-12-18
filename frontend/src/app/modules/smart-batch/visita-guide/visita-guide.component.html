@@ -263,6 +263,45 @@
 
                     @if (isReportStudio()) {
                         <div class="flex shrink-0 flex-wrap items-center gap-1.5">
+                            <div
+                                class="inline-flex h-9 shrink-0 items-center rounded-xl border border-zinc-200 bg-zinc-100/80 p-0.5 dark:border-zinc-700 dark:bg-zinc-950"
+                                role="radiogroup"
+                                data-testid="studio-report-language-toggle"
+                                [attr.aria-label]="t('reportTheme.language')"
+                            >
+                                <button
+                                    type="button"
+                                    role="radio"
+                                    [attr.aria-checked]="reportLanguage() === 'es'"
+                                    class="inline-flex h-7 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition"
+                                    [class.bg-zinc-950]="reportLanguage() === 'es'"
+                                    [class.text-white]="reportLanguage() === 'es'"
+                                    [class.shadow-sm]="reportLanguage() === 'es'"
+                                    [class.dark:bg-white]="reportLanguage() === 'es'"
+                                    [class.dark:text-zinc-950]="reportLanguage() === 'es'"
+                                    [class.text-zinc-600]="reportLanguage() !== 'es'"
+                                    [class.hover:text-zinc-950]="reportLanguage() !== 'es'"
+                                    [class.dark:text-zinc-400]="reportLanguage() !== 'es'"
+                                    [class.dark:hover:text-white]="reportLanguage() !== 'es'"
+                                    (click)="setReportLanguage('es')"
+                                >ES</button>
+                                <button
+                                    type="button"
+                                    role="radio"
+                                    [attr.aria-checked]="reportLanguage() === 'en'"
+                                    class="inline-flex h-7 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition"
+                                    [class.bg-zinc-950]="reportLanguage() === 'en'"
+                                    [class.text-white]="reportLanguage() === 'en'"
+                                    [class.shadow-sm]="reportLanguage() === 'en'"
+                                    [class.dark:bg-white]="reportLanguage() === 'en'"
+                                    [class.dark:text-zinc-950]="reportLanguage() === 'en'"
+                                    [class.text-zinc-600]="reportLanguage() !== 'en'"
+                                    [class.hover:text-zinc-950]="reportLanguage() !== 'en'"
+                                    [class.dark:text-zinc-400]="reportLanguage() !== 'en'"
+                                    [class.dark:hover:text-white]="reportLanguage() !== 'en'"
+                                    (click)="setReportLanguage('en')"
+                                >EN</button>
+                            </div>
                             <button
                                 type="button"
                                 class="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
@@ -883,12 +922,16 @@
                                 [paramFilterFields]="availableRequiredParamFilters()"
                                 [activeParamFilters]="requiredParamFilters()"
                                 [selectedCountries]="countryNames()"
+                                [selectedEntities]="entities()"
+                                [reportLocale]="reportLanguage()"
                                 [stepPayloads]="flowStepPayloads()"
                                 (queryChange)="endpointSearchQuery.set($event)"
                                 (chainChange)="setEndpointChain($event)"
                                 (graphChange)="setFlowGraph($event)"
                                 [continueKey]="flowContinueKey()"
                                 (continueChain)="confirmEndpoints()"
+                                (reportLocaleChange)="setReportLanguage($event)"
+                                (previewSample)="previewEndpointsWithSample()"
                                 (toggleParamFilter)="toggleRequiredParamFilter($event)"
                                 (clearParamFilters)="clearRequiredParamFilters()"
                                 (hoverEnter)="onEndpointCardEnter($event.feature, $event.event)"
@@ -1338,13 +1381,24 @@
                             @if (consultError()) {
                                 <p class="mb-3 text-sm text-red-600 dark:text-red-400">{{ consultError() }}</p>
                             }
-                            @for (field of inputFields(); track field.key) {
+                            <ng-template #guideInputField let-field="field">
                                 <label class="mt-4 block text-sm font-medium text-stone-800 first:mt-0 dark:text-stone-100" [attr.for]="'guide-' + field.key">{{
                                     field.labelText
                                         ? t(field.labelKey, { field: field.labelText })
                                         : t(field.labelKey)
                                 }}@if (field.required) {<span class="ml-0.5 text-rose-600 dark:text-rose-400">*</span>}</label>
-                                @if (field.options?.length) {
+                                @if (field.inputType === 'boolean') {
+                                    <select
+                                        [id]="'guide-' + field.key"
+                                        class="mt-2 w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-base text-stone-950 outline-none focus:border-stone-950 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                                        [ngModel]="fieldValue(field.key)"
+                                        (ngModelChange)="setFieldValue(field.key, $event)"
+                                    >
+                                        <option value="">{{ t(field.placeholderKey) }}</option>
+                                        <option value="true">{{ t('visitaGuide.paramFieldYes') }}</option>
+                                        <option value="false">{{ t('visitaGuide.paramFieldNo') }}</option>
+                                    </select>
+                                } @else if (field.options?.length) {
                                     <select
                                         [id]="'guide-' + field.key"
                                         class="mt-2 w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-base text-stone-950 outline-none focus:border-stone-950 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
@@ -1361,12 +1415,46 @@
                                         [id]="'guide-' + field.key"
                                         type="text"
                                         class="mt-2 w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-base text-stone-950 outline-none focus:border-stone-950 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
-                                        [placeholder]="t(field.placeholderKey)"
+                                        [placeholder]="field.dateFormat ? field.dateFormat : t(field.placeholderKey)"
                                         [ngModel]="fieldValue(field.key)"
                                         (ngModelChange)="setFieldValue(field.key, $event)"
                                         (keyup.enter)="consultThenReturnToLayout() ? submitLayoutConsult() : goNext()"
                                     />
                                 }
+                                @if (field.dateFormat || field.usedBy?.length || field.hintText) {
+                                    <p class="mt-1.5 text-xs text-stone-500 dark:text-stone-400">
+                                        @if (field.dateFormat) {
+                                            <span>{{ t('visitaGuide.paramFieldDateFormatHint', { format: field.dateFormat }) }}</span>
+                                        }
+                                        @if (field.dateFormat && field.usedBy?.length) {
+                                            <span> · </span>
+                                        }
+                                        @if (field.usedBy?.length) {
+                                            <span>{{ t('visitaGuide.paramFieldUsedBy', { endpoints: field.usedBy.join(', ') }) }}</span>
+                                        }
+                                        @if (field.hintText) {
+                                            @if (field.dateFormat || field.usedBy?.length) {
+                                                <span> · </span>
+                                            }
+                                            <span>{{ field.hintText }}</span>
+                                        }
+                                    </p>
+                                }
+                            </ng-template>
+                            @for (field of requiredInputFields().length ? requiredInputFields() : inputFields(); track field.key) {
+                                <ng-container [ngTemplateOutlet]="guideInputField" [ngTemplateOutletContext]="{ field: field }"></ng-container>
+                            }
+                            @if (requiredInputFields().length && optionalInputFields().length) {
+                                <details class="mt-5 rounded-xl border border-stone-200/80 bg-stone-50/70 px-4 py-3 dark:border-gray-800 dark:bg-gray-900/50">
+                                    <summary class="cursor-pointer select-none text-xs font-semibold text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white">
+                                        {{ t('visitaGuide.optionalInputFields', { count: optionalInputFields().length }) }}
+                                    </summary>
+                                    <div class="mt-3">
+                                        @for (field of optionalInputFields(); track field.key) {
+                                            <ng-container [ngTemplateOutlet]="guideInputField" [ngTemplateOutletContext]="{ field: field }"></ng-container>
+                                        }
+                                    </div>
+                                </details>
                             }
                             <button
                                 type="button"
@@ -2276,9 +2364,48 @@
                     }
                     @case ('preview') {
                         @if (previewTemplate(); as template) {
+                            <div class="mb-3 flex flex-wrap items-center justify-end gap-2">
+                                <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">{{ t('reportTheme.language') }}</span>
+                                <div
+                                    class="inline-flex h-8 shrink-0 items-center rounded-xl border border-zinc-200 bg-zinc-100/80 p-0.5 dark:border-zinc-700 dark:bg-zinc-950"
+                                    role="radiogroup"
+                                    data-testid="preview-report-language-toggle"
+                                    [attr.aria-label]="t('reportTheme.language')"
+                                >
+                                    <button
+                                        type="button"
+                                        role="radio"
+                                        [attr.aria-checked]="reportLanguage() === 'es'"
+                                        class="inline-flex h-6 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition"
+                                        [class.bg-zinc-950]="reportLanguage() === 'es'"
+                                        [class.text-white]="reportLanguage() === 'es'"
+                                        [class.shadow-sm]="reportLanguage() === 'es'"
+                                        [class.dark:bg-white]="reportLanguage() === 'es'"
+                                        [class.dark:text-zinc-950]="reportLanguage() === 'es'"
+                                        [class.text-zinc-600]="reportLanguage() !== 'es'"
+                                        [class.dark:text-zinc-400]="reportLanguage() !== 'es'"
+                                        (click)="setReportLanguage('es')"
+                                    >ES</button>
+                                    <button
+                                        type="button"
+                                        role="radio"
+                                        [attr.aria-checked]="reportLanguage() === 'en'"
+                                        class="inline-flex h-6 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition"
+                                        [class.bg-zinc-950]="reportLanguage() === 'en'"
+                                        [class.text-white]="reportLanguage() === 'en'"
+                                        [class.shadow-sm]="reportLanguage() === 'en'"
+                                        [class.dark:bg-white]="reportLanguage() === 'en'"
+                                        [class.dark:text-zinc-950]="reportLanguage() === 'en'"
+                                        [class.text-zinc-600]="reportLanguage() !== 'en'"
+                                        [class.dark:text-zinc-400]="reportLanguage() !== 'en'"
+                                        (click)="setReportLanguage('en')"
+                                    >EN</button>
+                                </div>
+                            </div>
                             <report-preview
                                 [template]="template"
                                 [fullContent]="true"
+                                [reportLocale]="reportLanguage()"
                                 [previewData]="previewData()"
                                 [primaryColor]="primaryColor()"
                                 [pageBackgroundColor]="pageBackgroundColor()"
@@ -2864,6 +2991,7 @@
                                     <report-preview
                                         #layoutEditorPreview
                                         [template]="template"
+                                        [reportLocale]="reportLanguage()"
                                         [previewData]="previewData()"
                                         [primaryColor]="primaryColor()"
                                         [pageBackgroundColor]="pageBackgroundColor()"
@@ -4828,6 +4956,7 @@
                                 <report-preview
                                     [printCapture]="true"
                                     [fullContent]="true"
+                                    [reportLocale]="reportLanguage()"
                                     [template]="template"
                                     [previewData]="printPreviewData()"
                                     [designPreviewData]="previewData()"
@@ -5042,7 +5171,47 @@
                         } @else {
                         <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
                             <div class="min-w-0 flex-1">
-                                <p class="mb-2 text-[11px] text-stone-400">{{ t(documentExploreHintKey()) }}</p>
+                                <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                                    <p class="m-0 text-[11px] text-stone-400">{{ t(documentExploreHintKey()) }}</p>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">{{ t('reportTheme.language') }}</span>
+                                        <div
+                                            class="inline-flex h-8 shrink-0 items-center rounded-xl border border-zinc-200 bg-zinc-100/80 p-0.5 dark:border-zinc-700 dark:bg-zinc-950"
+                                            role="radiogroup"
+                                            data-testid="generate-report-language-toggle"
+                                            [attr.aria-label]="t('reportTheme.language')"
+                                        >
+                                            <button
+                                                type="button"
+                                                role="radio"
+                                                [attr.aria-checked]="reportLanguage() === 'es'"
+                                                class="inline-flex h-6 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition"
+                                                [class.bg-zinc-950]="reportLanguage() === 'es'"
+                                                [class.text-white]="reportLanguage() === 'es'"
+                                                [class.shadow-sm]="reportLanguage() === 'es'"
+                                                [class.dark:bg-white]="reportLanguage() === 'es'"
+                                                [class.dark:text-zinc-950]="reportLanguage() === 'es'"
+                                                [class.text-zinc-600]="reportLanguage() !== 'es'"
+                                                [class.dark:text-zinc-400]="reportLanguage() !== 'es'"
+                                                (click)="setReportLanguage('es')"
+                                            >ES</button>
+                                            <button
+                                                type="button"
+                                                role="radio"
+                                                [attr.aria-checked]="reportLanguage() === 'en'"
+                                                class="inline-flex h-6 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition"
+                                                [class.bg-zinc-950]="reportLanguage() === 'en'"
+                                                [class.text-white]="reportLanguage() === 'en'"
+                                                [class.shadow-sm]="reportLanguage() === 'en'"
+                                                [class.dark:bg-white]="reportLanguage() === 'en'"
+                                                [class.dark:text-zinc-950]="reportLanguage() === 'en'"
+                                                [class.text-zinc-600]="reportLanguage() !== 'en'"
+                                                [class.dark:text-zinc-400]="reportLanguage() !== 'en'"
+                                                (click)="setReportLanguage('en')"
+                                            >EN</button>
+                                        </div>
+                                    </div>
+                                </div>
                                 @if (previewTemplate(); as template) {
                                     <div
                                         data-document-viewport
@@ -5053,6 +5222,7 @@
                                     <report-preview
                                         [template]="template"
                                         [fullContent]="true"
+                                        [reportLocale]="reportLanguage()"
                                         [previewData]="previewData()"
                                         [primaryColor]="primaryColor()"
                                         [pageBackgroundColor]="pageBackgroundColor()"
