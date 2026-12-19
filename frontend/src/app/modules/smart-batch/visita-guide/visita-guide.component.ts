@@ -50,7 +50,9 @@ import {
     ReportPreviewComponent,
     reportPaperSizePx,
 } from '../report-preview/report-preview.component';
+import { isInsufficientCreditsError } from 'app/core/utils/insufficient-credits.util';
 import { ReportThemePanelComponent } from '../report-theme/report-theme-panel.component';
+import { SystemDossierPreviewFrameComponent } from '../system-dossier/system-dossier-preview-frame.component';
 import { SystemDossierStudioComponent } from '../system-dossier/system-dossier-studio.component';
 import type { ThemeInlineEdit } from '../report-theme/report-theme-block.component';
 import { ungroupThemeSections } from '../report-theme/report-theme-ungroup.util';
@@ -329,6 +331,9 @@ type LayoutDesignSnapshot = {
     signatureHeight: number;
     signaturePage?: number;
     reportTheme?: ReportThemeId | ReportThemePayload;
+    renderMode?: ReportRenderMode;
+    systemBranding?: SystemReportBranding;
+    language?: ReportThemeLocale;
     scoreScale?: 'percent' | 'unit';
     themeTokens?: ReportThemeTokens;
     scoreSettings?: ScoreSettings;
@@ -495,6 +500,7 @@ const SMART_DEFAULT_VALUE_RULES: ReportValueRule[] = [
         HasStaffPermissionDirective,
         ReportPreviewComponent,
         ReportThemePanelComponent,
+        SystemDossierPreviewFrameComponent,
         SystemDossierStudioComponent,
         ReportTemplateThumbComponent,
         ColorHexFieldComponent,
@@ -1489,6 +1495,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 : null,
             renderMode: this.renderMode(),
             systemBranding: this.systemBranding(),
+            language: this.reportLanguage(),
             scoreScale: this.scoreSettings().format,
             themeTokens: this._themedLayout() ? this.themeTokens() : undefined,
             scoreSettings: this.scoreSettings(),
@@ -2409,7 +2416,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             });
             return;
         }
-        const lang = this._transloco.getActiveLang() === 'es' ? 'es' : 'en';
+        const lang = this.reportLanguage() === 'en' ? 'en' : 'es';
         const defaultSubject = `Sample Report: ${this.reportTitle() || 'Template Preview'}`;
         const dialogRef = this._dialog.open(SendSampleModalComponent, {
             panelClass: 'send-sample-dialog',
@@ -5127,6 +5134,9 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             signatureHeight: this.signatureHeight(),
             signaturePage: this.signaturePage(),
             reportTheme: this.reportTheme(),
+            renderMode: this.renderMode(),
+            systemBranding: cloneReportValue(this.systemBranding()),
+            language: this.reportLanguage(),
             scoreScale: this.scoreSettings().format,
             themeTokens: this.themeTokens(),
             scoreSettings: this.scoreSettings(),
@@ -5237,6 +5247,15 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this._state.signatureWidth.set(snapshot.signatureWidth ?? 160);
         this._state.signatureHeight.set(snapshot.signatureHeight ?? 64);
         this._state.signaturePage.set(snapshot.signaturePage ?? 0);
+        if (snapshot.renderMode === 'system_dossier' || snapshot.renderMode === 'builder') {
+            this._state.renderMode.set(snapshot.renderMode);
+        }
+        if (snapshot.systemBranding) {
+            this._state.systemBranding.set({
+                ...defaultSystemBranding(),
+                ...cloneReportValue(snapshot.systemBranding),
+            });
+        }
         const parsedTheme = extractReportThemeConfig(
             snapshot.reportTheme,
             snapshot.themeTokens,
@@ -5251,6 +5270,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             this._themeAppliedExplicitly.set(false);
             if (snapshot.themeTokens) {
                 this._state.themeTokens.set({ ...defaultThemeTokens(this.reportTheme()), ...snapshot.themeTokens });
+            } else if (snapshot.language) {
+                this._state.themeTokens.update((tokens) => ({ ...tokens, locale: snapshot.language! }));
             }
         }
         if (snapshot.scoreSettings) this._state.scoreSettings.set(parsedTheme.scoreSettings);
@@ -6249,6 +6270,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
     /** True when the sheet contains a themed block, so preview/generate send the theme. */
     private _themedLayout(): boolean {
+        if (this.renderMode() === 'system_dossier') return false;
         if (this.layoutSections().some((section) => themeBlockKindFromType(section.type) != null || (section.type as string) === 'themeBlock')) {
             return true;
         }
@@ -10712,10 +10734,16 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             this._snack.open(this._transloco.translate('visitaGuide.pdfReady'), undefined, {
                 duration: 3000,
             });
-        } catch {
-            this._snack.open(this._transloco.translate('visitaGuide.pdfFailed'), undefined, {
-                duration: 4000,
-            });
+        } catch (err: unknown) {
+            const httpErr = err as { status?: number; error?: { message?: string; error?: string; code?: string } };
+            const isCreditsError =
+                httpErr?.status === 402 ||
+                isInsufficientCreditsError(httpErr?.error ?? (err instanceof Error ? err.message : null));
+            this._snack.open(
+                this._transloco.translate(isCreditsError ? 'systemDossier.insufficientCreditsToast' : 'visitaGuide.pdfFailed'),
+                undefined,
+                { duration: 4500 }
+            );
         } finally {
             this.sampleProbeSize.set(null);
             this.isGenerating.set(false);
@@ -11409,6 +11437,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                   : undefined,
             renderMode: this.renderMode(),
             systemBranding: this.systemBranding(),
+            language: this.reportLanguage(),
             scoreScale: this.scoreSettings().format,
             themeTokens: this._themedLayout() ? this.themeTokens() : undefined,
             scoreSettings: this.scoreSettings(),
@@ -11742,6 +11771,9 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             this._state.pageBackgroundColor.set(parsedTheme.tokens.page);
         } else {
             this._themeAppliedExplicitly.set(false);
+            if (template.language === 'es' || template.language === 'en' || template.language === 'pt') {
+                this._state.themeTokens.update((tokens) => ({ ...tokens, locale: template.language! }));
+            }
         }
         if (parsedTheme.themeId || template.scoreSettings || template.scoreScale) {
             this._state.scoreSettings.set(parsedTheme.scoreSettings);

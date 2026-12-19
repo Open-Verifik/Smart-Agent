@@ -14516,6 +14516,7 @@
         "sampleBadge": "Données simulées",
         "previewError": "Impossible de générer l'aperçu du rapport.",
         "builderBanner": "Éditeur PDF personnalisé — déplacez et stylisez librement chaque bloc.",
-        "switchToSystem": "Utiliser Verifik Défaut"
+        "switchToSystem": "Utiliser Verifik Défaut",
+        "insufficientCreditsToast": "Crédits insuffisants pour générer ce rapport en marque blanche (+1,00 $ USD). Ajoutez des crédits ou changez de forfait."
     }
 }
