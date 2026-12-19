@@ -21,7 +21,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FuseConfirmationService } from '@fuse/services/confirmation';
 import { TranslocoDirective, TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { catchError, of, take } from 'rxjs';
+import { catchError, map, of, take } from 'rxjs';
 import {
     HasStaffPermissionDirective,
     StaffPermissionService,
@@ -217,8 +217,8 @@ export class SmartBatchComponent implements OnInit, OnDestroy {
 
     systemTemplates = computed(() =>
         this.templates().filter((t) => t.type === 'System').sort((a, b) => {
-            const aThemed = normalizeReportThemeId(a.reportTheme) ? 0 : 1;
-            const bThemed = normalizeReportThemeId(b.reportTheme) ? 0 : 1;
+            const aThemed = a.renderMode === 'system_dossier' || normalizeReportThemeId(a.reportTheme) ? 0 : 1;
+            const bThemed = b.renderMode === 'system_dossier' || normalizeReportThemeId(b.reportTheme) ? 0 : 1;
             if (aThemed !== bThemed) return aThemed - bThemed;
             const cat = (a.category ?? '').localeCompare(b.category ?? '');
             if (cat !== 0) return cat;
@@ -551,21 +551,33 @@ export class SmartBatchComponent implements OnInit, OnDestroy {
         if (gen !== this._previewGen) return;
         this.previewTemplate.set(template);
         this.previewHtmlDoc.set(null);
-        if (normalizeReportThemeId(template.reportTheme)) {
-            this._smartReportService
-                .previewHtml(template, template.sampleData ?? {}, { preview: true })
-                .pipe(take(1))
-                .subscribe({
-                    next: (html) => {
-                        if (gen !== this._previewGen) return;
-                        this.previewHtmlDoc.set(this._sanitizer.bypassSecurityTrustHtml(html));
-                        this.previewLoading.set(false);
-                    },
-                    error: () => {
-                        if (gen !== this._previewGen) return;
-                        this.previewLoading.set(false);
-                    },
-                });
+        if (template.renderMode === 'system_dossier' || normalizeReportThemeId(template.reportTheme)) {
+            const lang: 'es' | 'en' =
+                template.language === 'en'
+                    ? 'en'
+                    : template.language === 'es'
+                      ? 'es'
+                      : this._transloco.getActiveLang() === 'en'
+                        ? 'en'
+                        : 'es';
+            const html$ =
+                template.renderMode === 'system_dossier'
+                    ? this._smartReportService
+                          .previewHtmlWithMeta(template, template.sampleData ?? {}, { preview: true, language: lang })
+                          .pipe(map((res) => res.html))
+                    : this._smartReportService.previewHtml(template, template.sampleData ?? {}, { preview: true });
+            html$.pipe(take(1)).subscribe({
+                next: (html) => {
+                    if (gen !== this._previewGen) return;
+                    const safe = String(html || '').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+                    this.previewHtmlDoc.set(this._sanitizer.bypassSecurityTrustHtml(safe));
+                    this.previewLoading.set(false);
+                },
+                error: () => {
+                    if (gen !== this._previewGen) return;
+                    this.previewLoading.set(false);
+                },
+            });
             return;
         }
         this.previewLoading.set(false);
