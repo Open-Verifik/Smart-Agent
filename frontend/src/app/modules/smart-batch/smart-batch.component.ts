@@ -12,6 +12,7 @@ import {
     ViewEncapsulation,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -20,6 +21,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FuseConfirmationService } from '@fuse/services/confirmation';
+import { DateTime } from 'luxon';
 import { TranslocoDirective, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { catchError, map, of, take } from 'rxjs';
 import {
@@ -64,6 +66,7 @@ type WorkspaceConfigCard =
         TranslocoModule,
         RouterModule,
         MatButtonModule,
+        MatDividerModule,
         MatIconModule,
         MatMenuModule,
         MatTooltipModule,
@@ -125,6 +128,10 @@ export class SmartBatchComponent implements OnInit, OnDestroy {
     canGoNextConfigPage = computed(() => this.configPage() < this.configPages() && !this.isLoading());
 
     activeTab = signal<'configurations' | 'templates'>('configurations');
+    viewMode = signal<'cards' | 'table'>(this._readInitialViewMode());
+    searchQuery = signal<string>('');
+    modeFilter = signal<'all' | 'system_dossier' | 'builder'>('all');
+    countryFilter = signal<string>('');
     templates = this._smartReportService.templates;
     isLoadingTemplates = this._smartReportService.isLoading;
     availableFeatures = signal<AppFeature[]>([]);
@@ -226,8 +233,109 @@ export class SmartBatchComponent implements OnInit, OnDestroy {
         })
     );
 
+    private _timestampMs(value?: string): number {
+        if (!value) return 0;
+        const ms = new Date(value).getTime();
+        return Number.isFinite(ms) ? ms : 0;
+    }
+
+    private _readInitialViewMode(): 'cards' | 'table' {
+        try {
+            const saved = localStorage.getItem('smartBatch.workspace.viewMode');
+            return saved === 'table' ? 'table' : 'cards';
+        } catch {
+            return 'cards';
+        }
+    }
+
+    setViewMode(mode: 'cards' | 'table'): void {
+        this.viewMode.set(mode);
+        try {
+            localStorage.setItem('smartBatch.workspace.viewMode', mode);
+        } catch {
+            // ignore storage errors
+        }
+    }
+
+    onSearchInput(value: string): void {
+        this.searchQuery.set(value);
+    }
+
+    clearSearch(): void {
+        this.searchQuery.set('');
+    }
+
+    setModeFilter(mode: 'all' | 'system_dossier' | 'builder'): void {
+        this.modeFilter.set(mode);
+    }
+
+    onCountryFilterChange(country: string): void {
+        this.countryFilter.set(country || '');
+    }
+
+    hasActiveFilters = computed(
+        () =>
+            Boolean(this.searchQuery().trim()) ||
+            this.modeFilter() !== 'all' ||
+            Boolean(this.countryFilter()) ||
+            Boolean(this.selectedTeamFilter())
+    );
+
+    clearFilters(): void {
+        this.searchQuery.set('');
+        this.modeFilter.set('all');
+        this.countryFilter.set('');
+        if (this.selectedTeamFilter()) {
+            this.onTeamFilterChange('');
+        }
+    }
+
+    shortId(id?: string): string {
+        if (!id) return '';
+        return id.length > 14 ? `${id.slice(0, 6)}…${id.slice(-4)}` : id;
+    }
+
+    formatUpdated(date?: string): string {
+        if (!date) return '—';
+        const parsed = DateTime.fromISO(date);
+        return parsed.isValid ? parsed.toFormat('MMM dd, yyyy') : '—';
+    }
+
+    templateRenderMode(template?: SmartReportTemplate | null): 'system_dossier' | 'builder' | null {
+        if (!template) return null;
+        return template.renderMode === 'system_dossier' ? 'system_dossier' : 'builder';
+    }
+
+    workspaceConfigRenderMode(card: WorkspaceConfigCard): 'system_dossier' | 'builder' | null {
+        return this.templateRenderMode(this.workspaceConfigLinkedTemplate(card));
+    }
+
+    workspaceConfigUpdatedIso(card: WorkspaceConfigCard): string | undefined {
+        const linked = this.workspaceConfigLinkedTemplate(card);
+        const candidates =
+            card.kind === 'fromTemplate'
+                ? [card.template.updatedAt, card.template.createdAt]
+                : [card.config.updatedAt, card.config.createdAt, linked?.updatedAt, linked?.createdAt];
+        let bestIso: string | undefined;
+        let bestMs = -1;
+        for (const iso of candidates) {
+            const ms = this._timestampMs(iso);
+            if (ms > bestMs) {
+                bestMs = ms;
+                bestIso = iso;
+            }
+        }
+        return bestIso;
+    }
+
     clientTemplates = computed(() =>
-        this.templates().filter((t) => t.type !== 'System')
+        [...this.templates().filter((t) => t.type !== 'System')].sort((a, b) => {
+            const updatedDiff =
+                this._timestampMs(b.updatedAt ?? b.createdAt) -
+                this._timestampMs(a.updatedAt ?? a.createdAt);
+            if (updatedDiff !== 0) return updatedDiff;
+            return this._timestampMs(b.createdAt) - this._timestampMs(a.createdAt);
+        })
     );
 
     /** System templates that still need a client Smart Batch (not cloned yet). */
@@ -245,22 +353,125 @@ export class SmartBatchComponent implements OnInit, OnDestroy {
         );
     });
 
-    /** Own configs plus Smart Batches that come with system templates, in one list. */
-    workspaceConfigs = computed((): WorkspaceConfigCard[] => {
-        const fromTemplates = this._pendingTemplateBatches().map((template) => ({
-            kind: 'fromTemplate' as const,
-            id: template.systemKey || template._id || template.name,
-            template,
-        }));
-        const owned = this.configurations()
+    /** Owned configurations sorted by most recently updated (config or linked template). */
+    ownedWorkspaceConfigs = computed((): Extract<WorkspaceConfigCard, { kind: 'owned' }>[] =>
+        this.configurations()
             .map((config) => ({
                 kind: 'owned' as const,
                 id: config._id ?? config.id ?? '',
                 config,
             }))
-            .filter((card) => card.id);
-        return [...fromTemplates, ...owned];
+            .filter((card) => card.id)
+            .sort((a, b) => {
+                const aTs = this._timestampMs(this.workspaceConfigUpdatedIso(a));
+                const bTs = this._timestampMs(this.workspaceConfigUpdatedIso(b));
+                return bTs - aTs;
+            })
+    );
+
+    /** Uncloned system preset cards, kept in their own section below owned configs. */
+    pendingPresetConfigs = computed((): Extract<WorkspaceConfigCard, { kind: 'fromTemplate' }>[] =>
+        this._pendingTemplateBatches().map((template) => ({
+            kind: 'fromTemplate' as const,
+            id: template.systemKey || template._id || template.name,
+            template,
+        }))
+    );
+
+    /** Own configs (most recently updated first) followed by uncloned system presets. */
+    workspaceConfigs = computed((): WorkspaceConfigCard[] => [
+        ...this.ownedWorkspaceConfigs(),
+        ...this.pendingPresetConfigs(),
+    ]);
+
+    /** Countries available for filtering in the active tab. */
+    availableCountries = computed(() => {
+        const codes = new Set<string>();
+        if (this.activeTab() === 'configurations') {
+            for (const card of this.workspaceConfigs()) {
+                const c = (this.workspaceConfigCountry(card) || '').trim().toUpperCase();
+                if (c) codes.add(c);
+            }
+        } else {
+            for (const tpl of this.templates()) {
+                const c = (tpl.country || '').trim().toUpperCase();
+                if (c) codes.add(c);
+            }
+        }
+        return Array.from(codes).sort((a, b) => a.localeCompare(b));
     });
+
+    private _matchesConfigFilters(card: WorkspaceConfigCard): boolean {
+        const mode = this.modeFilter();
+        if (mode !== 'all' && this.workspaceConfigRenderMode(card) !== mode) {
+            return false;
+        }
+        const country = this.countryFilter().trim().toUpperCase();
+        if (country && (this.workspaceConfigCountry(card) || '').trim().toUpperCase() !== country) {
+            return false;
+        }
+        const query = this.searchQuery().trim().toLowerCase();
+        if (query) {
+            const haystack = [
+                this.workspaceConfigName(card),
+                this.workspaceConfigDescription(card),
+                card.id,
+                this.workspaceConfigCountry(card) ?? '',
+                ...this.workspaceConfigEndpointLabels(card),
+            ]
+                .join(' ')
+                .toLowerCase();
+            if (!haystack.includes(query)) return false;
+        }
+        return true;
+    }
+
+    private _matchesTemplateFilters(template: SmartReportTemplate): boolean {
+        const mode = this.modeFilter();
+        if (mode !== 'all' && this.templateRenderMode(template) !== mode) {
+            return false;
+        }
+        const country = this.countryFilter().trim().toUpperCase();
+        if (country && (template.country || '').trim().toUpperCase() !== country) {
+            return false;
+        }
+        const query = this.searchQuery().trim().toLowerCase();
+        if (query) {
+            const linkedConfigName = template.batchConfiguration
+                ? this.getConfigName(template.batchConfiguration)
+                : '';
+            const haystack = [
+                template.type === 'System' ? this.templateTitle(template) : template.name ?? '',
+                template.type === 'System' ? this.templateDescription(template) : template.description ?? '',
+                template._id ?? '',
+                template.country ?? '',
+                linkedConfigName,
+            ]
+                .join(' ')
+                .toLowerCase();
+            if (!haystack.includes(query)) return false;
+        }
+        return true;
+    }
+
+    filteredOwnedConfigs = computed(() =>
+        this.ownedWorkspaceConfigs().filter((card) => this._matchesConfigFilters(card))
+    );
+
+    filteredPendingPresets = computed(() =>
+        this.pendingPresetConfigs().filter((card) => this._matchesConfigFilters(card))
+    );
+
+    filteredSystemTemplates = computed(() =>
+        this.systemTemplates().filter((tpl) => this._matchesTemplateFilters(tpl))
+    );
+
+    filteredClientTemplates = computed(() =>
+        this.clientTemplates().filter((tpl) => this._matchesTemplateFilters(tpl))
+    );
+
+    totalConfigCount = computed(() => this.configTotal() || this.ownedWorkspaceConfigs().length);
+    totalTemplateCount = computed(() => this.clientTemplates().length + this.systemTemplates().length);
 
     ngOnInit() {
         this._authGate.runWithAuthOrDialog({
