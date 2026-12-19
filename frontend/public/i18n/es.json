@@ -14448,6 +14448,7 @@
         "sampleBadge": "Datos simulados",
         "previewError": "No se pudo generar la vista previa. Intenta de nuevo.",
         "builderBanner": "Constructor PDF Personalizado — arrastra, redimensiona y edita cada bloque.",
-        "switchToSystem": "Usar Verifik Default"
+        "switchToSystem": "Usar Verifik Default",
+        "insufficientCreditsToast": "Créditos insuficientes para generar este informe con marca blanca (+$1.00 USD). Agrega créditos o mejora tu plan."
     }
 }
