@@ -16,8 +16,10 @@ import {
     autoChainSimpleFlow,
     buildSimplePackCatalog,
     detectSimpleFlowPitfalls,
+    featuresForSimpleUseCase,
     isCustomAdvancedFlowGraph,
     matchActiveSimpleTier,
+    matchActiveSimpleUseCase,
 } from './simple-endpoint-packs.util';
 
 type PricedFeature = AppFeature & { smartCheckPrice?: number; price?: number };
@@ -183,6 +185,45 @@ const CO_CATALOG: PricedFeature[] = [
         ],
     }),
     makeFeature({
+        _id: 'f-eu-fsf',
+        code: 'world_api_eu_fsf',
+        name: 'EU Financial Sanctions',
+        country: 'world',
+        baseCategory: 'background_check',
+        smartCheckPrice: 0.1,
+        dependencies: [{ field: 'fullName', required: true }],
+    }),
+    makeFeature({
+        _id: 'f-pep-world',
+        code: 'world_api_pep',
+        name: 'Global PEP',
+        country: 'Global',
+        baseCategory: 'background_check',
+        smartCheckPrice: 0.1,
+        dependencies: [
+            { field: 'fullName', required: true, dependencyGroup: 'byName' } as never,
+            { field: 'documentNumber', required: true, dependencyGroup: 'byDoc' } as never,
+        ],
+    }),
+    makeFeature({
+        _id: 'f-fbi',
+        code: 'world_api_fbi',
+        name: 'FBI',
+        country: 'world',
+        baseCategory: 'background_check',
+        smartCheckPrice: 0.1,
+        dependencies: [{ field: 'fullName', required: true }],
+    }),
+    makeFeature({
+        _id: 'f-niche-sanction',
+        code: 'world_api_kazakhstan_afm_sanctions',
+        name: 'Kazakhstan AFM',
+        country: 'world',
+        baseCategory: 'background_check',
+        smartCheckPrice: 0.2,
+        dependencies: [{ field: 'fullName', required: true }],
+    }),
+    makeFeature({
         _id: 'f-adverse-world',
         code: 'world_api_adverse_media',
         name: 'Adverse Media Global',
@@ -215,7 +256,7 @@ describe('simple-endpoint-packs.util', () => {
         ]);
     });
 
-    it('resolves Colombia citizen tiers preferring premium ID-only variants and deduplicating fallbacks', () => {
+    it('resolves Colombia citizen tiers using standard v2/co/cedula, splits RNMC out as optional, and curates Tier-1 Global Sanctions + PEP', () => {
         const catalog = buildSimplePackCatalog({
             availableFeatures: CO_CATALOG,
             countries: ['Colombia'],
@@ -226,37 +267,74 @@ describe('simple-endpoint-packs.util', () => {
         expect(catalog.showUseCases).toBe(true);
 
         const basic = catalog.tiers.find((t) => t.id === 'basic')!;
-        expect(basic.features.map((f) => f.code)).toEqual(['colombia_api_identity_lookup_premium']);
-        expect(basic.estimatedUsd).toBeCloseTo(0.08, 3);
+        expect(basic.features.map((f) => f.code)).toEqual(['colombia_api_identity_lookup']);
+        expect(basic.estimatedUsd).toBeCloseTo(0.05, 3);
 
         const standard = catalog.tiers.find((t) => t.id === 'standard')!;
-        expect(standard.features.map((f) => f.code)).toContain('colombia_api_police_rnmc_premium');
+        expect(standard.features.map((f) => f.code)).toContain('colombia_special_api_police_identity_lookup');
+        expect(standard.features.map((f) => f.code)).not.toContain('colombia_api_police_rnmc_premium');
         expect(standard.features.map((f) => f.code)).not.toContain('colombia_api_police_rnmc');
         expect(standard.features.map((f) => f.code)).not.toContain('world_api_ofac');
-        expect(standard.sourceCount).toBe(9);
+        expect(standard.sourceCount).toBe(8);
+
+        // RNMC Premium is exposed as its own optional add-on block
+        const rnmcBlock = catalog.blocks.find((b) => b.id === 'rnmc_premium');
+        expect(rnmcBlock?.required).toBe(false);
+        expect(rnmcBlock?.features.map((f) => f.code)).toEqual(['colombia_api_police_rnmc_premium']);
 
         const full = catalog.tiers.find((t) => t.id === 'full')!;
         const fullCodes = full.features.map((f) => f.code);
         expect(fullCodes).toContain('colombia_inpec_lookup');
         expect(fullCodes).toContain('world_api_ofac');
-        // world_api_adverse_media is used as fallback for compliance_local AND in global_watchlists,
-        // so it must only appear once in full tier.
+        expect(fullCodes).toContain('world_api_eu_fsf');
+        expect(fullCodes).toContain('world_api_pep');
+        expect(fullCodes).toContain('colombia_pep_lookup');
+        // Extended enforcement (FBI) is optional add-on, not forced in Full 360°
+        expect(fullCodes).not.toContain('world_api_fbi');
+        // Niche country sanctions are excluded from curated blocks
+        expect(fullCodes).not.toContain('world_api_kazakhstan_afm_sanctions');
         expect(fullCodes.filter((c) => c === 'world_api_adverse_media')).toHaveLength(1);
     });
 
-    it('falls back identity_core when premium identity lookup is absent', () => {
-        const withoutPremium = CO_CATALOG.filter((f) => f.code !== 'colombia_api_identity_lookup_premium');
+    it('tailors HR vs Landlords use cases distinctly and syncs matchActiveSimpleUseCase', () => {
         const catalog = buildSimplePackCatalog({
-            availableFeatures: withoutPremium,
+            availableFeatures: CO_CATALOG,
+            countries: ['Colombia'],
+            entities: ['citizen'],
+        });
+        const hrUseCase = SIMPLE_USE_CASES.find((u) => u.id === 'hr_screening')!;
+        const tenantUseCase = SIMPLE_USE_CASES.find((u) => u.id === 'tenant_screening')!;
+
+        const hrCodes = featuresForSimpleUseCase(catalog, hrUseCase).map((f) => f.code);
+        const tenantCodes = featuresForSimpleUseCase(catalog, tenantUseCase).map((f) => f.code);
+
+        expect(hrCodes).toContain('colombia_api_adres');
+        expect(hrCodes).not.toContain('colombia_api_delinquent_debtors');
+        expect(tenantCodes).toContain('colombia_api_delinquent_debtors');
+        expect(tenantCodes).not.toContain('colombia_api_adres');
+
+        expect(
+            matchActiveSimpleUseCase(
+                catalog,
+                featuresForSimpleUseCase(catalog, hrUseCase).map((f) => f._id)
+            )
+        ).toBe('hr_screening');
+        expect(matchActiveSimpleUseCase(catalog, ['f-id-basic', 'f-ofac'])).toBeNull();
+    });
+
+    it('falls back identity_core to premium when standard identity lookup is absent', () => {
+        const withoutStandard = CO_CATALOG.filter((f) => f.code !== 'colombia_api_identity_lookup');
+        const catalog = buildSimplePackCatalog({
+            availableFeatures: withoutStandard,
             countries: ['co'],
             entities: ['citizen'],
         });
         const basic = catalog.tiers.find((t) => t.id === 'basic')!;
-        expect(basic.features.map((f) => f.code)).toEqual(['colombia_api_identity_lookup']);
-        expect(basic.estimatedUsd).toBeCloseTo(0.05, 3);
+        expect(basic.features.map((f) => f.code)).toEqual(['colombia_api_identity_lookup_premium']);
+        expect(basic.estimatedUsd).toBeCloseTo(0.08, 3);
     });
 
-    it('builds dynamic category bundles for non-CO countries and excludes high-friction endpoints from defaults', () => {
+    it('builds dynamic curated blocks for non-CO countries without dumping niche world sanctions into Full 360°', () => {
         const mxFeatures: PricedFeature[] = [
             makeFeature({
                 _id: 'mx-curp',
@@ -298,6 +376,8 @@ describe('simple-endpoint-packs.util', () => {
                 ],
             }),
             CO_CATALOG.find((f) => f.code === 'world_api_ofac')!,
+            CO_CATALOG.find((f) => f.code === 'world_api_pep')!,
+            CO_CATALOG.find((f) => f.code === 'world_api_kazakhstan_afm_sanctions')!,
         ];
 
         const catalog = buildSimplePackCatalog({
@@ -307,7 +387,12 @@ describe('simple-endpoint-packs.util', () => {
         });
 
         expect(catalog.mode).toBe('dynamic');
-        expect(catalog.blocks.map((b) => b.id)).toEqual(['identity', 'background', 'watchlists_media']);
+        expect(catalog.blocks.map((b) => b.id)).toEqual([
+            'identity',
+            'background',
+            'global_sanctions_core',
+            'pep_screening',
+        ]);
         expect(catalog.tiers.find((t) => t.id === 'basic')!.features.map((f) => f.code)).toEqual([
             'mexico_api_curp',
         ]);
@@ -316,9 +401,15 @@ describe('simple-endpoint-packs.util', () => {
             'mexico_api_judicial_check',
         ]);
         const fullCodes = catalog.tiers.find((t) => t.id === 'full')!.features.map((f) => f.code);
-        expect(fullCodes).toEqual(['mexico_api_curp', 'mexico_api_judicial_check', 'world_api_ofac']);
+        expect(fullCodes).toEqual([
+            'mexico_api_curp',
+            'mexico_api_judicial_check',
+            'world_api_ofac',
+            'world_api_pep',
+        ]);
         expect(fullCodes).not.toContain('mexico_api_case_by_number');
         expect(fullCodes).not.toContain('mexico_api_receipt');
+        expect(fullCodes).not.toContain('world_api_kazakhstan_afm_sanctions');
     });
 
     it('hides citizen use-case pills for vehicle-only flows', () => {
@@ -433,9 +524,12 @@ describe('simple-endpoint-packs.util', () => {
 
         expect(isCustomAdvancedFlowGraph(simpleGraph)).toBe(false);
         expect(matchActiveSimpleTier(catalog, fullTier.features.map((f) => f._id))).toBe('full');
-        expect(activeBlockIdsForSelection(catalog, fullTier.features.map((f) => f._id))).toContain(
-            'global_watchlists'
+        const fullActiveBlocks = activeBlockIdsForSelection(
+            catalog,
+            fullTier.features.map((f) => f._id)
         );
+        expect(fullActiveBlocks).toContain('global_sanctions_core');
+        expect(fullActiveBlocks).toContain('pep_screening');
 
         const withFixed = setFixedValue(simpleGraph, 'f-police', 'documentType', 'CC');
         expect(isCustomAdvancedFlowGraph(withFixed)).toBe(true);

@@ -340,6 +340,35 @@ export interface ReportEmailDelivery {
     errorMessage?: string;
 }
 
+export type ReportRenderMode = 'builder' | 'system_dossier';
+
+export interface SystemReportBranding {
+    logoUrl: string;
+    businessName: string;
+    brandColor: string;
+    contactEmail: string;
+    contactWhatsapp: string;
+    hideVerifikBranding: boolean;
+    includeTrustScore: boolean;
+}
+
+export interface WhiteLabelEntitlement {
+    included: boolean;
+    addonUsd: number;
+    baseAddonUsd?: number;
+    isSandbox: boolean;
+}
+
+export const defaultSystemBranding = (): SystemReportBranding => ({
+    logoUrl: '',
+    businessName: '',
+    brandColor: '#0c0a08',
+    contactEmail: '',
+    contactWhatsapp: '',
+    hideVerifikBranding: false,
+    includeTrustScore: true,
+});
+
 export interface SmartReportTemplate {
     _id?: string;
     name: string;
@@ -376,6 +405,9 @@ export interface SmartReportTemplate {
      */
     /** PR 760 theme id. Omitted or null on templates built from free shapes. */
     reportTheme?: ReportThemeId | ReportThemePayload | null;
+    /** Option A (`system_dossier`) locked layout vs Option B (`builder`) drag-and-drop canvas. */
+    renderMode?: ReportRenderMode;
+    systemBranding?: SystemReportBranding | null;
     themeTokens?: ReportThemeTokens;
     /**
      * `percent` (default) or `unit`. Mirrors `scoreSettings.format` on the wire
@@ -569,6 +601,8 @@ export const TEMPLATE_WRITE_KEYS = [
     'batchConfiguration',
     'logo',
     'reportTheme',
+    'renderMode',
+    'systemBranding',
     'themeTokens',
     'scoreScale',
     'scoreSettings',
@@ -1159,6 +1193,36 @@ export class SmartReportService {
      * The template travels in the body so an unsaved draft can be previewed, and
      * the response is raw HTML for an iframe rather than a section view model.
      */
+    getBrandingEntitlement(): Observable<WhiteLabelEntitlement> {
+        return this._httpClient
+            .get<{ data: WhiteLabelEntitlement }>(`${environment.apiUrl}/v2/smart-report-templates/branding-entitlement`)
+            .pipe(map((res) => res.data));
+    }
+
+    /**
+     * Render preview HTML plus optional white-label entitlement metadata in one call.
+     */
+    previewHtmlWithMeta(
+        template: Partial<SmartReportTemplate>,
+        sampleData: SampleReportData,
+        options?: { preview?: boolean; language?: 'en' | 'es' | 'pt' }
+    ): Observable<{ html: string; whiteLabel?: WhiteLabelEntitlement }> {
+        const clean = sanitizeTemplateForApi(template, 'create') as Record<string, unknown>;
+        delete clean['scoreSettings'];
+        const payload: Record<string, unknown> = {
+            ...clean,
+            ...(options?.language ? { language: options.language } : {}),
+            sampleData,
+            ...(options?.preview === false ? { preview: false } : {}),
+        };
+        return this._httpClient
+            .post<{ data: { html: string; whiteLabel?: WhiteLabelEntitlement } }>(
+                `${environment.apiUrl}/v2/smart-report-templates/preview-html`,
+                payload
+            )
+            .pipe(map((res) => res.data));
+    }
+
     previewHtml(
         template: Partial<SmartReportTemplate>,
         sampleData: SampleReportData,

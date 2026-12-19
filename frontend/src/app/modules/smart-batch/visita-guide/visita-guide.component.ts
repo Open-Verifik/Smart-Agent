@@ -51,6 +51,7 @@ import {
     reportPaperSizePx,
 } from '../report-preview/report-preview.component';
 import { ReportThemePanelComponent } from '../report-theme/report-theme-panel.component';
+import { SystemDossierStudioComponent } from '../system-dossier/system-dossier-studio.component';
 import type { ThemeInlineEdit } from '../report-theme/report-theme-block.component';
 import { ungroupThemeSections } from '../report-theme/report-theme-ungroup.util';
 import { mergeThemeFonts } from '../report-theme/report-theme.fonts';
@@ -122,7 +123,7 @@ import {
 } from '../report-design-z-index.constants';
 import { AppFeature, BatchConfiguration, SmartBatch, SmartBatchService } from '../smart-batch.service';
 import { EndpointInfoDialogComponent } from './endpoint-info-dialog.component';
-import { ReportCellPart, ReportHeaderLogo, ReportKeyOverride, ReportRowLineStyle, ReportSection, ReportSectionFrame, ReportShapeKind, ReportSheetImage, ReportTextRole, ReportTextRoleStyle, SampleReportData, SmartReport, SmartReportService, SmartReportTemplate, cloneReportValue, templateLayerZ } from '../smart-report.service';
+import { defaultSystemBranding, ReportCellPart, ReportHeaderLogo, ReportKeyOverride, ReportRenderMode, ReportRowLineStyle, ReportSection, ReportSectionFrame, ReportShapeKind, ReportSheetImage, ReportTextRole, ReportTextRoleStyle, SampleReportData, SmartReport, SmartReportService, SmartReportTemplate, SystemReportBranding, cloneReportValue, templateLayerZ } from '../smart-report.service';
 import {
     applyVisibleKeyReorder,
     collectLayoutSheetItems,
@@ -494,6 +495,7 @@ const SMART_DEFAULT_VALUE_RULES: ReportValueRule[] = [
         HasStaffPermissionDirective,
         ReportPreviewComponent,
         ReportThemePanelComponent,
+        SystemDossierStudioComponent,
         ReportTemplateThumbComponent,
         ColorHexFieldComponent,
         EndpointChainBoardComponent,
@@ -765,6 +767,16 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     reportTitle = this._state.reportTitle;
     primaryColor = this._state.primaryColor;
     reportTheme = this._state.reportTheme;
+    renderMode = this._state.renderMode;
+    systemBranding = this._state.systemBranding;
+    readonly estimatedLookupCostUsd = computed(() =>
+        Math.round(
+            this.selectedFeatures().reduce((sum, feature) => {
+                const priced = feature as AppFeature & { price?: number; smartCheckPrice?: number };
+                return sum + Math.max(0, Number(priced?.smartCheckPrice ?? priced?.price) || 0);
+            }, 0) * 100
+        ) / 100
+    );
     themeTokens = this._state.themeTokens;
     scoreSettings = this._state.scoreSettings;
     scoreProfiles = signal<ScoreProfileOption[]>(FALLBACK_SCORE_PROFILES);
@@ -976,6 +988,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     documentZoom = signal(1);
     documentHover = signal<'paper' | 'page' | null>(null);
     layoutLayersPanelOpen = signal<boolean>(false);
+    reportThemePopoverOpen = signal<boolean>(false);
+    private _themeAppliedExplicitly = signal<boolean>(false);
     layoutLayersPageFilter = signal<'current' | 'all'>('current');
     activeLayoutPage = signal<number>(1);
     private _documentViewportAbort: AbortController | null = null;
@@ -1473,6 +1487,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             reportTheme: this._themedLayout()
                 ? toBackendReportThemePayload(this.reportTheme(), this.themeTokens(), this.scoreSettings())
                 : null,
+            renderMode: this.renderMode(),
+            systemBranding: this.systemBranding(),
             scoreScale: this.scoreSettings().format,
             themeTokens: this._themedLayout() ? this.themeTokens() : undefined,
             scoreSettings: this.scoreSettings(),
@@ -2419,7 +2435,10 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                         this.isSendingSample.set(false);
                         return;
                     }
-                    const printHtml = this._themedLayout() ? undefined : await this._printHtmlForCurrentRecord();
+                    const printHtml =
+                        this._themedLayout() || this.renderMode() === 'system_dossier'
+                            ? undefined
+                            : await this._printHtmlForCurrentRecord();
                     this._reports
                         .sendTemplateSample(templateId, {
                             recipients: result.recipients,
@@ -5227,8 +5246,12 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         if (parsedTheme.themeId) {
             this._state.reportTheme.set(parsedTheme.themeId);
             this._state.themeTokens.set(parsedTheme.tokens);
-        } else if (snapshot.themeTokens) {
-            this._state.themeTokens.set({ ...defaultThemeTokens(this.reportTheme()), ...snapshot.themeTokens });
+            this._themeAppliedExplicitly.set(true);
+        } else {
+            this._themeAppliedExplicitly.set(false);
+            if (snapshot.themeTokens) {
+                this._state.themeTokens.set({ ...defaultThemeTokens(this.reportTheme()), ...snapshot.themeTokens });
+            }
         }
         if (snapshot.scoreSettings) this._state.scoreSettings.set(parsedTheme.scoreSettings);
         else if (snapshot.scoreScale === 'unit' || snapshot.scoreScale === 'percent') {
@@ -6254,6 +6277,26 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         return this._editorLang();
     }
 
+    setRenderMode(mode: ReportRenderMode): void {
+        this._state.renderMode.set(mode);
+        if (this.selectedTemplate()) {
+            this._state.selectedTemplate.set({
+                ...this.selectedTemplate()!,
+                renderMode: mode,
+            });
+        }
+    }
+
+    onSystemBrandingChange(next: SystemReportBranding): void {
+        this._state.systemBranding.set(next);
+        if (this.selectedTemplate()) {
+            this._state.selectedTemplate.set({
+                ...this.selectedTemplate()!,
+                systemBranding: next,
+            });
+        }
+    }
+
     setReportLanguage(lang: ReportThemeLocale): void {
         const target = normalizeReportThemeLocale(lang);
         const currentTokens = this.themeTokens();
@@ -6265,7 +6308,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             this._state.selectedTemplate.set({
                 ...tpl,
                 reportTheme: { ...tpl.reportTheme, locale: target },
-                themeTokens: { ...currentTokens, locale: target },
+                ...(tpl.themeTokens ? { themeTokens: { ...tpl.themeTokens, locale: target } } : {}),
             });
         }
         this._transloco
@@ -6400,6 +6443,42 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         };
     }
 
+    hasActiveReportTheme = computed(() => this._themeAppliedExplicitly() || this._themedLayout());
+
+    onReportThemeTriggerClick(event: Event, popoverEl: HTMLElement): void {
+        event.stopPropagation();
+        if (typeof HTMLElement !== 'undefined' && Object.hasOwn(HTMLElement.prototype, 'popover')) {
+            return;
+        }
+        this.reportThemePopoverOpen.update((open) => !open);
+        if (typeof popoverEl.togglePopover === 'function') {
+            popoverEl.togglePopover();
+        }
+    }
+
+    onReportThemePopoverToggle(event: Event): void {
+        const nextState = (event as Event & { newState?: string }).newState;
+        this.reportThemePopoverOpen.set(nextState === 'open');
+    }
+
+    closeReportThemePopover(popoverEl: HTMLElement): void {
+        this.reportThemePopoverOpen.set(false);
+        if (typeof popoverEl.hidePopover === 'function') {
+            try {
+                if (popoverEl.matches(':popover-open')) {
+                    popoverEl.hidePopover();
+                }
+            } catch {
+                // Ignore if already closed or unsupported
+            }
+        }
+    }
+
+    onThemePickedFromPopover(theme: ReportThemeId, popoverEl: HTMLElement, replaceLayout = false): void {
+        this.applyReportTheme(theme, replaceLayout);
+        this.closeReportThemePopover(popoverEl);
+    }
+
     /**
      * Apply a theme's colors and fonts. `replaceLayout` drops the current sheet
      * in for that theme's starter (cover, score, categories, findings, checks, sources).
@@ -6407,6 +6486,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     applyReportTheme(theme: ReportThemeId, replaceLayout = false): void {
         const locale: ReportThemeLocale = normalizeReportThemeLocale(this.themeTokens().locale);
         const tokens = { ...defaultThemeTokens(theme), locale };
+        this._themeAppliedExplicitly.set(true);
         this._state.reportTheme.set(theme);
         this._state.themeTokens.set(tokens);
         this._state.pageBackgroundColor.set(tokens.page);
@@ -6458,14 +6538,19 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     onThemeTokens(tokens: ReportThemeTokens): void {
-        const previousLocale = normalizeReportThemeLocale(this.themeTokens().locale);
+        const previous = this.themeTokens();
+        const previousLocale = normalizeReportThemeLocale(previous.locale);
         const nextLocale = normalizeReportThemeLocale(tokens.locale);
         this._state.themeTokens.set({ ...tokens, locale: nextLocale });
-        this._state.primaryColor.set(tokens.accent);
-        if (tokens.page) {
+        if (tokens.accent && tokens.accent !== previous.accent) {
+            this._state.primaryColor.set(tokens.accent);
+        }
+        if (tokens.page && tokens.page !== previous.page) {
             this._state.pageBackgroundColor.set(tokens.page);
         }
-        this._state.customFonts.set(mergeThemeFonts(this.customFonts(), tokens));
+        if (tokens.displayFont !== previous.displayFont || tokens.bodyFont !== previous.bodyFont) {
+            this._state.customFonts.set(mergeThemeFonts(this.customFonts(), tokens));
+        }
         if (nextLocale !== previousLocale) {
             this.setReportLanguage(nextLocale);
         }
@@ -6615,6 +6700,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             this.scoreSettings().format,
             this._activeReportLang()
         );
+        this._themeAppliedExplicitly.set(false);
         this._state.pageBackgroundColor.set(tokens.page || '#07111f');
         this.layoutSections.set(nextSections);
         this.selectedLayoutSectionId.set(nextSections[0]?.id ?? null);
@@ -10578,7 +10664,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             const batchId = this._state.batchId();
             const rowIndex = Number(this.previewData()['rowIndex']);
             const probed = Boolean(listSize);
-            const isThemed = this._themedLayout();
+            const isThemed = this._themedLayout() || this.renderMode() === 'system_dossier';
             const printHtml = isThemed
                 ? undefined
                 : probed
@@ -11321,6 +11407,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                 : draft.reportTheme
                   ? null
                   : undefined,
+            renderMode: this.renderMode(),
+            systemBranding: this.systemBranding(),
             scoreScale: this.scoreSettings().format,
             themeTokens: this._themedLayout() ? this.themeTokens() : undefined,
             scoreSettings: this.scoreSettings(),
@@ -11627,6 +11715,19 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
     private hydrateCustomize(template: SmartReportTemplate, force = false): void {
         if (force || !this.reportTitle()) this._state.reportTitle.set(template.name);
+        if (template._id) {
+            this._state.renderMode.set(template.renderMode === 'system_dossier' ? 'system_dossier' : 'builder');
+        } else if (template.renderMode === 'system_dossier' || template.renderMode === 'builder') {
+            this._state.renderMode.set(template.renderMode);
+        }
+        if (template.systemBranding) {
+            this._state.systemBranding.set({
+                ...defaultSystemBranding(),
+                ...template.systemBranding,
+            });
+        } else if (force) {
+            this._state.systemBranding.set(defaultSystemBranding());
+        }
         const parsedTheme = extractReportThemeConfig(
             template.reportTheme,
             template.themeTokens,
@@ -11634,10 +11735,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             template.scoreScale
         );
         if (parsedTheme.themeId) {
+            this._themeAppliedExplicitly.set(true);
             this._state.reportTheme.set(parsedTheme.themeId);
             this._state.themeTokens.set(parsedTheme.tokens);
             this._state.primaryColor.set(parsedTheme.tokens.accent);
             this._state.pageBackgroundColor.set(parsedTheme.tokens.page);
+        } else {
+            this._themeAppliedExplicitly.set(false);
         }
         if (parsedTheme.themeId || template.scoreSettings || template.scoreScale) {
             this._state.scoreSettings.set(parsedTheme.scoreSettings);
