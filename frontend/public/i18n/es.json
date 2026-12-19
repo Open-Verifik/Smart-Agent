@@ -411,7 +411,24 @@
             "webhooksDesc": "Recibe notificaciones HTTP en tiempo real cuando finalicen tus ejecuciones por lotes.",
             "appFeaturesTitle": "API de Catálogo de Endpoints",
             "appFeaturesDesc": "Consulta todos los endpoints disponibles, sus parámetros de entrada y esquemas de respuesta."
-        }
+        },
+        "searchPlaceholder": "Buscar por nombre, ID, país o endpoint...",
+        "activeStatus": "Activa",
+        "filterAllCountries": "Todos los países",
+        "filterVerifikDefault": "Verifik Default",
+        "filterPdfBuilder": "PDF Builder",
+        "modeVerifikDefault": "Verifik Default",
+        "modePdfBuilder": "PDF Builder",
+        "colConfiguration": "Configuración",
+        "colTemplate": "Plantilla",
+        "colMode": "Modo",
+        "colEndpoints": "Endpoints",
+        "openBtn": "Abrir",
+        "moreActions": "Más acciones",
+        "copyId": "Copiar ID",
+        "updatedLabel": "Actualizada",
+        "presetsSectionTitle": "Plantillas listas para usar",
+        "presetsSectionDesc": "Flujos preconfigurados que puedes previsualizar y clonar en un clic."
     },
     "reportRules": {
         "title": "Reglas condicionales",
