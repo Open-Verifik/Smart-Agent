@@ -97,10 +97,13 @@ import {
     autoChainSimpleFlow,
     buildSimplePackCatalog,
     detectSimpleFlowPitfalls,
+    featuresForSimpleUseCase,
+    featureUnitPrice,
     formatEstimatedUsd,
     isCustomAdvancedFlowGraph,
     LocalizedText,
     matchActiveSimpleTier,
+    matchActiveSimpleUseCase,
     SimpleBlockGroup,
     SimpleFlowPitfall,
     SimpleLocale,
@@ -471,7 +474,7 @@ const collectArrayPaths = (
                                                             [attr.data-testid]="'simple-usecase-' + uc.id"
                                                             class="rounded-full border px-3 py-1.5 text-xs font-medium transition"
                                                             [ngClass]="
-                                                                selectedUseCase() === uc.id
+                                                                activeSimpleUseCase() === uc.id
                                                                     ? 'border-zinc-950 bg-zinc-950 text-white shadow-sm dark:border-white dark:bg-white dark:text-zinc-950'
                                                                     : 'border-stone-200 bg-white text-stone-700 hover:border-stone-400 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-500'
                                                             "
@@ -525,7 +528,7 @@ const collectArrayPaths = (
                                                             </div>
                                                             <div class="mt-3 flex items-baseline justify-between gap-2 border-t border-stone-100 pt-2.5 dark:border-zinc-800">
                                                                 <span class="text-[11px] font-medium text-stone-500 dark:text-zinc-400">
-                                                                    {{ 'visitaGuide.simpleSourcesCount' | transloco: { count: tier.sourceCount } }}
+                                                                    {{ simpleSourcesLabel(tier.sourceCount) }}
                                                                 </span>
                                                                 <span class="text-sm font-bold text-stone-950 tabular-nums dark:text-white">
                                                                     ~{{ formatUsd(tier.estimatedUsd) }}
@@ -553,7 +556,7 @@ const collectArrayPaths = (
                                                         <mat-icon class="!h-4 !w-4 !text-[16px] text-sky-600 dark:text-sky-400" aria-hidden="true">tune</mat-icon>
                                                         <span>{{ 'visitaGuide.simpleCustomizeBlocks' | transloco }}</span>
                                                         <span class="rounded-full border border-stone-200 bg-white px-2 py-0.5 text-[11px] text-stone-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
-                                                            {{ 'visitaGuide.simpleSourcesCount' | transloco: { count: endpointNodes().length } }}
+                                                            {{ simpleSourcesLabel(endpointNodes().length) }}
                                                             @if (activeSimpleTier() === 'custom') {
                                                                 · {{ 'visitaGuide.simpleCustomBadge' | transloco }}
                                                             }
@@ -567,42 +570,92 @@ const collectArrayPaths = (
                                                     </p>
                                                     <div class="grid gap-2.5 sm:grid-cols-2">
                                                         @for (block of simpleCatalog().blocks; track block.id) {
-                                                            <label
-                                                                class="flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-xs transition"
+                                                            <div
+                                                                [attr.data-testid]="'simple-block-' + block.id"
+                                                                class="flex flex-col rounded-xl border p-3 text-xs transition"
                                                                 [ngClass]="
                                                                     block.required
-                                                                        ? 'cursor-default border-stone-200 bg-stone-50/90 opacity-90 dark:border-zinc-800 dark:bg-zinc-950/60'
-                                                                        : isSimpleBlockActive(block.id)
+                                                                        ? 'border-stone-200 bg-stone-50/90 opacity-90 dark:border-zinc-800 dark:bg-zinc-950/60'
+                                                                        : isSimpleBlockActive(block.id) || isSimpleBlockPartial(block)
                                                                           ? 'border-zinc-950/40 bg-stone-50 dark:border-white/30 dark:bg-zinc-800/60'
                                                                           : 'border-stone-200 bg-white hover:border-stone-400 dark:border-zinc-800 dark:bg-zinc-950/40 dark:hover:border-zinc-600'
                                                                 "
                                                             >
-                                                                <input
-                                                                    type="checkbox"
-                                                                    class="mt-0.5 h-4 w-4 shrink-0 rounded border-stone-300 accent-zinc-950 dark:border-zinc-600 dark:accent-white"
-                                                                    [checked]="isSimpleBlockActive(block.id)"
-                                                                    [disabled]="block.required"
-                                                                    (change)="toggleSimpleBlock(block)"
-                                                                />
-                                                                <div class="min-w-0 flex-1">
-                                                                    <div class="flex items-start justify-between gap-2">
-                                                                        <span class="font-semibold text-stone-950 dark:text-white">{{ simpleText(block.label) }}</span>
-                                                                        <span class="shrink-0 text-[11px] font-semibold text-stone-500 tabular-nums dark:text-zinc-400">
-                                                                            @if (block.required) {
-                                                                                {{ 'visitaGuide.simpleBlockBase' | transloco }}
-                                                                            } @else {
-                                                                                ~{{ formatUsd(block.estimatedUsd) }}
-                                                                            }
-                                                                        </span>
+                                                                <label
+                                                                    class="flex items-start gap-2.5"
+                                                                    [class.cursor-pointer]="!block.required"
+                                                                    [class.cursor-default]="block.required"
+                                                                >
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        class="mt-0.5 h-4 w-4 shrink-0 rounded border-stone-300 accent-zinc-950 dark:border-zinc-600 dark:accent-white"
+                                                                        [checked]="isSimpleBlockActive(block.id)"
+                                                                        [indeterminate]="isSimpleBlockPartial(block)"
+                                                                        [disabled]="block.required"
+                                                                        (change)="toggleSimpleBlock(block)"
+                                                                    />
+                                                                    <div class="min-w-0 flex-1">
+                                                                        <div class="flex items-start justify-between gap-2">
+                                                                            <span class="font-semibold text-stone-950 dark:text-white">{{ simpleText(block.label) }}</span>
+                                                                            <span class="shrink-0 text-[11px] font-semibold text-stone-500 tabular-nums dark:text-zinc-400">
+                                                                                @if (block.required) {
+                                                                                    {{ 'visitaGuide.simpleBlockBase' | transloco }} · ~{{ formatUsd(block.estimatedUsd) }}
+                                                                                } @else {
+                                                                                    ~{{ formatUsd(simpleBlockSelectedUsd(block)) }}
+                                                                                }
+                                                                            </span>
+                                                                        </div>
+                                                                        <p class="mt-0.5 text-[11px] leading-snug text-stone-500 dark:text-zinc-400">
+                                                                            {{ simpleText(block.description) }}
+                                                                        </p>
                                                                     </div>
-                                                                    <p class="mt-0.5 text-[11px] leading-snug text-stone-500 dark:text-zinc-400">
-                                                                        {{ simpleText(block.description) }}
-                                                                    </p>
-                                                                    <span class="mt-1 inline-block text-[10px] font-medium text-stone-400 dark:text-zinc-500">
-                                                                        {{ 'visitaGuide.simpleSourcesCount' | transloco: { count: block.features.length } }}
+                                                                </label>
+                                                                <div class="mt-2 flex items-center justify-between gap-2 pl-6">
+                                                                    <span class="text-[10px] font-medium text-stone-400 dark:text-zinc-500">
+                                                                        @if (isSimpleBlockPartial(block)) {
+                                                                            {{ simpleBlockSelectedCount(block) }}/{{ block.features.length }} · {{ simpleSourcesLabel(block.features.length) }}
+                                                                        } @else {
+                                                                            {{ simpleSourcesLabel(block.features.length) }}
+                                                                        }
                                                                     </span>
+                                                                    @if (block.features.length > 1) {
+                                                                        <button
+                                                                            type="button"
+                                                                            [attr.data-testid]="'simple-block-expand-' + block.id"
+                                                                            class="inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold text-stone-600 transition hover:bg-stone-200/70 hover:text-stone-950 dark:text-zinc-400 dark:hover:bg-zinc-700/70 dark:hover:text-white"
+                                                                            [attr.aria-expanded]="isSimpleBlockExpanded(block.id)"
+                                                                            (click)="toggleSimpleBlockExpanded(block.id)"
+                                                                        >
+                                                                            <span>{{ simpleLang() === 'es' ? (isSimpleBlockExpanded(block.id) ? 'Ocultar listas' : 'Elegir listas') : (isSimpleBlockExpanded(block.id) ? 'Hide lists' : 'Pick lists') }}</span>
+                                                                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px] transition-transform" [class.rotate-180]="isSimpleBlockExpanded(block.id)">expand_more</mat-icon>
+                                                                        </button>
+                                                                    }
                                                                 </div>
-                                                            </label>
+                                                                @if (block.features.length > 1 && isSimpleBlockExpanded(block.id)) {
+                                                                    <div
+                                                                        [attr.data-testid]="'simple-block-items-' + block.id"
+                                                                        class="mt-2 space-y-1 border-t border-stone-200/80 pt-2 pl-6 dark:border-zinc-700/80"
+                                                                    >
+                                                                        @for (feat of block.features; track feat._id) {
+                                                                            <label class="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-1.5 py-1 text-[11px] text-stone-700 transition hover:bg-stone-100/90 dark:text-zinc-300 dark:hover:bg-zinc-800/80">
+                                                                                <span class="flex min-w-0 items-center gap-2">
+                                                                                    <input
+                                                                                        type="checkbox"
+                                                                                        class="h-3.5 w-3.5 shrink-0 rounded border-stone-300 accent-zinc-950 dark:border-zinc-600 dark:accent-white"
+                                                                                        [checked]="isSimpleFeatureSelected(feat._id)"
+                                                                                        [disabled]="block.required"
+                                                                                        (change)="toggleSimpleFeature(block, feat)"
+                                                                                    />
+                                                                                    <span class="truncate">{{ name(feat) }}</span>
+                                                                                </span>
+                                                                                <span class="shrink-0 font-medium text-stone-400 tabular-nums dark:text-zinc-500">
+                                                                                    {{ formatFeaturePrice(feat) }}
+                                                                                </span>
+                                                                            </label>
+                                                                        }
+                                                                    </div>
+                                                                }
+                                                            </div>
                                                         }
                                                     </div>
                                                 </div>
@@ -645,7 +698,7 @@ const collectArrayPaths = (
                                                             {{ simpleActiveBadgeLabel() }}
                                                         </span>
                                                         <span class="text-xs text-stone-500 dark:text-zinc-400">
-                                                            {{ 'visitaGuide.simpleSourcesCount' | transloco: { count: endpointNodes().length } }}
+                                                            {{ simpleSourcesLabel(endpointNodes().length) }}
                                                         </span>
                                                     </div>
                                                 </div>
@@ -2118,7 +2171,7 @@ export class EndpointChainBoardComponent {
     hoverLeave = output<void>();
 
     viewMode = signal<'simple' | 'advanced'>('simple');
-    selectedUseCase = signal<SimpleUseCaseId>('hr_screening');
+    expandedSimpleBlockIds = signal<string[]>([]);
     paramHighlightFilter = signal<ParamHighlight | null>(null);
     private _viewModePicked = false;
     private _autoSeededSimple = false;
@@ -2275,8 +2328,14 @@ export class EndpointChainBoardComponent {
         })
     );
 
+    readonly selectedFeatureIdSet = computed(() => new Set(usedFeatureIds(this.graph())));
+
     readonly activeSimpleTier = computed<SimpleTierId | 'custom' | null>(() =>
         matchActiveSimpleTier(this.simpleCatalog(), usedFeatureIds(this.graph()))
+    );
+
+    readonly activeSimpleUseCase = computed<SimpleUseCaseId | null>(() =>
+        matchActiveSimpleUseCase(this.simpleCatalog(), usedFeatureIds(this.graph()))
     );
 
     readonly activeSimpleBlockIds = computed(() =>
@@ -3545,11 +3604,21 @@ export class EndpointChainBoardComponent {
         return formatEstimatedUsd(usd);
     }
 
+    formatFeaturePrice(feature: AppFeature): string {
+        return formatEstimatedUsd(featureUnitPrice(feature));
+    }
+
+    simpleSourcesLabel(count: number): string {
+        if (count === 1) {
+            return this.simpleLang() === 'es' ? '1 fuente' : '1 source';
+        }
+        return this._transloco.translate('visitaGuide.simpleSourcesCount', { count });
+    }
+
     selectSimpleUseCase(useCase: SimpleUseCase): void {
-        this.selectedUseCase.set(useCase.id);
-        const tier = this.simpleCatalog().tiers.find((item) => item.id === useCase.recommendedTier);
-        if (tier?.features.length) {
-            this._applySimpleFeatures(tier.features);
+        const features = featuresForSimpleUseCase(this.simpleCatalog(), useCase);
+        if (features.length) {
+            this._applySimpleFeatures(features);
         }
     }
 
@@ -3560,6 +3629,46 @@ export class EndpointChainBoardComponent {
 
     isSimpleBlockActive(blockId: string): boolean {
         return this.activeSimpleBlockIds().includes(blockId);
+    }
+
+    simpleBlockSelectedCount(block: SimpleBlockGroup): number {
+        const selected = this.selectedFeatureIdSet();
+        return block.features.filter((item) => selected.has(item._id)).length;
+    }
+
+    isSimpleBlockPartial(block: SimpleBlockGroup): boolean {
+        const count = this.simpleBlockSelectedCount(block);
+        return count > 0 && count < block.features.length;
+    }
+
+    simpleBlockSelectedUsd(block: SimpleBlockGroup): number {
+        const selected = this.selectedFeatureIdSet();
+        const active = block.features.filter((item) => selected.has(item._id));
+        return active.length ? sumEstimatedUsd(active) : block.estimatedUsd;
+    }
+
+    isSimpleBlockExpanded(blockId: string): boolean {
+        return this.expandedSimpleBlockIds().includes(blockId);
+    }
+
+    toggleSimpleBlockExpanded(blockId: string): void {
+        this.expandedSimpleBlockIds.update((list) =>
+            list.includes(blockId) ? list.filter((id) => id !== blockId) : [...list, blockId]
+        );
+    }
+
+    isSimpleFeatureSelected(featureId: string): boolean {
+        return this.selectedFeatureIdSet().has(featureId);
+    }
+
+    toggleSimpleFeature(block: SimpleBlockGroup, feature: AppFeature): void {
+        if (block.required) return;
+        const current = flattenFlowGraph(this.graph());
+        const exists = current.some((item) => item._id === feature._id);
+        const next = exists
+            ? current.filter((item) => item._id !== feature._id)
+            : [...current, feature];
+        this._applySimpleFeatures(next);
     }
 
     toggleSimpleBlock(block: SimpleBlockGroup): void {
