@@ -411,7 +411,24 @@
             "webhooksDesc": "Receive real-time HTTP callbacks when automated batch executions finish processing.",
             "appFeaturesTitle": "App Features Catalog API",
             "appFeaturesDesc": "Inspect available verification endpoints, input parameters, and response schemas."
-        }
+        },
+        "searchPlaceholder": "Search by name, ID, country, or endpoint...",
+        "activeStatus": "Active",
+        "filterAllCountries": "All countries",
+        "filterVerifikDefault": "Verifik Default",
+        "filterPdfBuilder": "PDF Builder",
+        "modeVerifikDefault": "Verifik Default",
+        "modePdfBuilder": "PDF Builder",
+        "colConfiguration": "Configuration",
+        "colTemplate": "Template",
+        "colMode": "Mode",
+        "colEndpoints": "Endpoints",
+        "openBtn": "Open",
+        "moreActions": "More actions",
+        "copyId": "Copy ID",
+        "updatedLabel": "Updated",
+        "presetsSectionTitle": "Ready-to-use templates",
+        "presetsSectionDesc": "Pre-configured flows you can preview and clone with one click."
     },
     "reportRules": {
         "title": "Conditional rules",
