@@ -25,6 +25,35 @@ const MM_TO_PX = 3.7795275591;
                     [alt]="template().name"
                     class="h-full max-w-full rounded-md object-contain object-top shadow-md ring-1 ring-black/10"
                 />
+            } @else if (template().renderMode === 'system_dossier') {
+                <div
+                    class="flex h-full w-[72%] flex-col gap-1.5 rounded-md border border-zinc-200 bg-white p-2.5 shadow-md ring-1 ring-black/5"
+                    data-testid="system-dossier-thumb-placeholder"
+                >
+                    <div
+                        class="h-1 w-full rounded-full"
+                        [style.background-color]="template().systemBranding?.brandColor || '#0c0a08'"
+                    ></div>
+                    <div class="flex items-center justify-between gap-1 pt-0.5">
+                        <div class="h-2.5 w-12 rounded bg-zinc-900"></div>
+                        <div class="h-2 w-7 rounded-full bg-emerald-100"></div>
+                    </div>
+                    <div class="mt-1 rounded border border-emerald-200 bg-emerald-50/70 p-1.5">
+                        <div class="h-2 w-3/4 rounded bg-zinc-800/80"></div>
+                        <div class="mt-1 grid grid-cols-4 gap-1">
+                            <div class="h-2.5 rounded bg-white"></div>
+                            <div class="h-2.5 rounded bg-white"></div>
+                            <div class="h-2.5 rounded bg-white"></div>
+                            <div class="h-2.5 rounded bg-white"></div>
+                        </div>
+                    </div>
+                    <div class="mt-0.5 grid flex-1 grid-cols-2 gap-1">
+                        <div class="rounded border border-zinc-100 bg-zinc-50"></div>
+                        <div class="rounded border border-zinc-100 bg-zinc-50"></div>
+                        <div class="rounded border border-zinc-100 bg-zinc-50"></div>
+                        <div class="rounded border border-zinc-100 bg-zinc-50"></div>
+                    </div>
+                </div>
             } @else if (renderTemplate().sections?.length) {
                 <div #frame class="report-template-thumb__frame rounded-md shadow-md ring-1 ring-black/10">
                     <div class="report-template-thumb__sheet" [style.width.mm]="pageWidthMm()" [style.transform]="sheetScale()">

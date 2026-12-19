@@ -14516,6 +14516,7 @@
         "sampleBadge": "Dados simulados",
         "previewError": "Não foi possível renderizar a pré-visualização.",
         "builderBanner": "Construtor de PDF Personalizado — arraste e personalize cada bloco.",
-        "switchToSystem": "Usar Verifik Padrão"
+        "switchToSystem": "Usar Verifik Padrão",
+        "insufficientCreditsToast": "Créditos insuficientes para gerar este relatório com marca branca (+$1.00 USD). Adicione créditos ou faça upgrade."
     }
 }
