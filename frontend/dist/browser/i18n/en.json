@@ -14448,6 +14448,7 @@
         "sampleBadge": "Sample data",
         "previewError": "Could not render dossier preview. Please try again.",
         "builderBanner": "Custom PDF Builder — drag, resize, and style blocks freely.",
-        "switchToSystem": "Use Verifik Default"
+        "switchToSystem": "Use Verifik Default",
+        "insufficientCreditsToast": "Insufficient credits to generate this report with white-label branding (+$1.00 USD). Add credits or upgrade your plan."
     }
 }

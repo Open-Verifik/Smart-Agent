@@ -14516,6 +14516,7 @@
         "sampleBadge": "示例数据",
         "previewError": "无法生成报告预览，请重试。",
         "builderBanner": "自定义 PDF 构建器 — 自由拖拽、调整大小并设置样式。",
-        "switchToSystem": "使用 Verifik 默认"
+        "switchToSystem": "使用 Verifik 默认",
+        "insufficientCreditsToast": "余额不足，无法使用白标品牌生成此报告（+$1.00 USD）。请充值积分或升级套餐。"
     }
 }

@@ -14516,6 +14516,7 @@
         "sampleBadge": "サンプルデータ",
         "previewError": "プレビューを読み込めませんでした。",
         "builderBanner": "カスタム PDF ビルダー — ブロックを自由に配置・編集できます。",
-        "switchToSystem": "Verifik 標準を使用"
+        "switchToSystem": "Verifik 標準を使用",
+        "insufficientCreditsToast": "ホワイトラベル付きレポート生成に必要なクレジットが不足しています（+$1.00 USD）。クレジットを追加するかプランをアップグレードしてください。"
     }
 }
