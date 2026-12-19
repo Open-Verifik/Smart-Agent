@@ -1,6 +1,14 @@
 import { computed, Injectable, signal } from '@angular/core';
 import { AppFeature, BatchConfiguration, SmartBatch, SmartBatchExecutor } from '../smart-batch.service';
-import { ReportHeaderLogo, ReportSection, ReportSheetImage, SmartReportTemplate } from '../smart-report.service';
+import {
+    defaultSystemBranding,
+    ReportHeaderLogo,
+    ReportRenderMode,
+    ReportSection,
+    ReportSheetImage,
+    SmartReportTemplate,
+    SystemReportBranding,
+} from '../smart-report.service';
 import {
     defaultScoreSettings,
     defaultThemeTokens,
@@ -61,6 +69,9 @@ export class VisitaGuideStateService {
     reportTitle = signal('');
     /** Active cover direction. Freeform templates ignore it until a theme block is on the sheet. */
     reportTheme = signal<ReportThemeId>('premium_dark');
+    /** Option A (`system_dossier`, default for new reports) vs Option B (`builder`). */
+    renderMode = signal<ReportRenderMode>('system_dossier');
+    systemBranding = signal<SystemReportBranding>(defaultSystemBranding());
     themeTokens = signal<ReportThemeTokens>(defaultThemeTokens('premium_dark'));
     scoreSettings = signal<ScoreSettings>({ ...defaultScoreSettings(), enabled: false });
     primaryColor = signal('#0f172a');
@@ -231,6 +242,8 @@ export class VisitaGuideStateService {
         this.layoutSections.set([]);
         this.reportTitle.set('');
         this.reportTheme.set('premium_dark');
+        this.renderMode.set('system_dossier');
+        this.systemBranding.set(defaultSystemBranding());
         this.themeTokens.set(defaultThemeTokens('premium_dark'));
         this.scoreSettings.set({ ...defaultScoreSettings(), enabled: false });
         this.primaryColor.set('#0f172a');
