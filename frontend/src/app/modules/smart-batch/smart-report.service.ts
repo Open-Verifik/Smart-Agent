@@ -408,6 +408,7 @@ export interface SmartReportTemplate {
     /** Option A (`system_dossier`) locked layout vs Option B (`builder`) drag-and-drop canvas. */
     renderMode?: ReportRenderMode;
     systemBranding?: SystemReportBranding | null;
+    language?: 'es' | 'en' | 'pt';
     themeTokens?: ReportThemeTokens;
     /**
      * `percent` (default) or `unit`. Mirrors `scoreSettings.format` on the wire
@@ -603,6 +604,7 @@ export const TEMPLATE_WRITE_KEYS = [
     'reportTheme',
     'renderMode',
     'systemBranding',
+    'language',
     'themeTokens',
     'scoreScale',
     'scoreSettings',

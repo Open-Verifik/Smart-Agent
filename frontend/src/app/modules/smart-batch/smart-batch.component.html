@@ -1059,7 +1059,7 @@
                             [srcdoc]="previewHtmlDoc()"
                             class="h-[68vh] w-full rounded-xl border border-stone-200 bg-white shadow-sm dark:border-gray-800"
                         ></iframe>
-                    } @else if (preview.reportTheme && preview.thumbnail?.image) {
+                    } @else if ((preview.reportTheme || preview.renderMode === 'system_dossier') && preview.thumbnail?.image) {
                         <div class="flex justify-center">
                             <img
                                 [src]="preview.thumbnail!.image"
