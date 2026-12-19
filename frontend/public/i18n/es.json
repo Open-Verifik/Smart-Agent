@@ -7800,6 +7800,27 @@
             "noFolderResults": "No hay carpetas ni endpoints guardados que coincidan",
             "folderActions": "Acciones de carpeta para {{name}}"
         },
+        "subscriptionLock": {
+            "badge": "PRO",
+            "badgeTooltip": "Endpoint premium. Requiere una suscripción y la aprobación de Verifik.",
+            "title": "Endpoint premium",
+            "titleSubscribed": "Falta la activación",
+            "errorTitle": "Se requiere suscripción",
+            "body": "Este es un endpoint premium. Necesita una suscripción activa — desde el plan Basic a USD 129 al mes — y la aprobación de Verifik antes de poder enviar solicitudes.",
+            "bodySubscribed": "Tu suscripción está activa. Verifik aún debe aprobar el acceso a este endpoint premium antes de que puedas enviar solicitudes.",
+            "viewPlan": "Ver plan Basic · USD 129/mes",
+            "viewPlans": "Ver planes",
+            "requestAccess": "Solicitar acceso",
+            "lockedSend": "Bloqueado",
+            "alternativeLead": "Puedes usar {{name}} ({{method}} {{path}}) sin esta suscripción.",
+            "alternativeAction": "Abrir alternativa",
+            "ticketTitle": "Solicitar acceso a {{name}}",
+            "ticketMessage": "Solicito la activación del endpoint premium {{name}} ({{code}}, {{method}} {{path}}) para esta cuenta.\n\nEste endpoint requiere una suscripción activa (plan Basic desde USD 129 al mes) y la aprobación de Verifik.",
+            "ticketMessageSubscribed": "Esta cuenta ya tiene una suscripción de pago activa. Solicito la aprobación de acceso al endpoint premium {{name}} ({{code}}, {{method}} {{path}}).",
+            "alternatives": {
+                "runtVehicleByPlate": "RUNT Vehículo por placa y documento del propietario"
+            }
+        },
         "requestEditor": {
             "title": "Solicitud",
             "send": "Enviar",

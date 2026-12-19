@@ -33,6 +33,8 @@ import {
     normalizeImageDataUrl,
     redactAuditImages,
 } from '../postman-audit-image.util';
+import { readSubscriptionRequiredError } from '../postman-subscription-access.util';
+import { PostmanSubscriptionLockCardComponent } from '../subscription-lock/postman-subscription-lock-card.component';
 
 /** Stable numeric string for endpoint price display (same idea as Postman request editor). */
 function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
@@ -45,7 +47,7 @@ function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
 @Component({
   selector: 'postman-response-viewer',
   standalone: true,
-  imports: [CommonModule, JsonTableComponent, RouterModule, MatButtonModule, MatIconModule, MatTooltipModule, TranslocoPipe],
+  imports: [CommonModule, JsonTableComponent, RouterModule, MatButtonModule, MatIconModule, MatTooltipModule, TranslocoPipe, PostmanSubscriptionLockCardComponent],
   host: { class: 'flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden' },
   template: `
     <div
@@ -449,6 +451,14 @@ function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
             </div>
 
             <ng-template #endpointOutOfServiceOrGeneric>
+              <div *ngIf="subscriptionRequiredError(); else endpointOutOfServiceOnly" class="max-w-full">
+                <postman-subscription-lock-card
+                  [endpoint]="selectedEndpoint()"
+                  [errorView]="subscriptionRequiredError()"
+                />
+              </div>
+
+              <ng-template #endpointOutOfServiceOnly>
               <div
                 *ngIf="endpointOutOfServiceError(); else genericExplorerError"
                 class="rounded-xl border border-amber-200/90 bg-amber-50/90 dark:border-amber-900/50 dark:bg-amber-950/30 p-4 max-w-full shadow-sm"
@@ -534,6 +544,7 @@ function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
                     >
                   </details>
                 </div>
+              </ng-template>
               </ng-template>
             </ng-template>
           </ng-container>
@@ -1024,6 +1035,9 @@ export class ResponseViewerComponent {
 
     return code === 'FORBIDDEN' && mentionsCreditsIssue;
   });
+
+  /** Premium-endpoint 403 (`subscription_required` or the legacy no-access message). */
+  subscriptionRequiredError = computed(() => readSubscriptionRequiredError(this.error()));
 
   /**
    * True when the official source returned Endpoint_out_of_service.
