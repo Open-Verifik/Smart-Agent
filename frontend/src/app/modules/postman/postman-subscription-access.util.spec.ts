@@ -71,6 +71,24 @@ describe('postman subscription access', () => {
         expect(view?.featureName).toBe('RUNT vehicle by plate only');
         expect(view?.message).toContain('Verifik approval');
 
+        const backendPayload = {
+            status: 403,
+            error: {
+                code: 'FORBIDDEN',
+                reason: 'subscription_required',
+                message:
+                    'This is a premium endpoint. It requires an active subscription, starting with the Basic plan at USD 129/month, and access approval from Verifik. Request access to enable this feature on your account.',
+                featureCode: 'colombia_api_runt_vehicle_by_plate_only',
+                featureName: 'RUNT Vehicle by Plate Only',
+                canRequestAccess: true,
+            },
+        };
+        const backendView = readSubscriptionRequiredError(backendPayload);
+        expect(backendView?.code).toBe('subscription_required');
+        expect(backendView?.featureCode).toBe('colombia_api_runt_vehicle_by_plate_only');
+        expect(backendView?.featureName).toBe('RUNT Vehicle by Plate Only');
+        expect(backendView?.message).toContain('Basic plan at USD 129/month');
+
         const legacy = {
             status: 403,
             error: {

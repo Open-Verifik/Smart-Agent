@@ -267,6 +267,8 @@ export class PostmanService {
         this.layoutLoading.set(true);
         this.layoutError.set(null);
         this._featureCache.clear();
+        this._clientAccessByCode.clear();
+        this._accessLookupInflight.clear();
         const scope = countries?.length ? countries : catalogCountryScope(this.selectedCountry());
         this._requestedScopeKey = countryCacheKey(scope);
 
