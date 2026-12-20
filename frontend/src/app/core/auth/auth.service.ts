@@ -193,6 +193,7 @@ export class AuthService {
             localStorage.removeItem('x402_encryption_method');
             localStorage.removeItem('x402_encryption_salt');
             localStorage.removeItem('x402_credential_id');
+            localStorage.removeItem('x402_pin_lock');
             localStorage.removeItem('lastWalletAddress');
         }
 
