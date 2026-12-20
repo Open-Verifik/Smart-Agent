@@ -90,6 +90,7 @@ import {
 import { mergeParamsFromDocs } from './postman-docs-params.util';
 import postmanEndpointsIo from './postman-endpoints-io.json';
 import { postmanEndpointDetailCache } from './postman-endpoint-detail.cache';
+import { endpointNeedsSubscriptionUpgrade } from './postman-subscription-access.util';
 import { isClientVisibleBatchDependencyField } from '../smart-batch/smart-batch-dependency.constants';
 
 @Injectable({
@@ -194,6 +195,12 @@ export class PostmanService {
     private _featureCache = new Map<string, ApiEndpoint[]>();
     private _loadedScopeKey = '';
     private _requestedScopeKey = '';
+    /** code → access flags from my-list or one batched GET /v2/app-features/by-codes. */
+    private _clientAccessByCode = new Map<
+        string,
+        { requiresClientFeature: boolean; clientHasAccess: boolean }
+    >();
+    private _accessLookupInflight = new Set<string>();
 
     constructor(private _httpClient: HttpClient) {
         this.loadExplorerData();
@@ -260,6 +267,8 @@ export class PostmanService {
         this.layoutLoading.set(true);
         this.layoutError.set(null);
         this._featureCache.clear();
+        this._clientAccessByCode.clear();
+        this._accessLookupInflight.clear();
         const scope = countries?.length ? countries : catalogCountryScope(this.selectedCountry());
         this._requestedScopeKey = countryCacheKey(scope);
 
@@ -453,16 +462,151 @@ export class PostmanService {
             folders: this.layoutFolders(),
             endpoints: this.layoutEndpointsRaw(),
         });
-        const scoped = withLayout.filter((endpoint) =>
-            countries.some((country) => endpointMatchesCountryFilter(endpoint.country, country))
+        const scoped = this._withRememberedAccess(
+            withLayout.filter((endpoint) =>
+                countries.some((country) => endpointMatchesCountryFilter(endpoint.country, country))
+            )
         );
         const cacheKey = countryCacheKey(countries);
-        this._featureCache.set(cacheKey, scoped);
+        this._rememberAccessFromFeatures(catalogFeatures);
+        const annotated = this._withRememberedAccess(scoped);
+        this._featureCache.set(cacheKey, annotated);
+        this._lookupMissingClientAccess(annotated);
         if (cacheKey !== this._requestedScopeKey) {
             return;
         }
         this._loadedScopeKey = cacheKey;
-        this._setEndpointsFromCatalog(scoped);
+        this._setEndpointsFromCatalog(annotated);
+    }
+
+    /**
+     * Copies requiresClientFeature / clientHasAccess off catalog rows so a later
+     * by-codes call is skipped when my-list already included them.
+     */
+    private _rememberAccessFromFeatures(
+        features: Array<{ code?: string; requiresClientFeature?: boolean; clientHasAccess?: boolean }>
+    ): void {
+        for (const row of features) {
+            if (typeof row?.code !== 'string' || !row.code) continue;
+            if (typeof row.clientHasAccess === 'boolean') {
+                this._clientAccessByCode.set(row.code, {
+                    requiresClientFeature: row.requiresClientFeature === true,
+                    clientHasAccess: row.clientHasAccess,
+                });
+                continue;
+            }
+            // Gated, but this payload did not say whether the client has the grant.
+            // Leave it unknown so one by-codes batch can fill clientHasAccess.
+            if (row.requiresClientFeature === true) continue;
+            if (row.requiresClientFeature === false) {
+                this._clientAccessByCode.set(row.code, {
+                    requiresClientFeature: false,
+                    clientHasAccess: true,
+                });
+            }
+        }
+    }
+
+    private _withRememberedAccess(endpoints: ApiEndpoint[]): ApiEndpoint[] {
+        if (!this._clientAccessByCode.size) return endpoints;
+        return endpoints.map((endpoint) => {
+            if (!endpoint.code) return endpoint;
+            const access = this._clientAccessByCode.get(endpoint.code);
+            if (!access) return endpoint;
+            return { ...endpoint, ...access };
+        });
+    }
+
+    /**
+     * One batched lookup (chunks of 80, the by-codes cap) for codes the catalog
+     * list did not already annotate. Never one request per endpoint.
+     */
+    private _lookupMissingClientAccess(endpoints: ApiEndpoint[]): void {
+        if (!this._canUseWorkspacePostmanApis()) return;
+
+        const missing = [
+            ...new Set(
+                endpoints
+                    .map((endpoint) => endpoint.code)
+                    .filter((code): code is string => !!code && !this._clientAccessByCode.has(code) && !this._accessLookupInflight.has(code))
+            ),
+        ];
+        if (!missing.length) return;
+
+        for (const code of missing) {
+            this._accessLookupInflight.add(code);
+        }
+
+        const chunks: string[][] = [];
+        for (let index = 0; index < missing.length; index += 80) {
+            chunks.push(missing.slice(index, index + 80));
+        }
+
+        forkJoin(
+            chunks.map((chunk) =>
+                this._httpClient
+                    .get<unknown>(`${this._apiUrl()}/v2/app-features/by-codes`, {
+                        headers: this._authHeaders(),
+                        params: { codes: chunk.join(',') },
+                    })
+                    .pipe(
+                        map((payload) => ({ ok: true as const, codes: chunk, rows: extractFeatureRows(payload) })),
+                        catchError((err) => {
+                            console.error('Failed to resolve app-feature access by codes', err);
+                            return of({ ok: false as const, codes: chunk, rows: [] as any[] });
+                        })
+                    )
+            )
+        ).subscribe((results) => {
+            for (const result of results) {
+                for (const code of result.codes) {
+                    this._accessLookupInflight.delete(code);
+                }
+                if (!result.ok) continue;
+
+                const byCode = new Map<string, any>();
+                for (const row of result.rows) {
+                    if (typeof row?.code === 'string' && row.code) {
+                        byCode.set(row.code, row);
+                    }
+                }
+                for (const code of result.codes) {
+                    const row = byCode.get(code);
+                    this._clientAccessByCode.set(code, {
+                        requiresClientFeature: row?.requiresClientFeature === true,
+                        clientHasAccess: row ? row.clientHasAccess === true : true,
+                    });
+                }
+            }
+
+            if (!results.some((result) => result.ok)) return;
+
+            for (const [key, list] of this._featureCache) {
+                this._featureCache.set(key, this._withRememberedAccess(list));
+            }
+            const liveKey = this._loadedScopeKey;
+            const live = liveKey ? this._featureCache.get(liveKey) : undefined;
+            if (live) {
+                this._setEndpointsFromCatalog(live);
+            } else {
+                this.endpoints.update((list) => this._withRememberedAccess(list));
+                this.selectedEndpoint.update((current) =>
+                    current ? this._withRememberedAccess([current])[0] : current
+                );
+            }
+        });
+    }
+
+    private _subscriptionAccessFields(
+        primary: ApiEndpoint,
+        fallback?: ApiEndpoint | null
+    ): Pick<ApiEndpoint, 'requiresClientFeature' | 'clientHasAccess'> {
+        const requires = primary.requiresClientFeature ?? fallback?.requiresClientFeature;
+        const access = primary.clientHasAccess ?? fallback?.clientHasAccess;
+        return {
+            ...(typeof requires === 'boolean' ? { requiresClientFeature: requires } : {}),
+            ...(typeof access === 'boolean' ? { clientHasAccess: access } : {}),
+        };
     }
 
     private _setEndpointsFromCatalog(withLayout: ApiEndpoint[]): void {
@@ -480,6 +624,7 @@ export class PostmanService {
                 dependencies: current.dependencies?.length
                     ? current.dependencies
                     : match.dependencies,
+                ...this._subscriptionAccessFields(match, current),
             };
         });
     }
@@ -748,6 +893,12 @@ export class PostmanService {
                 : '',
             description: feature.description,
             estimatedCost: feature.price ?? 0,
+            ...(typeof feature.requiresClientFeature === 'boolean'
+                ? { requiresClientFeature: feature.requiresClientFeature }
+                : {}),
+            ...(typeof feature.clientHasAccess === 'boolean'
+                ? { clientHasAccess: feature.clientHasAccess }
+                : {}),
             headers: [
                 { key: 'Content-Type', value: 'application/json' },
                 {
@@ -1194,6 +1345,7 @@ export class PostmanService {
                     headers: current.headers?.length ? current.headers : hydrated.headers,
                     params: this._mergeEndpointParams(current.params, hydrated.params),
                     body: current.body ?? hydrated.body,
+                    ...this._subscriptionAccessFields(hydrated, current),
                 });
             });
             if (!hydrated.docs) return;
@@ -1219,6 +1371,9 @@ export class PostmanService {
                       null,
                       2
                   );
+        if (endpointNeedsSubscriptionUpgrade(prepared)) {
+            return;
+        }
         if (getPostmanRequestValidationIssues(prepared, postDraft).length > 0) {
             return;
         }

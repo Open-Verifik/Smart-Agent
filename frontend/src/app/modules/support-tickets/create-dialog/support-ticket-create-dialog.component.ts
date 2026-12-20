@@ -6,7 +6,7 @@ import {
     Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -21,6 +21,16 @@ import { SupportTicketApiPickerComponent } from '../api-picker/support-ticket-ap
 import { SupportTicketService } from '../support-ticket.service';
 import { getVerifikAccount } from 'app/modules/settings/utils/settings-business-user.util';
 import type { SupportTicketCategory, SupportTicketFormData, SupportTicketPriority } from '../support-ticket.types';
+
+/** Optional values when another screen opens the ticket dialog already filled in. */
+export interface SupportTicketCreatePrefill {
+    title?: string;
+    category?: SupportTicketCategory;
+    priority?: SupportTicketPriority;
+    subject?: string;
+    api?: string;
+    message?: string;
+}
 
 @Component({
     selector: 'app-support-ticket-create-dialog',
@@ -44,6 +54,9 @@ import type { SupportTicketCategory, SupportTicketFormData, SupportTicketPriorit
 export class SupportTicketCreateDialogComponent implements OnDestroy {
     private readonly _fb = inject(FormBuilder);
     private readonly _dialogRef = inject(MatDialogRef<SupportTicketCreateDialogComponent>);
+    private readonly _prefill = inject<SupportTicketCreatePrefill | null>(MAT_DIALOG_DATA, {
+        optional: true,
+    });
     private readonly _supportTickets = inject(SupportTicketService);
     private readonly _attachments = inject(AttachmentService);
 
@@ -87,6 +100,28 @@ export class SupportTicketCreateDialogComponent implements OnDestroy {
         cat.valueChanges.pipe(takeUntil(this._unsubscribeAll)).subscribe(() => this._syncValidatorsForCategory());
 
         this._syncValidatorsForCategory();
+        this._applyPrefill();
+    }
+
+    private _applyPrefill(): void {
+        const data = this._prefill;
+        if (!data) return;
+
+        if (data.category) {
+            this.form.controls.category.setValue(data.category);
+        }
+
+        this.form.patchValue({
+            title: data.title ?? this.form.controls.title.value,
+            priority: data.priority ?? this.form.controls.priority.value,
+            message: data.message ?? this.form.controls.message.value,
+            ...(data.category === 'smartCheck'
+                ? {
+                      subject: data.subject ?? '',
+                      api: data.api ?? '',
+                  }
+                : {}),
+        });
     }
 
     ngOnDestroy(): void {
