@@ -23,7 +23,8 @@ export const VERIFIK_MCP_CONFIG = {
     },
     envDefaults: {
         apiBaseProduction: 'https://api.verifik.co',
-        apiBaseStaging: 'https://sandbox-api.verifik.co',
+        // Public sandbox app. Its /v2, /v3, and /api routes proxy to the internal API.
+        apiBaseStaging: 'https://sandbox.verifik.co',
         smartcheckOnly: 'true',
         smartcheckOnlyOff: 'false',
     },
