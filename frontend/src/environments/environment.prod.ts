@@ -15,7 +15,10 @@ const isSandbox = (): boolean => {
 
 const sameOrigin = (): string => (typeof window === 'undefined' ? '' : window.location.origin);
 
-const STAGING_API_URL = 'https://sandbox-api.verifik.co';
+// Public staging API. ai.verifik.co and app.verifik.co ship this file.
+// Forge staging (`npm run build:staging`) uses environment.staging.ts so the
+// internal sandbox API host is not compiled into the production bundle.
+const STAGING_API_URL = 'https://staging-api.verifik.co';
 const STAGING_APP_URL = 'https://staging.verifik.co';
 const PRODUCTION_API_URL = 'https://api.verifik.co';
 
