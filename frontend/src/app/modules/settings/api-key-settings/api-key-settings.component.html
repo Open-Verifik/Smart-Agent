@@ -24,12 +24,12 @@
                     {{ t('settings.api_key.security_eyebrow') }}
                 </p>
                 <h1
-                    class="text-2xl font-semibold tracking-tight text-stone-950 dark:text-white md:text-3xl"
+                    class="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white md:text-3xl"
                 >
                     {{ t('settings.api_key.title') }}
                 </h1>
                 <p
-                    class="mt-2 max-w-2xl text-sm leading-6 text-stone-500 dark:text-stone-400 md:text-base"
+                    class="mt-2 max-w-2xl text-sm leading-6 text-zinc-500 dark:text-zinc-400 md:text-base"
                 >
                     {{ t('settings.api_key.subtitle') }}
                 </p>
@@ -38,15 +38,15 @@
                 <button
                     *ngIf="mcpSetupEnabled"
                     type="button"
-                    class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-indigo-500"
+                    class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                     (click)="openMcpSetupFull()"
                 >
-                    <mat-icon class="!h-4 !w-4 !text-base">hub</mat-icon>
+                    <mat-icon class="!h-4 !w-4 !text-base !text-white dark:!text-zinc-900">hub</mat-icon>
                     {{ t('settings.api_key.mcp.setup_cta') }}
                 </button>
                 <button
                     type="button"
-                    class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 text-sm font-medium text-stone-700 shadow-sm transition hover:-translate-y-0.5 hover:border-stone-300 hover:shadow dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200"
+                    class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                     (click)="openHelp('overview')"
                 >
                     <mat-icon class="!h-4 !w-4 !text-base">help_outline</mat-icon>
@@ -87,10 +87,10 @@
                             </code>
                             <button
                                 type="button"
-                                class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-stone-950 px-4 text-sm font-semibold text-white transition hover:bg-stone-800 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200"
+                                class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                                 (click)="copyToken()"
                             >
-                                <mat-icon class="!h-4 !w-4 !text-base">content_copy</mat-icon>
+                                <mat-icon class="!h-4 !w-4 !text-base !text-white dark:!text-zinc-900">content_copy</mat-icon>
                                 {{ t('settings.api_key.copy_new_token') }}
                             </button>
                         </div>
@@ -125,61 +125,61 @@
 
             <section
                 *ngIf="savedTokens.length"
-                class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900/70"
+                class="overflow-hidden rounded-2xl border border-zinc-200/85 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90"
             >
-                <div class="border-b border-stone-200/80 p-5 dark:border-gray-800 md:p-6">
-                    <h2 class="text-base font-semibold text-stone-950 dark:text-white">
+                <div class="border-b border-zinc-200/80 p-5 dark:border-zinc-800 md:p-6">
+                    <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
                         {{ t('settings.api_key.saved_tokens_title') }}
                     </h2>
-                    <p class="mt-1 text-sm leading-6 text-stone-500 dark:text-stone-400">
+                    <p class="mt-1 text-sm leading-6 text-zinc-500 dark:text-zinc-400">
                         {{ t('settings.api_key.saved_tokens_subtitle') }}
                     </p>
                     <p
-                        class="mt-3 flex items-start gap-2 text-sm leading-6 text-stone-500 dark:text-stone-400"
+                        class="mt-3 flex items-start gap-2 text-sm leading-6 text-zinc-500 dark:text-zinc-400"
                     >
-                        <mat-icon class="mt-0.5 shrink-0 !h-4 !w-4 !text-base text-stone-400"
+                        <mat-icon class="mt-0.5 shrink-0 !h-4 !w-4 !text-base text-zinc-400"
                             >info</mat-icon
                         >
                         <span>{{ t('settings.api_key.usage_hint') }}</span>
                     </p>
                     <div
                         *ngIf="showNewListNote"
-                        class="new-list-note relative mt-4 overflow-hidden rounded-2xl border border-indigo-100/80 shadow-sm dark:border-indigo-900/40"
+                        class="new-list-note relative mt-4 overflow-hidden rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white shadow-sm dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900"
                     >
                         <div class="new-list-note__blob new-list-note__blob--tr" aria-hidden="true"></div>
                         <div class="new-list-note__blob new-list-note__blob--bl" aria-hidden="true"></div>
                         <div class="relative z-10 flex items-start gap-3 p-4">
                             <div
-                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/30"
+                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-white shadow-sm dark:bg-zinc-100 dark:text-zinc-900"
                             >
-                                <mat-icon class="!h-5 !w-5 !text-xl text-white">auto_awesome</mat-icon>
+                                <mat-icon class="!h-5 !w-5 !text-xl !text-white dark:!text-zinc-900">auto_awesome</mat-icon>
                             </div>
                             <div class="min-w-0">
                                 <span
-                                    class="inline-flex items-center rounded-full border border-indigo-500/25 bg-indigo-500/[0.08] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:border-indigo-400/30 dark:bg-indigo-400/10 dark:text-indigo-300"
+                                    class="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:border-indigo-900/70 dark:bg-indigo-950/50 dark:text-indigo-300"
                                 >
                                     {{ t('settings.api_key.new_list_badge') }}
                                 </span>
-                                <p class="mt-1 text-sm leading-relaxed text-gray-600 dark:text-slate-400">
+                                <p class="mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
                                     {{ t('settings.api_key.new_list_legend') }}
                                 </p>
                             </div>
                         </div>
                     </div>
                 </div>
-                <ul class="divide-y divide-stone-200/80 dark:divide-gray-800">
+                <ul class="divide-y divide-zinc-200/80 dark:divide-zinc-800">
                     <li *ngFor="let row of savedTokens" class="p-5 md:p-6">
                         <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <ng-container *ngIf="editingAliasId !== row._id; else aliasEditor">
-                                        <h3 class="text-sm font-semibold text-stone-950 dark:text-white">
+                                        <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">
                                             {{ row.alias }}
                                         </h3>
                                         <button
                                             *hasStaffPermission="'apiKeys.create'"
                                             type="button"
-                                            class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-stone-200 text-stone-500 transition hover:bg-stone-50 hover:text-stone-800 dark:border-gray-700 dark:text-stone-400 dark:hover:bg-gray-800 dark:hover:text-stone-100"
+                                            class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-zinc-200 text-zinc-500 transition hover:bg-zinc-50 hover:text-zinc-800 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                                             (click)="startAliasEdit(row)"
                                             [attr.aria-label]="t('settings.api_key.edit_alias')"
                                             [matTooltip]="t('settings.api_key.edit_alias')"
@@ -189,7 +189,7 @@
                                     </ng-container>
                                     <ng-template #aliasEditor>
                                         <input
-                                            class="min-h-9 min-w-0 flex-1 rounded-xl border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-900 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                                            class="min-h-9 min-w-0 flex-1 rounded-xl border border-zinc-300 bg-white px-3 text-sm font-semibold text-zinc-900 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                                             [value]="aliasDraft"
                                             maxlength="120"
                                             (input)="onAliasDraftInput($event)"
@@ -197,7 +197,7 @@
                                         />
                                         <button
                                             type="button"
-                                            class="inline-flex min-h-9 items-center justify-center rounded-xl bg-stone-950 px-3 text-xs font-semibold text-white dark:bg-white dark:text-gray-950"
+                                            class="inline-flex min-h-9 items-center justify-center rounded-xl bg-zinc-900 px-3 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                                             (click)="saveAlias(row)"
                                             [disabled]="savingAliasId === row._id"
                                         >
@@ -205,7 +205,7 @@
                                         </button>
                                         <button
                                             type="button"
-                                            class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-stone-500"
+                                            class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-zinc-500"
                                             (click)="cancelAliasEdit()"
                                         >
                                             <mat-icon class="!h-4 !w-4 !text-base">close</mat-icon>
@@ -222,12 +222,12 @@
                                         [ngClass]="{
                                             'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/30 dark:text-emerald-300':
                                                 savedTokenLabel(row) === 'active',
-                                            'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/70 dark:bg-amber-950/30 dark:text-amber-300':
+                                            'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-900/70 dark:bg-indigo-950/40 dark:text-indigo-300':
                                                 savedTokenLabel(row) === 'expiring',
-                                            'border-red-200 bg-red-50 text-red-700 dark:border-red-900/70 dark:bg-red-950/30 dark:text-red-300':
+                                            'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/70 dark:bg-rose-950/30 dark:text-rose-300':
                                                 savedTokenLabel(row) === 'expired' ||
                                                 savedTokenLabel(row) === 'revoked',
-                                            'border-stone-200 bg-stone-50 text-stone-600 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-300':
+                                            'border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300':
                                                 savedTokenLabel(row) === 'unknown',
                                         }"
                                     >
@@ -236,13 +236,13 @@
                                 </div>
                                 <p
                                     *ngIf="row.staff?.name"
-                                    class="mt-1 text-xs text-stone-500 dark:text-stone-400"
+                                    class="mt-1 text-xs text-zinc-500 dark:text-zinc-400"
                                 >
                                     {{ t('settings.api_key.issued_by', { name: row.staff.name }) }}
                                 </p>
                                 <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
                                     <code
-                                        class="block min-w-0 flex-1 break-all rounded-xl border border-stone-800 bg-stone-950 px-4 py-3 font-mono text-xs leading-relaxed text-stone-200"
+                                        class="block min-w-0 flex-1 break-all rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 font-mono text-xs leading-relaxed text-zinc-200"
                                     >
                                         {{
                                             tokenMatchesBrowser(row) && !row.revokedAt && !hidePassword
@@ -256,7 +256,7 @@
                                     >
                                         <button
                                             type="button"
-                                            class="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-stone-200 px-4 text-stone-700 transition hover:bg-stone-50 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800 sm:flex-none"
+                                            class="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-zinc-200 px-4 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800 sm:flex-none"
                                             (click)="hidePassword = !hidePassword"
                                             [matTooltip]="
                                                 hidePassword
@@ -270,7 +270,7 @@
                                         </button>
                                         <button
                                             type="button"
-                                            class="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-stone-200 px-4 text-stone-700 transition hover:bg-stone-50 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800 sm:flex-none"
+                                            class="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-zinc-200 px-4 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800 sm:flex-none"
                                             (click)="copySavedToken(row)"
                                             [matTooltip]="t('settings.api_key.copy_token')"
                                         >
@@ -280,7 +280,7 @@
                                 </div>
                                 <p
                                     *ngIf="!tokenMatchesBrowser(row) || row.revokedAt"
-                                    class="mt-2 text-xs leading-5 text-stone-500 dark:text-stone-400"
+                                    class="mt-2 text-xs leading-5 text-zinc-500 dark:text-zinc-400"
                                 >
                                     {{ t('settings.api_key.copy_unavailable') }}
                                 </p>
@@ -288,26 +288,26 @@
                             <div class="grid shrink-0 gap-3 sm:grid-cols-2 md:w-64 md:grid-cols-1">
                                 <div>
                                     <p
-                                        class="text-xs font-semibold uppercase tracking-[0.16em] text-stone-400 dark:text-stone-500"
+                                        class="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-500"
                                     >
                                         {{ t('settings.api_key.created_label') }}
                                     </p>
-                                    <p class="mt-1 text-sm font-semibold text-stone-900 dark:text-white">
+                                    <p class="mt-1 text-sm font-semibold text-zinc-900 dark:text-white tabular-nums">
                                         {{ row.createdAt ? formatDate(row.createdAt) : '' }}
                                     </p>
                                 </div>
                                 <div>
                                     <p
-                                        class="text-xs font-semibold uppercase tracking-[0.16em] text-stone-400 dark:text-stone-500"
+                                        class="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-500"
                                     >
                                         {{ t('settings.api_key.expires_label') }}
                                     </p>
-                                    <p class="mt-1 text-sm font-semibold text-stone-900 dark:text-white">
+                                    <p class="mt-1 text-sm font-semibold text-zinc-900 dark:text-white tabular-nums">
                                         {{ formatDate(row.expiresAt) }}
                                     </p>
                                     <p
                                         *ngIf="savedTokenRemainingDays(row) !== null"
-                                        class="mt-0.5 text-xs text-stone-500 dark:text-stone-400"
+                                        class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400 tabular-nums"
                                     >
                                         {{
                                             savedTokenLabel(row) === 'expired' ||
@@ -331,10 +331,10 @@
                                 <button
                                     *ngIf="tokenMatchesBrowser(row) && !row.revokedAt"
                                     type="button"
-                                    class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-stone-950 px-4 text-sm font-semibold text-white transition hover:bg-stone-800 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200"
+                                    class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                                     (click)="copySavedToken(row)"
                                 >
-                                    <mat-icon class="!h-4 !w-4 !text-base">content_copy</mat-icon>
+                                    <mat-icon class="!h-4 !w-4 !text-base !text-white dark:!text-zinc-900">content_copy</mat-icon>
                                     {{ t('settings.api_key.copy_token') }}
                                 </button>
                             </div>
@@ -343,11 +343,11 @@
                 </ul>
                 <div
                     *ngIf="hasMoreSavedTokens"
-                    class="border-t border-stone-200/80 p-5 dark:border-gray-800 md:p-6"
+                    class="border-t border-zinc-200/80 p-5 dark:border-zinc-800 md:p-6"
                 >
                     <button
                         type="button"
-                        class="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 transition hover:bg-stone-50 disabled:cursor-wait disabled:opacity-60 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-100 dark:hover:bg-gray-800"
+                        class="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-800 transition hover:bg-zinc-50 disabled:cursor-wait disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-800"
                         (click)="loadMoreSavedTokens()"
                         [disabled]="loadingMoreTokens"
                     >
@@ -358,7 +358,7 @@
 
             <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <section
-                    class="rounded-2xl border border-blue-200/80 bg-gradient-to-br from-blue-50/70 via-white to-white p-5 shadow-sm dark:border-blue-900/50 dark:from-blue-950/20 dark:via-gray-900/70 dark:to-gray-900/70 md:col-span-2 md:p-6"
+                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 md:col-span-2 md:p-6"
                 >
                     <div class="flex items-start justify-between gap-3">
                         <div class="flex items-start gap-3">
@@ -368,11 +368,11 @@
                                 <mat-icon>autorenew</mat-icon>
                             </div>
                             <div>
-                                <h3 class="text-base font-semibold text-stone-950 dark:text-white">
+                                <h3 class="text-base font-semibold text-zinc-900 dark:text-white">
                                     {{ t('settings.api_key.renew_token') }}
                                 </h3>
                                 <p
-                                    class="mt-1 text-sm leading-6 text-stone-500 dark:text-stone-400"
+                                    class="mt-1 text-sm leading-6 text-zinc-500 dark:text-zinc-400"
                                 >
                                     {{ t('settings.api_key.renew_description') }}
                                 </p>
@@ -388,7 +388,7 @@
                         </div>
                         <button
                             type="button"
-                            class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-stone-200 text-stone-500 transition hover:bg-stone-50 hover:text-stone-800 dark:border-gray-700 dark:text-stone-400 dark:hover:bg-gray-800 dark:hover:text-stone-100"
+                            class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-zinc-200 text-zinc-500 transition hover:bg-zinc-50 hover:text-zinc-800 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                             (click)="openHelp('extend')"
                             [matTooltip]="t('settings.api_key.help_label')"
                             [attr.aria-label]="t('settings.api_key.help_label')"
@@ -401,7 +401,7 @@
                         <button
                             *hasStaffPermission="'apiKeys.create'"
                             type="button"
-                            class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-stone-200 px-4 text-sm font-medium text-stone-800 transition hover:bg-stone-50 dark:border-gray-700 dark:text-stone-100 dark:hover:bg-gray-800"
+                            class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-zinc-200 px-4 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
                             (click)="toggleRenewPanel()"
                         >
                             <span>{{ t('settings.api_key.extend_validity') }}</span>
@@ -411,26 +411,26 @@
 
                     <div
                         *ngIf="showRenewPanel"
-                        class="mt-5 border-t border-blue-200/80 pt-5 dark:border-blue-900/40"
+                        class="mt-5 border-t border-zinc-200/80 pt-5 dark:border-zinc-800"
                     >
                         <p
-                            class="mb-4 flex items-start gap-2 rounded-xl border border-blue-200/90 bg-blue-50 px-4 py-3 text-sm leading-6 text-blue-950 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-100"
+                            class="mb-4 flex items-start gap-2 rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-4 py-3 text-sm leading-6 text-zinc-800 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 dark:text-zinc-100"
                         >
                             <mat-icon
-                                class="mt-0.5 shrink-0 !h-4 !w-4 !text-base text-blue-600 dark:text-blue-400"
+                                class="mt-0.5 shrink-0 !h-4 !w-4 !text-base text-indigo-600 dark:text-indigo-400"
                                 >info</mat-icon
                             >
                             <span>{{ t('settings.api_key.extend_new_token_notice') }}</span>
                         </p>
                         <label
                             for="renew-token-alias"
-                            class="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400"
+                            class="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
                         >
                             {{ t('settings.api_key.alias_label') }}
                         </label>
                         <input
                             id="renew-token-alias"
-                            class="mb-5 min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-900 shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                            class="mb-5 min-h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm font-semibold text-zinc-900 shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                             [value]="newTokenAlias"
                             maxlength="120"
                             [attr.placeholder]="t('settings.api_key.alias_placeholder')"
@@ -442,11 +442,11 @@
                             (keydown)="onExpirationKeydown($event)"
                         >
                             <legend
-                                class="text-xs font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+                                class="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400"
                             >
                                 {{ t('settings.api_key.select_expiration') }}
                             </legend>
-                            <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
+                            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                                 {{ t('settings.api_key.duration_helper') }}
                             </p>
                             <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -460,14 +460,14 @@
                                     class="api-key-duration-option relative flex min-h-24 flex-col items-start justify-between gap-3 rounded-xl border p-4 text-left transition"
                                     [ngClass]="
                                         selectedExpiration === option.value
-                                            ? 'is-selected border-blue-600 bg-blue-600 text-white shadow-md shadow-blue-600/15 dark:border-blue-400 dark:bg-blue-500 dark:text-white'
-                                            : 'border-stone-200 bg-white text-stone-700 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-950 dark:text-stone-200 dark:hover:border-blue-700'
+                                            ? 'is-selected border-zinc-900 bg-zinc-900 text-white shadow-sm dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
+                                            : 'border-zinc-200 bg-white text-zinc-700 hover:-translate-y-0.5 hover:border-zinc-400 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:border-zinc-600'
                                     "
                                 >
                                     <span
                                         class="flex w-full flex-wrap items-start justify-between gap-x-2 gap-y-1.5"
                                     >
-                                        <span class="min-w-0 text-base font-semibold leading-tight">
+                                        <span class="min-w-0 text-base font-semibold leading-tight tabular-nums">
                                             {{ t(option.durationKey) }}
                                         </span>
                                         <span
@@ -475,8 +475,8 @@
                                             class="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide whitespace-nowrap"
                                             [ngClass]="
                                                 selectedExpiration === option.value
-                                                    ? 'bg-white/20 text-white'
-                                                    : 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
+                                                    ? 'bg-white/20 text-white dark:bg-zinc-900/15 dark:text-zinc-900'
+                                                    : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
                                             "
                                         >
                                             {{ t(option.badgeKey) }}
@@ -490,7 +490,7 @@
                                     </span>
                                     <span
                                         *ngIf="selectedExpiration === option.value"
-                                        class="absolute bottom-3 right-3 flex h-6 w-6 items-center justify-center rounded-full bg-white text-blue-700 shadow-sm ring-1 ring-blue-100"
+                                        class="absolute bottom-3 right-3 flex h-6 w-6 items-center justify-center rounded-full bg-white text-zinc-900 shadow-sm dark:bg-zinc-900 dark:text-white"
                                     >
                                         <mat-icon class="!h-4 !w-4 !text-base !leading-4"
                                             >check</mat-icon
@@ -501,7 +501,7 @@
                         </fieldset>
 
                         <div
-                            class="api-key-expiry-preview mt-5 overflow-hidden rounded-2xl border border-stone-200 bg-stone-950 text-white shadow-lg dark:border-gray-700"
+                            class="api-key-expiry-preview mt-5 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 text-white shadow-sm"
                         >
                             <div
                                 class="grid gap-4 p-5 sm:grid-cols-[auto_1fr] sm:items-center md:p-6"
@@ -513,14 +513,14 @@
                                 </div>
                                 <div>
                                     <p
-                                        class="text-xs font-semibold uppercase tracking-[0.18em] text-stone-400"
+                                        class="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400"
                                     >
                                         {{ t('settings.api_key.new_expiration_preview') }}
                                     </p>
-                                    <p class="mt-1 text-xl font-semibold tracking-tight text-white">
+                                    <p class="mt-1 text-xl font-semibold tracking-tight text-white tabular-nums">
                                         {{ formatDate(selectedExpirationDate) }}
                                     </p>
-                                    <p class="mt-1 text-sm leading-6 text-stone-300">
+                                    <p class="mt-1 text-sm leading-6 text-zinc-300">
                                         {{
                                             t('settings.api_key.validity_starts_today', {
                                                 duration: t(selectedExpirationOption.durationKey),
@@ -531,9 +531,9 @@
                             </div>
                             <div
                                 *ngIf="isLongLivedSelection"
-                                class="flex items-start gap-2 border-t border-amber-400/20 bg-amber-400/10 px-5 py-3 text-xs leading-5 text-amber-100 md:px-6"
+                                class="flex items-start gap-2 border-t border-indigo-400/25 bg-indigo-500/15 px-5 py-3 text-xs leading-5 text-indigo-100 md:px-6"
                             >
-                                <mat-icon class="mt-0.5 shrink-0 !h-4 !w-4 !text-base"
+                                <mat-icon class="mt-0.5 shrink-0 !h-4 !w-4 !text-base text-indigo-300"
                                     >shield</mat-icon
                                 >
                                 {{ t('settings.api_key.long_lived_warning') }}
@@ -543,7 +543,7 @@
                         <div class="mt-5 flex flex-wrap justify-end gap-3">
                             <button
                                 type="button"
-                                class="inline-flex min-h-10 items-center justify-center rounded-xl px-4 text-sm font-medium text-stone-600 transition hover:bg-stone-50 dark:text-stone-300 dark:hover:bg-gray-800"
+                                class="inline-flex min-h-10 items-center justify-center rounded-xl px-4 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
                                 (click)="toggleRenewPanel()"
                                 [disabled]="isRenewing"
                             >
@@ -551,7 +551,7 @@
                             </button>
                             <button
                                 type="button"
-                                class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-stone-950 px-5 text-sm font-semibold text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200"
+                                class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                                 (click)="renewToken()"
                                 [disabled]="isRenewing || !aliasReady"
                             >
@@ -571,21 +571,21 @@
                 </section>
 
                 <section
-                    class="rounded-2xl border border-red-200/80 bg-white p-5 shadow-sm dark:border-red-900/50 dark:bg-gray-900/70 md:col-span-2 md:p-6"
+                    class="rounded-2xl border border-rose-200/80 bg-white p-5 shadow-sm dark:border-rose-900/50 dark:bg-zinc-900/90 md:col-span-2 md:p-6"
                 >
                     <div class="flex items-start justify-between gap-3">
                         <div class="flex items-start gap-3">
                             <div
-                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300"
+                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300"
                             >
                                 <mat-icon>sync_problem</mat-icon>
                             </div>
                             <div>
-                                <h3 class="text-base font-semibold text-stone-950 dark:text-white">
+                                <h3 class="text-base font-semibold text-zinc-900 dark:text-white">
                                     {{ t('settings.api_key.revoke_generate') }}
                                 </h3>
                                 <p
-                                    class="mt-1 text-sm leading-6 text-stone-500 dark:text-stone-400"
+                                    class="mt-1 text-sm leading-6 text-zinc-500 dark:text-zinc-400"
                                 >
                                     {{ t('settings.api_key.revoke_description') }}
                                 </p>
@@ -593,7 +593,7 @@
                         </div>
                         <button
                             type="button"
-                            class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-stone-200 text-stone-500 transition hover:bg-stone-50 hover:text-stone-800 dark:border-gray-700 dark:text-stone-400 dark:hover:bg-gray-800 dark:hover:text-stone-100"
+                            class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-zinc-200 text-zinc-500 transition hover:bg-zinc-50 hover:text-zinc-800 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                             (click)="openHelp('revoke')"
                             [matTooltip]="t('settings.api_key.help_label')"
                             [attr.aria-label]="t('settings.api_key.help_label')"
@@ -606,7 +606,7 @@
                         <button
                             *hasStaffPermission="'apiKeys.manageKeys'"
                             type="button"
-                            class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-red-200 px-4 text-sm font-medium text-red-700 transition hover:bg-red-50 dark:border-red-900/60 dark:text-red-300 dark:hover:bg-red-950/30"
+                            class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-rose-200 px-4 text-sm font-medium text-rose-700 transition hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-300 dark:hover:bg-rose-950/30"
                             (click)="toggleRevokeConfirm()"
                         >
                             <span>{{ t('settings.api_key.revoke_all') }}</span>
@@ -616,25 +616,25 @@
 
                     <div
                         *ngIf="showRevokeConfirm"
-                        class="mt-5 border-t border-red-200/80 pt-5 dark:border-red-900/40"
+                        class="mt-5 border-t border-rose-200/80 pt-5 dark:border-rose-900/40"
                     >
                         <div
-                            class="overflow-hidden rounded-2xl border border-red-300 bg-gradient-to-br from-red-50 via-white to-red-50/60 shadow-sm dark:border-red-900/70 dark:from-red-950/35 dark:via-gray-950 dark:to-red-950/20"
+                            class="overflow-hidden rounded-2xl border border-rose-300 bg-gradient-to-br from-rose-50 via-white to-rose-50/60 shadow-sm dark:border-rose-900/70 dark:from-rose-950/35 dark:via-zinc-950 dark:to-rose-950/20"
                         >
                             <div
-                                class="flex items-start gap-3 border-b border-red-200/80 p-4 dark:border-red-900/50 md:p-5"
+                                class="flex items-start gap-3 border-b border-rose-200/80 p-4 dark:border-rose-900/50 md:p-5"
                             >
                                 <div
-                                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-600 text-white shadow-sm shadow-red-600/20"
+                                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white shadow-sm shadow-rose-600/20"
                                 >
-                                    <mat-icon class="!h-5 !w-5 !text-xl">gpp_bad</mat-icon>
+                                    <mat-icon class="!h-5 !w-5 !text-xl !text-white">gpp_bad</mat-icon>
                                 </div>
                                 <div>
-                                    <p class="text-sm font-semibold text-red-950 dark:text-red-50">
+                                    <p class="text-sm font-semibold text-rose-950 dark:text-rose-50">
                                         {{ t('settings.api_key.revoke_impact_title') }}
                                     </p>
                                     <p
-                                        class="mt-1 text-sm leading-6 text-red-800 dark:text-red-200"
+                                        class="mt-1 text-sm leading-6 text-rose-800 dark:text-rose-200"
                                     >
                                         {{ t('settings.api_key.revoke_impact_subtitle') }}
                                     </p>
@@ -644,17 +644,17 @@
                             <div class="grid gap-5 p-4 md:grid-cols-2 md:p-5">
                                 <div class="flex gap-3">
                                     <span
-                                        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-red-100 text-xs font-bold text-red-700 ring-1 ring-red-200 dark:bg-red-950 dark:text-red-300 dark:ring-red-900"
+                                        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-rose-100 text-xs font-bold text-rose-700 ring-1 ring-rose-200 dark:bg-rose-950 dark:text-rose-300 dark:ring-rose-900"
                                         >1</span
                                     >
                                     <div>
                                         <p
-                                            class="text-sm font-semibold text-stone-950 dark:text-white"
+                                            class="text-sm font-semibold text-zinc-900 dark:text-white"
                                         >
                                             {{ t('settings.api_key.revoke_step_tokens_title') }}
                                         </p>
                                         <p
-                                            class="mt-1 text-sm leading-6 text-stone-600 dark:text-stone-300"
+                                            class="mt-1 text-sm leading-6 text-zinc-600 dark:text-zinc-300"
                                         >
                                             {{ t('settings.api_key.revoke_step_tokens_desc') }}
                                         </p>
@@ -668,24 +668,24 @@
                                     >
                                     <div class="min-w-0 flex-1">
                                         <p
-                                            class="text-sm font-semibold text-stone-950 dark:text-white"
+                                            class="text-sm font-semibold text-zinc-900 dark:text-white"
                                         >
                                             {{ t('settings.api_key.revoke_step_new_title') }}
                                         </p>
                                         <p
-                                            class="mt-1 text-sm leading-6 text-stone-600 dark:text-stone-300"
+                                            class="mt-1 text-sm leading-6 text-zinc-600 dark:text-zinc-300"
                                         >
                                             {{ t('settings.api_key.revoke_step_new_desc') }}
                                         </p>
                                         <label
                                             for="revoke-token-alias"
-                                            class="mt-4 block text-xs font-semibold uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400"
+                                            class="mt-4 block text-xs font-semibold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
                                         >
                                             {{ t('settings.api_key.alias_label') }}
                                         </label>
                                         <input
                                             id="revoke-token-alias"
-                                            class="mt-2 min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-900 shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                                            class="mt-2 min-h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm font-semibold text-zinc-900 shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
                                             [value]="newTokenAlias"
                                             maxlength="120"
                                             [attr.placeholder]="t('settings.api_key.alias_placeholder')"
@@ -693,13 +693,13 @@
                                         />
                                         <label
                                             for="revoke-token-expiration"
-                                            class="mt-4 block text-xs font-semibold uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400"
+                                            class="mt-4 block text-xs font-semibold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
                                         >
                                             {{ t('settings.api_key.revoke_length_label') }}
                                         </label>
                                         <select
                                             id="revoke-token-expiration"
-                                            class="mt-2 min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-900 shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                                            class="mt-2 min-h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm font-semibold text-zinc-900 shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
                                             [value]="selectedExpiration"
                                             (change)="onExpirationSelect($event)"
                                         >
@@ -712,12 +712,12 @@
                                             </option>
                                         </select>
                                         <div
-                                            class="mt-3 flex items-start gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-sm text-blue-950 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-100"
+                                            class="mt-3 flex items-start gap-2 rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-3 py-2.5 text-sm text-zinc-800 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 dark:text-zinc-100"
                                         >
-                                            <mat-icon class="mt-0.5 !h-4 !w-4 shrink-0 !text-base"
+                                            <mat-icon class="mt-0.5 !h-4 !w-4 shrink-0 !text-base text-indigo-600 dark:text-indigo-400"
                                                 >event</mat-icon
                                             >
-                                            <span>
+                                            <span class="tabular-nums">
                                                 {{
                                                     t('settings.api_key.revoke_expiry_summary', {
                                                         date: formatDate(selectedExpirationDate),
@@ -730,7 +730,7 @@
                             </div>
 
                             <div
-                                class="flex items-start gap-2 border-t border-red-200/80 bg-red-100/70 px-4 py-3 text-xs font-medium leading-5 text-red-900 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-100 md:px-5"
+                                class="flex items-start gap-2 border-t border-rose-200/80 bg-rose-100/70 px-4 py-3 text-xs font-medium leading-5 text-rose-900 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-100 md:px-5"
                             >
                                 <mat-icon class="mt-0.5 !h-4 !w-4 shrink-0 !text-base"
                                     >warning</mat-icon
@@ -742,7 +742,7 @@
                         <div class="mt-5 flex flex-wrap justify-end gap-3">
                             <button
                                 type="button"
-                                class="inline-flex min-h-10 items-center justify-center rounded-xl px-4 text-sm font-medium text-stone-600 transition hover:bg-stone-50 dark:text-stone-300 dark:hover:bg-gray-800"
+                                class="inline-flex min-h-10 items-center justify-center rounded-xl px-4 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
                                 (click)="toggleRevokeConfirm()"
                                 [disabled]="isRevoking"
                             >
@@ -750,7 +750,7 @@
                             </button>
                             <button
                                 type="button"
-                                class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-red-600 px-5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
                                 (click)="revokeAndGenerateNew()"
                                 [disabled]="isRevoking || !aliasReady"
                             >
@@ -770,47 +770,47 @@
                 </section>
             </div>
 
-            <section class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70 md:p-6">
+            <section class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6">
                 <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                     <div class="min-w-0">
-                        <h3 class="text-base font-semibold text-stone-950 dark:text-white">
+                        <h3 class="text-base font-semibold text-zinc-900 dark:text-white">
                             {{ t('settings.api_key.cost_center_title') }}
                         </h3>
-                        <p class="mt-1 text-sm leading-6 text-stone-500 dark:text-stone-400">
+                        <p class="mt-1 text-sm leading-6 text-zinc-500 dark:text-zinc-400">
                             {{ t('settings.api_key.cost_center_body') }}
                         </p>
                         <code
-                            class="mt-3 block overflow-x-auto whitespace-nowrap rounded-xl bg-stone-950 px-4 py-3 font-mono text-xs text-stone-100 dark:bg-black"
+                            class="mt-3 block overflow-x-auto whitespace-nowrap rounded-xl bg-zinc-950 px-4 py-3 font-mono text-xs text-zinc-100 dark:bg-black"
                             >x-cost-center: SPAIN-OPS</code
                         >
                     </div>
                     <a
                         routerLink="/settings/cost-centers"
-                        class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-stone-200 px-4 text-sm font-medium text-stone-800 transition hover:bg-stone-50 dark:border-gray-700 dark:text-stone-100 dark:hover:bg-gray-800"
+                        class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-zinc-200 px-4 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
                     >
                         <span>{{ t('settings.api_key.cost_center_manage') }}</span>
                         <mat-icon class="!h-4 !w-4 !text-base">arrow_forward</mat-icon>
                     </a>
                 </div>
 
-                <div class="mt-6 border-t border-stone-200 pt-5 dark:border-gray-800">
-                    <h4 class="text-sm font-semibold text-stone-950 dark:text-white">
+                <div class="mt-6 border-t border-zinc-200/80 pt-5 dark:border-zinc-800">
+                    <h4 class="text-sm font-semibold text-zinc-900 dark:text-white">
                         {{ t('settings.api_key.project_cost_center_title') }}
                     </h4>
-                    <p class="mt-1 text-sm leading-6 text-stone-500 dark:text-stone-400">
+                    <p class="mt-1 text-sm leading-6 text-zinc-500 dark:text-zinc-400">
                         {{ t('settings.api_key.project_cost_center_body') }}
                     </p>
                     @if (!projects.length) {
-                        <p class="mt-3 text-sm text-stone-500 dark:text-stone-400">
+                        <p class="mt-3 text-sm text-zinc-500 dark:text-zinc-400">
                             {{ t('settings.api_key.project_cost_center_empty') }}
                         </p>
                     } @else {
                         <ul class="mt-4 flex flex-col gap-3">
                             @for (project of projects; track project._id) {
                                 <li class="flex flex-col gap-2 sm:flex-row sm:items-center">
-                                    <span class="min-w-0 flex-1 truncate text-sm font-medium text-stone-800 dark:text-stone-100">{{ project.name }}</span>
+                                    <span class="min-w-0 flex-1 truncate text-sm font-medium text-zinc-800 dark:text-zinc-100">{{ project.name }}</span>
                                     <select
-                                        class="h-10 rounded-lg border border-stone-200 bg-white px-3 text-sm text-stone-800 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-100 sm:w-64"
+                                        class="h-10 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 sm:w-64"
                                         [value]="projectCostCenter[project._id] || ''"
                                         (change)="projectCostCenter[project._id] = $any($event.target).value"
                                     >
@@ -822,7 +822,7 @@
                                     <button
                                         *hasStaffPermission="'apiKeys.update'"
                                         type="button"
-                                        class="inline-flex h-10 items-center justify-center rounded-lg bg-stone-950 px-4 text-sm font-medium text-white disabled:opacity-60 dark:bg-white dark:text-stone-950"
+                                        class="inline-flex h-10 items-center justify-center rounded-xl bg-zinc-900 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                                         [disabled]="savingProjectId === project._id"
                                         (click)="saveProjectCostCenter(project._id)"
                                     >
@@ -836,20 +836,20 @@
             </section>
 
             <section
-                class="rounded-2xl border border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-white p-5 shadow-sm dark:border-sky-900/50 dark:from-sky-950/20 dark:via-gray-900/70 dark:to-gray-900/70 md:p-6"
+                class="rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white p-5 shadow-sm dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 md:p-6"
             >
                 <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div class="flex items-start gap-3">
                         <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900/60 dark:bg-sky-950/30 dark:text-sky-300"
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300"
                         >
                             <mat-icon>menu_book</mat-icon>
                         </div>
                         <div>
-                            <h3 class="text-base font-semibold text-stone-950 dark:text-white">
+                            <h3 class="text-base font-semibold text-zinc-900 dark:text-white">
                                 {{ t('settings.api_key.need_help') }}
                             </h3>
-                            <p class="mt-1 text-sm leading-6 text-stone-500 dark:text-stone-400">
+                            <p class="mt-1 text-sm leading-6 text-zinc-600 dark:text-zinc-300">
                                 {{ t('settings.api_key.docs_description') }}
                             </p>
                         </div>
@@ -858,7 +858,7 @@
                         href="https://docs.verifik.co/authentication/renew-your-token-jwt"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-stone-200 px-4 text-sm font-medium text-stone-800 transition hover:bg-stone-50 dark:border-gray-700 dark:text-stone-100 dark:hover:bg-gray-800"
+                        class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
                     >
                         <span>{{ t('settings.api_key.view_docs') }}</span>
                         <mat-icon class="!h-4 !w-4 !text-base">open_in_new</mat-icon>

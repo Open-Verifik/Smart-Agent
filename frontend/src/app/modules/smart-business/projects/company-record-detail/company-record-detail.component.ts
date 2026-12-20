@@ -23,6 +23,7 @@ import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { SubscriptionLike } from 'rxjs';
 import { HasStaffPermissionDirective } from 'app/core/permissions';
+import { isSafePdfDataUrl } from 'app/core/security/safe-url.util';
 import { SmartBusinessService } from '../../smart-business.service';
 import type {
     BusinessMemberKYCRecord,
@@ -328,7 +329,7 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
 
     safeResourceUrl(rawUrl: string | null | undefined): SafeResourceUrl | null {
         const url = String(rawUrl || '').trim();
-        if (!url) return null;
+        if (!url || !isSafePdfDataUrl(url)) return null;
         if (!this._sanitizer) return url as unknown as SafeResourceUrl;
         let cached = this._safeUrlCache.get(url);
         if (!cached) {

@@ -1,5 +1,6 @@
 import {
     ChangeDetectionStrategy,
+    ChangeDetectorRef,
     Component,
     computed,
     effect,
@@ -10,7 +11,7 @@ import {
     Output,
     signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -58,6 +59,8 @@ import {
     PostmanRenameEndpointDialogData,
 } from '../postman-rename-endpoint-dialog.component';
 import { PostmanEndpointLabelComponent } from '../postman-endpoint-label.component';
+import { formatPostmanCategoryLabel } from '../postman-category.util';
+import { explorerSectionSortOrder } from '../postman-explorer-scope.util';
 import { PostmanEndpointActionsComponent } from './postman-endpoint-actions.component';
 import {
     getAppFeatureCatalogCopy,
@@ -184,8 +187,37 @@ function pruneFolderTree(nodes: SidebarFolderNode[]): SidebarFolderNode[] {
                 </div>
             </div>
 
+            <!-- Product Explorer Scope Header (when Country Picker is hidden, e.g. SmartEnroll / HumanID) -->
+            @if (!collapsed && hideCountryPicker()) {
+                <div
+                    class="flex-shrink-0 border-b border-slate-200 px-3 py-2.5 dark:border-slate-800"
+                >
+                    <div
+                        class="flex items-center gap-2 rounded-lg border border-indigo-200/80 bg-gradient-to-r from-indigo-50 via-blue-50/70 to-sky-50 px-2.5 py-2 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-blue-950/50 dark:to-sky-950/50"
+                    >
+                        <mat-icon
+                            class="!h-[18px] !w-[18px] !text-[18px] text-indigo-600 dark:text-sky-400"
+                            aria-hidden="true"
+                            >{{ postman.explorerMode() === 'human-id' ? 'fingerprint' : 'verified_user' }}</mat-icon
+                        >
+                        <div class="min-w-0">
+                            <div class="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                                {{
+                                    postman.explorerMode() === 'human-id'
+                                        ? 'HumanID APIs'
+                                        : 'SmartEnroll & Biometrics'
+                                }}
+                            </div>
+                            <div class="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                                Global · {{ filteredEndpoints().length }} endpoints
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
             <!-- Country Context Trigger + Compact Pinned Quick-Dock -->
-            @if (!collapsed && countries().length > 0) {
+            @if (!collapsed && !hideCountryPicker() && countries().length > 0) {
                 <div
                     data-tour-target="country"
                     class="flex-shrink-0 space-y-2 border-b border-slate-200 p-2.5 dark:border-slate-800"
@@ -316,6 +348,9 @@ function pruneFolderTree(nodes: SidebarFolderNode[]): SidebarFolderNode[] {
                         (click)="onAtlasTriggerClick($event, collapsedAtlasTrigger)"
                         [matTooltip]="formattedSelectedCountry() + ' (⌘K)'"
                         matTooltipPosition="right"
+                        [matTooltipHideDelay]="0"
+                        matTooltipTouchGestures="off"
+                        matTooltipClass="postman-endpoint-tooltip"
                         class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white transition-colors hover:border-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-900"
                     >
                         @let activeUi = countryFlagUi(selectedCountry() || '');
@@ -502,6 +537,10 @@ function pruneFolderTree(nodes: SidebarFolderNode[]): SidebarFolderNode[] {
                             "
                             [matTooltip]="endpointDisplayTitle(endpoint)"
                             matTooltipPosition="right"
+                            [matTooltipShowDelay]="300"
+                            [matTooltipHideDelay]="0"
+                            matTooltipTouchGestures="off"
+                            matTooltipClass="postman-endpoint-tooltip"
                         >
                             <span
                                 class="postman-method-badge postman-method-badge--compact"
@@ -1030,6 +1069,7 @@ export class SidebarComponent {
     readonly countries = input<PostmanCountryEntry[]>([]);
     readonly pinnedCountries = input<string[]>([]);
     readonly countryAtlasPopoverId = input<string>('postman-country-picker');
+    readonly hideCountryPicker = input<boolean>(false);
     readonly countryAtlasOpen = input<boolean>(false);
 
     @Output() selectCountry = new EventEmitter<string>();
@@ -1040,10 +1080,12 @@ export class SidebarComponent {
 
     postman = inject(PostmanService);
     private _dialog = inject(MatDialog);
+    private _cdr = inject(ChangeDetectorRef);
     private _transloco = inject(TranslocoService);
     private _activeLang = toSignal(this._transloco.langChanges$, {
         initialValue: this._transloco.getActiveLang(),
     });
+    private _translationTick = signal(0);
 
     searchQuery = signal('');
     selectedCategoryFilter = signal<string | null>(null);
@@ -1103,6 +1145,16 @@ export class SidebarComponent {
     });
 
     constructor() {
+        this._transloco.events$
+            .pipe(
+                filter((event) => event.type === 'translationLoadSuccess' || event.type === 'langChanged'),
+                takeUntilDestroyed()
+            )
+            .subscribe(() => {
+                this._translationTick.update((n) => n + 1);
+                this._cdr.markForCheck();
+            });
+
         effect(() => {
             this.selectedCountry();
             this.collapsedCategories.set(new Set());
@@ -1192,10 +1244,16 @@ export class SidebarComponent {
             },
             {} as Record<string, ApiEndpoint[]>
         );
+        const isScoped = this.postman.explorerMode() !== 'smartcheck';
         return Object.entries(groups)
             .map(([name, endpoints]) => ({ name, endpoints }))
             .filter((g) => g.endpoints.length > 0)
-            .sort((a, b) => a.name.localeCompare(b.name));
+            .sort((a, b) =>
+                isScoped
+                    ? explorerSectionSortOrder(a.name) - explorerSectionSortOrder(b.name) ||
+                      a.name.localeCompare(b.name)
+                    : a.name.localeCompare(b.name)
+            );
     });
 
     visibleCategoryGroups = computed(() => {
@@ -1273,10 +1331,16 @@ export class SidebarComponent {
             },
             {} as Record<string, ApiEndpoint[]>
         );
+        const isScoped = this.postman.explorerMode() !== 'smartcheck';
         return Object.entries(groups)
             .map(([name, endpoints]) => ({ name, endpoints }))
             .filter((g) => g.endpoints.length > 0)
-            .sort((a, b) => a.name.localeCompare(b.name));
+            .sort((a, b) =>
+                isScoped
+                    ? explorerSectionSortOrder(a.name) - explorerSectionSortOrder(b.name) ||
+                      a.name.localeCompare(b.name)
+                    : a.name.localeCompare(b.name)
+            );
     });
 
     libraryEndpointCount = computed(() =>
@@ -1558,25 +1622,12 @@ export class SidebarComponent {
     }
 
     categoryDisplayTitle(categoryName: string): string {
-        if (!categoryName) return '';
-        const activeTranslations =
-            this._transloco.getTranslation(this._transloco.getActiveLang()) || {};
-        const categoriesObj = activeTranslations['categories'] as
-            | Record<string, string>
-            | undefined;
-        if (categoriesObj && typeof categoriesObj === 'object') {
-            const match =
-                categoriesObj[categoryName] ||
-                categoriesObj[categoryName.toLowerCase()] ||
-                categoriesObj[categoryName.toUpperCase()];
-            if (typeof match === 'string' && match.trim()) {
-                return match.trim();
-            }
+        if (this.postman.explorerMode() !== 'smartcheck') {
+            return categoryName;
         }
-        return categoryName
-            .toLowerCase()
-            .replace(/_/g, ' ')
-            .replace(/\b\w/g, (c) => c.toUpperCase());
+        this._activeLang();
+        this._translationTick();
+        return formatPostmanCategoryLabel(this._transloco, categoryName, this._activeLang());
     }
 
     private _defaultEndpointCatalogTitle(endpoint: ApiEndpoint): string {

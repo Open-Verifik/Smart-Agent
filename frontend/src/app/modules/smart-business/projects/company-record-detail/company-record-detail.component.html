@@ -800,6 +800,7 @@
                                                     <iframe
                                                         [src]="safePdfUrl"
                                                         [title]="doc.filename"
+                                                        sandbox="allow-same-origin allow-downloads"
                                                         class="h-[380px] w-full border-0 bg-white"
                                                         loading="lazy"
                                                     ></iframe>
@@ -1130,6 +1131,7 @@
                             <iframe
                                 [src]="safePdf"
                                 [title]="item.title"
+                                sandbox="allow-same-origin allow-downloads"
                                 class="h-[75dvh] w-full rounded-xl border border-stone-200 bg-white"
                             ></iframe>
                         } @else {

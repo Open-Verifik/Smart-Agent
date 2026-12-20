@@ -218,7 +218,7 @@ export class HumanidPreviewDemoComponent implements OnInit {
     }
 
     backToDemos(): void {
-        void this._router.navigate(['/human-authn/demos']);
+        void this._router.navigate(['/smart-enroll/demos']);
     }
 
     private buildRelatedDocs(): DemoRelatedDocItem[] {

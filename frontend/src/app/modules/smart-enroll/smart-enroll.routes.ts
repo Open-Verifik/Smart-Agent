@@ -25,13 +25,6 @@ export default [
             ),
     },
     {
-        path: 'plans',
-        canActivate: [staffPermissionGuard],
-        data: { permission: { resource: 'billingSubscriptions' } },
-        loadComponent: () =>
-            import('./plans/smart-enroll-plans.component').then((m) => m.SmartEnrollPlansComponent),
-    },
-    {
         path: 'projects',
         loadChildren: () =>
             import('./projects/smart-enroll-projects.routes').then((m) => m.default),

@@ -12,7 +12,6 @@ import {
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { TranslocoModule } from '@jsverse/transloco';
 import { Subject, debounceTime, takeUntil } from 'rxjs';
 import {
@@ -57,7 +56,6 @@ export class ProjectFlowOtpEmailEditorComponent implements OnInit, OnDestroy {
     readonly layoutOptions: EmailTemplateDesign[] = ['standard', 'custom'];
 
     private _otpEmailService = inject(ProjectFlowOtpEmailService);
-    private _sanitizer = inject(DomSanitizer);
     private _destroy$ = new Subject<void>();
     private _previewRefresh$ = new Subject<void>();
 
@@ -68,7 +66,6 @@ export class ProjectFlowOtpEmailEditorComponent implements OnInit, OnDestroy {
     htmlSlotStatus = signal<HtmlSlotStatus>({});
     htmlErrors = signal<ContentHtmlError[]>([]);
     previewHtml = signal<string>('');
-    safePreviewHtml = signal<SafeHtml | null>(null);
     loadingPreview = signal(false);
     previewError = signal(false);
     savingOtpEmail = signal(false);
@@ -248,7 +245,6 @@ export class ProjectFlowOtpEmailEditorComponent implements OnInit, OnDestroy {
                 next: (res) => {
                     const html = res?.data?.html ?? '';
                     this.previewHtml.set(html);
-                    this.safePreviewHtml.set(this._sanitizer.bypassSecurityTrustHtml(html));
                     this.htmlSlotStatus.set(res?.data?.htmlSlotStatus ?? {});
                     this.htmlErrors.set(res?.data?.htmlErrors ?? []);
                     this.loadingPreview.set(false);
@@ -257,7 +253,6 @@ export class ProjectFlowOtpEmailEditorComponent implements OnInit, OnDestroy {
                     this.loadingPreview.set(false);
                     this.previewError.set(true);
                     this.previewHtml.set('');
-                    this.safePreviewHtml.set(null);
                 },
             });
     }

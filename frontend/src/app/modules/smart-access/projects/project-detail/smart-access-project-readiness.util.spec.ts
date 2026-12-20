@@ -16,6 +16,7 @@ describe('smart-access-project-readiness.util', () => {
         expect(resolveDetailTabForFragment('oidc')).toBe('integrations');
         expect(resolveDetailTabForFragment('mcp')).toBe('integrations');
         expect(resolveDetailTabForFragment('protection')).toBe('security');
+        expect(resolveDetailTabForFragment('step-up-playground')).toBe('security');
         expect(resolveDetailTabForFragment('preview')).toBe('auth');
         expect(resolveDetailTabForFragment('usage')).toBe('usage');
         expect(resolveDetailTabForFragment('')).toBeNull();

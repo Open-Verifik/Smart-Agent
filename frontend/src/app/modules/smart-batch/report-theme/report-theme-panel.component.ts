@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ColorHexFieldComponent } from '../color-hex-field.component';
@@ -12,9 +12,11 @@ import {
     REPORT_THEME_IDS,
     THEME_BLOCK_KINDS,
     THEME_FONT_OPTIONS,
+    normalizeReportThemeLocale,
     themeBlockToggleSupport,
     type ReportDensity,
     type ReportThemeId,
+    type ReportThemeLocale,
     type ReportThemeTokens,
     type ScoreSettings,
     type ThemeBlockConfig,
@@ -34,14 +36,25 @@ const ALLOWED_LOGO_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp'
 export class ReportThemePanelComponent {
     private _transloco = inject(TranslocoService);
 
+    readonly panelExpanded = signal(true);
+
+    togglePanel(): void {
+        this.panelExpanded.update((open) => !open);
+    }
+
     readonly selectedFormatClass =
-        'border-indigo-600 bg-indigo-600 text-white shadow-xs dark:border-indigo-400 dark:bg-indigo-500/25 dark:text-indigo-100';
+        'border-zinc-950 bg-zinc-950 text-white shadow-sm dark:border-white dark:bg-white dark:text-zinc-950';
     readonly idleFormatClass =
-        'border-stone-200 bg-white text-stone-700 hover:bg-stone-50 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-300 dark:hover:bg-gray-800';
+        'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800';
     readonly themes = REPORT_THEME_IDS;
     readonly fonts = THEME_FONT_OPTIONS;
     readonly blocks = THEME_BLOCK_KINDS;
     readonly densities: ReportDensity[] = ['compact', 'balanced', 'full'];
+    readonly localeOptions: ReadonlyArray<{ value: ReportThemeLocale; labelKey: string }> = [
+        { value: 'en', labelKey: 'reportTheme.languageEn' },
+        { value: 'es', labelKey: 'reportTheme.languageEs' },
+        { value: 'pt', labelKey: 'reportTheme.languagePt' },
+    ];
 
     themeId = input.required<ReportThemeId>();
     tokens = input.required<ReportThemeTokens>();
@@ -49,8 +62,12 @@ export class ReportThemePanelComponent {
     blockConfig = input<ThemeBlockConfig | null>(null);
     blockKind = input<ThemeBlockKind | null>(null);
     canUngroup = input(false);
+    popoverMode = input(false);
+    hasActiveTheme = input(true);
     /** API profiles, or the adapter fallback (`cabify_driver`) when that route is down. */
     profiles = input<ScoreProfileOption[]>(FALLBACK_SCORE_PROFILES);
+
+    readonly showBody = computed(() => this.popoverMode() || this.panelExpanded());
 
     readonly profileChoices = computed(() => {
         const list = this.profiles();
@@ -64,6 +81,8 @@ export class ReportThemePanelComponent {
         const match = this.profileChoices().find((item) => item.id === selectedProfileId);
         return match ? this.profileLabel(match) : selectedProfileId;
     });
+
+    readonly activeLocale = computed<ReportThemeLocale>(() => normalizeReportThemeLocale(this.tokens().locale));
 
     readonly visibilitySummaryCount = computed(() => {
         const current = this.tokens();
@@ -86,12 +105,14 @@ export class ReportThemePanelComponent {
 
     themeSelected = output<ReportThemeId>();
     starterRequested = output<ReportThemeId>();
+    localeChange = output<ReportThemeLocale>();
     ungroupRequested = output<void>();
     tokensChange = output<ReportThemeTokens>();
     scoreChange = output<ScoreSettings>();
     addBlock = output<ThemeBlockKind>();
     configChange = output<ThemeBlockConfig>();
     logoRejected = output<void>();
+    closeRequested = output<void>();
 
     patchTokens(patch: Partial<ReportThemeTokens>): void {
         this.tokensChange.emit({ ...this.tokens(), ...patch });

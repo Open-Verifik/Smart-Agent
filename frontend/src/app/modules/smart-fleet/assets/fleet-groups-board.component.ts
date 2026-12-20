@@ -14,7 +14,6 @@ import { catchError, firstValueFrom, forkJoin, of } from 'rxjs';
 import { FleetVehicleIconComponent } from './fleet-vehicle-icon.component';
 import {
     FLEET_GROUP_COLOR_DEFAULT,
-    FLEET_GROUP_COLORS,
     FLEET_GROUP_ICON_DEFAULT,
     FLEET_GROUP_ICONS,
     FleetAsset,
@@ -27,11 +26,22 @@ import {
 const STORED_GROUPS_KEY = 'smart-fleet.groups';
 const STORED_GROUP_VIEW_KEY = 'smart-fleet.groups.view';
 
+/** Tasteful muted enterprise swatch palette (zero bright yellow/amber). */
+const ENTERPRISE_GROUP_SWATCHES = [
+    '#18181b',
+    '#475569',
+    '#4f46e5',
+    '#2563eb',
+    '#0d9488',
+    '#059669',
+    '#7c3aed',
+    '#e11d48',
+] as const;
+
 type GroupView = 'list' | 'icons';
 
 type IdentifierKind = 'plateOnly' | 'plate' | 'vin' | 'driver';
 
-/** How the vehicle or driver can be checked: plate only, plate plus owner document, VIN, or driver doc. */
 function readGroupView(): GroupView {
     if (typeof localStorage === 'undefined') return 'list';
 
@@ -75,29 +85,28 @@ function identifierKind(asset: FleetAsset): IdentifierKind {
                 padding: 0.5rem 1.25rem 1rem !important;
             }
 
-            /* Vehicle type tiles: big icon, full label (wraps instead of being cut off) */
             fleet-group-name-dialog .fleet-group-dialog__tile {
                 display: flex;
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
                 gap: 0.5rem;
-                min-height: 6.5rem;
+                min-height: 6rem;
                 padding: 0.75rem 0.375rem;
                 text-align: center;
-                border-radius: 1rem;
+                border-radius: 0.875rem;
                 transition:
                     border-color 120ms,
                     background-color 120ms;
             }
 
             fleet-group-name-dialog .fleet-group-dialog__tile fleet-vehicle-icon {
-                width: 3.25rem;
-                height: 2.25rem;
+                width: 3rem;
+                height: 2rem;
             }
 
             fleet-group-name-dialog .fleet-group-dialog__tile-label {
-                font-size: 0.875rem;
+                font-size: 0.8125rem;
                 font-weight: 500;
                 line-height: 1.15;
                 overflow-wrap: anywhere;
@@ -105,15 +114,13 @@ function identifierKind(asset: FleetAsset): IdentifierKind {
             }
 
             fleet-group-name-dialog .fleet-group-dialog__actions {
-                gap: 0.75rem;
+                gap: 0.625rem;
                 padding: 0.75rem 1.25rem 1rem !important;
-                border-top: 1px solid rgb(231 229 228);
+                border-top: 1px solid rgb(228 228 231);
             }
 
-            fleet-group-name-dialog .fleet-group-dialog__actions .mat-mdc-button-base {
-                min-height: 3rem;
-                padding-inline: 1.5rem;
-                font-size: 1rem;
+            .dark fleet-group-name-dialog .fleet-group-dialog__actions {
+                border-top-color: rgb(39 39 42);
             }
 
             @media (max-width: 639px) {
@@ -121,21 +128,16 @@ function identifierKind(asset: FleetAsset): IdentifierKind {
                     flex-direction: column-reverse;
                     align-items: stretch;
                 }
-
-                fleet-group-name-dialog .fleet-group-dialog__actions .mat-mdc-button-base {
-                    width: 100%;
-                    margin: 0;
-                }
             }
         `,
     ],
     template: `
-        <h2 mat-dialog-title class="!px-5 !pt-5 text-xl font-semibold text-stone-900 dark:text-white">
+        <h2 mat-dialog-title class="!px-5 !pt-5 text-lg font-semibold text-zinc-900 dark:text-white">
             {{ 'smartFleet.groups.promptTitle' | transloco }}
         </h2>
         <mat-dialog-content class="fleet-group-dialog__body">
-            <label class="mt-1 flex flex-col gap-2">
-                <span class="text-base font-medium text-stone-700 dark:text-stone-200">{{
+            <label class="mt-1 flex flex-col gap-1.5">
+                <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{{
                     'smartFleet.groups.promptLabel' | transloco
                 }}</span>
                 <input
@@ -143,23 +145,23 @@ function identifierKind(asset: FleetAsset): IdentifierKind {
                     [(ngModel)]="name"
                     (keyup.enter)="confirm()"
                     [placeholder]="'smartFleet.groups.namePlaceholder' | transloco"
-                    class="min-h-[3rem] rounded-xl border border-stone-300 bg-white px-4 py-3 text-base text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:focus:border-amber-400"
+                    class="min-h-[2.75rem] rounded-xl border border-zinc-200/90 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-zinc-300"
                 />
             </label>
 
-            <p class="mb-3 mt-6 text-base font-medium text-stone-700 dark:text-stone-200">
+            <p class="mb-2.5 mt-5 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 {{ 'smartFleet.groups.pickColor' | transloco }}
             </p>
-            <div class="flex flex-wrap gap-3">
+            <div class="flex flex-wrap gap-2.5">
                 <button
                     *ngFor="let swatch of colors"
                     type="button"
                     (click)="color = swatch"
-                    class="h-11 w-11 rounded-full border-[3px] transition-transform"
+                    class="h-9 w-9 rounded-full border-2 transition-transform"
                     [style.background]="swatch"
                     [ngClass]="
                         color === swatch
-                            ? 'scale-110 border-stone-900 dark:border-white'
+                            ? 'scale-110 border-zinc-900 ring-2 ring-zinc-900/20 dark:border-white dark:ring-white/30'
                             : 'border-transparent'
                     "
                     [attr.aria-label]="swatch"
@@ -167,39 +169,42 @@ function identifierKind(asset: FleetAsset): IdentifierKind {
                 ></button>
             </div>
 
-            <p class="mb-3 mt-6 text-base font-medium text-stone-700 dark:text-stone-200">
+            <p class="mb-2.5 mt-5 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 {{ 'smartFleet.groups.pickIcon' | transloco }}
             </p>
-            <div class="grid grid-cols-3 gap-3 sm:grid-cols-4">
+            <div class="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
                 <button
                     *ngFor="let mark of icons"
                     type="button"
                     (click)="icon = mark"
-                    class="fleet-group-dialog__tile border-2 text-stone-800 dark:text-stone-100"
+                    class="fleet-group-dialog__tile border text-zinc-800 dark:text-zinc-100"
                     [ngClass]="
                         icon === mark
-                            ? 'border-amber-600 bg-amber-50 dark:border-amber-400 dark:bg-amber-950/30'
-                            : 'border-stone-200 dark:border-gray-600'
+                            ? 'border-zinc-900 bg-zinc-100 dark:border-zinc-100 dark:bg-zinc-800'
+                            : 'border-zinc-200/90 bg-white hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-800/60'
                     "
                     [attr.aria-label]="'smartFleet.groups.icon.' + mark | transloco"
                     [attr.aria-pressed]="icon === mark"
                 >
                     <fleet-vehicle-icon [icon]="mark"></fleet-vehicle-icon>
-                    <span class="fleet-group-dialog__tile-label text-stone-700 dark:text-stone-200">{{
+                    <span class="fleet-group-dialog__tile-label text-zinc-700 dark:text-zinc-200">{{
                         'smartFleet.groups.icon.' + mark | transloco
                     }}</span>
                 </button>
             </div>
         </mat-dialog-content>
-        <mat-dialog-actions align="end" class="fleet-group-dialog__actions dark:border-gray-800">
-            <button mat-stroked-button type="button" class="rounded-xl" (click)="cancel()">
+        <mat-dialog-actions align="end" class="fleet-group-dialog__actions">
+            <button
+                type="button"
+                (click)="cancel()"
+                class="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-zinc-200/90 bg-white px-4 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            >
                 {{ 'smartFleet.cancel' | transloco }}
             </button>
             <button
-                mat-flat-button
                 type="button"
-                class="rounded-xl !bg-amber-600 !text-white hover:!bg-amber-700 dark:!bg-amber-500 dark:!text-gray-950 dark:hover:!bg-amber-400"
                 (click)="confirm()"
+                class="inline-flex min-h-[38px] items-center justify-center rounded-xl bg-zinc-900 px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
             >
                 {{ 'smartFleet.groups.create' | transloco }}
             </button>
@@ -209,11 +214,11 @@ function identifierKind(asset: FleetAsset): IdentifierKind {
 export class FleetGroupNameDialogComponent {
     private _ref = inject(MatDialogRef<FleetGroupNameDialogComponent, FleetGroupRef | undefined>);
 
-    readonly colors = FLEET_GROUP_COLORS;
+    readonly colors = ENTERPRISE_GROUP_SWATCHES;
     readonly icons = FLEET_GROUP_ICONS;
 
     name = '';
-    color = FLEET_GROUP_COLOR_DEFAULT;
+    color: string = ENTERPRISE_GROUP_SWATCHES[2];
     icon: FleetGroupIcon = FLEET_GROUP_ICON_DEFAULT;
 
     confirm(): void {
@@ -232,30 +237,35 @@ export class FleetGroupNameDialogComponent {
     standalone: true,
     imports: [CommonModule, FormsModule, TranslocoModule, MatDialogModule, MatButtonModule],
     template: `
-        <h2 mat-dialog-title class="text-lg font-semibold text-stone-900 dark:text-white">
+        <h2 mat-dialog-title class="text-base font-semibold text-zinc-900 dark:text-white">
             {{ 'smartFleet.groups.editNameTitle' | transloco }}
         </h2>
         <mat-dialog-content>
-            <label class="mt-2 flex flex-col gap-1">
-                <span class="text-sm text-stone-600 dark:text-stone-300">{{ 'smartFleet.groups.editNameLabel' | transloco }}</span>
+            <label class="mt-2 flex flex-col gap-1.5">
+                <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    {{ 'smartFleet.groups.editNameLabel' | transloco }}
+                </span>
                 <input
                     type="text"
                     [(ngModel)]="name"
                     (keyup.enter)="confirm()"
                     [placeholder]="'smartFleet.groups.namePlaceholder' | transloco"
-                    class="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:focus:border-amber-400"
+                    class="rounded-xl border border-zinc-200/90 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-zinc-300"
                 />
             </label>
         </mat-dialog-content>
-        <mat-dialog-actions align="end">
-            <button mat-button type="button" class="rounded-xl" (click)="cancel()">
+        <mat-dialog-actions align="end" class="gap-2">
+            <button
+                type="button"
+                (click)="cancel()"
+                class="inline-flex min-h-[36px] items-center justify-center rounded-xl border border-zinc-200/90 bg-white px-4 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            >
                 {{ 'smartFleet.cancel' | transloco }}
             </button>
             <button
-                mat-flat-button
                 type="button"
-                class="rounded-xl !bg-amber-600 !text-white hover:!bg-amber-700 dark:!bg-amber-500 dark:!text-gray-950 dark:hover:!bg-amber-400"
                 (click)="confirm()"
+                class="inline-flex min-h-[36px] items-center justify-center rounded-xl bg-zinc-900 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
             >
                 {{ 'smartFleet.groups.save' | transloco }}
             </button>
@@ -311,7 +321,7 @@ export class FleetGroupsBoardComponent implements OnInit {
     iconTarget = signal<string | null>(null);
     isLoading = signal(true);
     view = signal<GroupView>(readGroupView());
-    readonly groupColors = FLEET_GROUP_COLORS;
+    readonly groupColors = ENTERPRISE_GROUP_SWATCHES;
     readonly groupIcons = FLEET_GROUP_ICONS;
     colorMenuTrigger?: MatMenuTrigger;
     iconMenuTrigger?: MatMenuTrigger;
@@ -329,7 +339,6 @@ export class FleetGroupsBoardComponent implements OnInit {
     ungrouped = computed(() => this.assets().filter((asset) => !asset.group));
     adding = signal(false);
     vehicleQuery = signal('');
-    /** How many vehicles the open group had when the add panel was opened. */
     private _membersAtOpen = 0;
     filteredUngrouped = computed(() => {
         const query = this.vehicleQuery().trim().toLowerCase();
@@ -688,7 +697,6 @@ export class FleetGroupsBoardComponent implements OnInit {
         this.vehicleQuery.set('');
     }
 
-    /** Drop the empty "nothing to add" note once the vehicle just added is already in the group. */
     private _dismissAddPanelIfCaughtUp(): void {
         if (!this.adding()) return;
 
@@ -734,7 +742,6 @@ export class FleetGroupsBoardComponent implements OnInit {
         this._dismissAddPanelIfCaughtUp();
     }
 
-    /** One-time copy of groups that only existed in this browser. */
     private _migrateStoredGroups(names: string[]): void {
         forkJoin(
             names.map((name) =>

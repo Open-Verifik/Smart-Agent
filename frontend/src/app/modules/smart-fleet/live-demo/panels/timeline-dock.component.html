@@ -1,0 +1,174 @@
+<section
+    class="timeline-dock"
+    aria-label="Adaptive trust progression timeline and key metrics"
+>
+    <!-- Interactive Day 1 -> Day 60 Adaptive Trust Scrubber -->
+    <div class="timeline-card">
+        <div class="timeline-head">
+            <div class="timeline-head__left">
+                <h3 class="timeline-title">{{ t('timeline.title') }}</h3>
+                <span
+                    class="day-pill tabular-nums"
+                    [attr.data-tier]="tier()"
+                >
+                    {{ t('timeline.day') }} {{ currentDay() }} · {{ activeTierLabel() }} · {{ stats().trustScore }}/100
+                </span>
+            </div>
+
+            <div class="timeline-controls">
+                <button
+                    type="button"
+                    class="play-btn"
+                    [class.is-playing]="isPlaying()"
+                    [attr.aria-pressed]="isPlaying()"
+                    (click)="togglePlayback()"
+                >
+                    @if (isPlaying()) {
+                        <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                            <rect x="3" y="2.5" width="3" height="9" rx="0.8" fill="currentColor" />
+                            <rect x="8" y="2.5" width="3" height="9" rx="0.8" fill="currentColor" />
+                        </svg>
+                    } @else {
+                        <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                            <path d="M3.5 2.4L11.5 7L3.5 11.6V2.4Z" fill="currentColor" />
+                        </svg>
+                    }
+                    <span>{{ playButtonLabel() }}</span>
+                </button>
+
+                <button
+                    type="button"
+                    class="step-btn"
+                    (click)="stepNextDay()"
+                >
+                    +1d
+                </button>
+            </div>
+        </div>
+
+        <!-- Curve + Scrubber Track -->
+        <div class="timeline-track-area">
+            @if (impostorPoint(); as imp) {
+                <div class="impostor-callout-row">
+                    <span class="impostor-flag">
+                        <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                            <path d="M7 1.8L12.6 11.5H1.4L7 1.8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                            <path d="M7 5.2V8M7 9.8V10.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                        </svg>
+                        <span>{{ t('timeline.day') }} {{ imp.day }}: {{ t('timeline.impostorCaught') }}</span>
+                    </span>
+                    <span class="restored-flag">
+                        {{ t('timeline.restoredFlow') }}
+                    </span>
+                </div>
+            }
+
+            <div class="scrubber-canvas">
+                <svg
+                    class="trust-curve-svg"
+                    viewBox="0 0 600 44"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                >
+                    <defs>
+                        <linearGradient id="trustCurveGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#2563EB" />
+                            <stop offset="22%" [attr.stop-color]="impostorPoint() ? '#E11D48' : '#2563EB'" />
+                            <stop offset="100%" stop-color="#10B981" />
+                        </linearGradient>
+                    </defs>
+                    <line x1="0" y1="36" x2="600" y2="36" stroke="var(--demo-border, #e4e4e7)" stroke-width="1.5" />
+                    <path
+                        [attr.d]="curvePath()"
+                        fill="none"
+                        stroke="url(#trustCurveGrad)"
+                        stroke-width="2.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    />
+                </svg>
+
+                <!-- Clickable Milestone Markers -->
+                <div class="milestone-dots" aria-hidden="true">
+                    @for (m of milestones(); track m.day) {
+                        <span
+                            class="milestone-dot"
+                            [style.inset-inline-start.%]="m.pct"
+                            [class.is-impostor]="m.isImpostor"
+                            [class.is-passed]="currentDay() >= m.day"
+                            [class.is-current]="currentDay() === m.day"
+                        ></span>
+                    }
+                </div>
+
+                <!-- Accessible Native Range Scrubber (Day 1..60) -->
+                <input
+                    type="range"
+                    min="1"
+                    max="60"
+                    step="1"
+                    class="day-scrubber"
+                    [attr.aria-label]="t('timeline.title') + ' (Day 1 to 60)'"
+                    [value]="currentDay()"
+                    [style.--scrub-pct.%]="currentDayPct()"
+                    (input)="onScrub($event)"
+                />
+            </div>
+
+            <!-- Clickable Milestone Labels -->
+            <div class="milestone-row" role="group" aria-label="Timeline milestones">
+                @for (m of milestones(); track m.day) {
+                    <button
+                        type="button"
+                        class="milestone-btn"
+                        [class.is-active]="currentDay() === m.day"
+                        [class.is-impostor]="m.isImpostor"
+                        (click)="selectMilestone(m.day)"
+                    >
+                        <strong class="tabular-nums">{{ t('timeline.day') }} {{ m.day }}</strong>
+                        <span>{{ m.label }}</span>
+                    </button>
+                }
+            </div>
+
+            <p class="timeline-note" aria-live="polite">
+                {{ activeNote() }}
+            </p>
+        </div>
+    </div>
+
+    <!-- 4 Crisp KPI Metric Cards -->
+    <div class="kpi-strip" role="list" aria-label="Live verification metrics">
+        @for (kpi of kpiCards(); track kpi.id) {
+            <div class="kpi-card" role="listitem" [attr.data-tone]="kpi.tone">
+                <span class="kpi-card__icon" aria-hidden="true">
+                    @if (kpi.icon === 'liveness') {
+                        <svg viewBox="0 0 18 18" fill="none">
+                            <circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.6" />
+                            <circle cx="9" cy="9" r="2.8" stroke="currentColor" stroke-width="1.6" />
+                            <path d="M9 2.5V4.2M9 13.8V15.5M2.5 9H4.2M13.8 9H15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        </svg>
+                    } @else if (kpi.icon === 'shield-zero') {
+                        <svg viewBox="0 0 18 18" fill="none">
+                            <path d="M9 2.2L14.8 4.7V8.7C14.8 12.1 12.3 14.6 9 15.8C5.7 14.6 3.2 12.1 3.2 8.7V4.7L9 2.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                            <path d="M6.7 9L8.3 10.6L11.4 7.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    } @else if (kpi.icon === 'savings') {
+                        <svg viewBox="0 0 18 18" fill="none">
+                            <path d="M3 12.5L7 8.5L10 11.2L15 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M11.6 5.5H15V8.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    } @else {
+                        <svg viewBox="0 0 18 18" fill="none">
+                            <path d="M5.2 7.8V6.2a3.8 3.8 0 0 1 7.6 0v1.6M4.2 7.8h9.6a1.2 1.2 0 0 1 1.2 1.2v5.2a1.2 1.2 0 0 1-1.2 1.2H4.2A1.2 1.2 0 0 1 3 14.2V9a1.2 1.2 0 0 1 1.2-1.2z" stroke="currentColor" stroke-width="1.6" />
+                        </svg>
+                    }
+                </span>
+                <div class="kpi-card__body">
+                    <strong class="kpi-card__value tabular-nums">{{ kpi.value }}</strong>
+                    <span class="kpi-card__label">{{ kpi.label }}</span>
+                </div>
+            </div>
+        }
+    </div>
+</section>

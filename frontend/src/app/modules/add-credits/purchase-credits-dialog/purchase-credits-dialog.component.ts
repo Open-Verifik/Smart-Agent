@@ -556,7 +556,7 @@ export class PurchaseCreditsDialogComponent implements OnInit {
 
                 if (response.data?.path && environment.kycBaseUrl) {
                     const kycUrl = `${environment.kycBaseUrl}${response.data.path}`;
-                    window.open(kycUrl, '_blank');
+                    window.open(kycUrl, '_blank', 'noopener,noreferrer');
                     this._dialogRef.close();
                 }
             },

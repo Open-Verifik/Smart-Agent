@@ -56,13 +56,13 @@
                     <div class="mt-2 flex flex-wrap justify-center gap-3">
                         <label
                             for="csvDropRef"
-                            class="cursor-pointer rounded-xl bg-stone-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-stone-800 dark:bg-white dark:text-stone-900"
+                            class="cursor-pointer rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                         >
                             {{ t('smartAccessProjects.csv.upload_btn') }}
                         </label>
                         <button
                             type="button"
-                            class="rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-800 transition-colors hover:border-stone-400 hover:bg-stone-50 dark:border-gray-600 dark:bg-gray-800 dark:text-stone-200"
+                            class="rounded-xl border border-zinc-200/90 bg-white px-4 py-2 text-xs font-semibold text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                             (click)="goToTable()"
                         >
                             {{ t('smartAccessProjects.csv.create_manual') }}
@@ -132,11 +132,12 @@
                     </button>
                     <button
                         type="button"
-                        class="rounded-xl px-4 py-2 text-xs font-semibold text-white transition-colors"
-                        [class.bg-stone-900]="!errorFlag && dataset.length > 0"
-                        [class.hover:bg-stone-800]="!errorFlag && dataset.length > 0"
-                        [class.bg-stone-300]="errorFlag || dataset.length === 0"
-                        [class.cursor-not-allowed]="errorFlag || dataset.length === 0"
+                        class="rounded-xl px-4 py-2 text-xs font-semibold transition-colors"
+                        [ngClass]="
+                            !errorFlag && dataset.length > 0
+                                ? 'bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white'
+                                : 'cursor-not-allowed bg-zinc-200 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-500'
+                        "
                         [disabled]="errorFlag || dataset.length === 0 || isValidating"
                         (click)="confirmTable()"
                     >

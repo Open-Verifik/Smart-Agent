@@ -6,6 +6,7 @@ import {
     OnInit,
     ViewChild,
     computed,
+    effect,
     inject,
     signal,
 } from '@angular/core';
@@ -41,11 +42,16 @@ import {
     SupportRagService,
     parseSmartAgentRouteContext,
 } from '../support-rag.service';
-import { SupportTicketService } from '../support-ticket.service';
-import type {
-    SupportTicket,
-    SupportTicketCategory,
-    SupportTicketThread,
+import { clientTicketPriority, SupportTicketService } from '../support-ticket.service';
+import {
+    supportTicketPriorityBadgeClass,
+    supportTicketPriorityDotClass,
+    supportTicketStatusBadgeClass,
+    supportTicketStatusDotClass,
+    type SupportTicket,
+    type SupportTicketCategory,
+    type SupportTicketStatus,
+    type SupportTicketThread,
 } from '../support-ticket.types';
 
 export interface AskChatMessage {
@@ -88,6 +94,7 @@ export class FloatingSupportWidgetComponent implements OnInit {
     private readonly _session = inject(SessionService);
     private readonly _ragApi = inject(SupportRagService);
     private readonly _ticketsApi = inject(SupportTicketService);
+    readonly canEscalate = this._ticketsApi.canEscalate;
     private readonly _attachments = inject(AttachmentService);
 
     @ViewChild('supportDialog') supportDialogRef?: ElementRef<HTMLDialogElement>;
@@ -145,6 +152,14 @@ export class FloatingSupportWidgetComponent implements OnInit {
     readonly newTicketUploading = signal(false);
     readonly newTicketBusy = signal(false);
     readonly newTicketError = signal<string | null>(null);
+
+    /** Assistant asked for urgent wording. Applied to the toggle only once escalation is allowed. */
+    private _urgentSuggested = false;
+
+    private readonly _applySuggestedUrgent = effect(() => {
+        if (!this.canEscalate() || !this.composingTicket() || !this._urgentSuggested) return;
+        this.newTicketUrgent.set(true);
+    });
 
     readonly showNewTicketApiPicker = computed(() => ticketCategoryUsesApiPicker(this.newTicketCategory()));
 
@@ -395,7 +410,8 @@ export class FloatingSupportWidgetComponent implements OnInit {
                 ? `${lastUser.text}\n\n(Context: ${this.currentRoute()})`
                 : ''
         );
-        this.newTicketUrgent.set(Boolean(fromMsg?.suggestUrgent));
+        this._urgentSuggested = Boolean(fromMsg?.suggestUrgent);
+        this.newTicketUrgent.set(this.canEscalate() && this._urgentSuggested);
         this.newTicketError.set(null);
         this.selectedTicket.set(null);
         this.composingTicket.set(true);
@@ -432,8 +448,13 @@ export class FloatingSupportWidgetComponent implements OnInit {
             });
     }
 
+    showUrgentHandoff(msg: { suggestUrgent?: boolean } | null | undefined): boolean {
+        return this.canEscalate() && Boolean(msg?.suggestUrgent);
+    }
+
     startInlineTicketComposer(): void {
         const defaultCategory = this.routeContext().ticketCategory || 'other';
+        this._urgentSuggested = false;
         this.selectedTicket.set(null);
         this.composingTicket.set(true);
         this.newTicketCategory.set(defaultCategory);
@@ -553,7 +574,7 @@ export class FloatingSupportWidgetComponent implements OnInit {
             .createSupportTicket({
                 title: derivedTitle,
                 category,
-                priority: this.newTicketUrgent() ? 'critical' : 'normal',
+                ...clientTicketPriority(this.canEscalate(), this.newTicketUrgent()),
                 originApp: 'smart_agent',
                 ...(ticketCategoryUsesApiPicker(category) && selectedApi ? { api: selectedApi } : {}),
                 ...(ticketCategoryUsesApiPicker(category) && trimmedSubject ? { subject: trimmedSubject } : {}),
@@ -662,7 +683,7 @@ export class FloatingSupportWidgetComponent implements OnInit {
 
     escalateSelectedTicket(): void {
         const ticket = this.selectedTicket();
-        if (!ticket?._id || this.escalating() || ticket.priority === 'critical') return;
+        if (!this.canEscalate() || !ticket?._id || this.escalating() || ticket.priority === 'critical') return;
 
         this.escalating.set(true);
         this._ticketsApi
@@ -705,6 +726,22 @@ export class FloatingSupportWidgetComponent implements OnInit {
 
     isTicketOpen(ticket: SupportTicket): boolean {
         return ticket.status === 'pending' || ticket.status === 'progress';
+    }
+
+    statusBadgeClass(status: SupportTicketStatus | string | undefined): string {
+        return supportTicketStatusBadgeClass(status);
+    }
+
+    statusDotClass(status: SupportTicketStatus | string | undefined): string {
+        return supportTicketStatusDotClass(status);
+    }
+
+    priorityBadgeClass(priority: string | undefined): string {
+        return supportTicketPriorityBadgeClass(priority);
+    }
+
+    priorityDotClass(priority: string | undefined): string {
+        return supportTicketPriorityDotClass(priority);
     }
 
     // ─── Tab 3: Help & Knowledge Base ────────────────────────────────────────────

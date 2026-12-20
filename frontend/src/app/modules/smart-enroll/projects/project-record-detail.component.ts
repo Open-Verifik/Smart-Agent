@@ -1,6 +1,6 @@
 import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -18,6 +18,7 @@ import { environment } from 'environments/environment';
 import { DataRetentionService } from 'app/core/data-retention/data-retention.service';
 import { manualEraseErrorKey } from 'app/core/data-retention/manual-erase.util';
 import { HasStaffPermissionDirective } from 'app/core/permissions';
+import { isSafeRasterImageDataUrl } from 'app/core/security/safe-url.util';
 import { BarcodeValidationPanelComponent, type CedulaBarcodeValidation } from './barcode-validation-panel.component';
 import { WebhookEventsComponent } from '../../smart-monitor/webhooks/webhook-events.component';
 import { ScanDeleteConfirmDialogComponent } from '../smart-scan/scan-delete-confirm-dialog.component';
@@ -92,6 +93,16 @@ import {
     type StepState,
 } from './app-registration-record.utils';
 import { ImagePreviewDialogComponent } from './image-preview-dialog.component';
+import {
+    buildRecordChecklist,
+    computeRecordVerdictRing,
+    humanizeDocumentFieldValue,
+    resolveTabDotTone,
+    type RecordChecklistItem,
+    type RecordDetailTabId,
+    type RecordVerdictRing,
+} from './project-record-detail.util';
+import { resolveStatusTone, type StatusTone } from './project-records/project-records.util';
 import { APP_REGISTRATION_DETAIL_POPULATES, SmartEnrollProjectsService } from './smart-enroll-projects.service';
 import type {
     AppRegistrationDetail,
@@ -262,6 +273,24 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     readonly printSectionId = 'enrollment-print-section';
 
     @ViewChild('eventsPanel') private _eventsPanel?: WebhookEventsComponent;
+    @ViewChild('lightboxDialog') private _lightboxDialogRef?: ElementRef<HTMLDialogElement>;
+
+    readonly detailTabs: Array<{ id: RecordDetailTabId; labelKey: string }> = [
+        { id: 'overview', labelKey: 'smartEnrollProjects.recordDetail.tabs.overview' },
+        { id: 'document', labelKey: 'smartEnrollProjects.recordDetail.tabs.document' },
+        { id: 'biometrics', labelKey: 'smartEnrollProjects.recordDetail.tabs.biometrics' },
+        { id: 'names', labelKey: 'smartEnrollProjects.recordDetail.tabs.names' },
+        { id: 'events', labelKey: 'smartEnrollProjects.recordDetail.tabs.events' },
+    ];
+    readonly verdictRingRadius = 42;
+    readonly verdictRingCircumference = 2 * Math.PI * 42;
+
+    activeTab = signal<RecordDetailTabId>('overview');
+    evidenceDocSide = signal<'front' | 'back' | 'portrait'>('front');
+    copiedRecordId = signal(false);
+    lightboxImage = signal<{ src: SafeUrl | string; title: string } | null>(null);
+    private _lightboxPressedOutside = false;
+    private _copyIdTimer: ReturnType<typeof setTimeout> | null = null;
 
     private _sub: Subscription | null = null;
     private _observer: IntersectionObserver | null = null;
@@ -1073,14 +1102,16 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
         return s;
     }
 
-    sanitizeBase64(data: string): SafeUrl {
-        const cleaned = (data || '').replace(/^data:.*;base64,/, '');
-        return this._sanitizer.bypassSecurityTrustUrl(`data:image/jpeg;base64,${cleaned}`);
+    sanitizeBase64(data: string): SafeUrl | string {
+        const cleaned = String(data || '').replace(/^data:.*;base64,/, '').trim();
+        const candidate = `data:image/jpeg;base64,${cleaned}`;
+        if (!cleaned || !isSafeRasterImageDataUrl(candidate)) return '';
+        return this._sanitizer.bypassSecurityTrustUrl(candidate);
     }
 
     trustHttpUrl(url: string | undefined | null): SafeUrl | string {
-        if (!url) return '';
-        return this._sanitizer.bypassSecurityTrustUrl(url);
+        if (!url || !isSafeRasterImageDataUrl(url)) return '';
+        return this._sanitizer.bypassSecurityTrustUrl(url.trim());
     }
 
     /**
@@ -1233,7 +1264,9 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
         for (const key of ['documentType', 'documentCategory', 'country', 'status', 'inputMethod']) {
             const value = docVal[key];
 
-            if (typeof value === 'string' && value.trim()) fields.push({ key, value: value.trim() });
+            if (typeof value === 'string' && value.trim()) {
+                fields.push({ key, value: humanizeDocumentFieldValue(key, value.trim()) });
+            }
         }
 
         return fields;
@@ -1894,6 +1927,7 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     }
 
     private _initOcr(r: AppRegistrationDetail): void {
+        this._syncEvidenceSide(r);
         const dv = r.documentValidation as { OCRExtraction?: Record<string, unknown> } | null | undefined;
         const raw = dv?.OCRExtraction;
         if (!raw || typeof raw !== 'object') {
@@ -1905,6 +1939,188 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
         const keys = cleanOcrExtraction(copy);
         this.ocrData.set(copy);
         this.ocrDisplayKeys.set(keys);
+    }
+
+    selectTab(tab: RecordDetailTabId): void {
+        this.activeTab.set(tab);
+    }
+
+    shortRecordId(id?: string): string {
+        return id ? `#${id.slice(-6).toUpperCase()}` : '—';
+    }
+
+    copyRecordId(id?: string): void {
+        if (!id) return;
+        this._clipboard.copy(id);
+        this.copiedRecordId.set(true);
+        if (this._copyIdTimer) clearTimeout(this._copyIdTimer);
+        this._copyIdTimer = setTimeout(() => this.copiedRecordId.set(false), 1800);
+    }
+
+    recordStatusTone(status?: string): StatusTone {
+        return resolveStatusTone(status);
+    }
+
+    isHumanIdIssued(r: AppRegistrationDetail | null = this.record()): boolean {
+        return Boolean((r?.zelfKey as { issued?: boolean } | null | undefined)?.issued);
+    }
+
+    hasHumanIdFlow(r: AppRegistrationDetail | null = this.record()): boolean {
+        const pf = r?.projectFlow as { type?: string; humanAuthn?: { enabled?: boolean } } | null | undefined;
+        return Boolean(pf?.humanAuthn?.enabled || pf?.type === 'humanAuthn');
+    }
+
+    humanIdProofDetails(r: AppRegistrationDetail | null = this.record()): {
+        issued: boolean;
+        recordId?: string;
+        storage?: string;
+        outputFormat?: string;
+        createdAt?: string;
+    } | null {
+        const zk = r?.zelfKey as Record<string, unknown> | null | undefined;
+        if (!zk || (!zk['issued'] && !this.hasHumanIdFlow(r))) return null;
+        return {
+            issued: Boolean(zk['issued']),
+            recordId: typeof zk['recordId'] === 'string' ? zk['recordId'] : undefined,
+            storage: typeof zk['storage'] === 'string' ? zk['storage'] : undefined,
+            outputFormat: typeof zk['outputFormat'] === 'string' ? zk['outputFormat'] : undefined,
+            createdAt: typeof zk['createdAt'] === 'string' ? zk['createdAt'] : undefined,
+        };
+    }
+
+    documentLivenessStatus(r: AppRegistrationDetail | null = this.record()): 'passed' | 'failed' | null {
+        const dv = r?.documentValidation as { documentLiveness?: { isLive?: boolean } } | null | undefined;
+        if (typeof dv?.documentLiveness?.isLive !== 'boolean') return null;
+        return dv.documentLiveness.isLive ? 'passed' : 'failed';
+    }
+
+    hasEvidenceFront(r: AppRegistrationDetail | null): boolean {
+        return Boolean((r?.documentValidation as { url?: string } | null | undefined)?.url);
+    }
+
+    hasEvidenceBack(r: AppRegistrationDetail | null): boolean {
+        return Boolean((r?.documentValidation as { backUrl?: string } | null | undefined)?.backUrl);
+    }
+
+    hasEvidencePortrait(r: AppRegistrationDetail | null): boolean {
+        return this.hasDocumentFace(r);
+    }
+
+    evidenceDocumentSrc(r: AppRegistrationDetail | null): SafeUrl | string {
+        if (!r) return '';
+        const side = this.evidenceDocSide();
+        if (side === 'front' && this.hasEvidenceFront(r)) return this.documentFrontSrc(r);
+        if (side === 'back' && this.hasEvidenceBack(r)) return this.documentBackSrc(r);
+        if (side === 'portrait' && this.hasEvidencePortrait(r)) return this.documentFaceSrc(r);
+        if (this.hasEvidenceFront(r)) return this.documentFrontSrc(r);
+        if (this.hasEvidencePortrait(r)) return this.documentFaceSrc(r);
+        if (this.hasEvidenceBack(r)) return this.documentBackSrc(r);
+        return '';
+    }
+
+    evidenceDocumentCaptionKey(): string {
+        const side = this.evidenceDocSide();
+        if (side === 'back') return 'smartEnrollProjects.recordDetail.backScan';
+        if (side === 'portrait') return 'smartEnrollProjects.recordDetail.documentFace';
+        return 'smartEnrollProjects.recordDetail.frontScan';
+    }
+
+    verdictChecklist(): RecordChecklistItem[] {
+        const r = this.record();
+        const livenessPct = this.livenessDisplayPercent();
+        return buildRecordChecklist(r, {
+            consentState: this.stepState('consent'),
+            emailState: this.stepState('email'),
+            phoneState: this.stepState('phone'),
+            documentState: this.stepState('documents'),
+            biometricsState: this.stepState('biometrics'),
+            compareState: this.stepState('compare'),
+            livenessPercent: livenessPct > 0 ? livenessPct : null,
+            humanIdIssued: this.isHumanIdIssued(r),
+            hasHumanIdFlow: this.hasHumanIdFlow(r),
+        });
+    }
+
+    verdictRing(): RecordVerdictRing {
+        return computeRecordVerdictRing(this.record(), this.verdictChecklist());
+    }
+
+    verdictRingDashOffset(): number {
+        const pct = Math.max(0, Math.min(100, this.verdictRing().percent));
+        return this.verdictRingCircumference * (1 - pct / 100);
+    }
+
+    tabDotTone(tab: RecordDetailTabId): 'error' | 'review' | 'ok' | null {
+        const namePending = this.nameVerificationPending();
+        const nameDecision = this.manualNameDecision();
+        let nameState: StepState = 'pending';
+        if (nameDecision === 'match') nameState = 'ok';
+        else if (nameDecision === 'mismatch') nameState = 'error';
+        else if (!namePending && this.showNameMatchCard()) nameState = this.stepState('compare');
+        else if (this.record()?.status === 'NEEDS_MANUAL_VERIFICATION' && this.showNameMatchCard()) nameState = 'warn';
+
+        return resolveTabDotTone(tab, {
+            documentState: this.stepState('documents'),
+            biometricsState: this.stepState('biometrics'),
+            compareState: this.stepState('compare'),
+            nameState,
+            status: this.record()?.status,
+        });
+    }
+
+    openLightbox(src: SafeUrl | string, titleKey: string): void {
+        if (!src) return;
+        const translated = this._transloco.translate(titleKey);
+        this.lightboxImage.set({ src, title: translated || titleKey });
+        setTimeout(() => {
+            const dialog = this._lightboxDialogRef?.nativeElement;
+            if (dialog && !dialog.open) {
+                dialog.returnValue = '';
+                dialog.showModal();
+            }
+        });
+    }
+
+    closeLightbox(): void {
+        const dialog = this._lightboxDialogRef?.nativeElement;
+        if (dialog?.open) dialog.close('close');
+        this.lightboxImage.set(null);
+    }
+
+    onLightboxClose(): void {
+        const dialog = this._lightboxDialogRef?.nativeElement;
+        if (dialog) dialog.returnValue = '';
+        this.lightboxImage.set(null);
+    }
+
+    onLightboxPointerDown(event: PointerEvent): void {
+        if ('closedBy' in HTMLDialogElement.prototype) return;
+        this._lightboxPressedOutside = this._isPointerOutsideLightbox(event);
+    }
+
+    onLightboxPointerUp(event: PointerEvent): void {
+        if ('closedBy' in HTMLDialogElement.prototype) return;
+        if (this._lightboxPressedOutside && this._isPointerOutsideLightbox(event)) {
+            this.closeLightbox();
+        }
+        this._lightboxPressedOutside = false;
+    }
+
+    private _isPointerOutsideLightbox(event: PointerEvent): boolean {
+        const dialog = this._lightboxDialogRef?.nativeElement;
+        if (!dialog) return false;
+        const r = dialog.getBoundingClientRect();
+        return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
+    }
+
+    private _syncEvidenceSide(r: AppRegistrationDetail): void {
+        if (this.hasEvidenceFront(r)) {
+            this.evidenceDocSide.set('front');
+        } else if (this.hasEvidencePortrait(r)) {
+            this.evidenceDocSide.set('portrait');
+        } else if (this.hasEvidenceBack(r)) {
+            this.evidenceDocSide.set('back');
+        }
     }
 
     private _setupScrollSpy(): void {

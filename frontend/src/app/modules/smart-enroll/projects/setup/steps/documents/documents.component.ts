@@ -26,6 +26,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 
 import { FuseConfirmationService } from '@fuse/services/confirmation';
 
@@ -82,6 +83,7 @@ type LocalApiFeature = {
         MatTooltipModule,
         TranslocoModule,
         DocumentVerificationTypeListComponent,
+        VerifikDocsLinkComponent,
     ],
     templateUrl: './documents.component.html',
     styleUrl: './documents.component.scss',
@@ -165,18 +167,50 @@ export class SetupDocumentsComponent implements OnInit {
 
     ngOnInit(): void {
         this.documentTypesFormArray?.valueChanges.pipe(takeUntilDestroyed(this._destroyRef)).subscribe(() => {
+            this._syncColombianBarcodeAvailability();
             this._cdr.markForCheck();
         });
         if (!this.isFormReady) return;
         this._initDocumentStepSubscription();
     }
 
-    get countryCheckSections(): CountryCheckSection[] {
-        const countries = this.documentTypesFormArray?.controls
-            .map((control) => String(control.get('country')?.value || '').trim())
-            .filter(Boolean) || [];
+    get selectedDocumentCountries(): string[] {
+        return (
+            this.documentTypesFormArray?.controls
+                .map((control) => String(control.get('country')?.value || '').trim())
+                .filter(Boolean) || []
+        );
+    }
 
-        return buildCountryCheckSections(countries, {
+    get hasColombiaSelected(): boolean {
+        return this.selectedDocumentCountries.some((country) => {
+            const normalized = country.toLowerCase();
+            return normalized === 'colombia' || normalized === 'co';
+        });
+    }
+
+    get showColombianBarcodeValidation(): boolean {
+        return (
+            this.stepFormControlName === 'document' &&
+            !!this.formGroup?.get('colombianBarcodeValidation') &&
+            this.hasColombiaSelected
+        );
+    }
+
+    get showDocumentLiveness(): boolean {
+        return (
+            !this.isBusinessVerification &&
+            this.stepFormControlName === 'document' &&
+            !!this.formGroup?.get('documentLiveness')
+        );
+    }
+
+    get documentLivenessEnabled(): boolean {
+        return Boolean(this.formGroup?.get('documentLiveness')?.value);
+    }
+
+    get countryCheckSections(): CountryCheckSection[] {
+        return buildCountryCheckSections(this.selectedDocumentCountries, {
             colombia: this.colombiaSources,
             peru: this.peruSources,
             brazil: this.brazilSources,
@@ -251,7 +285,25 @@ export class SetupDocumentsComponent implements OnInit {
     }
 
     get screeningChecksCount(): number {
-        return ['informationVerification', 'criminalHistoryVerification'].filter((key) => !!this.formGroup?.get(key)?.value).length;
+        const baseCount = ['informationVerification', 'criminalHistoryVerification'].filter(
+            (key) => !!this.formGroup?.get(key)?.value
+        ).length;
+        const barcodeCount =
+            this.showColombianBarcodeValidation && !!this.formGroup?.get('colombianBarcodeValidation')?.value ? 1 : 0;
+        return baseCount + barcodeCount;
+    }
+
+    get hasStage4ChecksEnabled(): boolean {
+        return !!this.formGroup?.get('screening')?.value ||
+            (this.showColombianBarcodeValidation && !!this.formGroup?.get('colombianBarcodeValidation')?.value);
+    }
+
+    private _syncColombianBarcodeAvailability(): void {
+        if (this.showColombianBarcodeValidation) return;
+        const ctrl = this.formGroup?.get('colombianBarcodeValidation');
+        if (ctrl?.value) {
+            ctrl.setValue(false);
+        }
     }
 
     get verificationMethodsValue(): string[] {

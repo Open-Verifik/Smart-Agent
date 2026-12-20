@@ -18,8 +18,10 @@ import type {
     AppLoginListFilters,
     AppLoginRow,
     AuthDeviceRow,
+    AuthRiskEventRow,
     AuthSessionRow,
     AuthUserRow,
+    CreateStepUpChallengePayload,
     PasskeyCredentialRow,
     SmartAccessAuthProtectionConfig,
     SmartAccessOidcClientConfig,
@@ -27,6 +29,9 @@ import type {
     SmartAccessWebhookOption,
     SmartAccessWebhookSigningConfig,
     SmartAccessWebhookTestResult,
+    StepUpChallengeResponse,
+    VerifyStepUpProofPayload,
+    VerifyStepUpProofResponse,
 } from './smart-access-projects.types';
 
 const LOGIN_TYPE = 'login';
@@ -173,7 +178,7 @@ export class SmartAccessProjectsService {
             perPage: String(pageSize),
             sort: filters.sort?.trim() || '-createdAt',
             where_project: projectId,
-            populates: ['emailValidation', 'phoneValidation', 'biometricValidation', 'biometricValidation.face'],
+            populates: ['emailValidation', 'phoneValidation', 'biometricValidation', 'biometricValidation.face', 'accessControlLog'],
         };
 
         const term = filters.search?.trim();
@@ -539,6 +544,47 @@ export class SmartAccessProjectsService {
         return this._http.post<{ data: AuthDeviceRow }>(
             `${this.apiUrl}/v3/auth/protection/${projectFlowId}/devices/${deviceId}/unblock`,
             {},
+            { headers: this.authHeaders }
+        );
+    }
+
+    listAuthRiskEvents(
+        projectFlowId: string,
+        page = 1,
+        perPage = 50,
+        decision?: string
+    ): Observable<PaginatedResponse<AuthRiskEventRow>> {
+        const params: Record<string, string> = {
+            page: String(page),
+            perPage: String(perPage),
+        };
+        if (decision && decision !== 'all') params['decision'] = decision;
+        return this._http.get<PaginatedResponse<AuthRiskEventRow>>(
+            `${this.apiUrl}/v3/auth/protection/${projectFlowId}/events`,
+            {
+                params,
+                headers: this.authHeaders,
+            }
+        );
+    }
+
+    createStepUpChallenge(payload: CreateStepUpChallengePayload): Observable<{ data: StepUpChallengeResponse }> {
+        return this._http.post<{ data: StepUpChallengeResponse }>(`${this.apiUrl}/v3/auth/step-up`, payload, {
+            headers: this.authHeaders,
+        });
+    }
+
+    getStepUpChallenge(challengeId: string): Observable<{ data: StepUpChallengeResponse }> {
+        return this._http.get<{ data: StepUpChallengeResponse }>(
+            `${this.apiUrl}/v3/auth/step-up/${encodeURIComponent(challengeId)}`,
+            { headers: this.authHeaders }
+        );
+    }
+
+    verifyStepUpProof(payload: VerifyStepUpProofPayload): Observable<{ data: VerifyStepUpProofResponse }> {
+        return this._http.post<{ data: VerifyStepUpProofResponse }>(
+            `${this.apiUrl}/v3/auth/step-up/verify`,
+            payload,
             { headers: this.authHeaders }
         );
     }

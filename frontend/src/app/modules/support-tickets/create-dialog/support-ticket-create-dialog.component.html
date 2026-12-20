@@ -1,6 +1,22 @@
-<h2 mat-dialog-title>{{ 'supportTickets.quickChat.newTicket.heading' | transloco }}</h2>
+<div class="flex items-center justify-between gap-3 border-b border-zinc-200/80 bg-white px-6 py-4 dark:border-zinc-800 dark:bg-zinc-950">
+    <h2 mat-dialog-title class="!m-0 !p-0 text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+        {{ 'supportTickets.quickChat.newTicket.heading' | transloco }}
+    </h2>
+    <button
+        type="button"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-zinc-100/30"
+        [attr.aria-label]="'supportTickets.quickChat.newTicket.cancel' | transloco"
+        [disabled]="saving()"
+        (click)="cancel()"
+    >
+        <mat-icon class="icon-size-4" svgIcon="heroicons_outline:x-mark"></mat-icon>
+    </button>
+</div>
 
-<mat-dialog-content class="flex max-h-[min(560px,calc(100vh-10rem))] flex-col gap-3 overflow-y-auto pt-2" [formGroup]="form">
+<mat-dialog-content
+    class="flex max-h-[min(560px,calc(100vh-10rem))] flex-col gap-3.5 overflow-y-auto bg-[#FAFAFA] !px-6 !py-5 dark:bg-zinc-950"
+    [formGroup]="form"
+>
     <mat-form-field class="w-full" appearance="outline">
         <mat-label>{{ 'supportTickets.quickChat.newTicket.fieldTitle' | transloco }}</mat-label>
         <input matInput formControlName="title" />
@@ -9,35 +25,39 @@
         }
     </mat-form-field>
 
-    <mat-form-field class="w-full" appearance="outline">
-        <mat-label>{{ 'supportTickets.quickChat.newTicket.category' | transloco }}</mat-label>
-        <mat-select formControlName="category">
-            @for (c of categoryOptions; track c.value) {
-                <mat-option [value]="c.value">{{ c.labelKey | transloco }}</mat-option>
-            }
-        </mat-select>
-    </mat-form-field>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <mat-form-field class="w-full" appearance="outline">
+            <mat-label>{{ 'supportTickets.quickChat.newTicket.category' | transloco }}</mat-label>
+            <mat-select formControlName="category">
+                @for (c of categoryOptions; track c.value) {
+                    <mat-option [value]="c.value">{{ c.labelKey | transloco }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
 
-    <mat-form-field class="w-full" appearance="outline">
-        <mat-label>{{ 'supportTickets.quickChat.newTicket.priority' | transloco }}</mat-label>
-        <mat-select formControlName="priority">
-            @for (p of priorityOptions; track p) {
-                <mat-option [value]="p">{{ 'supportTickets.priority.' + p | transloco }}</mat-option>
-            }
-        </mat-select>
-        <mat-hint>{{ 'supportTickets.quickChat.newTicket.priorityHint' | transloco }}</mat-hint>
-    </mat-form-field>
+        <mat-form-field class="w-full" appearance="outline">
+            <mat-label>{{ 'supportTickets.quickChat.newTicket.priority' | transloco }}</mat-label>
+            <mat-select formControlName="priority">
+                @for (p of priorityOptions; track p) {
+                    <mat-option [value]="p">{{ 'supportTickets.priority.' + p | transloco }}</mat-option>
+                }
+            </mat-select>
+            <mat-hint>{{ 'supportTickets.quickChat.newTicket.priorityHint' | transloco }}</mat-hint>
+        </mat-form-field>
+    </div>
 
     @if (isCritical()) {
         <div
-            class="flex gap-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-100"
+            class="flex gap-3 rounded-xl border border-rose-200/90 bg-rose-50/90 p-3.5 text-sm text-rose-900 shadow-sm dark:border-rose-900/60 dark:bg-rose-950/35 dark:text-rose-100"
             role="note"
         >
-            <mat-icon class="icon-size-5 shrink-0" [svgIcon]="'heroicons_outline:exclamation-triangle'"></mat-icon>
+            <mat-icon class="icon-size-5 shrink-0 text-rose-600 dark:text-rose-400" [svgIcon]="'heroicons_outline:exclamation-triangle'"></mat-icon>
             <div>
-                <p class="m-0 font-medium">{{ 'supportTickets.quickChat.newTicket.criticalSlaTitle' | transloco }}</p>
-                <p class="m-0 mt-1 leading-5">{{ 'supportTickets.quickChat.newTicket.criticalSlaBody' | transloco }}</p>
-                <p class="m-0 mt-1 text-xs opacity-80">
+                <p class="m-0 font-semibold">{{ 'supportTickets.quickChat.newTicket.criticalSlaTitle' | transloco }}</p>
+                <p class="m-0 mt-1 text-xs leading-5 text-rose-800 dark:text-rose-200">
+                    {{ 'supportTickets.quickChat.newTicket.criticalSlaBody' | transloco }}
+                </p>
+                <p class="m-0 mt-1 text-[11px] tabular-nums text-rose-700/85 dark:text-rose-300/85">
                     {{ 'supportTickets.quickChat.newTicket.supportHours' | transloco: { timezone: supportTimezone } }}
                 </p>
             </div>
@@ -55,7 +75,9 @@
 
         <app-support-ticket-api-picker formControlName="api" />
         @if (form.controls.api.touched && form.controls.api.hasError('required')) {
-            <div class="text-warn -mt-1 text-xs">{{ 'supportTickets.quickChat.newTicket.apiRequired' | transloco }}</div>
+            <div class="-mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
+                {{ 'supportTickets.quickChat.newTicket.apiRequired' | transloco }}
+            </div>
         }
     }
 
@@ -67,18 +89,20 @@
         }
     </mat-form-field>
 
-    <div class="flex flex-col gap-2">
-        <div class="text-default flex flex-wrap items-center gap-2 text-sm font-medium">
+    <div class="flex flex-col gap-2 rounded-xl border border-zinc-200/85 bg-white p-3.5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90">
+        <div class="flex flex-wrap items-center gap-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">
             <span>{{ 'supportTickets.quickChat.newTicket.attachmentsLabel' | transloco }}</span>
             @if (uploadedAttachments().length > 0) {
-                <span class="text-secondary font-normal">{{
+                <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{
                     'supportTickets.quickChat.newTicket.attachmentsCount' | transloco: { count: uploadedAttachments().length }
                 }}</span>
             }
         </div>
-        <p class="text-secondary m-0 text-xs">{{ 'supportTickets.quickChat.newTicket.attachmentsHint' | transloco }}</p>
+        <p class="m-0 text-xs text-zinc-500 dark:text-zinc-400">{{ 'supportTickets.quickChat.newTicket.attachmentsHint' | transloco }}</p>
         @if (uploadedAttachments().length >= maxAttachments) {
-            <p class="text-hint m-0 text-xs">{{ 'supportTickets.quickChat.newTicket.attachmentsMaxReached' | transloco }}</p>
+            <p class="m-0 text-xs font-medium text-indigo-700 dark:text-indigo-300">
+                {{ 'supportTickets.quickChat.newTicket.attachmentsMaxReached' | transloco }}
+            </p>
         }
         <file-drop-zone
             accept=".pdf,.jpg,.jpeg,.png"
@@ -89,20 +113,19 @@
             (uploadingChange)="onAttachmentUploadingChange($event)"
         ></file-drop-zone>
         @if (uploadedAttachments().length > 0) {
-            <ul class="border-divider m-0 flex list-none flex-col gap-1 rounded-xl border p-2">
+            <ul class="m-0 flex list-none flex-col gap-1 rounded-xl border border-zinc-200/85 bg-zinc-50/70 p-2 dark:border-zinc-800 dark:bg-zinc-950/60">
                 @for (a of uploadedAttachments(); track a._id) {
-                    <li class="flex min-w-0 items-center gap-2 text-sm">
-                        <mat-icon class="text-secondary icon-size-4 shrink-0" [svgIcon]="'heroicons_outline:paper-clip'"></mat-icon>
-                        <span class="text-default min-w-0 flex-1 truncate" [title]="a.name">{{ truncateFileLabel(a.name) }}</span>
+                    <li class="flex min-w-0 items-center gap-2 rounded-lg px-2 py-1 text-sm text-zinc-800 dark:text-zinc-200">
+                        <mat-icon class="icon-size-4 shrink-0 text-zinc-400 dark:text-zinc-500" [svgIcon]="'heroicons_outline:paper-clip'"></mat-icon>
+                        <span class="min-w-0 flex-1 truncate text-xs font-medium" [title]="a.name">{{ truncateFileLabel(a.name) }}</span>
                         <button
-                            mat-icon-button
                             type="button"
-                            class="shrink-0"
+                            class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 dark:focus-visible:ring-zinc-100/30"
                             [attr.aria-label]="'supportTickets.quickChat.newTicket.removeAttachmentAria' | transloco: { name: a.name }"
                             [disabled]="saving() || attachmentUploadBusy()"
                             (click)="removeAttachment(a._id)"
                         >
-                            <mat-icon [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                            <mat-icon class="icon-size-4" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
                         </button>
                     </li>
                 }
@@ -111,19 +134,26 @@
     </div>
 </mat-dialog-content>
 
-<mat-dialog-actions align="end" class="gap-2">
-    <button mat-button type="button" (click)="cancel()" [disabled]="saving()">
+<mat-dialog-actions
+    align="end"
+    class="gap-2 border-t border-zinc-200/80 bg-white !px-6 !py-3.5 dark:border-zinc-800 dark:bg-zinc-950"
+>
+    <button
+        type="button"
+        class="inline-flex items-center justify-center rounded-xl border border-zinc-200/90 bg-white px-4 py-2 text-xs font-semibold text-zinc-700 shadow-sm transition hover:bg-zinc-50 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:ring-zinc-100/30"
+        (click)="cancel()"
+        [disabled]="saving()"
+    >
         {{ 'supportTickets.quickChat.newTicket.cancel' | transloco }}
     </button>
     <button
-        mat-flat-button
-        color="primary"
         type="button"
+        class="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/40 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100/40"
         (click)="submit()"
         [disabled]="form.invalid || saving() || attachmentUploadBusy()"
     >
         @if (saving()) {
-            <mat-spinner diameter="20" class="inline-block"></mat-spinner>
+            <mat-spinner diameter="16" class="inline-block"></mat-spinner>
         } @else {
             {{ 'supportTickets.quickChat.newTicket.submit' | transloco }}
         }

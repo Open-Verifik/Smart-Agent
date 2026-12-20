@@ -1,11 +1,9 @@
 import { CommonModule } from '@angular/common';
 import {
-    AfterViewInit,
     Component,
     computed,
     DestroyRef,
     effect,
-    ElementRef,
     inject,
     OnInit,
     signal,
@@ -15,8 +13,8 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
@@ -27,8 +25,10 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
 import { HasStaffPermissionDirective } from 'app/core/permissions';
+import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
 import { endpointsNotInAccountCodes } from 'app/modules/smart-batch/account-endpoint-access.util';
 import { BatchBrowserRunnerService } from 'app/modules/smart-batch/batch-browser-runner.service';
+import { ReportBuilderPreviewDataService } from 'app/modules/smart-batch/report-builder-preview-data.service';
 import {
     BatchConfiguration,
     BatchStep,
@@ -36,42 +36,12 @@ import {
     SmartBatchService,
 } from 'app/modules/smart-batch/smart-batch.service';
 import { SmartReportService, SmartReportTemplate } from 'app/modules/smart-batch/smart-report.service';
-import { ReportBuilderPreviewDataService } from 'app/modules/smart-batch/report-builder-preview-data.service';
-import {
-    assetMatchesTemplate,
-    ReportInputKind,
-    templateAcceptedKinds,
-} from './fleet-report-compatibility.util';
-import { assetCoverages, CoverageChip, coverageChipClasses } from './fleet-coverage.util';
-import { buildFleetVehicleSample, fleetReportFileName, pdfBlobFromResponse } from './fleet-vehicle-report.util';
-import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
 import {
     FleetCountryChoice,
     getFleetCountryFlag,
-    getFleetCountryPlaceholders,
     mergeFleetCountries,
 } from '../fleet-country.util';
 import { FleetNavComponent } from '../fleet-nav.component';
-import { FleetDialogBackdropTracker, syncModalDialog } from '../fleet-modal-dialog.util';
-import { FleetGroupsBoardComponent } from './fleet-groups-board.component';
-import { FleetReportProgressDialogComponent } from './fleet-report-progress-dialog.component';
-import {
-    batchConsultTerminalStatus,
-    FleetReportProgressHub,
-    fleetReportPercentFromStage,
-    isFleetBatchServerManaged,
-    nextPendingStepForRow,
-    consultDoneCount,
-    PreparedFleetReport,
-    progressPollTerminalStatus,
-    stepFeatureLabel,
-} from './fleet-report-progress';
-import {
-    FleetReportPdfPreviewData,
-    FleetReportPdfPreviewDialogComponent,
-} from './fleet-report-pdf-preview-dialog.component';
-import { FleetTemplatePreviewDialogComponent } from './fleet-template-preview-dialog.component';
-import { FleetVehicleIconComponent } from './fleet-vehicle-icon.component';
 import {
     FleetAsset,
     FleetAvailableCheck,
@@ -81,25 +51,42 @@ import {
     savedReportsOf,
     SmartFleetService,
 } from '../smart-fleet.service';
+import { FleetAssetDrawerComponent, FleetAssetSavedEvent } from './fleet-asset-drawer.component';
+import { FleetImportEntityType } from './fleet-asset-drawer.util';
+import { FleetBulkImportDialogComponent } from './fleet-bulk-import-dialog.component';
+import { assetCoverages, CoverageChip, coverageChipClasses } from './fleet-coverage.util';
+import { FleetGroupsBoardComponent } from './fleet-groups-board.component';
+import {
+    assetMatchesTemplate,
+    ReportInputKind,
+    templateAcceptedKinds,
+} from './fleet-report-compatibility.util';
+import {
+    FleetReportPdfPreviewData,
+    FleetReportPdfPreviewDialogComponent,
+} from './fleet-report-pdf-preview-dialog.component';
+import {
+    batchConsultTerminalStatus,
+    consultDoneCount,
+    FleetReportProgressHub,
+    fleetReportPercentFromStage,
+    isFleetBatchServerManaged,
+    nextPendingStepForRow,
+    PreparedFleetReport,
+    progressPollTerminalStatus,
+    stepFeatureLabel,
+} from './fleet-report-progress';
+import { FleetReportProgressDialogComponent } from './fleet-report-progress-dialog.component';
+import { FleetTemplatePreviewDialogComponent } from './fleet-template-preview-dialog.component';
+import { FleetVehicleIconComponent } from './fleet-vehicle-icon.component';
+import { buildFleetVehicleSample, fleetReportFileName, pdfBlobFromResponse } from './fleet-vehicle-report.util';
 
-/** Column order for the import template, matching what the server-side parser expects. */
-const IMPORT_HEADERS = ['plate', 'vin', 'nickname', 'group', 'documentType', 'documentNumber'];
-
-type IdentifierMode = 'plate' | 'plateOnly' | 'vin';
 type EntityFilter = 'all' | 'vehicle' | 'driver';
 type RegistryViewMode = 'table' | 'groups';
 type DispatchStatus = 'compliant' | 'expiring' | 'grounded' | 'unchecked';
+type RegistrySortMode = 'default' | 'risk' | 'identifier' | 'alerts' | 'checked';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
-
-/** Document types accepted by the Colombia vehicle lookup. */
-const CO_DOCUMENT_TYPES = ['CC', 'NIT', 'CE', 'TI', 'PA', 'RC'] as const;
-
-/** Document types accepted for drivers. */
-const DRIVER_DOCUMENT_TYPES = ['CC', 'CE', 'PA', 'PPT'] as const;
-
-/** Colombian driver license categories. */
-const DRIVER_LICENSE_CATEGORIES = ['A2', 'B1', 'B2', 'C1', 'C2', 'C3'] as const;
 
 const OK_THRESHOLD_STATUSES: Record<string, string[]> = {
     soat: ['VIGENTE'],
@@ -107,12 +94,12 @@ const OK_THRESHOLD_STATUSES: Record<string, string[]> = {
     driver_license: ['ACTIVA', 'VIGENTE'],
 };
 
-const DEFAULT_DRAFT = (type: 'vehicle' | 'driver' = 'vehicle'): FleetAsset => ({
-    country: 'co',
-    type,
-    ownerDocumentType: 'CC',
-    ...(type === 'driver' ? { metadata: {} } : {}),
-});
+const RISK_RANK: Record<DispatchStatus, number> = {
+    grounded: 0,
+    expiring: 1,
+    unchecked: 2,
+    compliant: 3,
+};
 
 @Component({
     selector: 'fleet-assets',
@@ -132,15 +119,327 @@ const DEFAULT_DRAFT = (type: 'vehicle' | 'driver' = 'vehicle'): FleetAsset => ({
         FleetNavComponent,
         FleetGroupsBoardComponent,
         FleetVehicleIconComponent,
+        FleetAssetDrawerComponent,
+        FleetBulkImportDialogComponent,
         HasStaffPermissionDirective,
     ],
     templateUrl: './fleet-assets.component.html',
     encapsulation: ViewEncapsulation.None,
     styles: [
         `
+            /* Monochrome Entity Tabs (2px obsidian active indicator) */
+            .fleet-entity-tablist {
+                display: flex;
+                flex-wrap: nowrap;
+                align-items: center;
+                gap: 0.25rem;
+                overflow-x: auto;
+                overscroll-behavior-x: contain;
+                scrollbar-width: none;
+            }
+
+            .fleet-entity-tablist::-webkit-scrollbar {
+                display: none;
+            }
+
+            .fleet-entity-tab {
+                position: relative;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.375rem;
+                flex: 0 0 auto;
+                padding: 0.7rem 0.875rem;
+                font-size: 0.8125rem;
+                font-weight: 500;
+                line-height: 1.25;
+                white-space: nowrap;
+                color: rgb(113 113 122);
+                transition: color 150ms ease;
+                cursor: pointer;
+            }
+
+            .fleet-entity-tab::after {
+                content: '';
+                position: absolute;
+                inset-inline: 0.5rem;
+                inset-block-end: 0;
+                block-size: 2px;
+                border-radius: 9999px;
+                background-color: transparent;
+                transition: background-color 150ms ease;
+            }
+
+            .fleet-entity-tab:hover {
+                color: rgb(24 24 27);
+            }
+
+            .fleet-entity-tab:focus-visible {
+                outline: 2px solid #18181b;
+                outline-offset: -2px;
+                border-radius: 0.375rem;
+            }
+
+            .fleet-entity-tab[aria-selected='true'] {
+                color: rgb(24 24 27);
+                font-weight: 600;
+            }
+
+            .fleet-entity-tab[aria-selected='true']::after {
+                background-color: #18181b;
+            }
+
+            .dark .fleet-entity-tab {
+                color: rgb(161 161 170);
+            }
+
+            .dark .fleet-entity-tab:hover {
+                color: rgb(250 250 250);
+            }
+
+            .dark .fleet-entity-tab:focus-visible {
+                outline-color: #fafafa;
+            }
+
+            .dark .fleet-entity-tab[aria-selected='true'] {
+                color: rgb(255 255 255);
+            }
+
+            .dark .fleet-entity-tab[aria-selected='true']::after {
+                background-color: #fafafa;
+            }
+
+            /* Progressive Branded Select (appearance: base-select) */
+            select.fleet-registry-select {
+                appearance: none !important;
+                -webkit-appearance: none !important;
+                -moz-appearance: none !important;
+                background-image: none !important;
+            }
+
+            select.fleet-registry-select::-ms-expand {
+                display: none;
+            }
+
+            @supports (appearance: base-select) {
+                select.fleet-registry-select,
+                select.fleet-registry-select::picker(select) {
+                    appearance: base-select !important;
+                }
+
+                select.fleet-registry-select {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 0.45rem;
+                    padding-inline-end: 0.7rem !important;
+                }
+
+                select.fleet-registry-select::picker-icon {
+                    color: rgb(113 113 122);
+                    font-size: 0.7rem;
+                    margin-inline-start: auto;
+                    transition: transform 150ms ease;
+                }
+
+                select.fleet-registry-select:open::picker-icon {
+                    transform: rotate(180deg);
+                }
+
+                select.fleet-registry-select::picker(select) {
+                    margin-block-start: 0.375rem;
+                    padding: 0.35rem;
+                    border-radius: 0.875rem;
+                    border: 1px solid rgb(228 228 231);
+                    background-color: #ffffff;
+                    color: rgb(24 24 27);
+                    box-shadow: 0 12px 28px -8px rgb(15 23 42 / 0.16);
+                }
+
+                select.fleet-registry-select option {
+                    padding: 0.45rem 0.65rem;
+                    border-radius: 0.5rem;
+                    font-size: 0.8125rem;
+                    font-weight: 500;
+                    cursor: pointer;
+                }
+
+                select.fleet-registry-select option:hover,
+                select.fleet-registry-select option:checked {
+                    background-color: rgb(244 244 245);
+                    color: rgb(24 24 27);
+                }
+
+                select.fleet-registry-select option::checkmark {
+                    color: #18181b;
+                    font-size: 0.75rem;
+                }
+
+                .fleet-registry-select-chevron {
+                    display: none !important;
+                }
+
+                .dark select.fleet-registry-select::picker(select) {
+                    border-color: rgb(63 63 70);
+                    background-color: rgb(24 24 27);
+                    color: rgb(250 250 250);
+                    box-shadow: 0 14px 32px -8px rgb(0 0 0 / 0.55);
+                }
+
+                .dark select.fleet-registry-select option:hover,
+                .dark select.fleet-registry-select option:checked {
+                    background-color: rgb(39 39 42);
+                    color: rgb(250 250 250);
+                }
+
+                .dark select.fleet-registry-select::picker-icon {
+                    color: rgb(161 161 170);
+                }
+            }
+
+            /* Container-Query Responsive Semantic Table (Modern Web Guidance responsive-table) */
+            .fleet-registry-table-wrap {
+                container-type: inline-size;
+                overflow-x: auto;
+                overscroll-behavior-x: contain;
+            }
+
+            .fleet-registry-table-wrap:focus-visible {
+                outline: 2px solid #18181b;
+                outline-offset: -2px;
+            }
+
+            .dark .fleet-registry-table-wrap:focus-visible {
+                outline-color: #fafafa;
+            }
+
+            .fleet-registry-table {
+                width: 100%;
+                border-collapse: separate;
+                border-spacing: 0;
+                text-align: left;
+            }
+
+            .fleet-registry-table thead th {
+                position: sticky;
+                inset-block-start: 0;
+                z-index: 2;
+                padding: 0.65rem 0.75rem;
+                font-size: 0.6875rem;
+                font-weight: 600;
+                letter-spacing: 0.05em;
+                text-transform: uppercase;
+                white-space: nowrap;
+                border-bottom: 1px solid rgb(228 228 231 / 0.9);
+                background-color: rgb(250 250 250 / 0.96);
+                backdrop-filter: blur(8px);
+                color: rgb(113 113 122);
+            }
+
+            .fleet-registry-table tbody th,
+            .fleet-registry-table tbody td {
+                padding: 0.75rem;
+                vertical-align: middle;
+                border-bottom: 1px solid rgb(244 244 245);
+            }
+
+            .fleet-registry-table tbody tr:last-child th,
+            .fleet-registry-table tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+            .dark .fleet-registry-table thead th {
+                border-bottom-color: rgb(39 39 42);
+                background-color: rgb(24 24 27 / 0.96);
+                color: rgb(161 161 170);
+            }
+
+            .dark .fleet-registry-table tbody th,
+            .dark .fleet-registry-table tbody td {
+                border-bottom-color: rgb(39 39 42 / 0.75);
+            }
+
+            @container (width < 680px) {
+                .fleet-registry-table thead {
+                    display: none;
+                }
+
+                .fleet-registry-table tbody {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 0.75rem;
+                    padding: 0.75rem;
+                }
+
+                .fleet-registry-table tbody tr {
+                    display: block;
+                    border-radius: 1rem;
+                    border: 1px solid rgb(228 228 231);
+                    padding: 0.875rem 1rem;
+                    background-color: #ffffff;
+                }
+
+                .fleet-registry-table tbody th[scope='row'] {
+                    display: block;
+                    position: static;
+                    padding: 0 0 0.65rem 0;
+                    border-bottom: 1px dashed rgb(244 244 245);
+                    background: transparent;
+                }
+
+                .fleet-registry-table tbody td {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 0.75rem;
+                    padding: 0.45rem 0;
+                    border-bottom: 1px dashed rgb(244 244 245);
+                    text-align: right;
+                }
+
+                .fleet-registry-table tbody td:last-child {
+                    border-bottom: none;
+                    padding-bottom: 0;
+                    justify-content: flex-end;
+                }
+
+                .fleet-registry-table tbody td:last-child::before {
+                    display: none;
+                }
+
+                .fleet-registry-table tbody td::before {
+                    content: attr(data-label);
+                    font-size: 0.6875rem;
+                    font-weight: 600;
+                    letter-spacing: 0.04em;
+                    text-transform: uppercase;
+                    color: rgb(113 113 122);
+                    text-align: left;
+                    flex-shrink: 0;
+                }
+
+                .dark .fleet-registry-table tbody tr {
+                    border-color: rgb(39 39 42);
+                    background-color: rgb(24 24 27 / 0.9);
+                }
+
+                .dark .fleet-registry-table tbody th[scope='row'],
+                .dark .fleet-registry-table tbody td {
+                    border-bottom-color: rgb(39 39 42 / 0.8);
+                }
+
+                .dark .fleet-registry-table tbody td::before {
+                    color: rgb(161 161 170);
+                }
+            }
+
+            /* Clean Monochrome Report Template Menu (Zero yellow/mint zebra striping) */
             .fleet-report-menu.mat-mdc-menu-panel {
                 max-width: 22rem;
                 overflow: hidden;
+                border-radius: 0.875rem;
+                border: 1px solid rgb(228 228 231);
+                background: #ffffff;
+                box-shadow: 0 16px 36px -10px rgb(9 9 11 / 0.16);
             }
 
             .fleet-report-menu .mat-mdc-menu-content {
@@ -148,14 +447,14 @@ const DEFAULT_DRAFT = (type: 'vehicle' | 'driver' = 'vehicle'): FleetAsset => ({
             }
 
             .fleet-report-menu-title {
-                padding: 12px 16px;
-                font-size: 13px;
+                padding: 11px 14px;
+                font-size: 12px;
                 font-weight: 600;
                 line-height: 1.35;
                 white-space: normal;
-                background: #f5f5f4;
-                border-bottom: 1px solid #e7e5e4;
-                color: #292524;
+                background: #fafafa;
+                border-bottom: 1px solid rgb(228 228 231);
+                color: rgb(24 24 27);
             }
 
             .fleet-report-menu-list {
@@ -166,144 +465,34 @@ const DEFAULT_DRAFT = (type: 'vehicle' | 'driver' = 'vehicle'): FleetAsset => ({
             }
 
             .fleet-report-menu-group {
-                border-bottom: 1px solid #e7e5e4;
+                border-bottom: 1px solid rgb(244 244 245);
             }
 
             .fleet-report-menu-group:last-child {
                 border-bottom: 0;
             }
 
-            .fleet-report-menu-group--system {
-                background: #fffbeb;
-            }
-
-            .fleet-report-menu-group--mine {
-                background: #ecfdf5;
-            }
-
             .fleet-report-menu-section {
-                padding: 10px 16px 6px;
+                padding: 8px 14px 4px;
                 font-size: 10px;
-                font-weight: 700;
+                font-weight: 600;
                 letter-spacing: 0.06em;
                 text-transform: uppercase;
-            }
-
-            .fleet-report-menu-section--system {
-                background: #d97706;
-                color: #ffffff;
-            }
-
-            .fleet-report-menu-section--mine {
-                background: #34d399;
-                color: #064e3b;
-            }
-
-            .fleet-report-menu-group--system .fleet-report-menu-row {
-                background: #fffbeb;
-                color: #78350f;
-            }
-
-            .fleet-report-menu-group--system .fleet-report-menu-row--stripe {
-                background: #fef3c7;
-            }
-
-            .fleet-report-menu-group--system .fleet-report-menu-row:hover {
-                background: #fde68a !important;
-            }
-
-            .fleet-report-menu-group--mine .fleet-report-menu-row {
-                background: #ecfdf5;
-                color: #065f46;
-            }
-
-            .fleet-report-menu-group--mine .fleet-report-menu-row--stripe {
-                background: #d1fae5;
-            }
-
-            .fleet-report-menu-group--mine .fleet-report-menu-row:hover {
-                background: #a7f3d0 !important;
-            }
-
-            .dark .fleet-report-menu-group--system {
-                background: #292524;
-            }
-
-            .dark .fleet-report-menu-group--mine {
-                background: #064e3b;
-            }
-
-            .dark .fleet-report-menu-section--system {
-                background: #b45309;
-                color: #fffbeb;
-            }
-
-            .dark .fleet-report-menu-section--mine {
-                background: #10b981;
-                color: #ecfdf5;
-            }
-
-            .dark .fleet-report-menu-group--system .fleet-report-menu-row {
-                background: #1c1917;
-                color: #fde68a;
-            }
-
-            .dark .fleet-report-menu-group--system .fleet-report-menu-row--stripe {
-                background: #292524;
-            }
-
-            .dark .fleet-report-menu-group--system .fleet-report-menu-row:hover {
-                background: #44403c !important;
-            }
-
-            .dark .fleet-report-menu-group--mine .fleet-report-menu-row {
-                background: #064e3b;
-                color: #d1fae5;
-            }
-
-            .dark .fleet-report-menu-group--mine .fleet-report-menu-row--stripe {
-                background: #047857;
-            }
-
-            .dark .fleet-report-menu-group--mine .fleet-report-menu-row:hover {
-                background: #059669 !important;
-            }
-
-            .fleet-report-menu-footer.mat-mdc-menu-item {
-                background: #f5f5f4;
-                border-top: 1px solid #e7e5e4;
-                color: #b45309;
-                font-weight: 600;
-            }
-
-            .fleet-report-menu-footer.mat-mdc-menu-item:hover {
-                background: #e7e5e4;
-            }
-
-            .dark .fleet-report-menu-title,
-            .dark .fleet-report-menu-footer.mat-mdc-menu-item {
-                background: #1f2937;
-                border-color: #374151;
-                color: #e7e5e4;
-            }
-
-            .dark .fleet-report-menu-footer.mat-mdc-menu-item {
-                color: #fbbf24;
-            }
-
-            .dark .fleet-report-menu-footer.mat-mdc-menu-item:hover {
-                background: #374151;
-            }
-
-            .dark .fleet-report-menu-list {
-                background: #111827;
+                color: rgb(113 113 122);
+                background: transparent;
             }
 
             .fleet-report-menu-row {
                 display: flex;
                 align-items: center;
                 gap: 2px;
-                padding: 0 4px 0 8px;
+                padding: 0 6px 0 8px;
+                color: rgb(39 39 42);
+                transition: background-color 120ms ease;
+            }
+
+            .fleet-report-menu-row:hover {
+                background: rgb(244 244 245);
             }
 
             .fleet-report-menu-name {
@@ -312,9 +501,10 @@ const DEFAULT_DRAFT = (type: 'vehicle' | 'driver' = 'vehicle'): FleetAsset => ({
                 overflow: hidden;
                 border: 0;
                 background: transparent;
-                padding: 8px;
+                padding: 8px 6px;
                 text-align: left;
-                font-size: 14px;
+                font-size: 13px;
+                font-weight: 500;
                 text-overflow: ellipsis;
                 white-space: nowrap;
                 color: inherit;
@@ -325,18 +515,82 @@ const DEFAULT_DRAFT = (type: 'vehicle' | 'driver' = 'vehicle'): FleetAsset => ({
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                width: 32px;
-                height: 32px;
+                width: 30px;
+                height: 30px;
                 border: 0;
                 border-radius: 8px;
                 background: transparent;
-                color: inherit;
+                color: rgb(113 113 122);
                 cursor: pointer;
+                transition: background-color 120ms ease, color 120ms ease;
+            }
+
+            .fleet-report-menu-icon:hover {
+                background: rgb(228 228 231 / 0.7);
+                color: rgb(24 24 27);
+            }
+
+            .fleet-report-menu-footer.mat-mdc-menu-item {
+                background: #fafafa;
+                border-top: 1px solid rgb(228 228 231);
+                color: rgb(24 24 27);
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            .fleet-report-menu-footer.mat-mdc-menu-item:hover {
+                background: rgb(244 244 245);
+            }
+
+            .dark .fleet-report-menu.mat-mdc-menu-panel {
+                border-color: rgb(39 39 42);
+                background: rgb(24 24 27);
+                box-shadow: 0 18px 40px -10px rgb(0 0 0 / 0.55);
+            }
+
+            .dark .fleet-report-menu-title,
+            .dark .fleet-report-menu-footer.mat-mdc-menu-item {
+                background: rgb(9 9 11);
+                border-color: rgb(39 39 42);
+                color: rgb(250 250 250);
+            }
+
+            .dark .fleet-report-menu-footer.mat-mdc-menu-item:hover {
+                background: rgb(39 39 42);
+            }
+
+            .dark .fleet-report-menu-list {
+                background: rgb(24 24 27);
+            }
+
+            .dark .fleet-report-menu-group {
+                border-bottom-color: rgb(39 39 42);
+            }
+
+            .dark .fleet-report-menu-section {
+                color: rgb(161 161 170);
+            }
+
+            .dark .fleet-report-menu-row {
+                color: rgb(228 228 231);
+            }
+
+            .dark .fleet-report-menu-row:hover {
+                background: rgb(39 39 42);
+            }
+
+            .dark .fleet-report-menu-icon {
+                color: rgb(161 161 170);
+            }
+
+            .dark .fleet-report-menu-icon:hover {
+                background: rgb(63 63 70);
+                color: rgb(250 250 250);
             }
         `,
     ],
 })
-export class FleetAssetsComponent implements OnInit, AfterViewInit {
+export class FleetAssetsComponent implements OnInit {
     private _fleetService = inject(SmartFleetService);
     private _authGate = inject(AuthRequiredGateService);
     private _transloco = inject(TranslocoService);
@@ -355,15 +609,11 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
     private _lastSandboxRevision = 0;
     private _hadQueryCoverage = false;
     private _hadQueryAlerts = false;
-    private _viewReady = signal(false);
-    private _assetBackdrop = new FleetDialogBackdropTracker();
 
-    @ViewChild('assetFormDialog') private _assetFormDialog?: ElementRef<HTMLDialogElement>;
     @ViewChild(FleetGroupsBoardComponent) private _groupsBoard?: FleetGroupsBoardComponent;
 
     readonly isSandboxMode = this.env.isSandboxModeActive;
     assets = this._fleetService.assets;
-    readonly assetRows = this.assets;
     isLoading = this._fleetService.isLoadingAssets;
 
     private _pagination = this._fleetService.assetsPage;
@@ -399,16 +649,22 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
     filterCoverage = signal<FleetCoverageFilter | ''>('');
     filterActive = signal<'all' | 'active' | 'paused'>('all');
     filterAlerts = signal(false);
-    isCreating = signal(false);
-    isImporting = signal(false);
+    sortMode = signal<RegistrySortMode>('default');
     checkingAssetId = signal<string | null>(null);
 
-    showCreateForm = signal(false);
-    /** Vehicle or driver whose row menu is assigning a group. */
+    // Shared slide-over drawer state
+    drawerOpen = signal(false);
+    drawerInitialType = signal<'vehicle' | 'driver'>('vehicle');
+    drawerEditingAsset = signal<FleetAsset | null>(null);
+
+    // Dedicated bulk import modal state
+    importModalOpen = signal(false);
+    importModalEntityType = computed<FleetImportEntityType>(() =>
+        this.entityType() === 'driver' ? 'driver' : 'vehicle'
+    );
+
     groupTarget = signal<FleetAsset | null>(null);
-    /** Vehicle or driver whose overflow action menu is open. */
     rowMenuTarget = signal<FleetAsset | null>(null);
-    /** Vehicle whose report menu is open. */
     reportTarget = signal<FleetAsset | null>(null);
     reportTemplates = signal<SmartReportTemplate[]>([]);
     systemReportTemplates = computed(() =>
@@ -418,8 +674,8 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         this.reportTemplates().filter((template) => template.type !== 'System')
     );
     reportingAssetId = signal<string | null>(null);
-    /** Report ready to download, keyed by vehicle. Nothing is saved to disk until the user asks. */
     readyReports = signal<Record<string, { reportId: string; templateName?: string; rowIndex?: number }>>({});
+
     bulkMode = signal(false);
     bulkLoading = signal(false);
     bulkWorking = signal(false);
@@ -428,7 +684,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
     bulkSteps = signal<BatchStep[]>([]);
     bulkSelected = signal<Record<string, boolean>>({});
     bulkReady = signal(false);
-    /** Rows finished out of the batch while the bulk run is going. */
     bulkProgress = signal<{ stage: 'prepare' | 'consult' | 'pdf' | 'save'; done: number; total: number } | null>(
         null
     );
@@ -442,22 +697,44 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
 
         return progress.total ? 5 + Math.round((progress.done / progress.total) * 85) : 5;
     });
-    /** When set, the shared form updates this asset instead of creating. */
-    editingAssetId = signal<string | null>(null);
-    draft = signal<FleetAsset>(DEFAULT_DRAFT());
-    identifierMode = signal<IdentifierMode>('plate');
-    readonly documentTypes = CO_DOCUMENT_TYPES;
-    readonly driverDocumentTypes = DRIVER_DOCUMENT_TYPES;
-    readonly driverLicenseCategories = DRIVER_LICENSE_CATEGORIES;
+
     availableChecks = signal<FleetAvailableCheck[]>([]);
-
-    /** Live + Coming soon countries for the create/import selectors. */
     countryOptions = signal<FleetCountryChoice[]>(mergeFleetCountries([]));
-    importCountry = signal('co');
 
-    importRejections = signal<{ rowIndex: number; plate?: string; reason: string }[]>([]);
+    /** Client-side sorted view of the current page. */
+    sortedAssets = computed(() => {
+        const list = [...this.assets()];
+        const mode = this.sortMode();
 
-    draftPlaceholders = computed(() => getFleetCountryPlaceholders(this.draft().country));
+        if (mode === 'default') return list;
+
+        if (mode === 'risk') {
+            return list.sort(
+                (a, b) =>
+                    RISK_RANK[this.dispatchStatus(a)] - RISK_RANK[this.dispatchStatus(b)] ||
+                    this.openAlertCount(b) - this.openAlertCount(a)
+            );
+        }
+
+        if (mode === 'identifier') {
+            return list.sort((a, b) => this.assetDisplayId(a).localeCompare(this.assetDisplayId(b)));
+        }
+
+        if (mode === 'alerts') {
+            return list.sort((a, b) => this.openAlertCount(b) - this.openAlertCount(a));
+        }
+
+        if (mode === 'checked') {
+            return list.sort((a, b) => {
+                const ta = a.lastCheckedAt ? new Date(a.lastCheckedAt).getTime() : 0;
+                const tb = b.lastCheckedAt ? new Date(b.lastCheckedAt).getTime() : 0;
+
+                return tb - ta;
+            });
+        }
+
+        return list;
+    });
 
     pageTitleKey = computed(() => {
         const type = this.entityType();
@@ -468,77 +745,15 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         return 'smartFleet.nav.assets';
     });
 
-    pageSubtitleKey = computed(() => {
+    emptyStateCopyKey = computed(() => {
+        if (this.hasFilters()) return 'smartFleet.assets.filterEmpty';
+
         const type = this.entityType();
 
-        if (type === 'driver') return 'smartFleet.drivers.subtitle';
-        if (type === 'vehicle') return 'smartFleet.assets.subtitle';
+        if (type === 'driver') return 'smartFleet.drivers.empty';
+        if (type === 'vehicle') return 'smartFleet.assets.empty';
 
-        return 'smartFleet.subtitle';
-    });
-
-    formTitleKey = computed(() => {
-        const isDriver = this.draft().type === 'driver';
-
-        if (this.editingAssetId()) {
-            return isDriver ? 'smartFleet.drivers.editDriver' : 'smartFleet.assets.editAsset';
-        }
-
-        return isDriver ? 'smartFleet.drivers.addDriver' : 'smartFleet.assets.addAsset';
-    });
-
-    /**
-     * Which monitoring checks the current draft identifiers unlock, filtered by entity type
-     * (`vehicle` vs `driver`) so drivers preview license & fines checks and vehicles preview SOAT/RTM/etc.
-     */
-    unlockedChecks = computed(() => {
-        const draft = this.draft();
-        const draftType = draft.type || 'vehicle';
-        const hasPlatePath = Boolean(
-            draft.plate?.trim() &&
-                draft.ownerDocumentType?.trim() &&
-                draft.ownerDocumentNumber?.trim()
-        );
-        const hasVinPath = Boolean(draft.vin?.trim() && draft.vin!.trim().length >= 5);
-        const hasField = (field: string): boolean => {
-            if (field === 'vin') return hasVinPath;
-
-            const raw = (draft as unknown as Record<string, unknown>)[field];
-
-            return typeof raw === 'string' ? raw.trim().length > 0 : false;
-        };
-
-        return this.availableChecks()
-            .filter((check) => (check.assetType || 'vehicle') === draftType)
-            .map((check) => {
-                const plateReady = Boolean(check.endpoints?.byPlate) && hasPlatePath;
-                const vinReady = Boolean(check.endpoints?.byVin) && hasVinPath;
-                const simpleReady =
-                    !check.endpoints?.byPlate &&
-                    !check.endpoints?.byVin &&
-                    (check.requires || []).every((field) => hasField(field));
-
-                const ready = plateReady || vinReady || simpleReady;
-                const path = plateReady
-                    ? check.endpoints?.byPlate
-                    : vinReady
-                      ? check.endpoints?.byVin
-                      : check.endpoints?.byPlate || check.endpoints?.byVin || null;
-
-                const request = path?.url
-                    ? `${(path.method || 'GET').toUpperCase()} ${path.url}`
-                    : check.url
-                      ? `${(check.method || 'GET').toUpperCase()} ${check.url}`
-                      : check.featureCode;
-
-                return {
-                    checkType: check.checkType,
-                    ready,
-                    request,
-                    pathKind: plateReady ? 'plate' : vinReady ? 'vin' : null,
-                    conditionKey: check.condition?.summaryKey,
-                };
-            });
+        return 'smartFleet.assets.emptyAll';
     });
 
     constructor() {
@@ -552,19 +767,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
                 this._groupsBoard?.reload();
             }
         });
-
-        effect(() => {
-            const ready = this._viewReady();
-            const open = this.showCreateForm();
-
-            if (!ready) return;
-
-            syncModalDialog(this._assetFormDialog?.nativeElement, open);
-        });
-    }
-
-    ngAfterViewInit(): void {
-        this._viewReady.set(true);
     }
 
     ngOnInit(): void {
@@ -582,15 +784,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
                             typeParam === 'vehicle' || typeParam === 'driver' ? typeParam : 'all';
 
                         this.entityType.set(nextType);
-
-                        if (
-                            nextType === 'driver' &&
-                            ['plate', 'plateOnly', 'vin'].includes(this.filterIdentifier())
-                        ) {
-                            this.filterIdentifier.set('');
-                        } else if (nextType === 'vehicle' && this.filterIdentifier() === 'driverDoc') {
-                            this.filterIdentifier.set('');
-                        }
 
                         if (params.has('coverage')) {
                             const cov = params.get('coverage');
@@ -625,6 +818,17 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         });
     }
 
+    /** Full fleet asset list for duplicate detection and driver vehicle picker inside the drawer. */
+    drawerExistingAssets(): FleetAsset[] {
+        const boardAssets = this._groupsBoard?.assets() ?? [];
+
+        return boardAssets.length ? boardAssets : this.assets();
+    }
+
+    groupOptions(): string[] {
+        return this._groupsBoard?.groupNames() ?? [];
+    }
+
     setEntityType(next: EntityFilter): void {
         if (this.bulkWorking() || this.entityType() === next) return;
 
@@ -632,12 +836,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
 
         if (next === 'driver') {
             this.bulkMode.set(false);
-
-            if (['plate', 'plateOnly', 'vin'].includes(this.filterIdentifier())) {
-                this.filterIdentifier.set('');
-            }
-        } else if (next === 'vehicle' && this.filterIdentifier() === 'driverDoc') {
-            this.filterIdentifier.set('');
         }
 
         void this._router.navigate([], {
@@ -674,12 +872,70 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         }
     }
 
-    setViewMode(mode: RegistryViewMode): void {
-        this.viewMode.set(mode);
+    toggleGroupsView(): void {
+        if (this.bulkWorking()) return;
 
-        if (mode === 'groups') {
+        const next: RegistryViewMode = this.viewMode() === 'groups' ? 'table' : 'groups';
+
+        this.viewMode.set(next);
+
+        if (next === 'groups') {
             this.bulkMode.set(false);
         }
+    }
+
+    openCreateForm(type: 'vehicle' | 'driver' = 'vehicle'): void {
+        if (this.bulkWorking()) return;
+
+        this.drawerEditingAsset.set(null);
+        this.drawerInitialType.set(type);
+        this.drawerOpen.set(true);
+    }
+
+    startEdit(asset: FleetAsset): void {
+        if (this.bulkWorking()) return;
+
+        this.drawerEditingAsset.set(asset);
+        this.drawerInitialType.set(asset.type === 'driver' ? 'driver' : 'vehicle');
+        this.drawerOpen.set(true);
+    }
+
+    closeDrawer(): void {
+        this.drawerOpen.set(false);
+        this.drawerEditingAsset.set(null);
+
+        if (this._route.snapshot.queryParamMap.has('add')) {
+            void this._router.navigate([], {
+                relativeTo: this._route,
+                queryParams: { add: null },
+                queryParamsHandling: 'merge',
+                replaceUrl: true,
+            });
+        }
+    }
+
+    onDrawerSaved(event: FleetAssetSavedEvent): void {
+        this.loadPage(event.isEdit ? this.page() : 1);
+        this._groupsBoard?.reload();
+    }
+
+    onDrawerGroupCreated(): void {
+        this._groupsBoard?.reload();
+    }
+
+    openImportModal(): void {
+        if (this.bulkWorking()) return;
+
+        this.importModalOpen.set(true);
+    }
+
+    closeImportModal(): void {
+        this.importModalOpen.set(false);
+    }
+
+    onBulkImported(): void {
+        this.loadPage(1);
+        this._groupsBoard?.reload();
     }
 
     async seedDemo(): Promise<void> {
@@ -734,7 +990,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
 
         if (!asset?._id || !template._id || this.reportingAssetId() || this.bulkWorking()) return;
 
-        // Already reported: show what was saved instead of running (and charging) the lookup again.
         if (this.readyReport(asset)) {
             this.previewVehicleReport(asset);
 
@@ -773,10 +1028,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         return this.readyReports()[asset._id] ?? savedReportsOf(asset)[0] ?? null;
     }
 
-    /**
-     * A vehicle is reported once: the first time the lookup runs and is charged, every later time the saved
-     * PDF is shown. With a report the PDF icon shows it; without one it opens the template menu.
-     */
     onReportIcon(asset: FleetAsset, trigger: MatMenuTrigger): void {
         this.reportTarget.set(asset);
         this.rememberReportMenu(trigger);
@@ -800,7 +1051,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         if (asset) void this.resetVehicleReportForRegeneration(asset);
     }
 
-    /** Clears stale saved report metadata and opens the template picker again. */
     async resetVehicleReportForRegeneration(asset: FleetAsset): Promise<void> {
         if (!asset._id || this.reportingAssetId() || this.bulkWorking()) return;
 
@@ -956,7 +1206,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         }
     }
 
-    /** Vehicles the template applies to, whether or not they already have a report. */
     private _bulkMatching(): FleetAsset[] {
         const steps = this.bulkSteps();
 
@@ -967,19 +1216,16 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         );
     }
 
-    /** Vehicles that can still be reported: they apply to the template and have no report yet. */
     bulkCompatible(): FleetAsset[] {
         return this._bulkMatching().filter((asset) => !this.readyReport(asset));
     }
 
-    /** Vehicles left out because the template does not apply to them. */
     bulkSkippedCount(): number {
         if (!this.bulkTemplateId() || !this.bulkReady()) return 0;
 
         return this.bulkAssets().filter((asset) => asset.type !== 'driver').length - this._bulkMatching().length;
     }
 
-    /** Vehicles left out because they were already reported, so they are not generated or charged again. */
     bulkAlreadyReportedCount(): number {
         return this._bulkMatching().length - this.bulkCompatible().length;
     }
@@ -1167,13 +1413,13 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
     dispatchStatusClasses(status: DispatchStatus): string {
         switch (status) {
             case 'compliant':
-                return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+                return 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:ring-emerald-800/60';
             case 'expiring':
-                return 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
+                return 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200/80 dark:bg-blue-950/50 dark:text-blue-300 dark:ring-blue-800/60';
             case 'grounded':
-                return 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300';
+                return 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200/80 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-800/60';
             default:
-                return 'bg-stone-100 text-stone-600 dark:bg-gray-800 dark:text-stone-300';
+                return 'bg-zinc-100 text-zinc-600 ring-1 ring-inset ring-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:ring-zinc-700/60';
         }
     }
 
@@ -1282,10 +1528,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         return typeof linked === 'string' ? linked : linked._id || linked.id || null;
     }
 
-    /**
-     * System presets ship without a client `batchConfiguration`. Clone (or reuse) the
-     * client-owned config + template pair before running Smart Fleet report batches.
-     */
     private async _ensureFleetRunnableTemplate(
         template: SmartReportTemplate
     ): Promise<{ template: SmartReportTemplate; configId: string } | null> {
@@ -1310,7 +1552,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         return { template: runnable, configId };
     }
 
-    /** Same plate column the external page resolves from the template's Smart Batch. */
     private _plateFieldFor(steps: BatchStep[]): string {
         const ordered = [...steps].sort((left, right) => left.sequence - right.sequence);
 
@@ -1339,7 +1580,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         return /^(plate|placa|licenseplate|vehicleplate)$/.test(token) || token.includes('placa') || token.endsWith('plate');
     }
 
-    /** One row, like the page: the plate field, plus document or VIN when this vehicle has them. */
     private _batchInputFor(asset: FleetAsset, steps: BatchStep[]): Record<string, string> {
         const plateField = this._plateFieldFor(steps);
         const input: Record<string, string> = {};
@@ -1356,10 +1596,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         return input;
     }
 
-    /**
-     * Same Smart Batch path as one vehicle: create the rows, run the template's
-     * steps, then keep one report so each vehicle can be downloaded on its own.
-     */
     private _openReportProgressDialog(title: string, vehicleCount: number): {
         hub: FleetReportProgressHub;
         ref: MatDialogRef<FleetReportProgressDialogComponent>;
@@ -1584,7 +1820,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         })}`;
     }
 
-    /** What the template's endpoints billed, as recorded on the batch; 0 when unknown. */
     private async _creditsSpentOn(batchId: string): Promise<number> {
         try {
             const batch = await firstValueFrom(this._batches.getSmartBatch(batchId));
@@ -1597,7 +1832,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         }
     }
 
-    /** History on each vehicle. A failed save only loses the history entry, not the PDF. */
     private async _saveReports(
         assets: FleetAsset[],
         entry: { reportId: string; templateName?: string; createdAt: string },
@@ -1808,7 +2042,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         throw new Error(this._transloco.translate('smartFleet.assets.reportStillRunning'));
     }
 
-    /** Browser executor: this tab calls each feature, then writes the row. */
     private async _runBatchInBrowser(
         batch: SmartBatch,
         steps: BatchStep[],
@@ -1903,7 +2136,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
                 this.countryOptions.set(mergeFleetCountries(supported));
             },
             error: () => {
-                // Offline / error: still show Colombia + roadmap so the form stays usable.
                 this.countryOptions.set(mergeFleetCountries([{ code: 'co', available: true }]));
             },
         });
@@ -1915,21 +2147,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
 
     countryLabel(code: string): string {
         return this._transloco.translate(`smartFleet.countries.${code}`);
-    }
-
-    /** Select option text: flag + name, with Coming soon for roadmap rows. */
-    countryOptionLabel(option: FleetCountryChoice): string {
-        const base = `${this.getCountryFlag(option.code)} ${this.countryLabel(option.code)}`;
-
-        if (option.available) return base;
-
-        return `${base} - ${this._transloco.translate('smartFleet.assets.comingSoon')}`;
-    }
-
-    driverDocTypeLabel(type: string): string {
-        if (type === 'PPT') return 'PPT';
-
-        return this._transloco.translate(`smartFleet.assets.docType.${type}`);
     }
 
     loadPage(page: number): void {
@@ -1959,7 +2176,8 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
                 this.filterIdentifier() ||
                 this.filterCoverage() ||
                 this.filterAlerts() ||
-                this.filterActive() !== 'all'
+                this.filterActive() !== 'all' ||
+                this.sortMode() !== 'default'
         );
     }
 
@@ -1967,6 +2185,11 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         if (this.bulkWorking()) return;
 
         this.loadPage(1);
+    }
+
+    clearSearch(): void {
+        this.search.set('');
+        this.applyFilters();
     }
 
     clearFilters(): void {
@@ -1978,6 +2201,7 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         this.filterCoverage.set('');
         this.filterAlerts.set(false);
         this.filterActive.set('all');
+        this.sortMode.set('default');
 
         if (this._hadQueryCoverage || this._hadQueryAlerts) {
             this._hadQueryCoverage = false;
@@ -2041,331 +2265,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         this.loadPage(1);
     }
 
-    openCreateForm(type: 'vehicle' | 'driver' = 'vehicle'): void {
-        if (this.bulkWorking()) return;
-
-        this.editingAssetId.set(null);
-        this.identifierMode.set('plate');
-        this.draft.set(DEFAULT_DRAFT(type));
-        this.showCreateForm.set(true);
-    }
-
-    toggleCreateForm(type?: 'vehicle' | 'driver'): void {
-        if (this.bulkWorking()) return;
-
-        if (this.showCreateForm() && (!type || (this.draft().type || 'vehicle') === type)) {
-            this._closeForm();
-
-            return;
-        }
-
-        const targetType = type ?? (this.entityType() === 'driver' ? 'driver' : 'vehicle');
-
-        this.openCreateForm(targetType);
-    }
-
-    setDraftType(type: 'vehicle' | 'driver'): void {
-        if (this.editingAssetId()) return;
-
-        this.draft.update((current) => {
-            if (type === 'driver') {
-                const { plate: _p, vin: _v, ...rest } = current;
-
-                return {
-                    ...rest,
-                    type: 'driver',
-                    ownerDocumentType:
-                        current.ownerDocumentType &&
-                        (DRIVER_DOCUMENT_TYPES as readonly string[]).includes(current.ownerDocumentType)
-                            ? current.ownerDocumentType
-                            : 'CC',
-                    metadata: { ...(current.metadata ?? {}) },
-                };
-            }
-
-            return {
-                ...current,
-                type: 'vehicle',
-                ownerDocumentType: current.ownerDocumentType || 'CC',
-            };
-        });
-
-        if (type === 'vehicle') {
-            this.identifierMode.set('plate');
-        }
-    }
-
-    draftMetadataString(key: string): string {
-        const val = this.draft().metadata?.[key];
-
-        return typeof val === 'string' ? val : '';
-    }
-
-    updateDraftMetadata(key: string, value: string): void {
-        this.draft.update((current) => {
-            const nextMeta = { ...(current.metadata ?? {}) };
-            const trimmed = value.trim();
-
-            if (trimmed) nextMeta[key] = key === 'assignedPlate' ? trimmed.toUpperCase() : trimmed;
-            else delete nextMeta[key];
-
-            return { ...current, metadata: nextMeta };
-        });
-    }
-
-    setIdentifierMode(mode: IdentifierMode): void {
-        this.identifierMode.set(mode);
-
-        // Drop the unused identifier instead of sending an empty string.
-        // The API rejects "" with "vin is not allowed to be empty".
-        this.draft.update((draft) => {
-            if (mode === 'vin') {
-                const {
-                    plate: _plate,
-                    ownerDocumentType: _ownerDocumentType,
-                    ownerDocumentNumber: _ownerDocumentNumber,
-                    ...rest
-                } = draft;
-
-                return rest;
-            }
-
-            const { vin: _vin, ...withoutVin } = draft;
-
-            if (mode === 'plateOnly') {
-                const {
-                    ownerDocumentType: _ownerDocumentType,
-                    ownerDocumentNumber: _ownerDocumentNumber,
-                    ...rest
-                } = withoutVin;
-
-                return rest;
-            }
-
-            return {
-                ...withoutVin,
-                ownerDocumentType: withoutVin.ownerDocumentType || 'CC',
-            };
-        });
-    }
-
-    /** Open the shared form populated from an existing vehicle or driver. */
-    startEdit(asset: FleetAsset): void {
-        if (this.bulkWorking()) return;
-
-        const isDriver = asset.type === 'driver';
-        const mode: IdentifierMode = asset.vin && !asset.plate
-            ? 'vin'
-            : asset.plate && !asset.ownerDocumentNumber
-              ? 'plateOnly'
-              : 'plate';
-
-        this.editingAssetId.set(asset._id!);
-        this.identifierMode.set(mode);
-        this.draft.set({
-            country: asset.country || 'co',
-            type: isDriver ? 'driver' : 'vehicle',
-            plate: isDriver ? '' : asset.plate || '',
-            vin: isDriver ? '' : asset.vin || '',
-            nickname: asset.nickname || '',
-            group: asset.group || '',
-            ownerDocumentType: asset.ownerDocumentType || (isDriver ? 'CC' : ''),
-            ownerDocumentNumber: asset.ownerDocumentNumber || '',
-            notes: asset.notes || '',
-            metadata: { ...(asset.metadata ?? {}) },
-        });
-        this.showCreateForm.set(true);
-    }
-
-    closeCreateForm(): void {
-        this._closeForm();
-    }
-
-    onAssetDialogNativeClose(): void {
-        if (this.showCreateForm()) {
-            this._closeForm();
-        }
-    }
-
-    onAssetDialogPointerDown(event: PointerEvent): void {
-        this._assetBackdrop.onPointerDown(event, this._assetFormDialog?.nativeElement);
-    }
-
-    onAssetDialogPointerUp(event: PointerEvent): void {
-        if (this._assetBackdrop.shouldDismissOnPointerUp(event, this._assetFormDialog?.nativeElement)) {
-            this._closeForm();
-        }
-    }
-
-    private _closeForm(): void {
-        this.showCreateForm.set(false);
-        this.editingAssetId.set(null);
-        this.identifierMode.set('plate');
-        this.draft.set(DEFAULT_DRAFT(this.entityType() === 'driver' ? 'driver' : 'vehicle'));
-
-        if (this._route.snapshot.queryParamMap.has('add')) {
-            void this._router.navigate([], {
-                relativeTo: this._route,
-                queryParams: { add: null },
-                queryParamsHandling: 'merge',
-                replaceUrl: true,
-            });
-        }
-    }
-
-    updateDraft(field: keyof FleetAsset, value: string): void {
-        this.draft.update((draft) => ({ ...draft, [field]: value }));
-    }
-
-    /** Groups created on this page, plus the vehicle's current group if it is not listed yet. */
-    groupOptions(): string[] {
-        const names = new Set(this._groupsBoard?.groupNames() ?? []);
-        const current = this.draft().group?.trim();
-
-        if (current) names.add(current);
-
-        return [...names].sort((left, right) => left.localeCompare(right));
-    }
-
-    setDraftGroup(value: string): void {
-        const name = value.trim();
-
-        this.draft.update((draft) => ({
-            ...draft,
-            group: name || (this.editingAssetId() ? null : undefined),
-        }));
-    }
-
-    setDraftCountry(code: string): void {
-        const option = this.countryOptions().find((entry) => entry.code === code);
-
-        if (!option?.available) return;
-
-        this.updateDraft('country', code);
-    }
-
-    setImportCountry(code: string): void {
-        const option = this.countryOptions().find((entry) => entry.code === code);
-
-        if (!option?.available) return;
-
-        this.importCountry.set(code);
-    }
-
-    canSubmitDraft = computed(() => {
-        const draft = this.draft();
-
-        if (draft.type === 'driver') {
-            return Boolean(
-                draft.ownerDocumentType?.trim() &&
-                    draft.ownerDocumentNumber?.trim() &&
-                    draft.nickname?.trim()
-            );
-        }
-
-        const country = (draft.country || 'co').toLowerCase();
-
-        if (country !== 'co') {
-            return Boolean(draft.plate?.trim() || draft.vin?.trim());
-        }
-
-        const plate = draft.plate?.trim() || '';
-        const vin = draft.vin?.trim() || '';
-        const hasPlateOnly = this.identifierMode() === 'plateOnly' && plate.length >= 4;
-        const hasPlatePath =
-            this.identifierMode() === 'plate' &&
-            plate.length >= 4 &&
-            Boolean(draft.ownerDocumentType?.trim()) &&
-            Boolean(draft.ownerDocumentNumber?.trim());
-        const hasVinPath = this.identifierMode() === 'vin' && vin.length >= 5;
-
-        return hasPlateOnly || hasPlatePath || hasVinPath;
-    });
-
-    canSave = this.canSubmitDraft;
-
-    saveAsset(event?: Event): void {
-        if (event?.currentTarget instanceof HTMLFormElement && !event.currentTarget.checkValidity()) {
-            event.currentTarget.reportValidity();
-            return;
-        }
-
-        if (!this.canSubmitDraft() || this.isCreating()) return;
-
-        const editingId = this.editingAssetId();
-        const draft = this.draft();
-        const isDriver = draft.type === 'driver';
-
-        this.isCreating.set(true);
-
-        const createPayload: FleetAsset = isDriver
-            ? {
-                  type: 'driver',
-                  country: draft.country,
-                  nickname: draft.nickname,
-                  group: draft.group,
-                  ownerDocumentType: draft.ownerDocumentType,
-                  ownerDocumentNumber: draft.ownerDocumentNumber,
-                  notes: draft.notes,
-                  metadata: draft.metadata,
-              }
-            : draft;
-
-        const updatePayload: Partial<FleetAsset> = isDriver
-            ? {
-                  country: draft.country,
-                  nickname: draft.nickname,
-                  group: draft.group,
-                  ownerDocumentType: draft.ownerDocumentType,
-                  ownerDocumentNumber: draft.ownerDocumentNumber,
-                  notes: draft.notes,
-                  metadata: draft.metadata,
-              }
-            : {
-                  country: draft.country,
-                  plate: draft.plate,
-                  vin: draft.vin,
-                  nickname: draft.nickname,
-                  group: draft.group,
-                  ownerDocumentType: draft.ownerDocumentType,
-                  ownerDocumentNumber: draft.ownerDocumentNumber,
-                  notes: draft.notes,
-              };
-
-        const request$ = editingId
-            ? this._fleetService.updateAsset(editingId, updatePayload)
-            : this._fleetService.createAsset(createPayload);
-
-        request$.subscribe({
-            next: () => {
-                this.isCreating.set(false);
-                this._closeForm();
-                this._snackBar.open(
-                    this._transloco.translate(
-                        isDriver
-                            ? editingId
-                                ? 'smartFleet.drivers.updated'
-                                : 'smartFleet.drivers.created'
-                            : editingId
-                              ? 'smartFleet.assets.updated'
-                              : 'smartFleet.assets.created'
-                    ),
-                    undefined,
-                    { duration: 3000 }
-                );
-                this.loadPage(editingId ? this.page() : 1);
-                this._groupsBoard?.reload();
-            },
-            error: (err) => {
-                this.isCreating.set(false);
-                this._reportFailure(
-                    editingId ? 'smartFleet.assets.updateFailed' : 'smartFleet.assets.createFailed',
-                    err
-                );
-            },
-        });
-    }
-
     async deleteAsset(asset: FleetAsset): Promise<void> {
         if (this.bulkWorking()) return;
 
@@ -2421,10 +2320,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         });
     }
 
-    /**
-     * Run the asset's checks immediately. The server answers with a reason instead of an
-     * error when there is nothing to run or nothing to pay with, so surface that verbatim.
-     */
     checkNow(asset: FleetAsset): void {
         if (this.bulkWorking()) return;
 
@@ -2448,15 +2343,15 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
                 const detail = (err as { error?: { message?: string; code?: string } })?.error;
                 const code = detail?.message || detail?.code || '';
 
-                if (String(code).includes('fleet_plan_required')) {
+                if (String(code).includes('fleet_plan_required') || String(code).includes('insufficient_credits')) {
                     this._snackBar
                         .open(
-                            this._transloco.translate('smartFleet.assets.checkSkipped.fleet_plan_required'),
-                            this._transloco.translate('smartFleet.assets.viewPlans'),
+                            this._transloco.translate('smartFleet.assets.checkSkipped.insufficient_credits'),
+                            this._transloco.translate('smartFleet.dashboard.addCredits'),
                             { duration: 8000 }
                         )
                         .onAction()
-                        .subscribe(() => void this._router.navigate(['/smart-fleet/plans']));
+                        .subscribe(() => void this._router.navigate(['/add-credits']));
                     return;
                 }
 
@@ -2484,10 +2379,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         });
     }
 
-    /**
-     * The server returns a reason string rather than an error when a check cannot run, so
-     * only the reasons we have copy for are translated; anything else is shown as-is.
-     */
     private _skipMessage(reason?: string | null): string {
         if (!reason) return this._transloco.translate('smartFleet.assets.checkQueued');
 
@@ -2503,77 +2394,6 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
         return known.includes(reason)
             ? this._transloco.translate(`smartFleet.assets.checkSkipped.${reason}`)
             : reason;
-    }
-
-    /** Reuses the server-side ingest, so the browser only has to read the file as text. */
-    onFileSelected(event: Event): void {
-        const input = event.target as HTMLInputElement;
-        const file = input.files?.[0];
-
-        if (!file) return;
-
-        const extension = file.name.split('.').pop()?.toLowerCase();
-        const format = extension === 'xlsx' ? 'xlsx' : extension === 'jsonl' ? 'jsonl' : 'csv';
-
-        const reader = new FileReader();
-
-        reader.onload = () => {
-            const content = String(reader.result ?? '');
-
-            this.isImporting.set(true);
-            this.importRejections.set([]);
-
-            this._fleetService
-                .importAssets({ content, format, country: this.importCountry() })
-                .subscribe({
-                    next: (response) => {
-                        this.isImporting.set(false);
-                        this.importRejections.set(response.data.rejected ?? []);
-                        this._snackBar.open(
-                            this._transloco.translate('smartFleet.assets.imported', {
-                                imported: response.data.imported,
-                                total: response.data.totalRows,
-                            }),
-                            undefined,
-                            { duration: 5000 }
-                        );
-                        this.loadPage(1);
-                        this._groupsBoard?.reload();
-                    },
-                    error: (err) => {
-                        this.isImporting.set(false);
-                        this._reportFailure('smartFleet.assets.importFailed', err);
-                    },
-                });
-        };
-
-        // XLSX is binary, so hand the server base64 and let it decode.
-        if (format === 'xlsx') reader.readAsDataURL(file);
-        else reader.readAsText(file);
-
-        input.value = '';
-    }
-
-    downloadTemplate(): void {
-        const placeholders = getFleetCountryPlaceholders(this.importCountry());
-        const sample = [
-            placeholders.plate,
-            '',
-            'Truck 1',
-            'north',
-            placeholders.documentType,
-            '1032386359',
-        ].join(',');
-        const csv = `${IMPORT_HEADERS.join(',')}\r\n${sample}`;
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-
-        link.href = url;
-        link.download = 'fleet-assets-template.csv';
-        link.click();
-
-        URL.revokeObjectURL(url);
     }
 
     openAsset(asset: FleetAsset): void {
@@ -2613,12 +2433,12 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
 
     alertBadgeClasses(asset: FleetAsset): string {
         if (asset.alertCounts?.critical)
-            return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300';
+            return 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200/80 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-800/60';
 
         if (asset.alertCounts?.warning)
-            return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300';
+            return 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200/80 dark:bg-blue-950/50 dark:text-blue-300 dark:ring-blue-800/60';
 
-        return 'bg-stone-100 text-stone-600 dark:bg-gray-800 dark:text-stone-300';
+        return 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300';
     }
 
     openAlertCount(asset: FleetAsset): number {
@@ -2648,7 +2468,11 @@ export class FleetAssetsComponent implements OnInit, AfterViewInit {
                     { duration: 8000 }
                 )
                 .onAction()
-                .subscribe(() => void this._router.navigate(['/smart-fleet/plans']));
+                .subscribe(() =>
+                    void this._router.navigate(['/subscription-plans'], {
+                        queryParams: { focus: 'smart-fleet' },
+                    })
+                );
             return;
         }
 

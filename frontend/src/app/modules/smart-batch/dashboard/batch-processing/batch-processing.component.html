@@ -1,7 +1,7 @@
-<div class="min-h-screen w-full bg-stone-50 dark:bg-gray-950">
+<div class="min-h-screen w-full bg-[#FAFAFA] dark:bg-zinc-950">
     <!-- Header -->
-    <div class="sticky top-0 z-10 border-b border-stone-200/90 bg-white/90 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90">
-        <div class="px-5 py-3 md:px-8">
+    <div class="sticky top-0 z-10 border-b border-zinc-200/80 bg-white/95 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-950/95">
+        <div class="px-5 py-3.5 md:px-8">
             <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                 <div class="flex min-w-0 items-center gap-3">
                     <button
@@ -15,7 +15,7 @@
                     </button>
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2.5">
-                            <h1 class="text-xl font-bold text-stone-950 dark:text-white">
+                            <h1 class="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">
                                 {{
                                     batch()?.name || ('batchProcessing.batchProcessing' | transloco)
                                 }}
@@ -23,18 +23,17 @@
                             <span
                                 class="text-xs font-semibold px-2.5 py-1 rounded-full"
                                 [ngClass]="{
-                                    'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300':
+                                    'bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60':
                                         batch()?.status === 'completed',
-                                    'bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300':
+                                    'bg-zinc-100 text-zinc-700 border border-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700':
                                         batch()?.status === 'pending' ||
-                                        batch()?.status === 'draft',
-                                    'bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300':
-                                        batch()?.status === 'processing',
-                                    'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-300':
-                                        batch()?.status === 'failed',
-                                    'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-stone-400':
+                                        batch()?.status === 'draft' ||
                                         batch()?.status === 'cancelled',
-                                    'bg-violet-100 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300':
+                                    'bg-blue-50 text-blue-700 border border-blue-200/80 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/60':
+                                        batch()?.status === 'processing',
+                                    'bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60':
+                                        batch()?.status === 'failed',
+                                    'bg-indigo-50 text-indigo-700 border border-indigo-200/80 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800/60':
                                         batch()?.status === 'paused',
                                 }"
                             >
@@ -51,7 +50,7 @@
                                 {{ runModeLabelKey() | transloco }}
                             </span>
                         </div>
-                        <p class="mt-0.5 text-sm text-stone-500 dark:text-stone-400">
+                        <p class="mt-0.5 text-sm tabular-nums text-zinc-500 dark:text-zinc-400">
                             {{ batch()?.totalRows || 0 }}
                             {{ 'batchProcessing.records' | transloco }}
                         </p>
@@ -165,7 +164,7 @@
                             mat-stroked-button
                             (click)="retryAllFailedRows($event)"
                             [disabled]="isRetryingFailed()"
-                            class="!m-0 !rounded-xl whitespace-nowrap !border-amber-400 !text-amber-800 dark:!text-amber-300"
+                            class="!m-0 !rounded-xl whitespace-nowrap !border-indigo-300 !text-indigo-700 dark:!border-indigo-700 dark:!text-indigo-300"
                             [matTooltip]="'batchProcessing.retryFailedTooltip' | transloco"
                         >
                             <span class="inline-flex items-center gap-2">
@@ -188,15 +187,12 @@
                         hasBatchRunProgress()
                     ) {
                         <button
-                            mat-flat-button
-                            color="accent"
+                            type="button"
                             (click)="generateReport()"
-                            class="!m-0 !rounded-xl !bg-indigo-600 whitespace-nowrap"
+                            class="inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-zinc-900 px-4 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100"
                         >
-                            <span class="inline-flex items-center gap-2">
-                                <mat-icon>description</mat-icon>
-                                {{ 'batchProcessing.generateReport' | transloco }}
-                            </span>
+                            <mat-icon class="!h-4 !w-4 !text-[18px] !text-white dark:!text-zinc-900">description</mat-icon>
+                            {{ 'batchProcessing.generateReport' | transloco }}
                         </button>
                     }
                 </div>
@@ -204,14 +200,9 @@
 
             @if (isProcessing() || isStarting() || isResuming() || isPaused()) {
                 <div
-                    class="mt-4 flex items-start gap-3 rounded-xl border px-4 py-3 text-sm"
-                    [ngClass]="
-                        isBrowserSync()
-                            ? 'border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100'
-                            : 'border-sky-200 bg-sky-50 text-sky-950 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-100'
-                    "
+                    class="mt-4 flex items-start gap-3 rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-4 py-3 text-sm text-indigo-950 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 dark:text-indigo-100"
                 >
-                    <mat-icon class="mt-0.5 shrink-0">{{ runModeIcon() }}</mat-icon>
+                    <mat-icon class="mt-0.5 shrink-0 text-indigo-600 dark:text-indigo-400">{{ runModeIcon() }}</mat-icon>
                     <div>
                         <p class="font-semibold">
                             {{
@@ -221,7 +212,7 @@
                                 ) | transloco
                             }}
                         </p>
-                        <p class="mt-1">
+                        <p class="mt-1 text-indigo-900/85 dark:text-indigo-200/90">
                             {{
                                 (isBrowserSync()
                                     ? 'createBatchConfig.runModeSyncWarningBody'
@@ -410,23 +401,23 @@
                             <!-- Partial -->
                             @if (partialRows().length > 0) {
                                 <div
-                                    class="flex cursor-pointer items-center gap-3 rounded-lg bg-amber-50 px-4 py-3 transition-all hover:shadow-md dark:bg-amber-950/30"
+                                    class="flex cursor-pointer items-center gap-3 rounded-xl border border-indigo-200/80 bg-indigo-50/70 px-4 py-3 transition-all hover:shadow-sm dark:border-indigo-900/50 dark:bg-indigo-950/30"
                                     [class.ring-2]="recordFilter() === 'partial'"
-                                    [class.ring-amber-400]="recordFilter() === 'partial'"
+                                    [class.ring-indigo-400]="recordFilter() === 'partial'"
                                     (click)="setRecordFilter('partial')"
                                 >
                                     <div
-                                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-950/40"
+                                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-100 dark:bg-indigo-950/60"
                                     >
-                                        <mat-icon class="!text-xl text-amber-600 dark:text-amber-300">warning</mat-icon>
+                                        <mat-icon class="!text-xl text-indigo-600 dark:text-indigo-300">info</mat-icon>
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="text-xs font-medium text-amber-600 dark:text-amber-300">
+                                        <p class="text-xs font-medium text-indigo-600 dark:text-indigo-300">
                                             {{ 'batchProcessing.partial' | transloco }}
                                         </p>
-                                        <p class="text-lg font-bold leading-tight text-amber-700 dark:text-amber-200">
+                                        <p class="text-lg font-bold leading-tight tabular-nums text-indigo-800 dark:text-indigo-200">
                                             {{ partialRows().length }}
-                                            <span class="text-xs font-normal text-amber-600 dark:text-amber-400">{{
+                                            <span class="text-xs font-normal text-indigo-600 dark:text-indigo-400">{{
                                                 'batchProcessing.requestsPartial' | transloco
                                             }}</span>
                                         </p>
@@ -475,17 +466,17 @@
             </div>
         } @else {
             <!-- Records Table Card -->
-            <div class="overflow-hidden rounded-xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900/70">
+            <div class="overflow-hidden rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
                 <div
-                    class="mx-5 mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200"
+                    class="mx-5 mt-5 rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-4 py-3 text-sm text-indigo-950 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 dark:text-indigo-100"
                 >
                     <div class="flex gap-3">
-                        <mat-icon class="!text-xl shrink-0 text-amber-600 dark:text-amber-400">info</mat-icon>
+                        <mat-icon class="!text-xl shrink-0 text-indigo-600 dark:text-indigo-400">info</mat-icon>
                         <div>
                             <p class="font-semibold">
                                 {{ 'batchProcessing.continueOnFailureTitle' | transloco }}
                             </p>
-                            <p class="mt-0.5 text-amber-700 dark:text-amber-300">
+                            <p class="mt-0.5 text-indigo-900/80 dark:text-indigo-200/90">
                                 {{ 'batchProcessing.continueOnFailureBody' | transloco }}
                             </p>
                         </div>
@@ -562,9 +553,9 @@
                                     (click)="setRecordFilter('partial')"
                                 >
                                     <span class="inline-flex items-center gap-1">
-                                        <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                                        <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
                                         {{ 'batchProcessing.partial' | transloco }}
-                                        <span class="text-xs text-stone-400 dark:text-stone-500">{{
+                                        <span class="text-xs tabular-nums text-zinc-400 dark:text-zinc-500">{{
                                             partialRows().length
                                         }}</span>
                                     </span>
@@ -851,16 +842,16 @@
                                 }
                                 @case ('partial') {
                                     <div
-                                        class="group grid h-[72px] cursor-pointer grid-cols-[1fr_auto] items-center border-b border-stone-100 px-5 py-3 transition-colors hover:bg-stone-50 dark:border-gray-800 dark:hover:bg-gray-800/50"
+                                        class="group grid h-[72px] cursor-pointer grid-cols-[1fr_auto] items-center border-b border-zinc-100 px-5 py-3 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800/50"
                                         (click)="selectRow(item.row)"
                                         [ngClass]="{
-                                            'bg-amber-50 dark:bg-amber-950/30':
+                                            'bg-indigo-50/70 dark:bg-indigo-950/30':
                                                 selectedRow()?.rowIndex === item.row.rowIndex,
                                         }"
                                     >
                                         <div class="flex min-w-0 items-center gap-3">
                                             <span
-                                                class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-amber-50 font-mono text-xs text-amber-600 dark:bg-amber-950/40 dark:text-amber-300"
+                                                class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-indigo-50 font-mono text-xs tabular-nums text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"
                                             >
                                                 {{ item.row.rowIndex + 1 }}
                                             </span>
@@ -955,10 +946,10 @@
                                                 }
                                             </div>
                                             <span
-                                                class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+                                                class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"
                                             >
                                                 <span
-                                                    class="h-1.5 w-1.5 rounded-full bg-amber-500"
+                                                    class="h-1.5 w-1.5 rounded-full bg-indigo-500"
                                                 ></span>
                                                 {{ 'batchProcessing.partial' | transloco }}
                                             </span>
@@ -1567,7 +1558,7 @@
                                                     ) {
                                                         <button
                                                             mat-stroked-button
-                                                            class="!h-8 !rounded-lg !border-amber-300 !text-amber-700"
+                                                            class="!h-8 !rounded-lg !border-indigo-300 !text-indigo-700 dark:!border-indigo-700 dark:!text-indigo-300"
                                                             (click)="
                                                                 retrySingleFailedRow(selectedRow()!)
                                                             "
@@ -1630,6 +1621,7 @@
                                                                                 'batchProcessing.pdfPreview'
                                                                                     | transloco
                                                                             "
+                                                                            sandbox="allow-downloads"
                                                                             class="min-h-[420px] w-full rounded-lg border border-stone-200 bg-stone-50 dark:border-gray-700 dark:bg-gray-950"
                                                                             [src]="
                                                                                 sanitizePdfIframeSrc(

@@ -9,12 +9,17 @@ import {
     Validators,
 } from '@angular/forms';
 
+import { calibrateSliderCompareThreshold } from '../app-registration-record.utils';
 import {
     BusinessDocumentConfiguration,
     BusinessDocumentType,
+    HumanAuthnPublicDataKey,
+    HumanAuthnSettings,
+    HumanAuthnStorageSettings,
     PersonalDocumentConfiguration,
     PersonalDocumentType,
     ProjectDocumentTemplate,
+    SmartEnrollStarterTemplate,
 } from './setup.types';
 
 /**
@@ -635,5 +640,109 @@ export class SetupFormFactory {
         });
 
         documentTypesArray.updateValueAndValidity();
+    }
+
+    /**
+     * Creates the `projectFlow.humanAuthn` FormGroup for unified SmartEnroll + HumanID flows.
+     */
+    createHumanAuthnFormGroup(
+        humanAuthn?: Partial<HumanAuthnSettings> | null,
+        flowType: 'onboarding' | 'humanAuthn' = 'onboarding'
+    ): FormGroup {
+        const mode = humanAuthn?.mode === 'active_user' ? 'active_user' : 'standard';
+        const defaultTolerance = mode === 'active_user' ? 'HARDENED' : 'REGULAR';
+        const defaultPublicKeys: HumanAuthnPublicDataKey[] = Array.isArray(humanAuthn?.publicDataKeys)
+            ? (humanAuthn!.publicDataKeys as HumanAuthnPublicDataKey[])
+            : ['fullName', 'email', 'phone', 'documentNumber'];
+        const enabled = flowType === 'humanAuthn' ? true : Boolean(humanAuthn?.enabled);
+
+        return this._formBuilder.group({
+            enabled: [enabled],
+            mode: [mode, [Validators.required]],
+            livenessAtCreation: [humanAuthn?.livenessAtCreation ?? true],
+            outputFormat: [
+                humanAuthn?.outputFormat === 'qrCode' ? 'qrCode' : 'string',
+                [Validators.required],
+            ],
+            tolerance: [humanAuthn?.tolerance || defaultTolerance, [Validators.required]],
+            compareMinScore: [
+                calibrateSliderCompareThreshold(humanAuthn?.compareMinScore),
+                [Validators.min(0.6), Validators.max(0.95)],
+            ],
+            verifierKey: [humanAuthn?.verifierKey || '', [Validators.maxLength(128)]],
+            publicDataKeys: [defaultPublicKeys],
+        });
+    }
+
+    /**
+     * Creates the `projectFlow.storage` FormGroup (`ipfs` default for all SmartEnroll & HumanID flows).
+     */
+    createStorageFormGroup(
+        storage?: Partial<HumanAuthnStorageSettings> | null,
+        _flowType: 'onboarding' | 'humanAuthn' = 'onboarding'
+    ): FormGroup {
+        const provider = storage?.provider || 'ipfs';
+        return this._formBuilder.group({
+            provider: [provider, [Validators.required]],
+        });
+    }
+
+    /**
+     * Applies one of the two Step 0 starter templates onto the setup wizard form:
+     * - `kyc_human_id`: Full KYC + HumanID (`steps.document = 'mandatory'`, `steps.liveness = 'mandatory'`)
+     * - `human_id_biometric`: HumanID Biometric-Only (`steps.document = 'skip'`, `steps.liveness = 'mandatory'`, `humanAuthn.enabled = true`, `storage.provider = 'ipfs'`)
+     */
+    applyStarterTemplatePreset(form: FormGroup, template: SmartEnrollStarterTemplate): void {
+        if (!form) return;
+
+        const stepsGroup = form.get('projectFlow.steps') as FormGroup | null;
+        const humanAuthnGroup = form.get('projectFlow.humanAuthn') as FormGroup | null;
+        const storageGroup = form.get('projectFlow.storage') as FormGroup | null;
+
+        if (template === 'human_id_biometric') {
+            stepsGroup?.patchValue({
+                document: 'skip',
+                liveness: 'mandatory',
+            });
+            humanAuthnGroup?.patchValue({
+                enabled: true,
+                mode: 'standard',
+                outputFormat: 'string',
+                tolerance: 'REGULAR',
+                livenessAtCreation: true,
+                publicDataKeys: ['fullName', 'email', 'phone', 'documentNumber'],
+            });
+            storageGroup?.patchValue({
+                provider: 'ipfs',
+            });
+            form.get('projectFlow.signUpForm.fullName')?.setValue(true);
+        } else {
+            stepsGroup?.patchValue({
+                document: 'mandatory',
+                liveness: 'mandatory',
+            });
+            humanAuthnGroup?.patchValue({
+                enabled: false,
+            });
+        }
+
+        stepsGroup?.markAsDirty();
+        humanAuthnGroup?.markAsDirty();
+        storageGroup?.markAsDirty();
+        form.markAsDirty();
+    }
+
+    /**
+     * Infers the active Step 0 starter template from the current form state.
+     */
+    resolveStarterTemplate(form: FormGroup | null | undefined): SmartEnrollStarterTemplate {
+        if (!form) return 'kyc_human_id';
+        const docStep = form.get('projectFlow.steps.document')?.value;
+        const flowType = form.get('projectFlow.type')?.value;
+        const humanAuthnEnabled = Boolean(form.get('projectFlow.humanAuthn.enabled')?.value);
+        if (docStep === 'skip' && (humanAuthnEnabled || flowType === 'humanAuthn')) {
+            return 'human_id_biometric';
+        }
+        return 'kyc_human_id';
     }
 }

@@ -1,38 +1,53 @@
 import { Routes } from '@angular/router';
-import { staffPermissionGuard } from 'app/core/permissions';
 
 export default [
-    { path: '', redirectTo: 'demos', pathMatch: 'full' },
     {
-        path: 'plans',
-        canActivate: [staffPermissionGuard],
-        data: { permission: { resource: 'billingSubscriptions' } },
-        loadComponent: () =>
-            import('./plans/human-authn-plans.component').then((m) => m.HumanAuthnPlansComponent),
+        path: 'projects/:projectId/setup/:step',
+        redirectTo: '/smart-enroll/projects/:projectId/setup/:step',
+        pathMatch: 'full',
+    },
+    {
+        path: 'projects/:projectId/setup',
+        redirectTo: '/smart-enroll/projects/:projectId/setup',
+        pathMatch: 'full',
+    },
+    {
+        path: 'projects/:projectId/records',
+        redirectTo: '/smart-enroll/projects/:projectId/records',
+        pathMatch: 'full',
+    },
+    {
+        path: 'projects/:projectId',
+        redirectTo: '/smart-enroll/projects/:projectId',
+        pathMatch: 'full',
     },
     {
         path: 'projects',
-        canActivate: [staffPermissionGuard],
-        data: { permission: { resource: 'humanAuthn' } },
-        loadChildren: () =>
-            import('./projects/human-authn-projects.routes').then((m) => m.default),
+        redirectTo: '/smart-enroll/projects',
+        pathMatch: 'full',
+    },
+    {
+        path: 'api',
+        redirectTo: '/smart-enroll/api',
+        pathMatch: 'full',
     },
     {
         path: 'demos',
-        canActivate: [staffPermissionGuard],
-        data: { permission: { resource: 'humanAuthn' } },
-        loadComponent: () =>
-            import('./demos/human-authn-demos-hub.component').then(
-                (m) => m.HumanAuthnDemosHubComponent
-            ),
+        redirectTo: '/smart-enroll/demos',
+        pathMatch: 'full',
     },
     {
         path: 'history',
-        canActivate: [staffPermissionGuard],
-        data: { permission: { resource: 'humanAuthn' } },
-        loadComponent: () =>
-            import('./history/human-authn-history.component').then(
-                (m) => m.HumanAuthnHistoryComponent
-            ),
+        redirectTo: '/smart-enroll/usage-history',
+        pathMatch: 'full',
+    },
+    {
+        path: '',
+        redirectTo: '/smart-enroll/projects',
+        pathMatch: 'full',
+    },
+    {
+        path: '**',
+        redirectTo: '/smart-enroll/projects',
     },
 ] as Routes;

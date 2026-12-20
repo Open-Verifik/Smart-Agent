@@ -49,7 +49,7 @@ import {
 import { SeasonalThemeService } from 'app/core/appearance/seasonal-theme.service';
 import { VerifikSnowfallComponent } from 'app/shared/components/snowfall/snowfall.component';
 
-type ShortcutAccent = 'blue' | 'sky' | 'green' | 'violet' | 'amber' | 'rose';
+type ShortcutAccent = 'blue' | 'sky' | 'emerald' | 'indigo' | 'zinc' | 'rose';
 type ShortcutTier = 'featured' | 'build' | 'observe' | 'billing';
 
 interface ChartTheme {
@@ -74,6 +74,95 @@ interface ShortcutItem {
     accent: ShortcutAccent;
     link?: string;
     action?: 'support-tickets';
+}
+
+export interface HomeOnboardingProfileSnapshot {
+    completedAt?: string | null;
+    primaryGoal?: string | null;
+    userStage?: string | null;
+    primaryCountry?: string | null;
+    targetCountries?: string[];
+    targetEndpoints?: string[];
+    expectedMonthlyVolume?: string | null;
+    recommendedTier?: string | null;
+}
+
+export interface PersonalizedGoalAction {
+    goalLabel: string;
+    ctaLabel: string;
+    icon: string;
+    route?: string;
+    queryParams?: Record<string, string>;
+    externalUrl?: string;
+}
+
+const WHATS_NEW_BILLING_DISMISSED_KEY = 'verifik_whats_new_unified_billing_dismissed_v1';
+
+export function resolvePersonalizedGoalAction(
+    profile: HomeOnboardingProfileSnapshot | null | undefined
+): PersonalizedGoalAction | null {
+    if (!profile) return null;
+    const goal = String(profile.primaryGoal || '').trim();
+    const primaryCountry = String(profile.primaryCountry || profile.targetCountries?.[0] || '').trim();
+    const countryParams = primaryCountry ? { country: primaryCountry } : undefined;
+
+    switch (goal) {
+        case 'full_kyc':
+            return {
+                goalLabel: 'Full KYC Onboarding (SmartEnroll)',
+                ctaLabel: 'Open SmartEnroll Projects',
+                icon: 'badge',
+                route: '/smart-enroll/projects',
+            };
+        case 'full_kyb':
+            return {
+                goalLabel: 'Full KYB Verification (SmartBusiness)',
+                ctaLabel: 'Open SmartBusiness Projects',
+                icon: 'domain',
+                route: '/smart-business/projects',
+            };
+        case 'smart_access_auth':
+            return {
+                goalLabel: 'Passwordless Auth (SmartAccess)',
+                ctaLabel: 'Open SmartAccess Projects',
+                icon: 'lock_open',
+                route: '/smart-access/projects',
+            };
+        case 'vehicle_api':
+            return {
+                goalLabel: 'Vehicle Validation APIs',
+                ctaLabel: 'Explore Vehicle Endpoints',
+                icon: 'directions_car',
+                route: '/postman',
+                queryParams: countryParams,
+            };
+        case 'vehicle_report_b2c':
+            return {
+                goalLabel: 'Single Vehicle Reports',
+                ctaLabel: 'Open Verifik Reports',
+                icon: 'open_in_new',
+                externalUrl: 'https://reports.verifik.co',
+            };
+        case 'smart_check_api':
+            return {
+                goalLabel: 'SmartCheck API',
+                ctaLabel: 'Open API Explorer',
+                icon: 'api',
+                route: '/postman',
+                queryParams: countryParams,
+            };
+        default:
+            if (primaryCountry) {
+                return {
+                    goalLabel: 'API Explorer',
+                    ctaLabel: 'Explore Endpoints',
+                    icon: 'api',
+                    route: '/postman',
+                    queryParams: countryParams,
+                };
+            }
+            return null;
+    }
 }
 
 @Component({
@@ -131,6 +220,19 @@ export class HomeComponent implements OnInit {
     canRecharge = signal<boolean | undefined>(undefined);
     approvalRequestStatus = signal<'requested' | 'approved' | 'rejected' | undefined>(undefined);
     pendingWelcomeCredits = signal<PendingWelcomeCredits | undefined>(undefined);
+
+    // UX-8: Dismissible "What's New" billing card + onboardingProfile quick-launch strip
+    showWhatsNewBillingCard = signal<boolean>(true);
+    onboardingProfile = signal<HomeOnboardingProfileSnapshot | null>(null);
+    personalizedGoalAction = computed(() =>
+        resolvePersonalizedGoalAction(this.onboardingProfile())
+    );
+    pinnedOnboardingCountries = computed(() =>
+        (this.onboardingProfile()?.targetCountries ?? [])
+            .map((c) => String(c || '').trim())
+            .filter(Boolean)
+            .slice(0, 6)
+    );
 
     showCompanyVerificationCard = computed(
         () =>
@@ -248,7 +350,7 @@ export class HomeComponent implements OnInit {
             link: '/smart-reports/builder',
             icon: 'description',
             tier: 'featured',
-            accent: 'green',
+            accent: 'emerald',
         },
         {
             id: 'smart-access',
@@ -257,7 +359,7 @@ export class HomeComponent implements OnInit {
             link: '/smart-access/projects',
             icon: 'lock_open',
             tier: 'featured',
-            accent: 'violet',
+            accent: 'indigo',
         },
         {
             id: 'smart-batch',
@@ -284,7 +386,7 @@ export class HomeComponent implements OnInit {
             link: '/smart-tools/smart-reduce',
             icon: 'image',
             tier: 'build',
-            accent: 'green',
+            accent: 'emerald',
         },
         {
             id: 'check-list',
@@ -293,7 +395,7 @@ export class HomeComponent implements OnInit {
             link: '/check-list',
             icon: 'checklist',
             tier: 'build',
-            accent: 'violet',
+            accent: 'zinc',
         },
         {
             id: 'history',
@@ -302,7 +404,7 @@ export class HomeComponent implements OnInit {
             link: '/history',
             icon: 'history',
             tier: 'observe',
-            accent: 'violet',
+            accent: 'zinc',
         },
         {
             id: 'webhooks',
@@ -311,7 +413,7 @@ export class HomeComponent implements OnInit {
             link: '/smart-monitor/webhooks',
             icon: 'link',
             tier: 'observe',
-            accent: 'amber',
+            accent: 'indigo',
         },
         {
             id: 'status-check',
@@ -320,7 +422,7 @@ export class HomeComponent implements OnInit {
             link: '/smart-monitor/status-check',
             icon: 'monitor_heart',
             tier: 'observe',
-            accent: 'green',
+            accent: 'emerald',
         },
         {
             id: 'incidents',
@@ -338,7 +440,7 @@ export class HomeComponent implements OnInit {
             link: '/add-credits',
             icon: 'add_circle',
             tier: 'billing',
-            accent: 'green',
+            accent: 'emerald',
         },
         {
             id: 'subscription-plans',
@@ -400,6 +502,7 @@ export class HomeComponent implements OnInit {
 
     ngOnInit(): void {
         this.isAuthenticated.set(this._sessionService.hasValidAuthentication());
+        this.showWhatsNewBillingCard.set(!this._isWhatsNewDismissed());
 
         if (this.isAuthenticated()) {
             this._handleOpenNotificationsQueryParam();
@@ -461,10 +564,37 @@ export class HomeComponent implements OnInit {
                         : undefined
                 );
 
+                const rawSettings = (user?.settings ?? user?.clientSettings) as
+                    | (Record<string, unknown> & {
+                          onboardingProfile?: HomeOnboardingProfileSnapshot | null;
+                      })
+                    | undefined;
+                const profile = rawSettings?.onboardingProfile;
+                if (profile && (profile.primaryGoal || profile.targetCountries?.length)) {
+                    this.onboardingProfile.set(profile);
+                }
+
                 if (activeBringBack) {
                     this._maybeOpenBringBackOfferModal(clientId, activeBringBack);
                 }
             });
+    }
+
+    dismissWhatsNewBillingCard(): void {
+        this.showWhatsNewBillingCard.set(false);
+        try {
+            localStorage.setItem(WHATS_NEW_BILLING_DISMISSED_KEY, '1');
+        } catch {
+            // ignore storage errors
+        }
+    }
+
+    private _isWhatsNewDismissed(): boolean {
+        try {
+            return localStorage.getItem(WHATS_NEW_BILLING_DISMISSED_KEY) === '1';
+        } catch {
+            return false;
+        }
     }
 
     getTotals(): { total: number; ok: number; failed: number; credits: number } {
@@ -666,28 +796,28 @@ export class HomeComponent implements OnInit {
             return {
                 isDark: false,
                 tooltipTheme: 'dark',
-                chartForeColor: '#0f172a',
-                axisLabelColor: '#64748b',
-                gridBorderColor: 'rgba(148, 163, 184, 0.22)',
+                chartForeColor: '#18181b',
+                axisLabelColor: '#71717a',
+                gridBorderColor: 'rgba(228, 228, 231, 0.9)',
                 chartBg: 'transparent',
                 surfaceBg: '#ffffff',
                 areaColors: ['#2642FF', '#F43F5E'],
                 barColor: '#2642FF',
-                dataLabelColor: '#334155',
+                dataLabelColor: '#3f3f46',
             };
         }
 
         return {
             isDark: true,
             tooltipTheme: 'dark',
-            chartForeColor: '#f1f5f9',
-            axisLabelColor: '#94a3b8',
-            gridBorderColor: 'rgba(148, 163, 184, 0.14)',
+            chartForeColor: '#fafafa',
+            axisLabelColor: '#a1a1aa',
+            gridBorderColor: 'rgba(63, 63, 70, 0.5)',
             chartBg: 'transparent',
-            surfaceBg: '#1e293b',
+            surfaceBg: '#18181b',
             areaColors: ['#60A5FA', '#FB7185'],
             barColor: '#60A5FA',
-            dataLabelColor: '#e2e8f0',
+            dataLabelColor: '#e4e4e7',
         };
     }
 

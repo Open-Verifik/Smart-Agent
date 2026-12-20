@@ -4,57 +4,99 @@
         (goToBilling)="goToBillingDetails()"
     ></billing-required-dialog>
 
-    <div class="add-credits-container flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
-        <header class="border-b border-stone-200/90 bg-white/90 px-5 py-6 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90 md:px-8 md:py-8">
-            <div class="mx-auto flex w-full max-w-7xl flex-col gap-5">
-                <div class="flex flex-wrap items-center text-xs font-medium leading-none text-stone-500 dark:text-stone-400">
-                    <a routerLink="/home" class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300">
+    <div
+        class="add-credits-container flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950"
+    >
+        <!-- Full-Bleed Monochrome Enterprise Header -->
+        <header class="border-b border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+            <div class="mx-auto flex w-full max-w-7xl flex-col gap-4 px-5 py-5 md:px-7 md:py-6">
+                <!-- Breadcrumb -->
+                <nav
+                    aria-label="Breadcrumb"
+                    class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400"
+                >
+                    <a
+                        routerLink="/home"
+                        class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
+                    >
                         Verifik
                     </a>
-                    <mat-icon class="icon-size-4 mx-2 text-stone-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
-                    <span class="cursor-default text-stone-600 dark:text-stone-300">{{ t('addCredits.title') }}</span>
-                </div>
+                    <mat-icon
+                        class="icon-size-4 mx-1.5 text-zinc-400"
+                        svgIcon="heroicons_solid:chevron-right"
+                        aria-hidden="true"
+                    ></mat-icon>
+                    <a
+                        routerLink="/subscription-plans"
+                        class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
+                    >
+                        Billing
+                    </a>
+                    <mat-icon
+                        class="icon-size-4 mx-1.5 text-zinc-400"
+                        svgIcon="heroicons_solid:chevron-right"
+                        aria-hidden="true"
+                    ></mat-icon>
+                    <span class="font-semibold text-zinc-900 dark:text-white" aria-current="page">
+                        {{ t('addCredits.title') }}
+                    </span>
+                </nav>
 
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                    <div class="max-w-2xl">
-                        <h1 class="text-2xl font-semibold tracking-tight text-stone-950 dark:text-white md:text-3xl">
-                            {{ t('addCredits.hero.title') }}
-                        </h1>
-                        <p class="mt-2 text-sm leading-6 text-stone-500 dark:text-stone-400 md:text-base">
+                <!-- Title + Docs Link + Primary Obsidian CTA -->
+                <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div class="min-w-0 max-w-2xl">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h1
+                                class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white md:text-2xl"
+                            >
+                                {{ t('addCredits.hero.title') }}
+                            </h1>
+                            <verifik-docs-link topic="plansAndPricing" />
+                        </div>
+                        <p class="mt-1 text-xs leading-5 text-zinc-500 dark:text-zinc-400 sm:text-sm">
                             {{ t('addCredits.hero.subtitle') }}
                         </p>
                     </div>
 
                     <button
-                        mat-flat-button
-                        color="primary"
                         type="button"
-                        class="min-h-11 shrink-0 rounded-xl px-5"
+                        class="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-950"
                         (click)="openPurchaseCreditsDialog()"
                         [disabled]="loading() || !billingActionsAllowed()"
                     >
+                        <mat-icon
+                            class="!h-4 !w-4 !text-[18px] !text-white dark:!text-zinc-900"
+                            aria-hidden="true"
+                            >add</mat-icon
+                        >
                         <span>{{ t('addCredits.purchaseCredits') }}</span>
                     </button>
                 </div>
             </div>
         </header>
 
+        <!-- Plate Report Pending Return Callout (Indigo/Blue Gradient) -->
         <section
             *ngIf="plateReportPending()"
-            class="border-b border-indigo-200/90 bg-indigo-50 px-5 py-4 dark:border-indigo-900/60 dark:bg-indigo-950/40 md:px-8"
+            class="border-b border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-5 py-4 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 md:px-7"
         >
-            <div class="mx-auto flex w-full max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p class="m-0 text-sm leading-relaxed text-indigo-950 dark:text-indigo-100">
+            <div
+                class="mx-auto flex w-full max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+            >
+                <p class="m-0 text-sm leading-relaxed text-zinc-800 dark:text-zinc-100">
                     {{ t('plateReport.continueFromPayment') }}
                 </p>
                 <a
-                    mat-flat-button
-                    color="primary"
                     routerLink="/reporte-placa"
                     [queryParams]="{ continuar: '1' }"
-                    class="!min-h-10 shrink-0 !rounded-lg"
+                    class="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-4 text-xs font-semibold text-white transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100"
                 >
-                    {{ t('plateReport.continueAction') }}
+                    <span>{{ t('plateReport.continueAction') }}</span>
+                    <mat-icon
+                        class="!h-4 !w-4 !text-[15px] !text-white dark:!text-zinc-900"
+                        aria-hidden="true"
+                        >arrow_forward</mat-icon
+                    >
                 </a>
             </div>
         </section>
@@ -62,15 +104,16 @@
         <!-- Where a Bold order stands: settled, still at the bank, or never paid -->
         <section
             *ngIf="boldReturnState() as boldState"
-            class="border-b px-5 py-4 md:px-8"
+            class="border-b px-5 py-4 md:px-7"
             [ngClass]="{
-                'border-stone-200/90 bg-white dark:border-gray-800 dark:bg-gray-950':
+                'border-zinc-200/90 bg-white dark:border-zinc-800 dark:bg-zinc-950':
                     boldState === 'confirming' || boldState === 'abandoned' || boldState === 'unknown',
-                'border-emerald-200/90 bg-emerald-50 dark:border-emerald-900/60 dark:bg-emerald-950/40':
+                'border-emerald-200/90 bg-emerald-50/90 dark:border-emerald-900/60 dark:bg-emerald-950/40':
                     boldState === 'approved',
-                'border-amber-200/90 bg-amber-50 dark:border-amber-900/60 dark:bg-amber-950/40':
+                'border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900':
                     boldState === 'pending',
-                'border-rose-200/90 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/40': boldState === 'failed'
+                'border-rose-200/90 bg-rose-50/90 dark:border-rose-900/60 dark:bg-rose-950/40':
+                    boldState === 'failed',
             }"
             role="status"
         >
@@ -79,12 +122,13 @@
                 <mat-icon
                     *ngIf="boldState !== 'confirming'"
                     class="shrink-0"
+                    aria-hidden="true"
                     [ngClass]="{
                         'text-emerald-700 dark:text-emerald-400': boldState === 'approved',
-                        'text-amber-700 dark:text-amber-400': boldState === 'pending',
+                        'text-indigo-700 dark:text-indigo-400': boldState === 'pending',
                         'text-rose-700 dark:text-rose-400': boldState === 'failed',
-                        'text-stone-500 dark:text-stone-400':
-                            boldState === 'abandoned' || boldState === 'unknown'
+                        'text-zinc-500 dark:text-zinc-400':
+                            boldState === 'abandoned' || boldState === 'unknown',
                     }"
                     >{{
                         boldState === 'approved'
@@ -99,15 +143,14 @@
                     }}</mat-icon
                 >
 
-                <p class="m-0 flex-1 text-sm leading-relaxed text-stone-800 dark:text-stone-100">
+                <p class="m-0 flex-1 text-sm leading-relaxed text-zinc-800 dark:text-zinc-100">
                     {{ t('addCredits.bold.return.' + boldState) }}
                 </p>
 
                 <button
                     *ngIf="boldState !== 'confirming'"
-                    mat-button
                     type="button"
-                    class="!min-h-9 shrink-0 !rounded-lg text-sm font-medium"
+                    class="inline-flex min-h-9 shrink-0 items-center justify-center rounded-lg px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-900/5 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white dark:focus-visible:ring-zinc-100"
                     (click)="dismissBoldReturnNotice()"
                 >
                     {{ t('addCredits.bold.return.dismiss') }}
@@ -115,31 +158,32 @@
             </div>
         </section>
 
+        <!-- Bring-Back Win-Back Banner (Indigo/Blue Enterprise Gradient) -->
         <section
             *ngIf="showBringBackPromoBanner()"
-            class="border-b border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-orange-50/80 px-5 py-6 dark:border-amber-900/60 dark:from-amber-950/50 dark:via-gray-950 dark:to-gray-950 md:px-8"
+            class="border-b border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-5 py-6 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 md:px-7"
         >
             <div class="mx-auto flex w-full max-w-7xl">
                 <div class="flex min-w-0 flex-1 items-start gap-4">
                     <div
-                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-600/15 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300"
+                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-indigo-200/80 bg-indigo-100/80 text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/70 dark:text-indigo-300"
                     >
-                        <mat-icon style="transform: scale(1.08)">local_offer</mat-icon>
+                        <mat-icon aria-hidden="true">local_offer</mat-icon>
                     </div>
                     <div class="min-w-0 space-y-2">
                         <p
-                            class="inline-flex rounded-full border border-amber-200/90 bg-amber-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-950 dark:border-amber-800 dark:bg-amber-900/50 dark:text-amber-200"
+                            class="inline-flex rounded-full border border-indigo-200/90 bg-white/85 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-indigo-800 dark:border-indigo-800/70 dark:bg-indigo-950/70 dark:text-indigo-200"
                         >
                             {{ t('addCredits.promo.bringBack.badge') }}
                         </p>
-                        <h2 class="text-lg font-semibold leading-snug text-amber-950 dark:text-amber-50">
+                        <h2 class="text-lg font-semibold leading-snug text-zinc-900 dark:text-white">
                             {{
                                 t('addCredits.promo.bringBack.title', {
                                     multiplier: bringBackOffer()?.multiplier || 2,
                                 })
                             }}
                         </h2>
-                        <p class="max-w-3xl text-sm leading-relaxed text-amber-950/95 dark:text-amber-100/95">
+                        <p class="max-w-3xl text-sm leading-relaxed tabular-nums text-zinc-700 dark:text-zinc-300">
                             <ng-container *ngIf="bringBackOffer()?.tier === 'triple'; else bringBackDoubleBody">
                                 {{
                                     t('addCredits.promo.bringBack.bodyTriple', {
@@ -156,26 +200,26 @@
                                 }}
                             </ng-template>
                         </p>
-                        <p class="text-sm font-semibold text-amber-950 dark:text-amber-50">
+                        <p class="text-xs font-semibold tabular-nums text-indigo-800 dark:text-indigo-200">
                             {{
                                 t('addCredits.promo.bringBack.deadline', {
-                                    expiresAt: (bringBackOffer()?.expiresAt | date : 'medium') || '',
+                                    expiresAt: (bringBackOffer()?.expiresAt | date: 'medium') || '',
                                 })
                             }}
                         </p>
                         <a
                             routerLink="/subscription-plans"
-                            class="inline-flex items-center gap-1 text-sm font-semibold text-amber-900 underline-offset-4 hover:underline dark:text-amber-200"
+                            class="inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold text-indigo-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-indigo-300"
                         >
-                            <mat-icon class="!h-4 !w-4 !text-base">credit_card</mat-icon>
-                            {{ t('addCredits.promo.bringBack.ctaSubscribe') }}
+                            <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">credit_card</mat-icon>
+                            <span>{{ t('addCredits.promo.bringBack.ctaSubscribe') }}</span>
                         </a>
                     </div>
                 </div>
             </div>
         </section>
 
-        <main class="flex flex-auto flex-col px-5 py-8 md:px-8 md:py-10">
+        <main class="flex flex-auto flex-col px-5 py-7 md:px-7 md:py-8">
             <section
                 *ngIf="showWeekOneUsd50PromoBanner()"
                 class="credits-promo-card mx-auto mb-6 w-full max-w-7xl"
@@ -196,23 +240,33 @@
                 <p class="credits-promo-card__deadline">
                     {{
                         t('addCredits.promo.weekOneUsd50.deadline', {
-                            expiresAt: (weekOneUsd50Promotion()?.expiresAt | date : 'medium') || '',
+                            expiresAt: (weekOneUsd50Promotion()?.expiresAt | date: 'medium') || '',
                         })
                     }}
                 </p>
             </section>
 
-            <div class="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(360px,420px)]">
+            <div
+                class="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(360px,420px)]"
+            >
+                <!-- Left Column: Balance Card & Payment Methods -->
                 <section class="flex flex-col gap-6">
-                    <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70 md:p-6">
+                    <!-- Crisp Blue-Gradient Balance & Promo Card -->
+                    <div
+                        class="rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white p-5 shadow-xs dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 md:p-6"
+                    >
                         <div
                             *ngIf="showBringBackPromoBanner()"
-                            class="mb-5 flex gap-3 rounded-xl border border-amber-200/90 bg-amber-50/90 px-4 py-3 text-sm dark:border-amber-800 dark:bg-amber-950/30"
+                            class="mb-5 flex gap-3 rounded-xl border border-indigo-200/90 bg-white/85 px-4 py-3 text-sm dark:border-indigo-800/70 dark:bg-zinc-900/75"
                         >
-                            <mat-icon class="mt-0.5 shrink-0 text-amber-800 dark:text-amber-400"
+                            <mat-icon
+                                class="mt-0.5 shrink-0 text-indigo-700 dark:text-indigo-400"
+                                aria-hidden="true"
                                 >campaign</mat-icon
                             >
-                            <p class="m-0 flex-1 leading-relaxed text-amber-950 dark:text-amber-100">
+                            <p
+                                class="m-0 flex-1 leading-relaxed tabular-nums text-zinc-800 dark:text-zinc-100"
+                            >
                                 {{
                                     t('addCredits.promo.bringBack.walletStrip', {
                                         multiplier: bringBackOffer()?.multiplier || 2,
@@ -221,8 +275,11 @@
                                 }}
                             </p>
                         </div>
+
                         <div *ngIf="showWeekOneUsd50PromoBanner()" class="credits-promo-strip">
-                            <mat-icon class="credits-promo-strip__icon">campaign</mat-icon>
+                            <mat-icon class="credits-promo-strip__icon" aria-hidden="true"
+                                >campaign</mat-icon
+                            >
                             <p class="credits-promo-strip__text">
                                 {{
                                     t('addCredits.promo.weekOneUsd50.walletStrip', {
@@ -232,34 +289,60 @@
                                 }}
                             </p>
                         </div>
-                        <div class="flex items-center gap-4">
-                            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200">
-                                <mat-icon>account_balance_wallet</mat-icon>
-                            </div>
-                            <div>
-                                <p class="text-xs font-medium uppercase tracking-[0.18em] text-stone-400 dark:text-stone-500">
-                                    {{ t('addCredits.availableCredits') }}
-                                </p>
-                                <div class="mt-1 flex flex-wrap items-baseline gap-2">
-                                    <span class="text-3xl font-semibold tracking-tight text-stone-950 dark:text-white">
-                                        {{ balance()?.totalCredits || 0 | number: '1.2-2' }}
-                                    </span>
-                                    <span class="text-sm text-stone-500 dark:text-stone-400">
-                                        {{ t('userMenu.credits') | lowercase }}
-                                    </span>
+
+                        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="flex items-center gap-4">
+                                <div
+                                    class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-indigo-200/90 bg-white text-indigo-700 shadow-xs dark:border-indigo-800/70 dark:bg-zinc-900 dark:text-indigo-300"
+                                >
+                                    <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
                                 </div>
+                                <div>
+                                    <p
+                                        class="text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-700/90 dark:text-indigo-300"
+                                    >
+                                        {{ t('addCredits.availableCredits') }}
+                                    </p>
+                                    <div class="mt-1 flex flex-wrap items-baseline gap-2">
+                                        <span
+                                            class="text-3xl font-bold tabular-nums tracking-tight text-zinc-900 dark:text-white md:text-4xl"
+                                        >
+                                            {{ balance()?.totalCredits || 0 | number: '1.2-2' }}
+                                        </span>
+                                        <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">
+                                            {{ t('userMenu.credits') | lowercase }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/90 bg-emerald-50/90 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+                                >
+                                    <span
+                                        class="h-1.5 w-1.5 rounded-full bg-emerald-500"
+                                        aria-hidden="true"
+                                    ></span>
+                                    12-Month Validity
+                                </span>
                             </div>
                         </div>
 
+                        <!-- Pending Welcome Credits Notice (Indigo/Blue) -->
                         <div
                             *ngIf="showPendingWelcomeCreditsBanner()"
-                            class="mt-5 flex gap-3 rounded-xl border border-amber-200/90 bg-amber-50/90 px-4 py-3 text-sm dark:border-amber-800 dark:bg-amber-950/30"
+                            class="mt-5 flex gap-3 rounded-xl border border-indigo-200/90 bg-white/85 px-4 py-3 text-sm dark:border-indigo-800/70 dark:bg-zinc-900/75"
                         >
-                            <mat-icon class="mt-0.5 shrink-0 text-amber-700 dark:text-amber-400"
+                            <mat-icon
+                                class="mt-0.5 shrink-0 text-indigo-700 dark:text-indigo-400"
+                                aria-hidden="true"
                                 >lock_clock</mat-icon
                             >
-                            <div class="m-0 flex-1 space-y-1 leading-relaxed text-amber-950 dark:text-amber-100">
-                                <p class="m-0 font-semibold">
+                            <div
+                                class="m-0 flex-1 space-y-1 leading-relaxed text-zinc-800 dark:text-zinc-100"
+                            >
+                                <p class="m-0 font-semibold tabular-nums">
                                     {{
                                         t('addCredits.pendingWelcome.title', {
                                             amount:
@@ -268,24 +351,31 @@
                                         })
                                     }}
                                 </p>
-                                <p class="m-0 text-amber-900/90 dark:text-amber-100/90">
+                                <p class="m-0 text-zinc-600 dark:text-zinc-300">
                                     {{ t('addCredits.pendingWelcome.body') }}
                                 </p>
                             </div>
                         </div>
                     </div>
 
-                    <div class="rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900/70">
-                        <div class="flex flex-col gap-4 border-b border-stone-200/80 p-5 dark:border-gray-800 md:flex-row md:items-center md:justify-between md:p-6">
+                    <!-- Payment Methods Card -->
+                    <div
+                        class="rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
+                    >
+                        <div
+                            class="flex flex-col gap-4 border-b border-zinc-200/80 p-5 dark:border-zinc-800 md:flex-row md:items-center md:justify-between md:p-6"
+                        >
                             <div class="flex items-start gap-3">
-                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200">
-                                    <mat-icon>credit_card</mat-icon>
+                                <div
+                                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200/85 bg-zinc-50 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200"
+                                >
+                                    <mat-icon aria-hidden="true">credit_card</mat-icon>
                                 </div>
                                 <div>
-                                    <h2 class="text-base font-semibold text-stone-950 dark:text-white">
+                                    <h2 class="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
                                         {{ t('addCredits.paymentMethods.title') }}
                                     </h2>
-                                    <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
+                                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                                         {{ t('addCredits.paymentMethods.manage') }}
                                     </p>
                                 </div>
@@ -293,54 +383,75 @@
 
                             <button
                                 type="button"
-                                class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-stone-200 px-4 text-sm font-medium text-stone-800 transition hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:text-stone-100 dark:hover:bg-gray-800"
+                                class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-4 text-sm font-semibold text-zinc-800 shadow-xs transition hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:focus-visible:ring-zinc-100"
                                 (click)="openAddCardDialog()"
                                 [disabled]="loading() || !billingActionsAllowed()"
                             >
-                                <mat-icon class="!h-4 !w-4 !text-base">add</mat-icon>
+                                <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">add</mat-icon>
                                 <span>{{ t('addCredits.addCard') }}</span>
                             </button>
                         </div>
 
                         <div class="p-5 md:p-6">
-                            <div *ngIf="loading()" class="flex flex-col items-center justify-center rounded-xl border border-dashed border-stone-200 py-14 text-center dark:border-gray-800">
+                            <div
+                                *ngIf="loading()"
+                                class="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-200 py-14 text-center dark:border-zinc-800"
+                            >
                                 <mat-spinner diameter="40"></mat-spinner>
-                                <p class="mt-4 text-sm text-stone-500 dark:text-stone-400">
+                                <p class="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
                                     {{ t('addCredits.paymentMethods.manage') }}...
                                 </p>
                             </div>
 
-                            <div *ngIf="error() && !loading()" class="flex flex-col items-center justify-center rounded-xl border border-red-200 bg-red-50 px-5 py-12 text-center dark:border-red-900/60 dark:bg-red-950/20">
-                                <mat-icon class="text-red-500">error_outline</mat-icon>
-                                <p class="mt-3 text-sm text-red-700 dark:text-red-300">{{ error() }}</p>
+                            <div
+                                *ngIf="error() && !loading()"
+                                class="flex flex-col items-center justify-center rounded-xl border border-rose-200/90 bg-rose-50/90 px-5 py-12 text-center dark:border-rose-900/60 dark:bg-rose-950/30"
+                            >
+                                <mat-icon class="text-rose-600 dark:text-rose-400" aria-hidden="true"
+                                    >error_outline</mat-icon
+                                >
+                                <p class="mt-3 text-sm text-rose-800 dark:text-rose-200">{{ error() }}</p>
                                 <button
                                     type="button"
-                                    class="mt-5 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 text-sm font-medium text-red-700 transition hover:bg-red-50 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200"
+                                    class="mt-5 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-4 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-200 dark:hover:bg-rose-900/40"
                                     (click)="loadData()"
                                 >
-                                    <mat-icon class="!h-4 !w-4 !text-base">refresh</mat-icon>
+                                    <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">refresh</mat-icon>
                                     <span>{{ t('settings.profile.save_error') }}</span>
                                 </button>
                             </div>
 
-                            <div *ngIf="!loading() && !error() && !hasCards()" class="flex flex-col items-center justify-center rounded-xl border border-dashed border-stone-200 px-5 py-14 text-center dark:border-gray-800">
-                                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-stone-100 text-stone-500 dark:bg-gray-800 dark:text-stone-300">
-                                    <mat-icon>credit_card_off</mat-icon>
+                            <div
+                                *ngIf="!loading() && !error() && !hasCards()"
+                                class="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-200/90 px-5 py-14 text-center dark:border-zinc-800"
+                            >
+                                <div
+                                    class="flex h-12 w-12 items-center justify-center rounded-xl border border-zinc-200/80 bg-zinc-50 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400"
+                                >
+                                    <mat-icon aria-hidden="true">credit_card_off</mat-icon>
                                 </div>
-                                <h3 class="mt-4 text-base font-semibold text-stone-950 dark:text-white">{{ t('addCredits.noCards') }}</h3>
-                                <p class="mt-1 max-w-sm text-sm text-stone-500 dark:text-stone-400">{{ t('addCredits.noCardsDesc') }}</p>
+                                <h3 class="mt-4 text-base font-semibold text-zinc-900 dark:text-white">
+                                    {{ t('addCredits.noCards') }}
+                                </h3>
+                                <p class="mt-1 max-w-sm text-sm text-zinc-500 dark:text-zinc-400">
+                                    {{ t('addCredits.noCardsDesc') }}
+                                </p>
                                 <button
                                     type="button"
-                                    class="mt-5 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-stone-950 px-4 text-sm font-medium text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200"
+                                    class="mt-5 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-900"
                                     (click)="openAddCardDialog()"
                                     [disabled]="loading() || !billingActionsAllowed()"
                                 >
-                                    <mat-icon class="!h-4 !w-4 !text-base">add</mat-icon>
+                                    <mat-icon
+                                        class="!h-4 !w-4 !text-base !text-white dark:!text-zinc-900"
+                                        aria-hidden="true"
+                                        >add</mat-icon
+                                    >
                                     <span>{{ t('addCredits.addCard') }}</span>
                                 </button>
                             </div>
 
-                            <div *ngIf="!loading() && !error() && hasCards()" class="flex flex-col gap-2">
+                            <div *ngIf="!loading() && !error() && hasCards()" class="flex flex-col gap-2.5">
                                 <app-payment-card
                                     *ngFor="let card of cards(); let i = index"
                                     [card]="card"
@@ -354,41 +465,53 @@
                     </div>
                 </section>
 
+                <!-- Right Column: Auto-Recharge & Subscription Plans -->
                 <aside class="flex flex-col gap-6">
-                    <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70 md:p-6">
+                    <!-- Auto-Recharge Card -->
+                    <div
+                        class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6"
+                    >
                         <div class="flex items-start gap-3">
-                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200">
-                                <mat-icon>autorenew</mat-icon>
+                            <div
+                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200/85 bg-zinc-50 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200"
+                            >
+                                <mat-icon aria-hidden="true">autorenew</mat-icon>
                             </div>
                             <div>
-                                <h3 class="text-base font-semibold text-stone-950 dark:text-white">
+                                <h3 class="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
                                     {{ t('addCredits.autoRecharge.title') }}
                                 </h3>
-                                <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
+                                <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                                     {{ t('addCredits.autoRecharge.subtitle') }}
                                 </p>
                             </div>
                         </div>
 
                         <div *ngIf="autoRechargeConfig()?.hasAutoCharge" class="mt-5 space-y-4">
-                            <div class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/30 dark:text-emerald-300">
-                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                            <div
+                                class="inline-flex items-center gap-2 rounded-full border border-emerald-200/90 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/40 dark:text-emerald-300"
+                            >
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
                                 {{ t('addCredits.autoRecharge.status.active') }}
                             </div>
                             <div class="grid grid-cols-2 gap-3">
-                                <div class="rounded-xl border border-stone-200 p-3 dark:border-gray-800">
-                                    <span class="text-xs text-stone-500 dark:text-stone-400">
+                                <div
+                                    class="rounded-xl border border-zinc-200/85 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-950/60"
+                                >
+                                    <span class="text-xs text-zinc-500 dark:text-zinc-400">
                                         {{ t('addCredits.autoRecharge.dialog.balanceThreshold') }}
                                     </span>
-                                    <p class="mt-1 text-sm font-medium text-stone-950 dark:text-white">
+                                    <p class="mt-1 text-sm font-semibold tabular-nums text-zinc-900 dark:text-white">
                                         {{ autoRechargeConfig()?.minThreshold }} credits
                                     </p>
                                 </div>
-                                <div class="rounded-xl border border-stone-200 p-3 dark:border-gray-800">
-                                    <span class="text-xs text-stone-500 dark:text-stone-400">
+                                <div
+                                    class="rounded-xl border border-zinc-200/85 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-950/60"
+                                >
+                                    <span class="text-xs text-zinc-500 dark:text-zinc-400">
                                         {{ t('addCredits.autoRecharge.dialog.rechargeAmount') }}
                                     </span>
-                                    <p class="mt-1 text-sm font-medium text-stone-950 dark:text-white">
+                                    <p class="mt-1 text-sm font-semibold tabular-nums text-zinc-900 dark:text-white">
                                         {{ autoRechargeConfig()?.minRecharge }} credits
                                     </p>
                                 </div>
@@ -396,44 +519,51 @@
                         </div>
 
                         <div *ngIf="!autoRechargeConfig()?.hasAutoCharge" class="mt-5">
-                            <div class="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-medium text-stone-600 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-300">
-                                <span class="h-1.5 w-1.5 rounded-full bg-stone-400"></span>
+                            <div
+                                class="inline-flex items-center gap-2 rounded-full border border-zinc-200/90 bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                            >
+                                <span class="h-1.5 w-1.5 rounded-full bg-zinc-400" aria-hidden="true"></span>
                                 {{ t('addCredits.autoRecharge.status.inactive') }}
                             </div>
-                            <p class="mt-3 text-sm leading-6 text-stone-500 dark:text-stone-400">
+                            <p class="mt-3 text-sm leading-6 text-zinc-500 dark:text-zinc-400">
                                 {{ t('addCredits.autoRecharge.description') }}
                             </p>
                         </div>
 
                         <button
                             type="button"
-                            class="mt-5 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-stone-200 px-4 text-sm font-medium text-stone-800 transition hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:text-stone-100 dark:hover:bg-gray-800"
+                            class="mt-5 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-zinc-200/90 bg-white px-4 text-sm font-semibold text-zinc-800 shadow-xs transition hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:focus-visible:ring-zinc-100"
                             (click)="openAutoRechargeSettings()"
                             [disabled]="loading()"
                         >
-                            <mat-icon class="!h-4 !w-4 !text-base">settings</mat-icon>
+                            <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">settings</mat-icon>
                             <span>{{ t('addCredits.autoRecharge.configure') }}</span>
                         </button>
                     </div>
 
-                    <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70 md:p-6">
+                    <!-- Subscription Plans Teaser Card -->
+                    <div
+                        class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6"
+                    >
                         <div class="flex items-center gap-3">
-                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200">
-                                <mat-icon>verified</mat-icon>
+                            <div
+                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200/85 bg-zinc-50 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200"
+                            >
+                                <mat-icon aria-hidden="true">verified</mat-icon>
                             </div>
-                            <h3 class="text-base font-semibold text-stone-950 dark:text-white">
+                            <h3 class="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
                                 {{ t('addCredits.subscriptionPlans.title') }}
                             </h3>
                         </div>
 
-                        <p class="mt-4 text-sm leading-6 text-stone-500 dark:text-stone-400">
+                        <p class="mt-4 text-sm leading-6 text-zinc-500 dark:text-zinc-400">
                             {{ t('addCredits.subscriptionPlans.description') }}
                         </p>
 
                         <div class="mt-5 grid grid-cols-3 gap-2" *ngIf="pricingPlansLoading()">
-                            <div class="h-20 animate-pulse rounded-xl bg-stone-100 dark:bg-gray-800"></div>
-                            <div class="h-20 animate-pulse rounded-xl bg-stone-100 dark:bg-gray-800"></div>
-                            <div class="h-20 animate-pulse rounded-xl bg-stone-100 dark:bg-gray-800"></div>
+                            <div class="h-20 animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-800"></div>
+                            <div class="h-20 animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-800"></div>
+                            <div class="h-20 animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-800"></div>
                         </div>
 
                         <div
@@ -445,20 +575,26 @@
                             }"
                         >
                             <div
-                                class="relative rounded-xl border border-stone-200 p-3 text-center dark:border-gray-800"
+                                class="relative rounded-xl p-3 text-center transition"
                                 *ngFor="let tier of sidebarPlanTiers(); trackBy: trackBySidebarTier"
-                                [ngClass]="tier.isBestValue ? '!border-stone-950 dark:!border-white' : ''"
+                                [ngClass]="
+                                    tier.isBestValue
+                                        ? 'border-2 border-zinc-900 bg-zinc-50/70 dark:border-zinc-100 dark:bg-zinc-950/60'
+                                        : 'border border-zinc-200/85 bg-white dark:border-zinc-800 dark:bg-zinc-950/30'
+                                "
                             >
                                 <span
-                                    class="mb-2 inline-flex rounded-full bg-stone-950 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-white dark:bg-white dark:text-gray-950"
+                                    class="mb-2 inline-flex rounded-full bg-zinc-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white dark:bg-zinc-100 dark:text-zinc-900"
                                     *ngIf="tier.isBestValue"
                                 >
                                     {{ t('addCredits.subscriptionPlans.bestValue') }}
                                 </span>
-                                <span class="block text-lg font-semibold text-stone-950 dark:text-white">
+                                <span
+                                    class="block text-lg font-bold tabular-nums text-zinc-900 dark:text-white"
+                                >
                                     ${{ tier.plan.amount | number: '1.0-0' }}
                                 </span>
-                                <span class="mt-1 block truncate text-xs text-stone-500 dark:text-stone-400">
+                                <span class="mt-1 block truncate text-xs text-zinc-500 dark:text-zinc-400">
                                     {{ tier.label }}
                                 </span>
                             </div>
@@ -466,11 +602,11 @@
 
                         <button
                             type="button"
-                            class="mt-5 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-stone-200 px-4 text-sm font-medium text-stone-800 transition hover:bg-stone-50 dark:border-gray-700 dark:text-stone-100 dark:hover:bg-gray-800"
+                            class="mt-5 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-zinc-200/90 bg-white px-4 text-sm font-semibold text-zinc-800 shadow-xs transition hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:focus-visible:ring-zinc-100"
                             [routerLink]="['/subscription-plans']"
                         >
                             <span>{{ t('addCredits.subscriptionPlans.viewAllPlans') }}</span>
-                            <mat-icon class="!h-4 !w-4 !text-base">arrow_forward</mat-icon>
+                            <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">arrow_forward</mat-icon>
                         </button>
                     </div>
                 </aside>

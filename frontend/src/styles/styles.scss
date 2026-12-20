@@ -172,3 +172,26 @@ html:active-view-transition-type(backward)::view-transition-new(root) {
         animation: none !important;
     }
 }
+
+/* API Explorer — compact non-obstructive endpoint label tooltips */
+.mat-mdc-tooltip-panel.postman-endpoint-tooltip,
+.mat-mdc-tooltip.postman-endpoint-tooltip {
+    pointer-events: none !important;
+}
+
+.mat-mdc-tooltip.postman-endpoint-tooltip::after {
+    display: none !important;
+}
+
+.mat-mdc-tooltip.postman-endpoint-tooltip .mdc-tooltip__surface {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+    border: 1px solid rgb(51 65 85 / 0.65);
+    border-radius: 8px !important;
+    padding: 6px 10px !important;
+    max-width: 260px !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 1.35 !important;
+    box-shadow: 0 8px 20px -6px rgb(15 23 42 / 0.35);
+}

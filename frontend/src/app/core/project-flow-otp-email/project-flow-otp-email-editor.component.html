@@ -359,8 +359,13 @@
                         <div class="flex h-[420px] items-center justify-center px-6 text-center text-xs text-red-600">
                             {{ t('smartEnrollProjects.detail.emailTemplate.sendTestEmailError') }}
                         </div>
-                    } @else if (safePreviewHtml()) {
-                        <div class="email-preview-frame overflow-auto" [innerHTML]="safePreviewHtml()"></div>
+                    } @else if (previewHtml()) {
+                        <iframe
+                            sandbox=""
+                            [srcdoc]="previewHtml()"
+                            title="Email template preview"
+                            class="email-preview-frame block h-[520px] min-h-[420px] w-full border-0 bg-white"
+                        ></iframe>
                     }
                 </div>
 

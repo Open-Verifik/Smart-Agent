@@ -119,6 +119,8 @@ export interface EngineProjectOption {
     name: string;
     status?: string;
     target?: string;
+    flowType?: 'onboarding' | 'humanAuthn' | string;
+    modeLabel?: string;
     category: 'smartEnroll' | 'smartBusiness' | 'humanAuthn' | 'smartAccess';
 }
 

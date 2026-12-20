@@ -1,0 +1,404 @@
+<dialog
+    #importDialog
+    closedby="any"
+    class="fleet-import-dialog"
+    aria-labelledby="fleet-bulk-import-title"
+    (close)="onNativeClose()"
+    (pointerdown)="onPointerDown($event)"
+    (pointerup)="onPointerUp($event)"
+>
+    <div
+        *ngIf="open()"
+        class="flex max-h-[90dvh] min-h-0 flex-col overflow-hidden rounded-2xl border border-zinc-200/90 bg-white text-zinc-900 shadow-2xl dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+    >
+        <!-- Header -->
+        <header class="flex shrink-0 items-start justify-between gap-3 border-b border-zinc-200/85 px-5 py-4 dark:border-zinc-800">
+            <div class="flex min-w-0 items-center gap-3">
+                <span
+                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200/90 bg-zinc-50 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                    aria-hidden="true"
+                >
+                    <mat-icon class="!h-5 !w-5 !text-[20px]">upload_file</mat-icon>
+                </span>
+                <div class="min-w-0">
+                    <h1 id="fleet-bulk-import-title" class="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
+                        {{ 'smartFleet.importModal.title' | transloco }}
+                    </h1>
+                    <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                        {{ 'smartFleet.importModal.subtitle' | transloco }}
+                    </p>
+                </div>
+            </div>
+
+            <button
+                type="button"
+                (click)="closeModal()"
+                [disabled]="isImporting()"
+                [attr.aria-label]="'smartFleet.cancel' | transloco"
+                class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200/90 bg-white text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
+            >
+                <mat-icon class="!h-4.5 !w-4.5 !text-[18px]">close</mat-icon>
+            </button>
+        </header>
+
+        <!-- Body -->
+        <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5">
+            <!-- Entity Toggle + Country + Template Download -->
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div class="flex flex-wrap items-end gap-3">
+                    <div class="flex flex-col gap-1.5">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                            {{ 'smartFleet.importModal.entityLabel' | transloco }}
+                        </span>
+                        <div
+                            role="radiogroup"
+                            [attr.aria-label]="'smartFleet.importModal.entityLabel' | transloco"
+                            class="inline-flex rounded-xl border border-zinc-200/90 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900"
+                        >
+                            <button
+                                type="button"
+                                role="radio"
+                                [attr.aria-checked]="entityType() === 'vehicle'"
+                                (click)="setEntityType('vehicle')"
+                                class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all"
+                                [ngClass]="
+                                    entityType() === 'vehicle'
+                                        ? 'bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900'
+                                        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+                                "
+                            >
+                                <mat-icon
+                                    class="!h-3.5 !w-3.5 !text-[14px]"
+                                    [ngClass]="entityType() === 'vehicle' ? '!text-white dark:!text-zinc-900' : ''"
+                                >
+                                    directions_car
+                                </mat-icon>
+                                <span>{{ 'smartFleet.drivers.tabVehicles' | transloco }}</span>
+                            </button>
+                            <button
+                                type="button"
+                                role="radio"
+                                [attr.aria-checked]="entityType() === 'driver'"
+                                (click)="setEntityType('driver')"
+                                class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all"
+                                [ngClass]="
+                                    entityType() === 'driver'
+                                        ? 'bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900'
+                                        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+                                "
+                            >
+                                <mat-icon
+                                    class="!h-3.5 !w-3.5 !text-[14px]"
+                                    [ngClass]="entityType() === 'driver' ? '!text-white dark:!text-zinc-900' : ''"
+                                >
+                                    badge
+                                </mat-icon>
+                                <span>{{ 'smartFleet.drivers.tabDrivers' | transloco }}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label
+                            for="fleet-import-country"
+                            class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                        >
+                            {{ 'smartFleet.assets.country' | transloco }}
+                        </label>
+                        <div class="relative">
+                            <select
+                                id="fleet-import-country"
+                                name="importCountry"
+                                [ngModel]="country()"
+                                (ngModelChange)="country.set($event)"
+                                class="fleet-import-select rounded-xl border border-zinc-200/90 bg-white py-2 pl-3 pr-8 text-xs font-medium text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-zinc-300"
+                            >
+                                <option *ngFor="let option of liveCountries()" [value]="option.code">
+                                    {{ getCountryFlag(option.code) }} {{ countryLabel(option.code) }}
+                                </option>
+                            </select>
+                            <mat-icon class="fleet-import-select-chevron pointer-events-none absolute right-2 top-1/2 !h-4 !w-4 -translate-y-1/2 !text-[16px] text-zinc-400">
+                                expand_more
+                            </mat-icon>
+                        </div>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    (click)="downloadTemplate()"
+                    class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                >
+                    <mat-icon class="!h-4 !w-4 !text-[16px]">download</mat-icon>
+                    <span>
+                        {{
+                            (entityType() === 'driver'
+                                ? 'smartFleet.importModal.downloadDriversTemplate'
+                                : 'smartFleet.importModal.downloadVehiclesTemplate'
+                            ) | transloco
+                        }}
+                    </span>
+                </button>
+            </div>
+
+            <p *ngIf="upcomingCountryCodes().length" class="text-[11px] text-zinc-400 dark:text-zinc-500">
+                {{
+                    'smartFleet.drawer.upcomingCountriesHint'
+                        | transloco: { countries: upcomingCountryCodes().join(', ') }
+                }}
+            </p>
+
+            <!-- Drag-and-Drop Dropzone -->
+            <div
+                (dragover)="onDragOver($event)"
+                (dragleave)="onDragLeave($event)"
+                (drop)="onDrop($event)"
+                (click)="triggerFileBrowser()"
+                (keydown.enter)="triggerFileBrowser()"
+                (keydown.space)="$event.preventDefault(); triggerFileBrowser()"
+                tabindex="0"
+                role="button"
+                [attr.aria-label]="'smartFleet.importModal.dropzoneCta' | transloco"
+                class="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100"
+                [ngClass]="
+                    isDragging()
+                        ? 'border-zinc-900 bg-zinc-100/80 dark:border-zinc-100 dark:bg-zinc-900'
+                        : 'border-zinc-300/90 bg-zinc-50/70 hover:border-zinc-400 hover:bg-zinc-100/50 dark:border-zinc-700 dark:bg-zinc-900/40 dark:hover:border-zinc-600 dark:hover:bg-zinc-900/70'
+                "
+            >
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200/90 bg-white text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                    <mat-icon class="!h-5 !w-5 !text-[20px]">cloud_upload</mat-icon>
+                </span>
+                <p class="mt-3 text-sm font-semibold text-zinc-900 dark:text-white">
+                    {{ 'smartFleet.importModal.dropzoneCta' | transloco }}
+                </p>
+                <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                    {{
+                        (entityType() === 'driver'
+                            ? 'smartFleet.importModal.dropzoneHintDrivers'
+                            : 'smartFleet.importModal.dropzoneHintVehicles'
+                        ) | transloco
+                    }}
+                </p>
+                <input
+                    #fileInput
+                    type="file"
+                    class="hidden"
+                    [attr.accept]="acceptedExtensions()"
+                    (change)="onFileSelected($event)"
+                />
+            </div>
+
+            <!-- Selected File Bar -->
+            <div
+                *ngIf="selectedFileName() as fileName"
+                class="flex items-center justify-between gap-3 rounded-xl border border-zinc-200/85 bg-zinc-50/80 px-3.5 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/70"
+            >
+                <div class="flex min-w-0 items-center gap-2.5">
+                    <mat-icon class="!h-4.5 !w-4.5 shrink-0 !text-[18px] text-zinc-600 dark:text-zinc-300">description</mat-icon>
+                    <span class="truncate text-xs font-semibold text-zinc-900 dark:text-white">{{ fileName }}</span>
+                    <span class="rounded-md bg-zinc-200/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                        {{ selectedFileFormat() }}
+                    </span>
+                </div>
+                <button
+                    type="button"
+                    (click)="clearFile()"
+                    [disabled]="isImporting()"
+                    class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-200/80 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-white"
+                    [attr.aria-label]="'smartFleet.cancel' | transloco"
+                >
+                    <mat-icon class="!h-4 !w-4 !text-[16px]">close</mat-icon>
+                </button>
+            </div>
+
+            <!-- Client-Side Preview (CSV / JSONL) -->
+            <div
+                *ngIf="preview() as prev"
+                class="space-y-3 rounded-xl border border-zinc-200/85 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900/70"
+            >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <p class="text-xs font-semibold text-zinc-900 dark:text-white">
+                        {{ 'smartFleet.importModal.previewTitle' | transloco }}
+                    </p>
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold tabular-nums">
+                        <span class="rounded-full bg-zinc-100 px-2.5 py-0.5 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                            {{ 'smartFleet.importModal.totalRowsCount' | transloco: { count: prev.totalRows } }}
+                        </span>
+                        <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700 ring-1 ring-inset ring-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:ring-emerald-800/60">
+                            {{ 'smartFleet.importModal.validRowsCount' | transloco: { count: prev.validCount } }}
+                        </span>
+                        <span
+                            *ngIf="prev.invalidCount > 0"
+                            class="rounded-full bg-rose-50 px-2.5 py-0.5 text-rose-700 ring-1 ring-inset ring-rose-200/80 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-800/60"
+                        >
+                            {{ 'smartFleet.importModal.invalidRowsCount' | transloco: { count: prev.invalidCount } }}
+                        </span>
+                    </div>
+                </div>
+
+                <div
+                    *ngIf="prev.previewRows.length"
+                    tabindex="0"
+                    role="region"
+                    [attr.aria-label]="'smartFleet.importModal.previewTitle' | transloco"
+                    class="overflow-x-auto rounded-lg border border-zinc-200/80 dark:border-zinc-800"
+                >
+                    <table class="w-full border-collapse text-left text-xs">
+                        <thead class="bg-zinc-50 text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:bg-zinc-950 dark:text-zinc-400">
+                            <tr>
+                                <th scope="col" class="border-b border-zinc-200/80 px-3 py-2 dark:border-zinc-800">#</th>
+                                <th scope="col" class="border-b border-zinc-200/80 px-3 py-2 dark:border-zinc-800">
+                                    {{
+                                        (entityType() === 'driver'
+                                            ? 'smartFleet.drivers.documentNumber'
+                                            : 'smartFleet.assets.plate'
+                                        ) | transloco
+                                    }}
+                                </th>
+                                <th scope="col" class="border-b border-zinc-200/80 px-3 py-2 dark:border-zinc-800">
+                                    {{
+                                        (entityType() === 'driver'
+                                            ? 'smartFleet.drivers.fullName'
+                                            : 'smartFleet.assets.nickname'
+                                        ) | transloco
+                                    }}
+                                </th>
+                                <th scope="col" class="border-b border-zinc-200/80 px-3 py-2 dark:border-zinc-800">
+                                    {{ 'smartFleet.assets.group' | transloco }}
+                                </th>
+                                <th scope="col" class="border-b border-zinc-200/80 px-3 py-2 text-right dark:border-zinc-800">
+                                    {{ 'smartFleet.assets.status' | transloco }}
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                            <tr *ngFor="let row of prev.previewRows">
+                                <td class="px-3 py-2 font-mono text-zinc-400">{{ row.rowIndex + 1 }}</td>
+                                <td class="px-3 py-2 font-mono font-semibold text-zinc-900 dark:text-white">{{ row.primaryId }}</td>
+                                <td class="max-w-[140px] truncate px-3 py-2 text-zinc-600 dark:text-zinc-300">{{ row.secondaryLabel }}</td>
+                                <td class="px-3 py-2 text-zinc-500 dark:text-zinc-400">{{ row.group || '-' }}</td>
+                                <td class="px-3 py-2 text-right">
+                                    <span
+                                        *ngIf="row.valid"
+                                        class="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
+                                    >
+                                        {{ 'smartFleet.assets.checkReady' | transloco }}
+                                    </span>
+                                    <span
+                                        *ngIf="!row.valid"
+                                        class="inline-flex rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
+                                    >
+                                        {{ (row.errorKey || 'smartFleet.detail.failed') | transloco }}
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- XLSX Server-Parse Note -->
+            <div
+                *ngIf="selectedFileFormat() === 'xlsx'"
+                class="flex items-center gap-2.5 rounded-xl border border-blue-200/80 bg-blue-50/70 px-3.5 py-2.5 text-xs text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200"
+            >
+                <mat-icon class="!h-4 !w-4 shrink-0 !text-[16px]">info</mat-icon>
+                <span>{{ 'smartFleet.importModal.xlsxServerNote' | transloco }}</span>
+            </div>
+
+            <!-- Generic Error Alert -->
+            <div
+                *ngIf="errorMessage() as err"
+                role="alert"
+                class="flex items-start gap-2.5 rounded-xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 p-3 text-xs font-medium text-rose-900 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-zinc-900 dark:to-indigo-950/40 dark:text-rose-100"
+            >
+                <mat-icon class="!h-4 !w-4 shrink-0 !text-[16px] text-rose-600 dark:text-rose-400">error_outline</mat-icon>
+                <span>{{ err }}</span>
+            </div>
+
+            <!-- Dismissible Rose Error Summary (Partial / Full Import Rejections) -->
+            <div
+                *ngIf="rejections().length"
+                role="alert"
+                class="rounded-xl border border-rose-200/90 bg-rose-50/70 p-4 dark:border-rose-900/60 dark:bg-rose-950/35"
+            >
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <p class="text-xs font-semibold text-rose-900 dark:text-rose-200">
+                            {{
+                                'smartFleet.importModal.rejectionsSummary'
+                                    | transloco: { count: rejections().length }
+                            }}
+                        </p>
+                        <p
+                            *ngIf="lastImportSummary() as summary"
+                            class="mt-0.5 text-[11px] text-rose-700/90 dark:text-rose-300/90"
+                        >
+                            {{
+                                'smartFleet.importModal.importedToast'
+                                    | transloco: { imported: summary.imported, total: summary.total }
+                            }}
+                        </p>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-1.5">
+                        <button
+                            type="button"
+                            (click)="downloadFailedRows()"
+                            class="inline-flex items-center gap-1 rounded-lg border border-rose-300/90 bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-800 transition-colors hover:bg-rose-50 dark:border-rose-800 dark:bg-zinc-900 dark:text-rose-200 dark:hover:bg-rose-950/60"
+                        >
+                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">download</mat-icon>
+                            <span>{{ 'smartFleet.importModal.downloadFailedCsv' | transloco }}</span>
+                        </button>
+                        <button
+                            type="button"
+                            (click)="dismissRejections()"
+                            [attr.aria-label]="'smartFleet.dismiss' | transloco"
+                            class="inline-flex h-6 w-6 items-center justify-center rounded-md text-rose-600 hover:bg-rose-100 dark:text-rose-300 dark:hover:bg-rose-900/50"
+                        >
+                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">close</mat-icon>
+                        </button>
+                    </div>
+                </div>
+                <ul class="mt-2.5 max-h-36 space-y-1 overflow-y-auto text-xs text-rose-800 dark:text-rose-200">
+                    <li *ngFor="let rejection of rejections()" class="flex items-baseline gap-1.5">
+                        <span class="font-mono text-[11px] font-semibold">
+                            {{ 'smartFleet.assets.row' | transloco }} {{ rejection.rowIndex + 1 }}
+                        </span>
+                        <span *ngIf="rejection.plate || rejection.identifier" class="font-mono text-[11px] opacity-80">
+                            ({{ rejection.plate || rejection.identifier }})
+                        </span>
+                        <span class="truncate">: {{ rejection.reason }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="flex shrink-0 items-center justify-end gap-2.5 border-t border-zinc-200/85 bg-zinc-50/80 px-5 py-3.5 dark:border-zinc-800 dark:bg-zinc-900/80">
+            <button
+                type="button"
+                (click)="closeModal()"
+                [disabled]="isImporting()"
+                class="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-zinc-200/90 bg-white px-4 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            >
+                {{ 'smartFleet.cancel' | transloco }}
+            </button>
+            <button
+                type="button"
+                [disabled]="!canSubmit()"
+                (click)="submitImport()"
+                class="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+            >
+                <mat-spinner *ngIf="isImporting()" diameter="14"></mat-spinner>
+                <mat-icon
+                    *ngIf="!isImporting()"
+                    class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900"
+                >
+                    upload
+                </mat-icon>
+                <span>{{ 'smartFleet.importModal.submitCta' | transloco }}</span>
+            </button>
+        </footer>
+    </div>
+</dialog>

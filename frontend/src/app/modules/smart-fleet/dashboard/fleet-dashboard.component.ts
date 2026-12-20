@@ -16,6 +16,7 @@ import { RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import { firstValueFrom } from 'rxjs';
 import { assetCoverages } from '../assets/fleet-coverage.util';
 import { FleetNavComponent } from '../fleet-nav.component';
@@ -65,6 +66,7 @@ export interface DispatchGateEventRow {
         MatSnackBarModule,
         MatTooltipModule,
         FleetNavComponent,
+        VerifikDocsLinkComponent,
     ],
     templateUrl: './fleet-dashboard.component.html',
     encapsulation: ViewEncapsulation.None,
@@ -195,7 +197,7 @@ export class FleetDashboardComponent implements OnInit {
     private _authenticated = signal(false);
     private _lastSandboxRevision = 0;
 
-    readonly ringRadius = 56;
+    readonly ringRadius = 58;
     readonly ringCircumference = 2 * Math.PI * this.ringRadius;
     readonly horizonOptions = [30, 60, 90] as const;
 
@@ -216,6 +218,7 @@ export class FleetDashboardComponent implements OnInit {
     spend = computed(() => this.dashboard()?.spend ?? null);
     projected = computed(() => this.dashboard()?.projectedMonthlyCredits ?? null);
     plan = computed(() => this.dashboard()?.plan ?? null);
+    billing = computed(() => this.dashboard()?.billing ?? null);
     expiring = computed(() => this.dashboard()?.expiringSoon?.entries ?? []);
 
     isSandboxMode = computed(
@@ -268,11 +271,9 @@ export class FleetDashboardComponent implements OnInit {
     ringToneClass = computed(() => {
         const score = this.readiness().scorePercent;
 
-        if (score === null) return 'text-stone-300 dark:text-gray-700';
-        if (score >= 80) return 'text-emerald-600 dark:text-emerald-400';
-        if (score >= 50) return 'text-amber-600 dark:text-amber-400';
+        if (score === null) return 'text-zinc-300 dark:text-zinc-700';
 
-        return 'text-red-600 dark:text-red-400';
+        return 'text-zinc-900 dark:text-zinc-100';
     });
 
     /** Assets in use as a percentage of the plan limit, for the capacity bar. */
@@ -386,6 +387,12 @@ export class FleetDashboardComponent implements OnInit {
         });
     }
 
+    tr(key: string, fallback: string, params?: Record<string, unknown>): string {
+        const translated = this._transloco.translate(key, params);
+
+        return translated && translated !== key ? translated : fallback;
+    }
+
     async loadSandboxDemo(): Promise<void> {
         if (this.isSeedingDemo()) return;
 
@@ -462,21 +469,24 @@ export class FleetDashboardComponent implements OnInit {
     severityClasses(severity: FleetSeverity | string): string {
         switch (severity) {
             case 'critical':
-                return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300';
+                return 'bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900/60';
             case 'warning':
-                return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300';
+                return 'bg-blue-50 text-blue-700 border border-blue-200/80 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900/60';
             default:
-                return 'bg-stone-100 text-stone-700 dark:bg-gray-800 dark:text-stone-300';
+                return 'bg-zinc-100 text-zinc-700 border border-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700';
         }
     }
 
     expiryClasses(daysRemaining: number): string {
-        if (daysRemaining < 0) return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300';
+        if (daysRemaining < 0) {
+            return 'bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900/60';
+        }
 
-        if (daysRemaining <= 30)
-            return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300';
+        if (daysRemaining <= 30) {
+            return 'bg-blue-50 text-blue-700 border border-blue-200/80 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900/60';
+        }
 
-        return 'bg-stone-100 text-stone-600 dark:bg-gray-800 dark:text-stone-300';
+        return 'bg-zinc-100 text-zinc-600 border border-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700';
     }
 
     formatCredits(value?: number | null): string {

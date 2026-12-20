@@ -25,7 +25,8 @@
                     [class.text-stone-900]="deviceType === 'desktop'"
                     [class.dark:bg-gray-800]="deviceType === 'desktop'"
                     [class.dark:text-white]="deviceType === 'desktop'"
-                    [class.text-stone-500]="deviceType !== 'desktop'"
+                    [class.text-stone-600]="deviceType !== 'desktop'"
+                    [class.dark:text-stone-300]="deviceType !== 'desktop'"
                     (click)="setDeviceType('desktop')"
                 >
                     {{ t('smartAccessProjects.preview.desktop') }}
@@ -37,7 +38,8 @@
                     [class.text-stone-900]="deviceType === 'tablet'"
                     [class.dark:bg-gray-800]="deviceType === 'tablet'"
                     [class.dark:text-white]="deviceType === 'tablet'"
-                    [class.text-stone-500]="deviceType !== 'tablet'"
+                    [class.text-stone-600]="deviceType !== 'tablet'"
+                    [class.dark:text-stone-300]="deviceType !== 'tablet'"
                     (click)="setDeviceType('tablet')"
                 >
                     {{ t('smartAccessProjects.preview.tablet') }}
@@ -49,7 +51,8 @@
                     [class.text-stone-900]="deviceType === 'mobile'"
                     [class.dark:bg-gray-800]="deviceType === 'mobile'"
                     [class.dark:text-white]="deviceType === 'mobile'"
-                    [class.text-stone-500]="deviceType !== 'mobile'"
+                    [class.text-stone-600]="deviceType !== 'mobile'"
+                    [class.dark:text-stone-300]="deviceType !== 'mobile'"
                     (click)="setDeviceType('mobile')"
                 >
                     {{ t('smartAccessProjects.preview.mobile') }}
@@ -379,7 +382,7 @@
                         }
 
                         <!-- Divider + secondary methods -->
-                        @if ((faceLivenessEnabled || passkeysEnabled) && (hasEmailChannel || phoneEnabled)) {
+                        @if ((faceLivenessEnabled || passkeysEnabled || humanAuthnEnabled) && (hasEmailChannel || phoneEnabled)) {
                             <div class="my-2 flex items-center gap-4">
                                 <div
                                     class="flex-1 border-t"
@@ -412,6 +415,20 @@
                             </button>
                         }
 
+                        <!-- HumanAuthn (Zero-Knowledge HumanID) button -->
+                        @if (humanAuthnEnabled) {
+                            <button
+                                type="button"
+                                class="h-12 w-full rounded-xl text-base font-semibold transition-colors"
+                                [style.background-color]="secondaryButtonBg"
+                                [style.border]="secondaryButtonBorder"
+                                [style.border-radius]="activeStyleDef ? styleVars['--style-secondary-radius'] || styleVars['--style-radius-button'] : '12px'"
+                                [style.color]="accessibleAccentTextColor"
+                            >
+                                Continue with HumanID (Zero-Knowledge)
+                            </button>
+                        }
+
                         <!-- Passkey button -->
                         @if (passkeysEnabled) {
                             <button
@@ -423,20 +440,6 @@
                                 [style.color]="accessibleAccentTextColor"
                             >
                                 {{ t('smartAccessProjects.signIn.use_passkey') }}
-                            </button>
-                        }
-
-                        <!-- Only face / passkey (no email or phone) -->
-                        @if (!hasEmailChannel && !phoneEnabled && faceLivenessEnabled) {
-                            <button
-                                type="button"
-                                class="h-12 w-full rounded-xl text-base font-semibold transition-colors"
-                                [style.background-color]="secondaryButtonBg"
-                                [style.border]="secondaryButtonBorder"
-                                [style.border-radius]="activeStyleDef ? styleVars['--style-secondary-radius'] || styleVars['--style-radius-button'] : '12px'"
-                                [style.color]="accessibleAccentTextColor"
-                            >
-                                {{ t('smartAccessProjects.signIn.use_biometrics') }}
                             </button>
                         }
                     }

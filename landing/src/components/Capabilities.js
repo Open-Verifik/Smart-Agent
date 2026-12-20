@@ -19,7 +19,7 @@ export const renderCapabilities = () => {
                     <p>
                         Verify the human behind the agent. Official, authorized API access to government registries across 20+ countries to prevent Sybil attacks.
                     </p>
-                    <a href="https://docs.verifik.co/intro" target="_blank" class="docs-link">
+                    <a href="https://docs.verifik.co/intro" target="_blank" rel="noopener noreferrer" class="docs-link">
                         Explore Documentation ↗
                     </a>
                 </div>
@@ -56,7 +56,7 @@ export const renderCapabilities = () => {
                     <p>
                         Validate corporate existence and tax status on-chain. Instantly verify legal entities (DIAN/RUES).
                     </p>
-                    <a href="https://docs.verifik.co/intro" target="_blank" class="docs-link">
+                    <a href="https://docs.verifik.co/intro" target="_blank" rel="noopener noreferrer" class="docs-link">
                         Explore Documentation ↗
                     </a>
                 </div>
@@ -87,7 +87,7 @@ export const renderCapabilities = () => {
                     <p>
                         Bridge physical ownership to digital trust. Verify vehicle data (RUNT, SIMIT), real estate, and insurance.
                     </p>
-                    <a href="https://docs.verifik.co/intro" target="_blank" class="docs-link">
+                    <a href="https://docs.verifik.co/intro" target="_blank" rel="noopener noreferrer" class="docs-link">
                         Explore Documentation ↗
                     </a>
                 </div>
@@ -115,7 +115,7 @@ export const renderCapabilities = () => {
                     <p>
                         Compliance and trust scores for autonomous actors. Check background history to whitelist safe agents.
                     </p>
-                    <a href="https://docs.verifik.co/intro" target="_blank" class="docs-link">
+                    <a href="https://docs.verifik.co/intro" target="_blank" rel="noopener noreferrer" class="docs-link">
                         Explore Documentation ↗
                     </a>
                 </div>
@@ -143,7 +143,7 @@ export const renderCapabilities = () => {
                     <p>
                         Every AI agent gets an on-chain identity linked to a verified human or company. Reputation, validation history, and trust scores -- all immutable on Avalanche.
                     </p>
-                    <a href="https://docs.verifik.co/intro" target="_blank" class="docs-link">
+                    <a href="https://docs.verifik.co/intro" target="_blank" rel="noopener noreferrer" class="docs-link">
                         Learn about ERC-8004 ↗
                     </a>
                 </div>
@@ -171,7 +171,7 @@ export const renderCapabilities = () => {
                     <p>
                         Permissioned tokens for the agentic economy. Only verified agents can hold, transfer, or interact with regulated digital assets. Compliance built into every transaction.
                     </p>
-                    <a href="https://docs.verifik.co/intro" target="_blank" class="docs-link">
+                    <a href="https://docs.verifik.co/intro" target="_blank" rel="noopener noreferrer" class="docs-link">
                         Explore T-REX ↗
                     </a>
                 </div>

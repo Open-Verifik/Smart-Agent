@@ -1,6 +1,6 @@
 import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,7 +9,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslocoModule } from '@jsverse/transloco';
 import { DateTime } from 'luxon';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { environment } from 'environments/environment';
 import {
     StaffPermissionService,
@@ -19,12 +20,20 @@ import {
     type TeamDto,
 } from 'app/core/permissions';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
-import { requiresSmartAccessSubscription } from 'app/core/client-settings/override-conditions';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
+import {
+    hasActiveUnmigratedLegacyPlan,
+    type UnifiedBillingSettingsSnapshot,
+} from '../../../smart-enroll/projects/unified-billing.util';
+import { UnifiedCreditChipComponent } from '../../../smart-enroll/projects/unified-credit-chip.component';
 import { smartAccessLoginFlow } from '../login-flow.util';
 import { isIncompleteSmartAccessWizard, resumeStepIndex } from '../setup/smart-access-setup-draft.util';
 import type { AccessProject, AccessProjectFlow } from '../smart-access-projects.types';
 import type { EnrollProjectMember } from '../../../smart-enroll/projects/smart-enroll-projects.types';
 import { SmartAccessProjectsService } from '../smart-access-projects.service';
+
+export type ProjectStatusFilter = 'all' | 'active' | 'draft';
+export type ProjectViewMode = 'cards' | 'table';
 
 @Component({
     selector: 'smart-access-project-list',
@@ -40,6 +49,8 @@ import { SmartAccessProjectsService } from '../smart-access-projects.service';
         MatSlideToggleModule,
         TranslocoModule,
         TeamFilterSelectComponent,
+        UnifiedCreditChipComponent,
+        VerifikDocsLinkComponent,
     ],
     templateUrl: './access-project-list.component.html',
     styleUrls: ['./access-project-list.component.scss'],
@@ -50,12 +61,104 @@ export class AccessProjectListComponent implements OnInit {
     private _router = inject(Router);
     private _authGate = inject(AuthRequiredGateService);
     private _permissions = inject(StaffPermissionService);
+
+    readonly statusTabs: ReadonlyArray<ProjectStatusFilter> = ['all', 'active', 'draft'];
+
     projects = signal<AccessProject[]>([]);
     loading = signal(true);
     error = signal<string | null>(null);
     noActivePlan = signal(false);
+    hasLegacyQuotaPlan = signal(false);
     selectedTeam = signal('');
     availableTeams = signal<TeamDto[]>([]);
+
+    searchQuery = signal('');
+    statusFilter = signal<ProjectStatusFilter>('all');
+    viewMode = signal<ProjectViewMode>('cards');
+
+    readonly statusCounts = computed(() => {
+        const list = this.projects();
+        let active = 0;
+        for (const project of list) {
+            if (!this.isDraftFlow(this.currentFlow(project))) {
+                active += 1;
+            }
+        }
+        return {
+            total: list.length,
+            active,
+            draft: list.length - active,
+        };
+    });
+
+    readonly filteredProjects = computed(() => {
+        const status = this.statusFilter();
+        const query = this.searchQuery().trim().toLowerCase();
+
+        return this.projects().filter((project) => {
+            const isActive = !this.isDraftFlow(this.currentFlow(project));
+            if (status === 'active' && !isActive) return false;
+            if (status === 'draft' && isActive) return false;
+
+            if (!query) return true;
+
+            const name = (project.name ?? '').toLowerCase();
+            const id = (project._id ?? '').toLowerCase();
+            const teamName = (this.teamBadge(project)?.name ?? '').toLowerCase();
+
+            return name.includes(query) || id.includes(query) || teamName.includes(query);
+        });
+    });
+
+    readonly hasActiveFilters = computed(
+        () =>
+            this.statusFilter() !== 'all' ||
+            this.searchQuery().trim().length > 0 ||
+            this.selectedTeam().length > 0
+    );
+
+    setStatusFilter(status: ProjectStatusFilter): void {
+        this.statusFilter.set(status);
+    }
+
+    setViewMode(mode: ProjectViewMode): void {
+        this.viewMode.set(mode);
+    }
+
+    onSearchInput(event: Event): void {
+        const target = event.target as HTMLInputElement | null;
+        this.searchQuery.set(target?.value ?? '');
+    }
+
+    clearSearch(): void {
+        this.searchQuery.set('');
+    }
+
+    clearFilters(): void {
+        this.searchQuery.set('');
+        this.statusFilter.set('all');
+        if (this.selectedTeam()) {
+            this.onTeamFilterChange('');
+        }
+    }
+
+    tabCount(tab: ProjectStatusFilter): number {
+        const counts = this.statusCounts();
+        if (tab === 'active') return counts.active;
+        if (tab === 'draft') return counts.draft;
+        return counts.total;
+    }
+
+    tabLabelKey(tab: ProjectStatusFilter): string {
+        if (tab === 'active') return 'projectList.filterActive';
+        if (tab === 'draft') return 'projectList.filterDraft';
+        return 'projectList.filterAll';
+    }
+
+    shortId(id?: string): string {
+        if (!id) return '';
+        return id.length > 14 ? `${id.slice(0, 8)}…${id.slice(-4)}` : id;
+    }
 
     onTeamFilterChange(teamId: string): void {
         this.selectedTeam.set(teamId || '');
@@ -81,27 +184,31 @@ export class AccessProjectListComponent implements OnInit {
             return;
         }
         forkJoin({
-            plans: this._projectsService.getActiveSmartAccessPlans(),
-            settings: this._projectsService.getClientSettings(),
+            plans: this._projectsService
+                .getActiveSmartAccessPlans()
+                .pipe(catchError(() => of({ data: [] }))),
+            settings: this._projectsService
+                .getClientSettings()
+                .pipe(catchError(() => of({ data: undefined }))),
         }).subscribe({
             next: ({ plans, settings }) => {
                 const rows = plans?.data ?? [];
-                if (!rows.length && requiresSmartAccessSubscription(settings?.data)) {
-                    this.noActivePlan.set(true);
-                    this.loading.set(false);
-                    return;
-                }
+                const settingsData = settings?.data as UnifiedBillingSettingsSnapshot | undefined;
+                this.hasLegacyQuotaPlan.set(hasActiveUnmigratedLegacyPlan(settingsData, rows.length));
+                // UX-2: Never block project creation with a legacy SmartAccess subscription wall.
+                this.noActivePlan.set(false);
                 this._loadProjects();
             },
             error: () => {
-                this.error.set('smartAccessProjects.plansLoadError');
-                this.loading.set(false);
+                this.hasLegacyQuotaPlan.set(false);
+                this.noActivePlan.set(false);
+                this._loadProjects();
             },
         });
     }
 
     goToPlans(): void {
-        this._router.navigate(['/smart-access/plans']);
+        this._router.navigate(['/subscription-plans'], { queryParams: { focus: 'smart-access' } });
     }
 
     isWorkspaceStaff(): boolean {

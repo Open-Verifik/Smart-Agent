@@ -19,7 +19,7 @@
 
 @media (min-width: 960px) {
     .events-shell {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     }
 }
 
@@ -85,7 +85,7 @@
 
 .table-head {
     display: grid;
-    grid-template-columns: 1fr 1fr 100px;
+    grid-template-columns: 1fr 1fr 140px 92px;
     gap: 0.5rem;
     padding: 0.5rem 0.85rem;
     font-size: 0.6875rem;
@@ -100,7 +100,7 @@
     position: relative;
     flex: 1;
     overflow-y: auto;
-    max-height: 420px;
+    max-height: 440px;
 }
 
 .loading-overlay {
@@ -116,7 +116,7 @@
 .event-row {
     width: 100%;
     display: grid;
-    grid-template-columns: 1fr 1fr 100px;
+    grid-template-columns: 1fr 1fr 140px 92px;
     gap: 0.5rem;
     align-items: center;
     padding: 0.55rem 0.85rem;
@@ -170,11 +170,62 @@
 
 .col-type {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
-    font-size: 0.75rem;
+    font-size: 0.73rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
+}
+
+.col-telemetry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.t-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.18rem;
+    padding: 0.12rem 0.38rem;
+    border-radius: 6px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+    border: 1px solid rgb(226 232 240);
+    background: rgb(248 250 252);
+    color: rgb(71 85 105);
+}
+
+.t-ok {
+    background: rgb(240 253 244);
+    border-color: rgb(187 247 208);
+    color: rgb(22 101 52);
+}
+
+.t-fail {
+    background: rgb(254 242 242);
+    border-color: rgb(254 202 202);
+    color: rgb(185 28 28);
+}
+
+.t-neutral {
+    font-weight: 600;
+}
+
+.t-hmac {
+    background: rgb(239 246 255);
+    border-color: rgb(191 219 254);
+    color: rgb(29 78 216);
+}
+
+.t-hmac-ic {
+    width: 11px;
+    height: 11px;
+    font-size: 11px;
 }
 
 .mono-xs {
@@ -182,8 +233,12 @@
     font-size: 0.75rem;
 }
 
+.mono-num {
+    font-variant-numeric: tabular-nums;
+}
+
 .muted-xs {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     color: rgb(107 114 128);
 }
 
@@ -196,20 +251,25 @@
         display: block;
     }
 
+    .col-telemetry.hide-sm {
+        display: flex;
+    }
+
     .table-head,
     .event-row {
-        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 100px;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) 150px 88px;
     }
 }
 
 .empty-banner {
     margin: 1.5rem;
-    padding: 0.65rem 1rem;
-    border-radius: 10px;
-    background: rgb(254 242 242);
-    color: rgb(185 28 28);
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    background: rgb(248 250 252);
+    border: 1px dashed rgb(203 213 225);
+    color: rgb(100 116 139);
     font-size: 0.8125rem;
-    font-weight: 600;
+    font-weight: 500;
     text-align: center;
 }
 
@@ -260,6 +320,7 @@
 
 .detail-type {
     color: rgb(107 114 128);
+    word-break: break-all;
 }
 
 .btn-resend {
@@ -276,6 +337,66 @@
 
 .btn-resend:hover {
     background: rgb(29 78 216);
+}
+
+/* ── Copyable X-Verifik-Event-Id strip ── */
+
+.event-id-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.48rem 0.65rem;
+    border-radius: 10px;
+    border: 1px solid rgb(226 232 240);
+    background: rgb(248 250 252);
+}
+
+.event-id-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+}
+
+.event-id-label {
+    font-size: 0.625rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: rgb(100 116 139);
+}
+
+.event-id-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    font-size: 0.72rem;
+    color: rgb(30 41 59);
+    word-break: break-all;
+}
+
+.btn-copy-sm {
+    border: 1px solid rgb(226 232 240);
+    background: #fff;
+    color: rgb(71 85 105);
+    border-radius: 8px;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.btn-copy-sm:hover {
+    border-color: rgb(147 197 253);
+    color: rgb(37 99 235);
+}
+
+.btn-copy-sm mat-icon {
+    width: 15px;
+    height: 15px;
+    font-size: 15px;
 }
 
 .detail-section-head {
@@ -319,19 +440,20 @@
 .pill-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.45rem;
 }
 
 .status-pill {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    padding: 0.35rem 0.65rem;
+    padding: 0.3rem 0.6rem;
     border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 600;
     border: 1px solid rgb(229 231 235);
     background: #fff;
+    color: rgb(51 65 85);
 }
 
 .status-pill.ok {
@@ -346,10 +468,16 @@
     color: rgb(185 28 28);
 }
 
+.status-pill.signed {
+    border-color: rgb(191 219 254);
+    background: rgb(239 246 255);
+    color: rgb(29 78 216);
+}
+
 .pill-icon {
-    width: 16px;
-    height: 16px;
-    font-size: 16px;
+    width: 15px;
+    height: 15px;
+    font-size: 15px;
 }
 
 .code-block {
@@ -434,10 +562,34 @@
         color: rgb(148 163 184);
     }
 
+    .t-badge {
+        background: rgba(148 163 184 / 0.14);
+        border-color: rgb(71 85 105);
+        color: rgb(203 213 225);
+    }
+
+    .t-ok {
+        background: rgba(34 197 94 / 0.16);
+        border-color: rgba(74 222 128 / 0.4);
+        color: rgb(187 247 208);
+    }
+
+    .t-fail {
+        background: rgba(248 113 113 / 0.14);
+        border-color: rgba(248 113 113 / 0.4);
+        color: rgb(254 202 202);
+    }
+
+    .t-hmac {
+        background: rgba(37 99 235 / 0.24);
+        border-color: rgba(96 165 250 / 0.45);
+        color: rgb(191 219 254);
+    }
+
     .empty-banner {
-        background: rgba(248 113 113 / 0.12);
-        color: rgb(252 165 165);
-        border: 1px solid rgba(248 113 113 / 0.35);
+        background: rgba(30 41 59 / 0.5);
+        color: rgb(148 163 184);
+        border: 1px dashed rgb(51 65 85);
     }
 
     .paginator {
@@ -470,6 +622,30 @@
         background: rgb(37 99 235);
     }
 
+    .event-id-strip {
+        border-color: rgb(51 65 85);
+        background: rgb(30 41 59);
+    }
+
+    .event-id-label {
+        color: rgb(148 163 184);
+    }
+
+    .event-id-val {
+        color: rgb(226 232 240);
+    }
+
+    .btn-copy-sm {
+        border-color: rgb(71 85 105);
+        background: rgb(15 23 42);
+        color: rgb(148 163 184);
+    }
+
+    .btn-copy-sm:hover {
+        border-color: rgba(96 165 250 / 0.5);
+        color: rgb(147 197 253);
+    }
+
     .detail-section-title {
         color: rgb(148 163 184);
     }
@@ -498,6 +674,12 @@
         border-color: rgba(248 113 113 / 0.45);
         background: rgba(248 113 113 / 0.12);
         color: rgb(254 202 202);
+    }
+
+    .status-pill.signed {
+        border-color: rgba(96 165 250 / 0.45);
+        background: rgba(37 99 235 / 0.22);
+        color: rgb(191 219 254);
     }
 
     .code-block {

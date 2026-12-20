@@ -881,7 +881,9 @@ export class AuthModalComponent implements OnDestroy {
     const tempToken = data.token || data.accessToken;
 
     if (!tempToken) {
-      console.warn('No temp token found in response', res);
+      if (!environment.production) {
+        console.warn('[AuthModal] No temporary token found in validation response');
+      }
       this._dialogRef.close(true);
       return;
     }

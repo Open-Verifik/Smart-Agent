@@ -11,19 +11,52 @@ import {
 } from 'rxjs';
 import type {
     AppFeatureOption,
+    DocumentLivenessResult,
     DocumentType,
     DocumentTypeField,
     DocumentValidation,
     DocumentValidationResponse,
     PromptTemplate,
     RecentDocumentType,
+    RunDocumentLivenessRequest,
     ScanResult,
 } from './smart-scan.types';
 
 const SCAN_METHODS = ['SCAN_AGENT', 'SCAN_STUDIO', 'SCAN_PROMPT'];
 
 const SCAN_LIST_COLUMNS =
-    '_id url backUrl documentType documentNumber documentCategory status validationMethod country createdAt OCRExtraction retention';
+    '_id url backUrl documentType documentNumber documentCategory status validationMethod country createdAt OCRExtraction retention documentLiveness smartCheck scoreValidation appRegistration project failedReason manualVerificationReason';
+
+const SCAN_LIST_LIVENESS_SELECT =
+    '_id isLive aggregatedScore sreenReplayScore printedCopyScore portraitSubstitutionScore digitalManipulationScore screenReplayProbability printedCopyProbability portraitSubstitutionProbability digitalManipulationProbability forensicAnalysis.recommendation forensicAnalysis.summary createdAt';
+
+export interface ScanListSummaryResponse {
+    total: number;
+    byStatus: Record<string, number>;
+    liveness: {
+        checked: number;
+        live: number;
+        spoof: number;
+    };
+    documentTypes: string[];
+    countries: string[];
+}
+
+export interface ScanListQueryFilters {
+    documentType?: string;
+    documentNumber?: string;
+    country?: string;
+    countries?: string[];
+    status?: string;
+    statuses?: string[];
+    documentCategory?: string;
+    nationality?: string;
+    search?: string;
+    dateFrom?: string;
+    dateTo?: string;
+    livenessFilter?: 'checked' | 'live' | 'spoof' | 'flagged';
+    sort?: string;
+}
 
 export const PERSONAL_SCAN_CATEGORIES = [
     'government_id',
@@ -40,6 +73,7 @@ export const BUSINESS_SCAN_CATEGORIES = [
 ] as const;
 
 export type ScanTargetMode = 'personal' | 'business';
+export type SmartScanOcrEngine = 'SCAN_AGENT' | 'SCAN_STUDIO';
 
 @Injectable({
     providedIn: 'root',
@@ -78,31 +112,29 @@ export class SmartScanService {
     getScans(
         page: number = 1,
         limit: number = 10,
-        filters?: {
-            documentType?: string;
-            documentNumber?: string;
-            country?: string;
-            status?: string;
-            documentCategory?: string;
-            nationality?: string;
-        },
-        target: ScanTargetMode = 'personal'
+        filters?: ScanListQueryFilters,
+        target: ScanTargetMode = 'personal',
+        silent: boolean = false
     ) {
-        this.loading.set(true);
+        if (!silent) {
+            this.loading.set(true);
+        }
         this.error.set(null);
 
         const allowedCategories = this.categoriesForTarget(target);
         const params: Record<string, string | string[]> = {
             page: page.toString(),
             limit: limit.toString(),
-            sort: '-createdAt',
+            sort: filters?.sort || '-createdAt',
             in_validationMethod: SCAN_METHODS,
             in_documentCategory: [...allowedCategories],
             columns: SCAN_LIST_COLUMNS,
+            'populates[]': 'documentLiveness',
+            populateSelects: JSON.stringify({ documentLiveness: SCAN_LIST_LIVENESS_SELECT }),
             lean: 'true',
         };
 
-        const whereKeys: (keyof NonNullable<typeof filters>)[] = [
+        const whereKeys: Array<'documentType' | 'documentNumber' | 'country' | 'status' | 'documentCategory' | 'nationality'> = [
             'documentType', 'documentNumber', 'country',
             'status', 'documentCategory', 'nationality',
         ];
@@ -110,6 +142,27 @@ export class SmartScanService {
             if (filters?.[key]) {
                 params[`where_${key}`] = filters[key]!;
             }
+        }
+
+        if (filters?.countries?.length) {
+            delete params['where_country'];
+            params['in_country'] = filters.countries;
+        }
+        if (filters?.statuses?.length) {
+            delete params['where_status'];
+            params['in_status'] = filters.statuses;
+        }
+        if (filters?.search?.trim()) {
+            params['search'] = filters.search.trim();
+        }
+        if (filters?.dateFrom) {
+            params['whereGTE_createdAt'] = filters.dateFrom;
+        }
+        if (filters?.dateTo) {
+            params['whereLTE_createdAt'] = filters.dateTo;
+        }
+        if (filters?.livenessFilter) {
+            params['livenessFilter'] = filters.livenessFilter;
         }
 
         return this._httpClient
@@ -134,7 +187,42 @@ export class SmartScanService {
                     this.error.set('Failed to load scans');
                     return throwError(() => err);
                 }),
-                finalize(() => this.loading.set(false))
+                finalize(() => {
+                    if (!silent) {
+                        this.loading.set(false);
+                    }
+                })
+            );
+    }
+
+    getScanSummary(
+        options: {
+            target?: ScanTargetMode;
+            dateFrom?: string;
+            dateTo?: string;
+        } = {}
+    ) {
+        const target = options.target ?? 'personal';
+        const allowedCategories = this.categoriesForTarget(target);
+        const params: Record<string, string | string[]> = {
+            in_validationMethod: SCAN_METHODS,
+            in_documentCategory: [...allowedCategories],
+        };
+        if (options.dateFrom) {
+            params['whereGTE_createdAt'] = options.dateFrom;
+        }
+        if (options.dateTo) {
+            params['whereLTE_createdAt'] = options.dateTo;
+        }
+
+        return this._httpClient
+            .get<{ data: ScanListSummaryResponse }>(`${this.apiUrl}/v2/document-validations/summary`, {
+                params,
+                headers: this.authHeaders,
+            })
+            .pipe(
+                map((res) => res?.data ?? null),
+                catchError(() => of(null))
             );
     }
 
@@ -433,7 +521,8 @@ export class SmartScanService {
         image: string,
         backImage?: string,
         promptTemplateId?: string,
-        colombianBarcodeValidation?: boolean
+        colombianBarcodeValidation?: boolean,
+        ocrEngine: SmartScanOcrEngine = 'SCAN_AGENT'
     ) {
         this.scanLoading.set(true);
         this.scanResult.set(null);
@@ -446,15 +535,20 @@ export class SmartScanService {
         if (backImage) {
             body['backImage'] = backImage;
         }
-        if (promptTemplateId) {
+        if (promptTemplateId && ocrEngine === 'SCAN_AGENT') {
             body['promptTemplateId'] = promptTemplateId;
         }
         if (colombianBarcodeValidation) {
             body['colombianBarcodeValidation'] = 'true';
         }
 
+        const endpoint =
+            ocrEngine === 'SCAN_STUDIO'
+                ? `${this.apiUrl}/v3/ocr/scan-studio`
+                : `${this.apiUrl}/v2/ocr/scan-agent`;
+
         return this._httpClient
-            .post<{ data: ScanResult; creditsCharged?: number }>(`${this.apiUrl}/v2/ocr/scan-agent`, body, {
+            .post<{ data: ScanResult; creditsCharged?: number }>(endpoint, body, {
                 headers: { ...this.authHeaders, 'Content-Type': 'application/json' },
             })
             .pipe(
@@ -473,6 +567,23 @@ export class SmartScanService {
                 }),
                 finalize(() => this.scanLoading.set(false))
             );
+    }
+
+    runDocumentLiveness(body: RunDocumentLivenessRequest) {
+        return this._httpClient.post<{ data: DocumentLivenessResult }>(
+            `${this.apiUrl}/v2/document-liveness`,
+            body,
+            {
+                headers: { ...this.authHeaders, 'Content-Type': 'application/json' },
+            }
+        );
+    }
+
+    getDocumentLiveness(id: string) {
+        return this._httpClient.get<{ data: DocumentLivenessResult }>(
+            `${this.apiUrl}/v2/document-liveness/${id}`,
+            { headers: this.authHeaders }
+        );
     }
 
     resetScanState() {

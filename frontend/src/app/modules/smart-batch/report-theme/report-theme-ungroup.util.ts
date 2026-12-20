@@ -1,13 +1,17 @@
 import type { ReportSection } from '../smart-report.service';
 import {
     fontStack,
+    normalizeReportThemeLocale,
     readThemeBlockConfig,
     themeBlockKindFromType,
     type ReportThemeId,
+    type ReportThemeLocale,
     type ReportThemeTokens,
     type ScoreDisplayFormat,
     type VerificationScoreModel,
 } from './report-theme.model';
+
+const t = (locale: ReportThemeLocale, copy: Record<ReportThemeLocale, string>): string => copy[locale];
 
 const SHEET_WIDTH = 794;
 const MARGIN_X = 28;
@@ -31,13 +35,13 @@ export const ungroupThemeSections = (
     tokens: ReportThemeTokens,
     score: VerificationScoreModel | null | undefined,
     _format: ScoreDisplayFormat = 'percent',
-    lang: 'en' | 'es' = 'es'
+    lang: ReportThemeLocale = 'es'
 ): ReportSection[] => {
     const out: ReportSection[] = [];
     const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${out.length + 1}`;
     const displayFont = fontStack(tokens.displayFont);
     const bodyFont = fontStack(tokens.bodyFont);
-    const isEn = lang === 'en';
+    const locale = normalizeReportThemeLocale(lang);
     const borderHex = tokens.line.startsWith('#') ? tokens.line : '#243656';
 
     const push = (sec: Omit<ReportSection, 'order'>) => {
@@ -70,17 +74,17 @@ export const ungroupThemeSections = (
                 cfg.eyebrow?.trim() ||
                 tokens.eyebrow?.trim() ||
                 score?.eyebrowText ||
-                (isEn ? 'VERIFICATION REPORT' : 'INFORME DE VERIFICACIÓN');
+                t(locale, { en: 'VERIFICATION REPORT', es: 'INFORME DE VERIFICACIÓN', pt: 'RELATÓRIO DE VERIFICAÇÃO' });
             const title =
                 tokens.coverTitle?.trim() ||
                 score?.coverTitleText ||
-                (isEn ? 'Verification Report' : 'Verificación de identidad');
+                t(locale, { en: 'Verification Report', es: 'Verificación de identidad', pt: 'Verificação de identidade' });
 
             push({
                 id: uid('ug-brand'),
                 type: 'header',
                 label: wordmark,
-                layerName: isEn ? 'Brand wordmark' : 'Marca',
+                layerName: t(locale, { en: 'Brand wordmark', es: 'Marca', pt: 'Marca' }),
                 staticContent: wordmark,
                 style: {
                     fontSize: 22,
@@ -97,8 +101,8 @@ export const ungroupThemeSections = (
             push({
                 id: uid('ug-meta'),
                 type: 'field',
-                label: isEn ? 'Generated' : 'Fecha de emisión',
-                layerName: isEn ? 'Report date' : 'Fecha del informe',
+                label: t(locale, { en: 'Generated', es: 'Fecha de emisión', pt: 'Data de emissão' }),
+                layerName: t(locale, { en: 'Report date', es: 'Fecha del informe', pt: 'Data do relatório' }),
                 dataPath: 'consultedAt',
                 pairLayout: 'stack',
                 style: {
@@ -119,7 +123,7 @@ export const ungroupThemeSections = (
                 id: uid('ug-eyebrow'),
                 type: 'text',
                 label: eyebrow,
-                layerName: isEn ? 'Eyebrow' : 'Antetítulo',
+                layerName: t(locale, { en: 'Eyebrow', es: 'Antetítulo', pt: 'Sobretítulo' }),
                 staticContent: eyebrow.toUpperCase(),
                 style: {
                     fontSize: 10,
@@ -137,7 +141,7 @@ export const ungroupThemeSections = (
                 id: uid('ug-title'),
                 type: 'header',
                 label: title,
-                layerName: isEn ? 'Cover title' : 'Título de portada',
+                layerName: t(locale, { en: 'Cover title', es: 'Título de portada', pt: 'Título da capa' }),
                 staticContent: title,
                 style: {
                     fontSize: 26,
@@ -154,8 +158,8 @@ export const ungroupThemeSections = (
             push({
                 id: uid('ug-subject'),
                 type: 'field',
-                label: isEn ? 'Subject' : 'Sujeto consultado',
-                layerName: isEn ? 'Subject name' : 'Sujeto consultado',
+                label: t(locale, { en: 'Subject', es: 'Sujeto consultado', pt: 'Titular consultado' }),
+                layerName: t(locale, { en: 'Subject name', es: 'Sujeto consultado', pt: 'Nome do titular' }),
                 dataPath: 'verificationScore.subjectName',
                 pairLayout: 'inline',
                 style: {
@@ -207,15 +211,15 @@ export const ungroupThemeSections = (
 
             const kpis = [
                 {
-                    label: isEn ? 'COVERAGE' : 'COBERTURA',
+                    label: t(locale, { en: 'COVERAGE', es: 'COBERTURA', pt: 'COBERTURA' }),
                     dataPath: 'verificationScore.coverageDisplay',
                 },
                 {
-                    label: isEn ? 'CONFIDENCE' : 'CONFIANZA',
+                    label: t(locale, { en: 'CONFIDENCE', es: 'CONFIANZA', pt: 'CONFIANÇA' }),
                     dataPath: 'verificationScore.confidenceLabel',
                 },
                 {
-                    label: isEn ? 'CHECKS' : 'CHEQUEOS',
+                    label: t(locale, { en: 'CHECKS', es: 'CHEQUEOS', pt: 'VERIFICAÇÕES' }),
                     dataPath: 'verificationScore.checkCount',
                 },
             ];
@@ -255,7 +259,9 @@ export const ungroupThemeSections = (
         }
 
         if (kind === 'categoryBreakdown') {
-            const label = cfg.eyebrow?.trim() || (isEn ? 'SCORE BY CATEGORY' : 'PUNTAJE POR CATEGORÍA');
+            const label =
+                cfg.eyebrow?.trim() ||
+                t(locale, { en: 'SCORE BY CATEGORY', es: 'PUNTAJE POR CATEGORÍA', pt: 'PONTUAÇÃO POR CATEGORIA' });
             push({
                 id: uid('ug-categories'),
                 type: 'dataTable',
@@ -263,9 +269,9 @@ export const ungroupThemeSections = (
                 layerName: label,
                 dataPath: 'verificationScore.categories',
                 columns: [
-                    { key: 'label', label: isEn ? 'Category' : 'Categoría' },
-                    ...(cfg.showWeights ? [{ key: 'weight', label: isEn ? 'Weight' : 'Peso' }] : []),
-                    { key: 'score', label: isEn ? 'Score' : 'Puntaje' },
+                    { key: 'label', label: t(locale, { en: 'Category', es: 'Categoría', pt: 'Categoria' }) },
+                    ...(cfg.showWeights ? [{ key: 'weight', label: t(locale, { en: 'Weight', es: 'Peso', pt: 'Peso' }) }] : []),
+                    { key: 'score', label: t(locale, { en: 'Score', es: 'Puntaje', pt: 'Pontuação' }) },
                 ],
                 style: {
                     fontSize: 12,
@@ -289,7 +295,7 @@ export const ungroupThemeSections = (
         }
 
         if (kind === 'findings') {
-            const heading = cfg.eyebrow?.trim() || (isEn ? 'KEY FINDINGS' : 'HALLAZGOS CLAVE');
+            const heading = cfg.eyebrow?.trim() || t(locale, { en: 'KEY FINDINGS', es: 'HALLAZGOS CLAVE', pt: 'PRINCIPAIS ACHADOS' });
             push({
                 id: uid('ug-findings'),
                 type: 'dataTable',
@@ -297,8 +303,8 @@ export const ungroupThemeSections = (
                 layerName: heading,
                 dataPath: 'verificationScore.findings',
                 columns: [
-                    { key: 'title', label: isEn ? 'Finding' : 'Hallazgo' },
-                    { key: 'detail', label: isEn ? 'Detail' : 'Detalle' },
+                    { key: 'title', label: t(locale, { en: 'Finding', es: 'Hallazgo', pt: 'Achado' }) },
+                    { key: 'detail', label: t(locale, { en: 'Detail', es: 'Detalle', pt: 'Detalhe' }) },
                 ],
                 style: {
                     fontSize: 11,
@@ -323,8 +329,8 @@ export const ungroupThemeSections = (
                 push({
                     id: uid('ug-legal'),
                     type: 'text',
-                    label: isEn ? 'Legal note' : 'Nota legal',
-                    layerName: isEn ? 'Legal note' : 'Nota legal',
+                    label: t(locale, { en: 'Legal note', es: 'Nota legal', pt: 'Nota legal' }),
+                    layerName: t(locale, { en: 'Legal note', es: 'Nota legal', pt: 'Nota legal' }),
                     staticContent: tokens.legalNote.trim(),
                     style: {
                         fontSize: 9,
@@ -341,7 +347,7 @@ export const ungroupThemeSections = (
         }
 
         if (kind === 'checkTable') {
-            const label = cfg.eyebrow?.trim() || (isEn ? 'CHECKS' : 'CHEQUEOS');
+            const label = cfg.eyebrow?.trim() || t(locale, { en: 'CHECKS', es: 'CHEQUEOS', pt: 'VERIFICAÇÕES' });
             push({
                 id: uid('ug-checks'),
                 type: 'dataTable',
@@ -349,10 +355,10 @@ export const ungroupThemeSections = (
                 layerName: label,
                 dataPath: 'verificationScore.checks',
                 columns: [
-                    { key: 'label', label: isEn ? 'Check' : 'Chequeo' },
-                    { key: 'status', label: isEn ? 'Status' : 'Estado' },
-                    { key: 'score', label: isEn ? 'Score' : 'Puntaje' },
-                    ...(cfg.showDeductions ? [{ key: 'deduction', label: isEn ? 'Deduction' : 'Descuento' }] : []),
+                    { key: 'label', label: t(locale, { en: 'Check', es: 'Chequeo', pt: 'Verificação' }) },
+                    { key: 'status', label: t(locale, { en: 'Status', es: 'Estado', pt: 'Status' }) },
+                    { key: 'score', label: t(locale, { en: 'Score', es: 'Puntaje', pt: 'Pontuação' }) },
+                    ...(cfg.showDeductions ? [{ key: 'deduction', label: t(locale, { en: 'Deduction', es: 'Descuento', pt: 'Desconto' }) }] : []),
                 ],
                 style: {
                     fontSize: 11,
@@ -376,7 +382,7 @@ export const ungroupThemeSections = (
         }
 
         if (kind === 'sources') {
-            const label = cfg.eyebrow?.trim() || (isEn ? 'SOURCES' : 'FUENTES');
+            const label = cfg.eyebrow?.trim() || t(locale, { en: 'SOURCES', es: 'FUENTES', pt: 'FONTES' });
             push({
                 id: uid('ug-sources'),
                 type: 'dataTable',
@@ -384,10 +390,10 @@ export const ungroupThemeSections = (
                 layerName: label,
                 dataPath: 'verificationScore.sources',
                 columns: [
-                    { key: 'name', label: isEn ? 'Source' : 'Fuente' },
-                    { key: 'status', label: isEn ? 'Status' : 'Estado' },
-                    { key: 'reference', label: isEn ? 'Reference' : 'Referencia' },
-                    { key: 'consultedAt', label: isEn ? 'Time' : 'Hora' },
+                    { key: 'name', label: t(locale, { en: 'Source', es: 'Fuente', pt: 'Fonte' }) },
+                    { key: 'status', label: t(locale, { en: 'Status', es: 'Estado', pt: 'Status' }) },
+                    { key: 'reference', label: t(locale, { en: 'Reference', es: 'Referencia', pt: 'Referência' }) },
+                    { key: 'consultedAt', label: t(locale, { en: 'Time', es: 'Hora', pt: 'Hora' }) },
                 ],
                 style: {
                     fontSize: 11,

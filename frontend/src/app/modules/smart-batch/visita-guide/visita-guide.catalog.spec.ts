@@ -94,6 +94,53 @@ describe('inputFieldsFor', () => {
             plate: 'ABC123',
         });
     });
+
+    it('extracts enums from multi-mode endpoints, dateFormat, boolean inputType, and usedBy hints', () => {
+        const features = [
+            {
+                code: 'world_api_pep',
+                name: 'World PEP',
+                nameES: 'PEP Mundial',
+                dependencies: [
+                    { field: 'fullName', required: false, dependencyGroup: '2' },
+                    { field: 'documentType', required: false, dependencyGroup: '1', enum: ['CC', 'PA'] },
+                    { field: 'documentNumber', required: false, dependencyGroup: '1' },
+                    { field: 'includeFormer', required: false, type: 'Boolean' },
+                ],
+            },
+            {
+                code: 'colombia_api_registraduria_certificate',
+                name: 'Registraduría',
+                nameES: 'Certificado Registraduría',
+                dependencies: [
+                    { field: 'documentNumber', required: true },
+                    { field: 'date', required: true, dateFormat: 'DD/MM/YYYY' },
+                ],
+            },
+        ];
+
+        const fields = inputFieldsFor(
+            ['citizen'],
+            'co',
+            features,
+            ['documentType', 'documentNumber', 'date'],
+            ['includeFormer']
+        );
+        const docType = fields.find((f) => f.key === 'documentType');
+        const date = fields.find((f) => f.key === 'date');
+        const includeFormer = fields.find((f) => f.key === 'includeFormer');
+
+        expect(docType?.options).toEqual(['CC', 'PA']);
+        expect(docType?.inputType).toBe('select');
+        expect(docType?.usedBy).toBeUndefined();
+
+        expect(date?.dateFormat).toBe('DD/MM/YYYY');
+        expect(date?.usedBy).toEqual(['Certificado Registraduría']);
+
+        expect(includeFormer?.inputType).toBe('boolean');
+        expect(includeFormer?.required).toBe(false);
+        expect(includeFormer?.usedBy).toEqual(['PEP Mundial']);
+    });
 });
 
 describe('countryNameForIso', () => {

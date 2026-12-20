@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { flowStatusTranslationKey, isNumericStepValue } from './smart-access-setup-draft.util';
+import {
+    flowStatusTranslationKey,
+    isNumericStepValue,
+    safeLoginSettings,
+    safeOauth,
+} from './smart-access-setup-draft.util';
 
 describe('smart-access-setup-draft.util display helpers', () => {
     it('maps known flow statuses to localized keys and leaves custom ones empty', () => {
@@ -17,5 +22,35 @@ describe('smart-access-setup-draft.util display helpers', () => {
         expect(isNumericStepValue('document')).toBe(false);
         expect(isNumericStepValue('')).toBe(false);
         expect(isNumericStepValue(undefined)).toBe(false);
+    });
+
+    it('preserves allowDirectHumanIdInput and allowPasskeys in safeLoginSettings', () => {
+        const res = safeLoginSettings({
+            allowDirectHumanIdInput: true,
+            allowPasskeys: true,
+            email: false,
+            magicLink: true,
+        });
+        expect(res['allowDirectHumanIdInput']).toBe(true);
+        expect(res['allowPasskeys']).toBe(true);
+        expect(res['magicLink']).toBe(true);
+    });
+
+    it('deduplicates valid HTTP/HTTPS redirectUris in safeOauth', () => {
+        const res = safeOauth({
+            enabled: true,
+            redirectUris: [
+                'http://localhost:4200/smart-access-callback',
+                'http://localhost:4200/smart-access-callback',
+                'javascript:alert(1)',
+                'https://app.example.com/callback',
+            ],
+        });
+        expect(res).not.toBeNull();
+        expect(res?.['enabled']).toBe(true);
+        expect(res?.['redirectUris']).toEqual([
+            'http://localhost:4200/smart-access-callback',
+            'https://app.example.com/callback',
+        ]);
     });
 });

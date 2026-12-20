@@ -1,0 +1,612 @@
+<section
+    class="liveness-card rounded-xl border border-zinc-200/85 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+    data-testid="document-liveness-forensics-panel"
+>
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/80 px-5 py-4 dark:border-zinc-800">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200/90 bg-zinc-50 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
+                <mat-icon class="!h-5 !w-5 !text-[20px]">verified_user</mat-icon>
+            </div>
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+                        {{ 'smartScan.liveness.title' | transloco }}
+                    </h2>
+                    <verifik-docs-link topic="documentLiveness"></verifik-docs-link>
+                </div>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                    {{ 'smartScan.liveness.subtitle' | transloco }}
+                </p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            @if (loading()) {
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
+                    <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-900 dark:bg-zinc-100"></span>
+                    {{ 'smartScan.liveness.status.running' | transloco }}
+                </span>
+            } @else if (liveness()) {
+                @let res = liveness()!;
+                <span
+                    class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium"
+                    [ngClass]="
+                        res.isLive
+                            ? 'border-zinc-200/90 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100'
+                            : 'border-rose-200/90 bg-rose-50/70 text-rose-800 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200'
+                    "
+                    data-testid="document-liveness-verdict-badge"
+                >
+                    <span
+                        class="h-1.5 w-1.5 rounded-full"
+                        [ngClass]="res.isLive ? 'bg-emerald-500' : 'bg-rose-500'"
+                    ></span>
+                    {{
+                        res.isLive
+                            ? ('smartScan.liveness.verdict.live' | transloco)
+                            : ('smartScan.liveness.verdict.spoof' | transloco)
+                    }}
+                </span>
+
+                @if (recommendation(); as rec) {
+                    <span
+                        class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium"
+                        [ngClass]="
+                            rec === 'REJECT'
+                                ? 'border-rose-200/90 bg-rose-50/60 text-rose-800 dark:border-rose-900/70 dark:bg-rose-950/30 dark:text-rose-200'
+                                : 'border-zinc-200/80 bg-zinc-50 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300'
+                        "
+                        data-testid="document-liveness-recommendation-badge"
+                    >
+                        <span
+                            class="h-1.5 w-1.5 rounded-full"
+                            [ngClass]="
+                                rec === 'APPROVE'
+                                    ? 'bg-emerald-500'
+                                    : rec === 'REJECT'
+                                      ? 'bg-rose-500'
+                                      : 'bg-zinc-400'
+                            "
+                        ></span>
+                        @if (rec === 'APPROVE') {
+                            {{ 'smartScan.liveness.recommendation.approve' | transloco }}
+                        } @else if (rec === 'REJECT') {
+                            {{ 'smartScan.liveness.recommendation.reject' | transloco }}
+                        } @else {
+                            {{ 'smartScan.liveness.recommendation.manualReview' | transloco }}
+                        }
+                    </span>
+                }
+            } @else {
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/85 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
+                    <span class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span>
+                    {{ 'smartScan.liveness.status.notRun' | transloco }}
+                </span>
+            }
+        </div>
+    </div>
+
+    <!-- Error banner -->
+    @if (error(); as errMsg) {
+        <div
+            class="mx-5 mt-4 flex items-start justify-between gap-3 rounded-lg border border-rose-200/90 bg-rose-50/60 px-3.5 py-2.5 text-xs text-rose-900 dark:border-rose-900/70 dark:bg-rose-950/30 dark:text-rose-200"
+            role="alert"
+        >
+            <div class="flex items-start gap-2">
+                <mat-icon class="!h-4 !w-4 !text-[16px] shrink-0 text-rose-600 dark:text-rose-400 mt-0.5">error_outline</mat-icon>
+                <span>{{ errMsg }}</span>
+            </div>
+            @if (canRun() && hasImage() && !loading()) {
+                <button
+                    type="button"
+                    (click)="requestRun()"
+                    class="shrink-0 rounded-md border border-rose-300 bg-white px-2.5 py-1 text-[11px] font-medium text-rose-800 hover:bg-rose-50 dark:border-rose-800 dark:bg-zinc-900 dark:text-rose-200"
+                >
+                    {{ 'smartScan.liveness.retry' | transloco }}
+                </button>
+            }
+        </div>
+    }
+
+    <!-- Loading Skeleton -->
+    @if (loading()) {
+        <div class="p-5">
+            <div class="flex items-center gap-4 rounded-lg border border-zinc-200/80 bg-zinc-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/50">
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-zinc-200 border-t-zinc-900 animate-spin dark:border-zinc-800 dark:border-t-zinc-100"></div>
+                <div class="min-w-0">
+                    <p class="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                        {{ 'smartScan.liveness.loadingTitle' | transloco }}
+                    </p>
+                    <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                        {{ 'smartScan.liveness.loadingDesc' | transloco }}
+                    </p>
+                </div>
+            </div>
+            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                @for (item of [1, 2, 3, 4]; track item) {
+                    <div class="h-24 animate-pulse rounded-lg border border-zinc-200/70 bg-zinc-50 dark:border-zinc-800/80 dark:bg-zinc-950/40"></div>
+                }
+            </div>
+        </div>
+    } @else if (liveness()) {
+        @let res = liveness()!;
+        <!-- Populated Result -->
+        <div class="space-y-5 p-5">
+            <!-- Score Ring + How It Was Evaluated -->
+            <div class="flex flex-col gap-5 rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-4 sm:flex-row sm:items-center dark:border-zinc-800 dark:bg-zinc-950/50">
+                <div class="flex items-center gap-4">
+                    <div class="relative h-20 w-20 shrink-0">
+                        <svg viewBox="0 0 80 80" class="h-20 w-20 -rotate-90" aria-hidden="true">
+                            <circle
+                                cx="40"
+                                cy="40"
+                                [attr.r]="ringRadius"
+                                fill="none"
+                                stroke-width="5.5"
+                                class="stroke-zinc-200 dark:stroke-zinc-800"
+                            />
+                            <circle
+                                cx="40"
+                                cy="40"
+                                [attr.r]="ringRadius"
+                                fill="none"
+                                stroke-width="5.5"
+                                stroke-linecap="round"
+                                [attr.stroke-dasharray]="ringCircumference"
+                                [attr.stroke-dashoffset]="ringDashOffset()"
+                                [ngClass]="
+                                    res.isLive
+                                        ? 'stroke-zinc-900 dark:stroke-zinc-100'
+                                        : 'stroke-rose-600 dark:stroke-rose-500'
+                                "
+                            />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span
+                                class="text-lg font-semibold tabular-nums leading-none"
+                                [ngClass]="
+                                    res.isLive
+                                        ? 'text-zinc-900 dark:text-zinc-100'
+                                        : 'text-rose-700 dark:text-rose-400'
+                                "
+                            >
+                                {{ aggregatedScorePercent() }}%
+                            </span>
+                            <span class="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                {{ 'smartScan.liveness.scoreLabel' | transloco }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="sm:hidden">
+                        <div class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                            {{ 'smartScan.liveness.howEvaluated' | transloco }}
+                        </div>
+                        <div class="mt-0.5 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                            {{ passedResultCount() }}/{{ enabledResultCount() }} {{ 'smartScan.liveness.checksPassed' | transloco }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- How it was evaluated metadata grid -->
+                <div class="grid flex-1 grid-cols-2 gap-x-5 gap-y-2.5 sm:grid-cols-4">
+                    <div>
+                        <div class="text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                            {{ 'smartScan.liveness.meta.pipelines' | transloco }}
+                        </div>
+                        <div class="mt-0.5 text-xs font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
+                            {{ passedResultCount() }}/{{ enabledResultCount() }} {{ 'smartScan.liveness.meta.passed' | transloco }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                            {{ 'smartScan.liveness.meta.calibration' | transloco }}
+                        </div>
+                        <div class="mt-0.5 text-xs font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
+                            {{ primaryCalibration() }} (≥{{ primaryThreshold() }}%)
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                            {{ 'smartScan.liveness.meta.qualityGuards' | transloco }}
+                        </div>
+                        <div class="mt-0.5 text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                            @if (res.ignoreDocumentCroppedValidation || res.ignoreColourLessValidation) {
+                                {{ 'smartScan.liveness.meta.relaxed' | transloco }}
+                            } @else {
+                                {{ 'smartScan.liveness.meta.strict' | transloco }}
+                            }
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                            {{ 'smartScan.liveness.meta.evaluated' | transloco }}
+                        </div>
+                        <div class="mt-0.5 text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                            {{ formatTimestamp(res.createdAt) || '—' }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4-Pipeline Forensics Grid -->
+            <div>
+                <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                        {{ 'smartScan.liveness.pipelinesTitle' | transloco }}
+                    </h3>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] text-zinc-500 dark:text-zinc-400">
+                            {{ 'smartScan.liveness.thresholdLegend' | transloco }}
+                        </span>
+                        <verifik-docs-link
+                            topic="documentLivenessScoring"
+                            variant="inline"
+                            labelKey="docsLink.scoringLabel"
+                        ></verifik-docs-link>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    @for (p of pipelines(); track p.key) {
+                        <div
+                            class="rounded-lg border p-3.5 transition-colors"
+                            [ngClass]="
+                                !p.enabled
+                                    ? 'border-zinc-200/60 bg-zinc-50/40 opacity-65 dark:border-zinc-800/70 dark:bg-zinc-950/30'
+                                    : p.passed
+                                      ? 'border-zinc-200/85 bg-white dark:border-zinc-800 dark:bg-zinc-950/40'
+                                      : 'border-rose-200/90 bg-rose-50/35 dark:border-rose-900/60 dark:bg-rose-950/20'
+                            "
+                            [attr.data-testid]="'liveness-pipeline-' + p.key"
+                        >
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <mat-icon class="!h-4 !w-4 !text-[16px] shrink-0 text-zinc-600 dark:text-zinc-400">
+                                        {{ p.icon }}
+                                    </mat-icon>
+                                    <span class="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                                        {{ p.labelKey | transloco }}
+                                    </span>
+                                </div>
+
+                                @if (!p.enabled) {
+                                    <span class="shrink-0 rounded-full border border-zinc-200/80 bg-zinc-100/70 px-2 py-0.5 text-[10px] font-medium text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+                                        {{ 'smartScan.liveness.pipeline.skipped' | transloco }}
+                                    </span>
+                                } @else {
+                                    <span
+                                        class="inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium"
+                                        [ngClass]="
+                                            p.passed
+                                                ? 'border-zinc-200/90 bg-zinc-50 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200'
+                                                : 'border-rose-200/90 bg-rose-50 text-rose-800 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200'
+                                        "
+                                    >
+                                        <span
+                                            class="h-1.5 w-1.5 rounded-full"
+                                            [ngClass]="p.passed ? 'bg-emerald-500' : 'bg-rose-500'"
+                                        ></span>
+                                        {{
+                                            p.passed
+                                                ? ('smartScan.liveness.pipeline.pass' | transloco)
+                                                : ('smartScan.liveness.pipeline.flagged' | transloco)
+                                        }}
+                                    </span>
+                                }
+                            </div>
+
+                            <p class="mt-1 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+                                {{ p.descKey | transloco }}
+                            </p>
+
+                            @if (p.enabled) {
+                                <div class="mt-3">
+                                    <div class="mb-1.5 flex items-baseline justify-between text-[11px]">
+                                        <span
+                                            class="font-semibold tabular-nums"
+                                            [ngClass]="
+                                                p.passed
+                                                    ? 'text-zinc-900 dark:text-zinc-100'
+                                                    : 'text-rose-700 dark:text-rose-400'
+                                            "
+                                        >
+                                            {{ p.probabilityPercent }}%
+                                        </span>
+                                        <span class="tabular-nums text-zinc-400 dark:text-zinc-500">
+                                            {{ 'smartScan.liveness.minThreshold' | transloco }} {{ p.thresholdPercent }}%
+                                        </span>
+                                    </div>
+
+                                    <!-- Precision bar with vertical threshold tick -->
+                                    <div class="relative h-1.5 w-full rounded-full bg-zinc-200/80 dark:bg-zinc-800">
+                                        <div
+                                            class="h-full rounded-full transition-all duration-300"
+                                            [style.width.%]="p.probabilityPercent"
+                                            [ngClass]="
+                                                p.passed
+                                                    ? 'bg-zinc-900 dark:bg-zinc-100'
+                                                    : 'bg-rose-600 dark:bg-rose-500'
+                                            "
+                                        ></div>
+                                        <div
+                                            class="absolute -top-0.5 h-2.5 w-0.5 rounded-full bg-zinc-500 dark:bg-zinc-400"
+                                            [style.left.%]="p.thresholdPercent"
+                                            [title]="p.calibration + ' (' + p.thresholdPercent + '%)'"
+                                        ></div>
+                                    </div>
+                                </div>
+
+                                @if (p.warnings.length > 0 || p.errors.length > 0) {
+                                    <div class="mt-2.5 flex flex-wrap gap-1.5">
+                                        @for (err of p.errors; track err) {
+                                            <span class="inline-flex items-center rounded border border-rose-200 bg-rose-50/70 px-1.5 py-0.5 text-[10px] font-medium text-rose-800 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200">
+                                                {{ humanizeWarning(err) }}
+                                            </span>
+                                        }
+                                        @for (warn of p.warnings; track warn) {
+                                            <span class="inline-flex items-center rounded border border-zinc-200/80 bg-zinc-100/80 px-1.5 py-0.5 text-[10px] font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+                                                {{ humanizeWarning(warn) }}
+                                            </span>
+                                        }
+                                    </div>
+                                }
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Structured Forensic Report -->
+            @if (hasForensicBreakdown()) {
+                <div class="space-y-3 border-t border-zinc-200/80 pt-4 dark:border-zinc-800" data-testid="document-liveness-forensic-report">
+                    <h3 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                        {{ 'smartScan.liveness.forensicsTitle' | transloco }}
+                    </h3>
+
+                    @if (forensicSummary()) {
+                        <div class="rounded-r-lg border border-zinc-200/80 border-l-2 border-l-zinc-900 bg-zinc-50/70 px-3.5 py-2.5 text-xs leading-relaxed text-zinc-700 dark:border-zinc-800 dark:border-l-zinc-100 dark:bg-zinc-950/60 dark:text-zinc-300">
+                            {{ forensicSummary() }}
+                        </div>
+                    }
+
+                    @if (visualIndicators().length > 0) {
+                        <div>
+                            <div class="mb-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                                {{ 'smartScan.liveness.visualIndicators' | transloco }}
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                @for (ind of visualIndicators(); track ind) {
+                                    <span class="inline-flex items-center gap-1.5 rounded-md border border-zinc-200/85 bg-white px-2.5 py-1 text-[11px] text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
+                                        <span class="h-1 w-1 rounded-full bg-zinc-400"></span>
+                                        {{ ind }}
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (suspiciousRegions().length > 0) {
+                        <div>
+                            <div class="mb-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                                {{ 'smartScan.liveness.suspiciousRegions' | transloco }}
+                            </div>
+                            <div class="divide-y divide-zinc-200/75 overflow-hidden rounded-lg border border-zinc-200/85 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-950/40">
+                                @for (reg of suspiciousRegions(); track $index) {
+                                    <div class="flex items-start justify-between gap-3 px-3.5 py-2.5">
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                                                {{ reg.region }}
+                                            </div>
+                                            <p class="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">
+                                                {{ reg.finding }}
+                                            </p>
+                                        </div>
+                                        <span
+                                            class="shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
+                                            [ngClass]="severityClass(reg.severity)"
+                                        >
+                                            {{ reg.severity }}
+                                        </span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- Capture Quality Warnings -->
+            @if (qualityWarnings().length > 0) {
+                <div class="border-t border-zinc-200/80 pt-3.5 dark:border-zinc-800">
+                    <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                        {{ 'smartScan.liveness.qualityFlags' | transloco }}
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        @for (warn of qualityWarnings(); track warn) {
+                            <span class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/90 bg-zinc-50 px-2.5 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
+                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-zinc-500">info_outline</mat-icon>
+                                {{ warn }}
+                            </span>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Collapsible Re-Run Controls -->
+            @if (canRun() && hasImage() && !compact()) {
+                <details class="liveness-rerun-details rounded-lg border border-zinc-200/80 bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-950/40">
+                    <summary class="flex cursor-pointer items-center justify-between px-3.5 py-2.5 text-xs font-medium text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-100">
+                        <span class="inline-flex items-center gap-2">
+                            <mat-icon class="!h-4 !w-4 !text-[16px] text-zinc-500">tune</mat-icon>
+                            {{ 'smartScan.liveness.rerunToggle' | transloco }}
+                        </span>
+                        <mat-icon class="rerun-chevron !h-4 !w-4 !text-[16px] text-zinc-400 transition-transform">expand_more</mat-icon>
+                    </summary>
+                    <div class="border-t border-zinc-200/80 p-4 dark:border-zinc-800">
+                        <ng-container *ngTemplateOutlet="configControls; context: { isRerun: true }"></ng-container>
+                    </div>
+                </details>
+            }
+        </div>
+    } @else {
+        <!-- Empty State (Not Run Yet) -->
+        <div class="p-5">
+            <div class="mb-4 flex flex-col gap-1">
+                <p class="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                    {{ 'smartScan.liveness.emptyDesc' | transloco }}
+                </p>
+            </div>
+
+            @if (canRun() && hasImage()) {
+                <div class="rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/40">
+                    <ng-container *ngTemplateOutlet="configControls; context: { isRerun: false }"></ng-container>
+                </div>
+            } @else if (!hasImage()) {
+                <div class="flex items-center gap-2.5 rounded-lg border border-zinc-200/80 bg-zinc-50 px-3.5 py-3 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
+                    <mat-icon class="!h-4 !w-4 !text-[16px] shrink-0 text-zinc-400">hide_image</mat-icon>
+                    <span>{{ 'smartScan.liveness.noImageNotice' | transloco }}</span>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+<!-- Reusable Interactive Config & Run Controls -->
+<ng-template #configControls let-isRerun="isRerun">
+    <div class="space-y-4">
+        <!-- Pipeline chips -->
+        <div>
+            <div class="mb-2 flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    {{ 'smartScan.liveness.config.pipelines' | transloco }}
+                </span>
+                <span class="text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
+                    {{ enabledConfigCount() }}/4
+                </span>
+            </div>
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                @for (
+                    chip of [
+                        { key: 'screenReplay', icon: 'screenshot_monitor', label: 'smartScan.liveness.pipeline.screenReplay' },
+                        { key: 'printedCopy', icon: 'print', label: 'smartScan.liveness.pipeline.printedCopy' },
+                        { key: 'portraitSubstitution', icon: 'portrait', label: 'smartScan.liveness.pipeline.portraitSubstitution' },
+                        { key: 'digitalManipulation', icon: 'auto_fix_high', label: 'smartScan.liveness.pipeline.digitalManipulation' }
+                    ];
+                    track chip.key
+                ) {
+                    <button
+                        type="button"
+                        (click)="togglePipeline($any(chip.key))"
+                        class="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors"
+                        [ngClass]="
+                            isPipelineEnabledInConfig($any(chip.key))
+                                ? 'border-zinc-900 bg-white text-zinc-900 shadow-sm dark:border-zinc-200 dark:bg-zinc-900 dark:text-zinc-100'
+                                : 'border-zinc-200/80 bg-zinc-50/70 text-zinc-500 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400'
+                        "
+                    >
+                        <span class="flex items-center gap-2 min-w-0">
+                            <mat-icon class="!h-4 !w-4 !text-[16px] shrink-0">{{ chip.icon }}</mat-icon>
+                            <span class="truncate">{{ chip.label | transloco }}</span>
+                        </span>
+                        <span
+                            class="h-2 w-2 shrink-0 rounded-full"
+                            [ngClass]="
+                                isPipelineEnabledInConfig($any(chip.key))
+                                    ? 'bg-emerald-500'
+                                    : 'bg-zinc-300 dark:bg-zinc-700'
+                            "
+                        ></span>
+                    </button>
+                }
+            </div>
+        </div>
+
+        <!-- Sensitivity + Flags -->
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    {{ 'smartScan.liveness.config.sensitivity' | transloco }}
+                </div>
+                <div class="inline-flex rounded-lg border border-zinc-200/90 bg-white p-0.5 dark:border-zinc-800 dark:bg-zinc-900">
+                    @for (opt of calibrationOptions; track opt.value) {
+                        <button
+                            type="button"
+                            (click)="setCalibration(opt.value)"
+                            class="rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
+                            [ngClass]="
+                                config().calibration === opt.value
+                                    ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                                    : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+                            "
+                        >
+                            {{ opt.labelKey | transloco }} · {{ opt.threshold }}%
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 text-xs text-zinc-700 dark:text-zinc-300">
+                <label class="inline-flex cursor-pointer items-center gap-1.5 select-none">
+                    <input
+                        type="checkbox"
+                        class="h-3.5 w-3.5 rounded border-zinc-300 accent-zinc-900 dark:border-zinc-700 dark:accent-zinc-100"
+                        [checked]="config().includeForensicReport"
+                        (change)="toggleFlag('includeForensicReport')"
+                    />
+                    <span>{{ 'smartScan.liveness.config.forensicReport' | transloco }}</span>
+                </label>
+
+                <label class="inline-flex cursor-pointer items-center gap-1.5 select-none">
+                    <input
+                        type="checkbox"
+                        class="h-3.5 w-3.5 rounded border-zinc-300 accent-zinc-900 dark:border-zinc-700 dark:accent-zinc-100"
+                        [checked]="config().ignoreDocumentCroppedValidation"
+                        (change)="toggleFlag('ignoreDocumentCroppedValidation')"
+                    />
+                    <span>{{ 'smartScan.liveness.config.ignoreCropped' | transloco }}</span>
+                </label>
+
+                <label class="inline-flex cursor-pointer items-center gap-1.5 select-none">
+                    <input
+                        type="checkbox"
+                        class="h-3.5 w-3.5 rounded border-zinc-300 accent-zinc-900 dark:border-zinc-700 dark:accent-zinc-100"
+                        [checked]="config().ignoreColourLessValidation"
+                        (change)="toggleFlag('ignoreColourLessValidation')"
+                    />
+                    <span>{{ 'smartScan.liveness.config.ignoreGrayscale' | transloco }}</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Run CTA -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200/80 pt-3.5 dark:border-zinc-800">
+            <span class="text-[11px] text-zinc-500 dark:text-zinc-400">
+                {{ 'smartScan.liveness.config.persistHint' | transloco }}
+            </span>
+
+            <button
+                type="button"
+                (click)="requestRun()"
+                [disabled]="loading() || enabledConfigCount() === 0"
+                class="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                data-testid="run-document-liveness-btn"
+            >
+                <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900">
+                    {{ isRerun ? 'refresh' : 'shield' }}
+                </mat-icon>
+                <span>
+                    {{
+                        isRerun
+                            ? ('smartScan.liveness.rerunCta' | transloco)
+                            : ('smartScan.liveness.runCta' | transloco)
+                    }}
+                </span>
+            </button>
+        </div>
+    </div>
+</ng-template>

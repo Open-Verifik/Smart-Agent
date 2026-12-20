@@ -64,7 +64,7 @@ const CHAINS = {
         nativeName: "Avalanche",
         nativeDecimals: 18,
         priceTicker: "AVAX",
-        priceFallbackUsd: 40.0,
+        priceFallbackUsd: 5.0,
         paymentContract: process.env.X402_AVAX_CONTRACT || "0x5e3C7c44e5d76fa5517378582B824046cBDcFfCD",
         vkaTokenAddress: process.env.VKA_AVAX_ADDRESS || "0x8fc4b00689812f449723CB473E0A7C060b10eD3f",
         // Native Circle USDC on Avalanche C-Chain (matches Sponge's settlement asset).
@@ -84,7 +84,7 @@ const CHAINS = {
         nativeName: "Avalanche",
         nativeDecimals: 18,
         priceTicker: "AVAX",
-        priceFallbackUsd: 40.0,
+        priceFallbackUsd: 5.0,
         paymentContract: process.env.X402_AVAX_FUJI_CONTRACT || "0x72Fdce477bBD9f322907b3b1C4a58bC4d5D64C3a",
         vkaTokenAddress: process.env.VKA_AVAX_FUJI_ADDRESS || null,
         // Circle's testnet faucet USDC on Fuji.
@@ -104,7 +104,7 @@ const CHAINS = {
         nativeName: "Ether",
         nativeDecimals: 18,
         priceTicker: "ETH",
-        priceFallbackUsd: 3500.0,
+        priceFallbackUsd: 1200.0,
         paymentContract: process.env.X402_BASE_CONTRACT || null,
         vkaTokenAddress: process.env.VKA_BASE_ADDRESS || null,
         // Native Circle USDC on Base.
@@ -124,7 +124,7 @@ const CHAINS = {
         nativeName: "OKB",
         nativeDecimals: 18,
         priceTicker: "OKB",
-        priceFallbackUsd: 50.0,
+        priceFallbackUsd: 15.0,
         paymentContract: process.env.X402_XLAYER_CONTRACT || null,
         vkaTokenAddress: process.env.VKA_XLAYER_ADDRESS || null,
         // Bridged USDC on X Layer (canonical OKX bridge address). Override via env if a native

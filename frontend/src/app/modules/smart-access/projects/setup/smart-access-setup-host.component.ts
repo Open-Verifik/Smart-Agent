@@ -44,12 +44,11 @@ import {
     throwError,
 } from 'rxjs';
 
-import { SetupBasicSetupComponent } from '../../../smart-enroll/projects/setup/steps/basic-setup/basic-setup.component';
 import { SetupUserInterfaceComponent } from '../../../smart-enroll/projects/setup/steps/user-interface/user-interface.component';
 import { normalizeProjectFlows } from '../login-flow.util';
 import { SmartAccessProjectsService } from '../smart-access-projects.service';
 import type { SmartAccessSecurity } from '../smart-access-projects.types';
-import type { AccessProjectLike } from '../smart-access-setup.service';
+import type { AccessProjectLike, SmartAccessSetupFlow } from '../smart-access-setup.service';
 import { SmartAccessSetupService } from '../smart-access-setup.service';
 import { AccessSignInPreviewComponent } from './preview/access-sign-in-preview.component';
 import {
@@ -61,6 +60,7 @@ import {
     buildSmartAccessDraftPayload,
     type WizardProgress,
 } from './smart-access-setup-draft.util';
+import { AccessBasicSetupStepComponent } from './steps/access-basic-setup-step.component';
 import { AccessLoginMethodsStepComponent } from './steps/access-login-methods-step.component';
 import { AccessWhitelistStepComponent } from './steps/access-whitelist-step.component';
 
@@ -95,6 +95,7 @@ const LOGIN_SETTINGS_KEYS = [
     `${LOGIN_SETTINGS_PREFIX}.faceLiveness`,
     `${LOGIN_SETTINGS_PREFIX}.showFaceLivenessRecommendation`,
     `${LOGIN_SETTINGS_PREFIX}.allowPasskeys`,
+    `${LOGIN_SETTINGS_PREFIX}.allowDirectHumanIdInput`,
     `${LOGIN_SETTINGS_PREFIX}.searchMode`,
     `${LOGIN_SETTINGS_PREFIX}.livenessMinScore`,
     `${LOGIN_SETTINGS_PREFIX}.searchMinScore`,
@@ -108,9 +109,12 @@ const loginSettingsGroupValidator: ValidatorFn = (control) => {
     const magicLink = !!g.get('magicLink')?.value;
     const phone = !!g.get('phone')?.value;
     const faceLiveness = !!g.get('faceLiveness')?.value;
+    const allowPasskeys = !!g.get('allowPasskeys')?.value;
+    const allowDirectHumanIdInput = !!g.get('allowDirectHumanIdInput')?.value;
     const phoneGateway = `${g.get('phoneGateway')?.value ?? ''}`;
     const errors: Record<string, boolean> = {};
-    if (!email && !magicLink && !phone && !faceLiveness) errors['atLeastOneMethod'] = true;
+    if (!email && !magicLink && !phone && !faceLiveness && !allowPasskeys && !allowDirectHumanIdInput)
+        errors['atLeastOneMethod'] = true;
     if (phone && !['whatsapp', 'sms', 'both'].includes(phoneGateway))
         errors['phoneGatewayRequired'] = true;
     return Object.keys(errors).length ? errors : null;
@@ -119,6 +123,7 @@ const loginSettingsGroupValidator: ValidatorFn = (control) => {
 const CONNECT_KEYS = [
     'projectFlow.integrations.redirectUrl',
     'projectFlow.integrations.webhook',
+    'projectFlow.oauth.redirectUris',
     'projectFlow.security.source',
     'projectFlow.security.strategy',
     'projectFlow.security.apiUrl',
@@ -143,6 +148,22 @@ const optionalStrictUrlValidator: ValidatorFn = (control) => {
     return STRICT_URL_PATTERN.test(raw) ? null : { strictUrl: true };
 };
 
+const optionalUriArrayValidator: ValidatorFn = (control) => {
+    const value = control?.value;
+    if (!Array.isArray(value) || value.length === 0) return null;
+    const invalid = value.some((item) => {
+        const raw = `${item ?? ''}`.trim();
+        if (!raw) return false;
+        try {
+            new URL(raw);
+            return false;
+        } catch {
+            return true;
+        }
+    });
+    return invalid ? { invalidRedirectUris: true } : null;
+};
+
 const DEFAULT_SMART_ACCESS_REDIRECT = '';
 
 @Component({
@@ -157,7 +178,7 @@ const DEFAULT_SMART_ACCESS_REDIRECT = '';
         MatProgressSpinnerModule,
         MatSnackBarModule,
         TranslocoModule,
-        SetupBasicSetupComponent,
+        AccessBasicSetupStepComponent,
         AccessLoginMethodsStepComponent,
         AccessWhitelistStepComponent,
         SetupUserInterfaceComponent,
@@ -419,7 +440,7 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         if (!baseUrl || this.projectId === 'new') return;
         const style = `${this.form?.get('projectFlow.onboardingSettings.verifyStyle')?.value ?? ''}`.trim();
         const query = style ? `?style=${encodeURIComponent(style)}` : '';
-        window.open(`${baseUrl}/sign-in/${this.projectId}${query}`, '_blank');
+        window.open(`${baseUrl}/sign-in/${this.projectId}${query}`, '_blank', 'noopener,noreferrer');
     }
 
     previousStep(): void {
@@ -528,7 +549,9 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
 
     private _initForm(): void {
         const p = this.project ?? (this._setup.getDefaultProjectShell() as AccessProjectLike);
-        const flow = this._loginFlow(p) ?? this._setup.defaultLoginFlow();
+        const flow = (this._loginFlow(p) ?? this._setup.defaultLoginFlow()) as Partial<SmartAccessSetupFlow>;
+        const flowLogin = flow.loginSettings;
+        const flowOauth = flow.oauth;
 
         const defaultBranding = this._setup.defaultBranding;
 
@@ -585,28 +608,25 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
             dataProtection: this._fb.group({
                 address: [
                     (p?.dataProtection?.address || '')!,
-                    [Validators.required, Validators.pattern(ADDRESS_PATTERN)],
+                    [Validators.pattern(ADDRESS_PATTERN)],
                 ],
                 address2: [p?.dataProtection?.address2 || ''],
                 city: [
                     (p?.dataProtection?.city || '')!,
-                    [Validators.required, Validators.pattern(CITY_NAME_PATTERN)],
+                    [Validators.pattern(CITY_NAME_PATTERN)],
                 ],
-                country: [(p?.dataProtection?.country || '')!, Validators.required],
+                country: [(p?.dataProtection?.country || '')!],
                 email: [
                     (p?.dataProtection?.email || '')!,
-                    [
-                        Validators.required,
-                        Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/),
-                    ],
+                    [Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)],
                 ],
                 name: [
                     (p?.dataProtection?.name || '')!,
-                    [Validators.required, Validators.pattern(PERSON_NAME_PATTERN)],
+                    [Validators.pattern(PERSON_NAME_PATTERN)],
                 ],
                 postalCode: [
                     (p?.dataProtection?.postalCode || '')!,
-                    [Validators.required, Validators.pattern(/^[A-Za-z0-9\s\-]{3,12}$/)],
+                    [Validators.pattern(/^[A-Za-z0-9\s\-]{3,12}$/)],
                 ],
             }),
             projectFlow: this._fb.group({
@@ -648,15 +668,44 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
                         ],
                         searchMode: [flow.loginSettings?.searchMode || 'FAST'],
                         showFaceLivenessRecommendation: [
-                            !!flow.loginSettings?.showFaceLivenessRecommendation,
+                            !!flowLogin?.showFaceLivenessRecommendation,
                         ],
-                        allowPasskeys: [!!flow.loginSettings?.allowPasskeys],
+                        allowPasskeys: [!!flowLogin?.allowPasskeys],
+                        allowDirectHumanIdInput: [!!flowLogin?.allowDirectHumanIdInput],
                     },
                     { validators: loginSettingsGroupValidator }
                 ),
                 integrations: this._fb.group({
                     redirectUrl: [redirectUrl, [optionalStrictUrlValidator]],
                     webhook: [(flow.integrations?.webhook as string | null) ?? null],
+                }),
+                oauth: this._fb.group({
+                    enabled: [!!flowOauth?.enabled],
+                    redirectUris: [
+                        Array.isArray(flowOauth?.redirectUris) ? [...flowOauth.redirectUris] : [],
+                        [optionalUriArrayValidator],
+                    ],
+                    postLogoutRedirectUris: [
+                        Array.isArray(flowOauth?.postLogoutRedirectUris)
+                            ? [...flowOauth.postLogoutRedirectUris]
+                            : [],
+                    ],
+                    allowedScopes: [
+                        Array.isArray(flowOauth?.allowedScopes)
+                            ? [...flowOauth.allowedScopes]
+                            : ['openid', 'profile', 'email', 'phone', 'offline_access'],
+                    ],
+                    requirePkce: [flowOauth?.requirePkce !== false],
+                    idTokenTtlSeconds: [
+                        typeof flowOauth?.idTokenTtlSeconds === 'number'
+                            ? flowOauth.idTokenTtlSeconds
+                            : 3600,
+                    ],
+                    refreshTokenTtlSeconds: [
+                        typeof flowOauth?.refreshTokenTtlSeconds === 'number'
+                            ? flowOauth.refreshTokenTtlSeconds
+                            : 2592000,
+                    ],
                 }),
                 onboardingSettings: this._fb.group({
                     enrollmentClient: [
@@ -811,6 +860,7 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         const pf = raw['projectFlow'] as Record<string, unknown>;
         const loginSettings = pf['loginSettings'];
         const integrations = pf['integrations'];
+        const oauth = pf['oauth'];
         const onboardingSettings = pf['onboardingSettings'];
         const security = pf['security'];
 
@@ -830,7 +880,7 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         if (this.stepIndex === 1) {
             projectFlow = { ...projectFlow, loginSettings };
         } else if (this.stepIndex === 2) {
-            projectFlow = { ...projectFlow, integrations, security };
+            projectFlow = { ...projectFlow, integrations, oauth, security };
         } else if (this.stepIndex === 3) {
             projectFlow = { ...projectFlow, onboardingSettings };
             return {

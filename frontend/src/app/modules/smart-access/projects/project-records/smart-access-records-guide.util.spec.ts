@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     SMART_ACCESS_DEVELOPER_TABS,
+    buildEnrichedLoginRecord,
     buildSmartAccessEmailOtpCurl,
     buildSmartAccessMagicLinkCurl,
     buildSmartAccessMcpConfigJson,
@@ -88,5 +89,74 @@ describe('smart-access-records-guide.util', () => {
         expect(smartAccessRecordStatusClass('COMPLETED')).toContain('emerald');
         expect(smartAccessRecordStatusClass('FAILED')).toContain('red');
         expect(smartAccessRecordStatusClass('STARTED')).toContain('blue');
+    });
+
+    it('enriches login records with correlated session, geo, device, risk score, and failure reason', () => {
+        const nowIso = '2026-12-10T16:00:00.000Z';
+        const enriched = buildEnrichedLoginRecord(
+            {
+                _id: 'log_1',
+                status: 'FAILED',
+                type: 'faceLiveness',
+                accessMode: 'faceLiveness',
+                authUser: 'usr_1',
+                authSession: 'ses_1',
+                createdAt: nowIso,
+                biometricValidation: { livenessScore: 0.41, failedReason: 'liveness_below_threshold' },
+                accessControlLog: {
+                    city: 'Austin',
+                    country: 'US',
+                    lat: '30.26',
+                    lng: '-97.74',
+                },
+            },
+            [
+                {
+                    _id: 'ses_1',
+                    jti: 'jti_1',
+                    status: 'revoked',
+                    expiresAt: '2026-12-11T16:00:00.000Z',
+                    ipAddress: '203.0.113.42',
+                    userAgent: 'Mozilla/5.0 Chrome/131.0',
+                    deviceInfo: { browser: 'Chrome', os: 'macOS', device: 'desktop' },
+                    amr: ['bio', 'face'],
+                    acr: 'aal2',
+                    createdAt: nowIso,
+                },
+            ],
+            [
+                {
+                    _id: 'risk_1',
+                    authUser: 'usr_1',
+                    ipAddress: '203.0.113.42',
+                    fingerprintHash: 'fp_abc123456789',
+                    decision: 'challenge',
+                    botScore: 0.82,
+                    attackModeActive: true,
+                    triggeredPolicies: [{ policy: 'botDetection', action: 'challenge', reason: 'automated_ua' }],
+                    createdAt: nowIso,
+                },
+            ],
+            [
+                {
+                    _id: 'dev_1',
+                    fingerprintHash: 'fp_abc123456789',
+                    deviceLabel: 'Chrome on macOS',
+                    status: 'trusted',
+                    duplicatedDevice: true,
+                },
+            ]
+        );
+
+        expect(enriched.ipAddress).toBe('203.0.113.42');
+        expect(enriched.geoLabel).toBe('Austin, US');
+        expect(enriched.deviceSummary).toBe('Chrome on macOS');
+        expect(enriched.fingerprintHash).toBe('fp_abc123456789');
+        expect(enriched.amr).toEqual(['bio', 'face']);
+        expect(enriched.acr).toBe('aal2');
+        expect(enriched.botScore).toBe(0.82);
+        expect(enriched.riskDecision).toBe('challenge');
+        expect(enriched.attackModeActive).toBe(true);
+        expect(enriched.failureReason).toBe('liveness_below_threshold');
     });
 });

@@ -1,18 +1,18 @@
 <ng-container *transloco="let t">
     @if (variant() === 'embedded') {
         <!-- Embedded Project Detail Card: SmartAccess MCP & AI Agent Tools -->
-        <section id="mcp" class="scroll-mt-24 rounded-2xl border border-stone-200/90 bg-white p-6 dark:border-gray-700 dark:bg-gray-900/40">
+        <section id="mcp" class="scroll-mt-24 rounded-2xl border border-zinc-200/85 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
             <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2">
-                        <span class="rounded-full bg-violet-100 px-2.5 py-0.5 text-[11px] font-semibold text-violet-800 dark:bg-violet-950/60 dark:text-violet-300">
+                        <span class="rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/60 dark:text-indigo-300">
                             {{ t('smartAccessProjects.developerKit.mcpBadge') }}
                         </span>
-                        <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                        <h2 class="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
                             {{ t('smartAccessProjects.developerKit.mcpTitle') }}
                         </h2>
                     </div>
-                    <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                    <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                         {{ t('smartAccessProjects.developerKit.mcpSubtitle') }}
                     </p>
                 </div>
@@ -80,22 +80,22 @@
         </section>
     } @else if (variant() === 'drawer') {
         <!-- Top-Layer Right-Side Slide-Over Drawer Body (Active Records View) -->
-        <div class="flex h-full flex-col bg-white dark:bg-gray-950">
-            <header class="flex items-start justify-between gap-4 border-b border-stone-200/90 px-5 py-4 dark:border-gray-800 md:px-6">
+        <div class="flex h-full flex-col bg-white dark:bg-zinc-950">
+            <header class="flex items-start justify-between gap-4 border-b border-zinc-200/80 px-5 py-4 dark:border-zinc-800 md:px-6">
                 <div class="min-w-0">
-                    <span class="inline-flex items-center rounded-full bg-violet-100 px-2.5 py-0.5 text-[11px] font-semibold text-violet-800 dark:bg-violet-950/60 dark:text-violet-300">
+                    <span class="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/60 dark:text-indigo-300">
                         {{ t('smartAccessProjects.developerKit.badge') }}
                     </span>
-                    <h2 id="sa-kit-drawer-title" class="mt-1.5 text-lg font-semibold text-stone-950 dark:text-white">
+                    <h2 id="sa-kit-drawer-title" class="mt-1.5 text-lg font-semibold text-zinc-950 dark:text-white">
                         {{ t('smartAccessProjects.developerKit.drawerTitle') }}
                     </h2>
-                    <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                    <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                         {{ project()?.name || projectId() }} · <code class="font-mono">{{ projectId() }}</code>
                     </p>
                 </div>
                 <button
                     type="button"
-                    class="inline-flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-stone-200 px-3 text-xs font-semibold text-stone-700 transition hover:bg-stone-100 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
+                    class="inline-flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-zinc-200/90 px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
                     (click)="closeDrawer.emit()"
                 >
                     <span>{{ t('smartAccessProjects.close') }}</span>
@@ -213,8 +213,8 @@
                     <div class="flex items-center justify-between gap-2">
                         <strong class="text-sm font-semibold text-stone-950 dark:text-white">{{ t('smartAccessProjects.detail.webhookSigning.title') }}</strong>
                         <span
-                            class="rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                            [ngClass]="webhookState().active ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-300'"
+                            class="rounded-full border px-2.5 py-0.5 text-xs font-semibold"
+                            [ngClass]="webhookState().active ? 'border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300' : 'border-zinc-200/80 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'"
                         >
                             {{
                                 webhookState().active
@@ -225,12 +225,12 @@
                             }}
                         </span>
                     </div>
-                    <p class="text-xs leading-5 text-stone-600 dark:text-stone-300">
+                    <p class="text-xs leading-5 text-zinc-600 dark:text-zinc-300">
                         {{ t('smartAccessProjects.detail.webhookSigning.subtitle') }}
                     </p>
 
                     @if (localRotatedSecret(); as newWhSecret) {
-                        <div class="flex items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                        <div class="flex items-center justify-between gap-2 rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-3.5 py-2.5 text-xs text-indigo-950 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 dark:text-indigo-100">
                             <div class="min-w-0">
                                 <p class="font-semibold">{{ t('smartAccessProjects.detail.webhookSigning.secretOneTime') }}</p>
                                 <code class="mt-1 block break-all font-mono">{{ newWhSecret }}</code>
@@ -366,28 +366,28 @@
     } @else {
         <!-- Inline Zero-Records Onboarding Launchpad + 4-Card Developer Ecosystem Bento -->
         <div class="flex flex-col gap-6">
-            <section class="grid grid-cols-1 gap-6 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70 md:p-6 lg:grid-cols-12">
+            <section class="grid grid-cols-1 gap-6 rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6 lg:grid-cols-12">
                 <div class="flex flex-col justify-between gap-4 lg:col-span-5">
                     <div>
                         <div class="mb-3 flex flex-wrap items-center gap-2">
                             <span
-                                class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                                [ngClass]="isDraft() ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'"
+                                class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold"
+                                [ngClass]="isDraft() ? 'border-zinc-200/80 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300' : 'border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-300'"
                             >
-                                <span class="h-1.5 w-1.5 rounded-full" [class.bg-amber-500]="isDraft()" [class.bg-emerald-500]="!isDraft()"></span>
+                                <span class="h-1.5 w-1.5 rounded-full" [class.bg-zinc-400]="isDraft()" [class.bg-emerald-500]="!isDraft()"></span>
                                 {{ t(isDraft() ? 'smartAccessProjects.list.draft' : 'smartAccessProjects.list.active') }}
                             </span>
                             @for (methodKey of activeMethodKeys(); track methodKey) {
-                                <span class="rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 text-xs font-medium text-stone-700 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-300">
+                                <span class="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300">
                                     {{ t(methodKey) }}
                                 </span>
                             }
                         </div>
 
-                        <h2 class="text-xl font-semibold tracking-tight text-stone-950 dark:text-white">
+                        <h2 class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-white">
                             {{ t('smartAccessProjects.developerKit.emptyHeroTitle') }}
                         </h2>
-                        <p class="mt-2 text-sm leading-6 text-stone-600 dark:text-stone-400">
+                        <p class="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
                             {{ t('smartAccessProjects.developerKit.emptyHeroSubtitle') }}
                         </p>
                     </div>
@@ -536,15 +536,15 @@
 
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <!-- Bento 1: Webhooks -->
-                    <article class="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70">
+                    <article class="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
                         <div>
                             <div class="flex items-start justify-between gap-2">
-                                <h4 class="text-sm font-semibold text-stone-950 dark:text-white">
+                                <h4 class="text-sm font-semibold text-zinc-950 dark:text-white">
                                     {{ t('smartAccessProjects.detail.webhookSigning.title') }}
                                 </h4>
                                 <span
-                                    class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-                                    [ngClass]="webhookState().active ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-300'"
+                                    class="shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
+                                    [ngClass]="webhookState().active ? 'border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300' : 'border-zinc-200/80 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'"
                                 >
                                     {{
                                         webhookState().active
@@ -594,13 +594,13 @@
                     </article>
 
                     <!-- Bento 2: SmartAccess MCP -->
-                    <article class="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70">
+                    <article class="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
                         <div>
                             <div class="flex items-start justify-between gap-2">
-                                <h4 class="text-sm font-semibold text-stone-950 dark:text-white">
+                                <h4 class="text-sm font-semibold text-zinc-950 dark:text-white">
                                     {{ t('smartAccessProjects.developerKit.mcpTitle') }}
                                 </h4>
-                                <span class="shrink-0 rounded-full bg-violet-100 px-2.5 py-0.5 text-[11px] font-semibold text-violet-800 dark:bg-violet-950/60 dark:text-violet-300">
+                                <span class="shrink-0 rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/60 dark:text-indigo-300">
                                     {{ t('smartAccessProjects.developerKit.mcpBadge') }}
                                 </span>
                             </div>
@@ -627,17 +627,17 @@
                     </article>
 
                     <!-- Bento 3: Auth Users, Passkeys & Step-Up -->
-                    <article class="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70">
+                    <article class="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
                         <div>
                             <div class="flex items-start justify-between gap-2">
-                                <h4 class="text-sm font-semibold text-stone-950 dark:text-white">
+                                <h4 class="text-sm font-semibold text-zinc-950 dark:text-white">
                                     {{ t('smartAccessProjects.developerKit.usersStepUpTitle') }}
                                 </h4>
-                                <span class="shrink-0 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 text-[11px] font-semibold text-stone-700 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-300">
+                                <span class="shrink-0 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300">
                                     v3
                                 </span>
                             </div>
-                            <p class="mt-1.5 text-xs leading-5 text-stone-600 dark:text-stone-400">
+                            <p class="mt-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
                                 {{ t('smartAccessProjects.developerKit.usersStepUpSubtitle') }}
                             </p>
                         </div>
@@ -649,17 +649,17 @@
                     </article>
 
                     <!-- Bento 4: Bot Protection & Sandbox -->
-                    <article class="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900/70">
+                    <article class="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
                         <div>
                             <div class="flex items-start justify-between gap-2">
-                                <h4 class="text-sm font-semibold text-stone-950 dark:text-white">
+                                <h4 class="text-sm font-semibold text-zinc-950 dark:text-white">
                                     {{ t('smartAccessProjects.developerKit.protectionTitle') }}
                                 </h4>
-                                <span class="shrink-0 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                <span class="shrink-0 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-300">
                                     MAU
                                 </span>
                             </div>
-                            <p class="mt-1.5 text-xs leading-5 text-stone-600 dark:text-stone-400">
+                            <p class="mt-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
                                 {{ t('smartAccessProjects.developerKit.protectionSubtitle') }}
                             </p>
                         </div>

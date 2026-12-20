@@ -358,8 +358,8 @@ type DesignTable = { label: string; columns: { key: string; label: string }[]; r
                             <span class="text-sm text-slate-600 dark:text-slate-300">{{ dataTypeLabel(row) }}</span>
                             <span>
                                 @if (row.when) {
-                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-amber-600">
-                                        <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
                                         {{ 'visitaGuide.endpointInfoConditional' | transloco }}
                                     </span>
                                     <span class="mt-1 block text-xs leading-4 text-slate-500">{{ row.when }}</span>
@@ -456,7 +456,7 @@ export class EndpointInfoDialogComponent implements OnInit {
     methodTone(): string {
         const method = this.method();
         if (method === 'POST') return 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300';
-        if (method === 'PUT' || method === 'PATCH') return 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+        if (method === 'PUT' || method === 'PATCH') return 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300';
         if (method === 'DELETE') return 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300';
         return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300';
     }
@@ -531,7 +531,8 @@ export class EndpointInfoDialogComponent implements OnInit {
     }
 
     optionTitle(option: QueryMode): string {
-        const primary = option.fields.filter((field) => !field.requiredWhen?.values.length);
+        const grouped = option.fields.filter((field) => field.inGroup && !field.requiredWhen?.values.length);
+        const primary = grouped.length ? grouped : option.fields.filter((field) => !field.requiredWhen?.values.length);
         return (primary.length ? primary : option.fields).map((field) => this.fieldLabel(field.field)).join(' + ');
     }
 
@@ -798,11 +799,10 @@ export class EndpointInfoDialogComponent implements OnInit {
 
     private _sheet(field: QueryModeField): SheetParam {
         const leaf = canonicalChainField(field.field).toLowerCase();
-        const identity = ['fullname', 'name', 'firstname', 'lastname', 'documenttype', 'documentnumber', 'plate', 'vin'].includes(leaf);
         return {
             field: field.field,
             label: this.fieldLabel(field.field),
-            required: !field.requiredWhen && (field.required || identity),
+            required: !field.requiredWhen && (field.required || field.inGroup),
             type: field.enums.length ? 'enum' : field.dateFormat || DATE_FIELDS.has(leaf) ? 'date' : 'text',
             enums: field.enums,
             description: this._paramDescription(field.field, field.description),
@@ -817,7 +817,9 @@ export class EndpointInfoDialogComponent implements OnInit {
     }
 
     private _modeNames(option: QueryMode): Set<string> {
-        return new Set(option.fields.map((field) => canonicalChainField(field.field)));
+        const grouped = option.fields.filter((field) => field.inGroup);
+        const list = grouped.length ? grouped : option.fields;
+        return new Set(list.map((field) => canonicalChainField(field.field)));
     }
 
     private _modeKey(option: QueryMode, kind: 'title' | 'hint'): string {

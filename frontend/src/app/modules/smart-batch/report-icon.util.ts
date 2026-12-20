@@ -34,21 +34,123 @@ export const REPORT_ICON_MAX_LENGTH = 60_000;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-const BLOCKED_TAGS = new Set([
-    'script',
-    'foreignobject',
-    'iframe',
-    'object',
-    'embed',
-    'audio',
-    'video',
-    'canvas',
-    'set',
-    'animate',
-    'animatemotion',
-    'animatetransform',
-    'handler',
-    'listener',
+const ALLOWED_SVG_TAGS = new Set([
+    'svg',
+    'g',
+    'path',
+    'circle',
+    'ellipse',
+    'rect',
+    'line',
+    'polyline',
+    'polygon',
+    'defs',
+    'clippath',
+    'mask',
+    'lineargradient',
+    'radialgradient',
+    'stop',
+    'symbol',
+    'use',
+    'title',
+    'desc',
+    'style',
+    'pattern',
+    'filter',
+    'fegaussianblur',
+    'feoffset',
+    'feblend',
+    'fecolormatrix',
+    'fecomposite',
+    'feflood',
+    'femerge',
+    'femergenode',
+    'fedropshadow',
+    'text',
+    'tspan',
+]);
+
+const ALLOWED_SVG_ATTRS = new Set([
+    'viewbox',
+    'xmlns',
+    'xmlns:xlink',
+    'width',
+    'height',
+    'x',
+    'y',
+    'x1',
+    'y1',
+    'x2',
+    'y2',
+    'cx',
+    'cy',
+    'r',
+    'rx',
+    'ry',
+    'dx',
+    'dy',
+    'd',
+    'points',
+    'fill',
+    'fill-opacity',
+    'fill-rule',
+    'stroke',
+    'stroke-width',
+    'stroke-linecap',
+    'stroke-linejoin',
+    'stroke-miterlimit',
+    'stroke-dasharray',
+    'stroke-dashoffset',
+    'stroke-opacity',
+    'opacity',
+    'transform',
+    'preserveaspectratio',
+    'clip-path',
+    'clip-rule',
+    'mask',
+    'id',
+    'class',
+    'style',
+    'offset',
+    'stop-color',
+    'stop-opacity',
+    'gradientunits',
+    'gradienttransform',
+    'spreadmethod',
+    'fx',
+    'fy',
+    'fr',
+    'href',
+    'xlink:href',
+    'color',
+    'vector-effect',
+    'paint-order',
+    'shape-rendering',
+    'filter',
+    'stddeviation',
+    'in',
+    'in2',
+    'result',
+    'mode',
+    'operator',
+    'type',
+    'values',
+    'flood-color',
+    'flood-opacity',
+    'font-family',
+    'font-size',
+    'font-weight',
+    'text-anchor',
+    'dominant-baseline',
+    'letter-spacing',
+    'role',
+    'aria-label',
+    'aria-hidden',
+    'focusable',
+    'patternunits',
+    'patterntransform',
+    'maskunits',
+    'clippathunits',
 ]);
 
 const COLOR_PATTERN = /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%deg]+\)|[a-z]{3,20})$/i;
@@ -63,13 +165,15 @@ export function safeIconColor(value: string | null | undefined, fallback = '#111
 const _isSafeHref = (value: string): boolean => {
     const href = value.trim().toLowerCase();
 
-    return href.startsWith('#') || /^data:image\/(png|jpe?g|gif|webp);base64,/.test(href);
+    return /^#[a-z0-9_-]+$/i.test(href);
 };
 
 const _cleanStyleText = (value: string): string =>
     value
         .replace(/@import[^;]*;?/gi, '')
         .replace(/expression\s*\(/gi, '')
+        .replace(/javascript\s*:/gi, '')
+        .replace(/vbscript\s*:/gi, '')
         .replace(/url\(\s*(['"]?)(?!#)[^)]*\1\s*\)/gi, 'none');
 
 /**
@@ -90,7 +194,7 @@ export function sanitizeIconSvg(raw: string): string | null {
     const prefix = `i${Math.random().toString(36).slice(2, 8)}-`;
     const walk = (element: Element): void => {
         for (const child of Array.from(element.children)) {
-            if (BLOCKED_TAGS.has(child.nodeName.toLowerCase())) {
+            if (!ALLOWED_SVG_TAGS.has(child.nodeName.toLowerCase())) {
                 child.remove();
                 continue;
             }
@@ -100,7 +204,7 @@ export function sanitizeIconSvg(raw: string): string | null {
         for (const attribute of Array.from(element.attributes)) {
             const name = attribute.name.toLowerCase();
 
-            if (name.startsWith('on')) {
+            if (name.startsWith('on') || !ALLOWED_SVG_ATTRS.has(name)) {
                 element.removeAttribute(attribute.name);
                 continue;
             }

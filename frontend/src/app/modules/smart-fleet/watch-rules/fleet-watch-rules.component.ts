@@ -24,6 +24,7 @@ import { FuseConfirmationService } from '@fuse/services/confirmation';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import { FleetNavComponent } from '../fleet-nav.component';
 import { FleetDialogBackdropTracker, syncModalDialog } from '../fleet-modal-dialog.util';
 import { FleetAssetRulesBoardComponent } from './fleet-asset-rules-board.component';
@@ -50,9 +51,6 @@ import {
     FleetGroupIcon,
 } from '../smart-fleet.service';
 
-/** Public docs for fleet_alert_* webhook events. */
-export const FLEET_WEBHOOK_DOCS_URL = 'https://docs.verifik.co/resources/smart-fleet-webhooks';
-
 interface BlueprintRuleSpec {
     checkType: FleetCheckType;
     frequency: FleetFrequency;
@@ -64,6 +62,7 @@ export interface PolicyBlueprint {
     id: 'ride_hailing' | 'last_mile' | 'executive_audit';
     titleKey: string;
     bodyKey: string;
+    bodyFallback: string;
     icon: string;
     featured?: boolean;
     rules: BlueprintRuleSpec[];
@@ -73,7 +72,9 @@ const POLICY_BLUEPRINTS: PolicyBlueprint[] = [
     {
         id: 'ride_hailing',
         titleKey: 'smartFleet.rules.blueprintsRideHailingTitle',
-        bodyKey: 'smartFleet.rules.blueprintsRideHailingBody',
+        bodyKey: 'smartFleet.rules.blueprintsRideHailingDesc',
+        bodyFallback:
+            'Weekly Mandatory Insurance (SOAT), Technical Inspection (RTM), Traffic Fines, and Driver License checks (30-day alert).',
         icon: 'local_taxi',
         featured: true,
         rules: [
@@ -86,20 +87,28 @@ const POLICY_BLUEPRINTS: PolicyBlueprint[] = [
     {
         id: 'last_mile',
         titleKey: 'smartFleet.rules.blueprintsLastMileTitle',
-        bodyKey: 'smartFleet.rules.blueprintsLastMileBody',
+        bodyKey: 'smartFleet.rules.blueprintsLastMileDesc',
+        bodyFallback:
+            'Weekly SOAT and RTM (15-day notice) plus Traffic Fines and Driver Fines delta monitoring to prevent delivery holds.',
         icon: 'two_wheeler',
         rules: [
             { checkType: 'soat', frequency: 'weekly', thresholdDays: 15, kind: 'threshold' },
             { checkType: 'rtm', frequency: 'weekly', thresholdDays: 15, kind: 'threshold' },
-            { checkType: 'driver_license', frequency: 'weekly', thresholdDays: 15, kind: 'threshold' },
+            { checkType: 'comparendos', frequency: 'weekly', kind: 'delta' },
+            { checkType: 'driver_fines', frequency: 'weekly', kind: 'delta' },
         ],
     },
     {
         id: 'executive_audit',
         titleKey: 'smartFleet.rules.blueprintsExecutiveTitle',
-        bodyKey: 'smartFleet.rules.blueprintsExecutiveBody',
+        bodyKey: 'smartFleet.rules.blueprintsExecutiveDesc',
+        bodyFallback:
+            'Full vehicle and driver compliance covering SOAT, RTM, Driver License, plus monthly Ownership and Vehicle Claims audits.',
         icon: 'verified_user',
         rules: [
+            { checkType: 'soat', frequency: 'weekly', thresholdDays: 30, kind: 'threshold' },
+            { checkType: 'rtm', frequency: 'weekly', thresholdDays: 30, kind: 'threshold' },
+            { checkType: 'driver_license', frequency: 'weekly', thresholdDays: 30, kind: 'threshold' },
             { checkType: 'ownership', frequency: 'monthly', kind: 'delta' },
             { checkType: 'claims', frequency: 'monthly', kind: 'delta' },
         ],
@@ -157,6 +166,7 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
         FleetAssetRulesBoardComponent,
         FleetChannelIconComponent,
         FleetVehicleIconComponent,
+        VerifikDocsLinkComponent,
     ],
     templateUrl: './fleet-watch-rules.component.html',
     encapsulation: ViewEncapsulation.None,
@@ -215,14 +225,14 @@ export class FleetWatchRulesComponent implements OnInit, AfterViewInit {
 
     channelTone(channel: FleetChannel, selected: boolean): string {
         return selected
-            ? 'bg-white/20 text-white dark:bg-gray-950/15 dark:text-gray-950'
+            ? 'bg-white/15 text-white dark:bg-zinc-900/15 dark:text-zinc-900'
             : fleetChannelTone(channel);
     }
 
     readonly scopes: RuleDraft['scope'][] = ['fleet', 'group', 'asset'];
-    readonly webhookDocsUrl = FLEET_WEBHOOK_DOCS_URL;
 
     showForm = signal(false);
+    showTargetPicker = signal(false);
     /** Vehicle or driver opened from the list via "Edit rules". */
     composeAssetId = signal<string | null>(null);
     composeGroup = signal<string | null>(null);
@@ -562,6 +572,27 @@ export class FleetWatchRulesComponent implements OnInit, AfterViewInit {
         this.closeDetail();
         this._resetForm();
         this.showForm.set(true);
+    }
+
+    toggleTargetPicker(): void {
+        this.showTargetPicker.update((open) => !open);
+    }
+
+    tr(key: string, fallback: string, params?: Record<string, unknown>): string {
+        const translated = this._transloco.translate(key, params);
+
+        return translated && translated !== key ? translated : fallback;
+    }
+
+    scopeOptionLabel(scope: RuleDraft['scope']): string {
+        switch (scope) {
+            case 'asset':
+                return this.tr('smartFleet.rules.scopeAssetOrDriver', 'Single vehicle or driver');
+            case 'group':
+                return this.tr('smartFleet.rules.scopeGroup', 'Fleet group');
+            default:
+                return this.tr('smartFleet.rules.scopeFleetAll', 'Entire fleet');
+        }
     }
 
     closeRuleForm(): void {

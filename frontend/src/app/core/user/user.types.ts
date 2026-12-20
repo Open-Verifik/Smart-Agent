@@ -68,6 +68,18 @@ export interface User {
     pendingAccessRequestsCount?: number;
     credits?: number;
     language?: string;
+    clientSubscriptionPlan?: {
+        _id?: string;
+        active?: boolean;
+        status?: string;
+        code?: string;
+        name?: string;
+        subscriptionPlan?: {
+            _id?: string;
+            code?: string;
+            name?: string;
+        } | null;
+    } | null;
     clientSettings?: ClientSettingsSnapshot;
     promotion?: SmartAgentWeekOneUsd50Promotion;
     /** Active bring-back win-back offer from session (proposed, not expired). */

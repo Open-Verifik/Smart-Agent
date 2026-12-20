@@ -132,6 +132,13 @@ export class WebhookEventsComponent implements OnInit, OnChanges, OnDestroy {
         return current?.project?.name ?? null;
     }
 
+    httpStatusClass(status: number | null | undefined): 'ok' | 'fail' | 'neutral' {
+        if (typeof status !== 'number') return 'neutral';
+        if (status >= 200 && status < 300) return 'ok';
+        if (status >= 400) return 'fail';
+        return 'neutral';
+    }
+
     selectFilter(filter: string | undefined): void {
         this.filterSelected = filter;
         this.eventSelected = undefined;

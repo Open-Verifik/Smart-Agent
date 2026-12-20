@@ -417,6 +417,75 @@
     font-weight: 500;
 }
 
+.redirect-field-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.redirect-field-input {
+    min-width: 15rem;
+    flex: 1;
+}
+
+.callback-quick-btn {
+    white-space: nowrap;
+}
+
+.callback-quick-btn--compact {
+    height: 2.5rem;
+    padding: 0 0.85rem;
+    font-size: 0.78rem;
+}
+
+.callback-feedback {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid #bbf7d0;
+    border-radius: 0.8rem;
+    background: #f0fdf4;
+    color: #166534;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.4;
+
+    mat-icon {
+        width: 1rem;
+        height: 1rem;
+        font-size: 1rem;
+        flex-shrink: 0;
+        margin-top: 0.1rem;
+    }
+}
+
+.callback-feedback--info {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+    color: #1e40af;
+}
+
+.oauth-uris-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-top: 0.35rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid #e7e5e4;
+    border-radius: 0.95rem;
+    background: #fafaf9;
+}
+
+.oauth-uris-box__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
 .webhook-row {
     display: flex;
     flex-wrap: wrap;
@@ -550,10 +619,10 @@
     align-items: flex-start;
     gap: 0.65rem;
     padding: 0.85rem 1rem;
-    border: 1px solid #fde68a;
+    border: 1px solid rgba(199, 210, 254, 0.9);
     border-radius: 0.9rem;
-    background: #fffbeb;
-    color: #92400e;
+    background: linear-gradient(to right, rgba(238, 242, 255, 0.9), rgba(239, 246, 255, 0.75), #ffffff);
+    color: #1e1b4b;
     font-size: 0.82rem;
 
     mat-icon {
@@ -562,6 +631,7 @@
         font-size: 1.1rem;
         flex-shrink: 0;
         margin-top: 0.1rem;
+        color: #4f46e5;
     }
 }
 
@@ -820,6 +890,23 @@
         color: #fca5a5;
     }
 
+    .callback-feedback {
+        border-color: rgba(74, 222, 128, 0.35);
+        background: rgba(20, 83, 45, 0.35);
+        color: #bbf7d0;
+    }
+
+    .callback-feedback--info {
+        border-color: rgba(96, 165, 250, 0.35);
+        background: rgba(30, 58, 138, 0.35);
+        color: #bfdbfe;
+    }
+
+    .oauth-uris-box {
+        border-color: #334155;
+        background: rgba(30, 41, 59, 0.55);
+    }
+
     .action-btn {
         border-color: #475569;
         background: #1e293b;
@@ -879,9 +966,13 @@
     }
 
     .pending-csv-banner {
-        border-color: rgba(251, 191, 36, 0.4);
-        background: rgba(120, 53, 15, 0.35);
-        color: #fde68a;
+        border-color: rgba(49, 46, 129, 0.6);
+        background: linear-gradient(to right, rgba(30, 27, 75, 0.5), rgb(15 23 42), rgb(24 24 27));
+        color: #e0e7ff;
+
+        mat-icon {
+            color: #818cf8;
+        }
     }
 
     .empty-csv-state {

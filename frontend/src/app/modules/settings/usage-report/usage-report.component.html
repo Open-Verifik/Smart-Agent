@@ -1,8 +1,8 @@
 <div class="flex flex-col h-full" *transloco="let t">
     <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ t('settings.usageReport.title') }}</h1>
-            <p class="mt-2 text-gray-600 dark:text-gray-400">{{ t('settings.usageReport.subtitle') }}</p>
+            <h1 class="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">{{ t('settings.usageReport.title') }}</h1>
+            <p class="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">{{ t('settings.usageReport.subtitle') }}</p>
         </div>
         @if (userClientId) {
             <button mat-stroked-button class="rounded-lg h-10 shrink-0" [disabled]="exporting() || loading() || !report()" (click)="downloadCsv()">
@@ -128,30 +128,30 @@
         @if (loading()) {
             <div class="flex items-center justify-center py-12"><mat-spinner diameter="32"></mat-spinner></div>
         } @else if (failed()) {
-            <div class="content-card p-6 text-sm text-red-600 dark:text-red-400" role="alert">{{ t('settings.usageReport.loadError') }}</div>
+            <div class="content-card p-6 text-sm text-rose-600 dark:text-rose-400" role="alert">{{ t('settings.usageReport.loadError') }}</div>
         } @else if (report()) {
             @let data = report()!;
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
                 <div class="content-card p-4">
-                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ t('settings.usageReport.total') }}</p>
-                    <p class="mt-1 text-2xl font-bold tabular-nums text-gray-900 dark:text-white">{{ data.totals.totalRequests | number }}</p>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ t('settings.usageReport.total') }}</p>
+                    <p class="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ data.totals.totalRequests | number }}</p>
                 </div>
                 <div class="content-card p-4">
-                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ t('settings.usageReport.ok') }}</p>
-                    <p class="mt-1 text-2xl font-bold tabular-nums text-gray-900 dark:text-white">{{ data.totals.ok | number }}</p>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ t('settings.usageReport.ok') }}</p>
+                    <p class="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ data.totals.ok | number }}</p>
                 </div>
                 <div class="content-card p-4">
-                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ t('settings.usageReport.failed') }}</p>
-                    <p class="mt-1 text-2xl font-bold tabular-nums text-gray-900 dark:text-white">{{ data.totals.failed + data.totals.timedOut | number }}</p>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ t('settings.usageReport.failed') }}</p>
+                    <p class="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ data.totals.failed + data.totals.timedOut | number }}</p>
                 </div>
                 <div class="content-card p-4">
-                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ t('settings.usageReport.cost') }}</p>
-                    <p class="mt-1 text-2xl font-bold tabular-nums text-gray-900 dark:text-white">{{ data.totals.costUSD | currency: 'USD' : 'symbol' : '1.2-2' }}</p>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ t('settings.usageReport.cost') }}</p>
+                    <p class="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ data.totals.costUSD | currency: 'USD' : 'symbol' : '1.2-2' }}</p>
                 </div>
             </div>
 
             @if (!data.groups.length) {
-                <div class="content-card p-8 text-center text-sm text-gray-500 dark:text-gray-400">{{ t('settings.usageReport.empty') }}</div>
+                <div class="content-card p-8 text-center text-sm text-zinc-500 dark:text-zinc-400">{{ t('settings.usageReport.empty') }}</div>
             } @else {
                 @if (chart(); as options) {
                     <div class="content-card p-4 mb-4">
@@ -171,7 +171,7 @@
                 }
                 <div class="content-card overflow-x-auto">
                     <table class="w-full text-sm">
-                        <thead class="bg-gray-50/50 dark:bg-gray-800/50 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                        <thead class="bg-zinc-50/70 dark:bg-zinc-950/60 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                             <tr>
                                 <th class="px-4 py-3 text-left">{{ t('settings.usageReport.group.' + (data.groupBy || 'month')) }}</th>
                                 <th class="px-4 py-3 text-right">{{ t('settings.usageReport.total') }}</th>
@@ -181,10 +181,10 @@
                                 <th class="px-4 py-3 text-right">{{ t('settings.usageReport.cost') }}</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-100 dark:divide-gray-700 tabular-nums">
+                        <tbody class="divide-y divide-zinc-200/80 dark:divide-zinc-800 tabular-nums">
                             @for (group of data.groups; track group.key) {
                                 <tr>
-                                    <td class="px-4 py-2.5 text-gray-900 dark:text-white max-w-xs truncate" [title]="label(group)">{{ label(group) }}</td>
+                                    <td class="px-4 py-2.5 text-zinc-900 dark:text-white max-w-xs truncate" [title]="label(group)">{{ label(group) }}</td>
                                     <td class="px-4 py-2.5 text-right">{{ group.totalRequests | number }}</td>
                                     <td class="px-4 py-2.5 text-right">{{ group.ok | number }}</td>
                                     <td class="px-4 py-2.5 text-right">{{ group.failed | number }}</td>
@@ -200,10 +200,10 @@
                 <section class="content-card p-5 mt-6 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-base font-bold text-gray-900 dark:text-white">
+                            <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
                                 {{ t('staffRbac.cecoStatement.title') }}
                             </h2>
-                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                                 {{ t('staffRbac.cecoStatement.subtitle') }}
                             </p>
                         </div>
@@ -212,12 +212,12 @@
                                 type="month"
                                 [value]="statementPeriod()"
                                 (change)="setStatementPeriod($any($event.target).value)"
-                                class="h-9 px-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm text-gray-900 dark:text-white"
+                                class="h-9 px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm text-zinc-900 dark:text-white tabular-nums"
                             />
                             <button
                                 mat-stroked-button
                                 type="button"
-                                class="h-9 !rounded-lg"
+                                class="h-9 !rounded-xl"
                                 [disabled]="statementExporting() || statementLoading()"
                                 (click)="downloadStatement('csv')"
                             >
@@ -225,14 +225,12 @@
                                 CSV
                             </button>
                             <button
-                                mat-flat-button
-                                color="primary"
                                 type="button"
-                                class="h-9 !rounded-lg"
+                                class="inline-flex h-9 items-center justify-center gap-1 rounded-xl bg-zinc-900 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                                 [disabled]="statementExporting() || statementLoading()"
                                 (click)="downloadStatement('xlsx')"
                             >
-                                <mat-icon class="!w-4 !h-4 !text-[16px] mr-1">table_view</mat-icon>
+                                <mat-icon class="!w-4 !h-4 !text-[16px] !text-white dark:!text-zinc-900">table_view</mat-icon>
                                 XLSX
                             </button>
                         </div>
@@ -242,33 +240,33 @@
                         <div class="flex justify-center py-6"><mat-spinner diameter="26"></mat-spinner></div>
                     } @else if (statement()) {
                         @let stmt = statement()!;
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                            <div class="rounded-lg border border-gray-200 dark:border-gray-700 p-3">
-                                <span class="text-gray-500 dark:text-gray-400">{{ t('staffRbac.cecoStatement.costCentersCount') }}</span>
-                                <div class="text-lg font-bold text-gray-900 dark:text-white mt-0.5">{{ stmt.totals.costCentersCount }}</div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs tabular-nums">
+                            <div class="rounded-xl border border-zinc-200/85 dark:border-zinc-800 p-3">
+                                <span class="text-zinc-500 dark:text-zinc-400">{{ t('staffRbac.cecoStatement.costCentersCount') }}</span>
+                                <div class="text-lg font-semibold text-zinc-900 dark:text-white mt-0.5">{{ stmt.totals.costCentersCount }}</div>
                             </div>
-                            <div class="rounded-lg border border-gray-200 dark:border-gray-700 p-3">
-                                <span class="text-gray-500 dark:text-gray-400">{{ t('staffRbac.cecoStatement.apiSpend') }}</span>
-                                <div class="text-lg font-bold text-gray-900 dark:text-white mt-0.5">{{ stmt.totals.apiCostUSD | currency: 'USD' : 'symbol' : '1.2-4' }}</div>
+                            <div class="rounded-xl border border-zinc-200/85 dark:border-zinc-800 p-3">
+                                <span class="text-zinc-500 dark:text-zinc-400">{{ t('staffRbac.cecoStatement.apiSpend') }}</span>
+                                <div class="text-lg font-semibold text-zinc-900 dark:text-white mt-0.5">{{ stmt.totals.apiCostUSD | currency: 'USD' : 'symbol' : '1.2-4' }}</div>
                             </div>
-                            <div class="rounded-lg border border-gray-200 dark:border-gray-700 p-3">
-                                <span class="text-gray-500 dark:text-gray-400">{{ t('staffRbac.cecoStatement.meteredSpend') }}</span>
-                                <div class="text-lg font-bold text-gray-900 dark:text-white mt-0.5">{{ stmt.totals.meteredCostUSD | currency: 'USD' : 'symbol' : '1.2-4' }}</div>
+                            <div class="rounded-xl border border-zinc-200/85 dark:border-zinc-800 p-3">
+                                <span class="text-zinc-500 dark:text-zinc-400">{{ t('staffRbac.cecoStatement.meteredSpend') }}</span>
+                                <div class="text-lg font-semibold text-zinc-900 dark:text-white mt-0.5">{{ stmt.totals.meteredCostUSD | currency: 'USD' : 'symbol' : '1.2-4' }}</div>
                             </div>
-                            <div class="rounded-lg border border-gray-200 dark:border-gray-700 p-3">
-                                <span class="text-gray-500 dark:text-gray-400">{{ t('staffRbac.cecoStatement.totalSpend') }}</span>
-                                <div class="text-lg font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">{{ stmt.totals.costUSD | currency: 'USD' : 'symbol' : '1.2-4' }}</div>
+                            <div class="rounded-xl border border-zinc-200/85 dark:border-zinc-800 p-3">
+                                <span class="text-zinc-500 dark:text-zinc-400">{{ t('staffRbac.cecoStatement.totalSpend') }}</span>
+                                <div class="text-lg font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">{{ stmt.totals.costUSD | currency: 'USD' : 'symbol' : '1.2-4' }}</div>
                             </div>
                         </div>
 
                         @if (stmt.rows.length === 0) {
-                            <div class="text-xs text-gray-500 dark:text-gray-400 py-4 text-center">
+                            <div class="text-xs text-zinc-500 dark:text-zinc-400 py-4 text-center">
                                 {{ t('staffRbac.cecoStatement.empty') }}
                             </div>
                         } @else {
                             <div class="overflow-x-auto">
                                 <table class="w-full text-xs">
-                                    <thead class="bg-gray-50/70 dark:bg-gray-800/50 text-gray-500 uppercase tracking-wider">
+                                    <thead class="bg-zinc-50/70 dark:bg-zinc-950/60 text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                                         <tr>
                                             <th class="px-3 py-2 text-left">{{ t('settings.usageReport.costCenter') }}</th>
                                             <th class="px-3 py-2 text-left">{{ t('staffRbac.members.subTeamColumn') }}</th>
@@ -277,16 +275,16 @@
                                             <th class="px-3 py-2 text-left">{{ t('staffRbac.cecoStatement.topEndpoints') }}</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="divide-y divide-gray-100 dark:divide-gray-800 tabular-nums">
+                                    <tbody class="divide-y divide-zinc-200/70 dark:divide-zinc-800 tabular-nums">
                                         @for (row of stmt.rows; track row.costCenterCode + '::' + (row.teamId || 'none')) {
                                             <tr>
-                                                <td class="px-3 py-2 font-medium text-gray-900 dark:text-white">
-                                                    {{ row.costCenterName }} <span class="text-gray-400">({{ row.costCenterCode }})</span>
+                                                <td class="px-3 py-2 font-medium text-zinc-900 dark:text-white">
+                                                    {{ row.costCenterName }} <span class="text-zinc-400">({{ row.costCenterCode }})</span>
                                                 </td>
-                                                <td class="px-3 py-2 text-gray-600 dark:text-gray-300">{{ row.teamName }}</td>
+                                                <td class="px-3 py-2 text-zinc-600 dark:text-zinc-300">{{ row.teamName }}</td>
                                                 <td class="px-3 py-2 text-right">{{ row.totalRequests | number }}</td>
                                                 <td class="px-3 py-2 text-right font-semibold">{{ row.costUSD | currency: 'USD' : 'symbol' : '1.2-4' }}</td>
-                                                <td class="px-3 py-2 text-gray-500 dark:text-gray-400">
+                                                <td class="px-3 py-2 text-zinc-500 dark:text-zinc-400">
                                                     @for (ep of row.topEndpoints.slice(0, 3); track ep.endpoint) {
                                                         <span class="inline-block mr-2">{{ ep.endpoint }} ({{ ep.requests }})</span>
                                                     }
@@ -301,9 +299,9 @@
                 </section>
             }
 
-            <p class="mt-4 text-xs text-gray-500 dark:text-gray-400">
+            <p class="mt-4 text-xs text-zinc-500 dark:text-zinc-400">
                 {{ t('settings.usageReport.footnote') }}
-                <a class="font-medium text-blue-600 dark:text-blue-400 hover:underline" [href]="docsUrl" target="_blank" rel="noopener">{{ t('settings.usageReport.docs') }}</a>
+                <a class="font-medium text-blue-600 dark:text-blue-400 hover:underline" [href]="docsUrl" target="_blank" rel="noopener noreferrer">{{ t('settings.usageReport.docs') }}</a>
             </p>
         }
     }

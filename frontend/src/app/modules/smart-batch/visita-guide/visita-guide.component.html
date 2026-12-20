@@ -111,250 +111,277 @@
         </div>
     </ng-template>
     <div
-        class="flex min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950"
+        class="flex min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950"
         [class.min-h-screen]="!isFillViewportStep()"
         [class.h-[calc(100dvh-4rem)]]="isFillViewportStep()"
         [class.max-h-[calc(100dvh-4rem)]]="isFillViewportStep()"
         [class.overflow-hidden]="isFillViewportStep()"
     >
         <header
-            class="shrink-0 border-b border-stone-200/90 bg-white/90 px-5 py-3 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90 md:px-8"
+            class="shrink-0 border-b border-zinc-200/80 bg-white/95 px-4 py-3 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-900/95 md:px-6"
             [class.hidden]="isEndpointsStep()"
         >
-            <div class="flex w-full items-start gap-3">
+            <div class="flex w-full items-start gap-2.5">
                 @if (canGoBack()) {
                     <button
                         type="button"
                         (click)="goBack()"
-                        class="sb-back-btn"
+                        class="sb-back-btn shrink-0"
                         [attr.aria-label]="t('visitaGuide.back')"
                     >
                         <mat-icon>arrow_back</mat-icon>
                     </button>
                 } @else {
-                    <span class="sb-back-btn pointer-events-none invisible" aria-hidden="true"></span>
+                    <span class="sb-back-btn pointer-events-none invisible shrink-0" aria-hidden="true"></span>
                 }
 
                 <div class="flex min-w-0 flex-1 flex-col gap-2">
                 @if (!isReportStudio() && !isEndpointsStep()) {
                 <div
-                    class="flex flex-wrap items-center text-xs font-medium leading-none text-stone-500 dark:text-stone-400"
+                    class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400"
                 >
                     <a
                         routerLink="/home"
-                        class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
+                        class="cursor-pointer text-zinc-700 underline-offset-4 hover:underline dark:text-zinc-300"
                         >Verifik</a
                     >
-                    <mat-icon class="icon-size-4 mx-2 text-stone-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
-                    <span class="cursor-default text-stone-600 dark:text-stone-300">{{
+                    <mat-icon class="icon-size-4 mx-2 text-zinc-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
+                    <span class="cursor-default text-zinc-600 dark:text-zinc-300">{{
                         t('visitaGuide.brand')
                     }}</span>
                 </div>
                 }
 
-                <div
-                    class="flex min-w-0 items-center gap-2"
-                    [class.flex-wrap]="!isReportStudio()"
-                    [class.gap-3]="!isReportStudio()"
-                >
-                    @if (isReportStudio()) {
-                        <button
-                            type="button"
-                            (click)="startOver()"
-                            class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-2.5 text-sm font-medium text-stone-700 transition hover:bg-stone-50 dark:border-gray-800 dark:bg-gray-900 dark:text-stone-200 dark:hover:bg-gray-800"
-                            [matTooltip]="t('visitaGuide.backToStart')"
-                        >
-                            <mat-icon class="!h-5 !w-5 !text-[20px]">home</mat-icon>
-                            <span class="hidden sm:inline">{{ t('visitaGuide.backToStart') }}</span>
-                        </button>
-                    }
-                    <div class="min-w-0" [class.flex-1]="!isReportStudio()" [class.shrink]="isReportStudio()">
+                <!-- Row 1: Navigation, spacious editable template title & primary actions (always flex-wrap safe) -->
+                <div class="flex min-w-0 flex-wrap items-center justify-between gap-2.5">
+                    <div class="flex min-w-0 flex-1 items-center gap-2">
                         @if (isReportStudio()) {
-                            <div class="flex min-w-0 items-center gap-2">
-                                <label class="flex min-w-0 max-w-[16rem] items-center gap-2">
-                                    <span class="sr-only">{{ t('visitaGuide.layoutTemplateName') }}</span>
-                                    <input
-                                        type="text"
-                                        class="h-9 min-w-0 flex-1 truncate rounded-lg border-0 bg-transparent px-0 text-base font-semibold tracking-tight text-stone-950 outline-none placeholder:text-stone-400 dark:text-white dark:placeholder:text-stone-500"
-                                        [ngModel]="reportTitle()"
-                                        (ngModelChange)="setLayoutTitle($event)"
-                                        [placeholder]="t('visitaGuide.layoutTemplateNamePlaceholder')"
-                                        [attr.aria-label]="t('visitaGuide.layoutTemplateName')"
-                                    />
-                                    <input
-                                        type="color"
-                                        class="h-9 w-9 shrink-0 cursor-pointer rounded-xl border border-stone-200 bg-white p-0.5 dark:border-gray-700 dark:bg-gray-900"
-                                        [ngModel]="identityColor()"
-                                        (ngModelChange)="setLayoutIdentityColor($event)"
-                                        [matTooltip]="t('visitaGuide.layoutIdentifyColor')"
-                                        [attr.aria-label]="t('visitaGuide.layoutIdentifyColor')"
-                                    />
-                                </label>
-                                @if (reportStudioTemplateId(); as tplId) {
-                                    <button
-                                        type="button"
-                                        (click)="copyStudioId(t('smartReportKit.templateIdLabel'), tplId)"
-                                        class="hidden md:inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 text-[11px] font-mono text-stone-600 transition hover:border-stone-400 hover:text-stone-900 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-300"
-                                        [matTooltip]="t('smartReportKit.templateIdLabel') + ': ' + tplId"
-                                    >
-                                        <span class="font-sans text-stone-400">Tpl:</span>
-                                        <span class="max-w-[72px] truncate">{{ tplId }}</span>
-                                        <mat-icon class="!h-3 !w-3 !text-[12px]">content_copy</mat-icon>
-                                    </button>
-                                }
-                                @if (reportStudioConfigId(); as cfgId) {
-                                    <button
-                                        type="button"
-                                        (click)="copyStudioId(t('smartReportKit.configIdLabel'), cfgId)"
-                                        class="hidden md:inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 text-[11px] font-mono text-stone-600 transition hover:border-stone-400 hover:text-stone-900 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-300"
-                                        [matTooltip]="t('smartReportKit.configIdLabel') + ': ' + cfgId"
-                                    >
-                                        <span class="font-sans text-stone-400">Cfg:</span>
-                                        <span class="max-w-[72px] truncate">{{ cfgId }}</span>
-                                        <mat-icon class="!h-3 !w-3 !text-[12px]">content_copy</mat-icon>
-                                    </button>
-                                }
-                            </div>
-                            <p class="sr-only">
-                                {{
-                                    t(
-                                        reportStudioTemplateId()
-                                            ? 'smartReport.editReportTemplate'
-                                            : 'smartReport.newReportTemplate'
-                                    )
-                                }}
-                            </p>
-                        } @else if (!isExplainerStep()) {
-                            <h1
-                                class="font-semibold tracking-tight text-stone-950 dark:text-white"
-                                [class.mt-1]="!isEndpointsStep()"
-                                [class.text-2xl]="!isEndpointsStep()"
-                                [class.md:text-3xl]="!isEndpointsStep()"
-                                [class.text-xl]="isEndpointsStep()"
+                            <button
+                                type="button"
+                                (click)="startOver()"
+                                class="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                [matTooltip]="t('visitaGuide.backToStart')"
                             >
-                                {{ t(currentTitleKey()) }}
-                            </h1>
-                            @if (!isEndpointsStep()) {
-                                <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
-                                    {{ t('visitaGuide.nowHint') }}
-                                </p>
-                            }
+                                <mat-icon class="!h-4 !w-4 !text-[18px]">home</mat-icon>
+                                <span class="hidden sm:inline">{{ t('visitaGuide.backToStart') }}</span>
+                            </button>
                         }
+                        <div class="min-w-0 flex-1">
+                            @if (isReportStudio()) {
+                                <div class="flex min-w-0 flex-wrap items-center gap-2">
+                                    <label class="flex min-w-[11rem] max-w-[26rem] flex-1 items-center gap-2">
+                                        <span class="sr-only">{{ t('visitaGuide.layoutTemplateName') }}</span>
+                                        <input
+                                            type="text"
+                                            class="h-9 min-w-0 flex-1 rounded-xl border border-transparent bg-transparent px-2.5 text-base font-semibold tracking-tight text-zinc-950 outline-none transition placeholder:text-zinc-400 hover:border-zinc-200 hover:bg-zinc-50/80 focus:border-zinc-400 focus:bg-white focus:ring-2 focus:ring-zinc-950/10 dark:text-zinc-50 dark:placeholder:text-zinc-500 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/70 dark:focus:border-zinc-500 dark:focus:bg-zinc-950 dark:focus:ring-white/10"
+                                            [ngModel]="reportTitle()"
+                                            (ngModelChange)="setLayoutTitle($event)"
+                                            [placeholder]="t('visitaGuide.layoutTemplateNamePlaceholder')"
+                                            [attr.aria-label]="t('visitaGuide.layoutTemplateName')"
+                                            [title]="reportTitle()"
+                                        />
+                                        <input
+                                            type="color"
+                                            class="h-8 w-8 shrink-0 cursor-pointer rounded-lg border border-zinc-200 bg-white p-0.5 dark:border-zinc-700 dark:bg-zinc-900"
+                                            [ngModel]="identityColor()"
+                                            (ngModelChange)="setLayoutIdentityColor($event)"
+                                            [matTooltip]="t('visitaGuide.layoutIdentifyColor')"
+                                            [attr.aria-label]="t('visitaGuide.layoutIdentifyColor')"
+                                        />
+                                    </label>
+                                    @if (reportStudioTemplateId(); as tplId) {
+                                        <button
+                                            type="button"
+                                            (click)="copyStudioId(t('smartReportKit.templateIdLabel'), tplId)"
+                                            class="hidden xl:inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1 text-[11px] font-mono text-zinc-600 transition hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-300 dark:hover:text-white"
+                                            [matTooltip]="t('smartReportKit.templateIdLabel') + ': ' + tplId"
+                                        >
+                                            <span class="font-sans text-zinc-400">Tpl:</span>
+                                            <span class="max-w-[76px] truncate">{{ tplId }}</span>
+                                            <mat-icon class="!h-3 !w-3 !text-[12px]">content_copy</mat-icon>
+                                        </button>
+                                    }
+                                    @if (reportStudioConfigId(); as cfgId) {
+                                        <button
+                                            type="button"
+                                            (click)="copyStudioId(t('smartReportKit.configIdLabel'), cfgId)"
+                                            class="hidden xl:inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1 text-[11px] font-mono text-zinc-600 transition hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-300 dark:hover:text-white"
+                                            [matTooltip]="t('smartReportKit.configIdLabel') + ': ' + cfgId"
+                                        >
+                                            <span class="font-sans text-zinc-400">Cfg:</span>
+                                            <span class="max-w-[76px] truncate">{{ cfgId }}</span>
+                                            <mat-icon class="!h-3 !w-3 !text-[12px]">content_copy</mat-icon>
+                                        </button>
+                                    }
+                                </div>
+                                <p class="sr-only">
+                                    {{
+                                        t(
+                                            reportStudioTemplateId()
+                                                ? 'smartReport.editReportTemplate'
+                                                : 'smartReport.newReportTemplate'
+                                        )
+                                    }}
+                                </p>
+                            } @else if (!isExplainerStep()) {
+                                <h1
+                                    class="font-semibold tracking-tight text-zinc-950 dark:text-white"
+                                    [class.mt-1]="!isEndpointsStep()"
+                                    [class.text-2xl]="!isEndpointsStep()"
+                                    [class.md:text-3xl]="!isEndpointsStep()"
+                                    [class.text-xl]="isEndpointsStep()"
+                                >
+                                    {{ t(currentTitleKey()) }}
+                                </h1>
+                                @if (!isEndpointsStep()) {
+                                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                                        {{ t('visitaGuide.nowHint') }}
+                                    </p>
+                                }
+                            }
+                        </div>
                     </div>
+
                     @if (!isReportStudio()) {
                         <div class="ml-auto flex flex-wrap items-center gap-2">
                             <a
                                 routerLink="/smart-reports/templates"
-                                class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 text-xs font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-stone-50 dark:border-gray-800 dark:bg-gray-900 dark:text-stone-200 dark:hover:bg-gray-800"
+                                class="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                             >
                                 <mat-icon class="!h-4 !w-4 !text-[16px]">style</mat-icon>
                                 <span>{{ t('nav.pdf_templates') }}</span>
                             </a>
                             <a
                                 routerLink="/smart-reports/batch"
-                                class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 text-xs font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-stone-50 dark:border-gray-800 dark:bg-gray-900 dark:text-stone-200 dark:hover:bg-gray-800"
+                                class="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                             >
                                 <mat-icon class="!h-4 !w-4 !text-[16px]">dashboard</mat-icon>
                                 <span>{{ t('nav.smart_batch') }}</span>
                             </a>
                         </div>
                     }
+
                     @if (isReportStudio()) {
-                        <div
-                            class="hidden h-9 min-w-0 shrink items-center gap-1 rounded-xl border border-stone-200 bg-stone-50 p-0.5 md:flex dark:border-gray-800 dark:bg-gray-900"
-                        >
-                            @for (studio of reportStudioSteps; track studio.key; let index = $index) {
-                                <button
-                                    type="button"
-                                    (click)="goToReportStudioStep(studio.key)"
-                                    class="inline-flex h-full items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium transition-colors"
-                                    [class.bg-white]="reportStudioStep() === studio.key"
-                                    [class.text-stone-950]="reportStudioStep() === studio.key"
-                                    [class.shadow-sm]="reportStudioStep() === studio.key"
-                                    [class.dark:bg-gray-800]="reportStudioStep() === studio.key"
-                                    [class.dark:text-white]="reportStudioStep() === studio.key"
-                                    [class.text-stone-500]="reportStudioStep() !== studio.key"
-                                    [class.hover:text-stone-800]="reportStudioStep() !== studio.key"
-                                    [class.dark:text-stone-400]="reportStudioStep() !== studio.key"
-                                    [class.dark:hover:text-stone-200]="reportStudioStep() !== studio.key"
-                                >
-                                    <span
-                                        class="flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold"
-                                        [class.bg-indigo-600]="reportStudioStep() === studio.key"
-                                        [class.text-white]="reportStudioStep() === studio.key"
-                                        [class.bg-stone-200]="reportStudioStep() !== studio.key"
-                                        [class.text-stone-600]="reportStudioStep() !== studio.key"
-                                        [class.dark:bg-gray-700]="reportStudioStep() !== studio.key"
-                                        [class.dark:text-stone-300]="reportStudioStep() !== studio.key"
-                                        >{{ index + 1 }}</span
-                                    >
-                                    {{ t(studio.labelKey) }}
-                                </button>
-                            }
-                        </div>
-                        <div class="ml-auto flex shrink-0 items-center gap-1">
-                            @if (isLayoutStep()) {
-                                <button
-                                    type="button"
-                                    class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-stone-200 text-stone-700 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
-                                    [disabled]="!canUndoLayout()"
-                                    [matTooltip]="t('visitaGuide.layoutUndo')"
-                                    [attr.aria-label]="t('visitaGuide.layoutUndo')"
-                                    (click)="undoLayout()"
-                                >
-                                    <mat-icon class="!h-5 !w-5 !text-[20px]">undo</mat-icon>
-                                </button>
-                                <button
-                                    type="button"
-                                    class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-stone-200 text-stone-700 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
-                                    [disabled]="!canRedoLayout()"
-                                    [matTooltip]="t('visitaGuide.layoutRedo')"
-                                    [attr.aria-label]="t('visitaGuide.layoutRedo')"
-                                    (click)="redoLayout()"
-                                >
-                                    <mat-icon class="!h-5 !w-5 !text-[20px]">redo</mat-icon>
-                                </button>
-                                <button
-                                    type="button"
-                                    class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-stone-200 text-stone-700 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
-                                    [disabled]="!canCopySelectedLayout()"
-                                    [matTooltip]="t('visitaGuide.layoutCopyBlock')"
-                                    [attr.aria-label]="t('visitaGuide.layoutCopyBlock')"
-                                    (click)="copySelectedLayoutSection()"
-                                >
-                                    <mat-icon class="!h-5 !w-5 !text-[20px]">content_copy</mat-icon>
-                                </button>
-                                <button
-                                    type="button"
-                                    class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-stone-200 text-stone-700 hover:bg-stone-50 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
-                                    [matTooltip]="t('visitaGuide.layoutAddAll')"
-                                    [attr.aria-label]="t('visitaGuide.layoutAddAll')"
-                                    (click)="addAllCardsToLayout()"
-                                >
-                                    <mat-icon class="!h-5 !w-5 !text-[20px]">playlist_add</mat-icon>
-                                </button>
-                            }
-                            <button
-                                type="button"
-                                class="inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-stone-200 px-3 text-sm font-medium text-stone-700 hover:bg-stone-50 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
-                                (click)="openLayoutPageEditor($event)"
+                        <div class="flex shrink-0 flex-wrap items-center gap-1.5">
+                            <div
+                                class="inline-flex h-9 shrink-0 items-center rounded-xl border border-zinc-200 bg-zinc-100/80 p-0.5 dark:border-zinc-700 dark:bg-zinc-950"
+                                role="radiogroup"
+                                data-testid="studio-report-language-toggle"
+                                [attr.aria-label]="t('reportTheme.language')"
                             >
-                                <mat-icon class="!h-5 !w-5 !text-[20px]">tune</mat-icon>
-                                {{ t('smartReport.documentSettings') }}
-                            </button>
+                                <button
+                                    type="button"
+                                    role="radio"
+                                    [attr.aria-checked]="reportLanguage() === 'es'"
+                                    class="inline-flex h-7 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition"
+                                    [class.bg-zinc-950]="reportLanguage() === 'es'"
+                                    [class.text-white]="reportLanguage() === 'es'"
+                                    [class.shadow-sm]="reportLanguage() === 'es'"
+                                    [class.dark:bg-white]="reportLanguage() === 'es'"
+                                    [class.dark:text-zinc-950]="reportLanguage() === 'es'"
+                                    [class.text-zinc-600]="reportLanguage() !== 'es'"
+                                    [class.hover:text-zinc-950]="reportLanguage() !== 'es'"
+                                    [class.dark:text-zinc-400]="reportLanguage() !== 'es'"
+                                    [class.dark:hover:text-white]="reportLanguage() !== 'es'"
+                                    (click)="setReportLanguage('es')"
+                                >ES</button>
+                                <button
+                                    type="button"
+                                    role="radio"
+                                    [attr.aria-checked]="reportLanguage() === 'en'"
+                                    class="inline-flex h-7 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition"
+                                    [class.bg-zinc-950]="reportLanguage() === 'en'"
+                                    [class.text-white]="reportLanguage() === 'en'"
+                                    [class.shadow-sm]="reportLanguage() === 'en'"
+                                    [class.dark:bg-white]="reportLanguage() === 'en'"
+                                    [class.dark:text-zinc-950]="reportLanguage() === 'en'"
+                                    [class.text-zinc-600]="reportLanguage() !== 'en'"
+                                    [class.hover:text-zinc-950]="reportLanguage() !== 'en'"
+                                    [class.dark:text-zinc-400]="reportLanguage() !== 'en'"
+                                    [class.dark:hover:text-white]="reportLanguage() !== 'en'"
+                                    (click)="setReportLanguage('en')"
+                                >EN</button>
+                            </div>
+                            @if (isLayoutStep() && renderMode() === 'builder') {
+                                <button
+                                    #reportThemeTrigger
+                                    id="studio-report-theme-trigger"
+                                    type="button"
+                                    popovertarget="studio-report-theme-popover"
+                                    class="sr-theme-trigger inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                    [attr.aria-expanded]="reportThemePopoverOpen()"
+                                    [attr.aria-controls]="'studio-report-theme-popover'"
+                                    data-testid="studio-report-theme-trigger"
+                                    (click)="onReportThemeTriggerClick($event, reportThemePopover)"
+                                >
+                                    <mat-icon class="!h-4 !w-4 !text-[18px]">palette</mat-icon>
+                                    <span>{{ t('reportTheme.title') }}</span>
+                                    @if (hasActiveReportTheme()) {
+                                        <span class="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                            <span
+                                                class="h-2 w-2 rounded-full border border-black/15 dark:border-white/25"
+                                                [style.background-color]="themeTokens().accent"
+                                                aria-hidden="true"
+                                            ></span>
+                                            <span>{{ t('reportTheme.names.' + reportTheme()) }}</span>
+                                        </span>
+                                    }
+                                </button>
+                                <div
+                                    #reportThemePopover
+                                    id="studio-report-theme-popover"
+                                    popover="auto"
+                                    class="sr-theme-popover"
+                                    [class.sr-theme-popover--fallback-open]="reportThemePopoverOpen()"
+                                    (toggle)="onReportThemePopoverToggle($event)"
+                                    (click)="$event.stopPropagation()"
+                                >
+                                    <report-theme-panel
+                                        [popoverMode]="true"
+                                        [hasActiveTheme]="hasActiveReportTheme()"
+                                        [themeId]="reportTheme()"
+                                        [tokens]="themeTokens()"
+                                        [score]="scoreSettings()"
+                                        [profiles]="scoreProfiles()"
+                                        [blockConfig]="selectedThemeConfig()"
+                                        [blockKind]="selectedThemeBlockKind()"
+                                        [canUngroup]="hasThemeBlocks()"
+                                        (themeSelected)="onThemePickedFromPopover($event, reportThemePopover, false)"
+                                        (starterRequested)="onThemePickedFromPopover($event, reportThemePopover, true)"
+                                        (localeChange)="setReportLanguage($event)"
+                                        (ungroupRequested)="ungroupThemedLayout()"
+                                        (tokensChange)="onThemeTokens($event)"
+                                        (scoreChange)="onScoreSettings($event)"
+                                        (addBlock)="addThemeBlock($event)"
+                                        (configChange)="onThemeBlockConfig($event)"
+                                        (logoRejected)="onThemeLogoRejected()"
+                                        (closeRequested)="closeReportThemePopover(reportThemePopover)"
+                                    />
+                                </div>
+                            }
+                            @if (!isLayoutStep() || renderMode() === 'builder') {
+                                <button
+                                    type="button"
+                                    class="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                    (click)="openLayoutPageEditor($event)"
+                                >
+                                    <mat-icon class="!h-4 !w-4 !text-[18px]">tune</mat-icon>
+                                    <span>{{ t('smartReport.documentSettings') }}</span>
+                                </button>
+                            }
                             <button
                                 type="button"
-                                class="inline-flex h-9 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-3 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-60"
+                                class="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-zinc-950 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-zinc-800 disabled:opacity-60 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
                                 [disabled]="isSavingLayout()"
                                 (click)="saveLayoutTemplate()"
                             >
-                                <mat-icon class="!h-5 !w-5 !text-[20px]">save</mat-icon>
-                                {{ t('smartReport.saveTemplate') }}
+                                <mat-icon class="!h-4 !w-4 !text-[18px]">save</mat-icon>
+                                <span>{{ t('smartReport.saveTemplate') }}</span>
                             </button>
                             @if (mode() === 'batch') {
                                 <button
                                     type="button"
-                                    class="inline-flex h-9 items-center justify-center rounded-xl bg-stone-950 px-3 text-sm font-medium text-white disabled:opacity-60 dark:bg-white dark:text-gray-950"
+                                    class="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-zinc-300 bg-zinc-100 px-3 text-xs font-semibold text-zinc-900 transition hover:bg-zinc-200 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
                                     [disabled]="isSavingLayout()"
                                     (click)="saveLayoutAndGenerate()"
                                 >
@@ -365,7 +392,7 @@
                                 #studioMoreTrigger
                                 id="studio-template-actions-trigger"
                                 type="button"
-                                class="sr-action-menu-trigger inline-flex h-9 w-9 items-center justify-center rounded-xl border border-stone-200 text-stone-700 transition hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
+                                class="sr-action-menu-trigger inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                                 aria-haspopup="menu"
                                 aria-expanded="false"
                                 [attr.commandfor]="'studio-template-actions-menu'"
@@ -398,7 +425,7 @@
                                         [disabled]="isSavingLayout() || isDuplicatingTemplate() || isDeletingTemplate()"
                                         (click)="duplicateLayoutTemplate(studioMoreMenu)"
                                     >
-                                        <mat-icon class="!h-4 !w-4 !text-[18px] text-stone-500 dark:text-stone-400">file_copy</mat-icon>
+                                        <mat-icon class="!h-4 !w-4 !text-[18px] text-zinc-500 dark:text-zinc-400">file_copy</mat-icon>
                                         <span>{{
                                             t(isDuplicatingTemplate() ? 'visitaGuide.templateDuplicating' : 'visitaGuide.templateDuplicate')
                                         }}</span>
@@ -424,6 +451,123 @@
                         </div>
                     }
                 </div>
+
+                <!-- Row 2 (Report Studio Sub-bar): Step switcher + ID chips (<xl) + History/Layout quick actions -->
+                @if (isReportStudio()) {
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200/70 pt-2 dark:border-zinc-800/80">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div
+                                class="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl border border-zinc-200/90 bg-zinc-100/80 p-0.5 dark:border-zinc-800 dark:bg-zinc-950"
+                                role="tablist"
+                                [attr.aria-label]="t('visitaGuide.brand')"
+                            >
+                                @for (studio of reportStudioSteps; track studio.key; let index = $index) {
+                                    <button
+                                        type="button"
+                                        role="tab"
+                                        [attr.aria-selected]="reportStudioStep() === studio.key"
+                                        (click)="goToReportStudioStep(studio.key)"
+                                        class="inline-flex h-full shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition-colors"
+                                        [class.bg-white]="reportStudioStep() === studio.key"
+                                        [class.text-zinc-950]="reportStudioStep() === studio.key"
+                                        [class.shadow-sm]="reportStudioStep() === studio.key"
+                                        [class.dark:bg-zinc-800]="reportStudioStep() === studio.key"
+                                        [class.dark:text-white]="reportStudioStep() === studio.key"
+                                        [class.text-zinc-500]="reportStudioStep() !== studio.key"
+                                        [class.hover:text-zinc-900]="reportStudioStep() !== studio.key"
+                                        [class.dark:text-zinc-400]="reportStudioStep() !== studio.key"
+                                        [class.dark:hover:text-zinc-100]="reportStudioStep() !== studio.key"
+                                    >
+                                        <span
+                                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold"
+                                            [ngClass]="
+                                                reportStudioStep() === studio.key
+                                                    ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
+                                                    : 'bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
+                                            "
+                                        >
+                                            {{ index + 1 }}
+                                        </span>
+                                        <span>{{ t(studio.labelKey) }}</span>
+                                    </button>
+                                }
+                            </div>
+
+                            @if (reportStudioTemplateId(); as tplId) {
+                                <button
+                                    type="button"
+                                    (click)="copyStudioId(t('smartReportKit.templateIdLabel'), tplId)"
+                                    class="inline-flex xl:hidden shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1 text-[11px] font-mono text-zinc-600 transition hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-300"
+                                    [matTooltip]="t('smartReportKit.templateIdLabel') + ': ' + tplId"
+                                >
+                                    <span class="font-sans text-zinc-400">Tpl:</span>
+                                    <span class="max-w-[76px] truncate">{{ tplId }}</span>
+                                    <mat-icon class="!h-3 !w-3 !text-[12px]">content_copy</mat-icon>
+                                </button>
+                            }
+                            @if (reportStudioConfigId(); as cfgId) {
+                                <button
+                                    type="button"
+                                    (click)="copyStudioId(t('smartReportKit.configIdLabel'), cfgId)"
+                                    class="inline-flex xl:hidden shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1 text-[11px] font-mono text-zinc-600 transition hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-300"
+                                    [matTooltip]="t('smartReportKit.configIdLabel') + ': ' + cfgId"
+                                >
+                                    <span class="font-sans text-zinc-400">Cfg:</span>
+                                    <span class="max-w-[76px] truncate">{{ cfgId }}</span>
+                                    <mat-icon class="!h-3 !w-3 !text-[12px]">content_copy</mat-icon>
+                                </button>
+                            }
+                        </div>
+
+                        @if (isLayoutStep() && renderMode() === 'builder') {
+                            <div
+                                class="flex shrink-0 items-center gap-1"
+                                role="toolbar"
+                                [attr.aria-label]="t('visitaGuide.layoutUndo')"
+                            >
+                                <button
+                                    type="button"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                    [disabled]="!canUndoLayout()"
+                                    [matTooltip]="t('visitaGuide.layoutUndo')"
+                                    [attr.aria-label]="t('visitaGuide.layoutUndo')"
+                                    (click)="undoLayout()"
+                                >
+                                    <mat-icon class="!h-[18px] !w-[18px] !text-[18px]">undo</mat-icon>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                    [disabled]="!canRedoLayout()"
+                                    [matTooltip]="t('visitaGuide.layoutRedo')"
+                                    [attr.aria-label]="t('visitaGuide.layoutRedo')"
+                                    (click)="redoLayout()"
+                                >
+                                    <mat-icon class="!h-[18px] !w-[18px] !text-[18px]">redo</mat-icon>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                    [disabled]="!canCopySelectedLayout()"
+                                    [matTooltip]="t('visitaGuide.layoutCopyBlock')"
+                                    [attr.aria-label]="t('visitaGuide.layoutCopyBlock')"
+                                    (click)="copySelectedLayoutSection()"
+                                >
+                                    <mat-icon class="!h-[18px] !w-[18px] !text-[18px]">content_copy</mat-icon>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                    [matTooltip]="t('visitaGuide.layoutAddAll')"
+                                    [attr.aria-label]="t('visitaGuide.layoutAddAll')"
+                                    (click)="addAllCardsToLayout()"
+                                >
+                                    <mat-icon class="!h-[18px] !w-[18px] !text-[18px]">playlist_add</mat-icon>
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
 
                 @if (isReportStudio()) {
                     <div
@@ -837,12 +981,16 @@
                                 [paramFilterFields]="availableRequiredParamFilters()"
                                 [activeParamFilters]="requiredParamFilters()"
                                 [selectedCountries]="countryNames()"
+                                [selectedEntities]="entities()"
+                                [reportLocale]="reportLanguage()"
                                 [stepPayloads]="flowStepPayloads()"
                                 (queryChange)="endpointSearchQuery.set($event)"
                                 (chainChange)="setEndpointChain($event)"
                                 (graphChange)="setFlowGraph($event)"
                                 [continueKey]="flowContinueKey()"
                                 (continueChain)="confirmEndpoints()"
+                                (reportLocaleChange)="setReportLanguage($event)"
+                                (previewSample)="previewEndpointsWithSample()"
                                 (toggleParamFilter)="toggleRequiredParamFilter($event)"
                                 (clearParamFilters)="clearRequiredParamFilters()"
                                 (hoverEnter)="onEndpointCardEnter($event.feature, $event.event)"
@@ -1292,13 +1440,24 @@
                             @if (consultError()) {
                                 <p class="mb-3 text-sm text-red-600 dark:text-red-400">{{ consultError() }}</p>
                             }
-                            @for (field of inputFields(); track field.key) {
+                            <ng-template #guideInputField let-field="field">
                                 <label class="mt-4 block text-sm font-medium text-stone-800 first:mt-0 dark:text-stone-100" [attr.for]="'guide-' + field.key">{{
                                     field.labelText
                                         ? t(field.labelKey, { field: field.labelText })
                                         : t(field.labelKey)
-                                }}@if (field.required) {<span class="ml-0.5 text-orange-600 dark:text-orange-400">*</span>}</label>
-                                @if (field.options?.length) {
+                                }}@if (field.required) {<span class="ml-0.5 text-rose-600 dark:text-rose-400">*</span>}</label>
+                                @if (field.inputType === 'boolean') {
+                                    <select
+                                        [id]="'guide-' + field.key"
+                                        class="mt-2 w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-base text-stone-950 outline-none focus:border-stone-950 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                                        [ngModel]="fieldValue(field.key)"
+                                        (ngModelChange)="setFieldValue(field.key, $event)"
+                                    >
+                                        <option value="">{{ t(field.placeholderKey) }}</option>
+                                        <option value="true">{{ t('visitaGuide.paramFieldYes') }}</option>
+                                        <option value="false">{{ t('visitaGuide.paramFieldNo') }}</option>
+                                    </select>
+                                } @else if (field.options?.length) {
                                     <select
                                         [id]="'guide-' + field.key"
                                         class="mt-2 w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-base text-stone-950 outline-none focus:border-stone-950 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
@@ -1315,12 +1474,46 @@
                                         [id]="'guide-' + field.key"
                                         type="text"
                                         class="mt-2 w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-base text-stone-950 outline-none focus:border-stone-950 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
-                                        [placeholder]="t(field.placeholderKey)"
+                                        [placeholder]="field.dateFormat ? field.dateFormat : t(field.placeholderKey)"
                                         [ngModel]="fieldValue(field.key)"
                                         (ngModelChange)="setFieldValue(field.key, $event)"
                                         (keyup.enter)="consultThenReturnToLayout() ? submitLayoutConsult() : goNext()"
                                     />
                                 }
+                                @if (field.dateFormat || field.usedBy?.length || field.hintText) {
+                                    <p class="mt-1.5 text-xs text-stone-500 dark:text-stone-400">
+                                        @if (field.dateFormat) {
+                                            <span>{{ t('visitaGuide.paramFieldDateFormatHint', { format: field.dateFormat }) }}</span>
+                                        }
+                                        @if (field.dateFormat && field.usedBy?.length) {
+                                            <span> · </span>
+                                        }
+                                        @if (field.usedBy?.length) {
+                                            <span>{{ t('visitaGuide.paramFieldUsedBy', { endpoints: field.usedBy.join(', ') }) }}</span>
+                                        }
+                                        @if (field.hintText) {
+                                            @if (field.dateFormat || field.usedBy?.length) {
+                                                <span> · </span>
+                                            }
+                                            <span>{{ field.hintText }}</span>
+                                        }
+                                    </p>
+                                }
+                            </ng-template>
+                            @for (field of requiredInputFields().length ? requiredInputFields() : inputFields(); track field.key) {
+                                <ng-container [ngTemplateOutlet]="guideInputField" [ngTemplateOutletContext]="{ field: field }"></ng-container>
+                            }
+                            @if (requiredInputFields().length && optionalInputFields().length) {
+                                <details class="mt-5 rounded-xl border border-stone-200/80 bg-stone-50/70 px-4 py-3 dark:border-gray-800 dark:bg-gray-900/50">
+                                    <summary class="cursor-pointer select-none text-xs font-semibold text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white">
+                                        {{ t('visitaGuide.optionalInputFields', { count: optionalInputFields().length }) }}
+                                    </summary>
+                                    <div class="mt-3">
+                                        @for (field of optionalInputFields(); track field.key) {
+                                            <ng-container [ngTemplateOutlet]="guideInputField" [ngTemplateOutletContext]="{ field: field }"></ng-container>
+                                        }
+                                    </div>
+                                </details>
                             }
                             <button
                                 type="button"
@@ -1381,7 +1574,7 @@
                                             class="mt-2 inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold"
                                             [ngClass]="
                                                 executor() === 'browser'
-                                                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200'
+                                                    ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200'
                                                     : 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200'
                                             "
                                         >
@@ -1390,16 +1583,16 @@
                                     </div>
                                 </div>
                                 @if (consultGate() !== 'idle') {
-                                    <div class="mt-4 h-2 overflow-hidden rounded-full bg-stone-100 dark:bg-gray-800">
+                                    <div class="mt-4 h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
                                         <div
-                                            class="h-full rounded-full bg-sky-500 transition-all duration-300"
+                                            class="h-full rounded-full bg-blue-600 transition-all duration-300"
                                             [style.width.%]="consultProgress().percent"
                                         ></div>
                                     </div>
                                 }
                                 <p
                                     class="mt-3 text-sm"
-                                    [ngClass]="executor() === 'browser' ? 'text-amber-800 dark:text-amber-200' : 'text-sky-800 dark:text-sky-200'"
+                                    [ngClass]="executor() === 'browser' ? 'text-indigo-800 dark:text-indigo-200' : 'text-sky-800 dark:text-sky-200'"
                                 >
                                     {{ t(executor() === 'browser' ? 'createBatchConfig.runModeSyncWarningBody' : 'createBatchConfig.runModeAsyncWarningBody') }}
                                 </p>
@@ -1559,30 +1752,31 @@
                                 [class.dark:border-emerald-800]="card.status === 'ok'"
                                 [class.border-red-300]="card.status === 'failed'"
                                 [class.dark:border-red-800]="card.status === 'failed'"
-                                [class.border-amber-300]="card.status === 'skipped'"
-                                [class.border-stone-200]="card.status === 'empty'"
-                                [class.dark:border-gray-800]="card.status === 'empty' || card.status === 'skipped'"
+                                [class.border-indigo-300]="card.status === 'skipped'"
+                                [class.border-zinc-200]="card.status === 'empty'"
+                                [class.dark:border-zinc-800]="card.status === 'empty'"
+                                [class.dark:border-indigo-800]="card.status === 'skipped'"
                             >
                                 <div class="flex items-start justify-between gap-3">
-                                    <h2 class="min-w-0 break-words text-sm font-semibold text-stone-950 dark:text-white">{{ card.label }}</h2>
+                                    <h2 class="min-w-0 break-words text-sm font-semibold text-zinc-900 dark:text-white">{{ card.label }}</h2>
                                     <span
                                         class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
                                         [class.bg-emerald-100]="card.status === 'ok'"
                                         [class.text-emerald-800]="card.status === 'ok'"
-                                        [class.bg-red-100]="card.status === 'failed'"
-                                        [class.text-red-800]="card.status === 'failed'"
-                                        [class.bg-amber-100]="card.status === 'skipped'"
-                                        [class.text-amber-900]="card.status === 'skipped'"
-                                        [class.bg-stone-100]="card.status === 'empty'"
-                                        [class.text-stone-600]="card.status === 'empty'"
+                                        [class.bg-rose-100]="card.status === 'failed'"
+                                        [class.text-rose-800]="card.status === 'failed'"
+                                        [class.bg-indigo-100]="card.status === 'skipped'"
+                                        [class.text-indigo-800]="card.status === 'skipped'"
+                                        [class.bg-zinc-100]="card.status === 'empty'"
+                                        [class.text-zinc-600]="card.status === 'empty'"
                                         >{{ t(resultStatusKey(card.status)) }}</span
                                     >
                                 </div>
                                 @if (card.error) {
-                                    <p class="mt-2 break-words [overflow-wrap:anywhere] text-sm text-red-600 dark:text-red-400">{{ card.error }}</p>
+                                    <p class="mt-2 break-words [overflow-wrap:anywhere] text-sm text-rose-600 dark:text-rose-400">{{ card.error }}</p>
                                 }
                                 @if (card.skipMessage && !card.error) {
-                                    <p class="mt-2 break-words [overflow-wrap:anywhere] text-sm text-amber-800 dark:text-amber-300">{{ card.skipMessage }}</p>
+                                    <p class="mt-2 break-words [overflow-wrap:anywhere] text-sm text-indigo-800 dark:text-indigo-300">{{ card.skipMessage }}</p>
                                 }
                                 @if (!card.hasData && !card.error && !card.skipMessage) {
                                     <p class="mt-2 text-sm text-stone-500">{{ t('visitaGuide.resultStatusEmpty') }}</p>
@@ -1695,8 +1889,8 @@
                                             [class.text-emerald-800]="status === 'ok'"
                                             [class.bg-red-100]="status === 'failed'"
                                             [class.text-red-800]="status === 'failed'"
-                                            [class.bg-amber-100]="status === 'skipped'"
-                                            [class.text-amber-900]="status === 'skipped'"
+                                            [class.bg-indigo-100]="status === 'skipped'"
+                                            [class.text-indigo-800]="status === 'skipped'"
                                             [class.bg-stone-100]="status === 'empty'"
                                             [class.text-stone-600]="status === 'empty'"
                                             >{{ t(resultStatusKey(status)) }}</span
@@ -1716,6 +1910,70 @@
                         </button>
                     }
                     @case ('template') {
+                        <div class="mb-5 grid gap-3 sm:grid-cols-2" data-testid="design-mode-chooser">
+                            <button
+                                type="button"
+                                class="flex flex-col gap-1.5 rounded-2xl border p-4 text-left transition"
+                                [ngClass]="
+                                    renderMode() === 'system_dossier'
+                                        ? 'border-zinc-950 bg-zinc-950 text-white shadow-sm dark:border-white dark:bg-white dark:text-zinc-950'
+                                        : 'border-zinc-200 bg-white text-zinc-900 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100'
+                                "
+                                (click)="setRenderMode('system_dossier')"
+                                data-testid="choose-mode-system"
+                            >
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-sm font-semibold">{{ t('systemDossier.optionATitle') }}</span>
+                                    <span
+                                        class="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                                        [ngClass]="
+                                            renderMode() === 'system_dossier'
+                                                ? 'bg-emerald-500/20 text-emerald-200 dark:text-emerald-700'
+                                                : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                                        "
+                                    >
+                                        {{ t('systemDossier.recommendedBadge') }}
+                                    </span>
+                                </div>
+                                <p
+                                    class="text-xs leading-snug"
+                                    [ngClass]="renderMode() === 'system_dossier' ? 'text-zinc-300 dark:text-zinc-600' : 'text-zinc-500 dark:text-zinc-400'"
+                                >
+                                    {{ t('systemDossier.optionADesc') }}
+                                </p>
+                            </button>
+                            <button
+                                type="button"
+                                class="flex flex-col gap-1.5 rounded-2xl border p-4 text-left transition"
+                                [ngClass]="
+                                    renderMode() === 'builder'
+                                        ? 'border-zinc-950 bg-zinc-950 text-white shadow-sm dark:border-white dark:bg-white dark:text-zinc-950'
+                                        : 'border-zinc-200 bg-white text-zinc-900 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100'
+                                "
+                                (click)="setRenderMode('builder')"
+                                data-testid="choose-mode-builder"
+                            >
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-sm font-semibold">{{ t('systemDossier.optionBTitle') }}</span>
+                                    <span
+                                        class="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                                        [ngClass]="
+                                            renderMode() === 'builder'
+                                                ? 'bg-white/15 text-zinc-100 dark:bg-zinc-900/10 dark:text-zinc-700'
+                                                : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
+                                        "
+                                    >
+                                        {{ t('systemDossier.fullControlBadge') }}
+                                    </span>
+                                </div>
+                                <p
+                                    class="text-xs leading-snug"
+                                    [ngClass]="renderMode() === 'builder' ? 'text-zinc-300 dark:text-zinc-600' : 'text-zinc-500 dark:text-zinc-400'"
+                                >
+                                    {{ t('systemDossier.optionBDesc') }}
+                                </p>
+                            </button>
+                        </div>
                         <p class="text-sm text-stone-500 dark:text-stone-400">{{
                             t(mode() === 'batch' ? 'visitaGuide.templateBatchHint' : 'visitaGuide.templateHint')
                         }}</p>
@@ -2145,6 +2403,12 @@
                                                     {{ t('smartBatchLanding.templatePreviewLoading') }}
                                                 </p>
                                             </div>
+                                        } @else if (preview.renderMode === 'system_dossier') {
+                                            <system-dossier-preview-frame
+                                                [template]="preview"
+                                                [sampleData]="browsePreviewData(preview)"
+                                                [language]="preview.language || reportLanguage()"
+                                            />
                                         } @else {
                                             <report-preview
                                                 [template]="preview"
@@ -2229,9 +2493,55 @@
                     }
                     @case ('preview') {
                         @if (previewTemplate(); as template) {
+                            <div class="mb-3 flex flex-wrap items-center justify-end gap-2">
+                                <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">{{ t('reportTheme.language') }}</span>
+                                <div
+                                    class="inline-flex h-8 shrink-0 items-center rounded-xl border border-zinc-200 bg-zinc-100/80 p-0.5 dark:border-zinc-700 dark:bg-zinc-950"
+                                    role="radiogroup"
+                                    data-testid="preview-report-language-toggle"
+                                    [attr.aria-label]="t('reportTheme.language')"
+                                >
+                                    <button
+                                        type="button"
+                                        role="radio"
+                                        [attr.aria-checked]="reportLanguage() === 'es'"
+                                        class="inline-flex h-6 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition"
+                                        [class.bg-zinc-950]="reportLanguage() === 'es'"
+                                        [class.text-white]="reportLanguage() === 'es'"
+                                        [class.shadow-sm]="reportLanguage() === 'es'"
+                                        [class.dark:bg-white]="reportLanguage() === 'es'"
+                                        [class.dark:text-zinc-950]="reportLanguage() === 'es'"
+                                        [class.text-zinc-600]="reportLanguage() !== 'es'"
+                                        [class.dark:text-zinc-400]="reportLanguage() !== 'es'"
+                                        (click)="setReportLanguage('es')"
+                                    >ES</button>
+                                    <button
+                                        type="button"
+                                        role="radio"
+                                        [attr.aria-checked]="reportLanguage() === 'en'"
+                                        class="inline-flex h-6 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition"
+                                        [class.bg-zinc-950]="reportLanguage() === 'en'"
+                                        [class.text-white]="reportLanguage() === 'en'"
+                                        [class.shadow-sm]="reportLanguage() === 'en'"
+                                        [class.dark:bg-white]="reportLanguage() === 'en'"
+                                        [class.dark:text-zinc-950]="reportLanguage() === 'en'"
+                                        [class.text-zinc-600]="reportLanguage() !== 'en'"
+                                        [class.dark:text-zinc-400]="reportLanguage() !== 'en'"
+                                        (click)="setReportLanguage('en')"
+                                    >EN</button>
+                                </div>
+                            </div>
+                            @if (renderMode() === 'system_dossier') {
+                                <system-dossier-preview-frame
+                                    [template]="template"
+                                    [sampleData]="previewData()"
+                                    [language]="reportLanguage()"
+                                />
+                            } @else {
                             <report-preview
                                 [template]="template"
                                 [fullContent]="true"
+                                [reportLocale]="reportLanguage()"
                                 [previewData]="previewData()"
                                 [primaryColor]="primaryColor()"
                                 [pageBackgroundColor]="pageBackgroundColor()"
@@ -2274,6 +2584,7 @@
                                 [hiddenLayerIds]="layoutHiddenLayerIds()"
                                 [bodyTopPadding]="template.bodyTopPadding ?? 0"
                             ></report-preview>
+                            }
                         } @else {
                             <p class="text-sm text-stone-500">{{ t('visitaGuide.needTemplate') }}</p>
                         }
@@ -2286,43 +2597,70 @@
                         </button>
                     }
                     @case ('layout') {
-                        <report-theme-panel
-                            [themeId]="reportTheme()"
-                            [tokens]="themeTokens()"
-                            [score]="scoreSettings()"
-                            [profiles]="scoreProfiles()"
-                            [blockConfig]="selectedThemeConfig()"
-                            [blockKind]="selectedThemeBlockKind()"
-                            [canUngroup]="hasThemeBlocks()"
-                            (themeSelected)="applyReportTheme($event)"
-                            (starterRequested)="applyReportTheme($event, true)"
-                            (ungroupRequested)="ungroupThemedLayout()"
-                            (tokensChange)="onThemeTokens($event)"
-                            (scoreChange)="onScoreSettings($event)"
-                            (addBlock)="addThemeBlock($event)"
-                            (configChange)="onThemeBlockConfig($event)"
-                            (logoRejected)="onThemeLogoRejected()"
-                        />
-                        <div class="mt-3 grid gap-3 lg:grid-cols-[172px_minmax(0,1fr)]">
-                            <div
-                                cdkDropList
-                                id="visita-layout-data"
-                                [cdkDropListConnectedTo]="['visita-layout-canvas']"
-                                [cdkDropListSortingDisabled]="true"
-                                class="flex max-h-[70vh] flex-col gap-1 overflow-y-auto"
-                            >
-                                <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+                        @if (renderMode() === 'system_dossier') {
+                            <system-dossier-studio
+                                [template]="previewTemplate() || {}"
+                                [sampleData]="previewData()"
+                                [branding]="systemBranding()"
+                                [language]="reportLanguage() === 'en' ? 'en' : 'es'"
+                                [isSimulated]="designSource() === 'simulated'"
+                                [saving]="isSavingLayout()"
+                                [downloadingSample]="isGenerating()"
+                                [estimatedLookupCostUsd]="estimatedLookupCostUsd()"
+                                (brandingChange)="onSystemBrandingChange($event)"
+                                (languageChange)="setReportLanguage($event)"
+                                (modeSwitch)="setRenderMode($event)"
+                                (saveRequested)="saveLayoutTemplate()"
+                                (downloadSampleRequested)="generatePdf()"
+                                (continueRequested)="goNext()"
+                            />
+                        } @else {
+                        <div class="grid gap-3 lg:grid-cols-[224px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)]">
+                            <div class="flex max-h-[70vh] flex-col gap-2 overflow-y-auto pr-0.5">
+                                <div
+                                    class="grid shrink-0 grid-cols-2 rounded-xl border border-zinc-200 bg-zinc-100 p-1 dark:border-zinc-700 dark:bg-zinc-800"
+                                    role="tablist"
+                                    [attr.aria-label]="t('systemDossier.modeSystem') + ' / ' + t('systemDossier.modeBuilder')"
+                                    data-testid="builder-mode-pill"
+                                >
+                                    <button
+                                        type="button"
+                                        role="tab"
+                                        [attr.aria-selected]="false"
+                                        class="cursor-pointer rounded-lg px-2 py-1.5 text-[11px] font-medium text-zinc-600 transition hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+                                        (click)="setRenderMode('system_dossier')"
+                                        data-testid="switch-to-system-dossier"
+                                    >
+                                        {{ t('systemDossier.modeSystem') }}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="tab"
+                                        [attr.aria-selected]="true"
+                                        class="rounded-lg bg-zinc-950 px-2 py-1.5 text-[11px] font-semibold text-white shadow-sm dark:bg-white dark:text-zinc-950"
+                                    >
+                                        {{ t('systemDossier.modeBuilder') }}
+                                    </button>
+                                </div>
+                                <div
+                                    cdkDropList
+                                    id="visita-layout-data"
+                                    [cdkDropListConnectedTo]="['visita-layout-canvas']"
+                                    [cdkDropListSortingDisabled]="true"
+                                    class="flex flex-col gap-1.5"
+                                >
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                                     {{ t('visitaGuide.layoutDataTitle') }}
                                 </p>
-                                <p class="text-[11px] text-stone-400">{{ t('visitaGuide.layoutEditorHint') }}</p>
+                                <p class="text-[11px] leading-snug text-zinc-500 dark:text-zinc-400">{{ t('visitaGuide.layoutEditorHint') }}</p>
                                 @if (designSource() === 'simulated' && simulatedBannerOpen()) {
-                                    <div class="flex items-start gap-1 rounded-lg bg-emerald-50 px-1.5 py-1 dark:bg-emerald-950/40">
-                                        <p class="min-w-0 flex-1 text-[11px] leading-relaxed text-emerald-800 dark:text-emerald-200">
+                                    <div class="flex items-start gap-1.5 rounded-xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50/90 via-blue-50/70 to-white px-2 py-1.5 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-blue-950/30 dark:to-zinc-900">
+                                        <p class="min-w-0 flex-1 text-[11px] leading-relaxed text-zinc-800 dark:text-zinc-200">
                                             {{ t('visitaGuide.simulatedBanner') }}
                                         </p>
                                         <button
                                             type="button"
-                                            class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-emerald-800 hover:bg-emerald-100 dark:text-emerald-200 dark:hover:bg-emerald-900"
+                                            class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-zinc-600 hover:bg-zinc-200/70 dark:text-zinc-300 dark:hover:bg-zinc-800"
                                             [attr.aria-label]="t('visitaGuide.simulatedBannerClose')"
                                             (click)="dismissSimulatedBanner()"
                                         >
@@ -2342,28 +2680,28 @@
                                         (click)="navigateToConsultCard(card)"
                                         (keydown.enter)="navigateToConsultCard(card)"
                                         (keydown.space)="$event.preventDefault(); navigateToConsultCard(card)"
-                                        class="cursor-pointer rounded-lg border px-1.5 py-1 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+                                        class="cursor-pointer rounded-xl border px-2 py-1.5 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100"
                                         [ngClass]="[
                                             isConsultCardActive(card.sequence)
-                                                ? 'border-l-4 border-l-indigo-600 border-indigo-400 bg-indigo-50/70 shadow-sm dark:border-l-indigo-400 dark:border-indigo-500/80 dark:bg-indigo-950/50'
+                                                ? 'border-l-4 border-l-zinc-950 border-zinc-300 bg-zinc-100/90 shadow-sm dark:border-l-white dark:border-zinc-600 dark:bg-zinc-800/80'
                                                 : card.status === 'ok'
-                                                  ? 'border-emerald-300 bg-white hover:bg-stone-50 dark:border-emerald-800/70 dark:bg-gray-900/70 dark:hover:bg-gray-800/80'
+                                                  ? 'border-emerald-200/90 bg-white hover:border-zinc-300 hover:bg-zinc-50 dark:border-emerald-900/60 dark:bg-zinc-900 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/80'
                                                   : card.status === 'failed'
-                                                    ? 'border-red-300 bg-white hover:bg-stone-50 dark:border-red-800/70 dark:bg-gray-900/70 dark:hover:bg-gray-800/80'
-                                                    : 'border-stone-200 bg-white hover:bg-stone-50 dark:border-gray-700/80 dark:bg-gray-900/70 dark:hover:bg-gray-800/80'
+                                                    ? 'border-rose-200/90 bg-white hover:border-rose-300 hover:bg-zinc-50 dark:border-rose-900/60 dark:bg-zinc-900 dark:hover:bg-zinc-800/80'
+                                                    : 'border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/80'
                                         ]"
                                     >
-                                        <div class="flex items-center gap-0.5">
+                                        <div class="flex items-center gap-1">
                                             <span
                                                 class="h-1.5 w-1.5 shrink-0 rounded-full"
                                                 [class.bg-emerald-500]="card.status === 'ok'"
-                                                [class.bg-red-500]="card.status === 'failed'"
-                                                [class.bg-stone-300]="card.status === 'empty' || card.status === 'skipped'"
+                                                [class.bg-rose-500]="card.status === 'failed'"
+                                                [class.bg-zinc-300]="card.status === 'empty' || card.status === 'skipped'"
                                                 [matTooltip]="t(resultStatusKey(card.status))"
                                                 [attr.aria-label]="t(resultStatusKey(card.status))"
                                             ></span>
                                             <span
-                                                class="min-w-0 flex-1 truncate text-xs text-stone-950 dark:text-white"
+                                                class="min-w-0 flex-1 truncate text-xs text-zinc-950 dark:text-zinc-50"
                                                 [class.font-semibold]="isConsultCardActive(card.sequence)"
                                                 [class.font-medium]="!isConsultCardActive(card.sequence)"
                                                 [matTooltip]="layoutConsultTooltip(card)"
@@ -2372,11 +2710,11 @@
                                             >{{ card.label }}</span>
                                             @if (cardFirstPage(card.sequence); as pageNum) {
                                                 <span
-                                                    class="shrink-0 rounded px-1 py-0.5 text-[10px] font-semibold"
+                                                    class="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold"
                                                     [ngClass]="
                                                         isConsultCardActive(card.sequence)
-                                                            ? 'bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white'
-                                                            : 'bg-stone-100 text-stone-700 dark:bg-gray-800 dark:text-stone-300'
+                                                            ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
+                                                            : 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
                                                     "
                                                 >
                                                     P.{{ pageNum }}
@@ -2384,7 +2722,7 @@
                                             }
                                             <button
                                                 type="button"
-                                                class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-stone-500 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-gray-800"
+                                                class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                                                 [matTooltip]="t('visitaGuide.endpointInfoOpen')"
                                                 [attr.aria-label]="t('visitaGuide.endpointInfoOpen')"
                                                 (pointerdown)="$event.stopPropagation()"
@@ -2399,7 +2737,7 @@
                                             >
                                                 <button
                                                     type="button"
-                                                    class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-stone-500 hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40 dark:text-stone-300 dark:hover:bg-gray-800"
+                                                    class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                                                     [disabled]="isCardOnLayout(card.sequence)"
                                                     [attr.aria-label]="t(isCardOnLayout(card.sequence) ? 'visitaGuide.layoutOnCanvas' : 'visitaGuide.layoutAddOne')"
                                                     (pointerdown)="$event.stopPropagation()"
@@ -2411,7 +2749,7 @@
                                             </span>
                                             <button
                                                 type="button"
-                                                class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+                                                class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
                                                 [matTooltip]="t('visitaGuide.layoutRemoveConsult')"
                                                 [attr.aria-label]="t('visitaGuide.layoutRemoveConsult')"
                                                 [disabled]="!canRemoveLayoutConsult() || isRemovingLayoutConsult()"
@@ -2423,15 +2761,15 @@
                                             </button>
                                         </div>
                                         @if (designSource() === 'simulated') {
-                                            <div class="mt-1 flex flex-wrap gap-1" (click)="$event.stopPropagation()">
+                                            <div class="mt-1.5 flex flex-wrap gap-1" (click)="$event.stopPropagation()">
                                                 @for (availability of simulatedAvailabilities; track availability) {
                                                     <button
                                                         type="button"
                                                         class="rounded-md border px-1.5 py-0.5 text-[10px] transition-colors"
                                                         [ngClass]="
                                                             simulatedAvailability(card.sequence) === availability
-                                                                ? 'border-indigo-600 bg-indigo-600 font-medium text-white dark:border-indigo-400 dark:bg-indigo-500/25 dark:text-indigo-100'
-                                                                : 'border-stone-200 text-stone-700 hover:bg-stone-50 dark:border-gray-700 dark:text-stone-300 dark:hover:bg-gray-800'
+                                                                ? 'border-zinc-950 bg-zinc-950 font-semibold text-white dark:border-white dark:bg-white dark:text-zinc-950'
+                                                                : 'border-zinc-200 text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800'
                                                         "
                                                         (click)="setSimulatedAvailability(card.sequence, availability)"
                                                     >
@@ -2441,15 +2779,15 @@
                                             </div>
                                             @if (simulatedSampleHasList(card.sequence)) {
                                                 <div class="mt-1 flex flex-wrap items-center gap-1" (click)="$event.stopPropagation()">
-                                                    <span class="text-[10px] text-stone-500 dark:text-stone-400">{{ t('visitaGuide.simulatedList') }}</span>
+                                                    <span class="text-[10px] text-zinc-500 dark:text-zinc-400">{{ t('visitaGuide.simulatedList') }}</span>
                                                     @for (size of simulatedListSizes; track size) {
                                                         <button
                                                             type="button"
                                                             class="rounded-md border px-1.5 py-0.5 text-[10px] transition-colors"
                                                             [ngClass]="
                                                                 simulatedListSize(card.sequence) === size
-                                                                    ? 'border-indigo-600 bg-indigo-600 font-medium text-white dark:border-indigo-400 dark:bg-indigo-500/25 dark:text-indigo-100'
-                                                                    : 'border-stone-200 text-stone-700 hover:bg-stone-50 dark:border-gray-700 dark:text-stone-300 dark:hover:bg-gray-800'
+                                                                    ? 'border-zinc-950 bg-zinc-950 font-semibold text-white dark:border-white dark:bg-white dark:text-zinc-950'
+                                                                    : 'border-zinc-200 text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800'
                                                             "
                                                             [matTooltip]="t('visitaGuide.simulatedListHint', { count: size })"
                                                             (click)="setSimulatedListSize(card.sequence, simulatedListSize(card.sequence) === size ? null : size)"
@@ -2463,7 +2801,7 @@
                                         @if (card.status !== 'ok' && mode() === 'single' && designSource() !== 'simulated') {
                                             <button
                                                 type="button"
-                                                class="mt-1 block text-[10px] font-medium text-indigo-700 underline-offset-2 hover:underline dark:text-indigo-300"
+                                                class="mt-1 block text-[10px] font-semibold text-zinc-900 underline underline-offset-2 hover:text-zinc-600 dark:text-zinc-200 dark:hover:text-white"
                                                 (click)="loadLayoutConsultData(); $event.stopPropagation()"
                                             >
                                                 {{ t('visitaGuide.layoutAddData') }}
@@ -2473,17 +2811,18 @@
                                 }
                                 <button
                                     type="button"
-                                    class="mt-1 flex min-h-8 w-full items-center justify-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-2 py-1 text-[11px] font-semibold text-indigo-800 transition hover:border-indigo-500 hover:bg-indigo-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-indigo-400/60 dark:bg-indigo-950/40 dark:text-indigo-100 dark:hover:border-indigo-300 dark:hover:bg-indigo-900/70 dark:hover:text-white"
+                                    class="mt-1 flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-800 transition hover:border-zinc-950 hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
                                     (click)="openLayoutAddConsultDialog()"
                                 >
-                                    <mat-icon class="!h-4 !w-4 !text-[16px]">add_circle</mat-icon>
-                                    {{ t('visitaGuide.layoutAddConsult') }}
+                                    <mat-icon class="!h-4 !w-4 !text-[16px]">add_circle_outline</mat-icon>
+                                    <span>{{ t('visitaGuide.layoutAddConsult') }}</span>
                                 </button>
+                                </div>
                             </div>
 
                             <div class="min-w-0">
                             <div
-                                class="mb-2 flex flex-wrap items-center gap-0.5 overflow-visible rounded-xl border border-stone-200 bg-white px-1.5 py-1 shadow-sm dark:border-gray-700 dark:bg-gray-900"
+                                class="mb-2 flex flex-wrap items-center gap-0.5 overflow-visible rounded-xl border border-zinc-200/90 bg-white px-1.5 py-1 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
                             >
                                 <button
                                     type="button"
@@ -2766,8 +3105,8 @@
                                     class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors"
                                     [ngClass]="
                                         layoutLayersPanelOpen()
-                                            ? 'border-purple-300 bg-purple-50 text-purple-700 dark:border-indigo-500/60 dark:bg-indigo-950/60 dark:text-indigo-200'
-                                            : 'border-stone-200 text-stone-700 hover:bg-stone-100 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800'
+                                            ? 'border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-indigo-500/60 dark:bg-indigo-950/60 dark:text-indigo-200'
+                                            : 'border-zinc-200 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800'
                                     "
                                     [attr.aria-pressed]="layoutLayersPanelOpen()"
                                     [matTooltip]="t('visitaGuide.layoutLayersTitle')"
@@ -2780,13 +3119,13 @@
                                     </svg>
                                     <span>{{ t('visitaGuide.layoutLayersTitle') }}</span>
                                     <span
-                                        class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
-                                        [class.bg-purple-100]="layoutLayersPanelOpen()"
-                                        [class.text-purple-700]="layoutLayersPanelOpen()"
-                                        [class.bg-stone-100]="!layoutLayersPanelOpen()"
-                                        [class.text-stone-600]="!layoutLayersPanelOpen()"
-                                        [class.dark:bg-gray-800]="!layoutLayersPanelOpen()"
-                                        [class.dark:text-stone-300]="!layoutLayersPanelOpen()"
+                                        class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums"
+                                        [class.bg-indigo-100]="layoutLayersPanelOpen()"
+                                        [class.text-indigo-700]="layoutLayersPanelOpen()"
+                                        [class.bg-zinc-100]="!layoutLayersPanelOpen()"
+                                        [class.text-zinc-600]="!layoutLayersPanelOpen()"
+                                        [class.dark:bg-zinc-800]="!layoutLayersPanelOpen()"
+                                        [class.dark:text-zinc-300]="!layoutLayersPanelOpen()"
                                     >
                                         {{ layoutLayers().length }}
                                     </span>
@@ -2817,6 +3156,7 @@
                                     <report-preview
                                         #layoutEditorPreview
                                         [template]="template"
+                                        [reportLocale]="reportLanguage()"
                                         [previewData]="previewData()"
                                         [primaryColor]="primaryColor()"
                                         [pageBackgroundColor]="pageBackgroundColor()"
@@ -2938,14 +3278,14 @@
                                     </div>
 
                                     <!-- Segmented filter switch -->
-                                    <div class="mt-2 flex rounded-lg bg-slate-100 p-0.5 dark:bg-gray-800">
+                                    <div class="mt-2 flex rounded-lg bg-zinc-100 p-0.5 dark:bg-zinc-800">
                                         <button
                                             type="button"
                                             class="flex-1 rounded-md py-1 text-center text-[11px] font-medium transition-colors"
                                             [ngClass]="
                                                 layoutLayersPageFilter() === 'current'
-                                                    ? 'bg-white font-semibold text-[#7145d6] shadow-xs dark:bg-gray-900 dark:text-indigo-300'
-                                                    : 'text-stone-600 dark:text-stone-300'
+                                                    ? 'bg-white font-semibold text-indigo-700 shadow-xs dark:bg-zinc-900 dark:text-indigo-300'
+                                                    : 'text-zinc-600 dark:text-zinc-300'
                                             "
                                             (click)="layoutLayersPageFilter.set('current')"
                                         >
@@ -2956,8 +3296,8 @@
                                             class="flex-1 rounded-md py-1 text-center text-[11px] font-medium transition-colors"
                                             [ngClass]="
                                                 layoutLayersPageFilter() === 'all'
-                                                    ? 'bg-white font-semibold text-[#7145d6] shadow-xs dark:bg-gray-900 dark:text-indigo-300'
-                                                    : 'text-stone-600 dark:text-stone-300'
+                                                    ? 'bg-white font-semibold text-indigo-700 shadow-xs dark:bg-zinc-900 dark:text-indigo-300'
+                                                    : 'text-zinc-600 dark:text-zinc-300'
                                             "
                                             (click)="layoutLayersPageFilter.set('all')"
                                         >
@@ -2982,13 +3322,13 @@
                                                 (mouseleave)="onLockedLayerHover(layer, false)"
                                                 [ngClass]="
                                                     isLayoutLayerSelected(layer)
-                                                        ? 'border-[#7145d6] bg-purple-50/70 shadow-xs ring-1 ring-[#7145d6]/40 dark:border-[#7145d6] dark:bg-purple-950/40 dark:ring-[#7145d6]/40'
-                                                        : 'border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/70 dark:border-gray-700 dark:bg-gray-950 dark:hover:bg-gray-900'
+                                                        ? 'border-indigo-500 bg-indigo-50/70 shadow-xs ring-1 ring-indigo-500/30 dark:border-indigo-400 dark:bg-indigo-950/40 dark:ring-indigo-400/30'
+                                                        : 'border-zinc-200/80 bg-white hover:border-zinc-300 hover:bg-zinc-50/70 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:bg-zinc-900'
                                                 "
                                                 [class.opacity-45]="isLayoutLayerHidden(layer.id)"
                                             >
                                                 <!-- Drag handle -->
-                                                <span cdkDragHandle class="cursor-grab text-slate-400 active:cursor-grabbing">
+                                                <span cdkDragHandle class="cursor-grab text-zinc-400 active:cursor-grabbing">
                                                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                                         <circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/>
                                                         <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
@@ -2997,14 +3337,14 @@
                                                 </span>
 
                                                 <!-- Page pill badge -->
-                                                <span class="inline-flex shrink-0 items-center justify-center rounded bg-slate-100 px-1 py-0.5 text-[9px] font-bold text-slate-600 dark:bg-gray-800 dark:text-slate-300">
+                                                <span class="inline-flex shrink-0 items-center justify-center rounded bg-zinc-100 px-1 py-0.5 text-[9px] font-bold tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                                                     P{{ layer.page }}
                                                 </span>
 
                                                 @if (isRenamingLayoutLayer(layer.id)) {
                                                     <input
                                                         type="text"
-                                                        class="min-w-0 flex-1 rounded border border-[#7145d6] bg-white px-1.5 py-0.5 text-xs text-slate-900 outline-none ring-1 ring-[#7145d6]/30 dark:border-[#7145d6] dark:bg-gray-950 dark:text-white"
+                                                        class="min-w-0 flex-1 rounded border border-indigo-500 bg-white px-1.5 py-0.5 text-xs text-zinc-900 outline-none ring-1 ring-indigo-500/30 dark:border-indigo-400 dark:bg-zinc-950 dark:text-white"
                                                         [attr.data-layer-rename]="layer.id"
                                                         maxlength="80"
                                                         [value]="layer.editValue"
@@ -3057,7 +3397,7 @@
                                                     class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-400 transition-opacity hover:bg-slate-100 hover:text-slate-700 focus:opacity-100 group-hover:opacity-100 dark:hover:bg-gray-800 dark:hover:text-slate-200"
                                                     [class.opacity-100]="isLayoutLayerHidden(layer.id)"
                                                     [class.opacity-0]="!isLayoutLayerHidden(layer.id)"
-                                                    [class.text-amber-600]="isLayoutLayerHidden(layer.id)"
+                                                    [class.text-indigo-600]="isLayoutLayerHidden(layer.id)"
                                                     [attr.aria-pressed]="isLayoutLayerHidden(layer.id)"
                                                     [title]="isLayoutLayerHidden(layer.id) ? 'Mostrar capa' : 'Ocultar capa'"
                                                     (click)="toggleLayoutLayerHidden(layer.id, $event)"
@@ -3098,7 +3438,7 @@
                                                     class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-400 transition-opacity hover:bg-slate-100 hover:text-slate-700 focus:opacity-100 group-hover:opacity-100 dark:hover:bg-gray-800 dark:hover:text-slate-200"
                                                     [class.opacity-100]="isLayoutLayerLocked(layer.id)"
                                                     [class.opacity-0]="!isLayoutLayerLocked(layer.id)"
-                                                    [class.text-amber-600]="isLayoutLayerLocked(layer.id)"
+                                                    [class.text-indigo-600]="isLayoutLayerLocked(layer.id)"
                                                     [attr.aria-pressed]="isLayoutLayerLocked(layer.id)"
                                                     [title]="isLayoutLayerLocked(layer.id) ? 'Desbloquear capa' : 'Bloquear capa'"
                                                     (click)="toggleLayoutLayerLocked(layer.id, $event)"
@@ -4062,16 +4402,16 @@
                                                 </div>
                                             }
                                             @if (selected.type === 'dataTable' && selectedDataTableColumns().length > 0) {
-                                                <p class="mt-3 text-[11px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                                                <p class="mt-3 text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">
                                                     {{ t('visitaGuide.layoutTableColumns') }}
                                                 </p>
-                                                <p class="mt-1 text-[11px] text-stone-400">{{ t('visitaGuide.layoutParamOrder') }}</p>
+                                                <p class="mt-1 text-[11px] text-zinc-400">{{ t('visitaGuide.layoutParamOrder') }}</p>
                                                 <div class="mt-2 max-h-56 space-y-1 overflow-y-auto">
                                                     @for (column of selectedDataTableColumns(); track column.key; let first = $first; let last = $last) {
                                                         <div
-                                                            class="flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 dark:border-amber-900 dark:bg-amber-950/30"
+                                                            class="flex items-center gap-1 rounded-lg border border-blue-200/90 bg-blue-50/70 px-2 py-1 dark:border-blue-900/60 dark:bg-blue-950/30"
                                                             [class.ring-2]="selectedLayoutCellKey() === column.key"
-                                                            [class.ring-amber-500]="selectedLayoutCellKey() === column.key"
+                                                            [class.ring-blue-500]="selectedLayoutCellKey() === column.key"
                                                         >
                                                             <input
                                                                 type="checkbox"
@@ -4118,8 +4458,8 @@
                                                         <div
                                                             cdkDrag
                                                             class="flex cursor-pointer items-center gap-2 rounded-lg border px-2 py-1.5 text-xs text-stone-700 dark:text-stone-200"
-                                                            [class.bg-amber-50]="item.kind === 'table'"
-                                                            [class.dark:bg-amber-950]="item.kind === 'table'"
+                                                            [class.bg-blue-50]="item.kind === 'table'"
+                                                            [class.dark:bg-blue-950]="item.kind === 'table'"
                                                             [class.bg-white]="item.kind !== 'table'"
                                                             [class.dark:bg-gray-950]="item.kind !== 'table'"
                                                             [class.border-indigo-400]="selectedLayoutCellKey() === item.key"
@@ -4141,7 +4481,7 @@
                                                             />
                                                             <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
                                                             @if (item.kind === 'table') {
-                                                                <span class="shrink-0 rounded-md bg-amber-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-950">
+                                                                <span class="shrink-0 rounded-md bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-blue-800 dark:bg-blue-950/70 dark:text-blue-200">
                                                                     {{ t('visitaGuide.layoutParamTable') }}
                                                                 </span>
                                                             }
@@ -4149,37 +4489,37 @@
                                                     }
                                                 </div>
                                             } @else {
-                                                <p class="mt-2 text-[11px] text-stone-400">
+                                                <p class="mt-2 text-[11px] text-zinc-400">
                                                     {{ t('visitaGuide.layoutNoParams') }}
                                                 </p>
                                             }
                                         }
                                         @if (selectedLayoutCellKey(); as cellKey) {
-                                            <div data-layout-control="cell" class="mt-3 rounded-xl border border-violet-300 bg-violet-50 p-3 dark:border-violet-800 dark:bg-violet-950/40">
+                                            <div data-layout-control="cell" class="mt-3 rounded-xl border border-indigo-200/90 bg-indigo-50/70 p-3 dark:border-indigo-800 dark:bg-indigo-950/40">
                                                 <div class="flex items-center justify-between gap-2">
-                                                    <p class="text-[11px] font-semibold uppercase tracking-wider text-violet-800 dark:text-violet-300">
+                                                    <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-800 dark:text-indigo-300">
                                                         {{ t('visitaGuide.layoutCell') }}
                                                     </p>
                                                     <button
                                                         type="button"
-                                                        class="text-[11px] font-medium text-violet-800 underline-offset-4 hover:underline dark:text-violet-300"
+                                                        class="text-[11px] font-medium text-indigo-700 underline-offset-4 hover:underline dark:text-indigo-300"
                                                         (click)="clearSelectedLayoutCell()"
                                                     >
                                                         {{ t('visitaGuide.layoutCellBack') }}
                                                     </button>
                                                 </div>
-                                                <p class="mt-1 truncate text-xs text-stone-600 dark:text-stone-300">{{
+                                                <p class="mt-1 truncate text-xs text-zinc-600 dark:text-zinc-300">{{
                                                     selectedLayoutCellTitle()
                                                 }}</p>
                                                 <ng-container *ngTemplateOutlet="valueRulesButton"></ng-container>
                                                 @if (selectedLayoutTableColumns().length > 0) {
-                                                    <p class="mt-3 text-[11px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                                                    <p class="mt-3 text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">
                                                         {{ t('visitaGuide.layoutTableColumns') }}
                                                     </p>
-                                                    <p class="mt-1 text-[11px] text-stone-400">{{ t('visitaGuide.layoutTableAdapt') }}</p>
+                                                    <p class="mt-1 text-[11px] text-zinc-400">{{ t('visitaGuide.layoutTableAdapt') }}</p>
                                                     <div class="mt-2 space-y-1">
                                                         @for (column of selectedLayoutTableColumns(); track column.key; let first = $first; let last = $last) {
-                                                            <div class="flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 dark:border-amber-900 dark:bg-amber-950/30">
+                                                            <div class="flex items-center gap-1 rounded-lg border border-blue-200/90 bg-blue-50/70 px-2 py-1 dark:border-blue-900/60 dark:bg-blue-950/30">
                                                                 <input
                                                                     type="checkbox"
                                                                     [ngModel]="column.visible"
@@ -4771,9 +5111,11 @@
                                 </div>
                             </div>
                         }
+                        }
                     }
                     @case ('generate') {
                         @if (previewTemplate(); as template) {
+                            @if (renderMode() !== 'system_dossier') {
                             <div
                                 class="pointer-events-none fixed top-0 left-[-120vw] w-max"
                                 aria-hidden="true"
@@ -4781,6 +5123,7 @@
                                 <report-preview
                                     [printCapture]="true"
                                     [fullContent]="true"
+                                    [reportLocale]="reportLanguage()"
                                     [template]="template"
                                     [previewData]="printPreviewData()"
                                     [designPreviewData]="previewData()"
@@ -4827,6 +5170,7 @@
                                     [logoAutoFitContent]="true"
                                 ></report-preview>
                             </div>
+                            }
                         }
                         @if (reportStudioStep() === 'deliver') {
                             <div class="space-y-4">
@@ -4995,7 +5339,47 @@
                         } @else {
                         <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
                             <div class="min-w-0 flex-1">
-                                <p class="mb-2 text-[11px] text-stone-400">{{ t(documentExploreHintKey()) }}</p>
+                                <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                                    <p class="m-0 text-[11px] text-stone-400">{{ t(documentExploreHintKey()) }}</p>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">{{ t('reportTheme.language') }}</span>
+                                        <div
+                                            class="inline-flex h-8 shrink-0 items-center rounded-xl border border-zinc-200 bg-zinc-100/80 p-0.5 dark:border-zinc-700 dark:bg-zinc-950"
+                                            role="radiogroup"
+                                            data-testid="generate-report-language-toggle"
+                                            [attr.aria-label]="t('reportTheme.language')"
+                                        >
+                                            <button
+                                                type="button"
+                                                role="radio"
+                                                [attr.aria-checked]="reportLanguage() === 'es'"
+                                                class="inline-flex h-6 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition"
+                                                [class.bg-zinc-950]="reportLanguage() === 'es'"
+                                                [class.text-white]="reportLanguage() === 'es'"
+                                                [class.shadow-sm]="reportLanguage() === 'es'"
+                                                [class.dark:bg-white]="reportLanguage() === 'es'"
+                                                [class.dark:text-zinc-950]="reportLanguage() === 'es'"
+                                                [class.text-zinc-600]="reportLanguage() !== 'es'"
+                                                [class.dark:text-zinc-400]="reportLanguage() !== 'es'"
+                                                (click)="setReportLanguage('es')"
+                                            >ES</button>
+                                            <button
+                                                type="button"
+                                                role="radio"
+                                                [attr.aria-checked]="reportLanguage() === 'en'"
+                                                class="inline-flex h-6 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition"
+                                                [class.bg-zinc-950]="reportLanguage() === 'en'"
+                                                [class.text-white]="reportLanguage() === 'en'"
+                                                [class.shadow-sm]="reportLanguage() === 'en'"
+                                                [class.dark:bg-white]="reportLanguage() === 'en'"
+                                                [class.dark:text-zinc-950]="reportLanguage() === 'en'"
+                                                [class.text-zinc-600]="reportLanguage() !== 'en'"
+                                                [class.dark:text-zinc-400]="reportLanguage() !== 'en'"
+                                                (click)="setReportLanguage('en')"
+                                            >EN</button>
+                                        </div>
+                                    </div>
+                                </div>
                                 @if (previewTemplate(); as template) {
                                     <div
                                         data-document-viewport
@@ -5003,9 +5387,17 @@
                                         (mousemove)="onDocumentViewportMove($event)"
                                         (mouseleave)="onDocumentViewportLeave()"
                                     >
+                                    @if (renderMode() === 'system_dossier') {
+                                        <system-dossier-preview-frame
+                                            [template]="template"
+                                            [sampleData]="previewData()"
+                                            [language]="reportLanguage()"
+                                        />
+                                    } @else {
                                     <report-preview
                                         [template]="template"
                                         [fullContent]="true"
+                                        [reportLocale]="reportLanguage()"
                                         [previewData]="previewData()"
                                         [primaryColor]="primaryColor()"
                                         [pageBackgroundColor]="pageBackgroundColor()"
@@ -5050,6 +5442,7 @@
                                         [bodyTopPadding]="template.bodyTopPadding ?? 0"
                                         [logoAutoFitContent]="true"
                                     ></report-preview>
+                                    }
                                     @if (previewRecords().length > 1) {
                                         <div class="mt-4 flex items-center justify-center gap-4">
                                             <button
@@ -5256,7 +5649,7 @@
                                 class="flex items-start gap-3 rounded-2xl border border-stone-200/90 bg-[#fafaf9] p-4 dark:border-gray-800 dark:bg-gray-950/50"
                             >
                                 <span
-                                    class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+                                    class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
                                 >
                                     <mat-icon class="!h-4 !w-4 !text-[16px]">bolt</mat-icon>
                                 </span>
@@ -5670,13 +6063,13 @@
                     class="mr-1 flex h-7 items-center gap-1 rounded-md border px-1.5 text-[11px] font-semibold"
                     [ngClass]="
                         part === 'label'
-                            ? 'border-lime-500 bg-lime-100 text-lime-800 dark:bg-lime-950/60 dark:text-lime-200'
-                            : 'border-orange-400 bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-200'
+                            ? 'border-emerald-500 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'
+                            : 'border-blue-400 bg-blue-50 text-blue-800 dark:bg-blue-950/60 dark:text-blue-200'
                     "
                 >
                     <span
                         class="h-2.5 w-2.5 shrink-0 rounded-sm"
-                        [ngClass]="part === 'label' ? 'bg-lime-500' : 'bg-orange-400'"
+                        [ngClass]="part === 'label' ? 'bg-emerald-500' : 'bg-blue-500'"
                     ></span>
                     {{ t(layoutRoleTitleKey(part)) }}
                 </span>
@@ -5811,7 +6204,7 @@
                 </button>
                 <button
                     type="button"
-                    class="flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-[#7145d6] hover:bg-purple-50 dark:text-indigo-300 dark:hover:bg-indigo-950/50"
+                    class="flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-950/50"
                     [matTooltip]="t('visitaGuide.autoFormatBlock')"
                     [attr.aria-label]="t('visitaGuide.autoFormatBlock')"
                     (click)="smartFormatSelectedSection()"
@@ -6338,9 +6731,9 @@
                             class="mt-2 rounded-lg border px-2 py-2"
                             [ngClass]="
                                 role === 'label'
-                                    ? 'border-lime-500 bg-lime-50 dark:border-lime-500 dark:bg-lime-950/40'
+                                    ? 'border-emerald-400 bg-emerald-50/70 dark:border-emerald-500 dark:bg-emerald-950/40'
                                     : role === 'value'
-                                      ? 'border-orange-400 bg-orange-50 dark:border-orange-400 dark:bg-orange-950/40'
+                                      ? 'border-blue-400 bg-blue-50/70 dark:border-blue-400 dark:bg-blue-950/40'
                                       : 'border-transparent px-0 py-0'
                             "
                         >
@@ -6348,16 +6741,16 @@
                             class="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider"
                             [ngClass]="
                                 role === 'label'
-                                    ? 'text-lime-800 dark:text-lime-200'
+                                    ? 'text-emerald-800 dark:text-emerald-200'
                                     : role === 'value'
-                                      ? 'text-orange-800 dark:text-orange-200'
-                                      : 'text-stone-400'
+                                      ? 'text-blue-800 dark:text-blue-200'
+                                      : 'text-zinc-400'
                             "
                         >
                             @if (role === 'label' || role === 'value') {
                                 <span
                                     class="h-2.5 w-2.5 shrink-0 rounded-sm"
-                                    [ngClass]="role === 'label' ? 'bg-lime-500' : 'bg-orange-400'"
+                                    [ngClass]="role === 'label' ? 'bg-emerald-500' : 'bg-blue-500'"
                                 ></span>
                             }
                             {{ t(layoutRoleTitleKey(role)) }}
@@ -6420,7 +6813,7 @@
                         </div>
                     }
                     @if (selectedLayoutCellKey()) {
-                        <p class="mt-3 truncate text-[11px] font-semibold uppercase tracking-wider text-violet-700">
+                        <p class="mt-3 truncate text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                             {{ selectedLayoutCellTitle() }}
                         </p>
                         <span class="mt-2 block text-[11px] text-stone-500">{{
@@ -6518,12 +6911,12 @@
                             }
                         </div>
                         @if (selectedLayoutTableColumns().length > 0) {
-                            <p class="mt-3 text-[11px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                            <p class="mt-3 text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">
                                 {{ t('visitaGuide.layoutTableColumns') }}
                             </p>
                             <div class="mt-2 space-y-1">
                                 @for (column of selectedLayoutTableColumns(); track column.key; let first = $first; let last = $last) {
-                                    <div class="flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 dark:border-amber-900 dark:bg-amber-950/30">
+                                    <div class="flex items-center gap-1 rounded-lg border border-blue-200/90 bg-blue-50/70 px-2 py-1 dark:border-blue-900/60 dark:bg-blue-950/30">
                                         <input
                                             type="checkbox"
                                             [ngModel]="column.visible"
@@ -6750,16 +7143,16 @@
                                 </div>
                             }
                             @if (selected.type === 'dataTable' && selectedDataTableColumns().length > 0) {
-                                <p class="mt-3 text-[11px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                                <p class="mt-3 text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">
                                     {{ t('visitaGuide.layoutTableColumns') }}
                                 </p>
-                                <p class="mt-1 text-[11px] text-stone-400">{{ t('visitaGuide.layoutParamOrder') }}</p>
+                                <p class="mt-1 text-[11px] text-zinc-400">{{ t('visitaGuide.layoutParamOrder') }}</p>
                                 <div class="mt-2 max-h-40 space-y-1 overflow-y-auto">
                                     @for (column of selectedDataTableColumns(); track column.key; let first = $first; let last = $last) {
                                         <div
-                                            class="flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 dark:border-amber-900 dark:bg-amber-950/30"
+                                            class="flex items-center gap-1 rounded-lg border border-blue-200/90 bg-blue-50/70 px-2 py-1 dark:border-blue-900/60 dark:bg-blue-950/30"
                                             [class.ring-2]="selectedLayoutCellKey() === column.key"
-                                            [class.ring-amber-500]="selectedLayoutCellKey() === column.key"
+                                            [class.ring-blue-500]="selectedLayoutCellKey() === column.key"
                                         >
                                             <input
                                                 type="checkbox"
@@ -6806,8 +7199,8 @@
                                         <div
                                             cdkDrag
                                             class="flex cursor-pointer items-center gap-2 rounded-lg border px-2 py-1.5 text-xs text-stone-700 dark:text-stone-200"
-                                            [class.bg-amber-50]="item.kind === 'table'"
-                                            [class.dark:bg-amber-950]="item.kind === 'table'"
+                                            [class.bg-blue-50]="item.kind === 'table'"
+                                            [class.dark:bg-blue-950]="item.kind === 'table'"
                                             [class.bg-white]="item.kind !== 'table'"
                                             [class.dark:bg-gray-950]="item.kind !== 'table'"
                                             [class.border-stone-200]="true"
@@ -6827,7 +7220,7 @@
                                             />
                                             <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
                                             @if (item.kind === 'table') {
-                                                <span class="shrink-0 rounded-md bg-amber-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-950">
+                                                <span class="shrink-0 rounded-md bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-blue-800 dark:bg-blue-950/70 dark:text-blue-200">
                                                     {{ t('visitaGuide.layoutParamTable') }}
                                                 </span>
                                             }
@@ -6918,10 +7311,10 @@
                 @if (ctxSection.type === 'keyValueGrid' || ctxSection.type === 'dataTable') {
                     <button
                         type="button"
-                        class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-[#7145d6] hover:bg-purple-50 dark:text-indigo-300 dark:hover:bg-indigo-950/50"
+                        class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-indigo-600 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-950/50"
                         (click)="smartFormatSection(ctxSection.id); closeLayoutContextMenu(); $event.stopPropagation()"
                     >
-                        <mat-icon class="!h-4 !w-4 !text-base text-[#7145d6] dark:text-indigo-300">auto_fix_high</mat-icon>
+                        <mat-icon class="!h-4 !w-4 !text-base text-indigo-600 dark:text-indigo-300">auto_fix_high</mat-icon>
                         {{ t('visitaGuide.autoFormatBlock') }}
                     </button>
                 }
@@ -6973,10 +7366,10 @@
             @if (menu.sectionId || menu.overlay) {
                 <button
                     type="button"
-                    class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-red-600 hover:bg-red-50 dark:text-amber-300 dark:hover:bg-amber-400/15 dark:hover:text-amber-200"
+                    class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
                     (click)="deleteLayoutContextTarget(); $event.stopPropagation()"
                 >
-                    <mat-icon class="!h-4 !w-4 !text-base text-red-600 dark:text-amber-300">delete</mat-icon>
+                    <mat-icon class="!h-4 !w-4 !text-base text-rose-600 dark:text-rose-400">delete</mat-icon>
                     {{ t('visitaGuide.layoutContextDelete') }}
                 </button>
             }

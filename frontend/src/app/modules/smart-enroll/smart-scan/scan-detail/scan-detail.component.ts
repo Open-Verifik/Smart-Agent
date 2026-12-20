@@ -1,6 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
-import { SecurityContext } from '@angular/core';
+import {
+    ChangeDetectorRef,
+    Component,
+    ElementRef,
+    inject,
+    OnInit,
+    SecurityContext,
+    signal,
+    ViewChild,
+} from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -20,13 +28,22 @@ import {
     BarcodeValidationPanelComponent,
     type CedulaBarcodeValidation,
 } from '../../projects/barcode-validation-panel.component';
-import { ImagePreviewDialogComponent } from '../../projects/image-preview-dialog.component';
+import { DocumentLivenessForensicsPanelComponent } from '../document-liveness/document-liveness-forensics-panel.component';
+import {
+    buildDefaultLivenessConfig,
+    buildLivenessRequestPayload,
+    normalizeLivenessPercent,
+    resolveDocumentLivenessObject,
+    sanitizeLivenessForRawJson,
+} from '../document-liveness/document-liveness-forensics.util';
 import { ScanDeleteConfirmDialogComponent } from '../scan-delete-confirm-dialog.component';
 import { ScanToolSmartCheckResultComponent } from '../scan-tool/scan-tool-smart-check-result.component';
 import { SmartScanService } from '../smart-scan.service';
 import {
     resolveEnrollmentRecordLink,
     type DocumentClassification,
+    type DocumentLivenessResult,
+    type DocumentLivenessRunConfig,
     type DocumentType,
     type DocumentTypeField,
     type DocumentValidation,
@@ -34,6 +51,9 @@ import {
     type SmartCheckResult,
 } from '../smart-scan.types';
 import { isEphemeral, isNoStorage, isPurged } from '../smart-scan-retention.util';
+
+const SUMMARY_RING_RADIUS = 34;
+const SUMMARY_RING_CIRCUMFERENCE = 2 * Math.PI * SUMMARY_RING_RADIUS;
 
 @Component({
     selector: 'scan-detail',
@@ -46,6 +66,7 @@ import { isEphemeral, isNoStorage, isPurged } from '../smart-scan-retention.util
         MatIconModule,
         MatMenuModule,
         BarcodeValidationPanelComponent,
+        DocumentLivenessForensicsPanelComponent,
         ScanToolSmartCheckResultComponent,
         MatProgressSpinnerModule,
         MatSnackBarModule,
@@ -56,6 +77,8 @@ import { isEphemeral, isNoStorage, isPurged } from '../smart-scan-retention.util
     styleUrls: ['./scan-detail.component.scss'],
 })
 export class ScanDetailComponent implements OnInit {
+    @ViewChild('evidenceLightbox') evidenceLightboxRef?: ElementRef<HTMLDialogElement>;
+
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
     private _scanService = inject(SmartScanService);
@@ -66,6 +89,9 @@ export class ScanDetailComponent implements OnInit {
     private _transloco = inject(TranslocoService);
     private _highlightService = inject(FuseHighlightService);
     private _domSanitizer = inject(DomSanitizer);
+
+    readonly ringRadius = SUMMARY_RING_RADIUS;
+    readonly ringCircumference = SUMMARY_RING_CIRCUMFERENCE;
 
     scan: DocumentValidation | null = null;
     documentType: DocumentType | null = null;
@@ -84,7 +110,18 @@ export class ScanDetailComponent implements OnInit {
     frontImageFailed = false;
     backImageFailed = false;
     copyFeedback = false;
+    idCopyFeedback = false;
     private _copyFeedbackTimeout: ReturnType<typeof setTimeout> | null = null;
+    private _idCopyTimeout: ReturnType<typeof setTimeout> | null = null;
+
+    // Document Liveness & Forensics interactive state
+    livenessConfig = signal<DocumentLivenessRunConfig>(buildDefaultLivenessConfig(true));
+    livenessLoading = signal<boolean>(false);
+    livenessError = signal<string | null>(null);
+
+    // Native top-layer <dialog> lightbox state
+    lightboxSrc: string | null = null;
+    lightboxTitle = '';
 
     ngOnInit() {
         const id = this._route.snapshot.paramMap.get('id');
@@ -104,6 +141,7 @@ export class ScanDetailComponent implements OnInit {
                 this.loadTemplateFields();
                 this.loadDocumentTypeMeta();
                 this.loadEraseAccess();
+                this.hydrateLivenessIfNeeded();
                 this._cdr.markForCheck();
             },
             error: () => {
@@ -112,6 +150,149 @@ export class ScanDetailComponent implements OnInit {
                 this._cdr.markForCheck();
             },
         });
+    }
+
+    private hydrateLivenessIfNeeded(): void {
+        const raw = this.scan?.documentLiveness;
+        if (typeof raw === 'string' && raw.trim()) {
+            this._scanService.getDocumentLiveness(raw).subscribe({
+                next: (res) => {
+                    if (this.scan && res?.data) {
+                        this.scan = { ...this.scan, documentLiveness: res.data };
+                        this._cdr.markForCheck();
+                    }
+                },
+                error: () => {},
+            });
+        }
+    }
+
+    get resolvedLiveness(): DocumentLivenessResult | null {
+        return resolveDocumentLivenessObject(this.scan?.documentLiveness);
+    }
+
+    get livenessScorePercent(): number {
+        const liv = this.resolvedLiveness;
+        return liv ? normalizeLivenessPercent(liv.aggregatedScore) : 0;
+    }
+
+    get hasPrimaryImage(): boolean {
+        return Boolean(this.scan?.url && !this.frontImageFailed);
+    }
+
+    get shortScanId(): string {
+        const id = this.scan?._id || '';
+        return id.length > 6 ? `#${id.slice(-6).toUpperCase()}` : id ? `#${id.toUpperCase()}` : '';
+    }
+
+    get primaryDisplayTitle(): string {
+        if (!this.scan) return '';
+        const name = this.scan.scanTemplate?.name || this.documentType?.name;
+        if (name && name.toLowerCase() !== (this.scan.documentType || '').toLowerCase()) {
+            return `${this.scan.documentType} — ${name}`;
+        }
+        return this.scan.documentType || this._transloco.translate('smartScan.detail');
+    }
+
+    get summaryRingPercent(): number | null {
+        if (this.resolvedLiveness) return this.livenessScorePercent;
+        const cls = this.getClassification();
+        if (cls) return this.confidencePercent;
+        return null;
+    }
+
+    get summaryRingIsAlert(): boolean {
+        if (this.resolvedLiveness) return !this.resolvedLiveness.isLive;
+        const cls = this.getClassification();
+        if (cls) return !cls.isMatch;
+        return false;
+    }
+
+    get summaryRingDashOffset(): number {
+        const pct = this.summaryRingPercent ?? 0;
+        return SUMMARY_RING_CIRCUMFERENCE * (1 - pct / 100);
+    }
+
+    onLivenessConfigChange(next: DocumentLivenessRunConfig): void {
+        this.livenessConfig.set(next);
+    }
+
+    runDocumentLiveness(cfg: DocumentLivenessRunConfig = this.livenessConfig()): void {
+        if (!this.scan?._id || !this.scan.url || this.livenessLoading()) return;
+
+        this.livenessConfig.set({ ...cfg, enabled: true });
+        this.livenessLoading.set(true);
+        this.livenessError.set(null);
+
+        const payload = buildLivenessRequestPayload(this.scan.url, cfg, this.scan._id);
+        this._scanService.runDocumentLiveness(payload).subscribe({
+            next: (res) => {
+                const livenessData = res?.data ?? null;
+                if (this.scan && livenessData) {
+                    this.scan = { ...this.scan, documentLiveness: livenessData };
+                }
+                this.livenessLoading.set(false);
+                this._snackBar.open(
+                    this._transloco.translate('smartScan.liveness.completedToast'),
+                    undefined,
+                    { duration: 3500 }
+                );
+                this._cdr.markForCheck();
+            },
+            error: (err) => {
+                const rawMsg =
+                    err?.error?.message ||
+                    err?.message ||
+                    this._transloco.translate('smartScan.liveness.failedToast');
+                this.livenessError.set(String(rawMsg).replace(/^\d{3}:\s*/, ''));
+                this.livenessLoading.set(false);
+                this._cdr.markForCheck();
+            },
+        });
+    }
+
+    scrollToForensics(): void {
+        const el = document.getElementById('scan-liveness-forensics');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    copyScanId(): void {
+        if (!this.scan?._id) return;
+        navigator.clipboard.writeText(this.scan._id).then(() => {
+            if (this._idCopyTimeout) clearTimeout(this._idCopyTimeout);
+            this.idCopyFeedback = true;
+            this._cdr.markForCheck();
+            this._idCopyTimeout = setTimeout(() => {
+                this.idCopyFeedback = false;
+                this._idCopyTimeout = null;
+                this._cdr.markForCheck();
+            }, 1500);
+        });
+    }
+
+    openImagePreview(imageSrc: string | undefined, title?: string): void {
+        if (!imageSrc) return;
+        this.lightboxSrc = imageSrc;
+        this.lightboxTitle = title || this.scan?.documentType || 'Document';
+        this._cdr.detectChanges();
+        const dialog = this.evidenceLightboxRef?.nativeElement;
+        if (dialog && !dialog.open) {
+            dialog.showModal();
+        }
+    }
+
+    closeLightbox(): void {
+        const dialog = this.evidenceLightboxRef?.nativeElement;
+        if (dialog?.open) {
+            dialog.close();
+        }
+    }
+
+    onLightboxClick(event: MouseEvent): void {
+        const dialog = this.evidenceLightboxRef?.nativeElement;
+        if (dialog && event.target === dialog) {
+            dialog.close();
+        }
     }
 
     get resolvedSmartCheck(): SmartCheckResult | null {
@@ -177,6 +358,7 @@ export class ScanDetailComponent implements OnInit {
             creditsCharged: cost?.ocr,
             smartCheck: this.resolvedSmartCheck,
             fieldMapping: this.scan.fieldMapping,
+            documentLiveness: this.resolvedLiveness,
         };
     }
 
@@ -196,21 +378,6 @@ export class ScanDetailComponent implements OnInit {
         const code = this.scan?.documentType;
         if (!code) return;
         this._router.navigate([`${this.basePath}/new`], { queryParams: { documentType: code } });
-    }
-
-    /**
-     * Opens the document photo full screen so it can be zoomed.
-     */
-    openImagePreview(imageSrc: string | undefined, title?: string): void {
-        if (!imageSrc) return;
-        this._dialog.open(ImagePreviewDialogComponent, {
-            data: { imageSrc, title },
-            panelClass: 'image-preview-dialog-panel',
-            width: '100%',
-            maxWidth: '100vw',
-            maxHeight: '100vh',
-            height: '100%',
-        });
     }
 
     onFrontImageError(): void {
@@ -250,10 +417,6 @@ export class ScanDetailComponent implements OnInit {
         return this.scan?.retention?.purgeAfter ? this.formatDate(this.scan.retention.purgeAfter) : null;
     }
 
-    /**
-     * Reads the effective allowManualDelete once for this scan's project.
-     * The service caches the account and project settings.
-     */
     loadEraseAccess(): void {
         this.eraseAccessLoading = true;
         this._retention
@@ -269,7 +432,6 @@ export class ScanDetailComponent implements OnInit {
             });
     }
 
-    /** Asks, then erases stored images for this scan and reloads the purged view. */
     confirmEraseData(): void {
         if (!this.scan?._id || this.eraseLoading || this.eraseAccessLoading || this.allowManualDelete === false) return;
 
@@ -331,10 +493,12 @@ export class ScanDetailComponent implements OnInit {
                 this._cdr.markForCheck();
                 this._scanService
                     .deleteScan(this.scan!._id)
-                    .pipe(finalize(() => {
-                        this.deleteLoading = false;
-                        this._cdr.markForCheck();
-                    }))
+                    .pipe(
+                        finalize(() => {
+                            this.deleteLoading = false;
+                            this._cdr.markForCheck();
+                        })
+                    )
                     .subscribe({
                         next: () => {
                             this._scanService.getScans(1, this._scanService.pageSize()).subscribe({ error: () => {} });
@@ -357,6 +521,7 @@ export class ScanDetailComponent implements OnInit {
                 this.scan = res.data;
                 this.frontImageFailed = false;
                 this.backImageFailed = false;
+                this.hydrateLivenessIfNeeded();
                 this._cdr.markForCheck();
             },
             error: () => {
@@ -393,7 +558,6 @@ export class ScanDetailComponent implements OnInit {
 
     barcodeValidation(): CedulaBarcodeValidation | null {
         const extraction = this.scan?.OCRExtraction as { barcodeValidation?: CedulaBarcodeValidation } | undefined;
-
         return extraction?.barcodeValidation || null;
     }
 
@@ -475,18 +639,21 @@ export class ScanDetailComponent implements OnInit {
     }
 
     formatDate(date: string | undefined): string {
-        if (!date) return '-';
+        if (!date) return '—';
         return DateTime.fromISO(date).toFormat('MMM dd, yyyy HH:mm');
     }
 
-    getStatusColor(status: string): string {
-        if (status === 'ACTIVE' || status === 'ACTIVE_BUT_UNVERIFIED') {
-            return 'text-emerald-800 bg-emerald-100/90 dark:bg-emerald-950/40 dark:text-emerald-200';
+    getStatusDotClass(status: string): string {
+        if (status === 'ACTIVE' || status === 'ACTIVE_BUT_UNVERIFIED') return 'bg-emerald-500';
+        if (status === 'ASSESSING') return 'bg-zinc-400';
+        return 'bg-rose-500';
+    }
+
+    getStatusPillClass(status: string): string {
+        if (status === 'ACTIVE' || status === 'ACTIVE_BUT_UNVERIFIED' || status === 'ASSESSING') {
+            return 'border-zinc-200/90 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100';
         }
-        if (status === 'ASSESSING') {
-            return 'text-amber-800 bg-amber-100/90 dark:bg-amber-950/40 dark:text-amber-200';
-        }
-        return 'text-red-800 bg-red-100/90 dark:bg-red-950/40 dark:text-red-200';
+        return 'border-rose-200/90 bg-rose-50/70 text-rose-800 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200';
     }
 
     getStatusLabel(status: string): string {
@@ -497,8 +664,8 @@ export class ScanDetailComponent implements OnInit {
 
     getMethodLabel(method: string): string {
         const map: Record<string, string> = {
-            SCAN_AGENT: 'Scan Agent',
-            SCAN_STUDIO: 'Scan Studio',
+            SCAN_AGENT: 'Scan Agent ★',
+            SCAN_STUDIO: 'Scan Studio v3',
             SCAN_PROMPT: 'Scan Prompt',
         };
         return map[method] ?? method;
@@ -508,7 +675,8 @@ export class ScanDetailComponent implements OnInit {
         if (!this.scan) return '';
         const cost = this.resolvedCost;
         const smartCheck = this.resolvedSmartCheck;
-        if (!smartCheck && !cost) {
+        const liveness = sanitizeLivenessForRawJson(this.resolvedLiveness);
+        if (!smartCheck && !cost && !liveness) {
             return this.scan.OCRExtraction != null
                 ? JSON.stringify(this.scan.OCRExtraction, null, 2)
                 : '';
@@ -516,6 +684,7 @@ export class ScanDetailComponent implements OnInit {
         const payload: Record<string, unknown> = {
             OCRExtraction: this.scan.OCRExtraction,
         };
+        if (liveness) payload['documentLiveness'] = liveness;
         if (smartCheck) payload['smartCheck'] = smartCheck;
         if (cost) payload['cost'] = cost;
         return JSON.stringify(payload, null, 2);

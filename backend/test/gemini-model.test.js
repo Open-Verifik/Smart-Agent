@@ -1,9 +1,8 @@
 const { describe, it, afterEach, mock } = require("node:test");
 const assert = require("node:assert/strict");
-const axios = require("axios");
 
 const config = require("../src/config");
-const { scanDocument, getDefaultModel, MODELS } = require("../src/modules/gemini.module");
+const { getDefaultModel, MODELS } = require("../src/modules/gemini.module");
 const { chatWithAgent } = require("../src/modules/agent.module");
 
 const originalApiKey = config.google.apiKey;
@@ -47,7 +46,7 @@ describe("Gemini model selection", { concurrency: false }, () => {
 		assert.match(await chatUrl(), /\/models\/gemini-3\.5-flash-lite:generateContent$/);
 	});
 
-	it("uses GEMINI_MODEL for chat and scan when set, ignoring blanks", async () => {
+	it("uses GEMINI_MODEL for chat when set, ignoring blanks", async () => {
 		config.google.apiKey = "AQ.Aunit-test-key";
 		process.env.GEMINI_MODEL = "   ";
 		assert.equal(getDefaultModel(), "gemini-3.5-flash-lite");
@@ -55,13 +54,5 @@ describe("Gemini model selection", { concurrency: false }, () => {
 		process.env.GEMINI_MODEL = " custom-model ";
 		assert.equal(getDefaultModel(), "custom-model");
 		assert.match(await chatUrl(), /\/models\/custom-model:generateContent$/);
-
-		const urls = [];
-		mock.method(axios, "post", async (url) => {
-			urls.push(String(url));
-			return scanOk;
-		});
-		await scanDocument("data:image/jpeg;base64,AAAA", "extract", { useFallback: false });
-		assert.match(urls[0], /\/models\/custom-model:generateContent$/);
 	});
 });

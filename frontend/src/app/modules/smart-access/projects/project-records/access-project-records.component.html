@@ -1,77 +1,92 @@
-<div class="flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
+<div class="flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
     <header
-        class="border-b border-stone-200/90 bg-white/90 px-5 py-6 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90 md:px-8 md:py-8"
+        class="border-b border-zinc-200/80 bg-white px-5 py-5 dark:border-zinc-800 dark:bg-zinc-950 md:px-8 md:py-6"
     >
         <div class="mx-auto max-w-6xl">
-            <div class="flex flex-wrap items-center text-xs font-medium leading-none text-stone-500 dark:text-stone-400">
-                <a routerLink="/chat" class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300">Verifik</a>
-                <mat-icon class="icon-size-4 mx-2 text-stone-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
+            <div class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400">
+                <a routerLink="/chat" class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white">Verifik</a>
+                <mat-icon class="icon-size-4 mx-1.5 text-zinc-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
                 <a
                     routerLink="/smart-access/projects"
-                    class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
+                    class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
                     >{{ 'smartAccessProjects.title' | transloco }}</a
                 >
-                <mat-icon class="icon-size-4 mx-2 text-stone-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
+                <mat-icon class="icon-size-4 mx-1.5 text-zinc-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
                 <a
                     [routerLink]="['/smart-access/projects', projectId]"
-                    class="cursor-pointer text-stone-700 underline-offset-4 hover:underline dark:text-stone-300"
+                    class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
                     >{{ projectName() || projectId }}</a
                 >
-                <mat-icon class="icon-size-4 mx-2 text-stone-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
-                <span class="cursor-default text-stone-600 dark:text-stone-300">{{ 'smartAccessProjects.recordsTitle' | transloco }}</span>
+                <mat-icon class="icon-size-4 mx-1.5 text-zinc-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
+                <span class="cursor-default font-semibold text-zinc-900 dark:text-white">{{ 'smartAccessProjects.recordsTitle' | transloco }}</span>
             </div>
 
-            <div class="mt-5 flex flex-wrap items-start justify-between gap-4">
-                <div class="flex min-w-0 items-start gap-3">
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex min-w-0 items-center gap-3">
                     <button
-                        mat-icon-button
                         type="button"
                         (click)="goToProject()"
-                        class="shrink-0 !text-stone-600 dark:!text-stone-300"
+                        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200/90 bg-white text-zinc-600 shadow-xs transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
                         [attr.aria-label]="'smartAccessProjects.backToProject' | transloco"
                     >
-                        <mat-icon>arrow_back</mat-icon>
+                        <mat-icon class="!h-4.5 !w-4.5 !text-[18px]">arrow_back</mat-icon>
                     </button>
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2.5">
-                            <h1 class="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white md:text-3xl">
+                            <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white md:text-2xl">
                                 {{ 'smartAccessProjects.recordsTitle' | transloco }}
                             </h1>
                             @if (project()) {
                                 <span
-                                    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                                    class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
                                     [ngClass]="
                                         isDraft()
-                                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
-                                            : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                            ? 'border-zinc-200 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
+                                            : 'border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-300'
                                     "
                                 >
                                     {{ (isDraft() ? 'smartAccessProjects.list.draft' : 'smartAccessProjects.list.active') | transloco }}
                                 </span>
                             }
                         </div>
-                        <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">
+                        <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400 sm:text-sm">
                             {{ 'smartAccessProjects.recordsSubtitle' | transloco }}
                         </p>
                     </div>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <button mat-stroked-button type="button" class="shrink-0 !rounded-xl" (click)="goToUsers()">
-                        <mat-icon class="mr-1 !h-4 !w-4">group</mat-icon>
-                        {{ 'smartAccessProjects.developerKit.openUsers' | transloco }}
+                    <button
+                        type="button"
+                        (click)="goToUsers()"
+                        class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 shadow-xs transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                    >
+                        <mat-icon class="!h-4 !w-4 !text-[16px]">group</mat-icon>
+                        <span>{{ 'smartAccessProjects.developerKit.openUsers' | transloco }}</span>
                     </button>
-                    <button mat-stroked-button type="button" class="shrink-0 !rounded-xl" (click)="goToProject()">
-                        {{ 'smartAccessProjects.backToProject' | transloco }}
+                    <button
+                        type="button"
+                        (click)="goToProject()"
+                        class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 shadow-xs transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                    >
+                        <span>{{ 'smartAccessProjects.backToProject' | transloco }}</span>
                     </button>
                     @if (isDraft()) {
-                        <button mat-flat-button color="primary" type="button" class="shrink-0 !rounded-xl" (click)="goToSetup(0)">
-                            {{ 'smartAccessProjects.setup.continue_setup' | transloco }}
+                        <button
+                            type="button"
+                            (click)="goToSetup(0)"
+                            class="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                        >
+                            <span>{{ 'smartAccessProjects.setup.continue_setup' | transloco }}</span>
                         </button>
                     } @else {
-                        <button mat-flat-button color="primary" type="button" class="shrink-0 !rounded-xl" (click)="openHostedSignIn()">
-                            <mat-icon class="mr-1 !h-4 !w-4">open_in_new</mat-icon>
-                            {{ 'smartAccessProjects.list.openLiveSignIn' | transloco }}
+                        <button
+                            type="button"
+                            (click)="openHostedSignIn()"
+                            class="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                        >
+                            <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900">open_in_new</mat-icon>
+                            <span>{{ 'smartAccessProjects.list.openLiveSignIn' | transloco }}</span>
                         </button>
                     }
                 </div>
@@ -122,12 +137,12 @@
                     <!-- Populated or Filtered-Empty: Always-on Persistent Developer Strip + Clean Filters + Responsive Table -->
                     <section
                         aria-label="Developer integration quick bar"
-                        class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200/90 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-900/60"
+                        class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200/85 bg-white px-4 py-3 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
                     >
                         <div class="flex flex-wrap items-center gap-2">
                             <button
                                 type="button"
-                                class="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-semibold text-stone-800 transition hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-100 dark:hover:bg-gray-700"
+                                class="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
                                 (click)="copyStripHostedUrl()"
                             >
                                 <mat-icon aria-hidden="true" class="!h-3.5 !w-3.5 !text-sm">{{
@@ -142,7 +157,7 @@
 
                             <button
                                 type="button"
-                                class="inline-flex min-h-[34px] items-center rounded-full border border-stone-200 px-3 py-1 text-xs font-semibold text-stone-700 transition hover:bg-stone-100 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
+                                class="inline-flex min-h-[34px] items-center rounded-full border border-zinc-200 px-3 py-1 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
                                 (click)="openDeveloperKit('api')"
                             >
                                 {{ 'smartAccessProjects.developerKit.tabs.api' | transloco }}
@@ -150,7 +165,7 @@
 
                             <button
                                 type="button"
-                                class="inline-flex min-h-[34px] items-center rounded-full border border-stone-200 px-3 py-1 text-xs font-semibold text-stone-700 transition hover:bg-stone-100 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
+                                class="inline-flex min-h-[34px] items-center rounded-full border border-zinc-200 px-3 py-1 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
                                 (click)="openDeveloperKit('oidc')"
                             >
                                 {{ 'smartAccessProjects.developerKit.tabs.oidc' | transloco }}
@@ -158,12 +173,12 @@
 
                             <button
                                 type="button"
-                                class="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-stone-200 px-3 py-1 text-xs font-semibold text-stone-700 transition hover:bg-stone-100 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
+                                class="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-zinc-200 px-3 py-1 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
                                 (click)="openDeveloperKit('webhooks')"
                             >
                                 <span
                                     class="h-2 w-2 rounded-full"
-                                    [ngClass]="webhookSummary().active ? 'bg-emerald-500' : 'bg-amber-500'"
+                                    [ngClass]="webhookSummary().active ? 'bg-emerald-500' : 'bg-zinc-400'"
                                 ></span>
                                 {{
                                     (webhookSummary().active
@@ -174,7 +189,7 @@
 
                             <button
                                 type="button"
-                                class="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-800 transition hover:bg-violet-100 dark:border-violet-800/70 dark:bg-violet-950/60 dark:text-violet-200 dark:hover:bg-violet-900/60"
+                                class="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-800/70 dark:bg-indigo-950/50 dark:text-indigo-300 dark:hover:bg-indigo-900/50"
                                 (click)="openDeveloperKit('mcp')"
                             >
                                 <mat-icon aria-hidden="true" class="!h-3.5 !w-3.5 !text-sm">hub</mat-icon>
@@ -267,103 +282,169 @@
 
                     @if (viewState() === 'filtered_empty') {
                         <div
-                            class="mt-6 flex flex-col items-center justify-center rounded-2xl border border-stone-200/90 bg-white px-6 py-12 text-center dark:border-gray-700 dark:bg-gray-900/40"
+                            class="mt-6 flex flex-col items-center justify-center rounded-2xl border border-zinc-200/85 bg-white px-6 py-12 text-center shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
                         >
-                            <h2 class="text-base font-semibold text-stone-900 dark:text-white">
+                            <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
                                 {{ 'smartAccessProjects.recordsFilteredEmptyTitle' | transloco }}
                             </h2>
-                            <p class="mt-1 max-w-md text-sm text-stone-500 dark:text-stone-400">
+                            <p class="mt-1 max-w-md text-sm text-zinc-500 dark:text-zinc-400">
                                 {{ 'smartAccessProjects.recordsFilteredEmptySubtitle' | transloco }}
                             </p>
-                            <button mat-flat-button color="primary" type="button" class="mt-4 !rounded-xl" (click)="clearFilters()">
+                            <button
+                                type="button"
+                                class="mt-4 inline-flex items-center rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                                (click)="clearFilters()"
+                            >
                                 {{ 'smartAccessProjects.clearFilters' | transloco }}
                             </button>
                         </div>
                     } @else {
-                        <div class="sa-records-table-card mt-4 overflow-auto rounded-2xl border border-stone-200/90 dark:border-gray-700">
-                            <table
-                                mat-table
-                                [dataSource]="dataSource()"
-                                matSort
-                                [matSortActive]="'createdAt'"
-                                [matSortDirection]="sortDirection()"
-                                matSortDisableClear
-                                (matSortChange)="onSortChange($event)"
-                                class="sa-records-table w-full bg-white dark:bg-gray-900/40"
-                            >
-                                <ng-container matColumnDef="status">
-                                    <th mat-header-cell *matHeaderCellDef>{{ 'smartAccessProjects.colStatus' | transloco }}</th>
-                                    <td
-                                        mat-cell
-                                        *matCellDef="let row"
-                                        [attr.data-label]="'smartAccessProjects.colStatus' | transloco"
-                                    >
-                                        <span
-                                            class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-                                            [ngClass]="statusClass(row.status)"
+                        <div
+                            tabindex="0"
+                            role="region"
+                            aria-labelledby="sa-records-table-heading"
+                            class="sa-records-table-card mt-4 overflow-auto rounded-2xl border border-zinc-200/85 bg-white shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-900/90 dark:focus-visible:ring-zinc-100"
+                        >
+                            <h2 id="sa-records-table-heading" class="sr-only">
+                                {{ 'smartAccessProjects.recordsTitle' | transloco }}
+                            </h2>
+                            <table class="sa-records-table w-full border-collapse text-left text-sm">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">{{ 'smartAccessProjects.colStatus' | transloco }}</th>
+                                        <th scope="col">Identity</th>
+                                        <th scope="col">Method / AMR</th>
+                                        <th scope="col">IP &amp; Geo</th>
+                                        <th scope="col">Device</th>
+                                        <th scope="col">Risk / Bot</th>
+                                        <th scope="col">
+                                            <button
+                                                type="button"
+                                                (click)="toggleCreatedSort()"
+                                                class="inline-flex items-center gap-1 font-semibold text-stone-700 hover:text-stone-950 dark:text-stone-200 dark:hover:text-white"
+                                            >
+                                                <span>{{ 'smartAccessProjects.colCreated' | transloco }}</span>
+                                                <mat-icon aria-hidden="true" class="!h-4 !w-4 !text-sm">
+                                                    {{ sortDirection() === 'asc' ? 'arrow_upward' : 'arrow_downward' }}
+                                                </mat-icon>
+                                            </button>
+                                        </th>
+                                        <th scope="col" class="text-right">Inspect</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (item of enrichedRecords(); track item.row._id) {
+                                        <tr
+                                            class="cursor-pointer transition-colors hover:bg-stone-50/90 dark:hover:bg-gray-800/60"
+                                            (click)="openRecordInspector(item)"
                                         >
-                                            {{ row.status ?? '—' }}
-                                        </span>
-                                    </td>
-                                </ng-container>
-
-                                <ng-container matColumnDef="name">
-                                    <th mat-header-cell *matHeaderCellDef>{{ 'smartAccessProjects.colName' | transloco }}</th>
-                                    <td
-                                        mat-cell
-                                        *matCellDef="let row"
-                                        [attr.data-label]="'smartAccessProjects.colName' | transloco"
-                                    >
-                                        <span class="sa-records-cell-truncate inline-block align-middle" [title]="row.name || ''">
-                                            {{ row.name ?? '—' }}
-                                        </span>
-                                    </td>
-                                </ng-container>
-
-                                <ng-container matColumnDef="email">
-                                    <th mat-header-cell *matHeaderCellDef>{{ 'smartAccessProjects.colEmail' | transloco }}</th>
-                                    <td
-                                        mat-cell
-                                        *matCellDef="let row"
-                                        [attr.data-label]="'smartAccessProjects.colEmail' | transloco"
-                                    >
-                                        <span class="sa-records-cell-truncate inline-block align-middle" [title]="row.email || ''">
-                                            {{ row.email ?? '—' }}
-                                        </span>
-                                    </td>
-                                </ng-container>
-
-                                <ng-container matColumnDef="phone">
-                                    <th mat-header-cell *matHeaderCellDef>{{ 'smartAccessProjects.colPhone' | transloco }}</th>
-                                    <td
-                                        mat-cell
-                                        *matCellDef="let row"
-                                        [attr.data-label]="'smartAccessProjects.colPhone' | transloco"
-                                    >
-                                        <span class="sa-tabular">{{ row.phone ?? '—' }}</span>
-                                    </td>
-                                </ng-container>
-
-                                <ng-container matColumnDef="createdAt">
-                                    <th mat-header-cell *matHeaderCellDef mat-sort-header="createdAt">
-                                        {{ 'smartAccessProjects.colCreated' | transloco }}
-                                    </th>
-                                    <td
-                                        mat-cell
-                                        *matCellDef="let row"
-                                        [attr.data-label]="'smartAccessProjects.colCreated' | transloco"
-                                    >
-                                        <span class="sa-tabular whitespace-nowrap">{{ formatDate(row.createdAt) }}</span>
-                                    </td>
-                                </ng-container>
-
-                                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                                <tr
-                                    mat-row
-                                    *matRowDef="let row; columns: displayedColumns"
-                                    class="cursor-pointer transition-colors hover:bg-stone-50 dark:hover:bg-gray-800/60"
-                                    [routerLink]="['/smart-access/projects', projectId, 'records', row._id]"
-                                ></tr>
+                                            <td [attr.data-label]="'smartAccessProjects.colStatus' | transloco">
+                                                <div class="flex flex-col items-end gap-1 sm:items-start">
+                                                    <span
+                                                        class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                                                        [ngClass]="statusClass(item.row.status)"
+                                                    >
+                                                        {{ item.row.status ?? '—' }}
+                                                    </span>
+                                                    @if (item.failureReason) {
+                                                        <span class="max-w-[200px] truncate text-[11px] text-rose-700 dark:text-rose-300" [title]="item.failureReason">
+                                                            {{ item.failureReason }}
+                                                        </span>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td data-label="Identity">
+                                                <div class="min-w-0">
+                                                    <div class="sa-records-cell-truncate font-medium text-stone-900 dark:text-white" [title]="item.row.name || item.row.email || ''">
+                                                        {{ item.row.name || item.row.email || item.row.phone || '—' }}
+                                                    </div>
+                                                    @if (item.row.email && item.row.name) {
+                                                        <div class="sa-records-cell-truncate text-xs text-stone-500 dark:text-stone-400" [title]="item.row.email">
+                                                            {{ item.row.email }}
+                                                        </div>
+                                                    } @else if (item.row.phone && (item.row.name || item.row.email)) {
+                                                        <div class="sa-tabular text-xs text-stone-500 dark:text-stone-400">
+                                                            {{ item.row.phone }}
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td data-label="Method / AMR">
+                                                <div class="flex flex-wrap items-center justify-end gap-1 sm:justify-start">
+                                                    @if (item.authMethod) {
+                                                        <span class="rounded-md border border-stone-200 bg-stone-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-stone-800 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200">
+                                                            {{ item.authMethod }}
+                                                        </span>
+                                                    } @else {
+                                                        <span class="text-xs text-stone-400">—</span>
+                                                    }
+                                                    @for (claim of item.amr; track claim) {
+                                                        <span class="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                                                            {{ claim }}
+                                                        </span>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td data-label="IP & Geo">
+                                                <div class="min-w-0">
+                                                    <div class="sa-tabular font-mono text-xs text-stone-800 dark:text-stone-200">
+                                                        {{ item.ipAddress || '—' }}
+                                                    </div>
+                                                    @if (item.geoLabel) {
+                                                        <div class="sa-records-cell-truncate text-[11px] text-stone-500 dark:text-stone-400" [title]="item.geoLabel">
+                                                            {{ item.geoLabel }}
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td data-label="Device">
+                                                <div class="min-w-0">
+                                                    <div class="sa-records-cell-truncate text-xs text-stone-800 dark:text-stone-200" [title]="item.userAgent || item.deviceSummary">
+                                                        {{ item.deviceSummary || (item.userAgent ? 'Browser' : '—') }}
+                                                    </div>
+                                                    @if (item.fingerprintHash) {
+                                                        <div class="font-mono text-[10px] text-stone-500 dark:text-stone-400">
+                                                            fp:{{ item.fingerprintHash.slice(0, 10) }}
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td data-label="Risk / Bot">
+                                                <div class="flex flex-wrap items-center justify-end gap-1 sm:justify-start">
+                                                    <span
+                                                        class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                                                        [ngClass]="item.riskBadgeClass"
+                                                    >
+                                                        {{ item.riskDecision ? (item.riskDecision | uppercase) : 'Clear' }}
+                                                        @if (item.botScore !== null) {
+                                                            <span class="ml-1 sa-tabular">({{ formatBotScore(item.botScore) }})</span>
+                                                        }
+                                                    </span>
+                                                    @if (item.attackModeActive) {
+                                                        <span class="rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-800 dark:bg-rose-950/60 dark:text-rose-300">
+                                                            Attack Mode
+                                                        </span>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td [attr.data-label]="'smartAccessProjects.colCreated' | transloco">
+                                                <span class="sa-tabular whitespace-nowrap text-xs text-stone-700 dark:text-stone-300">
+                                                    {{ formatDate(item.row.createdAt) }}
+                                                </span>
+                                            </td>
+                                            <td data-label="Inspect" class="text-right">
+                                                <button
+                                                    type="button"
+                                                    (click)="openRecordInspector(item); $event.stopPropagation()"
+                                                    class="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-medium text-stone-700 transition hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200 dark:hover:bg-gray-700"
+                                                >
+                                                    <mat-icon aria-hidden="true" class="!h-3.5 !w-3.5 !text-sm">visibility</mat-icon>
+                                                    <span>Inspect</span>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
                             </table>
                         </div>
 
@@ -400,6 +481,7 @@
         class="sa-kit-drawer"
         closedby="any"
         aria-labelledby="sa-kit-drawer-title"
+        (close)="onKitDialogClose()"
         (click)="onDrawerBackdropClick($event)"
     >
         <app-smart-access-developer-kit
@@ -421,5 +503,230 @@
             (navigateSection)="handleKitNavigate($event)"
             (closeDrawer)="closeDeveloperKit()"
         ></app-smart-access-developer-kit>
+    </dialog>
+
+    <!-- Native Top-Layer Login Record Inspector Modal -->
+    <dialog
+        #recordDialog
+        class="sa-record-inspector-dialog"
+        aria-labelledby="sa-record-inspector-title"
+        (close)="onInspectorDialogClose()"
+        (click)="onInspectorBackdropClick($event)"
+    >
+        @if (selectedRecord(); as rec) {
+            <div class="flex max-h-[85dvh] flex-col bg-white text-stone-900 dark:bg-gray-900 dark:text-stone-100">
+                <header class="flex items-start justify-between gap-4 border-b border-stone-200 px-6 py-4 dark:border-gray-800">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span
+                                class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                                [ngClass]="statusClass(rec.row.status)"
+                            >
+                                {{ rec.row.status ?? '—' }}
+                            </span>
+                            @if (rec.authMethod) {
+                                <span class="rounded-md border border-stone-200 bg-stone-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-stone-800 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200">
+                                    {{ rec.authMethod }}
+                                </span>
+                            }
+                            @if (rec.acr) {
+                                <span class="rounded-full bg-sky-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-800 dark:bg-sky-950/60 dark:text-sky-300">
+                                    {{ rec.acr | uppercase }}
+                                </span>
+                            }
+                        </div>
+                        <h2 id="sa-record-inspector-title" class="mt-2 truncate text-lg font-semibold tracking-tight text-stone-900 dark:text-white">
+                            Login Record Inspector
+                        </h2>
+                        <p class="mt-0.5 break-all font-mono text-xs text-stone-500 dark:text-stone-400">
+                            {{ rec.row._id }} · {{ formatDate(rec.row.createdAt) }}
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        autofocus
+                        (click)="closeRecordInspector()"
+                        aria-label="Close login record inspector"
+                        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-700 transition hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200 dark:hover:bg-gray-700"
+                    >
+                        <mat-icon aria-hidden="true" class="!h-5 !w-5">close</mat-icon>
+                    </button>
+                </header>
+
+                <div class="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+                    @if (rec.failureReason) {
+                        <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/40 dark:text-rose-200">
+                            <div class="font-semibold uppercase tracking-wide text-[11px]">Failure / Rejection Reason</div>
+                            <p class="mt-1 text-sm font-medium">{{ rec.failureReason }}</p>
+                        </div>
+                    }
+
+                    <!-- Identity & Auth Context -->
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5 dark:border-gray-800 dark:bg-gray-950/50">
+                            <span class="block text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">Identity</span>
+                            <div class="mt-1 space-y-1 text-xs">
+                                <div class="font-medium text-stone-900 dark:text-white">{{ rec.row.name || '—' }}</div>
+                                @if (rec.row.email) {
+                                    <div class="break-all text-stone-700 dark:text-stone-300">{{ rec.row.email }}</div>
+                                }
+                                @if (rec.row.phone) {
+                                    <div class="sa-tabular text-stone-700 dark:text-stone-300">{{ rec.row.phone }}</div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5 dark:border-gray-800 dark:bg-gray-950/50">
+                            <span class="block text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">Auth Method &amp; AMR</span>
+                            <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                                <span class="rounded-md border border-stone-200 bg-white px-2 py-0.5 font-mono text-xs font-semibold text-stone-800 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200">
+                                    {{ rec.authMethod || '—' }}
+                                </span>
+                                @for (claim of rec.amr; track claim) {
+                                    <span class="rounded bg-indigo-50 px-2 py-0.5 font-mono text-xs font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                                        {{ claim }}
+                                    </span>
+                                }
+                                @if (rec.livenessScore !== null) {
+                                    <span class="rounded bg-emerald-50 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                        Liveness: {{ (rec.livenessScore * 100) | number: '1.0-0' }}%
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IP & Geo Location -->
+                    <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5 dark:border-gray-800 dark:bg-gray-950/50">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">IP &amp; Geo Location</span>
+                            @if (rec.ipAddress) {
+                                <button
+                                    type="button"
+                                    (click)="copyInspectorValue('ip', rec.ipAddress)"
+                                    class="rounded-md border border-stone-300 bg-white px-2 py-0.5 text-[11px] font-medium text-stone-700 hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200 dark:hover:bg-gray-700"
+                                >
+                                    {{ inspectorCopiedKey() === 'ip' ? 'Copied' : 'Copy IP' }}
+                                </button>
+                            }
+                        </div>
+                        <div class="mt-2 grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
+                            <div>
+                                <span class="block text-[10px] uppercase text-stone-500 dark:text-stone-400">IP Address</span>
+                                <code class="sa-tabular font-mono font-semibold text-stone-900 dark:text-stone-100">{{ rec.ipAddress || '—' }}</code>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] uppercase text-stone-500 dark:text-stone-400">Location</span>
+                                <span class="text-stone-800 dark:text-stone-200">{{ rec.geoLabel || '—' }}</span>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] uppercase text-stone-500 dark:text-stone-400">Coordinates</span>
+                                <code class="sa-tabular font-mono text-stone-700 dark:text-stone-300">{{ rec.coordinatesLabel || '—' }}</code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Device Fingerprint & User-Agent -->
+                    <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5 dark:border-gray-800 dark:bg-gray-950/50">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">Device Fingerprint &amp; User-Agent</span>
+                            <div class="flex items-center gap-2">
+                                @if (rec.device?.duplicatedDevice) {
+                                    <span class="rounded-full border border-indigo-200/80 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/60 dark:text-indigo-300">
+                                        DUPLICATED DEVICE
+                                    </span>
+                                }
+                                @if (rec.fingerprintHash) {
+                                    <button
+                                        type="button"
+                                        (click)="copyInspectorValue('fp', rec.fingerprintHash)"
+                                        class="rounded-md border border-stone-300 bg-white px-2 py-0.5 text-[11px] font-medium text-stone-700 hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200 dark:hover:bg-gray-700"
+                                    >
+                                        {{ inspectorCopiedKey() === 'fp' ? 'Copied' : 'Copy Fingerprint' }}
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                        <div class="mt-2 space-y-2 text-xs">
+                            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                <div>
+                                    <span class="block text-[10px] uppercase text-stone-500 dark:text-stone-400">Device Summary</span>
+                                    <span class="font-medium text-stone-900 dark:text-stone-100">{{ rec.deviceSummary || '—' }}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[10px] uppercase text-stone-500 dark:text-stone-400">Fingerprint Hash</span>
+                                    <code class="block break-all font-mono text-[11px] text-stone-800 dark:text-stone-200">{{ rec.fingerprintHash || '—' }}</code>
+                                </div>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] uppercase text-stone-500 dark:text-stone-400">User-Agent</span>
+                                <code class="mt-0.5 block break-all rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 font-mono text-[11px] text-stone-700 dark:border-gray-800 dark:bg-gray-900 dark:text-stone-300">
+                                    {{ rec.userAgent || '—' }}
+                                </code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bot & Risk Score -->
+                    <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5 dark:border-gray-800 dark:bg-gray-950/50">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">Bot &amp; Risk Evaluation</span>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span
+                                    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                                    [ngClass]="rec.riskBadgeClass"
+                                >
+                                    {{ rec.riskDecision ? (rec.riskDecision | uppercase) : 'CLEAR' }}
+                                    @if (rec.botScore !== null) {
+                                        <span class="ml-1 sa-tabular">· Bot Score {{ formatBotScore(rec.botScore) }}</span>
+                                    }
+                                </span>
+                                @if (rec.attackModeActive) {
+                                    <span class="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-800 dark:bg-rose-950/60 dark:text-rose-300">
+                                        Attack Mode Active
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                        @if (rec.triggeredPolicies.length > 0) {
+                            <ul class="mt-2.5 space-y-1.5 text-xs">
+                                @for (pol of rec.triggeredPolicies; track pol.policy) {
+                                    <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 dark:border-gray-800 dark:bg-gray-900">
+                                        <span class="font-mono font-semibold text-stone-900 dark:text-stone-100">{{ pol.policy }}</span>
+                                        <span class="text-stone-600 dark:text-stone-300">{{ pol.reason }}</span>
+                                        <span class="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] uppercase text-stone-700 dark:bg-gray-800 dark:text-stone-300">
+                                            {{ pol.action }}
+                                        </span>
+                                    </li>
+                                }
+                            </ul>
+                        } @else {
+                            <p class="mt-2 text-xs text-stone-500 dark:text-stone-400">
+                                No AuthProtection risk policies triggered for this login attempt.
+                            </p>
+                        }
+                    </div>
+                </div>
+
+                <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 px-6 py-4 dark:border-gray-800">
+                    <a
+                        [routerLink]="['/smart-access/projects', projectId, 'records', rec.row._id]"
+                        (click)="closeRecordInspector()"
+                        class="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-800 transition hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200 dark:hover:bg-gray-700"
+                    >
+                        <mat-icon aria-hidden="true" class="!h-4 !w-4 !text-sm">open_in_new</mat-icon>
+                        Open Full Record Page
+                    </a>
+                    <button
+                        type="button"
+                        (click)="closeRecordInspector()"
+                        class="rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                    >
+                        Close
+                    </button>
+                </footer>
+            </div>
+        }
     </dialog>
 </div>

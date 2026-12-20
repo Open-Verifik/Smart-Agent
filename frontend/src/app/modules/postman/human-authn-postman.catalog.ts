@@ -1,5 +1,11 @@
-/** AppFeature codes that have a HumanAuthn visual demo. */
+/** AppFeature codes that have a HumanAuthn visual demo (canonical human-id* + legacy zelf-proof*). */
 export const HUMAN_AUTHN_DEMO_ROUTES: Readonly<Record<string, string>> = {
+    'human-ids': '/smart-enroll/demos/humanid-create',
+    'human-id-liveness-one-time': '/smart-enroll/demos/humanid-create',
+    'human-id-liveness-active-user': '/smart-enroll/demos/humanid-create',
+    'human-id-encrypt-qr': '/smart-enroll/demos/humanid-create-qr',
+    'human-id-decrypt': '/smart-enroll/demos/humanid-decrypt',
+    'human-id-preview': '/smart-enroll/demos/humanid-preview',
     'zelf-proofs': '/smart-enroll/demos/humanid-create',
     'zelf-proof-liveness-active-user': '/smart-enroll/demos/humanid-create',
     'zelf-proof-encrypt-qr': '/smart-enroll/demos/humanid-create-qr',
@@ -50,7 +56,7 @@ const ENCRYPT_DEPENDENCIES: HumanAuthnOperationDependency[] = [
         field: 'identifier',
         type: 'String',
         required: true,
-        default: 'randomid',
+        default: 'usr88421',
         description: 'Alphanumeric identifier only (no spaces or special characters)',
     },
     {
@@ -153,10 +159,16 @@ const PREVIEW_DEPENDENCIES: HumanAuthnOperationDependency[] = [
     },
 ];
 
-/** Fallback Joi-shaped bodies when AppFeature.dependencies is empty. */
+/** Fallback Joi-shaped bodies when AppFeature.dependencies is empty (canonical + legacy aliases). */
 export const HUMAN_AUTHN_OPERATION_DEPENDENCIES: Readonly<
     Record<string, HumanAuthnOperationDependency[]>
 > = {
+    'human-ids': ENCRYPT_DEPENDENCIES,
+    'human-id-liveness-one-time': ENCRYPT_DEPENDENCIES,
+    'human-id-liveness-active-user': ENCRYPT_DEPENDENCIES,
+    'human-id-encrypt-qr': ENCRYPT_DEPENDENCIES,
+    'human-id-decrypt': DECRYPT_DEPENDENCIES,
+    'human-id-preview': PREVIEW_DEPENDENCIES,
     'zelf-proofs': ENCRYPT_DEPENDENCIES,
     'zelf-proof-liveness-active-user': ENCRYPT_DEPENDENCIES,
     'zelf-proof-encrypt-qr': ENCRYPT_DEPENDENCIES,

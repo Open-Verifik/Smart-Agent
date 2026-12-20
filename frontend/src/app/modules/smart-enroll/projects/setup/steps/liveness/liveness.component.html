@@ -32,13 +32,13 @@
                     class="requirement-options"
                     [hideSingleSelectionIndicator]="true"
                 >
-                    <mat-button-toggle value="skip">
+                    <mat-button-toggle value="skip" [disabled]="humanAuthnEnabled">
                         <span class="requirement-option">
                             <strong>{{ 'smartEnrollProjects.setup.documents.skip' | transloco }}</strong>
                             <small>{{ 'smartEnrollProjects.setup.liveness.journey.requirementHelp.skip' | transloco }}</small>
                         </span>
                     </mat-button-toggle>
-                    <mat-button-toggle value="optional">
+                    <mat-button-toggle value="optional" [disabled]="isLegacyHumanAuthnFlow">
                         <span class="requirement-option">
                             <strong>{{ 'smartEnrollProjects.setup.documents.optional' | transloco }}</strong>
                             <small>{{ 'smartEnrollProjects.setup.liveness.journey.requirementHelp.optional' | transloco }}</small>
@@ -70,7 +70,10 @@
                                         | transloco: { number: stageNumber(2) }
                                 }}
                             </span>
-                            <h3>{{ 'smartEnrollProjects.setup.liveness.thresholds.minScore' | transloco }}</h3>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3>{{ 'smartEnrollProjects.setup.liveness.thresholds.minScore' | transloco }}</h3>
+                                <verifik-docs-link topic="biometricsLiveness"></verifik-docs-link>
+                            </div>
                             <p>{{ 'smartEnrollProjects.setup.liveness.thresholds.minScoreSubtitle' | transloco }}</p>
                         </div>
                         <span class="liveness-panel__status">
@@ -122,7 +125,10 @@
                                         | transloco: { number: stageNumber(3) }
                                 }}
                             </span>
-                            <h3>{{ 'smartEnrollProjects.setup.liveness.thresholds.compareMinScore' | transloco }}</h3>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3>{{ 'smartEnrollProjects.setup.liveness.thresholds.compareMinScore' | transloco }}</h3>
+                                <verifik-docs-link topic="biometricsCompare"></verifik-docs-link>
+                            </div>
                             <p>{{ 'smartEnrollProjects.setup.liveness.thresholds.compareMinScoreSubtitle' | transloco }}</p>
                         </div>
                         <span class="liveness-panel__status">
@@ -238,5 +244,263 @@
                 </section>
             </li>
         </ng-container>
+
+        <!-- Stage 5: Zero-Knowledge HumanID & Storage -->
+        @if (hasHumanAuthnControls) {
+            <li
+                class="liveness-stage"
+                [formGroup]="form"
+                data-testid="human-id-advanced-section"
+            >
+                <div class="liveness-stage__marker">{{ stageNumber(5) }}</div>
+                <section class="liveness-panel">
+                    <header class="liveness-panel__header">
+                        <div class="min-w-0 flex-1">
+                            <span class="liveness-panel__eyebrow">
+                                {{
+                                    'smartEnrollProjects.setup.documents.journey.stage'
+                                        | transloco: { number: stageNumber(5) }
+                                }}
+                            </span>
+                            <div class="mt-0.5 flex flex-wrap items-center gap-2">
+                                <h3 class="!mt-0">
+                                    {{ 'smartEnrollProjects.setup.liveness.humanId.title' | transloco }}
+                                </h3>
+                                <span
+                                    class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
+                                    [ngClass]="
+                                        humanAuthnEnabled
+                                            ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300'
+                                            : 'border-stone-200 bg-stone-50 text-stone-600 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-300'
+                                    "
+                                >
+                                    {{
+                                        humanAuthnEnabled
+                                            ? ('smartEnrollProjects.setup.liveness.humanId.enabledBadge' | transloco)
+                                            : ('smartEnrollProjects.setup.liveness.humanId.optionalBadge' | transloco)
+                                    }}
+                                </span>
+                            </div>
+                            <p>{{ 'smartEnrollProjects.setup.liveness.humanId.subtitle' | transloco }}</p>
+                        </div>
+
+                        @if (!isLegacyHumanAuthnFlow) {
+                            <mat-slide-toggle
+                                class="shrink-0"
+                                color="primary"
+                                [checked]="humanAuthnEnabled"
+                                (change)="onHumanAuthnEnabledToggle($event.checked)"
+                                data-testid="human-id-enable-toggle"
+                            >
+                                <span class="text-xs font-semibold text-stone-800 dark:text-stone-200">
+                                    {{
+                                        humanAuthnEnabled
+                                            ? ('smartEnrollProjects.setup.liveness.humanId.toggleOn' | transloco)
+                                            : ('smartEnrollProjects.setup.liveness.humanId.toggleOff' | transloco)
+                                    }}
+                                </span>
+                            </mat-slide-toggle>
+                        }
+                    </header>
+
+                    <div class="human-id-panel-body">
+                        <details
+                            class="human-id-details rounded-xl border border-stone-200/90 bg-stone-50/60 dark:border-slate-700/80 dark:bg-slate-800/45"
+                            [open]="humanIdDetailsOpen"
+                            (toggle)="onHumanIdDetailsToggle($event)"
+                        >
+                <summary
+                    class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-xs font-semibold text-stone-800 select-none dark:text-stone-200"
+                >
+                    <span class="flex items-center gap-2">
+                        <mat-icon class="!h-4 !w-4 !text-[16px] text-blue-600 dark:text-blue-400">tune</mat-icon>
+                        <span>{{ 'smartEnrollProjects.setup.liveness.humanId.advancedSummary' | transloco }}</span>
+                    </span>
+                    <span class="text-[11px] font-medium text-stone-500 dark:text-stone-400">
+                        {{ 'humanAuthnProjects.setup.storage.' + storageProvider + 'Title' | transloco }}
+                        ·
+                        {{ ('humanAuthnProjects.setup.humanAuthn.tolerance.' + humanAuthnTolerance) | transloco }}
+                    </span>
+                </summary>
+
+                <div class="space-y-5 border-t border-stone-200/80 p-4 dark:border-gray-800" formGroupName="projectFlow">
+                    <!-- 1. HumanID Liveness Tolerance & Verifier Key -->
+                    <div formGroupName="humanAuthn" class="space-y-4">
+                        <div class="rounded-xl border border-stone-200/90 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <h4 class="m-0 text-sm font-semibold text-stone-950 dark:text-white">
+                                        {{ 'humanAuthnProjects.setup.humanAuthn.toleranceTitle' | transloco }}
+                                    </h4>
+                                    <p class="m-0 mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                        {{ 'humanAuthnProjects.setup.humanAuthn.toleranceHelp' | transloco }}
+                                    </p>
+                                </div>
+                                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-56 shrink-0">
+                                    <mat-label>{{ 'humanAuthnProjects.setup.humanAuthn.toleranceTitle' | transloco }}</mat-label>
+                                    <mat-select formControlName="tolerance" [disabled]="isNotRequired">
+                                        @for (value of tolerances; track value) {
+                                            <mat-option [value]="value">
+                                                {{ ('humanAuthnProjects.setup.humanAuthn.tolerance.' + value) | transloco }}
+                                            </mat-option>
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+                        </div>
+
+                        <!-- 2. Verifier Key -->
+                        <div class="rounded-xl border border-stone-200/90 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <h4 class="m-0 text-sm font-semibold text-stone-950 dark:text-white">
+                                        {{ 'humanAuthnProjects.setup.humanAuthn.verifierKeyTitle' | transloco }}
+                                    </h4>
+                                    <p class="m-0 mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                        {{ 'humanAuthnProjects.setup.humanAuthn.verifierKeyHelp' | transloco }}
+                                    </p>
+                                </div>
+                                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full shrink-0 sm:w-72">
+                                    <mat-label>{{ 'humanAuthnProjects.setup.humanAuthn.verifierKeyLabel' | transloco }}</mat-label>
+                                    <input
+                                        matInput
+                                        formControlName="verifierKey"
+                                        [type]="hideVerifierKey ? 'password' : 'text'"
+                                        autocomplete="new-password"
+                                        maxlength="128"
+                                    />
+                                    <button
+                                        mat-icon-button
+                                        matSuffix
+                                        type="button"
+                                        (click)="hideVerifierKey = !hideVerifierKey"
+                                        [attr.aria-label]="'humanAuthnProjects.setup.humanAuthn.verifierKeyToggle' | transloco"
+                                    >
+                                        <mat-icon>{{ hideVerifierKey ? 'visibility' : 'visibility_off' }}</mat-icon>
+                                    </button>
+                                </mat-form-field>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Encrypted Token Storage Provider -->
+                    <div class="rounded-xl border border-stone-200/90 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+                        <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
+                            <div>
+                                <h4 class="m-0 text-sm font-semibold text-stone-950 dark:text-white">
+                                    {{ 'humanAuthnProjects.setup.storage.chooseTitle' | transloco }}
+                                </h4>
+                                <p class="m-0 mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                    {{ 'humanAuthnProjects.setup.storage.chooseHelp' | transloco }}
+                                </p>
+                            </div>
+                            <span class="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
+                                {{ selectedStorageProvider.titleKey | transloco }}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-2.5" role="radiogroup">
+                            @for (option of storageProviders; track option.value) {
+                                <button
+                                    type="button"
+                                    role="radio"
+                                    [attr.aria-checked]="storageProvider === option.value"
+                                    (click)="setStorageProvider(option.value)"
+                                    class="flex items-start gap-3 rounded-xl border p-3.5 text-left transition"
+                                    [ngClass]="
+                                        storageProvider === option.value
+                                            ? 'border-blue-600 bg-blue-50/50 ring-1 ring-blue-600 dark:border-blue-500 dark:bg-blue-950/30'
+                                            : 'border-stone-200 bg-stone-50/40 hover:border-stone-300 dark:border-gray-700 dark:bg-gray-900/40'
+                                    "
+                                >
+                                    <span
+                                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border"
+                                        [ngClass]="
+                                            storageProvider === option.value
+                                                ? 'border-blue-600 bg-stone-950 text-white'
+                                                : 'border-blue-100 bg-blue-50 text-blue-600 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-400'
+                                        "
+                                    >
+                                        <mat-icon class="!h-[18px] !w-[18px] !text-[18px] !text-current">{{ option.icon }}</mat-icon>
+                                    </span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="flex flex-wrap items-center gap-2">
+                                            <strong class="text-sm font-semibold text-stone-950 dark:text-white">
+                                                {{ option.titleKey | transloco }}
+                                            </strong>
+                                            @if (option.value === 'ipfs') {
+                                                <small class="rounded-full border border-stone-200 bg-white px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-stone-600 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-300">
+                                                    {{ 'humanAuthnProjects.setup.storage.default' | transloco }}
+                                                </small>
+                                            }
+                                        </span>
+                                        <span class="mt-0.5 block text-xs text-stone-600 dark:text-stone-400">
+                                            {{ option.bodyKey | transloco }}
+                                        </span>
+                                        <span class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-stone-500 dark:text-stone-400">
+                                            @for (benefitKey of option.benefitKeys; track benefitKey) {
+                                                <span class="inline-flex items-center gap-1">
+                                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-blue-600 dark:text-blue-400">check</mat-icon>
+                                                    {{ benefitKey | transloco }}
+                                                </span>
+                                            }
+                                        </span>
+                                    </span>
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- 5. Data Retention Policy Override -->
+                    @if (form.get('dataRetention')) {
+                        <div class="rounded-xl border border-stone-200/90 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+                            <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                    <h4 class="m-0 text-sm font-semibold text-stone-950 dark:text-white">
+                                        {{ 'smartEnrollProjects.detail.retention.title' | transloco }}
+                                    </h4>
+                                    <p class="m-0 mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                        {{ 'smartEnrollProjects.detail.retention.subtitle' | transloco }}
+                                    </p>
+                                </div>
+                                <mat-slide-toggle
+                                    color="primary"
+                                    [checked]="retentionOverride"
+                                    (change)="onRetentionToggle($event.checked)"
+                                >
+                                    <span class="text-xs font-medium text-stone-700 dark:text-stone-300">
+                                        {{
+                                            (retentionOverride
+                                                ? 'smartEnrollProjects.detail.retention.projectOverride'
+                                                : 'smartEnrollProjects.detail.retention.accountDefault') | transloco
+                                        }}
+                                    </span>
+                                </mat-slide-toggle>
+                            </div>
+
+                            @if (retentionOverride) {
+                                <app-retention-policy-form
+                                    [policy]="retentionPolicy"
+                                    (policyChange)="onRetentionPolicyChange($event)"
+                                ></app-retention-policy-form>
+                            } @else {
+                                <div class="flex items-center gap-3 rounded-xl border border-stone-200/80 bg-stone-50/80 px-3.5 py-3 text-xs text-stone-600 dark:border-gray-800 dark:bg-gray-800/40 dark:text-stone-300">
+                                    <mat-icon class="!h-5 !w-5 !text-[20px] text-stone-500">corporate_fare</mat-icon>
+                                    <div>
+                                        <strong class="block text-stone-900 dark:text-white">
+                                            {{ 'smartEnrollProjects.detail.retention.accountDefault' | transloco }}
+                                        </strong>
+                                        <span>{{ 'smartEnrollProjects.detail.retention.accountDefaultDesc' | transloco }}</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+                        </details>
+                    </div>
+                </section>
+            </li>
+        }
     </ol>
 </div>

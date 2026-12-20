@@ -13,6 +13,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { isSafeHttpsUrl } from 'app/core/security/safe-url.util';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
 import { UserService } from 'app/core/user/user.service';
 import type { BringBackOffer } from 'app/core/user/user.types';
@@ -24,6 +25,8 @@ import {
 } from '../settings/utils/invoice-billing-complete';
 import { BillingRequiredDialogComponent } from './billing-required-dialog/billing-required-dialog.component';
 import { PlanChangeDialogComponent } from './plan-change-dialog/plan-change-dialog.component';
+import { UnifiedPricingMatrixComponent } from './unified-pricing-matrix/unified-pricing-matrix.component';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import {
     applyApiRequestDiscountToBasePrice,
     formatBenefitRowsFromChanges,
@@ -39,7 +42,84 @@ import {
 import { SubscriptionService } from './subscription.service';
 
 const APP_FEATURES_CACHE_KEY = 'smartAgent_appFeatures';
+const WHATS_NEW_BILLING_DISMISSED_KEY = 'verifik_whats_new_unified_billing_dismissed_v1';
 const USAGE_BASELINE_MONTHS = 3;
+
+export interface UnifiedPlanTierHighlights {
+    tierKey: 'payg' | 'basic' | 'plus' | 'business' | 'enterprise';
+    smartCheckDiscountLabel: string;
+    humanIdPrice: string;
+    scanAgentPrice: string;
+    freeMauLabel: string;
+}
+
+/**
+ * Maps a Global Subscription plan (monthly or annual) to its unified v4 per-unit highlights
+ * across SmartCheck, HumanID, Scan Agent OCR, and SmartAccess MAU.
+ */
+export function resolveUnifiedPlanTierHighlights(
+    plan: Pick<SubscriptionPlan, 'code' | 'name' | 'amount'> | null | undefined
+): UnifiedPlanTierHighlights {
+    const key = `${plan?.code || ''} ${plan?.name || ''}`.toLowerCase();
+    if (key.includes('enterprise')) {
+        return {
+            tierKey: 'enterprise',
+            smartCheckDiscountLabel: '−$0.20/req SmartCheck',
+            humanIdPrice: '$0.070',
+            scanAgentPrice: '$0.025',
+            freeMauLabel: '10k free MAU',
+        };
+    }
+    if (key.includes('business')) {
+        return {
+            tierKey: 'business',
+            smartCheckDiscountLabel: '−$0.15/req SmartCheck',
+            humanIdPrice: '$0.075',
+            scanAgentPrice: '$0.040',
+            freeMauLabel: '5k free MAU',
+        };
+    }
+    if (key.includes('plus')) {
+        return {
+            tierKey: 'plus',
+            smartCheckDiscountLabel: '−$0.10/req SmartCheck',
+            humanIdPrice: '$0.085',
+            scanAgentPrice: '$0.050',
+            freeMauLabel: '2.5k free MAU',
+        };
+    }
+    if (key.includes('basic')) {
+        return {
+            tierKey: 'basic',
+            smartCheckDiscountLabel: '−$0.05/req SmartCheck',
+            humanIdPrice: '$0.095',
+            scanAgentPrice: '$0.060',
+            freeMauLabel: '1k free MAU',
+        };
+    }
+    return {
+        tierKey: 'payg',
+        smartCheckDiscountLabel: 'List rate SmartCheck',
+        humanIdPrice: '$0.100',
+        scanAgentPrice: '$0.070',
+        freeMauLabel: '500 free MAU',
+    };
+}
+
+/**
+ * UX-1: Only computes effective blended $/req when estimated volume actually exceeds
+ * the plan's included credits. At low slider volumes, returns null so higher tiers
+ * never display an inflated per-request headline (e.g. $1,300 / 583 = $2.23/req).
+ */
+export function computeBlendedCostWhenOverIncluded(
+    requestsPerMonth: number,
+    includedRequests: number,
+    estimatedMonthlyTotal: number
+): number | null {
+    if (!Number.isFinite(requestsPerMonth) || requestsPerMonth <= 0) return null;
+    if (!Number.isFinite(includedRequests) || requestsPerMonth <= includedRequests) return null;
+    return estimatedMonthlyTotal / requestsPerMonth;
+}
 /** Max samples across the slider range when computing plan zones (boundaries are then refined exactly). */
 const PLAN_ZONE_SAMPLES = 400;
 /** Zones narrower than this share of the track render without a text label (name stays in the tooltip). */
@@ -58,6 +138,8 @@ const PLAN_ZONE_MIN_LABEL_PERCENT = 9;
         MatTooltipModule,
         PlanChangeDialogComponent,
         BillingRequiredDialogComponent,
+        UnifiedPricingMatrixComponent,
+        VerifikDocsLinkComponent,
     ],
     templateUrl: './subscription-plans.component.html',
     styleUrls: ['./subscription-plans.component.scss'],
@@ -74,11 +156,19 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
     loadingPlans = false;
     currentView: 'current' | 'explore' = 'current';
     selectedInterval: 'month' | 'year' = 'month';
+    pricingFocus: string | null = null;
 
     // UI state
     isLoading = false;
     hasBillingSetup = false;
     hasPaymentMethod = false;
+
+    // UX-6 / UX-8: Unified wallet summary & dismissible "What's New" billing card
+    userCredits: number | null = null;
+    autoRechargeEnabled = false;
+    sandboxModeEnabled = false;
+    hasLegacyGraceWindow = false;
+    showWhatsNewBillingCard = true;
 
     /** Active bring-back offer from session (2x recharge / 3x recharge+subscription). */
     bringBackOffer: BringBackOffer | null = null;
@@ -145,10 +235,29 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
     ) {}
 
     ngOnInit(): void {
+        this.pricingFocus = this._route.snapshot.queryParamMap.get('focus');
+        this.showWhatsNewBillingCard = !this._isWhatsNewDismissed();
         this._authGate.runWithAuthOrDialog({
             onAuthenticated: () => this._bootstrapSubscriptionPlansAfterAuth(),
             panelClass: 'auth-required-dialog',
         });
+    }
+
+    dismissWhatsNewBillingCard(): void {
+        this.showWhatsNewBillingCard = false;
+        try {
+            localStorage.setItem(WHATS_NEW_BILLING_DISMISSED_KEY, '1');
+        } catch {
+            // ignore storage errors
+        }
+    }
+
+    private _isWhatsNewDismissed(): boolean {
+        try {
+            return localStorage.getItem(WHATS_NEW_BILLING_DISMISSED_KEY) === '1';
+        } catch {
+            return false;
+        }
     }
 
     private _bootstrapSubscriptionPlansAfterAuth(): void {
@@ -171,6 +280,13 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
             .subscribe((user) => {
                 const offer = user?.bringBackOffer;
                 this.bringBackOffer = offer?.kind === 'bring_back' && offer.eligible ? offer : null;
+                const rawCredits = Number(user?.credits);
+                this.userCredits = Number.isFinite(rawCredits)
+                    ? Math.round(rawCredits * 100) / 100
+                    : null;
+                this.sandboxModeEnabled = Boolean(
+                    user?.clientSettings?.sandboxMode ?? user?.settings?.sandboxMode ?? false
+                );
             });
     }
 
@@ -342,7 +458,7 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
             .subscribe({
                 next: (response) => {
                     this.isLoading = false;
-                    if (response?.data?.url) {
+                    if (response?.data?.url && isSafeHttpsUrl(response.data.url)) {
                         window.open(response.data.url, '_self');
                     }
                 },
@@ -374,7 +490,7 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
         if (!feature?.code) return;
         const baseUrl = window.location.origin;
         const postmanUrl = `${baseUrl}/postman?code=${encodeURIComponent(feature.code)}`;
-        window.open(postmanUrl, '_blank');
+        window.open(postmanUrl, '_blank', 'noopener,noreferrer');
     }
 
     showEndpointUrlToast(feature: AppFeature): void {
@@ -474,7 +590,7 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
     manageBilling(): void {
         this._subscriptionService.createPortalSession().subscribe({
             next: (response) => {
-                if (response?.data?.url) {
+                if (response?.data?.url && isSafeHttpsUrl(response.data.url)) {
                     window.open(response.data.url, '_self');
                 }
             },
@@ -544,6 +660,15 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
     }
 
     /**
+     * Accessible +/- stepper for the volume input so native browser spinner boxes
+     * are never needed (avoids white browser chrome in Dark Mode).
+     */
+    stepRequests(delta: number): void {
+        const current = Number(this.sliderValue) || 0;
+        this.onRequestsInput(current + delta);
+    }
+
+    /**
      * User typed a target monthly $ amount: pick the plan + R that get closest
      * to that target, then set reference + `requestsPerMonth` (not a static ref plan).
      * Tie-break: same error => higher R (more API volume for the same spend).
@@ -553,6 +678,14 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
         this._volumeTouchedByUser = true;
         this.targetMonthlyBudget = target;
         this._autoPickReferenceAndRequestsForTarget(target);
+    }
+
+    /**
+     * Accessible +/- stepper for the target monthly budget input.
+     */
+    stepBudget(delta: number): void {
+        const current = Number(this.targetMonthlyBudget) || 0;
+        this.onBudgetInput(Math.max(0, current + delta));
     }
 
     onReferencePlanChange(planId: string): void {
@@ -900,6 +1033,25 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
 
     getEffectiveCostPerRequest(plan: SubscriptionPlan): number {
         return applyApiRequestDiscountToBasePrice(this.BASE_REQUEST_PRICE, plan.discount);
+    }
+
+    /**
+     * UX-1: Returns unified v4 tier perks (SmartCheck discount, HumanID, Scan Agent, Free MAU).
+     */
+    getTierHighlights(plan: SubscriptionPlan): UnifiedPlanTierHighlights {
+        return resolveUnifiedPlanTierHighlights(plan);
+    }
+
+    /**
+     * UX-1: Returns blended $/req ONLY when the slider exceeds the plan's included credits;
+     * otherwise null so higher tiers never appear more expensive per request at low volumes.
+     */
+    getBlendedCostWhenOverIncluded(plan: SubscriptionPlan): number | null {
+        return computeBlendedCostWhenOverIncluded(
+            this.requestsPerMonth,
+            this.getIncludedRequests(plan),
+            this.getEstimatedTotal(plan)
+        );
     }
 
     /**
@@ -1459,6 +1611,14 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
                 const cs = extractClientSettingsPayload(response);
                 const inv = cs?.invoiceSettings;
                 this.hasBillingSetup = invoiceBillingDetailsComplete(inv);
+                const autoCharge = cs?.autoCharge as { hasAutoCharge?: boolean } | undefined;
+                this.autoRechargeEnabled = Boolean(autoCharge?.hasAutoCharge);
+                if (typeof cs?.sandboxMode === 'boolean') {
+                    this.sandboxModeEnabled = cs.sandboxMode;
+                }
+                this.hasLegacyGraceWindow = Boolean(
+                    cs?.biometricStorageGraceEndsAt || cs?.billingVersion === 'v1_legacy'
+                );
                 if (!this.hasBillingSetup) {
                     this.showBillingRequiredModal = true;
                 }

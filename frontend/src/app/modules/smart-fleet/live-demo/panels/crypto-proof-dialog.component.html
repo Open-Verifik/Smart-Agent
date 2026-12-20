@@ -1,0 +1,202 @@
+<dialog
+    #proofDialog
+    class="crypto-dialog"
+    closedby="any"
+    aria-labelledby="crypto-proof-dialog-title"
+    (close)="onNativeClose()"
+    (pointerdown)="onDialogPointerDown($event)"
+    (pointerup)="onDialogPointerUp($event)"
+>
+    <div class="crypto-dialog__shell">
+        <!-- Header -->
+        <header class="crypto-dialog__header">
+            <div class="crypto-dialog__title-wrap">
+                <div class="crypto-dialog__badges">
+                    <span class="crypto-dialog__badge">
+                        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path d="M8 1.8L13.6 4.2V8.1C13.6 11.4 11.2 13.8 8 14.9C4.8 13.8 2.4 11.4 2.4 8.1V4.2L8 1.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                            <path d="M5.6 8.2L7.2 9.8L10.6 6.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <span>{{ cryptoReady() ? t('crypto.realBadge') : 'HumanAuthn · 0 Biometrics Stored' }}</span>
+                    </span>
+                    <button
+                        type="button"
+                        class="refresh-preview-btn"
+                        [disabled]="previewLoading()"
+                        (click)="refreshPreview()"
+                    >
+                        {{ previewLoading() ? '...' : t('crypto.refreshPreview') }}
+                    </button>
+                </div>
+                <h2 id="crypto-proof-dialog-title" class="crypto-dialog__title">
+                    {{ t('crypto.title') }}
+                </h2>
+                <p class="crypto-dialog__subtitle">
+                    {{ t('crypto.subtitle') }}
+                </p>
+            </div>
+
+            <button
+                type="button"
+                class="crypto-dialog__close-x"
+                [attr.aria-label]="t('crypto.close')"
+                (click)="closeDialog()"
+            >
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                    <path d="M4.5 4.5L13.5 13.5M13.5 4.5L4.5 13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+            </button>
+        </header>
+
+        <!-- Body -->
+        <div class="crypto-dialog__body">
+            <!-- Step-by-step visual equation -->
+            <section class="crypto-section" aria-label="Cryptographic equation">
+                <h3 class="crypto-section__heading">
+                    {{ labels().equationHeading }}
+                </h3>
+                <ol class="equation-flow">
+                    @for (step of equationSteps(); track step.title) {
+                        <li class="equation-step" [attr.data-tone]="step.tone">
+                            <span class="equation-step__badge" aria-hidden="true">
+                                {{ step.badge }}
+                            </span>
+                            <strong class="equation-step__title">
+                                {{ step.title }}
+                            </strong>
+                            <span class="equation-step__detail">
+                                {{ step.detail }}
+                            </span>
+                        </li>
+                    }
+                </ol>
+            </section>
+
+            <!-- Active Driver Live /preview vs /decrypt Payloads -->
+            <section class="crypto-section" aria-label="Live credential payload viewer">
+                <div class="linked-records-strip">
+                    <div class="linked-rec-item">
+                        <span>Record ID</span>
+                        <code class="tabular-nums">{{ activeRecordId() }}</code>
+                    </div>
+                    <div class="linked-rec-item">
+                        <span>HumanID</span>
+                        <code class="tabular-nums">{{ activeHumanIdPreview() }}</code>
+                    </div>
+                    <div class="linked-rec-item">
+                        <span>{{ t('crypto.smartEnrollRegId') }}</span>
+                        <code class="tabular-nums">{{ linkedSmartEnrollRegId() ?? '—' }}</code>
+                    </div>
+                    <div class="linked-rec-item">
+                        <span>{{ t('crypto.humanAuthnRegId') }}</span>
+                        <code class="tabular-nums">{{ linkedHumanAuthnRegId() ?? '—' }}</code>
+                    </div>
+                </div>
+
+                <div class="json-grid">
+                    <div class="json-card">
+                        <div class="json-card__head">
+                            <span class="json-card__title">
+                                {{ t('crypto.livePreviewTitle') }}
+                            </span>
+                            <span class="json-pill json-pill--violet tabular-nums">
+                                @if (lastPreview(); as p) {
+                                    /preview · {{ p.latencyMs }}ms
+                                } @else {
+                                    HumanID
+                                }
+                            </span>
+                        </div>
+                        <pre class="json-code"><code>{{ encryptedJson() }}</code></pre>
+                    </div>
+
+                    <div
+                        class="json-card"
+                        [class.json-card--blocked]="isBlocked()"
+                        [class.json-card--verified]="!isBlocked()"
+                    >
+                        <div class="json-card__head">
+                            <span class="json-card__title">
+                                {{ t('crypto.liveDecryptTitle') }}
+                            </span>
+                            @if (isBlocked()) {
+                                <span class="json-pill json-pill--coral tabular-nums">
+                                    ⚠ {{ lastDecrypt()?.errorCode ?? 'KEY MISMATCH' }}
+                                </span>
+                            } @else {
+                                <span class="json-pill json-pill--emerald tabular-nums">
+                                    @if (lastDecrypt(); as d) {
+                                        ✓ /decrypt · {{ d.latencyMs }}ms
+                                    } @else {
+                                        ✓ RAM READY
+                                    }
+                                </span>
+                            }
+                        </div>
+                        <pre class="json-code"><code>{{ decryptedJson() }}</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Why Impostors Cannot Decrypt Explanation -->
+            <section class="explainer-callout">
+                <h3 class="explainer-callout__title">
+                    {{ t('crypto.howItWorksTitle') }}
+                </h3>
+                <p class="explainer-callout__body">
+                    {{ t('crypto.howItWorksBody') }}
+                </p>
+            </section>
+
+            <!-- Side-by-Side Comparison Table -->
+            <section class="crypto-section" aria-label="Architecture comparison">
+                <h3 class="crypto-section__heading">
+                    {{ labels().comparisonHeading }}
+                </h3>
+                <div class="compare-table-wrap">
+                    <table class="compare-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ labels().colAspect }}</th>
+                                <th scope="col" class="col-verifik">
+                                    {{ labels().colVerifik }}
+                                </th>
+                                <th scope="col">{{ labels().colLegacy }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (row of comparisonRows(); track row.aspect) {
+                                <tr>
+                                    <th scope="row">{{ row.aspect }}</th>
+                                    <td class="cell-verifik">
+                                        <span class="cell-mark" aria-hidden="true">✓</span>
+                                        <span>{{ row.verifik }}</span>
+                                    </td>
+                                    <td class="cell-legacy">
+                                        <span class="cell-mark cell-mark--warn" aria-hidden="true">×</span>
+                                        <span>{{ row.legacy }}</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="crypto-dialog__footer">
+            <span class="footer-meta tabular-nums">
+                {{ scenario().driverName }} · {{ scenario().plate }} ·
+                {{ activeRecordId() }}
+            </span>
+            <button
+                type="button"
+                class="close-footer-btn"
+                (click)="closeDialog()"
+            >
+                {{ t('crypto.close') }}
+            </button>
+        </footer>
+    </div>
+</dialog>

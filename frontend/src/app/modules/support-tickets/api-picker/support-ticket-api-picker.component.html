@@ -1,9 +1,9 @@
 <div class="api-picker-root w-full" [class.api-picker-compact]="compact" (click)="$event.stopPropagation()">
     @if (!hideLabel) {
-        <label class="text-default mb-1.5 block text-sm font-medium">
+        <label class="mb-1.5 block text-sm font-medium text-zinc-900 dark:text-zinc-100">
             {{ 'supportTickets.quickChat.createDialog.api.label' | transloco }}
             @if (required) {
-                <span class="text-rose-500" aria-hidden="true">*</span>
+                <span class="text-rose-600 dark:text-rose-400" aria-hidden="true">*</span>
             }
         </label>
     }
@@ -16,7 +16,7 @@
             aria-haspopup="listbox"
             [attr.aria-expanded]="menuOpen"
             [attr.aria-controls]="menuOpen ? listboxId : null"
-            class="border-divider hover:bg-hover bg-card text-default flex w-full items-center justify-between rounded-xl border text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50"
+            class="api-picker-surface flex w-full items-center justify-between rounded-xl border border-zinc-200/90 bg-white text-left text-zinc-900 shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 disabled:opacity-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/70 dark:focus-visible:ring-zinc-100/30"
             [ngClass]="compact ? 'min-h-11 px-2.5 py-1.5' : 'min-h-14 px-3 py-2'"
             [disabled]="disabled"
             (click)="toggleMenu()"
@@ -24,32 +24,32 @@
         >
             <div class="min-w-0 flex-1 pr-2">
                 @if (!selected) {
-                    <span class="text-secondary block font-medium" [ngClass]="compact ? 'text-xs' : 'text-sm'">
+                    <span class="block font-medium text-zinc-700 dark:text-zinc-200" [ngClass]="compact ? 'text-xs' : 'text-sm'">
                         {{ 'supportTickets.quickChat.createDialog.api.selectHeading' | transloco }}
                     </span>
-                    <span class="text-hint mt-0.5 block leading-tight" [ngClass]="compact ? 'text-[11px]' : 'text-xs'">
+                    <span class="mt-0.5 block leading-tight text-zinc-500 dark:text-zinc-400" [ngClass]="compact ? 'text-[11px]' : 'text-xs'">
                         {{ 'supportTickets.quickChat.createDialog.api.selectHint' | transloco }}
                     </span>
                 } @else {
                     @let sel = selected;
                     <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="truncate font-semibold" [ngClass]="compact ? 'text-xs' : 'text-sm'">
+                        <span class="truncate font-semibold text-zinc-900 dark:text-zinc-100" [ngClass]="compact ? 'text-xs' : 'text-sm'">
                             {{ displayTitle(sel!) }}
                         </span>
-                        <span class="rounded-full px-2 py-px text-[10px] font-bold uppercase tracking-wide badge-pill">
+                        <span class="badge-pill rounded-full px-2 py-px text-[10px] font-semibold uppercase tracking-wide">
                             {{ 'supportTickets.quickChat.createDialog.apiTypes.' + sel!.type | transloco }}
                         </span>
                     </div>
                     @let rowEp = endpointLine(sel!);
                     @if (rowEp) {
-                        <span class="text-secondary mt-0.5 block truncate font-mono" [ngClass]="compact ? 'text-[11px]' : 'text-xs'">
+                        <span class="mt-0.5 block truncate font-mono text-zinc-500 dark:text-zinc-400" [ngClass]="compact ? 'text-[11px]' : 'text-xs'">
                             {{ rowEp }}
                         </span>
                     }
                 }
             </div>
             <mat-icon
-                class="text-hint shrink-0"
+                class="shrink-0 text-zinc-400 dark:text-zinc-500"
                 [class.icon-size-4]="compact"
                 [svgIcon]="menuOpen ? 'heroicons_outline:chevron-up' : 'heroicons_outline:chevron-down'"
             ></mat-icon>
@@ -58,7 +58,7 @@
         @if (selected && showClear && !disabled) {
             <button
                 type="button"
-                class="border-divider bg-card text-hint hover:bg-hover hover:text-default inline-flex shrink-0 items-center justify-center rounded-xl border px-2.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                class="api-picker-surface inline-flex shrink-0 items-center justify-center rounded-xl border border-zinc-200/90 bg-white px-2.5 text-zinc-500 shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-zinc-100/30"
                 [attr.aria-label]="'supportTickets.quickChat.createDialog.api.clearSearch' | transloco"
                 (click)="clearSelection($event)"
                 data-testid="support-api-picker-clear"
@@ -70,17 +70,17 @@
 
     @if (menuOpen) {
         <div
-            class="border-divider bg-card api-dropdown-enter mt-2 flex flex-col overflow-hidden rounded-xl border shadow-lg"
+            class="api-picker-surface api-dropdown-enter mt-2 flex flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-lg dark:border-zinc-800 dark:bg-zinc-900"
             [ngClass]="compact ? 'max-h-[min(300px,44vh)]' : 'max-h-[min(460px,62vh)]'"
             data-testid="support-api-picker-menu"
         >
-            <div class="border-divider border-b" [ngClass]="compact ? 'p-2.5' : 'p-3'">
-                <div class="border-divider bg-default flex items-center rounded-lg border px-2">
-                    <mat-icon class="text-hint mr-1.5 shrink-0 icon-size-4" [svgIcon]="'heroicons_outline:magnifying-glass'"></mat-icon>
+            <div class="border-b border-zinc-200/80 dark:border-zinc-800" [ngClass]="compact ? 'p-2.5' : 'p-3'">
+                <div class="api-picker-input-shell flex items-center rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 transition focus-within:border-zinc-400 focus-within:bg-white dark:border-zinc-700 dark:bg-zinc-950 dark:focus-within:border-zinc-500 dark:focus-within:bg-zinc-900">
+                    <mat-icon class="icon-size-4 mr-1.5 shrink-0 text-zinc-400 dark:text-zinc-500" [svgIcon]="'heroicons_outline:magnifying-glass'"></mat-icon>
                     <input
                         #searchInput
                         type="search"
-                        class="text-default placeholder:text-hint w-full min-w-0 bg-transparent outline-none"
+                        class="w-full min-w-0 bg-transparent text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                         [ngClass]="compact ? 'py-1.5 text-xs' : 'py-2 text-sm'"
                         autocomplete="off"
                         [placeholder]="'supportTickets.quickChat.createDialog.api.searchPlaceholder' | transloco"
@@ -91,7 +91,7 @@
                     @if (searchTerm) {
                         <button
                             type="button"
-                            class="text-hint p-1"
+                            class="rounded-md p-1 text-zinc-400 transition hover:text-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 dark:text-zinc-500 dark:hover:text-zinc-200 dark:focus-visible:ring-zinc-100/30"
                             [attr.aria-label]="'supportTickets.quickChat.createDialog.api.clearSearch' | transloco"
                             (click)="clearSearch()"
                         >
@@ -104,23 +104,23 @@
                     @for (t of apiTypes; track t.value) {
                         <button
                             type="button"
-                            class="filter-chip-chip inline-flex items-center gap-1 rounded-full border font-medium leading-none transition"
+                            class="filter-chip-chip inline-flex items-center gap-1 rounded-full border font-medium leading-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 dark:focus-visible:ring-zinc-100/30"
                             [class.filter-chip-active]="chipActive(t.value)"
                             [ngClass]="[badgeClass(t.value), compact ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-xs']"
                             [attr.aria-pressed]="chipActive(t.value)"
                             (click)="toggleTypeFilter(t.value)"
                         >
-                            <mat-icon class="chip-type-icon shrink-0 opacity-80 icon-size-3.5" [svgIcon]="chipIconSvg(t.value)"></mat-icon>
+                            <mat-icon class="chip-type-icon icon-size-3.5 shrink-0 opacity-85" [svgIcon]="chipIconSvg(t.value)"></mat-icon>
                             <span class="truncate">{{ t.labelKey | transloco }}</span>
                             @if (chipActive(t.value)) {
-                                <mat-icon class="chip-type-icon shrink-0 opacity-80 icon-size-3.5" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+                                <mat-icon class="chip-type-icon icon-size-3.5 shrink-0 opacity-85" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
                             }
                         </button>
                     }
                 </div>
             </div>
 
-            <div class="border-divider text-secondary border-b px-3 py-1.5 text-[11px] font-medium">
+            <div class="border-b border-zinc-200/80 bg-zinc-50/70 px-3 py-1.5 text-[11px] font-medium tabular-nums text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-400">
                 {{
                     ('supportTickets.quickChat.createDialog.api.apisFound' | transloco: { count: filteredApis.length })
                 }}
@@ -129,38 +129,38 @@
             <div
                 [id]="listboxId"
                 role="listbox"
-                class="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+                class="api-picker-listbox min-h-0 flex-1 overflow-y-auto overscroll-contain"
             >
                 @for (api of filteredApis; track trackByApiValue($index, api)) {
                     <button
                         type="button"
                         role="option"
                         [attr.aria-selected]="selected?.value === api.value"
-                        class="hover:bg-hover border-divider flex w-full items-start gap-2.5 border-b text-left transition last:border-b-0"
-                        [ngClass]="compact ? 'px-2.5 py-2' : 'px-3 py-2.5 gap-3'"
+                        class="flex w-full items-start gap-2.5 border-b border-zinc-100 text-left transition last:border-b-0 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-900/30 dark:border-zinc-800/80 dark:hover:bg-zinc-800/60 dark:focus-visible:ring-zinc-100/30"
+                        [ngClass]="compact ? 'px-2.5 py-2' : 'gap-3 px-3 py-2.5'"
                         [class.api-list-row-selected]="selected && selected!.value === api.value"
                         (click)="selectApi(api)"
                     >
-                        <div class="shrink-0 rounded-lg ring-1 ring-inset ring-transparent shell" [ngClass]="[badgeClass(api.type), compact ? 'p-1.5' : 'p-2']">
-                            <mat-icon class="block" [class.icon-size-4]="compact" [svgIcon]="chipIconSvg(api.type)" [class.opacity-75]="true"></mat-icon>
+                        <div class="shell shrink-0 rounded-lg ring-1 ring-inset" [ngClass]="[badgeClass(api.type), compact ? 'p-1.5' : 'p-2']">
+                            <mat-icon class="block" [class.icon-size-4]="compact" [svgIcon]="chipIconSvg(api.type)"></mat-icon>
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="text-default truncate font-semibold" [ngClass]="compact ? 'text-xs' : 'text-sm'">
+                                <span class="truncate font-semibold text-zinc-900 dark:text-zinc-100" [ngClass]="compact ? 'text-xs' : 'text-sm'">
                                     {{ displayTitle(api) }}
                                 </span>
-                                <span class="rounded-full px-1.5 py-px text-[10px] font-bold uppercase tracking-wide badge-pill-muted">
+                                <span class="badge-pill-muted rounded-full px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide">
                                     {{ 'supportTickets.quickChat.createDialog.apiTypes.' + api.type | transloco }}
                                 </span>
                             </div>
                             @let line = endpointLine(api);
                             @if (line) {
-                                <div class="text-secondary mt-0.5 truncate font-mono" [ngClass]="compact ? 'text-[11px]' : 'text-xs'">
+                                <div class="mt-0.5 truncate font-mono text-zinc-500 dark:text-zinc-400" [ngClass]="compact ? 'text-[11px]' : 'text-xs'">
                                     {{ line }}
                                 </div>
                             }
                             @if (api.country) {
-                                <div class="text-secondary mt-0.5 flex items-center gap-1 text-[11px]">
+                                <div class="mt-0.5 flex items-center gap-1 text-[11px] text-zinc-500 dark:text-zinc-400">
                                     <mat-icon class="icon-size-3.5 inline shrink-0" [svgIcon]="'heroicons_outline:globe-alt'"></mat-icon>
                                     <span>{{ api.country }}</span>
                                 </div>

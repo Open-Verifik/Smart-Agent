@@ -56,7 +56,18 @@ import { SetupSignUpFormComponent } from './steps/sign-up-form/sign-up-form.comp
 import { SetupStepStubComponent } from './steps/setup-step-stub.component';
 import { SetupUserInterfaceComponent } from './steps/user-interface/user-interface.component';
 import { patchSmartEnrollSetupDevSample } from './smart-enroll-setup-dev-sample.util';
-import { isProject, type Project, type SmartEnrollProjectFlow } from './setup.types';
+import {
+    isProject,
+    type Project,
+    type SmartEnrollProjectFlow,
+    type SmartEnrollStarterTemplate,
+} from './setup.types';
+import {
+    extractBillingGuardError,
+    hasDepletedUnifiedCredits,
+    type BillingGuardError,
+} from '../unified-billing.util';
+import { UserService } from 'app/core/user/user.service';
 
 /** v3 smartEnrollKYCUpdateFields — signUpForm.* keys only (personal onboarding). */
 const V3_SIGNUP_FORM_KEYS_PERSONAL = [
@@ -136,9 +147,11 @@ export class SetupHostComponent implements OnInit, OnDestroy {
     private _transloco = inject(TranslocoService);
     private _confirm = inject(FuseConfirmationService);
     private _countryService = inject(CountryService);
+    private _userService = inject(UserService);
 
     private _unsub$ = new Subject<void>();
     private _DEBUG = false;
+    private _publicDataSeenKeys = new Set<string>();
 
     form!: FormGroup;
     formKeys: { [key: number]: string[] } = {};
@@ -146,6 +159,9 @@ export class SetupHostComponent implements OnInit, OnDestroy {
 
     loading = signal(true);
     saving = signal(false);
+    selectedStarterTemplate = signal<SmartEnrollStarterTemplate>('kyc_human_id');
+    billingError = signal<BillingGuardError | null>(null);
+    creditsDepleted = signal(false);
     project: Project = {} as Project;
     projectId = '';
     stepIndex = 0;
@@ -199,6 +215,14 @@ export class SetupHostComponent implements OnInit, OnDestroy {
             this._initForm();
         });
 
+        this._userService.user$.pipe(takeUntil(this._unsub$)).subscribe((user) => {
+            const sandbox = Boolean(
+                user?.clientSettings?.sandboxMode ?? user?.settings?.sandboxMode ?? false
+            );
+            this.creditsDepleted.set(hasDepletedUnifiedCredits(user?.credits, sandbox));
+            this._cdr.markForCheck();
+        });
+
         if (this.projectId && this.projectId !== 'new') {
             this._loadProject(this.projectId);
         } else {
@@ -208,11 +232,15 @@ export class SetupHostComponent implements OnInit, OnDestroy {
 
     private _loadProject(id: string): void {
         this.loading.set(true);
-        this._setup.requestProject(id, { populates: ['projectFlows'], projectFlowType: 'onboarding' }).subscribe({
+        this._setup.requestProject(id, { populates: ['projectFlows'] }).subscribe({
             next: (res) => {
                 const project = (res?.data ?? null) as Project | null;
                 if (project) {
-                    project.target = (project.target as 'personal' | 'business' | '') || (project.projectFlows?.[0]?.target as 'personal' | 'business' | '') || '';
+                    const primaryFlow = this._pickEditableProjectFlow(project);
+                    project.target =
+                        (project.target as 'personal' | 'business' | '') ||
+                        (primaryFlow?.target as 'personal' | 'business' | '') ||
+                        '';
                     this._setup.project = project;
                 } else {
                     this._setup.project = this._setup.getDefaultProject() as Project;
@@ -225,6 +253,18 @@ export class SetupHostComponent implements OnInit, OnDestroy {
         });
     }
 
+    private _pickEditableProjectFlow(project: Project | null | undefined): any {
+        const flows = project?.projectFlows ?? [];
+        if (!flows.length) return {};
+        return (
+            flows.find((f) => f.type === 'onboarding' && f.status && f.status !== 'draft') ||
+            flows.find((f) => f.type === 'onboarding') ||
+            flows.find((f) => (f.type as string) === 'humanAuthn' && f.status && f.status !== 'draft') ||
+            flows.find((f) => (f.type as string) === 'humanAuthn') ||
+            flows[0]
+        );
+    }
+
     private _initForm(): void {
         const project = isProject(this.project) ? this.project : (this._setup.getDefaultProject() as Project);
 
@@ -232,6 +272,11 @@ export class SetupHostComponent implements OnInit, OnDestroy {
 
         this._updateFormValidationKeys(project?.target || 'personal');
         this._initFormChangeSubscriptions();
+
+        this.selectedStarterTemplate.set(this._factory.resolveStarterTemplate(this.form));
+        this._publicDataSeenKeys = new Set(
+            this._availablePublicDataKeys(this.form.get('projectFlow')?.value)
+        );
 
         const currentDocumentStepValue = this.form.get('projectFlow.steps.document')?.value;
         const currentLivenessStepValue = this.form.get('projectFlow.steps.liveness')?.value;
@@ -301,7 +346,11 @@ export class SetupHostComponent implements OnInit, OnDestroy {
             this.form.get('projectFlow.representatives.maxRepresentatives')?.setValue(min);
         });
 
-        this._createFormSubscription('projectFlow.steps.document', (v: string) => this._toggleDocumentControls(v));
+        this._createFormSubscription('projectFlow.steps.document', (v: string) => {
+            this._toggleDocumentControls(v);
+            this._syncPublicDataKeys();
+        });
+        this._createFormSubscription('projectFlow.signUpForm', () => this._syncPublicDataKeys());
         this._createFormSubscription('projectFlow.steps.businessVerification', (v: boolean) => this._toggleBusinessControls(v));
         this._createFormSubscription('projectFlow.steps.legalRepresentative', (v: string) => this._toggleLegalRepresentativeControls(v));
         this._createFormSubscription('projectFlow.steps.liveness', (v: string) => this._toggleLivenessControls(v));
@@ -320,6 +369,7 @@ export class SetupHostComponent implements OnInit, OnDestroy {
 
     private _initProjectForm(project: Project): FormGroup {
         const defaultBranding = this._setup.defaultBranding;
+        const editableFlow = this._pickEditableProjectFlow(project);
         return this._formBuilder.group({
             allowedCountries: [project?.allowedCountries || [], [Validators.required]],
             contactEmail: [
@@ -327,13 +377,14 @@ export class SetupHostComponent implements OnInit, OnDestroy {
                 [Validators.required, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)],
             ],
             currentStep: [project?.currentStep || 0],
+            dataRetention: [(project as { dataRetention?: unknown })?.dataRetention ?? null],
             defaultLanguage: [project?.defaultLanguage || 'en', [Validators.required]],
             lastStep: [project?.lastStep || 0],
             name: [project?.name || '', [Validators.required, Validators.maxLength(60)]],
             privacyUrl: [project?.privacyUrl || '', [Validators.required, Validators.pattern(STRICT_URL_PATTERN)]],
             target: [project?.target || 'personal', [Validators.required]],
             termsAndConditionsUrl: [project?.termsAndConditionsUrl || '', [Validators.required, Validators.pattern(STRICT_URL_PATTERN)]],
-            projectFlow: this._initProjectFlowForm(project?.target || 'personal', project?.projectFlows?.[0] || ({} as any)),
+            projectFlow: this._initProjectFlowForm(project?.target || 'personal', editableFlow),
             version: [project?.version ?? 3, [Validators.required]],
             branding: this._formBuilder.group({
                 backgroundColor: [project?.branding?.backgroundColor || defaultBranding.backgroundColor, [Validators.required]],
@@ -382,6 +433,8 @@ export class SetupHostComponent implements OnInit, OnDestroy {
     private _savedFlowOrder = '';
 
     private _initProjectFlowForm(target: string, currentData: any): FormGroup {
+        const flowType: 'onboarding' | 'humanAuthn' =
+            currentData?.type === 'humanAuthn' ? 'humanAuthn' : 'onboarding';
         const isNewPersonal = !currentData?._id && target !== 'business';
         const initialVerifyStyle =
             savedVerifyStyle(currentData?.onboardingSettings?.verifyStyle || currentData?.verifyStyle) ||
@@ -397,18 +450,22 @@ export class SetupHostComponent implements OnInit, OnDestroy {
                 : rawBizStyle === 'name' || rawBizStyle === 'separate'
                   ? 'name'
                   : 'name_number';
+        const defaultLivenessStep =
+            currentData?.steps?.liveness || (flowType === 'humanAuthn' ? 'mandatory' : 'skip');
 
         return this._formBuilder.group({
             _id: [currentData?._id || ''],
             status: [currentData?.status || 'draft'],
             target: [target, [Validators.required]],
-            type: ['onboarding', [Validators.required]],
+            type: [flowType, [Validators.required]],
             version: [currentData?.version ?? 3, [Validators.required]],
             onboardingSettings: this._formBuilder.group({
                 enrollmentClient: [initialEnrollmentClient],
                 verifyStyle: [initialVerifyStyle],
                 flowOrder: [currentData?.onboardingSettings?.flowOrder === 'consent_first' ? 'consent_first' : ''],
             }),
+            humanAuthn: this._factory.createHumanAuthnFormGroup(currentData?.humanAuthn, flowType),
+            storage: this._factory.createStorageFormGroup(currentData?.storage, flowType),
             business: this._formBuilder.group(
                 {
                     attemptLimit: [currentData?.business?.attemptLimit || 3, [Validators.required, Validators.min(1), Validators.max(5)]],
@@ -426,6 +483,7 @@ export class SetupHostComponent implements OnInit, OnDestroy {
                     colombianBarcodeValidation: [currentData?.documents?.colombianBarcodeValidation || false],
                     criminalHistoryVerification: [currentData?.documents?.criminalHistoryVerification || false],
                     criminalHistoryVerificationEndpoints: [currentData?.documents?.criminalHistoryVerificationEndpoints || []],
+                    documentLiveness: [currentData?.documents?.documentLiveness || false],
                     documentTypes: this._factory.createDocumentTypesWithDefaults(currentData?.documents?.documentTypes || [], 'personal'),
                     informationVerification: [currentData?.documents?.informationVerification || false],
                     screening: [currentData?.documents?.screening || false],
@@ -547,7 +605,7 @@ export class SetupHostComponent implements OnInit, OnDestroy {
                     [Validators.required, SetupFormFactory.validators.requiredIfDocumentStep()],
                 ],
                 legalRepresentative: [currentData?.steps?.legalRepresentative || 'skip', [Validators.required]],
-                liveness: [currentData?.steps?.liveness || 'skip', [Validators.required]],
+                liveness: [defaultLivenessStep, [Validators.required]],
             }),
         });
     }
@@ -597,14 +655,45 @@ export class SetupHostComponent implements OnInit, OnDestroy {
      * sending to the v3 backend (mirrors verifik-client-panel ProjectSmartEnrollComponent).
      */
     private _prepareProjectFlowData(data: any): Project<SmartEnrollProjectFlow> {
-        const { dataProtection, branding, projectFlow: projectFlowData, ...restProject } = data;
-        const { steps, business, documents, liveness, signUpForm, representatives, integrations, ...restProjectFlow } =
-            this._enrollmentClientPayload(projectFlowData);
+        const { dataProtection, branding, dataRetention, projectFlow: projectFlowData, ...restProject } = data;
+        const {
+            steps,
+            business,
+            documents,
+            liveness,
+            signUpForm,
+            representatives,
+            integrations,
+            humanAuthn,
+            storage,
+            ...restProjectFlow
+        } = this._enrollmentClientPayload(projectFlowData);
+        const flowType: 'onboarding' | 'humanAuthn' =
+            restProjectFlow?.type === 'humanAuthn' ? 'humanAuthn' : 'onboarding';
 
         const formData: any = restProject;
 
         if (this.stepIndex === 0) {
             formData.dataProtection = dataProtection;
+            const presetControlsDirty =
+                Boolean(this.project?._id) &&
+                (Boolean(this.form?.get('projectFlow.steps')?.dirty) ||
+                    Boolean(this.form?.get('projectFlow.humanAuthn')?.dirty) ||
+                    Boolean(this.form?.get('projectFlow.storage')?.dirty));
+            if (flowType === 'humanAuthn' || humanAuthn?.enabled || steps?.document === 'skip' || presetControlsDirty) {
+                formData.projectFlow = {
+                    ...restProjectFlow,
+                    type: flowType,
+                    steps:
+                        flowType === 'humanAuthn'
+                            ? { document: steps?.document || 'skip', humanAuthn: 'mandatory' }
+                            : steps,
+                    humanAuthn: this._humanAuthnPayload(projectFlowData, flowType),
+                    storage: {
+                        provider: storage?.provider || 'ipfs',
+                    },
+                };
+            }
             return formData;
         }
 
@@ -612,28 +701,56 @@ export class SetupHostComponent implements OnInit, OnDestroy {
             const signUpFormV3 = this._pickV3SignUpFormPayload(signUpForm, 'personal');
             formData.projectFlow = { ...restProjectFlow, signUpForm: signUpFormV3 };
         } else if (this.stepIndex === 2) {
-            formData.projectFlow = { ...restProjectFlow, steps };
+            formData.projectFlow = {
+                ...restProjectFlow,
+                steps:
+                    flowType === 'humanAuthn'
+                        ? { document: steps?.document || 'skip', humanAuthn: 'mandatory' }
+                        : steps,
+            };
             formData.projectFlow.documents = steps.document === 'skip' ? {} : documents;
         } else if (this.stepIndex === 3) {
-            formData.projectFlow = { ...restProjectFlow, steps };
-            const livenessFormGroup = this.form.get('projectFlow.liveness') as FormGroup;
-            const livenessRawValue = livenessFormGroup?.getRawValue ? livenessFormGroup.getRawValue() : liveness;
+            formData.projectFlow = {
+                ...restProjectFlow,
+                steps:
+                    flowType === 'humanAuthn'
+                        ? { document: steps?.document || 'skip', humanAuthn: 'mandatory' }
+                        : steps,
+            };
+            if (flowType !== 'humanAuthn') {
+                const livenessFormGroup = this.form.get('projectFlow.liveness') as FormGroup;
+                const livenessRawValue = livenessFormGroup?.getRawValue
+                    ? livenessFormGroup.getRawValue()
+                    : liveness;
 
-            if (steps.liveness === 'skip') {
-                formData.projectFlow.liveness = {
-                    kycType: 'traditional',
-                };
-            } else {
-                formData.projectFlow.liveness = {
-                    ...livenessRawValue,
-                    kycType: 'traditional',
-                };
+                if (steps.liveness === 'skip') {
+                    formData.projectFlow.liveness = {
+                        kycType: 'traditional',
+                    };
+                } else {
+                    formData.projectFlow.liveness = {
+                        ...livenessRawValue,
+                        kycType: 'traditional',
+                    };
+                }
+            }
+            formData.projectFlow.humanAuthn = this._humanAuthnPayload(projectFlowData, flowType);
+            formData.projectFlow.storage = {
+                provider: storage?.provider || 'ipfs',
+            };
+            if (dataRetention !== undefined) {
+                formData.dataRetention = dataRetention;
             }
         } else if (this.stepIndex === 4) {
             formData.projectFlow = { ...restProjectFlow, integrations };
         } else if (this.stepIndex === 5) {
             formData.branding = branding;
-            if (restProjectFlow.onboardingSettings) formData.projectFlow = { ...restProjectFlow, onboardingSettings: restProjectFlow.onboardingSettings };
+            if (restProjectFlow.onboardingSettings) {
+                formData.projectFlow = {
+                    ...restProjectFlow,
+                    onboardingSettings: restProjectFlow.onboardingSettings,
+                };
+            }
         }
 
         return formData;
@@ -641,16 +758,40 @@ export class SetupHostComponent implements OnInit, OnDestroy {
 
     /**
      * Snapshot that can be stored before the current step is valid.
-     * The onboarding flow stays a draft so the project remains on the Smart Enroll list.
+     * Preserves starter template `steps`, `humanAuthn`, and `storage` settings when saving a draft.
      */
     private _prepareDraftData(
         data: any,
         progress: WizardProgress
     ): Partial<Project> & {
-        projectFlow: { status: 'draft'; target: 'personal' | 'business'; type: 'onboarding'; version: 3 };
-        projectFlowType: 'onboarding';
+        projectFlow: Record<string, unknown>;
+        projectFlowType: 'onboarding' | 'humanAuthn';
     } {
         const target = data?.target === 'business' ? 'business' : 'personal';
+        const pf = data?.projectFlow || {};
+        const flowType: 'onboarding' | 'humanAuthn' =
+            pf?.type === 'humanAuthn' ? 'humanAuthn' : 'onboarding';
+
+        const draftFlow: Record<string, unknown> = {
+            status: 'draft',
+            target,
+            type: flowType,
+            version: 3,
+        };
+
+        if (pf?.steps) {
+            draftFlow['steps'] =
+                flowType === 'humanAuthn'
+                    ? { document: pf.steps.document || 'skip', humanAuthn: 'mandatory' }
+                    : pf.steps;
+        }
+        if (flowType === 'humanAuthn' || pf?.humanAuthn) {
+            draftFlow['humanAuthn'] = this._humanAuthnPayload(pf, flowType);
+        }
+        if (pf?.storage?.provider) {
+            draftFlow['storage'] = { provider: pf.storage.provider };
+        }
+
         return {
             allowedCountries: Array.isArray(data?.allowedCountries) ? data.allowedCountries : [],
             branding: data?.branding,
@@ -661,13 +802,8 @@ export class SetupHostComponent implements OnInit, OnDestroy {
             lastStep: progress.lastStep,
             name: draftProjectName(data?.name, this._t('smartEnrollProjects.setup.draft_name')),
             privacyUrl: `${data?.privacyUrl ?? ''}`,
-            projectFlow: {
-                status: 'draft',
-                target,
-                type: 'onboarding',
-                version: 3,
-            },
-            projectFlowType: 'onboarding',
+            projectFlow: draftFlow,
+            projectFlowType: flowType,
             status: 'draft',
             target,
             termsAndConditionsUrl: `${data?.termsAndConditionsUrl ?? ''}`,
@@ -912,8 +1048,23 @@ export class SetupHostComponent implements OnInit, OnDestroy {
         const keys = this.formKeys?.[stepIndex];
         if (!keys) return false;
 
+        const flowType = this.form.get('projectFlow.type')?.value;
+        const humanAuthnEnabled =
+            flowType === 'humanAuthn' || Boolean(this.form.get('projectFlow.humanAuthn.enabled')?.value);
+
         const isSkippableStep = keys[0].includes('projectFlow.steps') && this.form.get(keys[0])?.value === 'skip';
-        if (isSkippableStep) return true;
+        if (isSkippableStep) {
+            if (keys[0] === 'projectFlow.steps.liveness') {
+                if (humanAuthnEnabled) return false;
+                const humanAuthnAndStorageKeys = keys.filter(
+                    (key) =>
+                        key.startsWith('projectFlow.humanAuthn.') ||
+                        key.startsWith('projectFlow.storage.')
+                );
+                return humanAuthnAndStorageKeys.every((key) => !this.form.get(key)?.invalid);
+            }
+            return true;
+        }
 
         const allValid = keys.every((key) => {
             if (this._DEBUG && this.form.get(key)?.invalid) {
@@ -965,12 +1116,18 @@ export class SetupHostComponent implements OnInit, OnDestroy {
     saveDraft(progress: WizardProgress): Observable<{ data: Project }> {
         if (this.saving() || !this.form) return of();
         this.saving.set(true);
+        this.billingError.set(null);
         const formValue = this.form.getRawValue ? this.form.getRawValue() : this.form.value;
         const preparedData = this._prepareDraftData(formValue, progress);
         const observable = this.project?._id
             ? this._setup.updateProject(this.project._id, preparedData)
             : this._setup.createProject(preparedData);
-        return observable.pipe(catchError((err) => throwError(() => err)));
+        return observable.pipe(
+            catchError((err) => {
+                this._handleBillingError(err);
+                return throwError(() => err);
+            })
+        );
     }
 
     nextStep(): void {
@@ -979,7 +1136,7 @@ export class SetupHostComponent implements OnInit, OnDestroy {
         if (this.stepIndex === 2) {
             const documentStepValue = this.form.get('projectFlow.steps.document')?.value;
             const isDocumentSkipped = documentStepValue === 'skip';
-            if (isDocumentSkipped) {
+            if (isDocumentSkipped && !this.isHumanIdBiometricPreset()) {
                 this._showDocumentVerificationConfirmationBeforeNext();
                 return;
             }
@@ -1004,11 +1161,14 @@ export class SetupHostComponent implements OnInit, OnDestroy {
     saveProject(progress?: WizardProgress): Observable<{ data: Project }> {
         if (this.saving() || !this.isFormValidForStep(this.stepIndex)) return of();
         this.saving.set(true);
+        this.billingError.set(null);
 
         const formValue = this.form.getRawValue ? this.form.getRawValue() : this.form.value;
+        const flowType: 'onboarding' | 'humanAuthn' =
+            formValue?.projectFlow?.type === 'humanAuthn' ? 'humanAuthn' : 'onboarding';
         const preparedData = {
             ...this._prepareProjectFlowData(formValue),
-            projectFlowType: 'onboarding' as const,
+            projectFlowType: flowType,
             ...(progress ? { currentStep: progress.currentStep, lastStep: progress.lastStep } : {}),
         };
 
@@ -1016,7 +1176,12 @@ export class SetupHostComponent implements OnInit, OnDestroy {
             ? this._setup.updateProject(this.project._id, preparedData)
             : this._setup.createProject(preparedData);
 
-        return observable.pipe(catchError((err) => throwError(() => err)));
+        return observable.pipe(
+            catchError((err) => {
+                this._handleBillingError(err);
+                return throwError(() => err);
+            })
+        );
     }
 
     previewProject(): void {
@@ -1032,9 +1197,10 @@ export class SetupHostComponent implements OnInit, OnDestroy {
                 : (environment as any).sandBoxKYCBaseUrl || (environment as any).kycBaseUrl || `${origin}`;
         const rawFlow = this.form.get('projectFlow')?.getRawValue?.() || this.form.get('projectFlow')?.value;
         const client = readEnrollmentClient(rawFlow);
-        const segment = enrollmentSegment(client);
+        const isHumanIdFlow = rawFlow?.type === 'humanAuthn' || Boolean(rawFlow?.humanAuthn?.enabled);
+        const segment = isHumanIdFlow ? 'verify' : enrollmentSegment(client);
         const url = `${baseUrl}/${segment}/${this.projectId}`;
-        window.open(url, '_blank');
+        window.open(url, '_blank', 'noopener,noreferrer');
     }
 
     returnToProjects(): void {
@@ -1116,7 +1282,120 @@ export class SetupHostComponent implements OnInit, OnDestroy {
 
     /** Preview views to render for the current step (empty array hides the pane). */
     previewViews(): PreviewView[] {
-        return this._setup.personalPreviewViews[this.stepIndex] ?? [];
+        const views = this._setup.personalPreviewViews[this.stepIndex] ?? [];
+        const docSkipped = this.form?.get('projectFlow.steps.document')?.value === 'skip';
+        if (this.stepIndex === 0) {
+            return docSkipped ? ['liveness', 'human-id-result'] : ['signup'];
+        }
+        if (!docSkipped) return views;
+        if (this.stepIndex === 2) {
+            return ['liveness', 'liveness-result'];
+        }
+        return views.filter(
+            (v) => v !== 'document-scan' && v !== 'document-upload' && v !== 'document-result'
+        );
+    }
+
+    /** Dynamic preview flavor: `'humanAuthn'` when HumanID is enabled or editing a legacy HumanAuthn flow. */
+    previewFlavor(): 'enroll' | 'humanAuthn' {
+        const flowType = this.form?.get('projectFlow.type')?.value;
+        const humanAuthnEnabled = Boolean(this.form?.get('projectFlow.humanAuthn.enabled')?.value);
+        return flowType === 'humanAuthn' || humanAuthnEnabled ? 'humanAuthn' : 'enroll';
+    }
+
+    /** True when the Step 0 starter template picker should be rendered (new projects or editable onboarding flows). */
+    get showStarterTemplatePicker(): boolean {
+        return this.form?.get('projectFlow.type')?.value !== 'humanAuthn';
+    }
+
+    /** Applies a Step 0 starter template (`kyc_human_id` vs `human_id_biometric`) and refreshes step validators. */
+    selectStarterTemplate(template: SmartEnrollStarterTemplate): void {
+        if (!this.form || !this.showStarterTemplatePicker) return;
+        this._factory.applyStarterTemplatePreset(this.form, template);
+        this.selectedStarterTemplate.set(template);
+
+        const documentStep = this.form.get('projectFlow.steps.document')?.value as string | undefined;
+        const livenessStep = this.form.get('projectFlow.steps.liveness')?.value as string | undefined;
+        this._toggleDocumentControls(documentStep);
+        this._toggleLivenessControls(livenessStep);
+        this._syncPublicDataKeys();
+        this._triggerFormValidation();
+        this._cdr.markForCheck();
+    }
+
+    isHumanIdBiometricPreset(): boolean {
+        return this._factory.resolveStarterTemplate(this.form) === 'human_id_biometric';
+    }
+
+    private _availablePublicDataKeys(flow: any): string[] {
+        const keys: string[] = [];
+        if (flow?.signUpForm?.fullName !== false) keys.push('fullName');
+        if (flow?.signUpForm?.email) keys.push('email');
+        if (flow?.signUpForm?.phone) keys.push('phone');
+        if (flow?.steps?.document && flow.steps.document !== 'skip') keys.push('documentNumber');
+        return keys;
+    }
+
+    private _syncPublicDataKeys(): void {
+        if (!this.form) return;
+        const available = this._availablePublicDataKeys(this.form.get('projectFlow')?.value);
+        const control = this.form.get('projectFlow.humanAuthn.publicDataKeys');
+        const current = Array.isArray(control?.value) ? control!.value : [];
+        const added = available.filter((key) => !this._publicDataSeenKeys.has(key));
+        available.forEach((key) => this._publicDataSeenKeys.add(key));
+        const next = [...new Set([...current.filter((key: string) => available.includes(key)), ...added])];
+        if (JSON.stringify(next) !== JSON.stringify(current)) {
+            control?.setValue(next, { emitEvent: false });
+        }
+    }
+
+    private _humanAuthnPayload(
+        projectFlow: any,
+        flowType: 'onboarding' | 'humanAuthn' = 'onboarding'
+    ): Record<string, unknown> {
+        const humanAuthn = projectFlow?.humanAuthn || {};
+        const mode = humanAuthn.mode === 'active_user' ? 'active_user' : 'standard';
+        const enabled = flowType === 'humanAuthn' ? true : Boolean(humanAuthn.enabled);
+        const livenessStep = projectFlow?.steps?.liveness;
+        const livenessRequiredByStep =
+            flowType === 'onboarding' &&
+            (livenessStep === 'optional' || livenessStep === 'mandatory');
+        const livenessCompareScore =
+            flowType === 'onboarding' && livenessStep !== 'skip'
+                ? (projectFlow?.liveness?.compareMinScore ??
+                    this.form?.get('projectFlow.liveness.compareMinScore')?.value)
+                : undefined;
+        const compareMinScore =
+            typeof livenessCompareScore === 'number' && !Number.isNaN(livenessCompareScore)
+                ? livenessCompareScore
+                : (humanAuthn.compareMinScore ?? 0.75);
+        const available = this._availablePublicDataKeys(projectFlow);
+        const defaultPublicKeys = ['fullName', 'email', 'phone', 'documentNumber'];
+        const selectedKeys = Array.isArray(humanAuthn.publicDataKeys)
+            ? humanAuthn.publicDataKeys
+            : defaultPublicKeys;
+        const filteredKeys = available.filter((key) => selectedKeys.includes(key));
+
+        return {
+            ...(flowType === 'onboarding' ? { enabled } : {}),
+            mode,
+            livenessAtCreation: livenessRequiredByStep
+                ? true
+                : humanAuthn.livenessAtCreation !== false,
+            outputFormat: humanAuthn.outputFormat === 'qrCode' ? 'qrCode' : 'string',
+            tolerance: humanAuthn.tolerance || (mode === 'active_user' ? 'HARDENED' : 'REGULAR'),
+            compareMinScore,
+            verifierKey: `${humanAuthn.verifierKey || ''}`.trim(),
+            publicDataKeys: filteredKeys.length ? filteredKeys : available,
+        };
+    }
+
+    private _handleBillingError(err: unknown): void {
+        const parsed = extractBillingGuardError(err);
+        if (parsed) {
+            this.billingError.set(parsed);
+            this._cdr.markForCheck();
+        }
     }
 
     private _showDocumentVerificationConfirmationBeforeNext(): void {

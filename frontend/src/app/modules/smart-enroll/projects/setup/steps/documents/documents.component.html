@@ -107,8 +107,8 @@
                         } @else {
                             <div class="documents-panel__body">
                                 @if (documentTypesErrorKeys.length) {
-                                    <div class="validation-summary">
-                                        <mat-icon>error_outline</mat-icon>
+                                    <div class="validation-summary" role="status" aria-live="polite">
+                                        <mat-icon aria-hidden="true">error_outline</mat-icon>
                                         <div>
                                             @if (documentTypesErrorKeys.includes('atLeastOneDocumentVerificationTypeRequired')) {
                                                 <span>{{ t('smartEnrollProjects.setup.documents.types.errors.atLeastOne') }}</span>
@@ -161,7 +161,7 @@
                                               methods: verificationMethodsValue.length,
                                               attempts: attemptLimit,
                                           })
-                                }}
+                                }}@if (showDocumentLiveness && documentLivenessEnabled) { · {{ t('smartEnrollProjects.setup.documents.documentLiveness.badge') }} }
                             </span>
                         </header>
 
@@ -195,8 +195,33 @@
                                             }
                                         </div>
                                         @if (methodsCtrl?.dirty && methodsCtrl?.errors?.['required']) {
-                                            <p class="field-error">{{ t('smartEnrollProjects.setup.documents.method.required') }}</p>
+                                            <div class="field-error-alert" role="status" aria-live="polite">
+                                                <mat-icon aria-hidden="true">error_outline</mat-icon>
+                                                <span>{{ t('smartEnrollProjects.setup.documents.method.required') }}</span>
+                                            </div>
                                         }
+                                    </div>
+                                }
+
+                                @if (showDocumentLiveness) {
+                                    <div class="policy-section policy-section--liveness" data-testid="document-liveness-option">
+                                        <div class="policy-section__liveness-copy">
+                                            <span class="policy-section__liveness-icon" aria-hidden="true">
+                                                <mat-icon>verified_user</mat-icon>
+                                            </span>
+                                            <div class="policy-section__copy">
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <strong>{{ t('smartEnrollProjects.setup.documents.documentLiveness.title') }}</strong>
+                                                    <verifik-docs-link topic="documentLiveness"></verifik-docs-link>
+                                                </div>
+                                                <span>{{ t('smartEnrollProjects.setup.documents.documentLiveness.subtitle') }}</span>
+                                            </div>
+                                        </div>
+                                        <mat-slide-toggle
+                                            color="primary"
+                                            formControlName="documentLiveness"
+                                            data-testid="document-liveness-toggle"
+                                        ></mat-slide-toggle>
                                     </div>
                                 }
 
@@ -241,7 +266,7 @@
                             </div>
                             <span class="documents-panel__status">
                                 {{
-                                    formGroup?.get('screening')?.value
+                                    hasStage4ChecksEnabled
                                         ? t('smartEnrollProjects.setup.documents.journey.screeningSummary', { count: screeningChecksCount })
                                         : t('smartEnrollProjects.setup.documents.journey.screeningOff')
                                 }}
@@ -268,7 +293,10 @@
 
                                 @if (formGroup?.get('screening')?.value) {
                                     @if (formGroup?.errors?.['screeningRequiresVerification']) {
-                                        <p class="field-error">{{ t('smartEnrollProjects.setup.documents.screening.requiresVerification') }}</p>
+                                        <div class="field-error-alert" role="status" aria-live="polite">
+                                            <mat-icon aria-hidden="true">error_outline</mat-icon>
+                                            <span>{{ t('smartEnrollProjects.setup.documents.screening.requiresVerification') }}</span>
+                                        </div>
                                     }
 
                                     <div class="screening-options">
@@ -384,10 +412,14 @@
                                     }
                                 }
 
-                                @if (stepFormControlName === 'document' && formGroup?.get('colombianBarcodeValidation')) {
-                                    <div class="setting-row">
+                                @if (showColombianBarcodeValidation) {
+                                    <div
+                                        class="setting-row setting-row--barcode"
+                                        [class.setting-row--divided]="!!formGroup?.get('screening')?.value"
+                                        data-testid="colombian-barcode-option"
+                                    >
                                         <div class="setting-row__copy">
-                                            <mat-icon>qr_code_scanner</mat-icon>
+                                            <mat-icon aria-hidden="true">qr_code_scanner</mat-icon>
                                             <div>
                                                 <strong>{{ t('smartEnrollProjects.setup.documents.colombianBarcode.title') }}</strong>
                                                 <span>{{ t('smartEnrollProjects.setup.documents.colombianBarcode.subtitle') }}</span>

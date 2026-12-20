@@ -1,0 +1,237 @@
+<section
+    class="stage-3d-shell"
+    [class.is-dragging]="isDragging()"
+    [class.is-impostor]="visualStatus() === 'impostor-blocked'"
+    [class.is-high-watch]="visualStatus() === 'high-watch'"
+    [attr.aria-label]="
+        store.vertical() === 'logistics'
+            ? '3D Isometric Logistics Hub Diorama'
+            : '3D Isometric Ride-Sharing Verification Diorama'
+    "
+>
+    <!-- Interactive Three.js WebGL Studio Canvas Host -->
+    <div
+        #canvasHost
+        class="stage-3d-canvas"
+        (pointerdown)="onPointerDown($event)"
+        (pointermove)="onPointerMove($event)"
+        (pointerup)="onPointerUp($event)"
+        (pointercancel)="onPointerUp($event)"
+        (wheel)="onWheel($event)"
+        (contextmenu)="onContextMenu($event)"
+    ></div>
+
+    <!-- Graceful fallback if WebGL context is unavailable -->
+    @if (webglUnavailable()) {
+        <div class="stage-3d-fallback" role="status">
+            <div class="fallback-card">
+                <span class="fallback-dot"></span>
+                <h3>{{ store.translate('stage.humanIdTitle') }}</h3>
+                <p>
+                    {{
+                        store.lang() === 'es'
+                            ? 'El acelerador 3D WebGL no está disponible en este navegador. Cambie al Plano 2D para explorar el flujo interactivo.'
+                            : 'WebGL 3D rendering is unavailable in this browser. Switch to 2D Blueprint mode to explore the full interactive flow.'
+                    }}
+                </p>
+                <button
+                    type="button"
+                    class="fallback-btn"
+                    (click)="store.setViewMode('2d')"
+                >
+                    {{ store.translate('header.view.2d') }}
+                </button>
+            </div>
+        </div>
+    }
+
+    <!-- Floating Studio HUD Overlay (pointer-events pass through except buttons) -->
+    <div class="stage-3d-hud">
+        <!-- Top Row -->
+        <div class="hud-top-row">
+            @if (store.vertical() === 'logistics') {
+                <!-- Mockup 3: Top-Left Hub Status Pill + Zoom Stack -->
+                <div class="hud-top-left-stack">
+                    <div
+                        class="hud-pill hud-status-chip"
+                        [class.status-alert]="visualStatus() === 'impostor-blocked'"
+                        [class.status-warn]="visualStatus() === 'high-watch'"
+                    >
+                        <span class="status-dot"></span>
+                        <span>
+                            {{
+                                visualStatus() === 'impostor-blocked'
+                                    ? store.translate('stage.impostorDetected')
+                                    : store.translate('header.hubStatus')
+                            }}
+                        </span>
+                    </div>
+
+                    <div class="hud-zoom-group" role="group" aria-label="3D Camera Controls">
+                        <button
+                            type="button"
+                            class="zoom-btn"
+                            (click)="zoomIn()"
+                            [attr.aria-label]="store.lang() === 'es' ? 'Acercar vista 3D' : 'Zoom in 3D view'"
+                            title="Zoom In"
+                        >
+                            +
+                        </button>
+                        <button
+                            type="button"
+                            class="zoom-btn"
+                            (click)="zoomOut()"
+                            [attr.aria-label]="store.lang() === 'es' ? 'Alejar vista 3D' : 'Zoom out 3D view'"
+                            title="Zoom Out"
+                        >
+                            −
+                        </button>
+                        <button
+                            type="button"
+                            class="zoom-btn zoom-btn--reset"
+                            (click)="resetView()"
+                            [attr.aria-label]="store.lang() === 'es' ? 'Restablecer vista 3D' : 'Reset 3D view'"
+                            [title]="store.lang() === 'es' ? 'Restablecer vista' : 'Reset View'"
+                        >
+                            ↺
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mockup 3: Top-Right Live Telemetry Pill -->
+                <div class="hud-top-right-stack">
+                    <button
+                        type="button"
+                        class="hud-pill hud-telemetry-chip"
+                        (click)="openCryptoProof()"
+                    >
+                        <span class="telemetry-wave" aria-hidden="true">◉</span>
+                        <span>{{ store.translate('header.node.liveVans') }}</span>
+                    </button>
+                </div>
+            } @else {
+                <!-- Mockup 1: Left subtle zoom controls -->
+                <div class="hud-top-left-stack">
+                    <div class="hud-zoom-group" role="group" aria-label="3D Camera Controls">
+                        <button
+                            type="button"
+                            class="zoom-btn"
+                            (click)="zoomIn()"
+                            [attr.aria-label]="store.lang() === 'es' ? 'Acercar vista 3D' : 'Zoom in 3D view'"
+                            title="Zoom In"
+                        >
+                            +
+                        </button>
+                        <button
+                            type="button"
+                            class="zoom-btn"
+                            (click)="zoomOut()"
+                            [attr.aria-label]="store.lang() === 'es' ? 'Alejar vista 3D' : 'Zoom out 3D view'"
+                            title="Zoom Out"
+                        >
+                            −
+                        </button>
+                        <button
+                            type="button"
+                            class="zoom-btn zoom-btn--reset"
+                            (click)="resetView()"
+                            [attr.aria-label]="store.lang() === 'es' ? 'Restablecer vista 3D' : 'Reset 3D view'"
+                            [title]="store.lang() === 'es' ? 'Restablecer vista' : 'Reset View'"
+                        >
+                            ↺
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mockup 1: Top-Center Floating Verifik HumanID Status Card -->
+                <button
+                    type="button"
+                    class="hud-humanid-card"
+                    [class.status-alert]="visualStatus() === 'impostor-blocked'"
+                    [class.status-warn]="visualStatus() === 'high-watch'"
+                    (click)="openCryptoProof()"
+                >
+                    <span class="humanid-orb" aria-hidden="true">
+                        <span class="humanid-orb-core"></span>
+                    </span>
+                    <span class="humanid-copy">
+                        <span class="humanid-title">{{ store.translate('stage.humanIdTitle') }}</span>
+                        <span class="humanid-sub">{{ activeStatusPillText() }}</span>
+                    </span>
+                </button>
+
+                <!-- Mockup 1: Top-Right Shift Start Destination Tag -->
+                <div class="hud-top-right-stack">
+                    <div class="hud-destination-card">
+                        <span class="dest-pin" aria-hidden="true">●</span>
+                        <div class="dest-copy">
+                            <span class="dest-label">{{ store.translate('stage.shiftStart') }}</span>
+                            <span class="dest-value">
+                                {{ store.translate('stage.destination') }} ·
+                                {{ store.activeScenario().routeDestination }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Bottom Row: Live Vehicle / Arch Callout & Interaction Hint -->
+        <div class="hud-bottom-row">
+            <div
+                class="hud-vehicle-callout"
+                [class.status-alert]="visualStatus() === 'impostor-blocked'"
+                [class.status-warn]="visualStatus() === 'high-watch'"
+            >
+                <div class="callout-header">
+                    <span class="callout-badge"></span>
+                    <strong>Fleet #{{ store.activeScenario().plate }}</strong>
+                    <span class="callout-sep">·</span>
+                    <span class="callout-gate">{{ verificationGateLabel() }}</span>
+                </div>
+                <div class="callout-meta">
+                    @if (visualStatus() === 'impostor-blocked') {
+                        <span class="meta-alert">
+                            {{ store.translate('stage.keyReconFailed') }} ·
+                            {{ store.translate('driver.phone.failedSub2') }}
+                        </span>
+                    } @else if (store.vertical() === 'logistics') {
+                        <span>
+                            {{ store.translate('stage.gateDecrypted') }} ·
+                            {{ store.driverStats().livenessPct }}%
+                            {{ store.translate('stage.liveness') }}
+                        </span>
+                    } @else {
+                        <span>
+                            {{ store.driverStats().livenessPct }}%
+                            {{ store.translate('stage.liveness') }} ·
+                            {{ store.translate('stage.onceRegistry') }}
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <div class="hud-hint-pill">
+                @if (isAnimationHalted()) {
+                    <span class="hint-dot hint-dot--paused"></span>
+                    <span>
+                        {{
+                            store.lang() === 'es'
+                                ? 'Movimiento pausado · Arrastra para rotar'
+                                : 'Motion paused · Drag to orbit'
+                        }}
+                    </span>
+                } @else {
+                    <span class="hint-dot"></span>
+                    <span>
+                        {{
+                            store.lang() === 'es'
+                                ? 'Arrastra para rotar · Rueda para zoom'
+                                : 'Drag to orbit · Scroll to zoom'
+                        }}
+                    </span>
+                }
+            </div>
+        </div>
+    </div>
+</section>

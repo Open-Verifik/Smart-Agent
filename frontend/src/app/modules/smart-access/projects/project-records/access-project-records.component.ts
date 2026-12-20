@@ -22,8 +22,6 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatSortModule, Sort } from '@angular/material/sort';
-import { MatTableModule } from '@angular/material/table';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { environment } from 'environments/environment';
 import { DateTime } from 'luxon';
@@ -39,13 +37,18 @@ import type {
     AccessProjectFlow,
     AppLoginListFilters,
     AppLoginRow,
+    AuthDeviceRow,
+    AuthRiskEventRow,
+    AuthSessionRow,
     SmartAccessOidcClientConfig,
     SmartAccessWebhookConnectedEvent,
     SmartAccessWebhookSigningConfig,
     SmartAccessWebhookTestResult,
 } from '../smart-access-projects.types';
 import {
+    EnrichedLoginRecord,
     SmartAccessDeveloperTab,
+    buildEnrichedLoginRecord,
     resolveProjectDraftState,
     resolveRecordsViewState,
     resolveSmartAccessHostedUrl,
@@ -87,8 +90,6 @@ const DATE_PRESETS: DatePreset[] = ['all', 'today', 'thisWeek', 'lastWeek', 'thi
         MatProgressSpinnerModule,
         MatSelectModule,
         MatSnackBarModule,
-        MatSortModule,
-        MatTableModule,
         TranslocoModule,
         SmartAccessDeveloperKitComponent,
     ],
@@ -104,15 +105,28 @@ export class AccessProjectRecordsComponent implements OnInit, OnDestroy {
     private _transloco = inject(TranslocoService);
     private _searchDebounce: ReturnType<typeof setTimeout> | null = null;
     private _stripCopyTimer: ReturnType<typeof setTimeout> | null = null;
+    private _inspectorCopyTimer: ReturnType<typeof setTimeout> | null = null;
 
     kitDialog = viewChild<ElementRef<HTMLDialogElement>>('kitDialog');
+    recordDialog = viewChild<ElementRef<HTMLDialogElement>>('recordDialog');
     drawerKit = viewChild<SmartAccessDeveloperKitComponent>('drawerKit');
 
     readonly statusOptions = STATUS_OPTIONS;
     readonly datePresets = DATE_PRESETS;
 
-    displayedColumns = ['status', 'name', 'email', 'phone', 'createdAt'];
     dataSource = signal<AppLoginRow[]>([]);
+    authSessions = signal<AuthSessionRow[]>([]);
+    authRiskEvents = signal<AuthRiskEventRow[]>([]);
+    authDevices = signal<AuthDeviceRow[]>([]);
+    enrichedRecords = computed<EnrichedLoginRecord[]>(() => {
+        const sessions = this.authSessions();
+        const riskEvents = this.authRiskEvents();
+        const devices = this.authDevices();
+        return this.dataSource().map((row) => buildEnrichedLoginRecord(row, sessions, riskEvents, devices));
+    });
+    selectedRecord = signal<EnrichedLoginRecord | null>(null);
+    inspectorCopiedKey = signal<string | null>(null);
+
     loading = signal(true);
     errorKey = signal<string | null>(null);
     projectId = '';
@@ -175,6 +189,7 @@ export class AccessProjectRecordsComponent implements OnInit, OnDestroy {
     ngOnDestroy(): void {
         if (this._searchDebounce) clearTimeout(this._searchDebounce);
         if (this._stripCopyTimer) clearTimeout(this._stripCopyTimer);
+        if (this._inspectorCopyTimer) clearTimeout(this._inspectorCopyTimer);
     }
 
     onSearchInput(value: string): void {
@@ -210,8 +225,8 @@ export class AccessProjectRecordsComponent implements OnInit, OnDestroy {
         this.fetchRecords();
     }
 
-    onSortChange(sort: Sort): void {
-        this.sortDirection.set(sort.direction === 'asc' ? 'asc' : 'desc');
+    toggleCreatedSort(): void {
+        this.sortDirection.update((dir) => (dir === 'asc' ? 'desc' : 'asc'));
         this.pageIndex = 0;
         this.fetchRecords();
     }
@@ -284,22 +299,82 @@ export class AccessProjectRecordsComponent implements OnInit, OnDestroy {
         this.drawerTab.set(tab);
         const dialog = this.kitDialog()?.nativeElement;
         if (dialog && !dialog.open) {
+            dialog.returnValue = '';
             dialog.showModal();
         }
     }
 
     closeDeveloperKit(): void {
         const dialog = this.kitDialog()?.nativeElement;
-        if (dialog?.open) {
-            dialog.close();
+        if (dialog) {
+            dialog.returnValue = '';
+            if (dialog.open) dialog.close();
         }
+    }
+
+    onKitDialogClose(): void {
+        const dialog = this.kitDialog()?.nativeElement;
+        if (dialog) dialog.returnValue = '';
     }
 
     onDrawerBackdropClick(event: MouseEvent): void {
         const dialog = this.kitDialog()?.nativeElement;
         if (dialog && event.target === dialog) {
-            dialog.close();
+            this.closeDeveloperKit();
         }
+    }
+
+    openRecordInspector(record: EnrichedLoginRecord): void {
+        this.selectedRecord.set(record);
+        const dialog = this.recordDialog()?.nativeElement;
+        if (dialog && !dialog.open) {
+            dialog.returnValue = '';
+            dialog.showModal();
+        }
+    }
+
+    closeRecordInspector(): void {
+        const dialog = this.recordDialog()?.nativeElement;
+        if (dialog) {
+            dialog.returnValue = '';
+            if (dialog.open) dialog.close();
+        }
+        this.selectedRecord.set(null);
+    }
+
+    onInspectorDialogClose(): void {
+        const dialog = this.recordDialog()?.nativeElement;
+        if (dialog) dialog.returnValue = '';
+        this.selectedRecord.set(null);
+    }
+
+    onInspectorBackdropClick(event: MouseEvent): void {
+        const dialog = this.recordDialog()?.nativeElement;
+        if (dialog && event.target === dialog) {
+            this.closeRecordInspector();
+        }
+    }
+
+    async copyInspectorValue(key: string, value: string): Promise<void> {
+        const clean = String(value || '').trim();
+        if (!clean) return;
+        if (this._inspectorCopyTimer) clearTimeout(this._inspectorCopyTimer);
+        try {
+            await navigator.clipboard.writeText(clean);
+            this.inspectorCopiedKey.set(key);
+            this._inspectorCopyTimer = setTimeout(() => {
+                this.inspectorCopiedKey.set(null);
+                this._inspectorCopyTimer = null;
+            }, 1800);
+        } catch {
+            this.inspectorCopiedKey.set(null);
+        }
+    }
+
+    formatBotScore(score: number | null): string {
+        if (score === null || !Number.isFinite(score)) return 'Clear';
+        const pct = score <= 1 ? Math.round(score * 100) : Math.round(score);
+        return `${pct}%`;
     }
 
     handleKitNavigate(target: SmartAccessNavTarget): void {
@@ -427,7 +502,7 @@ export class AccessProjectRecordsComponent implements OnInit, OnDestroy {
                     this.project.set(project);
                     const loginFlow = smartAccessLoginFlow(project);
                     if (!loginFlow?._id) {
-                        return of({ signing: null, oidc: null });
+                        return of({ signing: null, oidc: null, sessions: [], riskEvents: [], devices: [] });
                     }
                     return forkJoin({
                         signing: this._projectsService.getWebhookSigningConfig(loginFlow._id).pipe(
@@ -438,12 +513,27 @@ export class AccessProjectRecordsComponent implements OnInit, OnDestroy {
                             map((res) => res?.data ?? null),
                             catchError(() => of(null))
                         ),
+                        sessions: this._projectsService.listAuthSessions(this.projectId, 1, 100).pipe(
+                            map((res) => res?.data ?? []),
+                            catchError(() => of([] as AuthSessionRow[]))
+                        ),
+                        riskEvents: this._projectsService.listAuthRiskEvents(loginFlow._id, 1, 100).pipe(
+                            map((res) => res?.data ?? []),
+                            catchError(() => of([] as AuthRiskEventRow[]))
+                        ),
+                        devices: this._projectsService.listAuthDevices(loginFlow._id, 1, 50).pipe(
+                            map((res) => res?.data ?? []),
+                            catchError(() => of([] as AuthDeviceRow[]))
+                        ),
                     });
                 })
             )
-            .subscribe(({ signing, oidc }) => {
+            .subscribe(({ signing, oidc, sessions, riskEvents, devices }) => {
                 this.webhookSigning.set(signing);
                 this.oidcConfig.set(oidc);
+                this.authSessions.set(sessions);
+                this.authRiskEvents.set(riskEvents);
+                this.authDevices.set(devices);
             });
     }
 

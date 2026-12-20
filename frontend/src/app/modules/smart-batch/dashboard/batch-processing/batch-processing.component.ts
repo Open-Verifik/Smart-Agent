@@ -17,6 +17,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { fuseAnimations } from '@fuse/animations';
 import { FuseConfirmationService } from '@fuse/services/confirmation';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { isSafePdfDataUrl } from 'app/core/security/safe-url.util';
 import { firstValueFrom, Subject } from 'rxjs';
 import * as XLSX from 'xlsx';
 import { escapeCsvRow, getBatchInputCsvHeaders, inputDataValueForCsvCell } from '../../batch-input-csv.util';
@@ -343,18 +344,18 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
                     labelKey: 'batchProcessing.downloadInputsPartial',
                     tooltipKey: 'batchProcessing.downloadInputsTooltipPartial',
                     accentClass:
-                        '!border-amber-500 !text-amber-900 hover:!bg-amber-50/90 dark:!text-amber-300 dark:hover:!bg-amber-950/30',
-                    dotClass: 'bg-amber-500',
-                    iconClass: 'text-amber-600',
+                        '!border-indigo-500 !text-indigo-800 hover:!bg-indigo-50/90 dark:!text-indigo-300 dark:hover:!bg-indigo-950/30',
+                    dotClass: 'bg-indigo-500',
+                    iconClass: 'text-indigo-600 dark:text-indigo-400',
                 };
             default:
                 return {
                     labelKey: 'batchProcessing.downloadInputsAll',
                     tooltipKey: 'batchProcessing.downloadInputsTooltipAll',
                     accentClass:
-                        '!border-slate-400 !text-slate-800 hover:!bg-slate-50/90 dark:!text-stone-300 dark:hover:!bg-gray-800/50',
-                    dotClass: 'bg-slate-500',
-                    iconClass: 'text-indigo-600',
+                        '!border-zinc-300 !text-zinc-800 hover:!bg-zinc-50/90 dark:!border-zinc-700 dark:!text-zinc-200 dark:hover:!bg-zinc-800/50',
+                    dotClass: 'bg-zinc-500',
+                    iconClass: 'text-indigo-600 dark:text-indigo-400',
                 };
         }
     });
@@ -1259,15 +1260,15 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
     getStatusColor(status: string): string {
         switch (status) {
             case 'completed':
-                return 'text-emerald-600';
+                return 'text-emerald-600 dark:text-emerald-400';
             case 'failed':
-                return 'text-red-600';
+                return 'text-rose-600 dark:text-rose-400';
             case 'partial':
-                return 'text-amber-600';
+                return 'text-indigo-600 dark:text-indigo-400';
             case 'processing':
-                return 'text-amber-600';
+                return 'text-blue-600 dark:text-blue-400';
             default:
-                return 'text-gray-400';
+                return 'text-zinc-400 dark:text-zinc-500';
         }
     }
 
@@ -1343,11 +1344,16 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
     }
 
     sanitizePdfIframeSrc(dataUrl: string): SafeResourceUrl {
-        return this._sanitizer.bypassSecurityTrustResourceUrl(dataUrl.trim());
+        const trimmed = String(dataUrl || '').trim();
+        if (!isSafePdfDataUrl(trimmed)) {
+            return this._sanitizer.bypassSecurityTrustResourceUrl('about:blank');
+        }
+        return this._sanitizer.bypassSecurityTrustResourceUrl(trimmed);
     }
 
     openPdfInNewTab(dataUrl: string): void {
         const url = this._normalizePdfDataUrl(dataUrl);
+        if (!isSafePdfDataUrl(url)) return;
         window.open(url, '_blank', 'noopener,noreferrer');
     }
 

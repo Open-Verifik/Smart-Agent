@@ -27,6 +27,10 @@ export interface ScoreSettings {
 
 export type ReportDensity = 'compact' | 'balanced' | 'full';
 
+export const REPORT_THEME_LOCALES = ['en', 'es', 'pt'] as const;
+
+export type ReportThemeLocale = (typeof REPORT_THEME_LOCALES)[number];
+
 export interface ReportHeadlines {
     approve?: string;
     review?: string;
@@ -36,7 +40,7 @@ export interface ReportHeadlines {
 
 export interface ReportThemePayload {
     id: ReportThemeId;
-    locale?: 'es' | 'en';
+    locale?: ReportThemeLocale;
     scoreScale?: ScoreDisplayFormat;
     scoreEnabled?: boolean;
     scoreProfile?: string;
@@ -64,7 +68,7 @@ export interface ReportThemeTokens {
     /** Page density mode for PDF pagination (`compact`, `balanced`, `full`). */
     density: ReportDensity;
     /** Language of backend PDF labels & dates. */
-    locale: 'es' | 'en';
+    locale: ReportThemeLocale;
     /** Optional cover header overrides (blank keeps backend contextual defaults). */
     coverTitle: string;
     eyebrow: string;
@@ -268,11 +272,36 @@ export const normalizeScoreSettings = (value: Partial<ScoreSettings> | null | un
     };
 };
 
+export const isReportThemeLocale = (value: unknown): value is ReportThemeLocale =>
+    value === 'en' || value === 'es' || value === 'pt';
+
+/** Parses an explicit supported report locale (`en`, `es`, or `pt`), including BCP-47 tags like `pt-BR`. */
+export const parseReportThemeLocale = (value: unknown): ReportThemeLocale | undefined => {
+    if (typeof value !== 'string') return undefined;
+    const normalized = value.trim().toLowerCase().replace(/_/g, '-');
+    if (!normalized) return undefined;
+    const primary = normalized.split('-')[0];
+    return isReportThemeLocale(primary) ? primary : undefined;
+};
+
+/** First explicit `en`, `es`, or `pt`. A missing or unknown value stays unset so callers keep Spanish. */
+const firstReportLocale = (...values: unknown[]): ReportThemeLocale | undefined => {
+    for (const value of values) {
+        const parsed = parseReportThemeLocale(value);
+        if (parsed) return parsed;
+    }
+    return undefined;
+};
+
+/** Normalizes any locale input into a supported `ReportThemeLocale`, defaulting to `'es'` for backward compatibility. */
+export const normalizeReportThemeLocale = (value: unknown, fallback: ReportThemeLocale = 'es'): ReportThemeLocale =>
+    parseReportThemeLocale(value) ?? fallback;
+
 const sharedDefaults = {
     logoText: 'verifik',
     showVerifiedBadge: true,
     density: 'balanced' as ReportDensity,
-    locale: 'es' as const,
+    locale: 'es' as ReportThemeLocale,
     coverTitle: '',
     eyebrow: '',
     headlineApprove: '',
@@ -411,9 +440,7 @@ export const extractReportThemeConfig = (
             (obj?.['density'] === 'compact' || obj?.['density'] === 'balanced' || obj?.['density'] === 'full'
                 ? (obj['density'] as ReportDensity)
                 : base.density),
-        locale:
-            rawTokens?.locale ??
-            (obj?.['locale'] === 'en' || obj?.['locale'] === 'es' ? (obj['locale'] as 'es' | 'en') : base.locale),
+        locale: firstReportLocale(rawTokens?.locale, obj?.['locale'], objTokens?.['locale']) ?? base.locale,
         coverTitle: str(rawTokens?.coverTitle) || str(obj?.['coverTitle']) || base.coverTitle,
         eyebrow: str(rawTokens?.eyebrow) || str(obj?.['eyebrow']) || base.eyebrow,
         headlineApprove: str(rawTokens?.headlineApprove) || str(headlines?.['approve']) || base.headlineApprove,
@@ -482,7 +509,7 @@ export const toBackendReportThemePayload = (
 
     return {
         id: themeId,
-        locale: tokens.locale || 'es',
+        locale: firstReportLocale(tokens.locale) ?? 'es',
         scoreScale: scoreSettings.format,
         scoreEnabled: scoreSettings.enabled,
         scoreProfile: scoreSettings.profile,

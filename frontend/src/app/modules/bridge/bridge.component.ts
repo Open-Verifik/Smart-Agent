@@ -6,21 +6,28 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute, Router } from '@angular/router';
 import { fuseAnimations } from '@fuse/animations';
 import { AuthService } from 'app/core/auth/auth.service';
-import { AuthUtils } from 'app/core/auth/auth.utils';
 import { isStaffSessionRevoked } from 'app/core/auth/session-rejection';
+import { isSafeInternalPath } from 'app/core/security/safe-url.util';
 import { AuthApiService } from 'app/core/services/auth-api.service';
 import { SessionService } from 'app/core/services/session.service';
 import { UserService } from 'app/core/user/user.service';
+import { User } from 'app/core/user/user.types';
 import { environment } from 'environments/environment';
 import { firstValueFrom, take } from 'rxjs';
 import { isKycIncompleteError, KYC_INCOMPLETE_BRIDGE_MESSAGE } from './bridge-auth-error';
+import {
+    BRIDGE_LINK_INVALID_MESSAGE,
+    BRIDGE_SESSION_REVOKED_MESSAGE,
+    confirmedSessionUser,
+    issuedAccessToken,
+} from './bridge-session';
 
 /**
  * Bridge Component
  *
  * This component handles SSO authentication from external apps (like verifik-client-panel).
- * It receives a JWT token via query parameters and stores it in localStorage,
- * then redirects the user to the main app.
+ * It receives a JWT token via query parameters, confirms it with the session API,
+ * and only then stores it and shows the signed-in state.
  *
  * Usage:
  * - Final JWT SSO: http://localhost:4201/bridge?token=eyJ...
@@ -145,7 +152,7 @@ import { isKycIncompleteError, KYC_INCOMPLETE_BRIDGE_MESSAGE } from './bridge-au
                         (click)="goToLogin()"
                         class="w-full !rounded-2xl !py-7 !bg-slate-900 !text-white hover:!bg-slate-800 !shadow-xl !shadow-slate-200/50 transition-all !text-sm font-bold uppercase tracking-widest"
                     >
-                        Go to Login
+                        Back to sign-in
                     </button>
                 </div>
 
@@ -167,6 +174,7 @@ import { isKycIncompleteError, KYC_INCOMPLETE_BRIDGE_MESSAGE } from './bridge-au
                         <a
                             [href]="verifikUrl()"
                             target="_blank"
+                            rel="noopener noreferrer"
                             class="block w-full py-4 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:shadow-lg hover:shadow-indigo-200/50 text-white font-bold rounded-2xl transition-all text-sm uppercase tracking-widest text-center shadow-md"
                         >
                             Open Verifik
@@ -217,13 +225,41 @@ export class BridgeComponent implements OnInit {
 
     ngOnInit() {
         void this.runBridge();
-        console.log('[Bridge] Verifik URL:', this.verifikUrl());
+        if (!environment.production) {
+            console.log('[Bridge] Verifik URL:', this.verifikUrl());
+        }
+    }
+
+    private _stripQueryParams(): void {
+        if (
+            typeof window !== 'undefined' &&
+            window.location.search &&
+            window.history?.replaceState
+        ) {
+            window.history.replaceState(
+                window.history.state,
+                typeof document !== 'undefined' ? document.title : '',
+                window.location.pathname + window.location.hash
+            );
+        }
+    }
+
+    private _resolveSafeRedirect(rawRedirect: string | null): string {
+        if (rawRedirect && isSafeInternalPath(rawRedirect)) {
+            return rawRedirect.trim();
+        }
+        return '/home';
     }
 
     private async runBridge() {
         const token = this._route.snapshot.queryParamMap.get('token');
-        const redirect = this._route.snapshot.queryParamMap.get('redirect') || '/home';
+        const redirect = this._resolveSafeRedirect(
+            this._route.snapshot.queryParamMap.get('redirect')
+        );
         const projectTypeRaw = this._route.snapshot.queryParamMap.get('type');
+
+        // Immediately clear sensitive query parameters from the URL bar and browser history.
+        this._stripQueryParams();
 
         if (!token) {
             this.status.set('no_token');
@@ -238,16 +274,17 @@ export class BridgeComponent implements OnInit {
 
             await this.processAccessAppHandoff(token, redirect, projectTypeRaw);
         } catch (error: unknown) {
+            await this.discardUnconfirmedSession();
             this.status.set('error');
             if (isKycIncompleteError(error)) {
                 this.errorTitle.set(KYC_INCOMPLETE_BRIDGE_MESSAGE);
                 this.errorMessage.set('');
                 return;
             }
-            const rawMessage = (error as { message?: unknown } | null)?.message;
-            const message = typeof rawMessage === 'string' ? rawMessage : '';
-            this.errorTitle.set('Auth Failed');
-            this.errorMessage.set(message || 'An unexpected error occurred');
+            if (!environment.production) {
+                console.warn('[Bridge] Handoff failed');
+            }
+            this.showLinkError('rejected');
         }
     }
 
@@ -259,13 +296,22 @@ export class BridgeComponent implements OnInit {
         redirect: string,
         projectTypeRaw: string
     ): Promise<void> {
-        console.log('[Bridge] Access-app handoff, exchanging token');
+        if (!environment.production) {
+            console.log('[Bridge] Access-app handoff, exchanging token');
+        }
         await firstValueFrom(this._authService.signOut(true).pipe(take(1)));
 
+        let accessToken: string;
         if (projectTypeRaw === 'admin-login') {
-            AuthUtils.storeAccessToken(exchangeToken);
-            this._authService.accessToken = exchangeToken;
-            await firstValueFrom(this._authService.signInUsingToken().pipe(take(1)));
+            const signedIn = await firstValueFrom(
+                this._authService.signInUsingToken(exchangeToken).pipe(take(1))
+            );
+            if (!signedIn) {
+                await this.discardUnconfirmedSession();
+                this.showLinkError('rejected');
+                return;
+            }
+            accessToken = exchangeToken;
         } else {
             const loginResponse = await firstValueFrom(
                 this._authService.simulateProjectLogin(exchangeToken, projectTypeRaw).pipe(take(1))
@@ -273,87 +319,88 @@ export class BridgeComponent implements OnInit {
             const newAccess =
                 loginResponse?.data?.accessToken ?? loginResponse?.accessToken ?? null;
             if (!newAccess || typeof newAccess !== 'string') {
-                throw new Error('Exchange failed: no access token returned');
+                await this.discardUnconfirmedSession();
+                this.showLinkError('rejected');
+                return;
             }
-            AuthUtils.storeAccessToken(newAccess);
-            this._authService.accessToken = newAccess;
+            accessToken = newAccess;
         }
 
-        const hydrated = await this.hydrateUserFromApi();
-        if (hydrated === 'revoked') {
-            this.status.set('error');
-            this.errorMessage.set('This staff session is no longer valid. Sign in again.');
-            return;
-        }
-        // Incomplete admin handoff `user` payloads can overwrite canRecharge/settings.
-        if (hydrated !== 'ok') {
-            await this.applyOptionalBase64UserOverlay();
-        }
-
-        this.startSuccessCountdownAndRedirect(redirect);
+        const hydrated = await this.confirmSession(accessToken);
+        this.finishHydration(hydrated, redirect);
     }
 
-    private async hydrateUserFromApi(): Promise<'ok' | 'revoked' | 'skipped'> {
+    /**
+     * Confirms `token` with the session API before anything is persisted.
+     * The bearer is sent on this request only; storage is written after a user payload comes back.
+     */
+    private async confirmSession(token: string): Promise<'ok' | 'revoked' | 'rejected'> {
         try {
-            const res = await firstValueFrom(this._authApiService.getSession().pipe(take(1)));
-            const userData = res.data?.user || res.user || res;
-            if (userData) {
-                localStorage.setItem('verifik_account', JSON.stringify(userData));
-                this._userService.user = userData;
-                this._sessionService.resetReloadTracking();
-                return 'ok';
+            const res = await firstValueFrom(this._authApiService.getSession(token).pipe(take(1)));
+            const user = confirmedSessionUser(res);
+            if (!user) {
+                await this.discardUnconfirmedSession();
+                return 'rejected';
             }
-        } catch (e) {
-            if (isStaffSessionRevoked(e)) {
-                this._authService.signOut(true);
-                this._sessionService.handleRevokedSession();
-                return 'revoked';
-            }
-            console.warn('[Bridge] Session hydrate skipped or failed:', e);
-        }
 
-        return 'skipped';
+            const confirmedToken = issuedAccessToken(res) ?? token;
+            this._authService.accessToken = confirmedToken;
+            localStorage.setItem('verifik_account', JSON.stringify(user));
+            this._userService.user = user as User;
+            this._sessionService.resetReloadTracking();
+            return 'ok';
+        } catch (error: unknown) {
+            await this.discardUnconfirmedSession();
+            if (!environment.production) {
+                console.warn('[Bridge] Session confirmation failed');
+            }
+            return isStaffSessionRevoked(error) ? 'revoked' : 'rejected';
+        }
+    }
+
+    /** Drops a handoff that the backend did not confirm, including any staged Web2 session. */
+    private async discardUnconfirmedSession(): Promise<void> {
+        await firstValueFrom(this._authService.signOut(true).pipe(take(1)));
+        this._sessionService.handleSessionExpired({
+            clearWeb2Only: true,
+            silent: true,
+        });
+    }
+
+    private finishHydration(result: 'ok' | 'revoked' | 'rejected', redirect: string): void {
+        if (result === 'ok') {
+            this.startSuccessCountdownAndRedirect(redirect);
+            return;
+        }
+        this.showLinkError(result);
+    }
+
+    private showLinkError(result: 'revoked' | 'rejected'): void {
+        this.status.set('error');
+        this.errorMessage.set('');
+        this.errorTitle.set(
+            result === 'revoked' ? BRIDGE_SESSION_REVOKED_MESSAGE : BRIDGE_LINK_INVALID_MESSAGE
+        );
     }
 
     /** Legacy SSO: incoming token is already the client JWT */
     private async processFinalJwtAndRedirect(token: string, redirect: string): Promise<void> {
         if (!this.isValidJWT(token)) {
-            throw new Error('Invalid token format');
+            this.showLinkError('rejected');
+            return;
         }
 
         const currentToken = localStorage.getItem('accessToken');
         if (currentToken && currentToken !== token) {
-            console.log('[Bridge] New token detected, switching user context');
+            if (!environment.production) {
+                console.log('[Bridge] New token detected, switching user context');
+            }
             await firstValueFrom(this._authService.signOut(true).pipe(take(1)));
         }
 
-        AuthUtils.storeAccessToken(token);
-        this._authService.accessToken = token;
-
-        const userDataParam = this._route.snapshot.queryParamMap.get('user');
-        if (userDataParam) {
-            await this.embedUserFromBase64(userDataParam);
-        }
-
-        this.startSuccessCountdownAndRedirect(redirect);
-    }
-
-    private async applyOptionalBase64UserOverlay(): Promise<void> {
-        const userData = this._route.snapshot.queryParamMap.get('user');
-        if (!userData) {
-            return;
-        }
-        await this.embedUserFromBase64(userData);
-    }
-
-    private async embedUserFromBase64(userData: string): Promise<void> {
-        try {
-            const decodedUser = JSON.parse(atob(userData));
-            localStorage.setItem('verifik_account', JSON.stringify(decodedUser));
-            this._userService.user = decodedUser;
-        } catch (e) {
-            console.warn('[Bridge] Could not parse user data:', e);
-        }
+        // Always hydrate user profile from the authenticated session endpoint (never trust `?user=` JSON).
+        const hydrated = await this.confirmSession(token);
+        this.finishHydration(hydrated, redirect);
     }
 
     private startSuccessCountdownAndRedirect(redirect: string): void {
@@ -377,8 +424,10 @@ export class BridgeComponent implements OnInit {
         if (parts.length !== 3) return false;
 
         try {
-            // Try to decode the payload
-            const payload = JSON.parse(atob(parts[1]));
+            // Try to decode the payload (handle URL-safe base64)
+            const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+            const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+            const payload = JSON.parse(atob(padded));
             // Check if token is expired
             if (payload.exp && payload.exp * 1000 < Date.now()) {
                 throw new Error('Token has expired');

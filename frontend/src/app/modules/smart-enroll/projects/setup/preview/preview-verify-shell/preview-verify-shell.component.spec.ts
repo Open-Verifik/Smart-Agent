@@ -1055,6 +1055,76 @@ describe('Challenger 2 Adversarial Stress Suite (R1-R4 Edge Cases)', () => {
             expect(resolveLogoMetrics(0, 0)).toEqual(DEFAULT_VERIFY_LOGO_METRICS);
             expect(resolveLogoMetrics(Number.NaN, 100)).toEqual(DEFAULT_VERIFY_LOGO_METRICS);
         });
+
+        it('defaults humanIdStorageProvider to none for onboarding and ipfs for legacy humanAuthn', () => {
+            component.form = new FormGroup({
+                projectFlow: new FormGroup({
+                    type: new FormControl('onboarding'),
+                    storage: new FormGroup({ provider: new FormControl('') }),
+                }),
+            });
+            expect(component.humanIdStorageProvider).toBe('none');
+
+            component.form = new FormGroup({
+                projectFlow: new FormGroup({
+                    type: new FormControl('humanAuthn'),
+                    storage: new FormGroup({ provider: new FormControl('') }),
+                }),
+            });
+            expect(component.humanIdStorageProvider).toBe('ipfs');
+
+            component.form = new FormGroup({
+                projectFlow: new FormGroup({
+                    type: new FormControl('onboarding'),
+                    storage: new FormGroup({ provider: new FormControl('cloud') }),
+                }),
+            });
+            expect(component.humanIdStorageProvider).toBe('cloud');
+        });
+
+        it('omits document preview screens & segment and maps document views to selfie in biometric-only mode', () => {
+            component.humanAuthn = true;
+            component.form = new FormGroup({
+                projectFlow: new FormGroup({
+                    steps: new FormGroup({
+                        document: new FormControl('skip'),
+                        liveness: new FormControl('mandatory'),
+                    }),
+                }),
+            });
+            component.view = 'document-scan';
+            component.ngOnInit();
+
+            expect(component.screens).toEqual(['contact', 'consent', 'otp', 'selfie', 'humanId']);
+            expect(component.segments).toEqual(['contact', 'consent', 'selfie', 'done']);
+            expect(component.activeScreen).toBe('selfie');
+            expect(component.progressAt).toBe(2);
+
+            component.selectScreen('humanId');
+            expect(component.progressAt).toBe(3);
+
+            // Switching document back to mandatory restores document screens; skipping again snaps off 'front'
+            component.form.get('projectFlow.steps.document')?.setValue('mandatory');
+            expect(component.screens).toContain('front');
+            expect(component.screens).toContain('reviewFront');
+            component.selectScreen('front');
+            expect(component.activeScreen).toBe('front');
+
+            component.form.get('projectFlow.steps.document')?.setValue('skip');
+            expect(component.activeScreen).toBe('selfie');
+        });
+
+        it('insets native select chevrons away from the right border and suppresses double arrows', () => {
+            const scss = readFileSync(resolve(__dirname, 'preview-verify-shell.component.scss'), 'utf8');
+            expect(scss).toContain('appearance: none !important;');
+            expect(scss).toContain('&::picker-icon');
+            expect(scss).toContain('padding-right: 36px;');
+            expect(scss).toContain('background-position: right 12px center;');
+            expect(scss).toContain('padding-right: 32px;');
+            expect(scss).toContain('background-position: right 10px center;');
+            expect(scss).toContain('flex-shrink: 0;');
+            expect(scss).toContain('position: sticky;');
+        });
     });
 });
 

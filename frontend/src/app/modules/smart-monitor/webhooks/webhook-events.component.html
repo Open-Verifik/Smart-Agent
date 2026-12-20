@@ -34,6 +34,7 @@
             <div class="table-head">
                 <span class="col-project">{{ t('webhooks.details.project_name') }}</span>
                 <span class="col-type hide-sm">{{ t('webhooks.details.webhook_type') }}</span>
+                <span class="col-telemetry hide-sm">{{ t('webhooks.events.delivery_col') }}</span>
                 <span class="col-date hide-sm">{{ t('webhooks.events.sent') }}</span>
             </div>
 
@@ -63,6 +64,27 @@
                         </span>
                     </div>
                     <span class="col-type hide-sm" [title]="event.type">{{ event.type }}</span>
+                    <div class="col-telemetry hide-sm">
+                        <span
+                            *ngIf="event.response?.httpStatus != null"
+                            class="t-badge"
+                            [class.t-ok]="httpStatusClass(event.response.httpStatus) === 'ok'"
+                            [class.t-fail]="httpStatusClass(event.response.httpStatus) === 'fail'"
+                        >
+                            {{ event.response.httpStatus }}
+                        </span>
+                        <span *ngIf="event.response?.latencyMs != null" class="t-badge t-neutral">
+                            {{ event.response.latencyMs }} ms
+                        </span>
+                        <span
+                            *ngIf="event.signed === true"
+                            class="t-badge t-hmac"
+                            [title]="t('webhooks.signing.hmac_signed')"
+                        >
+                            <mat-icon class="t-hmac-ic" svgIcon="heroicons_outline:shield-check"></mat-icon>
+                            HMAC
+                        </span>
+                    </div>
                     <span class="col-date hide-sm muted-xs">{{ event.sentAt | date : 'short' }}</span>
                 </button>
 
@@ -101,10 +123,25 @@
             <ng-container *ngIf="eventSelected">
                 <div class="detail-header">
                     <div class="detail-titles">
-                        <span class="detail-project">{{ eventSelected.projectFlow?.project?.name || returnProjectName(eventSelected.projectFlow) }}</span>
+                        <span class="detail-project">{{ eventSelected.projectFlow?.project?.name || returnProjectName(eventSelected.projectFlow) || '—' }}</span>
                         <span class="detail-type mono-xs">{{ eventSelected.type }}</span>
                     </div>
                     <button type="button" class="btn-resend" (click)="resend(eventSelected._id)">{{ t('webhooks.details.resend') }}</button>
+                </div>
+
+                <div class="event-id-strip" *ngIf="eventSelected.eventId">
+                    <div class="event-id-meta">
+                        <span class="event-id-label">X-Verifik-Event-Id</span>
+                        <code class="event-id-val">{{ eventSelected.eventId }}</code>
+                    </div>
+                    <button
+                        type="button"
+                        class="btn-copy-sm"
+                        (click)="copyToClipboard(eventSelected.eventId)"
+                        [attr.aria-label]="t('webhooks.events.copy_event_id')"
+                    >
+                        <mat-icon svgIcon="heroicons_outline:clipboard-document"></mat-icon>
+                    </button>
                 </div>
 
                 <div class="detail-section-head">
@@ -124,6 +161,29 @@
                     <span class="status-pill" [class.ok]="eventSelected.response?.status === 'success'" [class.fail]="eventSelected.response?.status === 'fail'">
                         <mat-icon class="pill-icon" [svgIcon]="eventSelected.response?.status === 'fail' ? 'heroicons_outline:x-circle' : 'heroicons_outline:check-circle'"></mat-icon>
                         {{ eventSelected.response?.status === 'success' ? t('webhooks.details.success') : t('webhooks.details.failed') }}
+                    </span>
+
+                    <span
+                        *ngIf="eventSelected.response?.httpStatus != null"
+                        class="status-pill mono-num"
+                        [class.ok]="httpStatusClass(eventSelected.response.httpStatus) === 'ok'"
+                        [class.fail]="httpStatusClass(eventSelected.response.httpStatus) === 'fail'"
+                    >
+                        HTTP {{ eventSelected.response.httpStatus }}
+                    </span>
+
+                    <span *ngIf="eventSelected.response?.latencyMs != null" class="status-pill mono-num">
+                        <mat-icon class="pill-icon" svgIcon="heroicons_outline:clock"></mat-icon>
+                        {{ eventSelected.response.latencyMs }} ms
+                    </span>
+
+                    <span *ngIf="eventSelected.signed === true" class="status-pill signed">
+                        <mat-icon class="pill-icon" svgIcon="heroicons_outline:shield-check"></mat-icon>
+                        {{ t('webhooks.signing.hmac_signed') }}
+                    </span>
+
+                    <span *ngIf="eventSelected.response?.errorCode" class="status-pill fail mono-num">
+                        {{ eventSelected.response.errorCode }}
                     </span>
                 </div>
                 <pre *ngIf="eventSelected.response?.body" class="code-block">{{ eventSelected.response.body | json }}</pre>

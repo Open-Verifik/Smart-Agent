@@ -14,7 +14,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { reportPaperSizeMm } from 'app/modules/smart-batch/report-preview/report-preview.component';
@@ -93,7 +93,7 @@ const ZOOM_STEP = 1.25;
                 </div>
             } @else if (previewError()) {
                 <p class="px-4 py-8 text-center text-sm text-stone-500">{{ previewError() }}</p>
-            } @else if (htmlPreviewUrl()) {
+            } @else if (htmlPreviewDoc()) {
                 <div class="fleet-template-preview-stage">
                     <div
                         class="fleet-template-preview-paper bg-white shadow-md"
@@ -101,13 +101,11 @@ const ZOOM_STEP = 1.25;
                         [style.zoom]="scale()"
                     >
                         <iframe
-                            [src]="htmlPreviewUrl()"
-                            sandbox="allow-same-origin"
-                            scrolling="no"
+                            [srcdoc]="htmlPreviewDoc()"
+                            sandbox=""
                             title="Report preview"
                             class="block w-full border-0 bg-white"
-                            [style.height.px]="iframeHeightPx() ?? 480"
-                            (load)="onIframeLoad($event)"
+                            [style.height.px]="previewPaperHeightPx()"
                         ></iframe>
                     </div>
                 </div>
@@ -172,28 +170,25 @@ export class FleetTemplatePreviewDialogComponent implements OnInit, AfterViewIni
     loading = signal(true);
     previewError = signal<string | null>(null);
     template = signal<SmartReportTemplate | null>(null);
-    htmlPreviewUrl = signal<SafeResourceUrl | null>(null);
-    iframeHeightPx = signal<number | null>(null);
-    /** Real width of the rendered page, in case it is wider than the nominal paper. */
-    private _measuredWidthPx = signal(0);
+    htmlPreviewDoc = signal<SafeHtml | null>(null);
     /** Width available inside the scroll area (updated by ResizeObserver). */
     private _availableWidthPx = signal(0);
     /** Extra zoom chosen by the user on top of "fit to width". */
     userZoom = signal(1);
-    private _objectUrl: string | null = null;
     private _observer: ResizeObserver | null = null;
 
-    previewPaperWidthMm = computed(() => {
+    previewPaperSize = computed(() => {
         const t = this.template();
-        return reportPaperSizeMm(t?.pageSize, t?.orientation || 'portrait').width;
+        return reportPaperSizeMm(t?.pageSize, t?.orientation || 'portrait');
     });
 
-    /** Width the page is laid out at (CSS px): the paper, or wider if its content needs it. */
-    contentWidthPx = computed(() => {
-        const paperPx = (this.previewPaperWidthMm() * 96) / 25.4;
+    /** Width the page is laid out at (CSS px) from the nominal paper size. */
+    contentWidthPx = computed(() => Math.ceil((this.previewPaperSize().width * 96) / 25.4));
 
-        return Math.ceil(Math.max(paperPx, this._measuredWidthPx()));
-    });
+    /** Height of the preview iframe (CSS px) matching nominal paper proportions. */
+    previewPaperHeightPx = computed(() =>
+        Math.max(480, Math.ceil((this.previewPaperSize().height * 96) / 25.4))
+    );
 
     /** Scale that makes the whole page width fit the dialog, multiplied by the user's zoom. */
     scale = computed(() => {
@@ -248,14 +243,6 @@ export class FleetTemplatePreviewDialogComponent implements OnInit, AfterViewIni
         this.userZoom.set(1);
     }
 
-    onIframeLoad(event: Event): void {
-        const iframe = event.target as HTMLIFrameElement | null;
-        if (!iframe) return;
-        this._syncIframeSize(iframe);
-        window.setTimeout(() => this._syncIframeSize(iframe), 150);
-        window.setTimeout(() => this._syncIframeSize(iframe), 600);
-    }
-
     private async _renderPreview(template: SmartReportTemplate): Promise<void> {
         this.loading.set(true);
         this.previewError.set(null);
@@ -270,10 +257,11 @@ export class FleetTemplatePreviewDialogComponent implements OnInit, AfterViewIni
                     { preview: false }
                 )
             );
-            const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-            this._objectUrl = url;
-            this.htmlPreviewUrl.set(this._sanitizer.bypassSecurityTrustResourceUrl(url));
-            this.iframeHeightPx.set(null);
+            const safeHtml = html
+                .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+                .replace(/<script\b[^>]*\/?>/gi, '')
+                .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+            this.htmlPreviewDoc.set(this._sanitizer.bypassSecurityTrustHtml(safeHtml));
         } catch {
             this.previewError.set(this._transloco.translate('smartReport.previewFailed'));
         } finally {
@@ -298,35 +286,7 @@ export class FleetTemplatePreviewDialogComponent implements OnInit, AfterViewIni
         };
     }
 
-    private _syncIframeSize(iframe: HTMLIFrameElement): void {
-        try {
-            const doc = iframe.contentDocument;
-            if (!doc) return;
-            const root = doc.documentElement;
-            const body = doc.body;
-            const height = Math.max(
-                root?.scrollHeight ?? 0,
-                root?.offsetHeight ?? 0,
-                body?.scrollHeight ?? 0,
-                body?.offsetHeight ?? 0
-            );
-            // Content wider than the paper would be cut off on the right, so widen the page to fit it.
-            const width = Math.max(root?.scrollWidth ?? 0, body?.scrollWidth ?? 0);
-
-            if (height > 0) this.iframeHeightPx.set(height);
-            if (width > 0) this._measuredWidthPx.set(width);
-        } catch {
-            /* keep fallback size */
-        }
-    }
-
     private _releasePreviewUrl(): void {
-        if (this._objectUrl) {
-            URL.revokeObjectURL(this._objectUrl);
-            this._objectUrl = null;
-        }
-        this.htmlPreviewUrl.set(null);
-        this.iframeHeightPx.set(null);
-        this._measuredWidthPx.set(0);
+        this.htmlPreviewDoc.set(null);
     }
 }

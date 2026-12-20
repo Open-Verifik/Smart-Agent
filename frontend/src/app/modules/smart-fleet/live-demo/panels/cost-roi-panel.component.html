@@ -1,0 +1,237 @@
+<section class="roi-panel" aria-labelledby="roi-optimizer-heading">
+    <!-- Header matching Mockup 3 -->
+    <header class="roi-header">
+        <h2 id="roi-optimizer-heading" class="roi-title">
+            {{ t('roi.title') }}
+        </h2>
+        <span class="live-badge">
+            <span class="live-badge__dot" aria-hidden="true"></span>
+            <span>{{ t('roi.liveBadge') }}</span>
+        </span>
+    </header>
+
+    <!-- Hero Mint / Violet Gradient Banner (Mockup 3) -->
+    <div class="roi-hero-banner" aria-live="polite">
+        <div class="roi-hero-banner__top">
+            <strong class="roi-hero-banner__headline tabular-nums">
+                {{ roiMetrics().reductionPct }}% {{ t('roi.bannerHeadline') }}
+            </strong>
+            <span class="roi-hero-banner__pill tabular-nums">
+                -{{ roiMetrics().reductionPct }}%
+            </span>
+        </div>
+        <p class="roi-hero-banner__sub">
+            {{ t('roi.bannerSub') }}
+        </p>
+    </div>
+
+    <!-- Side-by-Side Vertical Bar Comparison (Mockup 3) -->
+    <div class="roi-chart" aria-label="Monthly verification cost per driver comparison">
+        <div class="roi-bars-stage">
+            <!-- Left Bar: Legacy KYC -->
+            <div class="roi-bar-col">
+                <span class="roi-bar-value tabular-nums">
+                    {{ formatUsd(roiMetrics().legacyCostPerDriver) }}{{ t('roi.perDriverMo') }}
+                </span>
+                <div class="roi-bar-well">
+                    <div
+                        class="roi-bar roi-bar--legacy"
+                        style="height: 100%"
+                        aria-hidden="true"
+                    ></div>
+                </div>
+                <span class="roi-bar-label">{{ t('roi.legacyLabel') }}</span>
+            </div>
+
+            <!-- Dashed Savings Callout -->
+            <div class="roi-savings-callout" aria-hidden="true">
+                <span class="roi-savings-callout__line"></span>
+                <span class="roi-savings-callout__tag tabular-nums">
+                    -{{ formatUsd(roiMetrics().savingsPerDriver) }} {{ t('roi.savedUnit') }}
+                </span>
+            </div>
+
+            <!-- Right Bar: Verifik HumanID Adaptive -->
+            <div class="roi-bar-col">
+                <span class="roi-bar-value roi-bar-value--verifik tabular-nums">
+                    {{ formatUsd(roiMetrics().verifikCostPerDriver) }}{{ t('roi.perDriverMo') }}
+                </span>
+                <div class="roi-bar-well">
+                    <div
+                        class="roi-bar roi-bar--verifik"
+                        [style.height.%]="verifikBarHeightPct()"
+                        aria-hidden="true"
+                    ></div>
+                </div>
+                <span class="roi-bar-label">{{ t('roi.verifikLabel') }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3 Crisp Interactive Range Sliders (Mockup 3) -->
+    <div class="roi-sliders">
+        <div class="roi-slider-group">
+            <div class="roi-slider-group__head">
+                <label for="roi-fleet-size" class="roi-slider-label">
+                    {{ t('roi.fleetSizeLabel') }}:
+                </label>
+                <strong class="roi-slider-val tabular-nums">
+                    {{ roiInputs().fleetSize | number }}
+                </strong>
+            </div>
+            <input
+                id="roi-fleet-size"
+                type="range"
+                min="500"
+                max="50000"
+                step="500"
+                class="roi-range roi-range--emerald"
+                [value]="roiInputs().fleetSize"
+                [style.--slider-pct.%]="fleetSliderPct()"
+                (input)="onFleetSizeChange($event)"
+            />
+        </div>
+
+        <div class="roi-slider-group">
+            <div class="roi-slider-group__head">
+                <label for="roi-high-watch" class="roi-slider-label">
+                    {{ t('roi.highWatchCohortLabel') }}:
+                </label>
+                <strong class="roi-slider-val roi-slider-val--violet tabular-nums">
+                    {{ roiInputs().highWatchPct }}%
+                </strong>
+            </div>
+            <input
+                id="roi-high-watch"
+                type="range"
+                min="2"
+                max="60"
+                step="1"
+                class="roi-range roi-range--violet"
+                [value]="roiInputs().highWatchPct"
+                [style.--slider-pct.%]="highWatchSliderPct()"
+                (input)="onHighWatchChange($event)"
+            />
+        </div>
+
+        <div class="roi-slider-group">
+            <div class="roi-slider-group__head">
+                <label for="roi-monthly-tier" class="roi-slider-label">
+                    {{ t('roi.monthlyCohortLabel') }}:
+                </label>
+                <strong class="roi-slider-val roi-slider-val--emerald tabular-nums">
+                    {{ roiInputs().monthlyTierPct }}%
+                </strong>
+            </div>
+            <input
+                id="roi-monthly-tier"
+                type="range"
+                min="10"
+                max="88"
+                step="1"
+                class="roi-range roi-range--emerald"
+                [value]="roiInputs().monthlyTierPct"
+                [style.--slider-pct.%]="monthlySliderPct()"
+                (input)="onMonthlyTierChange($event)"
+            />
+        </div>
+    </div>
+
+    <!-- Compact ROI Summary Strip -->
+    <div class="roi-summary-grid">
+        <div class="roi-kpi-tile">
+            <span class="roi-kpi-tile__label">{{ t('roi.monthlySavingsLabel') }}</span>
+            <strong class="roi-kpi-tile__val roi-kpi-tile__val--emerald tabular-nums">
+                {{ formattedMonthlySavings() }}
+            </strong>
+        </div>
+        <div class="roi-kpi-tile">
+            <span class="roi-kpi-tile__label">{{ t('roi.annualSavingsLabel') }}</span>
+            <strong class="roi-kpi-tile__val tabular-nums">
+                {{ formattedAnnualSavings() }}
+            </strong>
+        </div>
+        <div class="roi-kpi-tile">
+            <span class="roi-kpi-tile__label">{{ t('stage.onceRegistry') }} /mo</span>
+            <strong class="roi-kpi-tile__val roi-kpi-tile__val--violet tabular-nums">
+                {{ roiMetrics().avoidedRegistryCalls | number }}
+            </strong>
+        </div>
+    </div>
+
+    <!-- Compact Active Driver / Courier Mini-Card (Mockup 3 bottom card) -->
+    <div class="courier-mini-card">
+        <div class="courier-mini-card__top">
+            <div class="courier-avatar">
+                <img
+                    [src]="scenario().avatarUrl"
+                    [alt]="scenario().driverName"
+                    class="courier-avatar__img"
+                    width="38"
+                    height="38"
+                />
+            </div>
+            <div class="courier-meta">
+                <div class="courier-meta__line">
+                    <strong class="courier-name">{{ scenario().driverName }}</strong>
+                    <span class="courier-sep" aria-hidden="true">·</span>
+                    <span class="courier-role">{{ partnerShortRole() }}</span>
+                    <span class="courier-sep" aria-hidden="true">·</span>
+                    <span class="courier-rating tabular-nums">
+                        <span class="star" aria-hidden="true">★</span>{{ scenario().rating }}
+                    </span>
+                </div>
+                <div class="courier-meta__badges">
+                    <span
+                        class="gate-pill"
+                        [attr.data-tone]="miniBadge().tone"
+                    >
+                        @if (miniBadge().tone === 'verified') {
+                            <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                                <path d="M4.2 6.2V4.8a2.8 2.8 0 0 1 5.6 0v1.4M3.5 6.2h7a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.3" />
+                            </svg>
+                        } @else {
+                            <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                                <path d="M4 4L10 10M10 4L4 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                            </svg>
+                        }
+                        <span>{{ miniBadge().label }}</span>
+                    </span>
+                    <button
+                        type="button"
+                        class="inspect-link"
+                        (click)="openDriverInspector()"
+                    >
+                        {{ t('tabs.driver') }} →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <ol class="mini-stepper" aria-label="Active courier milestones">
+            @for (node of miniMilestones(); track node.id; let last = $last) {
+                <li class="mini-step" [attr.data-state]="node.state">
+                    <span class="mini-step__dot" aria-hidden="true">
+                        @if (node.state === 'completed') {
+                            <svg viewBox="0 0 12 12" fill="none">
+                                <path d="M2.5 6.2L5 8.6L9.5 3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        } @else if (node.state === 'blocked') {
+                            <svg viewBox="0 0 12 12" fill="none">
+                                <path d="M3.5 3.5L8.5 8.5M8.5 3.5L3.5 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                            </svg>
+                        }
+                    </span>
+                    <span class="mini-step__label">{{ node.label }}</span>
+                    @if (!last) {
+                        <span
+                            class="mini-step__line"
+                            [attr.data-state]="node.state"
+                            aria-hidden="true"
+                        ></span>
+                    }
+                </li>
+            }
+        </ol>
+    </div>
+</section>

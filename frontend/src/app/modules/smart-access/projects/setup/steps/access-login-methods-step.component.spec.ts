@@ -59,6 +59,7 @@ describe('AccessLoginMethodsStepComponent - Legacy OpenCV Deprecation', () => {
             livenessMinScore: new FormControl(livenessMinScore),
             showFaceLivenessRecommendation: new FormControl(true),
             allowPasskeys: new FormControl(false),
+            allowDirectHumanIdInput: new FormControl(false),
         });
 
         return new FormGroup({
@@ -145,5 +146,23 @@ describe('AccessLoginMethodsStepComponent - Legacy OpenCV Deprecation', () => {
 
         expect(compiled.querySelector('[formControlName="magicLinkTtlSeconds"]')).not.toBeNull();
         expect(compiled.querySelector('[formControlName="magicLinkSameBrowser"]')).not.toBeNull();
+    });
+
+    it('renders unified login method toggles including HumanAuthn (Zero-Knowledge HumanID) and Passkeys', () => {
+        const compiled = fixture.nativeElement as HTMLElement;
+
+        expect(compiled.querySelector('[formControlName="phone"]')).not.toBeNull();
+        expect(compiled.querySelector('[formControlName="email"]')).not.toBeNull();
+        expect(compiled.querySelector('[formControlName="magicLink"]')).not.toBeNull();
+        expect(compiled.querySelector('[formControlName="allowPasskeys"]')).not.toBeNull();
+        expect(compiled.querySelector('[formControlName="faceLiveness"]')).not.toBeNull();
+        expect(compiled.querySelector('[formControlName="allowDirectHumanIdInput"]')).not.toBeNull();
+        expect(component.activeMethodsCount).toBe(2);
+
+        loginSettings.get('allowDirectHumanIdInput')?.setValue(true);
+        fixture.detectChanges();
+
+        expect(component.humanAuthnOn).toBe(true);
+        expect(component.activeMethodsCount).toBe(3);
     });
 });

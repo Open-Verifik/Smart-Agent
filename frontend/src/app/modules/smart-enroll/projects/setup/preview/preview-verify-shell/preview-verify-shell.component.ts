@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { FormGroup, FormsModule } from '@angular/forms';
 import { TranslocoModule } from '@jsverse/transloco';
+import { Subscription } from 'rxjs';
 
 import { DEFAULT_PHONE_COUNTRY_CODE } from 'app/core/constants/phone-country-codes.constant';
 import { PreviewView } from '../../setup.service';
@@ -114,9 +115,15 @@ export class PreviewVerifyShellComponent implements OnInit, OnChanges, OnDestroy
 
     get screens(): VerifyPreviewScreen[] {
         const raw = this.flowOrder === 'consent_first' ? CONSENT_FIRST_SCREENS : ORDERED_SCREENS;
-        const base = this.humanAuthn
+        let base: VerifyPreviewScreen[] = this.humanAuthn
             ? raw.map((screen) => (screen === 'submitted' ? ('humanId' as const) : screen))
-            : raw;
+            : [...raw];
+        if (!this.showDocumentRow) {
+            base = base.filter((screen) => screen !== 'ready' && screen !== 'front' && screen !== 'reviewFront');
+        }
+        if (!this.showLivenessRow) {
+            base = base.filter((screen) => screen !== 'selfie');
+        }
         if (!this.canSkipKyc) {
             return base;
         }
@@ -127,7 +134,14 @@ export class PreviewVerifyShellComponent implements OnInit, OnChanges, OnDestroy
         return [...base.slice(0, consentIdx), 'kycPrompt', ...base.slice(consentIdx)];
     }
 
-    readonly segments = ['contact', 'consent', 'document', 'selfie', 'done'];
+    get segments(): string[] {
+        const segs = ['contact', 'consent'];
+        if (this.showDocumentRow) segs.push('document');
+        if (this.showLivenessRow) segs.push('selfie');
+        segs.push('done');
+        return segs;
+    }
+
     readonly otpSample = ['4', '8', '2', '9', '1', '6'];
     readonly languages = [
         { id: 'en', label: 'English' },
@@ -144,6 +158,7 @@ export class PreviewVerifyShellComponent implements OnInit, OnChanges, OnDestroy
 
     previewRedirectSeconds = 7;
     private _redirectInterval: ReturnType<typeof setInterval> | null = null;
+    private _formSub: Subscription | null = null;
 
     ocrFields: OcrFieldDef[] = [...MOCK_OCR_FIELDS];
     ocrDraft: Record<string, string> = { ...DEFAULT_MOCK_OCR_VALUES };
@@ -187,6 +202,7 @@ export class PreviewVerifyShellComponent implements OnInit, OnChanges, OnDestroy
     ngOnInit(): void {
         this._loadStyleFonts();
         this.activeScreen = this._mapViewToScreen(this.view);
+        this._bindFormChanges();
         this._startCountdownSimulation();
     }
 
@@ -194,6 +210,27 @@ export class PreviewVerifyShellComponent implements OnInit, OnChanges, OnDestroy
         if (this._redirectInterval) {
             clearInterval(this._redirectInterval);
             this._redirectInterval = null;
+        }
+        this._formSub?.unsubscribe();
+        this._formSub = null;
+    }
+
+    private _bindFormChanges(): void {
+        this._formSub?.unsubscribe();
+        this._formSub = null;
+        if (!this.form) return;
+        this._formSub = this.form.valueChanges.subscribe(() => {
+            this._ensureActiveScreenAllowed();
+            this._cdr.markForCheck();
+        });
+    }
+
+    private _ensureActiveScreenAllowed(): void {
+        if (this.activeScreen === 'decline') return;
+        const allowed = this.screens;
+        if (!allowed.includes(this.activeScreen)) {
+            const mapped = this._mapViewToScreen(this.view);
+            this.activeScreen = allowed.includes(mapped) ? mapped : (allowed[0] ?? 'contact');
         }
     }
 
@@ -210,6 +247,9 @@ export class PreviewVerifyShellComponent implements OnInit, OnChanges, OnDestroy
     }
 
     ngOnChanges(changes: SimpleChanges): void {
+        if (changes['form'] && !changes['form'].firstChange) {
+            this._bindFormChanges();
+        }
         if (changes['view'] && !changes['view'].firstChange) {
             this.activeScreen = this._mapViewToScreen(this.view);
             if (this.activeScreen === 'submitted') {
@@ -221,7 +261,10 @@ export class PreviewVerifyShellComponent implements OnInit, OnChanges, OnDestroy
             this.activeScreen = this._mapViewToScreen(this.view);
             this.sheet = null;
         }
-        if (changes['styleId']) {
+        if (changes['humanAuthn'] && !changes['humanAuthn'].firstChange) {
+            this._ensureActiveScreenAllowed();
+        }
+        if (changes['styleId'] || changes['humanAuthn'] || changes['form']) {
             this._cdr.markForCheck();
         }
     }
@@ -253,23 +296,28 @@ export class PreviewVerifyShellComponent implements OnInit, OnChanges, OnDestroy
     }
 
     get progressAt(): number {
+        const segs = this.segments;
+        const segmentIndex = (name: string): number => {
+            const idx = segs.indexOf(name);
+            return idx >= 0 ? idx : 0;
+        };
         switch (this.activeScreen) {
             case 'contact':
             case 'otp':
-                return 0;
+                return segmentIndex('contact');
             case 'kycPrompt':
             case 'consent':
             case 'decline':
-                return 1;
+                return segmentIndex('consent');
             case 'ready':
             case 'front':
             case 'reviewFront':
-                return 2;
+                return segmentIndex('document');
             case 'selfie':
-                return 3;
+                return segmentIndex('selfie');
             case 'submitted':
             case 'humanId':
-                return 4;
+                return segmentIndex('done');
             default:
                 return 0;
         }
@@ -286,7 +334,9 @@ export class PreviewVerifyShellComponent implements OnInit, OnChanges, OnDestroy
     }
 
     get humanIdStorageProvider(): string {
-        return (this.form?.get('projectFlow.storage.provider')?.value as string) || 'ipfs';
+        const explicit = this.form?.get('projectFlow.storage.provider')?.value as string | undefined;
+        if (explicit) return explicit;
+        return this.form?.get('projectFlow.type')?.value === 'humanAuthn' ? 'ipfs' : 'none';
     }
 
     /** Stable sample key; never derived from real biometrics. */
@@ -504,23 +554,24 @@ export class PreviewVerifyShellComponent implements OnInit, OnChanges, OnDestroy
     }
 
     private _mapViewToScreen(view: PreviewView): VerifyPreviewScreen {
+        const completionScreen: VerifyPreviewScreen = this.humanAuthn ? 'humanId' : 'submitted';
         switch (view) {
             case 'signup':
                 return this.flowOrder === 'consent_first' ? 'consent' : 'contact';
             case 'document-upload':
-                return 'ready';
+                return this.showDocumentRow ? 'ready' : (this.showLivenessRow ? 'selfie' : completionScreen);
             case 'document-scan':
-                return 'front';
+                return this.showDocumentRow ? 'front' : (this.showLivenessRow ? 'selfie' : completionScreen);
             case 'document-result':
-                return 'reviewFront';
+                return this.showDocumentRow ? 'reviewFront' : (this.showLivenessRow ? 'selfie' : completionScreen);
             case 'liveness':
-                return 'selfie';
+                return this.showLivenessRow ? 'selfie' : completionScreen;
             case 'liveness-result':
-                return this.humanAuthn ? 'humanId' : 'submitted';
+                return completionScreen;
             case 'human-id-result':
                 return 'humanId';
             case 'human-id-access':
-                return 'selfie';
+                return this.showLivenessRow ? 'selfie' : completionScreen;
             default:
                 return 'contact';
         }

@@ -1,117 +1,126 @@
 // Subscription Plans Component
-// Almost everything is Tailwind in the template; this file is intentionally small and
-// only carries styles that don't translate cleanly to utility classes.
+// Almost everything is Tailwind in the template; this file is intentionally minimal and
+// only carries native range-slider and number-input chrome styles that cannot be expressed cleanly with utilities.
 
-// ================================================================
-// Native range slider (cannot be expressed with Tailwind utilities)
-// ================================================================
+.subscription-page {
+  color-scheme: light;
+}
+
+.dark .subscription-page {
+  color-scheme: dark;
+}
+
+.estimator-number-input {
+  color-scheme: light;
+  -moz-appearance: textfield;
+  appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+  }
+}
+
+.dark .estimator-number-input {
+  color-scheme: dark;
+}
+
 .slider-input {
   appearance: none;
+  color-scheme: light;
   height: 6px;
   border-radius: 999px;
-  background: #e7e5e4; // stone-200 baseline (overridden inline by component for fill %)
+  --slider-fill-pct: 0%;
+  --slider-fill-color: #18181b; // zinc-900
+  --slider-track-color: #d4d4d8; // zinc-300
+  background: linear-gradient(
+    to right,
+    var(--slider-fill-color) var(--slider-fill-pct),
+    var(--slider-track-color) var(--slider-fill-pct)
+  );
   outline: none;
   cursor: pointer;
 
+  &::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: transparent;
+  }
+
+  &::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--slider-track-color);
+  }
+
+  &::-moz-range-progress {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--slider-fill-color);
+  }
+
   &::-webkit-slider-thumb {
     appearance: none;
+    margin-top: -6px;
     width: 18px;
     height: 18px;
     border-radius: 999px;
-    background: #0c0a09; // stone-950
+    background: #18181b; // zinc-900
     border: 2px solid #ffffff;
     cursor: pointer;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
-    transition: transform 120ms ease;
+    box-shadow: 0 1px 3px rgba(9, 9, 11, 0.28);
+    transition: transform 120ms ease, box-shadow 120ms ease;
   }
 
   &::-moz-range-thumb {
     width: 18px;
     height: 18px;
     border-radius: 999px;
-    background: #0c0a09;
+    background: #18181b;
     border: 2px solid #ffffff;
     cursor: pointer;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+    box-shadow: 0 1px 3px rgba(9, 9, 11, 0.28);
+    transition: transform 120ms ease, box-shadow 120ms ease;
   }
 
-  &:focus-visible::-webkit-slider-thumb,
-  &:hover::-webkit-slider-thumb {
-    transform: scale(1.05);
+  &:hover::-webkit-slider-thumb,
+  &:hover::-moz-range-thumb {
+    transform: scale(1.06);
   }
 
-  :host-context(.dark) & {
+  &:focus-visible::-webkit-slider-thumb {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.22);
+  }
+
+  &:focus-visible::-moz-range-thumb {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.22);
+  }
+
+  .dark & {
+    color-scheme: dark;
+    --slider-fill-color: #f4f4f5; // zinc-100
+    --slider-track-color: #52525b; // zinc-600 (WCAG >= 3:1 UI contrast on zinc-900)
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+
     &::-webkit-slider-thumb {
-      background: #ffffff;
-      border-color: #0f172a;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      background: #fafafa;
+      border-color: #09090b;
+      box-shadow: 0 0 0 1px rgba(244, 244, 245, 0.35), 0 1px 4px rgba(0, 0, 0, 0.65);
     }
+
     &::-moz-range-thumb {
-      background: #ffffff;
-      border-color: #0f172a;
+      background: #fafafa;
+      border-color: #09090b;
+      box-shadow: 0 0 0 1px rgba(244, 244, 245, 0.35), 0 1px 4px rgba(0, 0, 0, 0.65);
     }
-  }
-}
 
-// ================================================================
-// Recommendation strip (same treatment as the API key "new list" note)
-// ================================================================
-.subscription-page {
-  .plan-verdict,
-  .plan-rate {
-    background: linear-gradient(
-      105deg,
-      rgba(238, 242, 255, 0.95) 0%,
-      rgba(245, 243, 255, 0.98) 45%,
-      rgba(250, 245, 255, 0.96) 100%
-    );
-  }
-
-  .dark & .plan-verdict,
-  .dark & .plan-rate {
-    background: linear-gradient(
-      105deg,
-      rgba(30, 41, 59, 0.92) 0%,
-      rgba(30, 27, 75, 0.55) 50%,
-      rgba(49, 46, 129, 0.35) 100%
-    );
-  }
-
-  .plan-verdict__blob {
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-    filter: blur(48px);
-    opacity: 0.32;
-  }
-
-  .plan-verdict__blob--tr {
-    width: 160px;
-    height: 160px;
-    top: -70px;
-    right: -30px;
-    background: radial-gradient(circle, #818cf8 0%, #6366f1 55%, transparent 100%);
-  }
-
-  .plan-verdict__blob--bl {
-    width: 120px;
-    height: 120px;
-    bottom: -48px;
-    left: -24px;
-    background: radial-gradient(circle, #c4b5fd 0%, #7c3aed 55%, transparent 100%);
-  }
-
-  .plan-rate .plan-verdict__blob--tr {
-    width: 110px;
-    height: 110px;
-    top: -48px;
-    right: -24px;
-  }
-
-  .plan-rate .plan-verdict__blob--bl {
-    width: 90px;
-    height: 90px;
-    bottom: -36px;
-    left: -20px;
+    &:focus-visible::-webkit-slider-thumb,
+    &:focus-visible::-moz-range-thumb {
+      box-shadow: 0 0 0 3px rgba(244, 244, 245, 0.32);
+    }
   }
 }

@@ -3,6 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
 import { AuthService } from 'app/core/auth/auth.service';
 import { AuthUtils } from 'app/core/auth/auth.utils';
+import { isTrustedApiUrl } from 'app/core/security/safe-url.util';
 import { SessionService } from 'app/core/services/session.service';
 import { UserService } from 'app/core/user/user.service';
 import { AgentWalletService } from 'app/modules/chat/services/agent-wallet.service';
@@ -16,6 +17,7 @@ import { attachColombiaCedulaPremiumPricing } from './postman-billing.util';
 import {
     CatalogCountryRow,
     DEFAULT_POSTMAN_COUNTRY,
+    WORLD_CATALOG_COUNTRY,
     catalogCountryScope,
     catalogNeedsDetailHydration,
     countryCacheKey,
@@ -24,6 +26,13 @@ import {
     extractFeatureRows,
     isCatalogTransportFailure,
 } from './postman-catalog.util';
+import {
+    PostmanExplorerMode,
+    endpointMatchesExplorerMode,
+    explorerEndpointRank,
+    explorerSectionSortOrder,
+    resolveExplorerSection,
+} from './postman-explorer-scope.util';
 import {
     canonicalPostmanCountryName,
     countryNameToIso,
@@ -35,6 +44,9 @@ import {
     removePostmanIncludeCostParam,
     resolvePostmanIncludeCostForSend,
 } from './postman-include-cost.util';
+import {
+    mergeStaticDateMetadata,
+} from './postman-date-format.util';
 import {
     applyMexicoLicenseTripleInputToEndpoint,
     prepareMexicoLicenseEndpoint,
@@ -93,15 +105,53 @@ export class PostmanService {
 
     endpoints = signal<ApiEndpoint[]>(API_ENDPOINTS);
 
+    /** Product explorer scope: smartcheck (default country catalog), smartenroll (world biometrics/OCR/HumanID/OTP), or human-id. */
+    explorerMode = signal<PostmanExplorerMode>('smartcheck');
+
     /** When set, sidebar and explorer only show endpoints in these categories (or face_recognition codes). */
     categoryFilter = signal<string[] | null>(null);
 
     visibleEndpoints = computed(() => {
         const all = this.endpoints();
+        const mode = this.explorerMode();
+        if (mode !== 'smartcheck') {
+            return all
+                .filter((ep) => endpointMatchesExplorerMode(ep, mode))
+                .map((ep) => {
+                    const sec = resolveExplorerSection(ep, mode);
+                    return sec ? { ...ep, category: sec.label } : ep;
+                })
+                .sort(
+                    (a, b) =>
+                        explorerSectionSortOrder(a.category || '') - explorerSectionSortOrder(b.category || '') ||
+                        explorerEndpointRank(a) - explorerEndpointRank(b) ||
+                        (a.label || '').localeCompare(b.label || '')
+                );
+        }
         const categories = this.categoryFilter();
         if (!categories?.length) return all;
         return all.filter((ep) => isBiometricsEndpoint(ep.category, ep.code));
     });
+
+    setExplorerMode(mode: PostmanExplorerMode): void {
+        const prev = this.explorerMode();
+        this.explorerMode.set(mode);
+
+        if (mode !== 'smartcheck') {
+            const currentSelected = this.selectedEndpoint();
+            if (currentSelected && !endpointMatchesExplorerMode(currentSelected, mode)) {
+                this.selectedEndpoint.set(null);
+            }
+            this.selectedCountry.set(WORLD_CATALOG_COUNTRY);
+            this.loadFeaturesForCountries([WORLD_CATALOG_COUNTRY]);
+            return;
+        }
+
+        if (prev !== 'smartcheck' && this.selectedCountry() === WORLD_CATALOG_COUNTRY) {
+            this.selectedCountry.set(DEFAULT_POSTMAN_COUNTRY);
+            this.loadFeaturesForCountries(catalogCountryScope(DEFAULT_POSTMAN_COUNTRY));
+        }
+    }
 
     setCategoryFilter(categories: readonly string[] | null): void {
         this.categoryFilter.set(categories?.length ? [...categories] : null);
@@ -121,8 +171,11 @@ export class PostmanService {
     /** Transloco key for layout GET failure (optional toast copy) */
     layoutError = signal<string | null>(null);
 
-    /** When true, sidebar uses folder tree + Library; catalog-only grouping for guests. */
+    /** When true, sidebar uses folder tree + Library; catalog-only grouping for guests & product-scoped explorers. */
     useLayoutSidebar = computed(() => {
+        if (this.explorerMode() !== 'smartcheck') {
+            return false;
+        }
         if (!this.layoutLoaded()) {
             return false;
         }
@@ -656,9 +709,15 @@ export class PostmanService {
                       dependencyGroup: meta?.dependencyGroup,
                       requiredWhen: meta?.requiredWhen,
                       dateFormat: meta?.dateFormat,
+                      allowFutureDate: meta?.allowFutureDate,
+                      maxDate: meta?.maxDate,
                   }))
                 : [];
-        const rawDeps = resolveHumanAuthnDependencies(feature.code, normalizedDeps);
+        const staticEntry = this._findStaticCatalogEntry(feature?.code);
+        const rawDeps = mergeStaticDateMetadata(
+            resolveHumanAuthnDependencies(feature.code, normalizedDeps),
+            staticEntry
+        );
         const dependencies = this._toPostmanDependencyMeta(rawDeps);
         const xorMeta = dependencies.length ? getPostmanXorGroupMetadata(dependencies) : null;
         const listParams = method === 'GET' || shouldListHumanAuthnParams(feature.code);
@@ -709,21 +768,11 @@ export class PostmanService {
                     : undefined;
             if (cachedDocs && typeof cachedDocs === 'object') {
                 created.docs = cachedDocs;
-            } else {
-                const staticEndpoints =
-                    (postmanEndpointsIo as any)?.endpoints ??
-                    (Array.isArray(postmanEndpointsIo) ? postmanEndpointsIo : []);
-                const staticEntry = staticEndpoints.find((e: any) => e.code === created.code);
-                if (staticEntry?.docs && typeof staticEntry.docs === 'object') {
-                    created.docs = staticEntry.docs;
-                }
+            } else if (staticEntry?.docs && typeof staticEntry.docs === 'object') {
+                created.docs = staticEntry.docs;
             }
         }
         if (created.code && (!created.dependencies?.length || !created.params?.length)) {
-            const staticEndpoints =
-                (postmanEndpointsIo as any)?.endpoints ??
-                (Array.isArray(postmanEndpointsIo) ? postmanEndpointsIo : []);
-            const staticEntry = staticEndpoints.find((e: any) => e.code === created.code);
             if (staticEntry?.input?.dependencies?.length) {
                 const staticRawDeps = staticEntry.input.dependencies;
                 const staticDeps = this._toPostmanDependencyMeta(staticRawDeps);
@@ -735,6 +784,9 @@ export class PostmanService {
             }
         }
         const withDocsParams = listParams ? mergeParamsFromDocs(created) : created;
+        if (withDocsParams.params?.length) {
+            withDocsParams.params = mergeStaticDateMetadata(withDocsParams.params, staticEntry);
+        }
         if (!withDocsParams.dependencies?.length && withDocsParams.params?.length) {
             withDocsParams.dependencies = withDocsParams.params.map((p) => ({
                 field: p.key,
@@ -745,9 +797,24 @@ export class PostmanService {
                 dependencyGroup: p.dependencyGroup,
                 requiredWhen: p.requiredWhen,
                 dateFormat: p.dateFormat,
+                allowFutureDate: p.allowFutureDate,
+                maxDate: p.maxDate,
             }));
+        } else if (withDocsParams.dependencies?.length) {
+            withDocsParams.dependencies = mergeStaticDateMetadata(
+                withDocsParams.dependencies,
+                staticEntry
+            );
         }
         return applyMexicoLicenseTripleInputToEndpoint(withDocsParams);
+    }
+
+    private _findStaticCatalogEntry(code: unknown): any | undefined {
+        if (typeof code !== 'string' || !code.trim()) return undefined;
+        const staticEndpoints =
+            (postmanEndpointsIo as any)?.endpoints ??
+            (Array.isArray(postmanEndpointsIo) ? postmanEndpointsIo : []);
+        return staticEndpoints.find((entry: any) => entry?.code === code.trim());
     }
 
     private _toPostmanDependencyMeta(rawDeps: any[]): PostmanDependencyMeta[] {
@@ -760,6 +827,8 @@ export class PostmanService {
             dependencyGroup: dependency.dependencyGroup,
             requiredWhen: dependency.requiredWhen,
             dateFormat: dependency.dateFormat,
+            allowFutureDate: dependency.allowFutureDate,
+            maxDate: dependency.maxDate,
         }));
     }
 
@@ -802,6 +871,10 @@ export class PostmanService {
                 ...(groupId ? { dependencyGroup: groupId } : {}),
                 ...(dependency.requiredWhen ? { requiredWhen: dependency.requiredWhen } : {}),
                 ...(dependency.dateFormat ? { dateFormat: dependency.dateFormat } : {}),
+                ...(dependency.allowFutureDate !== undefined
+                    ? { allowFutureDate: dependency.allowFutureDate }
+                    : {}),
+                ...(dependency.maxDate ? { maxDate: dependency.maxDate } : {}),
             };
         });
     }
@@ -867,6 +940,8 @@ export class PostmanService {
             dependencyGroup: existing.dependencyGroup ?? match.dependencyGroup,
             requiredWhen: existing.requiredWhen ?? match.requiredWhen,
             dateFormat: existing.dateFormat ?? match.dateFormat,
+            allowFutureDate: existing.allowFutureDate ?? match.allowFutureDate,
+            maxDate: existing.maxDate ?? match.maxDate,
         };
     }
 
@@ -1086,7 +1161,7 @@ export class PostmanService {
     selectEndpoint(endpoint: ApiEndpoint) {
         const endpointCopy = JSON.parse(JSON.stringify(endpoint));
 
-        if (endpointCopy.headers) {
+        if (endpointCopy.headers && isTrustedApiUrl(endpointCopy.url)) {
             endpointCopy.headers.forEach((h: any) => {
                 if (h.key === 'Authorization' && h.value.includes('<token>')) {
                     const token = localStorage.getItem('accessToken');
@@ -1178,12 +1253,24 @@ export class PostmanService {
             options.headers['x-target-url'] = effectiveUrl;
             options.headers['Content-Type'] = 'application/json';
         } else {
+            const trustedDestination = isTrustedApiUrl(effectiveUrl);
+            const sessionToken = localStorage.getItem('accessToken') || '';
             if (prepared.headers) {
                 prepared.headers.forEach((h) => {
                     let value = h.value;
                     if (value && value.includes('<token>')) {
-                        const token = localStorage.getItem('accessToken') || '';
-                        value = value.replace('<token>', token);
+                        if (trustedDestination) {
+                            value = value.replace('<token>', sessionToken);
+                        }
+                    }
+                    if (
+                        !trustedDestination &&
+                        h.key.toLowerCase() === 'authorization' &&
+                        sessionToken &&
+                        typeof value === 'string' &&
+                        value.includes(sessionToken)
+                    ) {
+                        return;
                     }
                     options.headers[h.key] = value;
                 });

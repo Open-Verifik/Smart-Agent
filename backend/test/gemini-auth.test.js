@@ -7,7 +7,7 @@ const jwt = require("jsonwebtoken");
 const axios = require("axios");
 
 const config = require("../src/config");
-const { scanDocument, listAvailableModels, getGeminiAuthHeaders } = require("../src/modules/gemini.module");
+const { listAvailableModels, getGeminiAuthHeaders, clearTokenCacheForTests } = require("../src/modules/gemini.module");
 const AgentModule = require("../src/modules/agent.module");
 const { chatWithAgent } = AgentModule;
 const Controller = require("../src/controllers/agent.controller");
@@ -41,6 +41,7 @@ const assertNoKeyInUrl = (url) => {
 describe("Gemini API key auth", { concurrency: false }, () => {
 	afterEach(() => {
 		mock.restoreAll();
+		clearTokenCacheForTests();
 		config.google.apiKey = originalApiKey;
 		config.google.keyFilePath = originalKeyFile;
 	});
@@ -87,13 +88,10 @@ describe("Gemini API key auth", { concurrency: false }, () => {
 		assert.equal(headers.Authorization, undefined);
 		assert.equal(headers["Content-Type"], "application/json");
 
-		const scanned = await scanDocument("data:image/jpeg;base64,AAAA", "extract", { useFallback: false });
-		assert.equal(scanned.documentType, "test");
-
 		const models = await listAvailableModels();
 		assert.equal(models.length, 1);
 
-		assert.equal(calls.length, 2);
+		assert.equal(calls.length, 1);
 		for (const call of calls) {
 			assert.equal(call.headers["x-goog-api-key"], API_KEY);
 			assert.equal(call.headers.Authorization, undefined);
@@ -148,11 +146,15 @@ describe("Gemini API key auth", { concurrency: false }, () => {
 		installServiceAccountMocks();
 
 		const calls = [];
-		mock.method(axios, "post", async (url, _body, opts = {}) => {
+		mock.method(axios, "post", async (url, body, opts = {}) => {
 			const target = String(url);
-			calls.push({ url: target, headers: opts.headers || {} });
+			calls.push({ url: target, body, headers: opts.headers || {}, params: opts.params });
 			assertNoKeyInUrl(target);
 			if (target === TOKEN_URL) {
+				assert.equal(opts.params, undefined, "OAuth params must be sent in POST body, not URL query params");
+				assert.equal(opts.headers["Content-Type"], "application/x-www-form-urlencoded");
+				assert.match(String(body), /grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer/);
+				assert.match(String(body), /assertion=signed-jwt/);
 				return { data: { access_token: "ya29.test", expires_in: 3600 } };
 			}
 			assert.equal(opts.headers.Authorization, "Bearer ya29.test");
@@ -160,13 +162,10 @@ describe("Gemini API key auth", { concurrency: false }, () => {
 			return geminiOk;
 		});
 
-		const scanned = await scanDocument("data:image/jpeg;base64,AAAA", "extract", { useFallback: false });
-		assert.equal(scanned.documentType, "test");
+		const authHeaders = await getGeminiAuthHeaders();
+		assert.equal(authHeaders.Authorization, "Bearer ya29.test");
+		assert.equal(authHeaders["x-goog-api-key"], undefined);
 		assert.equal(calls.some((call) => call.url === TOKEN_URL), true);
-		const generateCall = calls.find((call) => call.url.includes(":generateContent"));
-		assert.ok(generateCall);
-		assert.equal(generateCall.headers.Authorization, "Bearer ya29.test");
-		assert.equal(generateCall.headers["x-goog-api-key"], undefined);
 
 		let chatHeaders = null;
 		await chatWithAgent("hello", [], null, null, null, "x402", null, [], null, null, {
