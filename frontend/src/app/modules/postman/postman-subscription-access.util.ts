@@ -127,8 +127,9 @@ export function readSubscriptionRequiredError(error: unknown): SubscriptionRequi
     if (!parsed) return null;
 
     const code = asCleanString(parsed.body['code']) || asCleanString(parsed.body['error']);
+    const reason = asCleanString(parsed.body['reason']);
     const message = asCleanString(parsed.body['message']);
-    const combined = `${code ?? ''} ${message ?? ''}`.toLowerCase();
+    const combined = `${code ?? ''} ${reason ?? ''} ${message ?? ''}`.toLowerCase();
     const mentionsCredits =
         combined.includes('credit') || combined.includes('enought') || combined.includes('not enough');
     if (mentionsCredits) return null;
@@ -146,11 +147,12 @@ export function readSubscriptionRequiredError(error: unknown): SubscriptionRequi
     const featureCode =
         explicitFeatureCode || (code && !isMachineAccessToken(code) ? code : null);
     let normalizedCode = code ? code.toLowerCase().replace(/[\s-]+/g, '_') : null;
-    if (
-        (!normalizedCode || normalizedCode === 'forbidden') &&
-        combined.includes('no access to this feature')
-    ) {
-        normalizedCode = 'subscription_required';
+    if (!normalizedCode || normalizedCode === 'forbidden') {
+        if (reason) {
+            normalizedCode = reason.toLowerCase().replace(/[\s-]+/g, '_');
+        } else if (combined.includes('no access to this feature')) {
+            normalizedCode = 'subscription_required';
+        }
     }
 
     return {
