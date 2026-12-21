@@ -67,6 +67,21 @@ import {
 
 const LOGO_LIGHT_SRC = '/images/logo/logo_verifik_brand.svg';
 const LOGO_DARK_SRC = '/images/logo/logo_verifik_brand_on_dark.svg';
+const REPORTS_VERIFIK_ORIGIN = 'https://reports.verifik.co';
+
+/**
+ * True only for the real reports host. `https://reports.verifik.co.evil.example` does not match.
+ */
+export const isReportsVerifikHref = (href: string): boolean => {
+    const trimmed = href.trim();
+    if (!trimmed) return false;
+    try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === 'https:' && parsed.origin === REPORTS_VERIFIK_ORIGIN;
+    } catch {
+        return false;
+    }
+};
 
 @Component({
     selector: 'verifik-onboarding-wizard',
@@ -371,7 +386,7 @@ export class OnboardingWizardComponent {
             anchor?.getAttribute('href') ||
             (anchor as HTMLAnchorElement | null)?.href ||
             '';
-        if (href.startsWith('https://reports.verifik.co')) {
+        if (isReportsVerifikHref(href)) {
             this.trackReportsB2cClick();
         }
     }

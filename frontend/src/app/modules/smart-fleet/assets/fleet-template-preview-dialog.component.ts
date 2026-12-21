@@ -15,6 +15,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { sanitizePreviewHtmlDocument } from 'app/core/security/preview-html-sanitize.util';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { reportPaperSizeMm } from 'app/modules/smart-batch/report-preview/report-preview.component';
@@ -257,10 +258,7 @@ export class FleetTemplatePreviewDialogComponent implements OnInit, AfterViewIni
                     { preview: false }
                 )
             );
-            const safeHtml = html
-                .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-                .replace(/<script\b[^>]*\/?>/gi, '')
-                .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+            const safeHtml = sanitizePreviewHtmlDocument(html);
             this.htmlPreviewDoc.set(this._sanitizer.bypassSecurityTrustHtml(safeHtml));
         } catch {
             this.previewError.set(this._transloco.translate('smartReport.previewFailed'));

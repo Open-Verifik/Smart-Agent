@@ -46,21 +46,58 @@ const splitTrailingPunct = (raw: string): { core: string; tail: string } => {
     return { core: match[1], tail: match[2] };
 };
 
+/** Protocols a pasted or typed address may become. Anything else, including `javascript:` and `vbscript:`, is dropped. */
+const AUTOLINK_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:']);
+
+const stripUrlControls = (value: string): string => {
+    let out = '';
+    for (const ch of value) {
+        const code = ch.charCodeAt(0);
+        if (code <= 32 || code === 127) continue;
+        out += ch;
+    }
+    return out;
+};
+
+const isProtocolRelative = (value: string): boolean => {
+    if (value.length < 2) return false;
+    const first = value[0];
+    const second = value[1];
+    return (first === '/' || first === '\\') && (second === '/' || second === '\\');
+};
+
+/** Allowlist check via `new URL`. The candidate is returned unchanged when it passes. */
+export const isAllowedAutolinkUrl = (candidate: string): boolean => {
+    const normalized = stripUrlControls(candidate).trim();
+    if (!normalized || isProtocolRelative(normalized)) return false;
+    try {
+        const parsed = new URL(normalized);
+        return AUTOLINK_PROTOCOLS.has(parsed.protocol.toLowerCase());
+    } catch {
+        return false;
+    }
+};
+
 export const hrefForAutolink = (raw: string): string | null => {
     const value = raw.trim();
     if (!value) return null;
-    const lower = value.toLowerCase();
-    if (lower.startsWith('javascript:') || lower.startsWith('data:')) return null;
-    if (value.includes('@') && !/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) {
-        return `mailto:${value}`;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(value)) {
+        return isAllowedAutolinkUrl(value) ? value : null;
     }
-    if (/^https?:\/\//i.test(value)) return value;
-    if (/^www\./i.test(value)) return `https://${value}`;
+    if (value.includes('@')) {
+        const mailto = `mailto:${value}`;
+        return isAllowedAutolinkUrl(mailto) ? mailto : null;
+    }
+    if (/^www\./i.test(value)) {
+        const httpsUrl = `https://${value}`;
+        return isAllowedAutolinkUrl(httpsUrl) ? httpsUrl : null;
+    }
     const host = value.split(/[/?#]/)[0] ?? value;
     const tld = host.split('.').pop()?.toLowerCase() ?? '';
     if (FILE_TLDS.has(tld)) return null;
     if (/^\d+(?:\.\d+)+$/.test(host)) return null;
-    return `https://${value}`;
+    const httpsUrl = `https://${value}`;
+    return isAllowedAutolinkUrl(httpsUrl) ? httpsUrl : null;
 };
 
 const linkPaint = (color?: string): string => {

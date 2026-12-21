@@ -32,6 +32,7 @@ import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-brows
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { fuseAnimations } from '@fuse/animations';
 import { isInsufficientCreditsError } from 'app/core/utils/insufficient-credits.util';
+import { sanitizePreviewHtmlDocument } from 'app/core/security/preview-html-sanitize.util';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { catchError, debounceTime, distinctUntilChanged, firstValueFrom, map, of, Subject, switchMap } from 'rxjs';
 import { AgGridAngular } from 'ag-grid-angular';
@@ -592,10 +593,7 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
 
     private _setHtmlPreviewDocument(html: string): void {
         this._releaseHtmlPreviewUrl();
-        const safeHtml = html
-            .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-            .replace(/<script\b[^>]*\/?>/gi, '')
-            .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+        const safeHtml = sanitizePreviewHtmlDocument(html);
         this.htmlPreviewDoc.set(this._sanitizer.bypassSecurityTrustHtml(safeHtml));
         this.htmlPreviewError.set(null);
     }
