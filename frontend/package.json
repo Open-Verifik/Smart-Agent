@@ -50,7 +50,7 @@
         "ng-apexcharts": "~1.15",
         "ngx-papaparse": "^8.0.0",
         "ngx-print": "^3.2.0",
-        "papaparse": "^5.5.3",
+        "papaparse": "^5.7.2",
         "pdfjs-dist": "^4.10.38",
         "perfect-scrollbar": "1.5.6",
         "qrcode": "^1.5.4",
