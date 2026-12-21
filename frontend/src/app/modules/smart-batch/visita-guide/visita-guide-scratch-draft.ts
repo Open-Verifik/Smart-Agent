@@ -93,12 +93,20 @@ export const draftMatchesSession = (
 const isDraft = (value: unknown): value is ScratchLayoutDraft =>
     Boolean(value && typeof value === 'object' && Array.isArray((value as ScratchLayoutDraft).sections));
 
+/** Layout fields that may be restored. The credential field is never part of this object. */
+export const layoutForStorage = (
+    draft: ScratchLayoutDraft
+): Omit<ScratchLayoutDraft, 'securityPassword'> => {
+    const { securityPassword: _omit, ...stored } = draft;
+    return stored;
+};
+
 export const readScratchDraft = (): ScratchLayoutDraft | null => {
     try {
         const raw = sessionStorage.getItem(STORAGE_KEY);
         if (!raw) return null;
         const parsed: unknown = JSON.parse(raw);
-        return isDraft(parsed) ? parsed : null;
+        return isDraft(parsed) ? layoutForStorage(parsed) : null;
     } catch {
         return null;
     }
@@ -106,7 +114,7 @@ export const readScratchDraft = (): ScratchLayoutDraft | null => {
 
 export const writeScratchDraft = (draft: ScratchLayoutDraft): void => {
     try {
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(layoutForStorage(draft)));
     } catch {
         /* quota / private mode */
     }
