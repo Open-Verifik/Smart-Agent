@@ -13,9 +13,12 @@ module.exports = (router) => {
 		maxEnv: "RATE_LIMIT_CHAT_MAX",
 		windowMs: 60_000,
 	});
+	// Unauthenticated callers trigger upstream RPC work: wallet-balances performs
+	// up to 3 reads (native balance, token balanceOf, decimals) and avalanche-rpc
+	// performs 1 read. 30 requests/minute keeps that budget bounded per IP.
 	const walletBalanceLimiter = createRateLimiter({
 		bucket: "agent-wallet-balances",
-		max: 60,
+		max: 30,
 		maxEnv: "RATE_LIMIT_WALLET_MAX",
 		windowMs: 60_000,
 	});
