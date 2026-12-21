@@ -1,5 +1,6 @@
-const { describe, it } = require("node:test");
+const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
+const { acceptClientTokens, resetClientTokenVerifiers } = require("./helpers/accept-client-tokens");
 
 const { isSmartReportProtectedPath } = require("../src/config/smart-report-auth-policy");
 const McpController = require("../src/controllers/mcp.controller");
@@ -8,6 +9,13 @@ const buildOpenApiFromManifest = require("../src/utils/buildOpenApiFromManifest"
 const { buildWellKnownX402 } = buildOpenApiFromManifest;
 
 describe("Team, RBAC & CostCenter MCP tools", () => {
+	before(() => {
+		acceptClientTokens();
+	});
+	after(() => {
+		resetClientTokenVerifiers();
+	});
+
 	it("protects /v2/{teams,client-roles,staff,staff-access-requests,cost-centers} against x402 bypass", () => {
 		for (const p of [
 			"/v2/teams",

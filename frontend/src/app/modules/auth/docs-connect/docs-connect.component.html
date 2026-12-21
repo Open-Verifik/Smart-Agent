@@ -241,14 +241,15 @@
                     <div>
                         <div class="notice-title">Popup opener unavailable</div>
                         <p class="notice-desc">
-                            This page was opened directly without a parent Docs window. Copy your active
-                            JWT below and paste it into the Live API bar on Verifik Docs.
+                            This page was opened directly without a parent Docs window. Restart the
+                            connection from Verifik Docs so a short-lived handoff code can be delivered
+                            to the opener.
                         </p>
                     </div>
                 </div>
                 <div class="actions">
-                    <button type="button" class="btn btn--primary" (click)="copyFallbackToken()">
-                        <span>{{ copied() ? 'Token Copied!' : 'Copy Session JWT' }}</span>
+                    <button type="button" class="btn btn--primary" (click)="cancel()">
+                        <span>Close Window</span>
                     </button>
                     <button type="button" class="btn btn--secondary" (click)="cancel()">
                         Close

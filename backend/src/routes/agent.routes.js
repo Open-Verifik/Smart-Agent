@@ -1,5 +1,7 @@
 const Controller = require("../controllers/agent.controller");
 const WalletBalanceController = require("../controllers/wallet-balance.controller");
+const AvalancheRpcController = require("../controllers/avalanche-rpc.controller");
+const ConnectHandoffController = require("../controllers/connect-handoff.controller");
 const { createRateLimiter } = require("../middleware/rateLimit");
 
 module.exports = (router) => {
@@ -29,6 +31,9 @@ module.exports = (router) => {
 	router.get(`${PATH}/info`, agentGeneralLimiter, Controller.getInfo);
 	router.get(`${PATH}/agent-card.json`, agentGeneralLimiter, Controller.getAgentCard);
 	router.get(`${PATH}/wallet-balances`, walletBalanceLimiter, WalletBalanceController.getWalletBalances);
+	router.post(`${PATH}/avalanche-rpc`, walletBalanceLimiter, AvalancheRpcController.proxyAvalancheRpc);
+	router.post(`${PATH}/connect-handoff`, agentGeneralLimiter, ConnectHandoffController.mintConnectHandoff);
+	router.post(`${PATH}/connect-handoff/redeem`, agentGeneralLimiter, ConnectHandoffController.redeemConnectHandoff);
 
 	// Conversation Management (authenticated)
 	router.get(`${PATH}/conversations`, agentGeneralLimiter, Controller.listConversations);

@@ -120,6 +120,10 @@ export class DocsConnectComponent implements OnInit {
     }
 
     authorizeAndConnect(): void {
+        void this._authorizeAndConnect();
+    }
+
+    private async _authorizeAndConnect(): Promise<void> {
         const token = this._authService.accessToken?.trim() || this.activeToken().trim();
         const origin = this.targetOrigin();
         const state = this.stateNonce();
@@ -129,9 +133,27 @@ export class DocsConnectComponent implements OnInit {
             return;
         }
 
+        let code = '';
+        try {
+            const { mintConnectHandoff } = await import('./connect-handoff.util');
+            const minted = await mintConnectHandoff({
+                token,
+                audience: 'docs',
+                origin,
+                state,
+            });
+            code = minted.code;
+        } catch {
+            this.viewState.set('invalid');
+            this.errorMessage.set(
+                'Could not issue a short-lived Docs handoff code. Please restart the connection from Verifik Docs.'
+            );
+            return;
+        }
+
         const payload = buildDocsAuthPayload({
             state,
-            token,
+            code,
             email: this.accountEmail(),
         });
 
@@ -148,8 +170,8 @@ export class DocsConnectComponent implements OnInit {
             return;
         }
 
-        // Safe fallback when opened directly in a tab (window.opener is null)
-        this.activeToken.set(token);
+        // Do not display or copy the long-lived session JWT when the opener is missing.
+        this.activeToken.set('');
         this.viewState.set('fallback_copy');
     }
 
@@ -162,14 +184,8 @@ export class DocsConnectComponent implements OnInit {
     }
 
     copyFallbackToken(): void {
-        const token = this.activeToken();
-        if (!token || !navigator.clipboard) {
-            return;
-        }
-        void navigator.clipboard.writeText(token).then(() => {
-            this.copied.set(true);
-            window.setTimeout(() => this.copied.set(false), 2000);
-        });
+        // Long-lived session JWTs are no longer copied from this screen.
+        this.copied.set(false);
     }
 
     private _syncSessionState(): void {

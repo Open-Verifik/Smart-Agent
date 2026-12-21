@@ -1,4 +1,4 @@
-const { describe, it, after } = require("node:test");
+const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("http");
 const { randomBytes } = require("crypto");
@@ -16,6 +16,7 @@ const {
 } = require("../src/utils/x402-payment");
 const x402Middleware = require("../src/middleware/x402");
 const { executeTool } = require("../src/modules/agent.module");
+const { acceptClientTokens, resetClientTokenVerifiers } = require("./helpers/accept-client-tokens");
 
 const chain = resolveChainFromHeaders({});
 const payTo = getPaymentTarget(chain);
@@ -112,6 +113,13 @@ const runGate = async (hash) => {
 };
 
 describe("x402 payment verification", () => {
+	before(() => {
+		acceptClientTokens();
+	});
+	after(() => {
+		resetClientTokenVerifiers();
+	});
+
 	after(() => {
 		pricing.getNativePrice = originalGetNativePrice;
 		resetProvidersForTests();
