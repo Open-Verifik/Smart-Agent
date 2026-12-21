@@ -2,6 +2,7 @@ const { verifyCallerSession, verifySessionToken } = require("../utils/session-au
 const { extractClientBearerToken } = require("../config/smart-link-x402-policy");
 const config = require("../config");
 const { mintHandoffCode, redeemHandoffCode } = require("../utils/connect-handoff.util");
+const { parseInput, connectHandoffMintSchema, connectHandoffRedeemSchema } = require("../validation");
 
 const ALLOWED_AUDIENCES = new Set(["docs", "mcp"]);
 
@@ -52,10 +53,19 @@ const mintConnectHandoff = async (ctx) => {
 		return;
 	}
 
-	const body = ctx.request.body && typeof ctx.request.body === "object" ? ctx.request.body : {};
-	const audience = typeof body.audience === "string" ? body.audience.trim() : "";
-	const origin = typeof body.origin === "string" ? body.origin.trim() : "";
-	const state = typeof body.state === "string" ? body.state.trim() : "";
+	const parsedBody = parseInput(
+		connectHandoffMintSchema,
+		ctx.request.body && typeof ctx.request.body === "object" ? ctx.request.body : {}
+	);
+	if (!parsedBody.ok) {
+		ctx.status = 400;
+		ctx.body = { code: "BadRequest", message: "Connect handoff origin or audience is not allowed." };
+		return;
+	}
+
+	const audience = parsedBody.data.audience.trim();
+	const origin = parsedBody.data.origin.trim();
+	const state = parsedBody.data.state.trim();
 
 	if (!ALLOWED_AUDIENCES.has(audience) || !isAllowedHandoffOrigin(audience, origin)) {
 		ctx.status = 400;
@@ -87,11 +97,20 @@ const mintConnectHandoff = async (ctx) => {
 };
 
 const redeemConnectHandoff = async (ctx) => {
-	const body = ctx.request.body && typeof ctx.request.body === "object" ? ctx.request.body : {};
-	const code = typeof body.code === "string" ? body.code.trim() : "";
-	const audience = typeof body.audience === "string" ? body.audience.trim() : "";
-	const origin = typeof body.origin === "string" ? body.origin.trim() : "";
-	const state = typeof body.state === "string" ? body.state.trim() : "";
+	const parsedBody = parseInput(
+		connectHandoffRedeemSchema,
+		ctx.request.body && typeof ctx.request.body === "object" ? ctx.request.body : {}
+	);
+	if (!parsedBody.ok) {
+		ctx.status = 400;
+		ctx.body = { code: "BadRequest", message: "Connect handoff origin or audience is not allowed." };
+		return;
+	}
+
+	const code = parsedBody.data.code.trim();
+	const audience = parsedBody.data.audience.trim();
+	const origin = parsedBody.data.origin.trim();
+	const state = parsedBody.data.state.trim();
 
 	if (!ALLOWED_AUDIENCES.has(audience) || !isAllowedHandoffOrigin(audience, origin)) {
 		ctx.status = 400;
