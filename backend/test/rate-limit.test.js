@@ -41,7 +41,11 @@ const headerBag = () => {
 const makeCtx = (ip, bag = headerBag()) => ({
 	method: "GET",
 	ip,
+	req: { socket: { remoteAddress: ip } },
 	headers: {},
+	get(name) {
+		return this.headers[String(name).toLowerCase()] || "";
+	},
 	set: bag.set,
 	_headers: bag.headers,
 });
@@ -224,30 +228,57 @@ describe("concurrent per-IP rate limiting", { concurrency: false }, () => {
 		}
 	});
 
-	it("fails closed when a configured shared store is unreachable", async () => {
+	it("fails open with a structured warning when a configured shared store is unreachable", async () => {
 		process.env.RATE_LIMIT_REDIS_REST_URL = "http://127.0.0.1:1";
 		process.env.RATE_LIMIT_REDIS_REST_TOKEN = "unused-token";
-		const limiter = createRateLimiter({ bucket: "fail-closed", max: 10, windowMs: 60_000 });
+		const limiter = createRateLimiter({ bucket: "fail-open", max: 10, windowMs: 60_000 });
 		let passed = 0;
-		const ctx = makeCtx("198.51.100.23");
-		await limiter(ctx, async () => {
-			passed += 1;
-		});
-		assert.equal(passed, 0);
-		assert.equal(ctx.status, 503);
-		assert.equal(ctx.body.code, "RateLimitStoreUnavailable");
+		const warnings = [];
+		const originalWarn = console.warn;
+		console.warn = (message) => warnings.push(String(message));
+		try {
+			const ctx = makeCtx("198.51.100.23");
+			await limiter(ctx, async () => {
+				passed += 1;
+				ctx.status = 200;
+			});
+			assert.equal(passed, 1);
+			assert.equal(ctx.status, 200);
+			assert.equal(warnings.some((row) => row.includes("rate_limit_store_unavailable")), true);
+		} finally {
+			console.warn = originalWarn;
+		}
 	});
 
-	it("fails closed when the shared store is only partially configured", async () => {
+	it("fails open when the shared store is only partially configured", async () => {
 		process.env.KV_REST_API_URL = "https://example.upstash.io";
 		const limiter = createRateLimiter({ bucket: "partial-store", max: 10, windowMs: 60_000 });
 		let passed = 0;
 		const ctx = makeCtx("198.51.100.24");
 		await limiter(ctx, async () => {
 			passed += 1;
+			ctx.status = 200;
 		});
-		assert.equal(passed, 0);
-		assert.equal(ctx.status, 503);
+		assert.equal(passed, 1);
+		assert.equal(ctx.status, 200);
+	});
+
+	it("does not let a visitor-supplied X-Forwarded-For choose the rate-limit bucket", async () => {
+		const limiter = createRateLimiter({ bucket: "spoof-ip", max: 1, windowMs: 60_000 });
+		const first = makeCtx("198.51.100.40");
+		first.headers["x-forwarded-for"] = "203.0.113.1";
+		await limiter(first, async () => {
+			first.status = 200;
+		});
+		assert.equal(first.status, 200);
+
+		const spoofed = makeCtx("198.51.100.40");
+		spoofed.headers["x-forwarded-for"] = "203.0.113.99";
+		spoofed.ip = "203.0.113.99";
+		await limiter(spoofed, async () => {
+			spoofed.status = 200;
+		});
+		assert.equal(spoofed.status, 429);
 	});
 
 	it("enforces concurrent HTTP bursts on /api/proxy, /mcp, and /api/agent/wallet-balances", async () => {
@@ -262,7 +293,6 @@ describe("concurrent per-IP rate limiting", { concurrency: false }, () => {
 						...init,
 						headers: {
 							...(init.headers || {}),
-							"X-Forwarded-For": ip,
 						},
 					})
 				)

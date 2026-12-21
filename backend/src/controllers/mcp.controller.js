@@ -15,6 +15,7 @@ const teamRbacMcp = require("../config/team-rbac-mcp-tools.json");
 const vehicleReportsMcp = require("../config/vehicle-reports-mcp-tools.json");
 const smartAccessMcp = require("../config/smart-access-mcp-tools.json");
 const { verifyPerClientCredential } = require("../utils/client-credential.util");
+const { getClientIp } = require("../utils/client-ip.util");
 const { parseInput, mcpJsonRpcRequestSchema, mcpToolCallParamsSchema } = require("../validation");
 
 const PROTOCOL_VERSION = "2025-03-26";
@@ -306,8 +307,9 @@ const buildMcpUpstreamRequest = ({ ctx, tool, upstreamUrl, clientBearerToken, pa
 		Authorization: `Bearer ${clientBearerToken}`,
 		"Content-Type": "application/json",
 	};
-	// Never copy raw untrusted x-forwarded-for; rely on trusted Koa ctx.ip
-	if (ctx.ip) headers["x-forwarded-for"] = ctx.ip;
+	// Never copy raw visitor x-forwarded-for; use the verified client IP.
+	const clientIp = getClientIp(ctx);
+	if (clientIp && clientIp !== "unknown") headers["x-forwarded-for"] = clientIp;
 	if (ctx.get("user-agent")) headers["user-agent"] = ctx.get("user-agent");
 	const costCenterHeader = payload?.costCenter || ctx.get("x-cost-center");
 	if (costCenterHeader) headers["x-cost-center"] = String(costCenterHeader);

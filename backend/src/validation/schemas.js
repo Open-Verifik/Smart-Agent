@@ -11,6 +11,21 @@ const CONVERSATION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]
 
 const optionalShortString = z.union([z.string().max(LIMITS.maxShortFieldChars), z.null()]).optional();
 
+const optionalPaymentAmount = z
+	.union([
+		z.number().finite(),
+		z
+			.string()
+			.max(LIMITS.maxShortFieldChars)
+			.refine((value) => {
+				const trimmed = value.trim();
+				return trimmed.length > 0 && Number.isFinite(Number(trimmed));
+			}),
+		z.null(),
+	])
+	.optional()
+	.transform((value) => (typeof value === "number" ? String(value) : value));
+
 const conversationIdSchema = z.string().regex(CONVERSATION_ID_RE);
 
 const conversationIdParamSchema = z
@@ -32,7 +47,7 @@ const chatRequestSchema = z
 		conversationId: z.union([conversationIdSchema, z.literal(""), z.null()]).optional(),
 		paymentTx: optionalShortString,
 		paymentWallet: optionalShortString,
-		paymentAmount: optionalShortString,
+		paymentAmount: optionalPaymentAmount,
 		paymentChainId: z.union([z.number(), z.string().max(LIMITS.maxShortFieldChars), z.null()]).optional(),
 		mode: optionalShortString,
 		userToken: z.union([z.string().max(8192), z.null()]).optional(),

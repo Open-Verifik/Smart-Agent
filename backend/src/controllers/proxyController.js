@@ -2,6 +2,7 @@ const axios = require("axios");
 const { findListedTool } = require("../utils/manifest-routes");
 const { canonicalizePath } = require("../utils/canonical-path");
 const config = require("../config");
+const { getClientIp } = require("../utils/client-ip.util");
 
 const MAX_PROXY_BYTES = 20 * 1024 * 1024;
 const {
@@ -102,8 +103,9 @@ const buildUpstreamHeaders = (ctx, upstreamPath) => {
 	if (ctx.get("x-payment-tx")) headers["x-payment-tx"] = ctx.get("x-payment-tx");
 	if (ctx.get("x-wallet-address")) headers["x-wallet-address"] = ctx.get("x-wallet-address");
 	if (ctx.get("x-payment-amount")) headers["x-payment-amount"] = ctx.get("x-payment-amount");
-	// Never forward raw untrusted x-forwarded-for; rely on trusted Koa ctx.ip
-	if (ctx.ip) headers["x-forwarded-for"] = ctx.ip;
+	// Never forward raw visitor x-forwarded-for; use the verified client IP.
+	const clientIp = getClientIp(ctx);
+	if (clientIp && clientIp !== "unknown") headers["x-forwarded-for"] = clientIp;
 	if (ctx.get("user-agent")) headers["user-agent"] = ctx.get("user-agent");
 	return headers;
 };
