@@ -130,6 +130,8 @@ export class SmartAccessSetupService {
                 apiUrl: '',
                 apiTestType: 'email',
                 apiTestValue: '',
+                linkedProjects: [],
+                primarySignUpProject: null,
             },
         };
     }

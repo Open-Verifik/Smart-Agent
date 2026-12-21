@@ -35,7 +35,7 @@ import { isInsufficientCreditsError } from 'app/core/utils/insufficient-credits.
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { catchError, debounceTime, distinctUntilChanged, firstValueFrom, map, of, Subject, switchMap } from 'rxjs';
 import { AgGridAngular } from 'ag-grid-angular';
-import { ColDef } from 'ag-grid-community';
+import { AllCommunityModule, ColDef, ModuleRegistry } from 'ag-grid-community';
 import * as XLSX from 'xlsx';
 import { hasColombiaVehicleReportSteps } from '../colombia-vehicle-report/colombia-vehicle-report.composer';
 import { SmartReportAgentKitComponent } from '../agent-kit/smart-report-agent-kit.component';
@@ -50,6 +50,8 @@ import {
     SmartBatch,
     SmartBatchService,
 } from '../smart-batch.service';
+
+ModuleRegistry.registerModules([AllCommunityModule]);
 import {
     SampleReportData,
     sanitizeTemplateForApi,

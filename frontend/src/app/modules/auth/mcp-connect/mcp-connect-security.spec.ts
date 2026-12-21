@@ -22,8 +22,9 @@ describe('mcp-connect security utilities', () => {
             expect(isAllowedMcpOrigin('https://mcp.verifik.co', 'localhost')).toBe(true);
             expect(isAllowedMcpOrigin('https://staging-mcp.verifik.co', 'staging.verifik.co')).toBe(true);
             expect(isAllowedMcpOrigin('http://127.0.0.1:8080', 'localhost')).toBe(true);
-            expect(isAllowedMcpOrigin('http://127.0.0.1:8080', 'verifik.app')).toBe(true);
+            expect(isAllowedMcpOrigin('http://127.0.0.1:8080', 'verifik.app')).toBe(false);
             expect(isAllowedMcpOrigin('http://localhost:8787', '127.0.0.1')).toBe(true);
+            expect(isAllowedMcpOrigin('http://127.0.0.1:8080', 'sandbox.verifik.co')).toBe(false);
             expect(isAllowedMcpOrigin('https://evil.example', 'localhost')).toBe(false);
             expect(isAllowedMcpOrigin('http://evil.example:8080', 'localhost')).toBe(false);
         });
@@ -139,7 +140,35 @@ describe('mcp-connect security utilities', () => {
                 { type: 'hidden', name: 'api_token', value: 'jwt-secret-value' },
                 { type: 'hidden', name: 'scope', value: 'mcp:read mcp:verify' },
             ]);
-            expect(submitSpy).toHaveBeenCalledTimes(1);
+
+            const handoffForm: any = submitMcpConsentForm(fakeDoc, {
+                mcpOrigin: 'https://mcp.verifik.co',
+                txn: VALID_TXN,
+                handoffCode: 'vh_shortlivedcode',
+                scopes: ['mcp:read'],
+                action: 'approve',
+            });
+            expect(handoffForm.inputs).toEqual([
+                { type: 'hidden', name: 'txn', value: VALID_TXN },
+                { type: 'hidden', name: 'handoff_code', value: 'vh_shortlivedcode' },
+                { type: 'hidden', name: 'scope', value: 'mcp:read' },
+            ]);
+
+            const compatForm: any = submitMcpConsentForm(fakeDoc, {
+                mcpOrigin: 'https://mcp.verifik.co',
+                txn: VALID_TXN,
+                handoffCode: 'vh_shortlivedcode',
+                apiToken: 'jwt-secret-value',
+                scopes: ['mcp:read'],
+                action: 'approve',
+            });
+            expect(compatForm.inputs).toEqual([
+                { type: 'hidden', name: 'txn', value: VALID_TXN },
+                { type: 'hidden', name: 'handoff_code', value: 'vh_shortlivedcode' },
+                { type: 'hidden', name: 'api_token', value: 'jwt-secret-value' },
+                { type: 'hidden', name: 'scope', value: 'mcp:read' },
+            ]);
+            expect(submitSpy).toHaveBeenCalledTimes(3);
 
             const denyForm: any = submitMcpConsentForm(fakeDoc, {
                 mcpOrigin: 'https://mcp.verifik.co',
@@ -151,7 +180,7 @@ describe('mcp-connect security utilities', () => {
                 { type: 'hidden', name: 'txn', value: VALID_TXN },
                 { type: 'hidden', name: 'action', value: 'deny' },
             ]);
-            expect(submitSpy).toHaveBeenCalledTimes(2);
+            expect(submitSpy).toHaveBeenCalledTimes(4);
         });
     });
 });

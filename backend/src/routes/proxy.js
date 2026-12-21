@@ -35,8 +35,8 @@ const registerProxyRoutes = (router) => {
 	 * Legacy proxy routes — kept for backwards compatibility.
 	 * These are the original /v2/* and /v3/* paths that hit Verifik directly.
 	 */
-	router.all(/^\/v2\/.+/, ...proxyChain);
-	router.all(/^\/v3\/.+/, ...proxyChain);
+	router.all(/^\/v2(?:\/.*)?$/, ...proxyChain);
+	router.all(/^\/v3(?:\/.*)?$/, ...proxyChain);
 
 	/**
 	 * Generic proxy entry for Postman UI (x-target-url header required).

@@ -1,10 +1,11 @@
 const config = require("../config");
 const {
 	resolveProxyPath,
-	isPerClientCredential,
 	isSmartReportProtectedPath,
 	validateProxyTargetSafety,
 } = require("../config/smart-report-auth-policy");
+const { isPublicPassthroughPath } = require("../config/public-passthrough-paths");
+const { verifyPerClientCredential } = require("../utils/client-credential.util");
 
 /**
  * Require a caller-supplied Verifik Bearer JWT / API key on all SmartReports,
@@ -32,8 +33,15 @@ module.exports = async (ctx, next) => {
 
 	const pathToCheck = resolveProxyPath(ctx.path, targetUrlHeader);
 	if (!isSmartReportProtectedPath(pathToCheck)) return next();
+	if (isPublicPassthroughPath(pathToCheck)) return next();
 
-	if (isPerClientCredential(ctx.get("authorization"), config.verifik?.serviceToken)) {
+	const verified = await verifyPerClientCredential(
+		ctx.get("authorization"),
+		config.verifik?.serviceToken,
+	);
+	if (verified.authenticated) {
+		if (!ctx.state) ctx.state = {};
+		ctx.state.clientCredential = verified;
 		return next();
 	}
 

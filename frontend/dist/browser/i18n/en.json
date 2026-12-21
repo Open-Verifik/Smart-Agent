@@ -7817,6 +7817,27 @@
             "noFolderResults": "No matching folders or saved endpoints",
             "folderActions": "Folder actions for {{name}}"
         },
+        "subscriptionLock": {
+            "badge": "PRO",
+            "badgeTooltip": "Premium endpoint. Requires a subscription and Verifik approval.",
+            "title": "Premium endpoint",
+            "titleSubscribed": "Activation required",
+            "errorTitle": "Subscription required",
+            "body": "This is a premium endpoint. It needs an active subscription — starting with the Basic plan at USD 129/month — and activation approval from Verifik before you can send requests.",
+            "bodySubscribed": "Your subscription is active. Verifik still needs to approve access to this premium endpoint before you can send requests.",
+            "viewPlan": "View Basic plan · USD 129/mo",
+            "viewPlans": "View plans",
+            "requestAccess": "Request access",
+            "lockedSend": "Locked",
+            "alternativeLead": "You can use {{name}} ({{method}} {{path}}) without this subscription.",
+            "alternativeAction": "Open alternative",
+            "ticketTitle": "Request access to {{name}}",
+            "ticketMessage": "Please activate access to the premium endpoint {{name}} ({{code}}, {{method}} {{path}}) for this account.\n\nThis endpoint requires an active subscription (Basic plan from USD 129/month) and approval from Verifik.",
+            "ticketMessageSubscribed": "This account already has an active paid subscription. Please approve access to the premium endpoint {{name}} ({{code}}, {{method}} {{path}}).",
+            "alternatives": {
+                "runtVehicleByPlate": "RUNT Vehicle by Plate + Owner Document"
+            }
+        },
         "requestEditor": {
             "title": "Request",
             "send": "Send",

@@ -2,10 +2,13 @@
  * Strict origin allowlist & postMessage handoff utilities for `/auth/docs-connect`.
  *
  * Security invariants:
- * - Only explicitly allowlisted Verifik Docs origins may receive a session JWT.
+ * - Only explicitly allowlisted Verifik Docs origins may receive a connect handoff.
+ * - Loopback origins are allowed only when the build-time flag is true (local `ng serve`).
  * - `postMessage` ALWAYS specifies the exact validated `allowedOrigin` — NEVER `'*'`.
  * - Non-empty cryptographic `state` nonce is required to prevent CSRF / cross-window injection.
  */
+
+import { environment } from 'environments/environment';
 
 export const PRODUCTION_DOCS_CONNECT_ORIGINS: ReadonlySet<string> = new Set([
     'https://docs.verifik.co',
@@ -23,12 +26,11 @@ export const ALLOWED_DOCS_CONNECT_ORIGINS: ReadonlySet<string> = new Set([
     ...LOCAL_DEV_DOCS_CONNECT_ORIGINS,
 ]);
 
-const NON_PROD_SMART_AGENT_HOSTNAMES: ReadonlySet<string> = new Set([
-    'localhost',
-    '127.0.0.1',
-    'staging.verifik.co',
-    'sandbox.verifik.co',
-]);
+const LOCAL_SMART_AGENT_HOSTNAMES: ReadonlySet<string> = new Set(['localhost', '127.0.0.1']);
+
+export function allowLoopbackConnectOrigins(): boolean {
+    return environment.allowLoopbackConnectOrigins === true;
+}
 
 export function getAllowedDocsConnectOrigins(hostHostname?: string | null): ReadonlySet<string> {
     const host =
@@ -37,7 +39,7 @@ export function getAllowedDocsConnectOrigins(hostHostname?: string | null): Read
             : typeof window !== 'undefined'
               ? window.location.hostname.toLowerCase()
               : '';
-    if (host && NON_PROD_SMART_AGENT_HOSTNAMES.has(host)) {
+    if (allowLoopbackConnectOrigins() && host && LOCAL_SMART_AGENT_HOSTNAMES.has(host)) {
         return ALLOWED_DOCS_CONNECT_ORIGINS;
     }
     return PRODUCTION_DOCS_CONNECT_ORIGINS;
@@ -57,7 +59,8 @@ export type DocsConnectValidationResult =
 export interface DocsAuthMessagePayload {
     type: 'VERIFIK_DOCS_AUTH';
     state: string;
-    token: string;
+    token?: string;
+    code?: string;
     email: string | null;
 }
 
@@ -112,15 +115,22 @@ export function validateDocsConnectParams(
 
 export function buildDocsAuthPayload(params: {
     state: string;
-    token: string;
+    token?: string;
+    code?: string;
     email?: string | null;
 }): DocsAuthMessagePayload {
-    return {
+    const payload: DocsAuthMessagePayload = {
         type: 'VERIFIK_DOCS_AUTH',
         state: params.state,
-        token: params.token,
         email: params.email && params.email.trim() ? params.email.trim() : null,
     };
+    if (params.code && params.code.trim()) {
+        payload.code = params.code.trim();
+    }
+    if (params.token && params.token.trim()) {
+        payload.token = params.token.trim();
+    }
+    return payload;
 }
 
 export function deliverDocsAuthMessage(
@@ -135,7 +145,7 @@ export function deliverDocsAuthMessage(
     if (!getAllowedDocsConnectOrigins(hostHostname).has(allowedOrigin)) {
         return false;
     }
-    if (!payload.token || !payload.state) {
+    if ((!payload.token && !payload.code) || !payload.state) {
         return false;
     }
     opener.postMessage(payload, allowedOrigin);

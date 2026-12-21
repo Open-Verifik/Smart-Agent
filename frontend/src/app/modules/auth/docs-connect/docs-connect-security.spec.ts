@@ -87,7 +87,7 @@ describe('docs-connect security utilities', () => {
             const postMessage = vi.fn();
             const payload = buildDocsAuthPayload({
                 state: VALID_STATE,
-                token: 'jwt-token-123',
+                code: 'vh_shortlivedcode',
                 email: 'dev@verifik.co',
             });
 
@@ -103,18 +103,29 @@ describe('docs-connect security utilities', () => {
                 {
                     type: 'VERIFIK_DOCS_AUTH',
                     state: VALID_STATE,
-                    token: 'jwt-token-123',
+                    code: 'vh_shortlivedcode',
                     email: 'dev@verifik.co',
                 },
                 'https://docs.verifik.co'
             );
         });
 
+        it('keeps the legacy token field when both a handoff code and session token are present', () => {
+            const payload = buildDocsAuthPayload({
+                state: VALID_STATE,
+                code: 'vh_shortlivedcode',
+                token: 'legacy-session-jwt',
+                email: 'dev@verifik.co',
+            });
+            expect(payload.code).toBe('vh_shortlivedcode');
+            expect(payload.token).toBe('legacy-session-jwt');
+        });
+
         it('refuses to post to wildcard or untrusted origins', () => {
             const postMessage = vi.fn();
             const payload = buildDocsAuthPayload({
                 state: VALID_STATE,
-                token: 'jwt-token-123',
+                code: 'vh_shortlivedcode',
                 email: 'dev@verifik.co',
             });
 
@@ -126,7 +137,7 @@ describe('docs-connect security utilities', () => {
         it('returns false gracefully when window.opener is unavailable', () => {
             const payload = buildDocsAuthPayload({
                 state: VALID_STATE,
-                token: 'jwt-token-123',
+                code: 'vh_shortlivedcode',
             });
 
             expect(deliverDocsAuthMessage(null, 'https://docs.verifik.co', payload)).toBe(false);

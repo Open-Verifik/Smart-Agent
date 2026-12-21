@@ -13,13 +13,15 @@ const {
     verifyPayment,
 } = require("../utils/x402-payment");
 const {
-    isPerClientCredential,
     isSmartLinkCreateTool,
     isSmartLinkPublicStatusPoll,
     resolveProxyPath,
     SMART_LINK_CREATE_PRICE_USD,
 } = require("../config/smart-link-x402-policy");
+const { isPublicPassthroughPath } = require("../config/public-passthrough-paths");
 const { canonicalizePath } = require("../utils/canonical-path");
+const { verifyPerClientCredential } = require("../utils/client-credential.util");
+const { resolveRequestOrigin } = require("../controllers/discovery.controller");
 
 /**
  * x402 native payment middleware.
@@ -179,9 +181,19 @@ module.exports = async (ctx, next) => {
     const httpMethod = String(ctx.method || "GET").toUpperCase();
     const matchedTool = findListedTool(canonicalCheck.path, httpMethod);
     if (!matchedTool) {
-        // A caller's own Bearer credential (credits mode) never uses the shared
-        // account, so it keeps passing through cleanly. Rejects Bearer undefined/null/serviceToken.
-        if (isPerClientCredential(ctx.header["authorization"], config.verifik?.serviceToken)) {
+        // Manifest allowlist is evaluated before any credential-shaped bypass.
+        // Public bootstrap routes stay reachable without a token. Unlisted paths
+        // otherwise require a verified per-client credential (SPA / explorer).
+        if (isPublicPassthroughPath(canonicalCheck.path) || isPublicPassthroughPath(pathToMatch)) {
+            return next();
+        }
+        const verifiedUnlisted = await verifyPerClientCredential(
+            ctx.header["authorization"],
+            config.verifik?.serviceToken,
+        );
+        if (verifiedUnlisted.authenticated) {
+            if (!ctx.state) ctx.state = {};
+            ctx.state.clientCredential = verifiedUnlisted;
             return next();
         }
         console.warn(`[x402] Unlisted endpoint blocked: ${ctx.method} ${String(canonicalCheck.path).slice(0, 120)}`);
@@ -222,8 +234,14 @@ module.exports = async (ctx, next) => {
     // 6. CREDITS MODE BYPASS — User Bearer token (not the service token and not
     //    literal "undefined"/"null") means the request pays via Verifik credits.
     console.log(`[x402] Checking Request: ${ctx.path} on chain ${chain.chainId} (${chain.key})`);
-    if (isPerClientCredential(ctx.header["authorization"], config.verifik?.serviceToken)) {
-        console.log(`[x402] Bypassing payment check for User Token (Credits Mode)`);
+    const verifiedListed = await verifyPerClientCredential(
+        ctx.header["authorization"],
+        config.verifik?.serviceToken,
+    );
+    if (verifiedListed.authenticated) {
+        if (!ctx.state) ctx.state = {};
+        ctx.state.clientCredential = verifiedListed;
+        console.log(`[x402] Bypassing payment check for verified user credential (Credits Mode)`);
         return next();
     }
 
@@ -249,7 +267,14 @@ module.exports = async (ctx, next) => {
 
         // x402 v2 (CAIP-2 networks + `amount`) — required for AgentCash / x402scan resource indexing.
         // Legacy wallet UI still uses the top-level `price`, `amount`, `receiver_address`, etc.
-        const resourceUrl = `${config.publicOrigin}${ctx.path}`;
+        const requestOrigin =
+            typeof ctx.get === "function" ? resolveRequestOrigin(ctx) : config.publicOrigin;
+        const publicResourceOrigin = /^(https?:\/\/)?(127\.0\.0\.1|localhost)(:\d+)?$/i.test(
+            String(requestOrigin).replace(/\/$/, ""),
+        )
+            ? ""
+            : requestOrigin;
+        const resourceUrl = `${publicResourceOrigin}${ctx.path}`;
         const acceptOutputSchema = buildAcceptOutputSchema(matchedTool);
         const v2Accepts = await buildV2Accepts({
             requiredPriceUsd,
