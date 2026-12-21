@@ -15,6 +15,7 @@ const teamRbacMcp = require("../config/team-rbac-mcp-tools.json");
 const vehicleReportsMcp = require("../config/vehicle-reports-mcp-tools.json");
 const smartAccessMcp = require("../config/smart-access-mcp-tools.json");
 const { verifyPerClientCredential } = require("../utils/client-credential.util");
+const { parseInput, mcpJsonRpcRequestSchema, mcpToolCallParamsSchema } = require("../validation");
 
 const PROTOCOL_VERSION = "2025-03-26";
 const SERVER_INFO = {
@@ -401,19 +402,14 @@ const handleToolCall = async ({ ctx, requestId, params, registry, httpClient }) 
 
 const handleMcpRequest = async (ctx, options = {}) => {
 	const requestBody = ctx.request.body;
-	if (
-		!requestBody ||
-		typeof requestBody !== "object" ||
-		Array.isArray(requestBody) ||
-		requestBody.jsonrpc !== "2.0" ||
-		!requestBody.method
-	) {
+	const parsedRpc = parseInput(mcpJsonRpcRequestSchema, requestBody);
+	if (!parsedRpc.ok) {
 		ctx.status = 400;
 		ctx.body = jsonRpcError(requestBody?.id, -32600, "Invalid JSON-RPC 2.0 request");
 		return;
 	}
 
-	const { id: requestId, method, params } = requestBody;
+	const { id: requestId, method, params } = parsedRpc.data;
 	ctx.type = "application/json; charset=utf-8";
 
 	if (method === "initialize") {
@@ -445,10 +441,16 @@ const handleMcpRequest = async (ctx, options = {}) => {
 	}
 
 	if (method === "tools/call") {
+		const parsedParams = parseInput(mcpToolCallParamsSchema, params || {});
+		if (!parsedParams.ok) {
+			ctx.status = 200;
+			ctx.body = jsonRpcError(requestId, -32602, "Invalid params");
+			return;
+		}
 		await handleToolCall({
 			ctx,
 			requestId,
-			params,
+			params: parsedParams.data,
 			registry: CACHED_TOOL_REGISTRY,
 			httpClient: options.httpClient,
 		});

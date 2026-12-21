@@ -1,5 +1,6 @@
 const axios = require("axios");
 const config = require("../config");
+const { parseInput, avalancheRpcRequestSchema } = require("../validation");
 
 const READ_METHODS = new Set([
 	"eth_chainId",
@@ -29,7 +30,13 @@ const proxyAvalancheRpc = async (ctx) => {
 		ctx.body = { error: "JSON-RPC object required", code: "BadRequest" };
 		return;
 	}
-	const method = typeof body.method === "string" ? body.method : "";
+	const parsedBody = parseInput(avalancheRpcRequestSchema, body, "JSON-RPC object required");
+	if (!parsedBody.ok) {
+		ctx.status = 400;
+		ctx.body = { error: "JSON-RPC object required", code: "BadRequest" };
+		return;
+	}
+	const method = typeof parsedBody.data.method === "string" ? parsedBody.data.method : "";
 	if (!READ_METHODS.has(method)) {
 		ctx.status = 403;
 		ctx.body = { error: "RPC method is not allowed", code: "Forbidden" };
@@ -42,9 +49,9 @@ const proxyAvalancheRpc = async (ctx) => {
 			rpcUrl,
 			{
 				jsonrpc: "2.0",
-				id: body.id ?? 1,
+				id: parsedBody.data.id ?? 1,
 				method,
-				params: Array.isArray(body.params) ? body.params : [],
+				params: Array.isArray(parsedBody.data.params) ? parsedBody.data.params : [],
 			},
 			{
 				timeout: 10_000,
