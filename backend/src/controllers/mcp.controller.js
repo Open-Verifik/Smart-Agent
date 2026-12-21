@@ -14,7 +14,7 @@ const smartReportsMcp = require("../config/smart-reports-mcp-tools.json");
 const teamRbacMcp = require("../config/team-rbac-mcp-tools.json");
 const vehicleReportsMcp = require("../config/vehicle-reports-mcp-tools.json");
 const smartAccessMcp = require("../config/smart-access-mcp-tools.json");
-const { extractClientBearerToken } = require("../config/smart-report-auth-policy");
+const { verifyPerClientCredential } = require("../utils/client-credential.util");
 
 const PROTOCOL_VERSION = "2025-03-26";
 const SERVER_INFO = {
@@ -332,7 +332,11 @@ const handleToolCall = async ({ ctx, requestId, params, registry, httpClient }) 
 		return;
 	}
 
-	const clientBearerToken = extractClientBearerToken(ctx.get("authorization"), config.verifik?.serviceToken);
+	const verified = await verifyPerClientCredential(
+		ctx.get("authorization"),
+		config.verifik?.serviceToken,
+	);
+	const clientBearerToken = verified.authenticated ? verified.token : null;
 	if (!clientBearerToken) {
 		ctx.status = 401;
 		ctx.body = jsonRpcError(

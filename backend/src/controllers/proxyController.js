@@ -92,6 +92,10 @@ const buildUpstreamHeaders = (ctx, upstreamPath) => {
 		Accept: "application/json",
 	};
 	if (authHeader) headers.Authorization = authHeader;
+	const edgeSecret = process.env.TRUSTED_EDGE_PROXY_SECRET;
+	if (typeof edgeSecret === "string" && edgeSecret.length > 0 && edgeSecret.length <= 4096 && !/[\u0000-\u001F\u007F]/.test(edgeSecret)) {
+		headers["x-verifik-edge-secret"] = edgeSecret;
+	}
 	if (ctx.get("x-smartlink-status-token")) {
 		headers["x-smartlink-status-token"] = ctx.get("x-smartlink-status-token");
 	}

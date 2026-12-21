@@ -87,7 +87,7 @@ describe('docs-connect security utilities', () => {
             const postMessage = vi.fn();
             const payload = buildDocsAuthPayload({
                 state: VALID_STATE,
-                token: 'jwt-token-123',
+                code: 'vh_shortlivedcode',
                 email: 'dev@verifik.co',
             });
 
@@ -103,7 +103,7 @@ describe('docs-connect security utilities', () => {
                 {
                     type: 'VERIFIK_DOCS_AUTH',
                     state: VALID_STATE,
-                    token: 'jwt-token-123',
+                    code: 'vh_shortlivedcode',
                     email: 'dev@verifik.co',
                 },
                 'https://docs.verifik.co'
@@ -114,7 +114,7 @@ describe('docs-connect security utilities', () => {
             const postMessage = vi.fn();
             const payload = buildDocsAuthPayload({
                 state: VALID_STATE,
-                token: 'jwt-token-123',
+                code: 'vh_shortlivedcode',
                 email: 'dev@verifik.co',
             });
 
@@ -126,7 +126,7 @@ describe('docs-connect security utilities', () => {
         it('returns false gracefully when window.opener is unavailable', () => {
             const payload = buildDocsAuthPayload({
                 state: VALID_STATE,
-                token: 'jwt-token-123',
+                code: 'vh_shortlivedcode',
             });
 
             expect(deliverDocsAuthMessage(null, 'https://docs.verifik.co', payload)).toBe(false);

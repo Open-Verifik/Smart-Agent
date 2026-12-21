@@ -1,6 +1,7 @@
 const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
+const { acceptClientTokens, resetClientTokenVerifiers } = require("./helpers/accept-client-tokens");
 
 const config = require("../src/config");
 const manifest = require("../src/config/tools-manifest.json");
@@ -26,9 +27,11 @@ describe("manifest allowlist", () => {
 	before(() => {
 		savedToken = config.verifik.serviceToken;
 		config.verifik.serviceToken = SERVICE_TOKEN;
+		acceptClientTokens();
 	});
 	after(() => {
 		config.verifik.serviceToken = savedToken;
+		resetClientTokenVerifiers();
 	});
 
 	it("resolves every listed tool by public path, verifikPath and /api alias", () => {

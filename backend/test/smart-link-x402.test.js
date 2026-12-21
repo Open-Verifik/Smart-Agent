@@ -1,5 +1,6 @@
-const { describe, it } = require("node:test");
+const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
+const { acceptClientTokens, resetClientTokenVerifiers } = require("./helpers/accept-client-tokens");
 
 const manifest = require("../src/config/tools-manifest.json");
 const buildOpenApiFromManifest = require("../src/utils/buildOpenApiFromManifest");
@@ -41,6 +42,13 @@ const blockedPaths = [
 ];
 
 describe("SmartLink x402 session boundary", () => {
+	before(() => {
+		acceptClientTokens();
+	});
+	after(() => {
+		resetClientTokenVerifiers();
+	});
+
 	it("keeps priced session creation and drops session management tools", () => {
 		for (const id of REMOVED_IDS) {
 			assert.equal(

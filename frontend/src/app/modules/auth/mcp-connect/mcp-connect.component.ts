@@ -182,6 +182,10 @@ export class McpConnectComponent implements OnInit {
     }
 
     authorizeAndConnect(): void {
+        void this._authorizeAndConnect();
+    }
+
+    private async _authorizeAndConnect(): Promise<void> {
         const token = this._authService.accessToken?.trim() || this.activeToken().trim();
         if (!token || !this._sessionService.isTokenValid()) {
             this.viewState.set('sign_in');
@@ -189,13 +193,27 @@ export class McpConnectComponent implements OnInit {
         }
 
         this.viewState.set('submitting');
-        submitMcpConsentForm(document, {
-            mcpOrigin: this.mcpOrigin(),
-            txn: this.txnNonce(),
-            apiToken: token,
-            scopes: this.activeScopeList(),
-            action: 'approve',
-        });
+        try {
+            const { mintConnectHandoff } = await import('../docs-connect/connect-handoff.util');
+            const minted = await mintConnectHandoff({
+                token,
+                audience: 'mcp',
+                origin: this.mcpOrigin(),
+                state: this.txnNonce(),
+            });
+            submitMcpConsentForm(document, {
+                mcpOrigin: this.mcpOrigin(),
+                txn: this.txnNonce(),
+                handoffCode: minted.code,
+                scopes: this.activeScopeList(),
+                action: 'approve',
+            });
+        } catch {
+            this.viewState.set('consent');
+            this.bannerError.set(
+                'Could not issue a short-lived MCP handoff code. Please restart sign-in from your MCP client.'
+            );
+        }
     }
 
     denyAndCancel(): void {
