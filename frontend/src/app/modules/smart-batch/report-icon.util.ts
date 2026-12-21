@@ -193,50 +193,56 @@ const _cleanStyleText = (value: string): string => {
  * return a standalone `<svg>` that fills its box. Ids and classes get a unique
  * prefix so two icons on the same sheet cannot restyle each other.
  */
+const _safeSvgAttribute = (name: string, value: string): string | null => {
+    const attr = name.toLowerCase();
+    if (attr.startsWith('on') || !ALLOWED_SVG_ATTRS.has(attr)) return null;
+    if ((attr === 'href' || attr === 'xlink:href') && !_isSafeHref(value)) return null;
+    if (attr === 'style') {
+        const cleaned = _cleanStyleText(value);
+        return cleaned || null;
+    }
+    return value;
+};
+
+/** Rebuild a fresh SVG tree so parsed attacker markup is never reused as HTML. */
+const _rebuildAllowedSvg = (source: Element, doc: Document): Element | null => {
+    const tag = source.nodeName.toLowerCase();
+    if (!ALLOWED_SVG_TAGS.has(tag)) return null;
+
+    const clean = doc.createElementNS(SVG_NS, tag);
+    for (const attribute of Array.from(source.attributes)) {
+        const value = _safeSvgAttribute(attribute.name, attribute.value);
+        if (value == null) continue;
+        clean.setAttribute(attribute.name, value);
+    }
+    for (const child of Array.from(source.childNodes)) {
+        if (child.nodeType === Node.TEXT_NODE) {
+            clean.appendChild(doc.createTextNode(child.textContent ?? ''));
+            continue;
+        }
+        if (child.nodeType !== Node.ELEMENT_NODE) continue;
+        const rebuilt = _rebuildAllowedSvg(child as Element, doc);
+        if (rebuilt) clean.appendChild(rebuilt);
+    }
+    return clean;
+};
+
 export function sanitizeIconSvg(raw: string): string | null {
-    if (!raw || typeof DOMParser === 'undefined') return null;
+    if (!raw || typeof DOMParser === 'undefined' || typeof document === 'undefined') return null;
 
-    const doc = new DOMParser().parseFromString(raw, 'image/svg+xml');
-    const root = doc.documentElement;
+    // Parse as XML, not HTML, then copy only allowlisted nodes into a new tree.
+    const parsed = new DOMParser().parseFromString(raw, 'application/xml');
+    const root = parsed.documentElement;
 
-    if (!root || root.nodeName.toLowerCase() !== 'svg' || doc.getElementsByTagName('parsererror').length) {
+    if (!root || root.nodeName.toLowerCase() !== 'svg' || parsed.getElementsByTagName('parsererror').length) {
         return null;
     }
 
+    const rebuilt = _rebuildAllowedSvg(root, document.implementation.createDocument(SVG_NS, 'svg', null));
+    if (!rebuilt || rebuilt.nodeName.toLowerCase() !== 'svg') return null;
+
     const prefix = `i${Math.random().toString(36).slice(2, 8)}-`;
-    const walk = (element: Element): void => {
-        for (const child of Array.from(element.children)) {
-            if (!ALLOWED_SVG_TAGS.has(child.nodeName.toLowerCase())) {
-                child.remove();
-                continue;
-            }
-            walk(child);
-        }
-
-        for (const attribute of Array.from(element.attributes)) {
-            const name = attribute.name.toLowerCase();
-
-            if (name.startsWith('on') || !ALLOWED_SVG_ATTRS.has(name)) {
-                element.removeAttribute(attribute.name);
-                continue;
-            }
-
-            if ((name === 'href' || name === 'xlink:href') && !_isSafeHref(attribute.value)) {
-                element.removeAttribute(attribute.name);
-                continue;
-            }
-
-            if (name === 'style') {
-                const cleaned = _cleanStyleText(attribute.value);
-                if (cleaned) element.setAttribute('style', cleaned);
-                else element.removeAttribute(attribute.name);
-            }
-        }
-    };
-
-    walk(root);
-
-    let markup = new XMLSerializer().serializeToString(_standalone(root));
+    let markup = new XMLSerializer().serializeToString(_standalone(rebuilt));
 
     markup = _prefixReferences(markup, prefix);
 
