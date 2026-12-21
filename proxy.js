@@ -1,6 +1,8 @@
 /**
- * Attach `x-verifik-edge-secret` only when sandbox.verifik.co proxies a request
- * to the Verifik API (https://sandbox-api.verifik.co).
+ * Edge middleware for sandbox.verifik.co. `/v2`, `/v3`, and `/api` now rewrite
+ * to the Smart-Agent backend, so this middleware must not send those paths to
+ * the Verifik API (https://sandbox-api.verifik.co). The backend still calls
+ * that sandbox API origin after auth and metering.
  *
  * admin.verifik.co does this with a `routes` request-header transform. That
  * form can sit beside `rewrites` now, but an unset variable is expanded as the
@@ -73,8 +75,6 @@ function stripPlatformCookies(headers) {
     else headers.set('cookie', kept.join('; '));
 }
 
-const LOCAL_API_EXACT = new Set(['/api/mcp', '/api/proxy']);
-
 export function readEdgeSecret(env) {
     const value = env?.TRUSTED_EDGE_PROXY_SECRET;
     if (typeof value !== 'string') return null;
@@ -85,28 +85,14 @@ export function readEdgeSecret(env) {
     return value;
 }
 
-function withoutTrailingSlash(pathname) {
-    if (pathname.length > 1 && pathname.endsWith('/')) return pathname.slice(0, -1);
-    return pathname;
-}
-
 /**
  * True when vercel.json's first matching rewrite sends this path to the
- * Verifik API. Mirrors path-to-regexp with a case-sensitive, optional
- * trailing slash (the same rules as these rewrites alongside `headers`).
- * Earlier service rewrites win for /api/mcp, /api/proxy, /api/agent, and
- * /api/uploads.
+ * Verifik API. After `/v2`, `/v3`, and `/api` were moved onto the Smart-Agent
+ * backend, no sandbox path is rewritten directly to sandbox-api.verifik.co.
  */
 export function isVerifikApiProxy(pathname) {
-    if (typeof pathname !== 'string' || !pathname.startsWith('/')) return false;
-    const path = withoutTrailingSlash(pathname);
-    if (path === '/v2' || path.startsWith('/v2/')) return true;
-    if (path === '/v3' || path.startsWith('/v3/')) return true;
-    if (path !== '/api' && !path.startsWith('/api/')) return false;
-    if (LOCAL_API_EXACT.has(path)) return false;
-    if (path === '/api/agent' || path.startsWith('/api/agent/')) return false;
-    if (path === '/api/uploads' || path.startsWith('/api/uploads/')) return false;
-    return true;
+    void pathname;
+    return false;
 }
 
 function singleIp(value) {

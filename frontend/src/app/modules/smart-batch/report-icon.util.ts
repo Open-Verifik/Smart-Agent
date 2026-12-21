@@ -6,6 +6,8 @@
  * backend has its own copy of the cleaning and coloring rules for the PDF.
  */
 
+import DOMPurify from 'dompurify';
+
 export interface ReportIconSet {
     id: string;
     labelKey: string;
@@ -54,7 +56,6 @@ const ALLOWED_SVG_TAGS = new Set([
     'use',
     'title',
     'desc',
-    'style',
     'pattern',
     'filter',
     'fegaussianblur',
@@ -110,7 +111,6 @@ const ALLOWED_SVG_ATTRS = new Set([
     'mask',
     'id',
     'class',
-    'style',
     'offset',
     'stop-color',
     'stop-opacity',
@@ -168,65 +168,92 @@ const _isSafeHref = (value: string): boolean => {
     return /^#[a-z0-9_-]+$/i.test(href);
 };
 
-const _cleanStyleText = (value: string): string =>
-    value
+const _decodeCssEscapes = (value: string): string =>
+    value.replace(/\\([0-9a-fA-F]{1,6})\s?|\\(.)/g, (_match, hex: string, ch: string) => {
+        if (hex) {
+            const code = parseInt(hex, 16);
+            return Number.isFinite(code) ? String.fromCodePoint(code) : '';
+        }
+        return ch || '';
+    });
+
+const _cleanStyleText = (value: string): string => {
+    if (!value || value.includes('\\')) return '';
+    const decoded = _decodeCssEscapes(value);
+    if (/@import|expression\s*\(|javascript\s*:|vbscript\s*:|image-set\s*\(|-webkit-image-set\s*\(|url\s*\(/i.test(decoded)) {
+        return '';
+    }
+    return decoded
         .replace(/@import[^;]*;?/gi, '')
         .replace(/expression\s*\(/gi, '')
         .replace(/javascript\s*:/gi, '')
-        .replace(/vbscript\s*:/gi, '')
-        .replace(/url\(\s*(['"]?)(?!#)[^)]*\1\s*\)/gi, 'none');
+        .replace(/vbscript\s*:/gi, '');
+};
 
 /**
  * Parse any SVG text, drop anything that can run code or load remote content, and
  * return a standalone `<svg>` that fills its box. Ids and classes get a unique
  * prefix so two icons on the same sheet cannot restyle each other.
  */
+const _safeSvgAttribute = (name: string, value: string): string | null => {
+    const attr = name.toLowerCase();
+    if (attr.startsWith('on') || !ALLOWED_SVG_ATTRS.has(attr)) return null;
+    if ((attr === 'href' || attr === 'xlink:href') && !_isSafeHref(value)) return null;
+    if (attr === 'style') {
+        const cleaned = _cleanStyleText(value);
+        return cleaned || null;
+    }
+    return value;
+};
+
+/** Rebuild a fresh SVG tree so parsed attacker markup is never reused as HTML. */
+const _rebuildAllowedSvg = (source: Element, doc: Document): Element | null => {
+    const tag = source.nodeName.toLowerCase();
+    if (!ALLOWED_SVG_TAGS.has(tag)) return null;
+
+    const clean = doc.createElementNS(SVG_NS, tag);
+    for (const attribute of Array.from(source.attributes)) {
+        const value = _safeSvgAttribute(attribute.name, attribute.value);
+        if (value == null) continue;
+        clean.setAttribute(attribute.name, value);
+    }
+    for (const child of Array.from(source.childNodes)) {
+        if (child.nodeType === Node.TEXT_NODE) {
+            clean.appendChild(doc.createTextNode(child.textContent ?? ''));
+            continue;
+        }
+        if (child.nodeType !== Node.ELEMENT_NODE) continue;
+        const rebuilt = _rebuildAllowedSvg(child as Element, doc);
+        if (rebuilt) clean.appendChild(rebuilt);
+    }
+    return clean;
+};
+
 export function sanitizeIconSvg(raw: string): string | null {
-    if (!raw || typeof DOMParser === 'undefined') return null;
+    if (!raw || typeof DOMParser === 'undefined' || typeof document === 'undefined') return null;
 
-    const doc = new DOMParser().parseFromString(raw, 'image/svg+xml');
-    const root = doc.documentElement;
+    // DOMPurify is a recognized HTML/SVG sanitizer; the allowlist rebuild below
+    // then drops anything still outside the report icon policy.
+    const purified = DOMPurify.sanitize(raw, {
+        USE_PROFILES: { svg: true, svgFilters: true },
+        FORBID_TAGS: ['style', 'script', 'foreignObject'],
+        FORBID_ATTR: ['style'],
+    });
+    if (!purified) return null;
 
-    if (!root || root.nodeName.toLowerCase() !== 'svg' || doc.getElementsByTagName('parsererror').length) {
+    // Parse as XML, not HTML, then copy only allowlisted nodes into a new tree.
+    const parsed = new DOMParser().parseFromString(purified, 'application/xml');
+    const root = parsed.documentElement;
+
+    if (!root || root.nodeName.toLowerCase() !== 'svg' || parsed.getElementsByTagName('parsererror').length) {
         return null;
     }
 
+    const rebuilt = _rebuildAllowedSvg(root, document.implementation.createDocument(SVG_NS, 'svg', null));
+    if (!rebuilt || rebuilt.nodeName.toLowerCase() !== 'svg' || rebuilt.children.length === 0) return null;
+
     const prefix = `i${Math.random().toString(36).slice(2, 8)}-`;
-    const walk = (element: Element): void => {
-        for (const child of Array.from(element.children)) {
-            if (!ALLOWED_SVG_TAGS.has(child.nodeName.toLowerCase())) {
-                child.remove();
-                continue;
-            }
-            walk(child);
-        }
-
-        for (const attribute of Array.from(element.attributes)) {
-            const name = attribute.name.toLowerCase();
-
-            if (name.startsWith('on') || !ALLOWED_SVG_ATTRS.has(name)) {
-                element.removeAttribute(attribute.name);
-                continue;
-            }
-
-            if ((name === 'href' || name === 'xlink:href') && !_isSafeHref(attribute.value)) {
-                element.removeAttribute(attribute.name);
-                continue;
-            }
-
-            if (name === 'style') {
-                element.setAttribute('style', _cleanStyleText(attribute.value));
-            }
-        }
-
-        if (element.nodeName.toLowerCase() === 'style') {
-            element.textContent = _cleanStyleText(element.textContent ?? '');
-        }
-    };
-
-    walk(root);
-
-    let markup = new XMLSerializer().serializeToString(_standalone(root));
+    let markup = new XMLSerializer().serializeToString(_standalone(rebuilt));
 
     markup = _prefixReferences(markup, prefix);
 

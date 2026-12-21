@@ -1,9 +1,9 @@
 const config = require("../config");
 const {
-	isPerClientCredential,
 	isSmartLinkSessionManagement,
 	resolveProxyPath,
 } = require("../config/smart-link-x402-policy");
+const { verifyPerClientCredential } = require("../utils/client-credential.util");
 
 /**
  * Block SmartLink session list/status/read/update/delete on the shared x402
@@ -16,7 +16,13 @@ module.exports = async (ctx, next) => {
 	const pathToCheck = resolveProxyPath(ctx.path, ctx.get("x-target-url"));
 	if (!isSmartLinkSessionManagement(ctx.method, pathToCheck)) return next();
 
-	if (isPerClientCredential(ctx.get("authorization"), config.verifik?.serviceToken)) {
+	const verified = await verifyPerClientCredential(
+		ctx.get("authorization"),
+		config.verifik?.serviceToken,
+	);
+	if (verified.authenticated) {
+		if (!ctx.state) ctx.state = {};
+		ctx.state.clientCredential = verified;
 		return next();
 	}
 
