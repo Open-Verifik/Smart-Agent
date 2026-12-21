@@ -154,6 +154,7 @@ export class DocsConnectComponent implements OnInit {
         const payload = buildDocsAuthPayload({
             state,
             code,
+            token,
             email: this.accountEmail(),
         });
 
@@ -170,8 +171,9 @@ export class DocsConnectComponent implements OnInit {
             return;
         }
 
-        // Do not display or copy the long-lived session JWT when the opener is missing.
-        this.activeToken.set('');
+        // Fallback copies the short-lived handoff code, never the session JWT,
+        // and never puts either value in the URL or console.
+        this.activeToken.set(code);
         this.viewState.set('fallback_copy');
     }
 
@@ -184,8 +186,14 @@ export class DocsConnectComponent implements OnInit {
     }
 
     copyFallbackToken(): void {
-        // Long-lived session JWTs are no longer copied from this screen.
-        this.copied.set(false);
+        const code = this.activeToken();
+        if (!code || typeof navigator === 'undefined' || !navigator.clipboard) {
+            return;
+        }
+        void navigator.clipboard.writeText(code).then(() => {
+            this.copied.set(true);
+            window.setTimeout(() => this.copied.set(false), 2000);
+        });
     }
 
     private _syncSessionState(): void {

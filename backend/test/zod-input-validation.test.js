@@ -46,6 +46,18 @@ describe("zod inbound schemas", () => {
 		assert.equal(parseInput(chatRequestSchema, { images: "nope" }).ok, false);
 		assert.equal(parseInput(chatRequestSchema, { pendingToolCall: ["x"] }).ok, false);
 		assert.equal(parseInput(chatRequestSchema, { paymentChainId: { id: 1 } }).ok, false);
+		assert.equal(parseInput(chatRequestSchema, { paymentAmount: "not-a-number" }).ok, false);
+		assert.equal(parseInput(chatRequestSchema, { paymentAmount: Number.POSITIVE_INFINITY }).ok, false);
+	});
+
+	it("accepts finite numeric paymentAmount values and numeric strings", () => {
+		const numeric = parseInput(chatRequestSchema, { message: "pay", paymentAmount: 0.05 });
+		assert.equal(numeric.ok, true);
+		assert.equal(numeric.data.paymentAmount, "0.05");
+
+		const numericString = parseInput(chatRequestSchema, { message: "pay", paymentAmount: "1.25" });
+		assert.equal(numericString.ok, true);
+		assert.equal(numericString.data.paymentAmount, "1.25");
 	});
 
 	it("accepts conversation titles and extra client fields", () => {
