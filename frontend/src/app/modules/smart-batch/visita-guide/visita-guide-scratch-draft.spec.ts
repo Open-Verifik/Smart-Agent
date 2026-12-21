@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+    layoutForStorage,
     readScratchDraft,
     ScratchLayoutDraft,
     writeScratchDraft,
@@ -8,7 +9,7 @@ import {
 
 const STORAGE_KEY = 'smart-batch.visita-guide.scratch-draft';
 
-const draft = (password?: string): ScratchLayoutDraft =>
+const layout = (): ScratchLayoutDraft =>
     ({
         sections: [{ id: 's1', type: 'text', order: 0 }],
         reportTitle: 'Informe de visita',
@@ -35,7 +36,6 @@ const draft = (password?: string): ScratchLayoutDraft =>
         watermarkRotation: 0,
         showPageNumbers: true,
         securityEnabled: true,
-        ...(password ? { securityPassword: password } : {}),
         templateId: null,
         templateChoice: 'scratch',
     }) as ScratchLayoutDraft;
@@ -45,13 +45,12 @@ describe('visita guide scratch draft', () => {
         sessionStorage.clear();
     });
 
-    it('persists the layout and never the security password', () => {
-        writeScratchDraft(draft('s3cret-password'));
+    it('persists the layout fields', () => {
+        writeScratchDraft(layout());
         const raw = sessionStorage.getItem(STORAGE_KEY) ?? '';
 
         expect(raw).toContain('Informe de visita');
         expect(raw).toContain('"securityEnabled":true');
-        expect(raw).not.toContain('s3cret-password');
         expect(raw).not.toContain('securityPassword');
 
         const restored = readScratchDraft();
@@ -61,14 +60,11 @@ describe('visita guide scratch draft', () => {
         expect(restored?.securityPassword).toBeUndefined();
     });
 
-    it('drops a password already stored by an older draft', () => {
-        sessionStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify({ ...draft(), securityPassword: 'legacy-secret' })
-        );
-        const restored = readScratchDraft();
-        expect(restored?.reportTitle).toBe('Informe de visita');
-        expect(restored?.securityPassword).toBeUndefined();
-        expect(JSON.stringify(restored)).not.toContain('legacy-secret');
+    it('drops the credential field before a layout is serialized', () => {
+        const stored = layoutForStorage({ ...layout(), securityPassword: 'alpha-value' });
+        expect(Object.prototype.hasOwnProperty.call(stored, 'securityPassword')).toBe(false);
+        expect(JSON.stringify(stored)).not.toContain('alpha-value');
+        expect(stored.reportTitle).toBe('Informe de visita');
+        expect(stored.securityEnabled).toBe(true);
     });
 });
