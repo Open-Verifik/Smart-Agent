@@ -17,7 +17,8 @@ const localDefaults = {
     /** Hero kicker on the standalone plate report (white-label domains can override in prod). */
     plateReportBrandTitle: 'Verifik',
     kycBaseUrl: 'https://access.app',
-    rpcUrl: 'https://wild-bitter-meadow.avalanche-mainnet.quiknode.pro/e2565749ca44c2873fe2a0a747f5ac68ae7eb14f/ext/bc/C/rpc/',
+    rpcUrl: 'https://api.avax.network/ext/bc/C/rpc',
+    allowLoopbackConnectOrigins: true,
     vkaContractAddress: '0x8fc4b00689812f449723CB473E0A7C060b10eD3f',
     tokenTicker: 'VKA',
     x402PaymentContract: '0x5e3C7c44e5d76fa5517378582B824046cBDcFfCD',

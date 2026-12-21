@@ -1,5 +1,6 @@
-const { describe, it } = require("node:test");
+const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
+const { acceptClientTokens, resetClientTokenVerifiers } = require("./helpers/accept-client-tokens");
 
 const { isSmartReportProtectedPath } = require("../src/config/smart-report-auth-policy");
 const McpController = require("../src/controllers/mcp.controller");
@@ -10,6 +11,13 @@ const buildOpenApiFromManifest = require("../src/utils/buildOpenApiFromManifest"
 const { buildWellKnownX402 } = buildOpenApiFromManifest;
 
 describe("SmartAccess MCP tools & tenant isolation", () => {
+	before(() => {
+		acceptClientTokens();
+	});
+	after(() => {
+		resetClientTokenVerifiers();
+	});
+
 	it("protects SmartAccess v2/v3 tenant paths against x402 bypass while preserving public exceptions", () => {
 		for (const protectedPath of [
 			"/v2/app-logins",
