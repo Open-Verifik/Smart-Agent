@@ -14,6 +14,13 @@ describe("chat request validation", () => {
 	it("accepts a normal request", () => {
 		assert.deepEqual(validateChatRequest({ message: "hello", images: [png(1000)], mode: "x402" }), { ok: true });
 		assert.deepEqual(validateChatRequest({ paymentTx: "0xabc", pendingToolCall: { tool: "t", args: {} } }), { ok: true });
+		assert.deepEqual(validateChatRequest({ message: "pay", paymentAmount: 0.05 }), { ok: true });
+		assert.deepEqual(validateChatRequest({ message: "pay", paymentAmount: "1.25" }), { ok: true });
+	});
+
+	it("rejects non-finite paymentAmount values", () => {
+		assert.equal(validateChatRequest({ message: "pay", paymentAmount: Number.NaN }).status, 400);
+		assert.equal(validateChatRequest({ message: "pay", paymentAmount: "abc" }).status, 400);
 	});
 
 	it("rejects non-object bodies and wrong types", () => {

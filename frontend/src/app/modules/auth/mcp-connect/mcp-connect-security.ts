@@ -5,11 +5,13 @@
  * - Only explicitly allowlisted Verifik MCP server origins may receive the active session JWT
  *   via standard POST form submission to `${mcpOrigin}/oauth/authorize`.
  * - In production, only `https://mcp.verifik.co` is allowed.
- * - On non-production Smart-Agent hosts (`localhost`, `127.0.0.1`, `staging.verifik.co`,
- *   `sandbox.verifik.co`), staging MCP hosts and loopback `http://127.0.0.1:<port>` /
- *   `http://localhost:<port>` origins are also allowed for local & staging testing.
+ * - Staging MCP hosts are allowed on staging/sandbox Smart-Agent hosts.
+ * - Loopback `http://127.0.0.1:<port>` / `http://localhost:<port>` origins are
+ *   allowed only when the build-time `allowLoopbackConnectOrigins` flag is true.
  * - Signed transaction nonce (`vkt_...`) is strictly validated before rendering consent.
  */
+
+import { environment } from 'environments/environment';
 
 export const PRODUCTION_MCP_CONNECT_ORIGINS: ReadonlySet<string> = new Set([
     'https://mcp.verifik.co',
@@ -75,7 +77,18 @@ export function isAllowedMcpOrigin(rawOrigin: string, hostHostname?: string | nu
         return true;
     }
 
-    if (parsed.protocol === 'http:' && LOOPBACK_HOSTS.has(parsed.hostname.toLowerCase())) {
+    const smartAgentHost =
+        typeof hostHostname === 'string'
+            ? hostHostname.trim().toLowerCase()
+            : typeof window !== 'undefined'
+              ? window.location.hostname.toLowerCase()
+              : '';
+    if (
+        environment.allowLoopbackConnectOrigins === true &&
+        LOOPBACK_HOSTS.has(smartAgentHost) &&
+        parsed.protocol === 'http:' &&
+        LOOPBACK_HOSTS.has(parsed.hostname.toLowerCase())
+    ) {
         return true;
     }
 
@@ -172,6 +185,7 @@ export function submitMcpConsentForm(
         mcpOrigin: string;
         txn: string;
         apiToken?: string;
+        handoffCode?: string;
         scopes?: McpScope[];
         action?: 'approve' | 'deny';
     }
@@ -193,7 +207,14 @@ export function submitMcpConsentForm(
     if (params.action === 'deny') {
         appendField('action', 'deny');
     } else {
-        appendField('api_token', params.apiToken || '');
+        if (params.handoffCode) {
+            appendField('handoff_code', params.handoffCode);
+        }
+        if (params.apiToken) {
+            appendField('api_token', params.apiToken);
+        } else if (!params.handoffCode) {
+            appendField('api_token', '');
+        }
         if (params.scopes?.length) {
             appendField('scope', params.scopes.join(' '));
         }

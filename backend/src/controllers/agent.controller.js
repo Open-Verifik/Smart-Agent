@@ -12,6 +12,14 @@ const {
 	validateUploadedImageDataUrl,
 	signUploadUrl,
 } = require("../utils/upload-security.util");
+const {
+	parseInput,
+	chatRequestSchema,
+	updateConversationSchema,
+	createConversationSchema,
+	proofRequestSchema,
+	conversationIdParamSchema,
+} = require("../validation");
 
 const timingSafeSecretEqual = (provided, expected) => {
 	if (typeof provided !== "string" || typeof expected !== "string" || !provided || !expected) {
@@ -43,6 +51,13 @@ const chat = async (ctx) => {
 			return;
 		}
 
+		const parsedChat = parseInput(chatRequestSchema, ctx.request.body);
+		if (!parsedChat.ok) {
+			ctx.status = parsedChat.status;
+			ctx.body = { error: parsedChat.error };
+			return;
+		}
+
 		const {
 			message,
 			conversationId,
@@ -54,7 +69,7 @@ const chat = async (ctx) => {
 			userToken,
 			images,
 			pendingToolCall,
-		} = ctx.request.body;
+		} = parsedChat.data;
 
 		if (!message && (!images || images.length === 0) && !paymentTx) {
 			ctx.status = 400;
@@ -258,7 +273,14 @@ const getHistory = async (ctx) => {
 			return;
 		}
 
-		const { conversationId } = ctx.params;
+		const parsedParams = parseInput(conversationIdParamSchema, ctx.params, "Invalid conversation id.");
+		if (!parsedParams.ok) {
+			ctx.status = 400;
+			ctx.body = { error: "Invalid conversation id." };
+			return;
+		}
+
+		const { conversationId } = parsedParams.data;
 		const conversation = ConversationRepository.get(conversationId);
 		if (!conversation) {
 			ctx.status = 404;
@@ -293,14 +315,22 @@ const updateConversation = async (ctx) => {
 			return;
 		}
 
-		const { conversationId } = ctx.params;
-		const { title } = ctx.request.body || {};
+		const parsedParams = parseInput(conversationIdParamSchema, ctx.params, "Invalid conversation id.");
+		if (!parsedParams.ok) {
+			ctx.status = 400;
+			ctx.body = { error: "Invalid conversation id." };
+			return;
+		}
 
-		if (!title || typeof title !== "string" || !title.trim() || title.length > 200) {
+		const { conversationId } = parsedParams.data;
+		const parsedBody = parseInput(updateConversationSchema, ctx.request.body || {});
+		if (!parsedBody.ok) {
 			ctx.status = 400;
 			ctx.body = { error: "A valid title (1-200 characters) is required" };
 			return;
 		}
+
+		const title = parsedBody.data.title;
 
 		const conversation = ConversationRepository.get(conversationId);
 		if (!conversation) {
@@ -336,7 +366,14 @@ const deleteConversation = async (ctx) => {
 			return;
 		}
 
-		const { conversationId } = ctx.params;
+		const parsedParams = parseInput(conversationIdParamSchema, ctx.params, "Invalid conversation id.");
+		if (!parsedParams.ok) {
+			ctx.status = 400;
+			ctx.body = { error: "Invalid conversation id." };
+			return;
+		}
+
+		const { conversationId } = parsedParams.data;
 		const conversation = ConversationRepository.get(conversationId);
 		if (!conversation) {
 			ctx.status = 404;
@@ -369,6 +406,13 @@ const createConversation = async (ctx) => {
 		if (!session.authenticated) {
 			ctx.status = 401;
 			ctx.body = { error: "Authentication required" };
+			return;
+		}
+
+		const parsedBody = parseInput(createConversationSchema, ctx.request.body || {});
+		if (!parsedBody.ok) {
+			ctx.status = 400;
+			ctx.body = { error: parsedBody.error };
 			return;
 		}
 
@@ -405,13 +449,14 @@ const generateProof = async (ctx) => {
 	}
 
 	try {
-		const { toolName, args, result, paymentTx } = ctx.request.body || {};
-
-		if (!toolName || !result || !paymentTx) {
+		const parsedBody = parseInput(proofRequestSchema, ctx.request.body || {});
+		if (!parsedBody.ok) {
 			ctx.status = 400;
 			ctx.body = { error: "toolName, result, and paymentTx are required" };
 			return;
 		}
+
+		const { toolName, args, result, paymentTx } = parsedBody.data;
 
 		const { recordValidationProof } = require("../modules/agent.module");
 		const proof = await recordValidationProof(toolName, args, result, paymentTx);

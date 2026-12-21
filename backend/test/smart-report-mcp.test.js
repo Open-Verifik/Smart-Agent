@@ -1,5 +1,6 @@
-const { describe, it } = require("node:test");
+const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
+const { acceptClientTokens, resetClientTokenVerifiers } = require("./helpers/accept-client-tokens");
 
 const config = require("../src/config");
 const guard = require("../src/middleware/smartReportAuthGuard");
@@ -10,6 +11,13 @@ const buildOpenApiFromManifest = require("../src/utils/buildOpenApiFromManifest"
 const { buildWellKnownX402 } = buildOpenApiFromManifest;
 
 describe("SmartReports tenant guard & MCP server", () => {
+	before(() => {
+		acceptClientTokens();
+	});
+	after(() => {
+		resetClientTokenVerifiers();
+	});
+
 	it("classifies SmartReports, templates, configs, presets, internal queues, and traversal variants", () => {
 		const protectedRoutes = [
 			"/v2/smart-reports/run",

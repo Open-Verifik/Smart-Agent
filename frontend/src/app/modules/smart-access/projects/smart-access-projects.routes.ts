@@ -12,6 +12,11 @@ export default [
             import('./project-list/access-project-list.component').then((m) => m.AccessProjectListComponent),
     },
     {
+        path: 'new',
+        redirectTo: 'new/setup/0',
+        pathMatch: 'full',
+    },
+    {
         path: 'new/setup/:step',
         canActivate: [staffPermissionGuard],
         data: { permission: { resource: 'smartAccess', action: 'create' } },

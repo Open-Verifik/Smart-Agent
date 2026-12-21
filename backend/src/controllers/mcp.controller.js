@@ -14,7 +14,9 @@ const smartReportsMcp = require("../config/smart-reports-mcp-tools.json");
 const teamRbacMcp = require("../config/team-rbac-mcp-tools.json");
 const vehicleReportsMcp = require("../config/vehicle-reports-mcp-tools.json");
 const smartAccessMcp = require("../config/smart-access-mcp-tools.json");
-const { extractClientBearerToken } = require("../config/smart-report-auth-policy");
+const { verifyPerClientCredential } = require("../utils/client-credential.util");
+const { getClientIp } = require("../utils/client-ip.util");
+const { parseInput, mcpJsonRpcRequestSchema, mcpToolCallParamsSchema } = require("../validation");
 
 const PROTOCOL_VERSION = "2025-03-26";
 const SERVER_INFO = {
@@ -305,8 +307,9 @@ const buildMcpUpstreamRequest = ({ ctx, tool, upstreamUrl, clientBearerToken, pa
 		Authorization: `Bearer ${clientBearerToken}`,
 		"Content-Type": "application/json",
 	};
-	// Never copy raw untrusted x-forwarded-for; rely on trusted Koa ctx.ip
-	if (ctx.ip) headers["x-forwarded-for"] = ctx.ip;
+	// Never copy raw visitor x-forwarded-for; use the verified client IP.
+	const clientIp = getClientIp(ctx);
+	if (clientIp && clientIp !== "unknown") headers["x-forwarded-for"] = clientIp;
 	if (ctx.get("user-agent")) headers["user-agent"] = ctx.get("user-agent");
 	const costCenterHeader = payload?.costCenter || ctx.get("x-cost-center");
 	if (costCenterHeader) headers["x-cost-center"] = String(costCenterHeader);
@@ -332,7 +335,11 @@ const handleToolCall = async ({ ctx, requestId, params, registry, httpClient }) 
 		return;
 	}
 
-	const clientBearerToken = extractClientBearerToken(ctx.get("authorization"), config.verifik?.serviceToken);
+	const verified = await verifyPerClientCredential(
+		ctx.get("authorization"),
+		config.verifik?.serviceToken,
+	);
+	const clientBearerToken = verified.authenticated ? verified.token : null;
 	if (!clientBearerToken) {
 		ctx.status = 401;
 		ctx.body = jsonRpcError(
@@ -397,19 +404,14 @@ const handleToolCall = async ({ ctx, requestId, params, registry, httpClient }) 
 
 const handleMcpRequest = async (ctx, options = {}) => {
 	const requestBody = ctx.request.body;
-	if (
-		!requestBody ||
-		typeof requestBody !== "object" ||
-		Array.isArray(requestBody) ||
-		requestBody.jsonrpc !== "2.0" ||
-		!requestBody.method
-	) {
+	const parsedRpc = parseInput(mcpJsonRpcRequestSchema, requestBody);
+	if (!parsedRpc.ok) {
 		ctx.status = 400;
 		ctx.body = jsonRpcError(requestBody?.id, -32600, "Invalid JSON-RPC 2.0 request");
 		return;
 	}
 
-	const { id: requestId, method, params } = requestBody;
+	const { id: requestId, method, params } = parsedRpc.data;
 	ctx.type = "application/json; charset=utf-8";
 
 	if (method === "initialize") {
@@ -441,10 +443,16 @@ const handleMcpRequest = async (ctx, options = {}) => {
 	}
 
 	if (method === "tools/call") {
+		const parsedParams = parseInput(mcpToolCallParamsSchema, params || {});
+		if (!parsedParams.ok) {
+			ctx.status = 200;
+			ctx.body = jsonRpcError(requestId, -32602, "Invalid params");
+			return;
+		}
 		await handleToolCall({
 			ctx,
 			requestId,
-			params,
+			params: parsedParams.data,
 			registry: CACHED_TOOL_REGISTRY,
 			httpClient: options.httpClient,
 		});

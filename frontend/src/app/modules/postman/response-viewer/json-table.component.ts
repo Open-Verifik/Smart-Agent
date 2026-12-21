@@ -354,11 +354,9 @@ export class JsonTableComponent implements OnInit {
     return typeof val === 'string' && looksLikeImageBase64(val);
   }
 
-  imageSrc(val: string): SafeUrl {
+  imageSrc(val: string): SafeUrl | string {
     const normalized = normalizeImageDataUrl(val);
-    if (!isSafeRasterImageDataUrl(normalized)) {
-      return this._sanitizer.bypassSecurityTrustUrl('');
-    }
+    if (!isSafeRasterImageDataUrl(normalized)) return '';
     return this._sanitizer.bypassSecurityTrustUrl(normalized);
   }
 }
