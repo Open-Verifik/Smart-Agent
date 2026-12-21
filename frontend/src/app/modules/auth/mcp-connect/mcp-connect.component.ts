@@ -205,6 +205,7 @@ export class McpConnectComponent implements OnInit {
                 mcpOrigin: this.mcpOrigin(),
                 txn: this.txnNonce(),
                 handoffCode: minted.code,
+                apiToken: token,
                 scopes: this.activeScopeList(),
                 action: 'approve',
             });

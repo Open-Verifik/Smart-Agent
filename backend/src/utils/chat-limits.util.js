@@ -37,6 +37,15 @@ const decodedBase64Bytes = (base64) => {
 
 const isOptionalShortString = (value, max) => value === undefined || value === null || (typeof value === "string" && value.length <= max);
 
+const isOptionalPaymentAmount = (value, max) => {
+	if (value === undefined || value === null) return true;
+	if (typeof value === "number") return Number.isFinite(value) && String(value).length <= max;
+	if (typeof value !== "string" || value.length > max) return false;
+	const trimmed = value.trim();
+	if (!trimmed) return false;
+	return Number.isFinite(Number(trimmed));
+};
+
 /**
  * @param {unknown} body Parsed request body
  * @returns {{ ok: true } | { ok: false, status: number, error: string }}
@@ -85,9 +94,10 @@ const validateChatRequest = (body) => {
 		if (size > LIMITS.maxPendingToolCallChars) return fail(413, "Request is too large.");
 	}
 
-	for (const value of [conversationId, paymentTx, paymentWallet, paymentAmount, mode]) {
+	for (const value of [conversationId, paymentTx, paymentWallet, mode]) {
 		if (!isOptionalShortString(value, LIMITS.maxShortFieldChars)) return fail(400, "Invalid request.");
 	}
+	if (!isOptionalPaymentAmount(paymentAmount, LIMITS.maxShortFieldChars)) return fail(400, "Invalid request.");
 	// Bearer tokens can be long; still bounded.
 	if (!isOptionalShortString(userToken, 8192)) return fail(400, "Invalid request.");
 

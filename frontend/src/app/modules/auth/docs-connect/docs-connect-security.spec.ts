@@ -110,6 +110,17 @@ describe('docs-connect security utilities', () => {
             );
         });
 
+        it('keeps the legacy token field when both a handoff code and session token are present', () => {
+            const payload = buildDocsAuthPayload({
+                state: VALID_STATE,
+                code: 'vh_shortlivedcode',
+                token: 'legacy-session-jwt',
+                email: 'dev@verifik.co',
+            });
+            expect(payload.code).toBe('vh_shortlivedcode');
+            expect(payload.token).toBe('legacy-session-jwt');
+        });
+
         it('refuses to post to wildcard or untrusted origins', () => {
             const postMessage = vi.fn();
             const payload = buildDocsAuthPayload({
