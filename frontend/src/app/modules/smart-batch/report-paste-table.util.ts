@@ -1,3 +1,5 @@
+import DOMPurify from 'dompurify';
+import type { Config } from 'dompurify';
 import { escapeReportHtml } from './report-autolink.util';
 
 const TABLE_MARK = /<\s*table\b/i;
@@ -89,9 +91,47 @@ const TABLE_CHROME_STYLE_KEYS = new Set([
 
 const TABLE_CHROME_TAGS = new Set(['table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'col', 'colgroup']);
 
-const SAFE_HREF = /^(https?:|mailto:)/i;
-const UNSAFE_CSS = /expression|javascript:|url\s*\(|@import|behavior/i;
+const PASTE_LINK_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
+const UNSAFE_CSS = /expression|javascript:|vbscript:|url\s*\(|@import|behavior/i;
 const SPAN_INT = /^[1-9]\d{0,2}$/;
+
+/**
+ * DOMPurify clears the XSS taint before `DOMParser`. The allowlist walk below
+ * still owns table chrome, colspan, and which attributes may survive.
+ */
+const CLIPBOARD_PURIFY: Config = {
+    FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'form', 'link', 'meta', 'svg', 'math', 'template', 'base'],
+    ALLOW_DATA_ATTR: false,
+};
+
+const escapeHtmlFallback = (html: string): string =>
+    html
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+const isSafePasteHref = (value: string): boolean => {
+    let normalized = '';
+    for (const ch of value) {
+        const code = ch.charCodeAt(0);
+        if (code <= 32 || code === 127) continue;
+        normalized += ch;
+    }
+    if (
+        !normalized ||
+        ((normalized[0] === '/' || normalized[0] === '\\') && (normalized[1] === '/' || normalized[1] === '\\'))
+    ) {
+        return false;
+    }
+    try {
+        const parsed = new URL(normalized);
+        return PASTE_LINK_PROTOCOLS.has(parsed.protocol.toLowerCase());
+    } catch {
+        return false;
+    }
+};
 
 export const hasPastedTable = (value: string | null | undefined): boolean =>
     TABLE_MARK.test(String(value ?? ''));
@@ -121,8 +161,11 @@ export const insertHtmlAtPlainSelection = (
 };
 
 export const sanitizePastedHtml = (html: string): string => {
-    if (typeof DOMParser === 'undefined') return stripUnsafeTags(html);
-    const parsed = new DOMParser().parseFromString(wrapFragment(html), 'text/html');
+    if (typeof DOMParser === 'undefined' || typeof document === 'undefined' || typeof DOMPurify?.sanitize !== 'function') {
+        return escapeHtmlFallback(html);
+    }
+    const purified = DOMPurify.sanitize(html, CLIPBOARD_PURIFY);
+    const parsed = new DOMParser().parseFromString(wrapFragment(purified), 'text/html');
     stripDanger(parsed);
     const host = document.createElement('div');
     for (const child of Array.from(parsed.body.childNodes)) {
@@ -133,8 +176,11 @@ export const sanitizePastedHtml = (html: string): string => {
 };
 
 export const extractAndSanitizeClipboardHtml = (html: string): string => {
-    if (!html.trim() || typeof DOMParser === 'undefined') return '';
-    const parsed = new DOMParser().parseFromString(html, 'text/html');
+    if (!html.trim() || typeof DOMParser === 'undefined' || typeof document === 'undefined' || typeof DOMPurify?.sanitize !== 'function') {
+        return '';
+    }
+    const purified = DOMPurify.sanitize(html, CLIPBOARD_PURIFY);
+    const parsed = new DOMParser().parseFromString(purified, 'text/html');
     stripDanger(parsed);
     const host = document.createElement('div');
     const root = parsed.body || parsed.documentElement;
@@ -231,7 +277,7 @@ const sanitizeNode = (node: Node, inTable: boolean): Node | null => {
     if (tag === 'table') out.classList.add('report-rich-table');
     if (tag === 'a') {
         const href = out.getAttribute('href') || '';
-        if (!SAFE_HREF.test(href)) out.removeAttribute('href');
+        if (!isSafePasteHref(href)) out.removeAttribute('href');
         out.setAttribute('rel', 'noopener noreferrer');
         if (out.getAttribute('target') === '_blank' || out.getAttribute('href')) out.setAttribute('target', '_blank');
     }
@@ -253,7 +299,7 @@ const copyAttrs = (from: Element, to: Element, tag: string, inTable: boolean): v
             continue;
         }
         if ((name === 'colspan' || name === 'rowspan' || name === 'span') && !SPAN_INT.test(value)) continue;
-        if (name === 'href' && !SAFE_HREF.test(value)) continue;
+        if (name === 'href' && !isSafePasteHref(value)) continue;
         if (name === 'bgcolor' || name === 'color') continue;
         to.setAttribute(name, value);
     }
@@ -275,12 +321,6 @@ const filterCss = (raw: string, dropPaint = false): string =>
         })
         .filter(Boolean)
         .join(';');
-
-const stripUnsafeTags = (html: string): string =>
-    html
-        .replace(/<script\b[\s\S]*?<\/script>/gi, '')
-        .replace(/<style\b[\s\S]*?<\/style>/gi, '')
-        .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
 
 export const REPORT_TABLE_CHROME = {
     borderColor: '#d6d3d1',
