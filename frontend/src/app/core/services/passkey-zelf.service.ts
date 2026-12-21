@@ -14,14 +14,28 @@ export class PasskeyZelfService {
      * Upload (Create) a Passkey entry in ZelfKey storage.
      * Maps to POST /v2/zelf-key/store/passkeys
      */
-    async createPasskey(payload: {
-        faceBase64?: string;
-        zelfProof?: string;
-        publicData: Record<string, unknown>;
-        identifier?: string;
-        payload?: string;
-    }): Promise<unknown> {
-        return firstValueFrom(this._httpWrapper.sendRequest('post', `${this._apiUrl}/store/passkeys`, payload));
+    async createPasskey(
+        payload: {
+            faceBase64?: string;
+            zelfProof?: string;
+            publicData: Record<string, unknown>;
+            identifier?: string;
+            payload?: string;
+        },
+        bearerToken?: string
+    ): Promise<unknown> {
+        const token = typeof bearerToken === 'string' ? bearerToken.trim() : '';
+        const options =
+            token !== ''
+                ? {
+                      headers: {
+                          Authorization: `Bearer ${token}`,
+                      },
+                  }
+                : {};
+        return firstValueFrom(
+            this._httpWrapper.sendRequest('post', `${this._apiUrl}/store/passkeys`, payload, options)
+        );
     }
 
     /**
