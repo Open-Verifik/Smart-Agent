@@ -63,7 +63,7 @@
     },
     "devDependencies": {
         "@angular-devkit/build-angular": "^19.2.18",
-        "@angular/cli": "19.2.18",
+        "@angular/cli": "22.3.2",
         "@angular/compiler-cli": "19.2.18",
         "@tailwindcss/typography": "0.5.15",
         "@types/dompurify": "^3.0.5",
