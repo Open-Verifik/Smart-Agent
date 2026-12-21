@@ -210,8 +210,12 @@ export const staysListedWhenCatalogHidden = (feature: {
     url?: string | null;
 }): boolean => verifiedPostBodyFor(feature) != null;
 
-/** Cédula premium stays out of the explorer. Pricing still reads it separately. */
-export const POSTMAN_UNLISTED_FEATURE_CODES = new Set(['colombia_api_identity_lookup_premium']);
+/** Companion dynamic-billing rows stay out of the explorer. Pricing still reads them separately. */
+export const POSTMAN_UNLISTED_FEATURE_CODES = new Set([
+    'colombia_api_identity_lookup_premium',
+    'world_api_onu_document',
+    'world_api_csl_document',
+]);
 
 const normalizeFeaturePath = (url: string | null | undefined): string =>
     String(url || '')
