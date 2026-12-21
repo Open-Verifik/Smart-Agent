@@ -448,8 +448,10 @@ export class PostmanService {
             (feature: { isAvailable?: boolean; deleted?: boolean }) =>
                 feature?.isAvailable !== false && feature?.deleted !== true
         );
+        const unlistedCodes = new Set(['colombia_api_identity_lookup_premium', 'world_api_onu_document', 'world_api_csl_document']);
         const catalogFeatures = allFeatures.filter(
-            (feature: { catalogHidden?: boolean }) => feature?.catalogHidden !== true
+            (feature: { catalogHidden?: boolean; code?: string }) =>
+                feature?.catalogHidden !== true && !unlistedCodes.has(String(feature?.code || ''))
         );
         const dynamicEndpoints = catalogFeatures.map((feature: any) =>
             this._createEndpointFromFeature(feature, apiUrl)
