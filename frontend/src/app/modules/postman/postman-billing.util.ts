@@ -3,6 +3,18 @@ import { ApiEndpoint } from './postman.types';
 export const DYNAMIC_QUERY_PREMIUM = 'dynamic_query_premium';
 export const COLOMBIA_CEDULA_CODE = 'colombia_api_identity_lookup';
 export const COLOMBIA_CEDULA_PREMIUM_CODE = 'colombia_api_identity_lookup_premium';
+export const WORLD_ONU_CODE = 'world_api_onu';
+export const WORLD_ONU_DOCUMENT_CODE = 'world_api_onu_document';
+export const WORLD_CSL_CODE = 'world_api_csl';
+export const WORLD_CSL_DOCUMENT_CODE = 'world_api_csl_document';
+
+const DYNAMIC_PRICING_PAIRS: ReadonlyArray<{ baseCode: string; premiumCode: string }> = [
+    { baseCode: COLOMBIA_CEDULA_CODE, premiumCode: COLOMBIA_CEDULA_PREMIUM_CODE },
+    { baseCode: WORLD_ONU_CODE, premiumCode: WORLD_ONU_DOCUMENT_CODE },
+    { baseCode: WORLD_CSL_CODE, premiumCode: WORLD_CSL_DOCUMENT_CODE },
+];
+
+const PREMIUM_BILLING_CODES = new Set(DYNAMIC_PRICING_PAIRS.map((pair) => pair.premiumCode));
 
 export const COLOMBIA_CEDULA_SLA_URL =
     'https://docs.verifik.co/legal/service-level-agreement#viii-dynamic-query-for-smartcheck-service';
@@ -45,6 +57,9 @@ const parseNumeric = (value: unknown): number | null => {
 export const isColombiaCedulaEndpoint = (endpoint?: ApiEndpoint | null): boolean =>
     endpoint?.code === COLOMBIA_CEDULA_CODE;
 
+export const isSanctionsDocumentBilledEndpoint = (endpoint?: ApiEndpoint | null): boolean =>
+    endpoint?.code === WORLD_ONU_CODE || endpoint?.code === WORLD_CSL_CODE;
+
 export const isDynamicQueryPremiumAdjustment = (request?: BillingAwareRequest | null): boolean => {
     if (!request) {
         return false;
@@ -58,7 +73,7 @@ export const isDynamicQueryPremiumAdjustment = (request?: BillingAwareRequest | 
     const chargedCost = parseNumeric(request.cost);
 
     return (
-        request.code === COLOMBIA_CEDULA_PREMIUM_CODE &&
+        Boolean(request.code && PREMIUM_BILLING_CODES.has(request.code)) &&
         standardCost != null &&
         chargedCost != null &&
         chargedCost > standardCost
@@ -69,30 +84,39 @@ export const attachColombiaCedulaPremiumPricing = (
     endpoints: ApiEndpoint[],
     featureList: Array<{ code?: string; price?: number }>
 ): ApiEndpoint[] => {
-    const premiumFeature = featureList.find(
-        (feature) => feature.code === COLOMBIA_CEDULA_PREMIUM_CODE
-    );
-    const premiumPrice = parseNumeric(premiumFeature?.price);
+    const premiumPriceByBaseCode = new Map<string, { price: number; premiumCode: string }>();
 
-    if (premiumPrice == null) {
+    for (const pair of DYNAMIC_PRICING_PAIRS) {
+        const premiumFeature = featureList.find((feature) => feature.code === pair.premiumCode);
+        const premiumPrice = parseNumeric(premiumFeature?.price);
+        if (premiumPrice != null) {
+            premiumPriceByBaseCode.set(pair.baseCode, {
+                price: premiumPrice,
+                premiumCode: pair.premiumCode,
+            });
+        }
+    }
+
+    if (premiumPriceByBaseCode.size === 0) {
         return endpoints;
     }
 
     return endpoints.map((endpoint) => {
-        if (endpoint.code !== COLOMBIA_CEDULA_CODE) {
+        const matched = endpoint.code ? premiumPriceByBaseCode.get(endpoint.code) : undefined;
+        if (!matched) {
             return endpoint;
         }
 
         return {
             ...endpoint,
-            estimatedPremiumCost: premiumPrice,
-            dynamicQueryPricing: { premiumFeatureCode: COLOMBIA_CEDULA_PREMIUM_CODE },
+            estimatedPremiumCost: matched.price,
+            dynamicQueryPricing: { premiumFeatureCode: matched.premiumCode },
         };
     });
 };
 
 export const hasDynamicQueryPriceRange = (endpoint?: ApiEndpoint | null): boolean => {
-    if (!isColombiaCedulaEndpoint(endpoint)) {
+    if (!isColombiaCedulaEndpoint(endpoint) && !isSanctionsDocumentBilledEndpoint(endpoint)) {
         return false;
     }
 
