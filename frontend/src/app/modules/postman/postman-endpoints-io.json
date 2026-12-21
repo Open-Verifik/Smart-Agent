@@ -46536,7 +46536,7 @@
       "method": "GET",
       "url": "v2/onu",
       "description": "This API provides a simple and efficient way to verify whether a person or entity is listed on the United Nations sanctions list. By submitting identifying information such as document type and document number, users can quickly determine if an individual or organization is subject to international sanctions.",
-      "price": 0.3,
+      "price": 0.1,
       "isAvailable": true,
       "catalogHidden": false,
       "headers": [
@@ -141712,7 +141712,7 @@
       "method": "GET",
       "url": "v2/csl",
       "description": "Screen individuals and entities against the official United States Consolidated Screening List (CSL) including OFAC, BIS, and State Department restrictions.",
-      "price": 0.3,
+      "price": 0.1,
       "isAvailable": true,
       "catalogHidden": false,
       "headers": [

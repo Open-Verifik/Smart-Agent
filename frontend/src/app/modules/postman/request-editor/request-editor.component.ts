@@ -102,6 +102,7 @@ import {
 import {
     COLOMBIA_CEDULA_SLA_URL,
     hasDynamicQueryPriceRange,
+    isSanctionsDocumentBilledEndpoint,
 } from '../postman-billing.util';
 
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -250,7 +251,7 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                             class="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs dark:border-slate-700 dark:bg-slate-800/70"
                             [matTooltip]="
                                 pd.type === 'creditsRange'
-                                    ? ('postman.dynamicQuery.preRequestHint' | transloco)
+                                    ? dynamicQueryTooltip(ep)
                                     : ('postman.requestEditor.costPerRequest' | transloco)
                             "
                         >
@@ -3095,6 +3096,19 @@ export class RequestEditorComponent {
     });
 
     readonly dynamicQuerySlaUrl = COLOMBIA_CEDULA_SLA_URL;
+
+    dynamicQueryTooltip(ep?: ApiEndpoint | null): string {
+        if (isSanctionsDocumentBilledEndpoint(ep)) {
+            const lang = String(this.translocoService.getActiveLang() || 'en')
+                .split('-')[0]
+                .toLowerCase();
+            if (lang === 'es') {
+                return 'Consulta por nombre (fullName): tarifa estándar. Consulta por documento (documentType + documentNumber sin fullName): resuelve el nombre oficial primero y aplica la tarifa de documento.';
+            }
+            return 'Name screening (fullName provided): standard rate. Document lookup (documentType + documentNumber without fullName): resolves the official name first and bills the document lookup tier.';
+        }
+        return this.translocoService.translate('postman.dynamicQuery.preRequestHint');
+    }
 
     /** About tab is visible when docs are loading, present, or legacy markdown exists. */
     showAboutTab = computed(() => {
