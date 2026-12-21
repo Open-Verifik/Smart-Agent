@@ -209,8 +209,11 @@ export function submitMcpConsentForm(
     } else {
         if (params.handoffCode) {
             appendField('handoff_code', params.handoffCode);
-        } else {
-            appendField('api_token', params.apiToken || '');
+        }
+        if (params.apiToken) {
+            appendField('api_token', params.apiToken);
+        } else if (!params.handoffCode) {
+            appendField('api_token', '');
         }
         if (params.scopes?.length) {
             appendField('scope', params.scopes.join(' '));

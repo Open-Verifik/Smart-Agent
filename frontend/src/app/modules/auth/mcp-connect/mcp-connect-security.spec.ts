@@ -153,7 +153,22 @@ describe('mcp-connect security utilities', () => {
                 { type: 'hidden', name: 'handoff_code', value: 'vh_shortlivedcode' },
                 { type: 'hidden', name: 'scope', value: 'mcp:read' },
             ]);
-            expect(submitSpy).toHaveBeenCalledTimes(2);
+
+            const compatForm: any = submitMcpConsentForm(fakeDoc, {
+                mcpOrigin: 'https://mcp.verifik.co',
+                txn: VALID_TXN,
+                handoffCode: 'vh_shortlivedcode',
+                apiToken: 'jwt-secret-value',
+                scopes: ['mcp:read'],
+                action: 'approve',
+            });
+            expect(compatForm.inputs).toEqual([
+                { type: 'hidden', name: 'txn', value: VALID_TXN },
+                { type: 'hidden', name: 'handoff_code', value: 'vh_shortlivedcode' },
+                { type: 'hidden', name: 'api_token', value: 'jwt-secret-value' },
+                { type: 'hidden', name: 'scope', value: 'mcp:read' },
+            ]);
+            expect(submitSpy).toHaveBeenCalledTimes(3);
 
             const denyForm: any = submitMcpConsentForm(fakeDoc, {
                 mcpOrigin: 'https://mcp.verifik.co',
@@ -165,7 +180,7 @@ describe('mcp-connect security utilities', () => {
                 { type: 'hidden', name: 'txn', value: VALID_TXN },
                 { type: 'hidden', name: 'action', value: 'deny' },
             ]);
-            expect(submitSpy).toHaveBeenCalledTimes(3);
+            expect(submitSpy).toHaveBeenCalledTimes(4);
         });
     });
 });

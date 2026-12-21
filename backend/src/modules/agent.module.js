@@ -307,11 +307,7 @@ const executeTool = async (toolName, args, paymentTx, paymentWallet, paymentAmou
     // validated before the request reaches Verifik. Rewrite any known public
     // host (including the production ai.verifik.co origin) to the internal
     // base URL: loopback locally, a private in-function listener on Vercel.
-    const KNOWN_PUBLIC_ORIGINS = ["https://ai.verifik.co", "https://x402-agent.verifik.co"];
-    // Local dev rewrites tool URLs that still point at the unregistered verifik.app host.
-    if (process.env.NODE_ENV === "development") {
-        KNOWN_PUBLIC_ORIGINS.push("https://verifik.app");
-    }
+    const KNOWN_PUBLIC_ORIGINS = ["https://ai.verifik.co", "https://x402-agent.verifik.co", "https://verifik.app"];
     const publicOrigin = KNOWN_PUBLIC_ORIGINS.find((origin) => url.startsWith(origin));
     if (publicOrigin) {
         try {
@@ -340,8 +336,8 @@ const executeTool = async (toolName, args, paymentTx, paymentWallet, paymentAmou
         headers["x-wallet-address"] = paymentWallet;
     }
 
-    if (paymentAmount) {
-        headers["x-payment-amount"] = paymentAmount;
+    if (paymentAmount !== undefined && paymentAmount !== null && paymentAmount !== "") {
+        headers["x-payment-amount"] = String(paymentAmount);
     }
 
     if (paymentChainId !== undefined && paymentChainId !== null && paymentChainId !== "") {
@@ -900,8 +896,8 @@ const getAgentCard = async () => {
             name: identity.name || "Verifik AI Agent",
             description:
                 identity.description || "AI-powered agent for identity validation and document processing using x402 payment protocol on Avalanche",
-            image: "https://ai.verifik.co/images/logo/logo.svg",
-            external_url: "https://ai.verifik.co",
+            image: "https://verifik.app/images/agent-avatar.png", // You can update this URL
+            external_url: "https://verifik.app",
             attributes: [
                 {
                     trait_type: "Agent Type",

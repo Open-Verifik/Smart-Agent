@@ -126,7 +126,8 @@ export function buildDocsAuthPayload(params: {
     };
     if (params.code && params.code.trim()) {
         payload.code = params.code.trim();
-    } else if (params.token && params.token.trim()) {
+    }
+    if (params.token && params.token.trim()) {
         payload.token = params.token.trim();
     }
     return payload;

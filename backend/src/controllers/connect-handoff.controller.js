@@ -86,14 +86,19 @@ const mintConnectHandoff = async (ctx) => {
 		return;
 	}
 
-	const minted = mintHandoffCode({
-		token,
-		ownerId: session.ownerId,
-		origin,
-		state,
-		audience,
-	});
-	ctx.body = { data: minted };
+	try {
+		const minted = await mintHandoffCode({
+			token,
+			ownerId: session.ownerId,
+			origin,
+			state,
+			audience,
+		});
+		ctx.body = { data: minted };
+	} catch (err) {
+		ctx.status = 503;
+		ctx.body = { code: "Unavailable", message: "Connect handoff is temporarily unavailable." };
+	}
 };
 
 const redeemConnectHandoff = async (ctx) => {
@@ -118,7 +123,7 @@ const redeemConnectHandoff = async (ctx) => {
 		return;
 	}
 
-	const redeemed = redeemHandoffCode({ code, origin, state, audience });
+	const redeemed = await redeemHandoffCode({ code, origin, state, audience });
 	if (!redeemed) {
 		ctx.status = 401;
 		ctx.body = { code: "Unauthorized", message: "Connect handoff code is invalid or already used." };
