@@ -54,7 +54,6 @@ const ALLOWED_SVG_TAGS = new Set([
     'use',
     'title',
     'desc',
-    'style',
     'pattern',
     'filter',
     'fegaussianblur',
@@ -110,7 +109,6 @@ const ALLOWED_SVG_ATTRS = new Set([
     'mask',
     'id',
     'class',
-    'style',
     'offset',
     'stop-color',
     'stop-opacity',
@@ -168,13 +166,27 @@ const _isSafeHref = (value: string): boolean => {
     return /^#[a-z0-9_-]+$/i.test(href);
 };
 
-const _cleanStyleText = (value: string): string =>
-    value
+const _decodeCssEscapes = (value: string): string =>
+    value.replace(/\\([0-9a-fA-F]{1,6})\s?|\\(.)/g, (_match, hex: string, ch: string) => {
+        if (hex) {
+            const code = parseInt(hex, 16);
+            return Number.isFinite(code) ? String.fromCodePoint(code) : '';
+        }
+        return ch || '';
+    });
+
+const _cleanStyleText = (value: string): string => {
+    if (!value || value.includes('\\')) return '';
+    const decoded = _decodeCssEscapes(value);
+    if (/@import|expression\s*\(|javascript\s*:|vbscript\s*:|image-set\s*\(|-webkit-image-set\s*\(|url\s*\(/i.test(decoded)) {
+        return '';
+    }
+    return decoded
         .replace(/@import[^;]*;?/gi, '')
         .replace(/expression\s*\(/gi, '')
         .replace(/javascript\s*:/gi, '')
-        .replace(/vbscript\s*:/gi, '')
-        .replace(/url\(\s*(['"]?)(?!#)[^)]*\1\s*\)/gi, 'none');
+        .replace(/vbscript\s*:/gi, '');
+};
 
 /**
  * Parse any SVG text, drop anything that can run code or load remote content, and
@@ -215,12 +227,10 @@ export function sanitizeIconSvg(raw: string): string | null {
             }
 
             if (name === 'style') {
-                element.setAttribute('style', _cleanStyleText(attribute.value));
+                const cleaned = _cleanStyleText(attribute.value);
+                if (cleaned) element.setAttribute('style', cleaned);
+                else element.removeAttribute(attribute.name);
             }
-        }
-
-        if (element.nodeName.toLowerCase() === 'style') {
-            element.textContent = _cleanStyleText(element.textContent ?? '');
         }
     };
 
