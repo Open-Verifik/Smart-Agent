@@ -6,6 +6,8 @@
  * backend has its own copy of the cleaning and coloring rules for the PDF.
  */
 
+import DOMPurify from 'dompurify';
+
 export interface ReportIconSet {
     id: string;
     labelKey: string;
@@ -230,8 +232,17 @@ const _rebuildAllowedSvg = (source: Element, doc: Document): Element | null => {
 export function sanitizeIconSvg(raw: string): string | null {
     if (!raw || typeof DOMParser === 'undefined' || typeof document === 'undefined') return null;
 
+    // DOMPurify is a recognized HTML/SVG sanitizer; the allowlist rebuild below
+    // then drops anything still outside the report icon policy.
+    const purified = DOMPurify.sanitize(raw, {
+        USE_PROFILES: { svg: true, svgFilters: true },
+        FORBID_TAGS: ['style', 'script', 'foreignObject'],
+        FORBID_ATTR: ['style'],
+    });
+    if (!purified) return null;
+
     // Parse as XML, not HTML, then copy only allowlisted nodes into a new tree.
-    const parsed = new DOMParser().parseFromString(raw, 'application/xml');
+    const parsed = new DOMParser().parseFromString(purified, 'application/xml');
     const root = parsed.documentElement;
 
     if (!root || root.nodeName.toLowerCase() !== 'svg' || parsed.getElementsByTagName('parsererror').length) {
@@ -239,7 +250,7 @@ export function sanitizeIconSvg(raw: string): string | null {
     }
 
     const rebuilt = _rebuildAllowedSvg(root, document.implementation.createDocument(SVG_NS, 'svg', null));
-    if (!rebuilt || rebuilt.nodeName.toLowerCase() !== 'svg') return null;
+    if (!rebuilt || rebuilt.nodeName.toLowerCase() !== 'svg' || rebuilt.children.length === 0) return null;
 
     const prefix = `i${Math.random().toString(36).slice(2, 8)}-`;
     let markup = new XMLSerializer().serializeToString(_standalone(rebuilt));
