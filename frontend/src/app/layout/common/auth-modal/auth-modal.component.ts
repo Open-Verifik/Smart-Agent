@@ -30,6 +30,7 @@ import { SessionService } from 'app/core/services/session.service';
 import { WalletEncryptionService } from 'app/core/services/wallet-encryption.service';
 import { environment } from 'environments/environment';
 import { firstValueFrom } from 'rxjs';
+import { resolveOtpVerifyError } from './auth-modal-otp.util';
 
 // Extend Window interface for MetaMask
 declare global {
@@ -445,7 +446,7 @@ export class AuthModalComponent implements OnDestroy {
   async verifyEmailOtp() {
     const code = this.otpArray().join('');
 
-    if (this.isOtpExpired || code.length !== 6 || !this.validationId()) return;
+    if (this.isLoading() || this.isOtpExpired || code.length !== 6 || !this.validationId()) return;
 
     this.isLoading.set(true);
     this.error.set(null);
@@ -467,7 +468,9 @@ export class AuthModalComponent implements OnDestroy {
         error: (err) => {
           console.error(err);
           this.isLoading.set(false);
-          this.error.set('Invalid Code');
+          const resolved = resolveOtpVerifyError(err);
+          this.errorKey.set(resolved.errorKey);
+          this.error.set(resolved.error);
         },
       });
   }
@@ -620,7 +623,7 @@ export class AuthModalComponent implements OnDestroy {
 
   async verifyPhoneOtp() {
     const code = this.otpArray().join('');
-    if (this.isOtpExpired || code.length !== 6 || !this.validationId()) return;
+    if (this.isLoading() || this.isOtpExpired || code.length !== 6 || !this.validationId()) return;
 
     this.isLoading.set(true);
     this.error.set(null);
@@ -652,7 +655,9 @@ export class AuthModalComponent implements OnDestroy {
         },
         error: (err) => {
           this.isLoading.set(false);
-          this.error.set('Invalid Code');
+          const resolved = resolveOtpVerifyError(err);
+          this.errorKey.set(resolved.errorKey);
+          this.error.set(resolved.error);
         },
       });
   }
@@ -855,6 +860,8 @@ export class AuthModalComponent implements OnDestroy {
       otp_recently_sent: 'authModal.errors.otpRecentlySent',
       phoneValidation_has_expired: 'authModal.errors.otpExpired',
       phone_validation_has_expired: 'authModal.errors.otpExpired',
+      emailValidation_has_expired: 'authModal.errors.otpExpired',
+      email_validation_has_expired: 'authModal.errors.otpExpired',
     };
 
     // Check if message matches an error code
@@ -948,7 +955,6 @@ export class AuthModalComponent implements OnDestroy {
    * After OTP: skip enroll if a passkey already exists; otherwise offer Faster login.
    */
   private async _afterOtpSuccess(tempToken: string): Promise<void> {
-    this._authService.accessToken = tempToken;
     this.pendingPasskeyToken.set(tempToken);
 
     const contact = this._resolveContactForPasskey();
@@ -1041,9 +1047,7 @@ export class AuthModalComponent implements OnDestroy {
   }
 
   private _completeWeb2Login(tempToken: string): void {
-    this._authService.accessToken = tempToken;
-
-    this._authApiService.projectLogin().subscribe({
+    this._authApiService.projectLogin(undefined, tempToken).subscribe({
       next: (loginRes: any) => {
         const realToken = loginRes.data?.accessToken || loginRes.accessToken;
 
@@ -1264,12 +1268,9 @@ export class AuthModalComponent implements OnDestroy {
   }
 
   private async _registerPasskey(token: string, contact: string): Promise<void> {
-    AuthUtils.storeAccessToken(token);
-    this._authService.accessToken = token;
-
     let tokenForVault = token;
     try {
-      const refreshResponse: any = await firstValueFrom(this._authApiService.projectLogin(12));
+      const refreshResponse: any = await firstValueFrom(this._authApiService.projectLogin(12, token));
       const refreshed = refreshResponse?.data?.accessToken || refreshResponse?.accessToken;
       if (refreshed) {
         tokenForVault = refreshed;
@@ -1313,7 +1314,7 @@ export class AuthModalComponent implements OnDestroy {
       },
       identifier,
       payload: payloadString,
-    });
+    }, tokenForVault);
   }
 
   private _resolveClientIdFromToken(token: string): string {
