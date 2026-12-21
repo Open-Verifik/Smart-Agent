@@ -44,7 +44,7 @@
         "handsontable": "^17.0.1",
         "hash-wasm": "^4.12.0",
         "highlight.js": "11.11.1",
-        "lodash-es": "^4.17.23",
+        "lodash-es": "^4.18.1",
         "luxon": "3.5.0",
         "marked": "^17.0.1",
         "ng-apexcharts": "~1.15",
