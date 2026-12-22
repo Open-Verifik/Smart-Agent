@@ -103,9 +103,12 @@ const buildUpstreamHeaders = (ctx, upstreamPath) => {
 	if (ctx.get("x-payment-tx")) headers["x-payment-tx"] = ctx.get("x-payment-tx");
 	if (ctx.get("x-wallet-address")) headers["x-wallet-address"] = ctx.get("x-wallet-address");
 	if (ctx.get("x-payment-amount")) headers["x-payment-amount"] = ctx.get("x-payment-amount");
-	// Never forward raw visitor x-forwarded-for; use the verified client IP.
+	// Never forward raw visitor forwarding headers; use the verified platform client IP.
 	const clientIp = getClientIp(ctx);
-	if (clientIp && clientIp !== "unknown") headers["x-forwarded-for"] = clientIp;
+	if (clientIp && clientIp !== "unknown") {
+		headers["x-verifik-client-ip"] = clientIp;
+		headers["x-forwarded-for"] = clientIp;
+	}
 	if (ctx.get("user-agent")) headers["user-agent"] = ctx.get("user-agent");
 	return headers;
 };
