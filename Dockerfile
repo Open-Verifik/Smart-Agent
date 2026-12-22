@@ -5,7 +5,7 @@ WORKDIR /usr/src/app/frontend
 COPY frontend/package*.json ./
 
 RUN npm install -g @angular/cli@19.2.25 \
-    && npm install --force
+    && npm ci --no-audit --no-fund
 
 WORKDIR /usr/src/app
 
@@ -15,7 +15,7 @@ WORKDIR /usr/src/app
 
 EXPOSE 5555
 
-ENV NODE_OPTIONS="--max-old-space-size=2560"
+ENV NODE_OPTIONS="--max-old-space-size=4096"
 
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
