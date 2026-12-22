@@ -190,7 +190,10 @@
         "smart_links_projects_subtitle": "统一认证链接、二维码与 AI 交接",
         "smart_reports": "SmartReports",
         "smart_reports_subtitle": "PDF 构建器、模板与批量报告",
-        "smart_fleet_live_demo_subtitle": "交互式 2D/3D 验证工作室"
+        "smart_fleet_live_demo_subtitle": "交互式 2D/3D 验证工作室",
+        "review_queue": "审核队列",
+        "review_queue_subtitle": "待人工 KYC 审核与未结工单",
+        "pricing": "定价与方案对比"
     },
     "smartBatchLanding": {
         "authRequiredTitle": "需要登录",
@@ -2244,6 +2247,12 @@
             "step4Desc": "Smart Scan 用于文档提取，状态检查用于 API 健康监控，事件用于服务警报，Smart Reduce 用于图像优化。",
             "step5Title": "积分和计费",
             "step5Desc": "管理您的订阅并添加积分。按验证付费，无需固定订阅。"
+        },
+        "attention": {
+            "title": "需要关注",
+            "pendingReviews": "{{count}} 条人工审核",
+            "openTickets": "{{count}} 个待处理工单",
+            "lowCredits": "余额偏低: ${{amount}}"
         }
     },
     "humanAuthnProjects": {
@@ -14535,5 +14544,181 @@
         "builderBanner": "自定义 PDF 构建器 — 自由拖拽、调整大小并设置样式。",
         "switchToSystem": "使用 Verifik 默认",
         "insufficientCreditsToast": "余额不足，无法使用白标品牌生成此报告（+$1.00 USD）。请充值积分或升级套餐。"
+    },
+    "commandPalette": {
+        "open": "打开命令面板",
+        "trigger": "搜索…",
+        "title": "命令面板",
+        "placeholder": "搜索项目、KYC 记录、模板、API 端点、车队、工单…",
+        "searching": "搜索中…",
+        "empty": "无匹配结果",
+        "emptyHint": "尝试输入项目名称、邮箱、电话、模板、车牌或工单编号。",
+        "navigate": "导航",
+        "select": "打开",
+        "hint": "跨已授权模块实时搜索",
+        "openReviewQueue": "打开审核队列",
+        "toggleTheme": "切换浅色 / 深色主题",
+        "toggleThemeHint": "更改 Smart-Agent 外观模式",
+        "groups": {
+            "projects": "项目",
+            "records": "KYC 记录",
+            "templates": "报告模板",
+            "endpoints": "API 端点",
+            "fleet": "车队资产",
+            "tickets": "支持工单",
+            "pages": "页面",
+            "actions": "快捷操作"
+        }
+    },
+    "reviewQueue": {
+        "eyebrow": "核验与支持运营",
+        "shortcutsHint": "J/K 导航 · Enter 打开 · R 刷新",
+        "title": "审核队列",
+        "subtitle": "按 SLA 等待时长排序汇总所有项目的人工 KYC 审核与未结支持工单。",
+        "refresh": "刷新",
+        "searchPlaceholder": "按姓名、邮箱、电话、项目或状态筛选…",
+        "updated": "已更新",
+        "partialError": "部分队列加载失败：{{sources}}。当前显示可用项目。",
+        "emptyTitle": "全部处理完成",
+        "emptySubtitle": "没有符合当前筛选条件的待处理项。",
+        "justNow": "刚刚",
+        "review": "审核",
+        "kpis": {
+            "all": "待处理总数",
+            "slaRisk": "SLA 风险"
+        },
+        "types": {
+            "kyc": "KYC 审核",
+            "ticket": "工单"
+        },
+        "columns": {
+            "case": "案例",
+            "project": "项目 / 类型",
+            "sla": "等待 / SLA",
+            "submitted": "提交时间",
+            "action": "操作"
+        }
+    },
+    "pricingPage": {
+        "badge": "公开价目表 · 无需销售沟通",
+        "title": "每一次核验，价格透明公开。",
+        "subtitle": "按量付费与 Smart 方案横向对比，覆盖官方名录、OCR、生物活体、KYB 与车队核验。Sandbox 永久 $0.00。",
+        "language": "语言",
+        "billingInterval": "计费周期",
+        "managePlan": "管理方案",
+        "openConsole": "打开控制台",
+        "getStarted": "立即开始",
+        "choosePlan": "选择方案",
+        "startPayg": "充值额度",
+        "currentPlanLabel": "当前方案",
+        "current": "当前",
+        "active": "生效中",
+        "bestValue": "最划算",
+        "payg": "按量付费",
+        "paygHint": "无月度承诺",
+        "listRate": "目录标准价",
+        "includedReqs": "次/月 额度",
+        "estAt": "预估于",
+        "print": "打印 / PDF",
+        "otherCategory": "其他",
+        "plansFallback": "正在显示缓存概要，请刷新以获取实时方案。",
+        "nav": {
+            "plans": "方案",
+            "productRates": "产品费率",
+            "apiCatalog": "API 目录",
+            "faq": "常见问题"
+        },
+        "kpi": {
+            "endpoints": "在线接口",
+            "countries": "覆盖国家",
+            "sandbox": "Sandbox 测试",
+            "validity": "充值有效期"
+        },
+        "estimator": {
+            "title": "估算月度费用",
+            "subtitle": "拖动月调用量滑块，自动高亮总成本最低的 Smart 方案。",
+            "sliderLabel": "预估月度请求量",
+            "recommended": "总成本最低"
+        },
+        "catalog": {
+            "title": "实时 API 价目表",
+            "subtitle": "来自公开目录的实时单价，横向对比全部 Smart 订阅方案。",
+            "searchPlaceholder": "按接口名称、国家、代码或路径搜索...",
+            "allCountries": "全部国家",
+            "allCategories": "全部分类",
+            "clear": "清除",
+            "endpointsLabel": "个接口",
+            "endpointCol": "接口",
+            "showAll": "显示全部接口",
+            "empty": "没有符合筛选条件的接口。",
+            "error": "暂时无法加载实时价格，请稍后重试。"
+        },
+        "footer": {
+            "title": "几分钟内开始核验",
+            "subtitle": "Sandbox 免费测试，随时切换方案，掌握生物隐私控制权。",
+            "comparePlans": "打开方案管理",
+            "cta": "开始接入"
+        },
+        "pillars": {
+            "oneBalanceTitle": "一个余额，全产品通用",
+            "oneBalanceBody": "SmartCheck、SmartEnroll、SmartBusiness、SmartAccess、SmartFleet 与 HumanID 共用同一钱包。",
+            "payCompletedTitle": "仅按完成核验计费",
+            "payCompletedBody": "放弃会话与最多 3 次模糊重拍均为 $0.00，Sandbox 永久免费。",
+            "privacyTitle": "默认隐私优先",
+            "privacyBody": "HumanID 默认不存储任何人脸模板，仅在您主动开启 1:N 存储时生效。"
+        },
+        "featureParityNote": "全部方案解锁相同接口与模块 — 更高方案仅降低单价并提升包含额度。",
+        "saveVsPayg": "节省",
+        "blendedRate": "折合单价",
+        "copied": "已复制",
+        "copyPath": "复制接口路径",
+        "copyJsonFeed": "JSON 数据源",
+        "jsonFeedCopied": "已复制公开 JSON 地址",
+        "sortedAnnouncement": "已按以下方式排序:",
+        "ascending": "升序",
+        "descending": "降序",
+        "mode": {
+            "volume": "月度调用量",
+            "stack": "单次流程估算"
+        },
+        "stack": {
+            "title": "组合您的核验流程",
+            "subtitle": "勾选模块，实时查看按量付费与各 Smart 方案的单次完成总价。",
+            "perCheck": "/次",
+            "modules": {
+                "ocr": "证件 OCR（Scan Agent）",
+                "liveness": "HumanID 活体检测",
+                "faceCompare": "1:1 人脸比对",
+                "govId": "官方证件查询（51+ 国家）",
+                "aml": "全球 AML 与 PEP 筛查",
+                "emailOtp": "邮箱 OTP"
+            }
+        },
+        "faq": {
+            "title": "定价常见问题",
+            "subtitle": "直接透明，无隐藏条款。",
+            "items": [
+                {
+                    "q": "需要联系销售或签年约吗？",
+                    "a": "不需要。可直接在 Sandbox（$0.00）测试，并在控制台随时按量充值或切换 Smart 方案。"
+                },
+                {
+                    "q": "未用完的额度会怎样？",
+                    "a": "充值额度有效期为 12 个月，且全产品通用，不会锁定在单一模块。"
+                },
+                {
+                    "q": "失败、放弃或模糊重拍会扣费吗？",
+                    "a": "不会。仅对已完成核验计费，每次会话包含最多 3 次免费图像质量重拍。"
+                },
+                {
+                    "q": "高阶方案会锁定功能吗？",
+                    "a": "不会。全部方案均开放完整接口与模块，更高方案仅降低单价。"
+                },
+                {
+                    "q": "默认会存储人脸生物信息吗？",
+                    "a": "不会。HumanID 默认无状态加密核验，不存储人脸模板。"
+                }
+            ]
+        }
     }
 }
