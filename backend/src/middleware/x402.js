@@ -184,7 +184,7 @@ module.exports = async (ctx, next) => {
         // Manifest allowlist is evaluated before any credential-shaped bypass.
         // Public bootstrap routes stay reachable without a token. Unlisted paths
         // otherwise require a verified per-client credential (SPA / explorer).
-        if (isPublicPassthroughPath(canonicalCheck.path) || isPublicPassthroughPath(pathToMatch)) {
+        if (isPublicPassthroughPath(canonicalCheck.path, httpMethod) || isPublicPassthroughPath(pathToMatch, httpMethod)) {
             return next();
         }
         const verifiedUnlisted = await verifyPerClientCredential(
