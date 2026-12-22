@@ -190,7 +190,10 @@
         "smart_links_projects_subtitle": "統合認証リンク・QR・AIハンドオフ",
         "smart_reports": "SmartReports",
         "smart_reports_subtitle": "PDFビルダー、テンプレート、バッチ処理",
-        "smart_fleet_live_demo_subtitle": "インタラクティブ 2D/3D 検証スタジオ"
+        "smart_fleet_live_demo_subtitle": "インタラクティブ 2D/3D 検証スタジオ",
+        "review_queue": "審査キュー",
+        "review_queue_subtitle": "手動KYC確認と未解決チケット",
+        "pricing": "料金・プラン比較"
     },
     "smartBatchLanding": {
         "authRequiredTitle": "サインインが必要です",
@@ -2244,6 +2247,12 @@
             "step4Desc": "ドキュメント抽出用Smart Scan、API健全性監視用ステータスチェック、サービスアラート用インシデント、画像最適化用Smart Reduce。",
             "step5Title": "クレジットと請求",
             "step5Desc": "サブスクリプションを管理し、クレジットを追加。固定サブスクリプション不要の検証ごとの支払い。"
+        },
+        "attention": {
+            "title": "要対応",
+            "pendingReviews": "手動確認 {{count}} 件",
+            "openTickets": "未解決チケット {{count}} 件",
+            "lowCredits": "残高低下: ${{amount}}"
         }
     },
     "humanAuthnProjects": {
@@ -14535,5 +14544,181 @@
         "builderBanner": "カスタム PDF ビルダー — ブロックを自由に配置・編集できます。",
         "switchToSystem": "Verifik 標準を使用",
         "insufficientCreditsToast": "ホワイトラベル付きレポート生成に必要なクレジットが不足しています（+$1.00 USD）。クレジットを追加するかプランをアップグレードしてください。"
+    },
+    "commandPalette": {
+        "open": "コマンドパレットを開く",
+        "trigger": "検索…",
+        "title": "コマンドパレット",
+        "placeholder": "プロジェクト、KYC記録、テンプレート、APIエンドポイント、車両、チケットを検索…",
+        "searching": "検索中…",
+        "empty": "一致する結果がありません",
+        "emptyHint": "プロジェクト名、メール、電話番号、テンプレート、ナンバー、チケット番号を試してください。",
+        "navigate": "移動",
+        "select": "開く",
+        "hint": "認可済みモジュールのライブ検索",
+        "openReviewQueue": "審査キューを開く",
+        "toggleTheme": "ライト / ダークテーマ切替",
+        "toggleThemeHint": "Smart-Agentの外観を変更",
+        "groups": {
+            "projects": "プロジェクト",
+            "records": "KYC記録",
+            "templates": "レポートテンプレート",
+            "endpoints": "APIエンドポイント",
+            "fleet": "フリート資産",
+            "tickets": "サポートチケット",
+            "pages": "ページ",
+            "actions": "クイック操作"
+        }
+    },
+    "reviewQueue": {
+        "eyebrow": "本人確認・サポート運用",
+        "shortcutsHint": "J/K 移動 · Enter 開く · R 更新",
+        "title": "審査キュー",
+        "subtitle": "全プロジェクトの手動KYC審査待ち案件と未解決チケットをSLA経過時間順に一覧表示します。",
+        "refresh": "更新",
+        "searchPlaceholder": "氏名、メール、電話、プロジェクト、ステータスで絞り込み…",
+        "updated": "更新時刻",
+        "partialError": "一部のキューを読み込めませんでした: {{sources}}。利用可能な項目を表示しています。",
+        "emptyTitle": "すべて完了",
+        "emptySubtitle": "現在のフィルタに一致する未対応案件はありません。",
+        "justNow": "たった今",
+        "review": "確認",
+        "kpis": {
+            "all": "保留合計",
+            "slaRisk": "SLA超過注意"
+        },
+        "types": {
+            "kyc": "KYC審査",
+            "ticket": "チケット"
+        },
+        "columns": {
+            "case": "案件",
+            "project": "プロジェクト / 種別",
+            "sla": "待機 / SLA",
+            "submitted": "提出日時",
+            "action": "操作"
+        }
+    },
+    "pricingPage": {
+        "badge": "公開料金表 · 営業電話不要",
+        "title": "すべての検証に透明な料金を。",
+        "subtitle": "従量課金と Smart プランを公的レジストリ、OCR、生体認証、KYB、フリートで横並び比較。Sandbox は常に $0.00 です。",
+        "language": "言語",
+        "billingInterval": "請求サイクル",
+        "managePlan": "プラン管理",
+        "openConsole": "コンソールを開く",
+        "getStarted": "はじめる",
+        "choosePlan": "プランを選択",
+        "startPayg": "クレジット購入",
+        "currentPlanLabel": "現在のプラン",
+        "current": "現在",
+        "active": "有効",
+        "bestValue": "おすすめ",
+        "payg": "従量課金",
+        "paygHint": "月額契約なし",
+        "listRate": "標準カタログ価格",
+        "includedReqs": "件/月 含む",
+        "estAt": "概算:",
+        "print": "印刷 / PDF",
+        "otherCategory": "その他",
+        "plansFallback": "キャッシュされた概要を表示中。再読み込みして最新プランを取得してください。",
+        "nav": {
+            "plans": "プラン",
+            "productRates": "製品別料金",
+            "apiCatalog": "API カタログ",
+            "faq": "FAQ"
+        },
+        "kpi": {
+            "endpoints": "公開エンドポイント",
+            "countries": "対応国数",
+            "sandbox": "Sandbox 検証",
+            "validity": "クレジット有効期限"
+        },
+        "estimator": {
+            "title": "月額コストを試算",
+            "subtitle": "想定月間リクエスト数に合わせて最安の Smart プランを強調表示します。",
+            "sliderLabel": "月間リクエスト数（概算）",
+            "recommended": "最安プラン"
+        },
+        "catalog": {
+            "title": "ライブ API 料金表",
+            "subtitle": "公開カタログの最新料金を Smart 各プランで比較できます。",
+            "searchPlaceholder": "エンドポイント・国・コード・パスで検索...",
+            "allCountries": "すべての国",
+            "allCategories": "すべてのカテゴリ",
+            "clear": "クリア",
+            "endpointsLabel": "件",
+            "endpointCol": "エンドポイント",
+            "showAll": "すべて表示",
+            "empty": "条件に一致するエンドポイントはありません。",
+            "error": "現在ライブ料金を取得できません。"
+        },
+        "footer": {
+            "title": "数分で本人確認を開始",
+            "subtitle": "Sandbox で無料テスト。プラン変更はいつでも可能です。",
+            "comparePlans": "プラン管理を開く",
+            "cta": "今すぐ開始"
+        },
+        "pillars": {
+            "oneBalanceTitle": "1つの残高で全製品を利用",
+            "oneBalanceBody": "SmartCheck、SmartEnroll、SmartBusiness、SmartAccess、SmartFleet、HumanID を単一ウォレットで管理。",
+            "payCompletedTitle": "完了した検証のみ課金",
+            "payCompletedBody": "離脱セッションやピンボケによる最大3回の再撮影は $0.00。Sandbox は常に無料。",
+            "privacyTitle": "プライバシー最優先設計",
+            "privacyBody": "HumanID はデフォルトで顔テンプレートを保存しません（1:N 保存はオプトイン）。"
+        },
+        "featureParityNote": "全プランで全エンドポイントとモジュールを利用可能。上位プランは単価を下げ、枠を広げます。",
+        "saveVsPayg": "節約",
+        "blendedRate": "実質単価",
+        "copied": "コピー済",
+        "copyPath": "パスをコピー",
+        "copyJsonFeed": "JSON フィード",
+        "jsonFeedCopied": "公開 JSON URL をコピーしました",
+        "sortedAnnouncement": "並び替え:",
+        "ascending": "昇順",
+        "descending": "降順",
+        "mode": {
+            "volume": "月間ボリューム",
+            "stack": "フロー別試算"
+        },
+        "stack": {
+            "title": "検証フローを試算",
+            "subtitle": "モジュールを切り替えて、従量課金と各 Smart プランの1件あたり合計を比較できます。",
+            "perCheck": "/件",
+            "modules": {
+                "ocr": "書類 OCR（Scan Agent）",
+                "liveness": "HumanID Liveness",
+                "faceCompare": "顔認証比較 1:1",
+                "govId": "公的 ID 照会（51か国以上）",
+                "aml": "グローバル AML・PEP",
+                "emailOtp": "メール OTP"
+            }
+        },
+        "faq": {
+            "title": "よくある質問",
+            "subtitle": "隠れた費用はありません。",
+            "items": [
+                {
+                    "q": "営業電話や年間契約は必要ですか？",
+                    "a": "不要です。Sandbox（$0.00）ですぐ開始し、コンソールから従量課金や Smart プランを選択できます。"
+                },
+                {
+                    "q": "未使用クレジットはどうなりますか？",
+                    "a": "チャージしたクレジットは12か月有効で、すべての Verifik 製品で共通利用できます。"
+                },
+                {
+                    "q": "失敗やピンボケ再撮影は課金されますか？",
+                    "a": "いいえ。完了した検証のみ課金され、最大3回の再撮影は無料です。"
+                },
+                {
+                    "q": "機能は Enterprise 限定ですか？",
+                    "a": "いいえ。全プランで同じ機能にアクセスでき、上位プランは単価が安くなります。"
+                },
+                {
+                    "q": "顔データはデフォルトで保存されますか？",
+                    "a": "いいえ。HumanID はデフォルトで顔テンプレートを保存しません。"
+                }
+            ]
+        }
     }
 }

@@ -190,7 +190,10 @@
         "smart_links_projects_subtitle": "Liens de vérification unifiés, QR et IA",
         "smart_reports": "SmartReports",
         "smart_reports_subtitle": "Éditeur PDF, modèles et lots",
-        "smart_fleet_live_demo_subtitle": "Studio interactif de vérification 2D/3D"
+        "smart_fleet_live_demo_subtitle": "Studio interactif de vérification 2D/3D",
+        "review_queue": "File de révision",
+        "review_queue_subtitle": "KYC manuels et tickets ouverts",
+        "pricing": "Tarifs et comparaison"
     },
     "smartBatchLanding": {
         "authRequiredTitle": "Connexion requise",
@@ -2244,6 +2247,12 @@
             "failedShare": "{{rate}}% failed",
             "global": "Not a country",
             "globalHint": "Email OTP, SMS, Smart Enroll, and other APIs that are not a lookup in one country."
+        },
+        "attention": {
+            "title": "À traiter",
+            "pendingReviews": "{{count}} révision(s) manuelle(s)",
+            "openTickets": "{{count}} ticket(s) ouvert(s)",
+            "lowCredits": "Solde faible : ${{amount}}"
         }
     },
     "humanAuthnProjects": {
@@ -14535,5 +14544,181 @@
         "builderBanner": "Éditeur PDF personnalisé — déplacez et stylisez librement chaque bloc.",
         "switchToSystem": "Utiliser Verifik Défaut",
         "insufficientCreditsToast": "Crédits insuffisants pour générer ce rapport en marque blanche (+1,00 $ USD). Ajoutez des crédits ou changez de forfait."
+    },
+    "commandPalette": {
+        "open": "Ouvrir la palette de commandes",
+        "trigger": "Rechercher…",
+        "title": "Palette de commandes",
+        "placeholder": "Rechercher projets, dossiers KYC, modèles, endpoints API, flotte, tickets…",
+        "searching": "Recherche…",
+        "empty": "Aucun résultat",
+        "emptyHint": "Essayez un nom de projet, e-mail, téléphone, modèle, plaque, endpoint ou ticket #.",
+        "navigate": "Naviguer",
+        "select": "Ouvrir",
+        "hint": "Recherche en direct dans les modules autorisés",
+        "openReviewQueue": "Ouvrir la file de révision",
+        "toggleTheme": "Basculer thème clair / sombre",
+        "toggleThemeHint": "Changer l’apparence de Smart-Agent",
+        "groups": {
+            "projects": "Projets",
+            "records": "Dossiers KYC",
+            "templates": "Modèles de rapport",
+            "endpoints": "Endpoints API",
+            "fleet": "Flotte",
+            "tickets": "Tickets de support",
+            "pages": "Pages",
+            "actions": "Actions rapides"
+        }
+    },
+    "reviewQueue": {
+        "eyebrow": "Opérations de vérification",
+        "shortcutsHint": "J/K naviguer · Entrée ouvrir · R actualiser",
+        "title": "File de révision",
+        "subtitle": "Toutes les vérifications KYC manuelles en attente et tickets ouverts priorisés par délai SLA.",
+        "refresh": "Actualiser",
+        "searchPlaceholder": "Filtrer par nom, e-mail, téléphone, projet ou statut…",
+        "updated": "Mis à jour",
+        "partialError": "Certaines files n’ont pas pu être chargées : {{sources}}. Affichage des éléments disponibles.",
+        "emptyTitle": "Tout est à jour",
+        "emptySubtitle": "Aucune révision en attente ne correspond aux filtres.",
+        "justNow": "à l’instant",
+        "review": "Examiner",
+        "kpis": {
+            "all": "Total en attente",
+            "slaRisk": "SLA à risque"
+        },
+        "types": {
+            "kyc": "Révision KYC",
+            "ticket": "Ticket"
+        },
+        "columns": {
+            "case": "Dossier",
+            "project": "Projet / Type",
+            "sla": "Attente / SLA",
+            "submitted": "Soumis",
+            "action": "Action"
+        }
+    },
+    "pricingPage": {
+        "badge": "Grille publique · Sans appel commercial",
+        "title": "Des tarifs transparents pour chaque contrôle.",
+        "subtitle": "Comparez le paiement à l’usage et les offres Smart côte à côte pour les registres officiels, l’OCR, la biométrie, le KYB et les flottes. Le Sandbox reste à $0.00.",
+        "language": "Langue",
+        "billingInterval": "Cycle de facturation",
+        "managePlan": "Gérer le plan",
+        "openConsole": "Ouvrir la console",
+        "getStarted": "Commencer",
+        "choosePlan": "Choisir ce plan",
+        "startPayg": "Recharger des crédits",
+        "currentPlanLabel": "Votre plan",
+        "current": "Actuel",
+        "active": "Actif",
+        "bestValue": "Meilleur choix",
+        "payg": "À l’usage",
+        "paygHint": "Sans engagement mensuel",
+        "listRate": "Tarifs catalogue",
+        "includedReqs": "requêtes incl./mois",
+        "estAt": "Est. à",
+        "print": "Imprimer / PDF",
+        "otherCategory": "Autres",
+        "plansFallback": "Affichage des tarifs de référence. Rechargez pour actualiser les plans.",
+        "nav": {
+            "plans": "Plans",
+            "productRates": "Tarifs produits",
+            "apiCatalog": "Catalogue API",
+            "faq": "FAQ"
+        },
+        "kpi": {
+            "endpoints": "Endpoints actifs",
+            "countries": "Pays couverts",
+            "sandbox": "Tests Sandbox",
+            "validity": "Validité des crédits"
+        },
+        "estimator": {
+            "title": "Estimez votre budget mensuel",
+            "subtitle": "Ajustez votre volume mensuel pour identifier automatiquement le plan Smart le plus avantageux.",
+            "sliderLabel": "Requêtes mensuelles estimées",
+            "recommended": "Coût total le plus bas"
+        },
+        "catalog": {
+            "title": "Grille tarifaire API en direct",
+            "subtitle": "Tarifs publics actualisés comparés entre tous les plans Smart.",
+            "searchPlaceholder": "Rechercher par endpoint, pays, code ou chemin...",
+            "allCountries": "Tous les pays",
+            "allCategories": "Toutes les catégories",
+            "clear": "Effacer",
+            "endpointsLabel": "endpoints",
+            "endpointCol": "Endpoint",
+            "showAll": "Afficher tous les endpoints",
+            "empty": "Aucun endpoint ne correspond aux filtres.",
+            "error": "Impossible de charger les tarifs en direct pour le moment."
+        },
+        "footer": {
+            "title": "Prêt à vérifier en quelques minutes ?",
+            "subtitle": "Testez gratuitement en Sandbox et changez de plan à tout moment.",
+            "comparePlans": "Gérer mon plan",
+            "cta": "Commencer"
+        },
+        "pillars": {
+            "oneBalanceTitle": "Un solde, tous les produits",
+            "oneBalanceBody": "SmartCheck, SmartEnroll, SmartBusiness, SmartAccess, SmartFleet et HumanID partagent un portefeuille unique.",
+            "payCompletedTitle": "Payez uniquement les contrôles terminés",
+            "payCompletedBody": "Les sessions abandonnées et jusqu’à 3 reprises floues coûtent $0.00. Le Sandbox est toujours gratuit.",
+            "privacyTitle": "Confidentialité par défaut",
+            "privacyBody": "HumanID ne stocke aucun modèle facial sauf activation explicite de l’option 1:N."
+        },
+        "featureParityNote": "Chaque plan débloque tous les endpoints et modules — les offres supérieures réduisent simplement le prix unitaire.",
+        "saveVsPayg": "Économisez",
+        "blendedRate": "Tarif effectif",
+        "copied": "Copié",
+        "copyPath": "Copier le chemin",
+        "copyJsonFeed": "Flux JSON",
+        "jsonFeedCopied": "URL JSON publique copiée",
+        "sortedAnnouncement": "Trié par",
+        "ascending": "croissant",
+        "descending": "décroissant",
+        "mode": {
+            "volume": "Volume mensuel",
+            "stack": "Coût par parcours"
+        },
+        "stack": {
+            "title": "Composez votre parcours KYC",
+            "subtitle": "Activez des modules pour voir la somme exacte par vérification terminée selon chaque offre Smart.",
+            "perCheck": "par contrôle",
+            "modules": {
+                "ocr": "OCR de document (Scan Agent)",
+                "liveness": "HumanID Liveness",
+                "faceCompare": "Comparaison faciale 1:1",
+                "govId": "Registre ID officiel (51+ pays)",
+                "aml": "Filtrage AML & PEP mondial",
+                "emailOtp": "OTP e-mail"
+            }
+        },
+        "faq": {
+            "title": "Questions fréquentes",
+            "subtitle": "Des réponses claires, sans frais cachés.",
+            "items": [
+                {
+                    "q": "Faut-il un appel commercial ou un contrat annuel ?",
+                    "a": "Non. Testez en Sandbox à $0.00, rechargez à l’usage ou choisissez un plan Smart directement dans la console."
+                },
+                {
+                    "q": "Que deviennent les crédits inutilisés ?",
+                    "a": "Les crédits rechargés sont valables 12 mois sur l’ensemble des produits Verifik."
+                },
+                {
+                    "q": "Les échecs ou photos floues sont-ils facturés ?",
+                    "a": "Non. Seuls les contrôles terminés sont facturés, avec jusqu’à 3 reprises gratuites."
+                },
+                {
+                    "q": "Les fonctionnalités sont-elles réservées à Enterprise ?",
+                    "a": "Non. Tous les plans donnent accès aux mêmes modules ; les paliers supérieurs réduisent le coût unitaire."
+                },
+                {
+                    "q": "Les données faciales sont-elles stockées par défaut ?",
+                    "a": "Non. HumanID est sans stockage biométrique par défaut."
+                }
+            ]
+        }
     }
 }

@@ -4,6 +4,23 @@ import { staffPermissionGuard } from 'app/core/permissions';
 export default [
     { path: '', redirectTo: 'smart-scan', pathMatch: 'full' },
     {
+        path: 'review-queue',
+        canActivate: [staffPermissionGuard],
+        data: {
+            permission: {
+                any: [
+                    ['smartEnrollRecords', 'read'],
+                    ['smartEnrollProjects', 'read'],
+                    ['humanAuthn', 'read'],
+                ],
+            },
+        },
+        loadComponent: () =>
+            import('./review-queue/smart-enroll-review-queue.component').then(
+                (m) => m.SmartEnrollReviewQueueComponent
+            ),
+    },
+    {
         path: 'smart-scan',
         canActivate: [staffPermissionGuard],
         data: { permission: { resource: 'smartEnrollScan' } },

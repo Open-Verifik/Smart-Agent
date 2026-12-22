@@ -117,3 +117,28 @@ describe("public /v2/public/app-features GET-only passthrough", () => {
 	});
 });
 
+describe("public /v2/public/pricing-tables/display GET-only passthrough", () => {
+	it("allows exact GET /v2/public/pricing-tables/display without a bearer token", async () => {
+		assert.equal(isPublicPassthroughPath("/v2/public/pricing-tables/display", "GET"), true);
+		const ctx = fakeCtx("GET", "/v2/public/pricing-tables/display");
+		await x402Middleware(ctx, async () => {
+			ctx.called = true;
+		});
+		assert.equal(ctx.called, true);
+		assert.equal(ctx.status, 0);
+	});
+
+	it("blocks non-GET methods on /v2/public/pricing-tables/display", async () => {
+		assert.equal(isPublicPassthroughPath("/v2/public/pricing-tables/display"), false);
+		for (const method of ["POST", "PUT", "PATCH", "DELETE", "HEAD"]) {
+			assert.equal(isPublicPassthroughPath("/v2/public/pricing-tables/display", method), false);
+			const ctx = fakeCtx(method, "/v2/public/pricing-tables/display");
+			await x402Middleware(ctx, async () => {
+				ctx.called = true;
+			});
+			assert.equal(ctx.called, false, method + " must not pass through");
+			assert.equal(ctx.status, 404);
+		}
+	});
+});
+
