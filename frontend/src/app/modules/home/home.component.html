@@ -60,6 +60,48 @@
     @if (isAuthenticated()) {
         <app-home-notification-banners></app-home-notification-banners>
 
+        <!-- Needs Your Attention Triage Strip -->
+        @if (pendingManualReviewsCount() > 0 || openTicketsCount() > 0 || lowCreditsBalance() !== null) {
+            <section
+                class="mb-6 flex flex-wrap items-center gap-2.5 rounded-2xl border border-zinc-200/80 bg-white px-4 py-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+            >
+                <span class="mr-1 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    <mat-icon class="!h-4 !w-4 !text-[16px] text-amber-500">notifications_active</mat-icon>
+                    {{ 'home.attention.title' | transloco }}
+                </span>
+
+                @if (pendingManualReviewsCount() > 0) {
+                    <a
+                        routerLink="/smart-enroll/review-queue"
+                        class="inline-flex h-8 items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 text-xs font-medium text-rose-800 transition-colors hover:bg-rose-100 dark:border-rose-800/70 dark:bg-rose-950/40 dark:text-rose-200"
+                    >
+                        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-rose-500"></span>
+                        <span>{{ 'home.attention.pendingReviews' | transloco: { count: pendingManualReviewsCount() } }}</span>
+                    </a>
+                }
+
+                @if (openTicketsCount() > 0) {
+                    <a
+                        routerLink="/support"
+                        class="inline-flex h-8 items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                    >
+                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-zinc-500">support_agent</mat-icon>
+                        <span>{{ 'home.attention.openTickets' | transloco: { count: openTicketsCount() } }}</span>
+                    </a>
+                }
+
+                @if (lowCreditsBalance() !== null) {
+                    <a
+                        routerLink="/add-credits"
+                        class="inline-flex h-8 items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 text-xs font-medium text-amber-800 transition-colors hover:bg-amber-100 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-200"
+                    >
+                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">account_balance_wallet</mat-icon>
+                        <span>{{ 'home.attention.lowCredits' | transloco: { amount: (lowCreditsBalance() ?? 0).toFixed(2) } }}</span>
+                    </a>
+                }
+            </section>
+        }
+
         <!-- UX-8: Personalized Quick-Launch Strip (when onboardingProfile exists) -->
         @if (personalizedGoalAction(); as goalAction) {
             <section

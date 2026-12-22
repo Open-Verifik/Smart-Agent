@@ -190,7 +190,10 @@
         "smart_links_projects_subtitle": "통합 인증 링크, QR 및 AI 핸드오프",
         "smart_reports": "SmartReports",
         "smart_reports_subtitle": "PDF 빌더, 템플릿 및 일괄 처리",
-        "smart_fleet_live_demo_subtitle": "대화형 2D/3D 검증 스튜디오"
+        "smart_fleet_live_demo_subtitle": "대화형 2D/3D 검증 스튜디오",
+        "review_queue": "검토 대기열",
+        "review_queue_subtitle": "수동 KYC 및 미해결 티켓",
+        "pricing": "요금제 및 비교"
     },
     "smartBatchLanding": {
         "authRequiredTitle": "로그인 필요",
@@ -2244,6 +2247,12 @@
             "step4Desc": "문서 추출용 Smart Scan, API 상태 모니터링용 상태 확인, 서비스 알림용 사고, 이미지 최적화용 Smart Reduce.",
             "step5Title": "크레딧 및 결제",
             "step5Desc": "구독을 관리하고 크레딧을 추가하세요. 고정 구독 없이 검증당 결제."
+        },
+        "attention": {
+            "title": "조치 필요",
+            "pendingReviews": "수동 검토 {{count}}건",
+            "openTickets": "열린 티켓 {{count}}건",
+            "lowCredits": "잔액 부족: ${{amount}}"
         }
     },
     "humanAuthnProjects": {
@@ -14535,5 +14544,181 @@
         "builderBanner": "맞춤 PDF 빌더 — 블록을 자유롭게 배치하고 스타일링하세요.",
         "switchToSystem": "Verifik 기본 사용",
         "insufficientCreditsToast": "화이트라벨 리포트 생성에 필요한 크레딧이 부족합니다 (+$1.00 USD). 크레딧을 추가하거나 요금제를 업그레이드하세요."
+    },
+    "commandPalette": {
+        "open": "명령 팔레트 열기",
+        "trigger": "검색…",
+        "title": "명령 팔레트",
+        "placeholder": "프로젝트, KYC 기록, 템플릿, API 엔드포인트, 차량, 티켓 검색…",
+        "searching": "검색 중…",
+        "empty": "일치하는 결과 없음",
+        "emptyHint": "프로젝트명, 이메일, 전화번호, 템플릿, 번호판, 티켓 번호로 검색해 보세요.",
+        "navigate": "이동",
+        "select": "열기",
+        "hint": "권한 있는 모듈 실시간 검색",
+        "openReviewQueue": "검토 대기열 열기",
+        "toggleTheme": "라이트 / 다크 테마 전환",
+        "toggleThemeHint": "Smart-Agent 화면 테마 변경",
+        "groups": {
+            "projects": "프로젝트",
+            "records": "KYC 기록",
+            "templates": "리포트 템플릿",
+            "endpoints": "API 엔드포인트",
+            "fleet": "플릿 자산",
+            "tickets": "지원 티켓",
+            "pages": "페이지",
+            "actions": "빠른 작업"
+        }
+    },
+    "reviewQueue": {
+        "eyebrow": "인증 및 지원 운영",
+        "shortcutsHint": "J/K 이동 · Enter 열기 · R 새로고침",
+        "title": "검토 대기열",
+        "subtitle": "모든 프로젝트의 수동 KYC 검토 대기 건과 열린 지원 티켓을 SLA 대기 시간순으로 정렬합니다.",
+        "refresh": "새로고침",
+        "searchPlaceholder": "이름, 이메일, 전화번호, 프로젝트 또는 상태로 필터…",
+        "updated": "업데이트",
+        "partialError": "일부 대기열을 불러오지 못했습니다: {{sources}}. 사용 가능한 항목을 표시합니다.",
+        "emptyTitle": "모두 처리 완료",
+        "emptySubtitle": "현재 필터와 일치하는 대기 항목이 없습니다.",
+        "justNow": "방금",
+        "review": "검토",
+        "kpis": {
+            "all": "전체 대기",
+            "slaRisk": "SLA 위험"
+        },
+        "types": {
+            "kyc": "KYC 검토",
+            "ticket": "지원 티켓"
+        },
+        "columns": {
+            "case": "케이스",
+            "project": "프로젝트 / 유형",
+            "sla": "대기 / SLA",
+            "submitted": "제출일",
+            "action": "작업"
+        }
+    },
+    "pricingPage": {
+        "badge": "공개 요금표 · 영업 미팅 불필요",
+        "title": "모든 검증에 투명한 요금을.",
+        "subtitle": "종량제와 Smart 요금제를 공식 레지스트리, OCR, 생체인증, KYB, 플릿 기준으로 나란히 비교하세요. Sandbox는 항상 $0.00입니다.",
+        "language": "언어",
+        "billingInterval": "결제 주기",
+        "managePlan": "요금제 관리",
+        "openConsole": "콘솔 열기",
+        "getStarted": "시작하기",
+        "choosePlan": "요금제 선택",
+        "startPayg": "크레딧 충전",
+        "currentPlanLabel": "현재 요금제",
+        "current": "현재",
+        "active": "활성",
+        "bestValue": "최적가",
+        "payg": "종량제",
+        "paygHint": "월 약정 없음",
+        "listRate": "기본 카탈로그 단가",
+        "includedReqs": "건/월 포함",
+        "estAt": "예상:",
+        "print": "인쇄 / PDF",
+        "otherCategory": "기타",
+        "plansFallback": "캐시된 요금 요약을 표시 중입니다. 새로고침하여 최신 요금제를 확인하세요.",
+        "nav": {
+            "plans": "요금제",
+            "productRates": "제품별 단가",
+            "apiCatalog": "API 카탈로그",
+            "faq": "FAQ"
+        },
+        "kpi": {
+            "endpoints": "라이브 엔드포인트",
+            "countries": "지원 국가",
+            "sandbox": "Sandbox 테스트",
+            "validity": "크레딧 유효기간"
+        },
+        "estimator": {
+            "title": "월간 비용 예상",
+            "subtitle": "예상 월간 호출량을 조정하면 가장 저렴한 Smart 요금제가 표시됩니다.",
+            "sliderLabel": "예상 월간 요청 수",
+            "recommended": "최저 총비용"
+        },
+        "catalog": {
+            "title": "실시간 API 요금표",
+            "subtitle": "공개 카탈로그의 실제 단가를 모든 Smart 요금제와 비교하세요.",
+            "searchPlaceholder": "엔드포인트, 국가, 코드, 경로로 검색...",
+            "allCountries": "모든 국가",
+            "allCategories": "모든 카테고리",
+            "clear": "초기화",
+            "endpointsLabel": "개 엔드포인트",
+            "endpointCol": "엔드포인트",
+            "showAll": "전체 보기",
+            "empty": "필터와 일치하는 엔드포인트가 없습니다.",
+            "error": "현재 실시간 요금을 불러올 수 없습니다."
+        },
+        "footer": {
+            "title": "몇 분 만에 검증을 시작하세요",
+            "subtitle": "Sandbox에서 무료 테스트 후 언제든 요금제를 변경할 수 있습니다.",
+            "comparePlans": "요금제 관리 열기",
+            "cta": "지금 시작"
+        },
+        "pillars": {
+            "oneBalanceTitle": "하나의 잔액, 모든 제품",
+            "oneBalanceBody": "SmartCheck, SmartEnroll, SmartBusiness, SmartAccess, SmartFleet, HumanID가 단일 지갑을 공유합니다.",
+            "payCompletedTitle": "완료된 검증만 과금",
+            "payCompletedBody": "중단된 세션과 흐린 사진 재시도 최대 3회는 $0.00이며 Sandbox는 항상 무료입니다.",
+            "privacyTitle": "기본 프라이버시 보호",
+            "privacyBody": "HumanID는 별도 옵트인 없이는 얼굴 템플릿을 저장하지 않습니다."
+        },
+        "featureParityNote": "모든 요금제가 동일한 엔드포인트와 모듈을 제공합니다. 상위 요금제는 단가를 낮추고 허용량을 늘립니다.",
+        "saveVsPayg": "절감",
+        "blendedRate": "실효 단가",
+        "copied": "복사됨",
+        "copyPath": "경로 복사",
+        "copyJsonFeed": "JSON 피드",
+        "jsonFeedCopied": "공개 JSON URL 복사됨",
+        "sortedAnnouncement": "정렬:",
+        "ascending": "오름차순",
+        "descending": "내림차순",
+        "mode": {
+            "volume": "월간 호출량",
+            "stack": "플로우 단가"
+        },
+        "stack": {
+            "title": "검증 플로우 구성",
+            "subtitle": "모듈을 켜고 꺼서 종량제 및 Smart 요금제별 1건당 정확한 합계를 확인하세요.",
+            "perCheck": "/건",
+            "modules": {
+                "ocr": "문서 OCR (Scan Agent)",
+                "liveness": "HumanID Liveness",
+                "faceCompare": "얼굴 비교 1:1",
+                "govId": "공식 신분증 조회 (51+개국)",
+                "aml": "글로벌 AML & PEP",
+                "emailOtp": "이메일 OTP"
+            }
+        },
+        "faq": {
+            "title": "자주 묻는 질문",
+            "subtitle": "숨겨진 조건 없이 투명하게 안내합니다.",
+            "items": [
+                {
+                    "q": "영업 미팅이나 연간 계약이 필요한가요?",
+                    "a": "아니요. Sandbox($0.00)로 바로 시작하고 콘솔에서 종량제 또는 Smart 요금제를 직접 선택할 수 있습니다."
+                },
+                {
+                    "q": "미사용 크레딧은 어떻게 되나요?",
+                    "a": "충전 크레딧은 12개월간 유효하며 모든 Verifik 제품에서 함께 사용할 수 있습니다."
+                },
+                {
+                    "q": "실패·이탈·흐린 사진 재시도도 과금되나요?",
+                    "a": "아니요. 완료된 검증만 과금되며 최대 3회의 품질 재시도가 무료로 포함됩니다."
+                },
+                {
+                    "q": "상위 요금제에만 기능이 열리나요?",
+                    "a": "아니요. 모든 요금제가 전체 모듈에 접근하며 상위 요금제는 단가만 더 낮아집니다."
+                },
+                {
+                    "q": "생체 데이터는 기본 저장되나요?",
+                    "a": "아니요. HumanID는 기본적으로 얼굴 템플릿을 저장하지 않습니다."
+                }
+            ]
+        }
     }
 }

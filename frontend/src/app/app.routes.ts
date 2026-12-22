@@ -33,6 +33,15 @@ export const appRoutes: Route[] = [
         loadChildren: () => import('app/modules/proposal/proposal.routes').then((m) => m.default),
     },
 
+    // Public transparent pricing & plan comparison table (no auth or shell required)
+    {
+        path: 'pricing',
+        loadComponent: () =>
+            import('app/modules/pricing/pricing-page.component').then(
+                (m) => m.PricingPageComponent
+            ),
+    },
+
     {
         path: 'pay/return',
         loadComponent: () =>
