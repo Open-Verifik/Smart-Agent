@@ -33,7 +33,7 @@ module.exports = async (ctx, next) => {
 
 	const pathToCheck = resolveProxyPath(ctx.path, targetUrlHeader);
 	if (!isSmartReportProtectedPath(pathToCheck)) return next();
-	if (isPublicPassthroughPath(pathToCheck)) return next();
+	if (isPublicPassthroughPath(pathToCheck, ctx.method)) return next();
 
 	const verified = await verifyPerClientCredential(
 		ctx.get("authorization"),
