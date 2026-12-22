@@ -29,6 +29,10 @@ const PUBLIC_EXACT = new Set([
 	"/v2/onboarding",
 ]);
 
+const PUBLIC_GET_EXACT = new Set([
+	"/v2/public/api-status-records",
+]);
+
 const normalizePublicPath = (pathname) => {
 	const canonical = canonicalizePath(pathname, { lowercase: true });
 	if (!canonical.ok) return "";
@@ -51,17 +55,26 @@ const normalizePublicPath = (pathname) => {
 
 /**
  * @param {string} pathname
+ * @param {string} [method]
  * @returns {boolean}
  */
-const isPublicPassthroughPath = (pathname) => {
+const isPublicPassthroughPath = (pathname, method) => {
 	const path = normalizePublicPath(pathname);
 	if (!path) return false;
 	if (PUBLIC_EXACT.has(path)) return true;
+	if (
+		PUBLIC_GET_EXACT.has(path) &&
+		typeof method === "string" &&
+		method.toUpperCase() === "GET"
+	) {
+		return true;
+	}
 	return PUBLIC_PREFIXES.some((prefix) => path === prefix.replace(/\/$/, "") || path.startsWith(prefix.endsWith("/") ? prefix : `${prefix}/`) || path === prefix);
 };
 
 module.exports = {
 	PUBLIC_EXACT,
+	PUBLIC_GET_EXACT,
 	PUBLIC_PREFIXES,
 	isPublicPassthroughPath,
 	normalizePublicPath,
