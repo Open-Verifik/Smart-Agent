@@ -31,6 +31,7 @@ const PUBLIC_EXACT = new Set([
 
 const PUBLIC_GET_EXACT = new Set([
 	"/v2/public/api-status-records",
+	"/v2/public/app-features",
 ]);
 
 const normalizePublicPath = (pathname) => {
