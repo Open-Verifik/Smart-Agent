@@ -1,0 +1,341 @@
+:host {
+    display: block;
+    scroll-padding-top: 5.5rem;
+}
+
+.pricing-root {
+    overflow-anchor: none;
+}
+
+/* State-aware sticky top bar (Modern Web Guidance `state-aware-sticky-headers`) */
+.pricing-topbar-shell {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 40;
+    container-type: scroll-state;
+    container-name: pricing-topbar;
+}
+
+.pricing-topbar {
+    transition: box-shadow 200ms ease, border-color 200ms ease, background-color 200ms ease;
+}
+
+@container pricing-topbar scroll-state(stuck: top) {
+    .pricing-topbar {
+        box-shadow: 0 8px 24px -18px rgb(0 0 0 / 0.28);
+    }
+}
+
+/* Progressive branded select (`appearance: base-select` + `appearance: none` fallback) */
+select.pricing-select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    display: inline-flex;
+    align-items: center;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.55rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem 1rem;
+    padding-block: 0;
+    line-height: 1.25;
+
+    &::-ms-expand {
+        display: none;
+    }
+}
+
+@supports (appearance: base-select) {
+    select.pricing-select,
+    select.pricing-select::picker(select) {
+        appearance: base-select !important;
+    }
+
+    select.pricing-select {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+        background-image: none;
+        padding-inline-end: 0.65rem !important;
+    }
+
+    select.pricing-select::picker-icon {
+        color: rgb(113 113 122);
+        font-size: 0.7rem;
+        margin-inline-start: auto;
+        transition: transform 150ms ease;
+    }
+
+    select.pricing-select:open::picker-icon {
+        transform: rotate(180deg);
+    }
+
+    select.pricing-select::picker(select) {
+        margin-block-start: 0.35rem;
+        padding: 0.35rem;
+        border-radius: 0.75rem;
+        border: 1px solid rgb(228 228 231);
+        background-color: #ffffff;
+        box-shadow: 0 12px 30px -10px rgb(0 0 0 / 0.16);
+    }
+
+    :host-context(.dark) select.pricing-select::picker(select) {
+        border-color: rgb(39 39 42);
+        background-color: rgb(24 24 27);
+        color: rgb(244 244 245);
+    }
+}
+
+/* Scrollable table with scrollability affordance shadows & container queries */
+.pricing-table-wrapper {
+    container-type: inline-size scroll-state;
+    overflow: auto;
+    max-inline-size: 100%;
+    max-block-size: min(680px, 78vh);
+    position: relative;
+
+    &::before,
+    &::after {
+        content: "";
+        display: block;
+        position: sticky;
+        block-size: 0.65rem;
+        z-index: 25;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 200ms ease;
+    }
+
+    &::before {
+        inset-block-start: 0;
+        margin-block-end: -0.65rem;
+        background: radial-gradient(farthest-side at 50% 0, rgb(0 0 0 / 0.1), transparent);
+    }
+
+    &::after {
+        inset-block-end: 0;
+        margin-block-start: -0.65rem;
+        background: radial-gradient(farthest-side at 50% 100%, rgb(0 0 0 / 0.1), transparent);
+    }
+}
+
+@container scroll-state(scrollable: block-start) {
+    .pricing-table-wrapper::before {
+        opacity: 1;
+    }
+}
+
+@container scroll-state(scrollable: block-end) {
+    .pricing-table-wrapper::after {
+        opacity: 1;
+    }
+}
+
+@supports not (container-type: scroll-state) {
+    .pricing-table-wrapper::before,
+    .pricing-table-wrapper::after {
+        animation: pricing-show-shadow linear both;
+        animation-timeline: scroll();
+    }
+
+    .pricing-table-wrapper::before {
+        animation-range: 0 2rem;
+    }
+
+    .pricing-table-wrapper::after {
+        animation-direction: reverse;
+        animation-range: calc(100% - 2rem) 100%;
+    }
+}
+
+@keyframes pricing-show-shadow {
+    to {
+        opacity: 1;
+    }
+}
+
+.pricing-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    thead {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 20;
+    }
+
+    tbody th.pricing-sticky-col {
+        position: sticky;
+        inset-inline-start: 0;
+        z-index: 10;
+    }
+
+    thead th.pricing-sticky-col {
+        position: sticky;
+        inset-inline-start: 0;
+        z-index: 30;
+    }
+
+    thead th:has(> button) {
+        padding: 0;
+    }
+}
+
+.pricing-slider {
+    accent-color: #18181b;
+
+    :host-context(.dark) & {
+        accent-color: #f4f4f5;
+    }
+}
+
+/* Native accessible FAQ accordion (Modern Web Guidance `accordion`) */
+.pricing-faq {
+    details {
+        border-radius: 1rem;
+    }
+
+    summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        cursor: pointer;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &::before {
+            content: "";
+            inline-size: 1rem;
+            block-size: 1rem;
+            flex-shrink: 0;
+            background-color: currentColor;
+            opacity: 0.55;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat center / contain;
+            rotate: -90deg;
+        }
+
+        &:dir(rtl)::before {
+            rotate: 90deg;
+        }
+    }
+
+    details[open] > summary::before {
+        rotate: 0deg;
+        opacity: 0.9;
+    }
+
+    details::details-content {
+        interpolate-size: allow-keywords;
+        overflow: clip;
+        contain: layout;
+    }
+
+    details:not([open])::details-content {
+        block-size: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .pricing-faq summary::before {
+        transition: rotate 200ms ease, opacity 200ms ease;
+    }
+
+    .pricing-faq details::details-content {
+        transition: block-size, content-visibility, display;
+        transition-duration: 240ms;
+        transition-timing-function: ease-in-out;
+        transition-behavior: allow-discrete;
+    }
+}
+
+/* Accessible visually-hidden utility for caption & live sort announcements */
+.sr-only-region {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@container (width < 720px) {
+    .pricing-table,
+    .pricing-table thead,
+    .pricing-table tbody,
+    .pricing-table tr,
+    .pricing-table th,
+    .pricing-table td {
+        display: block;
+    }
+
+    .pricing-table thead {
+        display: none;
+    }
+
+    .pricing-table tr.pricing-category-row {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 15;
+    }
+
+    .pricing-table tr.pricing-data-row {
+        margin-block-end: 0.75rem;
+        border: 1px solid rgb(228 228 231 / 0.9);
+        border-radius: 0.75rem;
+        overflow: hidden;
+    }
+
+    :host-context(.dark) .pricing-table tr.pricing-data-row {
+        border-color: rgb(39 39 42 / 0.9);
+    }
+
+    .pricing-table tbody th.pricing-sticky-col {
+        position: static;
+        border-bottom: 1px solid rgb(228 228 231 / 0.7);
+    }
+
+    :host-context(.dark) .pricing-table tbody th.pricing-sticky-col {
+        border-bottom-color: rgb(39 39 42 / 0.8);
+    }
+
+    .pricing-table td.pricing-price-cell {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-block: 0.5rem;
+        padding-inline: 1rem;
+        border-bottom: 1px dashed rgb(228 228 231 / 0.6);
+
+        &::before {
+            content: attr(data-plan);
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: rgb(113 113 122);
+        }
+
+        &:last-child {
+            border-bottom: 0;
+        }
+    }
+
+    :host-context(.dark) .pricing-table td.pricing-price-cell {
+        border-bottom-color: rgb(39 39 42 / 0.6);
+
+        &::before {
+            color: rgb(161 161 170);
+        }
+    }
+}
+
+@media print {
+    .pricing-table-wrapper {
+        max-block-size: none;
+        overflow: visible;
+    }
+}

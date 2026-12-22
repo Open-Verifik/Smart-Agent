@@ -1,4 +1,5 @@
 import { CommonModule, DOCUMENT } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,6 +10,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FuseConfigService } from '@fuse/services/config/config.service';
 import type { FuseConfig } from '@fuse/services/config/config.types';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { StaffPermissionService } from 'app/core/permissions';
+import { environment } from 'environments/environment';
 import { AppNotificationsService } from 'app/core/notifications/app-notifications.service';
 import { Onboarding, OnboardingService } from 'app/core/services/onboarding.service';
 import { ApexOptions, NgApexchartsModule } from 'ng-apexcharts';
@@ -213,6 +216,11 @@ export class HomeComponent implements OnInit {
     readonly accountEnv = inject(AccountEnvironmentService);
 
     isAuthenticated = signal(false);
+    pendingManualReviewsCount = signal(0);
+    openTicketsCount = signal(0);
+    lowCreditsBalance = signal<number | null>(null);
+    private readonly _homeHttp = inject(HttpClient);
+    private readonly _staffPerms = inject(StaffPermissionService);
     userFirstName = signal('');
     loading = this._homeService.loading;
     dashboardData = this._homeService.dashboardData;
@@ -519,11 +527,50 @@ export class HomeComponent implements OnInit {
             });
 
             this._loadUserData();
+            this._loadAttentionSummary();
         }
 
         this._installApexSvgFix();
 
         this._homeService.fetchStats();
+    }
+
+    private _loadAttentionSummary(): void {
+        const token = typeof localStorage !== 'undefined' ? localStorage.getItem('accessToken') : null;
+        if (!token) return;
+        const headers = { Authorization: `Bearer ${token}` };
+        const apiUrl = environment.apiUrl;
+
+        if (this._staffPerms.canAny([['smartEnrollRecords', 'read'], ['smartEnrollProjects', 'read'], ['humanAuthn', 'read']])) {
+            this._homeHttp
+                .get<{ total?: number; data?: unknown[] }>(`${apiUrl}/v2/app-registrations`, {
+                    headers,
+                    params: { where_status: 'NEEDS_MANUAL_VERIFICATION', perPage: '1', page: '1' },
+                })
+                .pipe(catchError(() => of(null)))
+                .subscribe((res) => {
+                    const count = typeof res?.total === 'number' ? res.total : res?.data?.length ?? 0;
+                    this.pendingManualReviewsCount.set(Math.max(0, count));
+                });
+        }
+
+        if (this._staffPerms.can('supportTickets', 'read')) {
+            this._homeHttp
+                .get<{ total?: number; counts?: { open?: number }; data?: unknown[] }>(`${apiUrl}/v2/support-tickets`, {
+                    headers,
+                    params: { in_status: ['pending', 'progress'], limit: '1', page: '1', countByStatus: 'true' },
+                })
+                .pipe(catchError(() => of(null)))
+                .subscribe((res) => {
+                    const count =
+                        typeof res?.counts?.open === 'number'
+                            ? res.counts.open
+                            : typeof res?.total === 'number'
+                              ? res.total
+                              : res?.data?.length ?? 0;
+                    this.openTicketsCount.set(Math.max(0, count));
+                });
+        }
     }
 
     private _loadUserData(): void {
@@ -553,6 +600,10 @@ export class HomeComponent implements OnInit {
                 const rawName = (user?.name || '').trim();
 
                 this.userFirstName.set(rawName ? rawName.split(/\s+/)[0] : '');
+                const totalCredits = typeof user?.credits === 'number' ? user.credits : null;
+                this.lowCreditsBalance.set(
+                    totalCredits !== null && totalCredits < 25 ? totalCredits : null
+                );
 
                 this.canRecharge.set(typeof user?.canRecharge === 'boolean' ? user.canRecharge : undefined);
                 this.approvalRequestStatus.set(user?.approvalRequestStatus);

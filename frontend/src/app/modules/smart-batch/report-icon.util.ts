@@ -367,7 +367,8 @@ export async function spriteIconSvg(set: ReportIconSet, id: string): Promise<str
 
     svg.innerHTML = node.innerHTML;
 
-    return new XMLSerializer().serializeToString(svg);
+    const rawSvg = new XMLSerializer().serializeToString(svg);
+    return sanitizeIconSvg(rawSvg);
 }
 
 /** Iconify search. Results are `prefix:name` ids. */

@@ -2227,7 +2227,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         const range = selection.getRangeAt(0);
         range.deleteContents();
         const holder = document.createElement('div');
-        holder.innerHTML = html;
+        holder.innerHTML = sanitizePastedHtml(html);
         const frag = document.createDocumentFragment();
         let last: ChildNode | null = null;
         while (holder.firstChild) {

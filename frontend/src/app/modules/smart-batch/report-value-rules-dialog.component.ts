@@ -25,6 +25,7 @@ import {
     sanitizeValueRules,
 } from './report-value-rules.util';
 import { iconSvgToReportImageUrl, scalableImageSrc } from './report-image.util';
+import { sanitizeIconSvg } from './report-icon.util';
 import { ReportIconPickerDialogComponent, ReportIconPickerResult } from './report-icon-picker-dialog.component';
 import { ColorHexFieldComponent } from './color-hex-field.component';
 
@@ -628,7 +629,7 @@ export class ReportValueRulesDialogComponent {
         let safe = this._badgeCache.get(markup);
         if (!safe) {
             if (this._badgeCache.size > 200) this._badgeCache.clear();
-            safe = this._sanitizer.bypassSecurityTrustHtml(markup);
+            safe = this._sanitizer.bypassSecurityTrustHtml(sanitizeIconSvg(markup) ?? '');
             this._badgeCache.set(markup, safe);
         }
         return safe;

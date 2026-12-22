@@ -1,0 +1,43 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.rq-table-wrap {
+    container-type: inline-size;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.rq-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+
+    .col-case {
+        width: auto;
+        min-width: 240px;
+    }
+
+    .col-project {
+        width: 168px;
+    }
+
+    .col-sla {
+        width: 120px;
+    }
+
+    .col-date {
+        width: 128px;
+    }
+
+    .col-actions {
+        width: 128px;
+    }
+}
+
+@container (width < 760px) {
+    .rq-table {
+        min-width: 720px;
+    }
+}
