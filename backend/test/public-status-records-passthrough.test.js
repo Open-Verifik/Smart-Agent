@@ -54,7 +54,8 @@ describe("public /v2/public/api-status-records GET-only passthrough", () => {
 		const denied = [
 			"/v2/public/api-status-records/123",
 			"/v2/public/api-status-records/extra/path",
-			"/v2/public/app-features",
+			"/v2/public/app-features/countries",
+			"/v2/public/app-features/ocr_scan_gpt",
 			"/v2/api-status-records",
 			"/v2/clients/me",
 		];
@@ -84,3 +85,35 @@ describe("public /v2/public/api-status-records GET-only passthrough", () => {
 		assert.equal(headersWithTx.Authorization, undefined);
 	});
 });
+
+describe("public /v2/public/app-features GET-only passthrough", () => {
+	it("allows exact GET /v2/public/app-features without a bearer token", async () => {
+		assert.equal(isPublicPassthroughPath("/v2/public/app-features", "GET"), true);
+		const ctx = fakeCtx("GET", "/v2/public/app-features");
+		await x402Middleware(ctx, async () => {
+			ctx.called = true;
+		});
+		assert.equal(ctx.called, true);
+		assert.equal(ctx.status, 0);
+	});
+
+	it("blocks non-GET methods on /v2/public/app-features", async () => {
+		assert.equal(isPublicPassthroughPath("/v2/public/app-features"), false);
+		for (const method of ["POST", "PUT", "PATCH", "DELETE", "HEAD"]) {
+			assert.equal(isPublicPassthroughPath("/v2/public/app-features", method), false);
+			const ctx = fakeCtx(method, "/v2/public/app-features");
+			await x402Middleware(ctx, async () => {
+				ctx.called = true;
+			});
+			assert.equal(ctx.called, false, method + " must not pass through");
+			assert.equal(ctx.status, 404);
+		}
+	});
+
+	it("never attaches shared service token or payment headers on public app-features passthrough", () => {
+		const ctx = fakeCtx("GET", "/v2/public/app-features", { "x-payment-tx": "0x1234" });
+		const headers = buildUpstreamHeaders(ctx, "/v2/public/app-features");
+		assert.equal(headers.Authorization, undefined);
+	});
+});
+
