@@ -17,6 +17,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterModule } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { sanitizePreviewHtmlDocument } from 'app/core/security/preview-html-sanitize.util';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { UserService } from 'app/core/user/user.service';
 import { Subject, catchError, debounceTime, of, switchMap } from 'rxjs';
@@ -76,8 +77,8 @@ export class SystemDossierStudioComponent implements OnInit {
     readonly trustedPreviewHtml = computed<SafeHtml | null>(() => {
         const raw = this.previewHtml();
         if (!raw) return null;
-        // Rendered inside <iframe sandbox=""> (no scripts, no same-origin); strip any script tag defensively.
-        const safe = raw.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+        // Sandboxed iframe srcdoc. DOM sanitizer strips scripts, event handlers, and unsafe URLs.
+        const safe = sanitizePreviewHtmlDocument(raw);
         return this._sanitizer.bypassSecurityTrustHtml(safe);
     });
     readonly previewLoading = signal<boolean>(false);

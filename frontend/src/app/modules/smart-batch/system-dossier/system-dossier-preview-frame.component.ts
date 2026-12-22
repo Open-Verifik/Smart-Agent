@@ -12,6 +12,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { sanitizePreviewHtmlDocument } from 'app/core/security/preview-html-sanitize.util';
 import { TranslocoModule } from '@jsverse/transloco';
 import { Subject, catchError, debounceTime, of, switchMap } from 'rxjs';
 import { SampleReportData, SmartReportService, SmartReportTemplate } from '../smart-report.service';
@@ -70,7 +71,7 @@ export class SystemDossierPreviewFrameComponent {
     readonly trustedHtml = computed<SafeHtml | null>(() => {
         const raw = this.html();
         if (!raw) return null;
-        const safe = raw.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+        const safe = sanitizePreviewHtmlDocument(raw);
         return this._sanitizer.bypassSecurityTrustHtml(safe);
     });
 

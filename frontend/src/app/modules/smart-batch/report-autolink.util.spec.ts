@@ -45,4 +45,17 @@ describe('report-autolink', () => {
         expect(autolinkHtml('photo.png')).toBe('photo.png');
         expect(hrefForAutolink('notes.txt')).toBeNull();
     });
+
+    it('allows only http, https, mailto, and tel', () => {
+        expect(hrefForAutolink('https://verifika.com/docs')).toBe('https://verifika.com/docs');
+        expect(hrefForAutolink('http://verifika.com/docs')).toBe('http://verifika.com/docs');
+        expect(hrefForAutolink('mailto:anuar@verifika.com')).toBe('mailto:anuar@verifika.com');
+        expect(hrefForAutolink('tel:+15551212')).toBe('tel:+15551212');
+        expect(hrefForAutolink('javascript:alert(1)')).toBeNull();
+        expect(hrefForAutolink('JAVASCRIPT:alert(1)')).toBeNull();
+        expect(hrefForAutolink('vbscript:msgbox(1)')).toBeNull();
+        expect(hrefForAutolink('data:text/html,<script>alert(1)</script>')).toBeNull();
+        expect(hrefForAutolink('java\tscript:alert(1)')).toBeNull();
+        expect(autolinkHtml('see vbscript:msgbox(1) now')).not.toContain('href="vbscript:');
+    });
 });

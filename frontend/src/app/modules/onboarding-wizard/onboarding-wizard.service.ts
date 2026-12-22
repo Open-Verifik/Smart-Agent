@@ -94,24 +94,24 @@ const ALLOWED_FUNNEL_TIERS = new Set<OnboardingRecommendedTierKey>([
  * Generates a random, zero-PII anonymous funnel session identifier (UUID v4).
  * Never derives from email, phone, name, user ID, or IP.
  */
+const uuidFromBytes = (bytes: Uint8Array): string => {
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+};
+
 export function generateOnboardingFunnelSessionId(): string {
-    const cryptoObj = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
-    if (cryptoObj) {
-        if (typeof cryptoObj.randomUUID === 'function') {
-            return cryptoObj.randomUUID();
-        }
-        if (typeof cryptoObj.getRandomValues === 'function') {
-            const bytes = new Uint8Array(16);
-            cryptoObj.getRandomValues(bytes);
-            bytes[6] = (bytes[6] & 0x0f) | 0x40;
-            bytes[8] = (bytes[8] & 0x3f) | 0x80;
-            const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-            return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-        }
+    const cryptoObj = globalThis.crypto;
+    if (typeof cryptoObj?.randomUUID === 'function') {
+        return cryptoObj.randomUUID();
     }
-    const randHex = (len: number) =>
-        Array.from({ length: len }, () => Math.floor(Math.random() * 16).toString(16)).join('');
-    return `${randHex(8)}-${randHex(4)}-4${randHex(3)}-8${randHex(3)}-${randHex(12)}`;
+    if (typeof cryptoObj?.getRandomValues === 'function') {
+        const bytes = new Uint8Array(16);
+        cryptoObj.getRandomValues(bytes);
+        return uuidFromBytes(bytes);
+    }
+    throw new Error('Web Crypto is required to generate an onboarding session id');
 }
 
 /**
