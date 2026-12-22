@@ -2,11 +2,20 @@
  * Sync appFeatures title/description in public/i18n from MDX frontmatter + app-features catalog.
  *
  * Usage (from Smart-Agent/frontend):
- *   node scripts/sync-app-features-i18n-from-docs.mjs [--dry-run] [--only=<regex>] [--locale=en|es|...] [--report=generic-count]
+ *   node scripts/sync-app-features-i18n-from-docs.mjs [--dry-run] [--only=<text>] [--locale=en|es|...] [--report=generic-count]
+ *
+ * `--only` is a case-insensitive literal substring of the doc path, not a regular expression.
  */
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+
+/** Case-insensitive literal path filter. CLI text is never compiled as a regular expression. */
+export const matchesOnlyFilter = (relativePath, onlyText) => {
+    const needle = String(onlyText ?? '').trim();
+    if (!needle) return true;
+    return String(relativePath).toLowerCase().includes(needle.toLowerCase());
+};
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FRONTEND_ROOT = path.resolve(__dirname, '..');
@@ -20,7 +29,7 @@ const getOption = (name) => {
 };
 
 const DRY_RUN = hasFlag('dry-run');
-const ONLY_REGEX = getOption('only') ? new RegExp(getOption('only'), 'i') : null;
+const ONLY_TEXT = getOption('only');
 const LOCALE_FILTER = getOption('locale');
 const REPORT = getOption('report');
 
@@ -192,7 +201,7 @@ const loadMdxByUrl = (locale) => {
     const map = new Map();
     for (const file of walkDocs(root)) {
         const rel = path.relative(root, file);
-        if (ONLY_REGEX && !ONLY_REGEX.test(rel)) continue;
+        if (!matchesOnlyFilter(rel, ONLY_TEXT)) continue;
         const raw = fs.readFileSync(file, 'utf8');
         const url = extractEndpointUrl(raw);
         if (!url) continue;
@@ -309,4 +318,8 @@ const main = () => {
     if (DRY_RUN) console.log('(dry-run — no files written)');
 };
 
-main();
+const invokedDirectly =
+    process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (invokedDirectly) {
+    main();
+}

@@ -31,6 +31,7 @@ import {
     TeamDto,
 } from 'app/core/permissions';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
+import { sanitizePreviewHtmlDocument } from 'app/core/security/preview-html-sanitize.util';
 import { DemoRelatedDocsSectionComponent } from '../smart-enroll/demos/shared/demo-related-docs-section.component';
 import type { DemoRelatedDocItem } from '../smart-enroll/demos/shared/demo-related-docs-section.types';
 import { batchStepFeatureId, batchStepLabel, orderedBatchSteps } from './batch-config-steps.util';
@@ -780,7 +781,7 @@ export class SmartBatchComponent implements OnInit, OnDestroy {
             html$.pipe(take(1)).subscribe({
                 next: (html) => {
                     if (gen !== this._previewGen) return;
-                    const safe = String(html || '').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+                    const safe = sanitizePreviewHtmlDocument(String(html || ''));
                     this.previewHtmlDoc.set(this._sanitizer.bypassSecurityTrustHtml(safe));
                     this.previewLoading.set(false);
                 },

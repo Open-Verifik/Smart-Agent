@@ -38,6 +38,17 @@ const assertNoKeyInUrl = (url) => {
 	assert.doesNotMatch(value, /[?&]key=/);
 };
 
+/** Exact origin + path. A URL that merely contains the token endpoint string is not a match. */
+const isOAuthTokenEndpoint = (url) => {
+	try {
+		const parsed = new URL(String(url));
+		const expected = new URL(TOKEN_URL);
+		return parsed.origin === expected.origin && parsed.pathname === expected.pathname;
+	} catch {
+		return false;
+	}
+};
+
 describe("Gemini API key auth", { concurrency: false }, () => {
 	afterEach(() => {
 		mock.restoreAll();
@@ -95,7 +106,7 @@ describe("Gemini API key auth", { concurrency: false }, () => {
 		for (const call of calls) {
 			assert.equal(call.headers["x-goog-api-key"], API_KEY);
 			assert.equal(call.headers.Authorization, undefined);
-			assert.equal(call.url.includes(TOKEN_URL), false);
+			assert.equal(isOAuthTokenEndpoint(call.url), false);
 		}
 	});
 
@@ -206,7 +217,7 @@ describe("Gemini API key auth", { concurrency: false }, () => {
 
 		assert.equal(seen.headers["x-goog-api-key"], API_KEY);
 		assert.equal(seen.headers.Authorization, undefined);
-		assert.equal(seen.url.includes(TOKEN_URL), false);
+		assert.equal(isOAuthTokenEndpoint(seen.url), false);
 		assert.equal(ctx.status, 503);
 		assert.deepEqual(ctx.body, { error: "Assistant temporarily unavailable" });
 		assert.doesNotMatch(JSON.stringify(ctx.body), /gemini|google|generativelanguage|flash|model|AQ\./i);

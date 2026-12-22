@@ -68,6 +68,7 @@ import {
     OnboardingWizardService,
 } from './onboarding-wizard.service';
 import { OnboardingGateInput } from './onboarding-wizard.types';
+import { isReportsVerifikHref } from './onboarding-wizard.component';
 
 function makeBaseGateInput(overrides: Partial<OnboardingGateInput> = {}): OnboardingGateInput {
     return {
@@ -1126,6 +1127,16 @@ describe('Onboarding Wizard — Zero-PII Anonymous Guest Funnel Telemetry', () =
         const freshA = generateOnboardingFunnelSessionId();
         const freshB = generateOnboardingFunnelSessionId();
         expect(freshA).not.toBe(freshB);
+        const randomSpy = vi.spyOn(Math, 'random').mockImplementation(() => {
+            throw new Error('Math.random must not mint funnel session ids');
+        });
+        try {
+            expect(generateOnboardingFunnelSessionId()).toMatch(
+                /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+            );
+        } finally {
+            randomSpy.mockRestore();
+        }
 
         // Survives throwing / unavailable sessionStorage cleanly without blocking
         const throwingStorage = {
@@ -1359,6 +1370,12 @@ describe('Onboarding Wizard — Zero-PII Anonymous Guest Funnel Telemetry', () =
         expect(componentSrc).toContain("event: 'clicked_smart_enroll'");
         expect(componentSrc).toContain("event: 'clicked_reports_b2c'");
         expect(componentSrc).toContain('https://reports.verifik.co');
+        expect(isReportsVerifikHref('https://reports.verifik.co')).toBe(true);
+        expect(isReportsVerifikHref('https://reports.verifik.co/start?utm_source=smart_agent')).toBe(true);
+        expect(isReportsVerifikHref('https://reports.verifik.co.evil.example')).toBe(false);
+        expect(isReportsVerifikHref('https://evil.example/?next=https://reports.verifik.co')).toBe(false);
+        expect(isReportsVerifikHref('http://reports.verifik.co')).toBe(false);
+        expect(isReportsVerifikHref('javascript:alert(1)')).toBe(false);
     });
 
     it('OnboardingWizardService.trackWizardStartedOnce and trackFunnelEvent fire once per session and swallow errors', () => {
