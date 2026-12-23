@@ -86,6 +86,7 @@
         "create_hint": "将在新标签页中打开。请在其中开启 HumanID。",
         "legacy_face_note": "新项目不再提供不使用 HumanID 的人脸登录。关闭并保存后将无法再次开启。请改用 HumanID 登录。",
         "option_contact_unverified": "注册时不发送验证码",
-        "contact_unverified": "{{name}} 收集邮箱或手机号时不发送验证码，无法证明归本人所有，因此不能用来决定谁可以登录。请在该项目的注册表单中开启邮箱、短信或 WhatsApp 验证码，然后刷新列表。"
+        "contact_unverified": "{{name}} 收集邮箱或手机号时不发送验证码，无法证明归本人所有，因此不能用来决定谁可以登录。请在该项目的注册表单中开启邮箱、短信或 WhatsApp 验证码，然后刷新列表。",
+        "key_note": "保存后，该项目新签发的 HumanID 只能通过 Verifik 登录打开。如果您通过 API 自行打开该项目的 HumanID，请不要在此关联。"
     }
 }

@@ -280,6 +280,12 @@
                                     </p>
                                 }
 
+                                @if (humanIdSourceId) {
+                                    <p class="mt-2 text-xs text-stone-700 dark:text-stone-200" data-testid="human-id-source-key-note">
+                                        {{ t('smartAccessHumanIdSource.key_note') }}
+                                    </p>
+                                }
+
                                 @switch (humanIdSourceState) {
                                     @case ('ready') {
                                         <p

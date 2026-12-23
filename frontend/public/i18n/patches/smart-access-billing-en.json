@@ -86,6 +86,7 @@
         "create_hint": "It opens in a new tab. Turn on HumanID there.",
         "legacy_face_note": "Face sign-in without a HumanID is no longer offered for new projects. If you switch it off and save, it can't be switched on again. Use HumanID sign-in instead.",
         "option_contact_unverified": "no code sent at sign-up",
-        "contact_unverified": "{{name}} asks for an email or a phone without sending a code, so nobody proves they own it and it can't decide who signs in. In that project's sign-up form, turn on a code by email, SMS or WhatsApp, then refresh the list."
+        "contact_unverified": "{{name}} asks for an email or a phone without sending a code, so nobody proves they own it and it can't decide who signs in. In that project's sign-up form, turn on a code by email, SMS or WhatsApp, then refresh the list.",
+        "key_note": "Once you save this, new HumanIDs from that project can only be opened through Verifik sign-in. If you open that project's HumanIDs yourself through the API, do not link it here."
     }
 }

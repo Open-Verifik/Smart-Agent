@@ -268,6 +268,7 @@ describe('AccessLoginMethodsStepComponent - Legacy OpenCV Deprecation', () => {
             expect(el('human-id-source')).not.toBeNull();
             expect(el('human-id-source-select')).not.toBeNull();
             expect(el('human-id-source-missing')).not.toBeNull();
+            expect(el('human-id-source-key-note')).toBeNull();
             expect(el('human-id-source-create')).not.toBeNull();
             expect(component.humanIdSourceBlocking).toBe(true);
         });
@@ -276,6 +277,7 @@ describe('AccessLoginMethodsStepComponent - Legacy OpenCV Deprecation', () => {
             turnOn('ready', 'p1');
 
             expect(el('human-id-source-ready')).not.toBeNull();
+            expect(el('human-id-source-key-note')).not.toBeNull();
             expect(el('human-id-source-missing')).toBeNull();
             expect(component.humanIdSourceBlocking).toBe(false);
         });
