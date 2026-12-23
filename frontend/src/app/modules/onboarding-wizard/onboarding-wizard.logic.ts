@@ -31,6 +31,7 @@ const EXCLUDED_ROUTE_PREFIXES = [
     '/sign-up',
     '/auth',
     '/public',
+    '/pricing',
     '/forgot-password',
     '/reset-password',
     '/bridge',

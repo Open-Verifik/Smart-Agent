@@ -13,7 +13,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { DateTime } from 'luxon';
 import { NgxPrintDirective } from 'ngx-print';
-import { catchError, finalize, forkJoin, of, Subscription } from 'rxjs';
+import { catchError, combineLatest, finalize, forkJoin, of, Subscription } from 'rxjs';
 import { environment } from 'environments/environment';
 import { DataRetentionService } from 'app/core/data-retention/data-retention.service';
 import { manualEraseErrorKey } from 'app/core/data-retention/manual-erase.util';
@@ -293,9 +293,14 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     private _copyIdTimer: ReturnType<typeof setTimeout> | null = null;
 
     private _sub: Subscription | null = null;
+    private _routeSub: Subscription | null = null;
     private _observer: IntersectionObserver | null = null;
     /** fieldLabel() runs per row on every change detection pass; keyed by `lang|field`. */
     private _fieldLabelCache = new Map<string, string>();
+
+    private readonly _queueStorageKey = 'verifik_review_queue_kyc_v1';
+    fromReviewQueue = signal(false);
+    queueItems = signal<Array<{ projectId: string; recordId: string; title: string }>>([]);
 
     @Input() embeddedProjectId = '';
     @Input() embeddedRecordId = '';
@@ -325,17 +330,48 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     compareActionLoading = signal(false);
 
     ngOnInit(): void {
-        this.projectId = this.embeddedProjectId || this._route.snapshot.paramMap.get('projectId') || '';
-        this.businessRecordId = this.businessRecordId || this._route.snapshot.paramMap.get('businessRecordId') || '';
-        this.recordId =
-            this.embeddedRecordId ||
-            this._route.snapshot.paramMap.get('appRegistrationId') ||
-            this._route.snapshot.paramMap.get('recordId') ||
-            '';
-        if (!this.projectId || !this.recordId) {
-            this._router.navigate([this.businessRecordId ? '/smart-business/projects' : '/smart-enroll/projects']);
+        if (this.embeddedProjectId || this.embeddedRecordId) {
+            this.projectId = this.embeddedProjectId;
+            this.businessRecordId = this.businessRecordId || this._route.snapshot.paramMap.get('businessRecordId') || '';
+            this.recordId = this.embeddedRecordId;
+            this._loadCurrentRecord();
             return;
         }
+
+        this._routeSub = combineLatest([this._route.paramMap, this._route.queryParamMap]).subscribe(
+            ([params, queryParams]) => {
+                const nextProjectId = params.get('projectId') || '';
+                const nextRecordId = params.get('appRegistrationId') || params.get('recordId') || '';
+                this.businessRecordId = params.get('businessRecordId') || this.businessRecordId || '';
+                const inQueue = queryParams.get('from') === 'review-queue';
+                this.fromReviewQueue.set(inQueue);
+                if (inQueue) {
+                    this.queueItems.set(this._readQueueSnapshot());
+                } else {
+                    this.queueItems.set([]);
+                }
+
+                if (!nextProjectId || !nextRecordId) {
+                    this._router.navigate([this.businessRecordId ? '/smart-business/projects' : '/smart-enroll/projects']);
+                    return;
+                }
+
+                const changed = nextProjectId !== this.projectId || nextRecordId !== this.recordId;
+                this.projectId = nextProjectId;
+                this.recordId = nextRecordId;
+                if (changed || !this.record()) {
+                    this._loadCurrentRecord();
+                }
+            }
+        );
+    }
+
+    private _loadCurrentRecord(): void {
+        this._sub?.unsubscribe();
+        this._observer?.disconnect();
+        this.loading.set(true);
+        this.errorKey.set(null);
+        this._cdr.markForCheck();
 
         this._sub = forkJoin({
             project: this._projectsService.getProject(this.projectId).pipe(catchError(() => of(null))),
@@ -374,7 +410,68 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
 
     ngOnDestroy(): void {
         this._sub?.unsubscribe();
+        this._routeSub?.unsubscribe();
         this._observer?.disconnect();
+    }
+
+    queuePosition(): number {
+        const idx = this.queueItems().findIndex((item) => item.recordId === this.recordId);
+        return idx >= 0 ? idx + 1 : 0;
+    }
+
+    prevQueueItem(): { projectId: string; recordId: string; title: string } | null {
+        const list = this.queueItems();
+        const idx = list.findIndex((item) => item.recordId === this.recordId);
+        return idx > 0 ? list[idx - 1] : null;
+    }
+
+    nextQueueItem(): { projectId: string; recordId: string; title: string } | null {
+        const list = this.queueItems();
+        const idx = list.findIndex((item) => item.recordId === this.recordId);
+        return idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
+    }
+
+    goToQueueItem(item: { projectId: string; recordId: string } | null): void {
+        if (!item) return;
+        void this._router.navigate(['/smart-enroll/projects', item.projectId, 'records', item.recordId], {
+            queryParams: { from: 'review-queue' },
+        });
+    }
+
+    private _readQueueSnapshot(): Array<{ projectId: string; recordId: string; title: string }> {
+        try {
+            const raw = sessionStorage.getItem(this._queueStorageKey);
+            if (!raw) return [];
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) return [];
+            return parsed.filter(
+                (entry) =>
+                    entry &&
+                    typeof entry.projectId === 'string' &&
+                    typeof entry.recordId === 'string' &&
+                    typeof entry.title === 'string'
+            );
+        } catch {
+            return [];
+        }
+    }
+
+    private _advanceQueueAfterResolve(resolvedRecordId: string): void {
+        const list = this.queueItems();
+        const idx = list.findIndex((item) => item.recordId === resolvedRecordId);
+        const remaining = list.filter((item) => item.recordId !== resolvedRecordId);
+        this.queueItems.set(remaining);
+        try {
+            sessionStorage.setItem(this._queueStorageKey, JSON.stringify(remaining));
+        } catch {
+            // Ignore storage errors
+        }
+        const nextItem = idx >= 0 ? remaining[idx] || remaining[idx - 1] || null : remaining[0] || null;
+        if (nextItem) {
+            this.goToQueueItem(nextItem);
+        } else {
+            void this._router.navigate(['/smart-enroll/review-queue']);
+        }
     }
 
     goBack(): void {
@@ -384,6 +481,10 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
         }
         if (this.businessRecordId) {
             this._router.navigate(['/smart-business/projects', this.projectId, 'records', this.businessRecordId]);
+            return;
+        }
+        if (this.fromReviewQueue()) {
+            this._router.navigate(['/smart-enroll/review-queue']);
             return;
         }
         this._router.navigate(['/smart-enroll/projects', this.projectId, 'records']);
@@ -760,6 +861,9 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
                 );
 
                 this._eventsPanel?.refresh();
+                if (this.fromReviewQueue()) {
+                    this._advanceQueueAfterResolve(r._id);
+                }
             });
     }
 

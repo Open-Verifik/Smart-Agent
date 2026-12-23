@@ -88,7 +88,12 @@
                                     "maximumError": "5MB"
                                 }
                             ],
-                            "outputHashing": "all"
+                            "outputHashing": "all",
+                            "optimization": {
+                                "styles": {
+                                    "inlineCritical": false
+                                }
+                            }
                         },
                         "staging": {
                             "fileReplacements": [
@@ -114,7 +119,12 @@
                                     "maximumError": "5MB"
                                 }
                             ],
-                            "outputHashing": "all"
+                            "outputHashing": "all",
+                            "optimization": {
+                                "styles": {
+                                    "inlineCritical": false
+                                }
+                            }
                         },
                         "development": {
                             "optimization": false,

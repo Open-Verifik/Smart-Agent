@@ -14550,6 +14550,12 @@
             "sla": "Wait / SLA",
             "submitted": "Submitted",
             "action": "Action"
+        },
+        "bar": {
+            "back": "Back to Review Queue",
+            "position": "{{current}} of {{total}}",
+            "prev": "Previous",
+            "next": "Next"
         }
     },
     "pricingPage": {

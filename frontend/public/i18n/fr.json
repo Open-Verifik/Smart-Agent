@@ -14597,6 +14597,12 @@
             "sla": "Attente / SLA",
             "submitted": "Soumis",
             "action": "Action"
+        },
+        "bar": {
+            "back": "Retour à la file de révision",
+            "position": "{{current}} sur {{total}}",
+            "prev": "Précédent",
+            "next": "Suivant"
         }
     },
     "pricingPage": {

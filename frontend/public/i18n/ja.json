@@ -14597,6 +14597,12 @@
             "sla": "待機 / SLA",
             "submitted": "提出日時",
             "action": "操作"
+        },
+        "bar": {
+            "back": "レビューキューに戻る",
+            "position": "{{current}} / {{total}}",
+            "prev": "前へ",
+            "next": "次へ"
         }
     },
     "pricingPage": {
