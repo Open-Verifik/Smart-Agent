@@ -1,5 +1,16 @@
 <!-- Divider -->
-<div
-    class="fuse-vertical-navigation-item-wrapper divider"
-    [ngClass]="item.classes?.wrapper"
-></div>
+@if (item.title) {
+    <div
+        class="nav-section-divider select-none"
+        [ngClass]="item.classes?.wrapper"
+    >
+        <span class="nav-section-divider__label">
+            {{ item.title | transloco }}
+        </span>
+    </div>
+} @else {
+    <div
+        class="fuse-vertical-navigation-item-wrapper divider"
+        [ngClass]="item.classes?.wrapper"
+    ></div>
+}
