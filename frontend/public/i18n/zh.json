@@ -14749,5 +14749,60 @@
                 }
             ]
         }
+    },
+    "smartAccessPromo": {
+        "dismiss": "关闭 SmartAccess 提示",
+        "eyebrow": "SmartAccess",
+        "title": "人每月免费登录",
+        "subtitle": "每月前 {{people}} 人使用通行密钥、魔法链接和单点登录的费用为 $0。需要证明登录的是真人时，可以加上 HumanID。",
+        "pointEveryPlan": "适用于所有套餐，包括按量付费",
+        "pointExtra": "超过 {{people}} 人后，每多一人每月 {{price}}，Smart 套餐更低",
+        "pointCodes": "邮件、短信和 WhatsApp 验证码从您的额度中扣费",
+        "cta": {
+            "setup": "设置 SmartAccess",
+            "plans": "比较套餐"
+        },
+        "humanId": {
+            "heading": "HumanID 登录的两种付费方式",
+            "subheading": "每个项目选择一种，可随时切换。",
+            "recommended": "推荐",
+            "activeUser": {
+                "name": "按活跃用户",
+                "unit": "每人 / 月",
+                "body": "每人每月一个价格，HumanID 验证次数不限。"
+            },
+            "perCheck": {
+                "name": "按次验证",
+                "unit": "每次验证",
+                "body": "每完成一次验证付费一次。适合每月只登录一两次的用户。"
+            }
+        },
+        "example": {
+            "title": "示例：{{people}} 人每月登录 {{signIns}} 次，按量付费",
+            "note": "在这个例子中，按活跃用户每月节省 {{amount}}。每人每月验证 {{equalAt}} 次时两种方式价格相同，从第 {{cheaperFrom}} 次验证起，所有套餐都是按活跃用户更便宜。"
+        },
+        "plans": {
+            "title": "Smart 套餐 HumanID 最高优惠 {{percent}}%",
+            "subtitle": "所有套餐都保留 {{people}} 人的免费额度，同时降低 HumanID 的两种价格和超出部分的每人价格，月费还会以额度返还，可用于任何产品。",
+            "colPlan": "套餐",
+            "colHumanIdDiscount": "HumanID 折扣",
+            "colActiveUser": "按活跃用户 / 月",
+            "colPerCheck": "按次验证",
+            "colExtraPeople": "超过 {{people}} 人后每人",
+            "payg": "按量付费",
+            "off": "优惠 {{percent}}%",
+            "listPrice": "标准价",
+            "footnote": "价格以美元计。Smart Starter 使用按量付费价格。沙盒和演示登录免费。"
+        },
+        "headline": {
+            "freePeople": "SmartAccess 在所有套餐中每月 {{people}} 人免费",
+            "feeBack": "套餐月费以额度返还"
+        },
+        "card": {
+            "perActiveUser": "/ 活跃用户·月",
+            "perCheck": "/ 次验证",
+            "freePeople": "人每月免费使用 SmartAccess",
+            "extraPeople": "之后每人 {{price}}"
+        }
     }
 }

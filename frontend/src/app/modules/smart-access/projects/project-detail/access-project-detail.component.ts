@@ -20,6 +20,8 @@ import {
     isIncompleteSmartAccessWizard,
     resumeStepIndex,
 } from '../setup/smart-access-setup-draft.util';
+import { formatUsd } from 'app/modules/smart-enroll/projects/unified-billing.util';
+import { normalizeHumanIdBilling, readHumanIdUsage, readPeopleUsage } from '../smart-access-billing.util';
 import type {
     AccessProject,
     AuthDeviceRow,
@@ -253,6 +255,18 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
 }`;
 
     flow = computed(() => smartAccessLoginFlow(this.project()));
+
+    /** People signed in this month against the free amount every plan includes. */
+    peopleUsage = computed(() => readPeopleUsage(this.usageSummary()));
+
+    /** HumanID active users, checks and charges of the period (zeros when not reported). */
+    humanIdUsage = computed(() => readHumanIdUsage(this.usageSummary()));
+
+    humanIdSignInOn = computed(() => !!this.flow()?.loginSettings?.allowDirectHumanIdInput);
+
+    humanIdBilling = computed(() => normalizeHumanIdBilling(this.flow()?.loginSettings?.humanIdBilling));
+
+    readonly formatUsd = formatUsd;
 
     incompleteWizard = computed(() => isIncompleteSmartAccessWizard(this.project()));
 
