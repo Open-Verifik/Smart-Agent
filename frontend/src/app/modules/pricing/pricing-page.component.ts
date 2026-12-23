@@ -71,6 +71,7 @@ const INITIAL_VISIBLE_ROWS = 90;
 const NATURAL_COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
 import { HumanIdSpotlightComponent } from 'app/shared/components/humanid-spotlight/humanid-spotlight.component';
+import { SmartAccessPromoComponent } from 'app/modules/subscription-plans/smart-access-promo/smart-access-promo.component';
 
 @Component({
     selector: 'app-pricing-page',
@@ -83,6 +84,7 @@ import { HumanIdSpotlightComponent } from 'app/shared/components/humanid-spotlig
         TranslocoPipe,
         UnifiedPricingMatrixComponent,
         HumanIdSpotlightComponent,
+        SmartAccessPromoComponent,
     ],
     templateUrl: './pricing-page.component.html',
     styleUrl: './pricing-page.component.scss',
@@ -531,6 +533,9 @@ export class PricingPageComponent implements OnInit, OnDestroy {
     getDiscountLabel(plan: NormalizedPublicPlan): string | null {
         return formatDiscountPill(plan.apiDiscount);
     }
+
+    /** Pay-as-you-go unit prices for the card that has no plan behind it. */
+    readonly paygHighlights: UnifiedPlanTierHighlights = resolveUnifiedPlanTierHighlights(null);
 
     getHighlights(plan: NormalizedPublicPlan): UnifiedPlanTierHighlights {
         return resolveUnifiedPlanTierHighlights(plan);

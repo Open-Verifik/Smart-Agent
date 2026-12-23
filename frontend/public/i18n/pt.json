@@ -14749,5 +14749,60 @@
                 }
             ]
         }
+    },
+    "smartAccessPromo": {
+        "dismiss": "Fechar o destaque do SmartAccess",
+        "eyebrow": "SmartAccess",
+        "title": "pessoas entram grátis todo mês",
+        "subtitle": "Passkeys, links mágicos e login único custam $0 para as suas primeiras {{people}} pessoas de cada mês. Adicione o HumanID quando precisar comprovar que quem entra é uma pessoa real.",
+        "pointEveryPlan": "Em todos os planos, incluindo o pagamento por uso",
+        "pointExtra": "Acima de {{people}}, cada pessoa adicional custa {{price}} por mês, e menos nos planos Smart",
+        "pointCodes": "Os códigos por e-mail, SMS e WhatsApp são pagos com os seus créditos",
+        "cta": {
+            "setup": "Configurar o SmartAccess",
+            "plans": "Comparar planos"
+        },
+        "humanId": {
+            "heading": "Duas formas de pagar os logins com HumanID",
+            "subheading": "Você escolhe uma por projeto e pode trocar quando quiser.",
+            "recommended": "Recomendado",
+            "activeUser": {
+                "name": "Por usuário ativo",
+                "unit": "por pessoa / mês",
+                "body": "Um preço por pessoa a cada mês, com verificações HumanID ilimitadas."
+            },
+            "perCheck": {
+                "name": "Por verificação",
+                "unit": "por verificação",
+                "body": "Você paga cada verificação concluída. Indicado para quem entra uma ou duas vezes por mês."
+            }
+        },
+        "example": {
+            "title": "Exemplo: {{people}} pessoas que entram {{signIns}} vezes por mês, no pagamento por uso",
+            "note": "Aqui, por usuário ativo economiza {{amount}} por mês. As duas custam o mesmo com {{equalAt}} verificações por pessoa ao mês, e por usuário ativo fica mais barato a partir da verificação {{cheaperFrom}}, em todos os planos."
+        },
+        "plans": {
+            "title": "Até {{percent}}% de desconto no HumanID com os planos Smart",
+            "subtitle": "Todos os planos mantêm as {{people}} pessoas grátis, reduzem os dois preços do HumanID e o de cada pessoa adicional, e devolvem a mensalidade em créditos para usar em qualquer produto.",
+            "colPlan": "Plano",
+            "colHumanIdDiscount": "Desconto no HumanID",
+            "colActiveUser": "Por usuário ativo / mês",
+            "colPerCheck": "Por verificação",
+            "colExtraPeople": "Cada pessoa acima de {{people}}",
+            "payg": "Pagamento por uso",
+            "off": "{{percent}}% a menos",
+            "listPrice": "Preço de tabela",
+            "footnote": "Preços em USD. O Smart Starter usa os preços do pagamento por uso. Logins em sandbox e em demos são grátis."
+        },
+        "headline": {
+            "freePeople": "{{people}} pessoas por mês grátis no SmartAccess, em todos os planos",
+            "feeBack": "A mensalidade do plano volta em créditos"
+        },
+        "card": {
+            "perActiveUser": "por usuário ativo/mês",
+            "perCheck": "por verificação",
+            "freePeople": "pessoas grátis/mês no SmartAccess",
+            "extraPeople": "depois {{price}} cada"
+        }
     }
 }

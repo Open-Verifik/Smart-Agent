@@ -14749,5 +14749,60 @@
                 }
             ]
         }
+    },
+    "smartAccessPromo": {
+        "dismiss": "Fermer l'annonce SmartAccess",
+        "eyebrow": "SmartAccess",
+        "title": "personnes se connectent gratuitement chaque mois",
+        "subtitle": "Les passkeys, les liens magiques et l'authentification unique coûtent 0 $ pour vos {{people}} premières personnes chaque mois. Ajoutez HumanID quand vous devez prouver qu'une personne réelle se connecte.",
+        "pointEveryPlan": "Sur tous les forfaits, paiement à l'usage compris",
+        "pointExtra": "Au-delà de {{people}}, chaque personne supplémentaire coûte {{price}} par mois, et moins avec les forfaits Smart",
+        "pointCodes": "Les codes par e-mail, SMS et WhatsApp sont payés avec vos crédits",
+        "cta": {
+            "setup": "Configurer SmartAccess",
+            "plans": "Comparer les forfaits"
+        },
+        "humanId": {
+            "heading": "Deux façons de payer les connexions HumanID",
+            "subheading": "Vous en choisissez une par projet et pouvez en changer à tout moment.",
+            "recommended": "Recommandé",
+            "activeUser": {
+                "name": "Par utilisateur actif",
+                "unit": "par personne / mois",
+                "body": "Un prix par personne chaque mois, avec des vérifications HumanID illimitées."
+            },
+            "perCheck": {
+                "name": "Par vérification",
+                "unit": "par vérification",
+                "body": "Vous payez chaque vérification terminée. Adapté aux personnes qui se connectent une ou deux fois par mois."
+            }
+        },
+        "example": {
+            "title": "Exemple : {{people}} personnes qui se connectent {{signIns}} fois par mois, en paiement à l'usage",
+            "note": "Ici, le tarif par utilisateur actif économise {{amount}} par mois. Les deux coûtent le même prix à {{equalAt}} vérifications par personne et par mois, et le tarif par utilisateur actif est moins cher dès la vérification {{cheaperFrom}}, sur tous les forfaits."
+        },
+        "plans": {
+            "title": "Jusqu'à {{percent}} % de réduction sur HumanID avec les forfaits Smart",
+            "subtitle": "Chaque forfait conserve les {{people}} personnes gratuites, réduit les deux prix HumanID et celui de chaque personne supplémentaire, et vous rend votre abonnement mensuel en crédits utilisables sur tous les produits.",
+            "colPlan": "Forfait",
+            "colHumanIdDiscount": "Réduction HumanID",
+            "colActiveUser": "Par utilisateur actif / mois",
+            "colPerCheck": "Par vérification",
+            "colExtraPeople": "Chaque personne au-delà de {{people}}",
+            "payg": "Paiement à l'usage",
+            "off": "−{{percent}} %",
+            "listPrice": "Prix catalogue",
+            "footnote": "Prix en USD. Smart Starter utilise les prix du paiement à l'usage. Les connexions en sandbox et en démo sont gratuites."
+        },
+        "headline": {
+            "freePeople": "{{people}} personnes par mois gratuites sur SmartAccess, sur tous les forfaits",
+            "feeBack": "Votre abonnement vous revient en crédits"
+        },
+        "card": {
+            "perActiveUser": "par utilisateur actif/mois",
+            "perCheck": "par vérification",
+            "freePeople": "personnes gratuites/mois sur SmartAccess",
+            "extraPeople": "puis {{price}} chacune"
+        }
     }
 }

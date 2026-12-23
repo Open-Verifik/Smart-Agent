@@ -266,7 +266,7 @@
                                 </span>
                                 <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-1 dark:border-indigo-800/60 dark:bg-zinc-900/80">
                                     <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-emerald-600 dark:text-emerald-400" aria-hidden="true">verified</mat-icon>
-                                    Zero double-billing MAU waiver for HumanID Active Users
+                                    {{ 'smartAccessPromo.headline.freePeople' | transloco: { people: (smartAccessFreePeople | number: '1.0-0') } }}
                                 </span>
                                 <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-1 tabular-nums dark:border-indigo-800/60 dark:bg-zinc-900/80">
                                     <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-blue-600 dark:text-blue-400" aria-hidden="true">event_available</mat-icon>
@@ -1227,6 +1227,33 @@
                     </div>
                 </section>
 
+                <!-- SmartAccess and HumanID plan discounts headline -->
+                <div
+                    *ngIf="!loadingPlans && !showApiBreakdown"
+                    data-testid="plan-discounts-headline"
+                    class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/95 via-blue-50/85 to-violet-50/90 px-5 py-3 text-indigo-950 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-blue-950/40 dark:to-violet-950/45 dark:text-indigo-100"
+                >
+                    <span
+                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white"
+                    >
+                        <mat-icon class="!h-4 !w-4 !text-[16px] !text-current" aria-hidden="true">sell</mat-icon>
+                    </span>
+                    <p class="m-0 min-w-0 flex-1 text-sm leading-5">
+                        <strong class="font-semibold">{{
+                            'smartAccessPromo.plans.title'
+                                | transloco: { percent: maxHumanIdDiscountPercent }
+                        }}</strong>
+                        <span class="tabular-nums">
+                            ·
+                            {{
+                                'smartAccessPromo.headline.freePeople'
+                                    | transloco: { people: (smartAccessFreePeople | number: '1.0-0') }
+                            }}
+                            · {{ 'smartAccessPromo.headline.feeBack' | transloco }}
+                        </span>
+                    </p>
+                </div>
+
                 <!-- Plans Grid -->
                 <div
                     #plansExploreAnchor
@@ -1435,7 +1462,7 @@
                                                               }
                                                 }}</span>
                                             </li>
-                                            <li class="flex items-start gap-2">
+                                            <li class="flex items-start gap-2" data-testid="plan-card-humanid">
                                                 <span
                                                     class="flex h-4 w-4 shrink-0 items-center justify-center text-blue-600 dark:text-blue-400"
                                                 >
@@ -1446,12 +1473,22 @@
                                                     >
                                                 </span>
                                                 <span class="leading-4 tabular-nums">
-                                                    <strong class="font-semibold text-zinc-900 dark:text-white">{{ tier.humanIdPrice }}</strong> HumanID
-                                                    · <strong class="font-semibold text-zinc-900 dark:text-white">{{ tier.scanAgentPrice }}</strong>
-                                                    Scan Agent OCR
+                                                    HumanID
+                                                    <strong class="font-semibold text-zinc-900 dark:text-white">{{ tier.humanIdActiveUserPrice }}</strong>
+                                                    {{ 'smartAccessPromo.card.perActiveUser' | transloco }} ·
+                                                    <strong class="font-semibold text-zinc-900 dark:text-white">{{ tier.humanIdPrice }}</strong>
+                                                    {{ 'smartAccessPromo.card.perCheck' | transloco }}
+                                                    <span
+                                                        *ngIf="tier.humanIdDiscountPercent > 0"
+                                                        class="ml-0.5 inline-flex whitespace-nowrap rounded-full border border-emerald-200/90 bg-emerald-50 px-1.5 py-px text-[10px] font-bold text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+                                                        >{{
+                                                            'smartAccessPromo.plans.off'
+                                                                | transloco: { percent: tier.humanIdDiscountPercent }
+                                                        }}</span
+                                                    >
                                                 </span>
                                             </li>
-                                            <li class="flex items-start gap-2">
+                                            <li class="flex items-start gap-2" data-testid="plan-card-smart-access">
                                                 <span
                                                     class="flex h-4 w-4 shrink-0 items-center justify-center text-indigo-600 dark:text-indigo-400"
                                                 >
@@ -1462,8 +1499,37 @@
                                                     >
                                                 </span>
                                                 <span class="leading-4 tabular-nums">
-                                                    <strong class="font-semibold text-zinc-900 dark:text-white">{{ tier.freeMauLabel }}</strong>
-                                                    SmartAccess / mo
+                                                    <strong class="font-semibold text-zinc-900 dark:text-white">{{
+                                                        tier.freePeoplePerMonth | number: '1.0-0'
+                                                    }}</strong>
+                                                    {{ 'smartAccessPromo.card.freePeople' | transloco }} ·
+                                                    {{
+                                                        'smartAccessPromo.card.extraPeople'
+                                                            | transloco: { price: tier.extraPersonPrice }
+                                                    }}
+                                                    <span
+                                                        *ngIf="tier.extraPersonDiscountPercent > 0"
+                                                        class="ml-0.5 inline-flex whitespace-nowrap rounded-full border border-emerald-200/90 bg-emerald-50 px-1.5 py-px text-[10px] font-bold text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+                                                        >{{
+                                                            'smartAccessPromo.plans.off'
+                                                                | transloco: { percent: tier.extraPersonDiscountPercent }
+                                                        }}</span
+                                                    >
+                                                </span>
+                                            </li>
+                                            <li class="flex items-start gap-2">
+                                                <span
+                                                    class="flex h-4 w-4 shrink-0 items-center justify-center text-blue-600 dark:text-blue-400"
+                                                >
+                                                    <mat-icon
+                                                        class="!h-4 !w-4 !text-[15px] !leading-none"
+                                                        aria-hidden="true"
+                                                        >document_scanner</mat-icon
+                                                    >
+                                                </span>
+                                                <span class="leading-4 tabular-nums">
+                                                    <strong class="font-semibold text-zinc-900 dark:text-white">{{ tier.scanAgentPrice }}</strong>
+                                                    Scan Agent OCR
                                                 </span>
                                             </li>
                                         </ul>
@@ -1538,6 +1604,12 @@
                         </div>
                     </ng-container>
                 </div>
+
+                <!-- SmartAccess promotion and per-plan discount table -->
+                <smart-access-promo
+                    *ngIf="!loadingPlans && !showApiBreakdown"
+                    [showPlansLink]="false"
+                ></smart-access-promo>
 
                 <!-- Back nav -->
                 <div *ngIf="currentSubscription" class="flex justify-center pt-2">

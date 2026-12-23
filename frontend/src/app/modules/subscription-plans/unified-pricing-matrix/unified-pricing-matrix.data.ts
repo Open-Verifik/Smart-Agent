@@ -178,7 +178,7 @@ export const UNIFIED_PRICING_TABLES: Record<UnifiedPricingTab, UnifiedPricingRow
         {
             label: 'HumanID Active User w/ Liveness (Unlimited checks/mo · waives SmartAccess MAU)',
             code: 'human-id-active-user',
-            badge: '2+ checks/mo saves',
+            badge: 'Cheaper from the 3rd check/mo',
             payg: '$0.200/mo',
             basic: '$0.190/mo',
             plus: '$0.170/mo',
@@ -334,14 +334,15 @@ export const UNIFIED_PRICING_TABLES: Record<UnifiedPricingTab, UnifiedPricingRow
     access: [
         {
             label: 'Free Monthly Active Users (MAU) Included',
-            payg: '500 / mo',
-            basic: '1,000 / mo',
-            plus: '2,500 / mo',
-            business: '5,000 / mo',
-            enterprise: '10,000 / mo',
+            badge: 'Every plan',
+            payg: '50,000 / mo',
+            basic: '50,000 / mo',
+            plus: '50,000 / mo',
+            business: '50,000 / mo',
+            enterprise: '50,000 / mo',
         },
         {
-            label: 'Active User (MAU) beyond free tier (waived if HumanID Active User)',
+            label: 'Active User (MAU) beyond the free 50,000 (waived if HumanID Active User)',
             code: 'smart_access_mau',
             badge: 'Zero double-billing',
             payg: '$0.020',

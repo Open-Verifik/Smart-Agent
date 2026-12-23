@@ -443,7 +443,7 @@ describe('Onboarding Wizard — Tier Recommendation, v4 Pricing & Workspace Rout
             api: '$0.30',
             kyc: '$0.200',
             human: '$0.100',
-            mau: '500 free MAU',
+            mau: '50,000 free MAU',
         });
 
         expect(mapVolumeCountToBucket(1500)).toBe('500_to_2500');
@@ -455,7 +455,7 @@ describe('Onboarding Wizard — Tier Recommendation, v4 Pricing & Workspace Rout
             api: '$0.20',
             kyc: '$0.155',
             human: '$0.085',
-            mau: '2,500 free MAU',
+            mau: '50,000 free MAU',
         });
 
         expect(mapVolumeCountToBucket(5000)).toBe('2500_to_10000');
@@ -467,7 +467,7 @@ describe('Onboarding Wizard — Tier Recommendation, v4 Pricing & Workspace Rout
             api: '$0.15',
             kyc: '$0.130',
             human: '$0.075',
-            mau: '5,000 free MAU',
+            mau: '50,000 free MAU',
         });
 
         expect(mapVolumeCountToBucket(15000)).toBe('over_10000');
@@ -479,7 +479,7 @@ describe('Onboarding Wizard — Tier Recommendation, v4 Pricing & Workspace Rout
             api: '$0.10',
             kyc: '$0.105',
             human: '$0.070',
-            mau: '10,000 free MAU',
+            mau: '50,000 free MAU',
         });
     });
 
