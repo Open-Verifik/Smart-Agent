@@ -10055,7 +10055,14 @@
             "zelf-proof-liveness-active-user": "HumanID 라이브니스 (활성 사용자)",
             "zelf-proof-encrypt-qr": "HumanID QR 암호화",
             "zelf-proof-decrypt": "HumanID 복호화",
-            "zelf-proof-preview": "HumanID 미리보기"
+            "zelf-proof-preview": "HumanID 미리보기",
+            "human-ids": "HumanID 암호화",
+            "human-id-encrypt-qr": "HumanID QR 암호화",
+            "human-id-active-user": "HumanID 라이브니스 (활성 사용자)",
+            "human-id-decrypt": "HumanID 복호화",
+            "human-id-preview": "HumanID 미리보기",
+            "human-id-liveness-active-user": "HumanID 라이브니스 (활성 사용자)",
+            "human-id-liveness-one-time": "HumanID 원타임 라이브니스"
         },
         "close": "닫기"
     },

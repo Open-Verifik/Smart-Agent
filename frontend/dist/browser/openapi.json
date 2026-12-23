@@ -10416,7 +10416,7 @@
           "Data",
           "Global"
         ],
-        "operationId": "zelf-proof-encrypt-qr",
+        "operationId": "human-id-encrypt-qr",
         "summary": "Global - Encrypt HumanID QR",
         "description": "Create a HumanID and return it as a QR code image",
         "x-payment-info": {
@@ -10618,7 +10618,7 @@
           "Data",
           "Global"
         ],
-        "operationId": "zelf-proof-preview",
+        "operationId": "human-id-preview",
         "summary": "Global - Preview HumanID",
         "description": "Preview public data from a HumanID without decrypting private metadata",
         "x-payment-info": {
