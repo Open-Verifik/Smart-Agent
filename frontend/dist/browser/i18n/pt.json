@@ -193,6 +193,9 @@
         "smart_fleet_live_demo_subtitle": "Estúdio interativo de verificação 2D/3D",
         "review_queue": "Fila de revisão",
         "review_queue_subtitle": "KYC manual pendente e tickets abertos",
+        "smart_enroll_section_documents": "Documentos e OCR",
+        "smart_enroll_section_developers": "Demos e desenvolvedores",
+        "smart_enroll_section_biometrics": "Diretório biométrico",
         "pricing": "Preços e comparação"
     },
     "smartBatchLanding": {
