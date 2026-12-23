@@ -11,6 +11,8 @@ export interface HumanIdSourceOption {
     humanIdOn: boolean;
     /** Sign-up proves the email or the phone with a code, so sign-in can rely on it. */
     verifiesContact: boolean;
+    /** The project accepts a fixed test code, so nothing entered there proves who a person is. */
+    demoMode: boolean;
 }
 
 /**
@@ -18,6 +20,7 @@ export interface HumanIdSourceOption {
  * - `ready`: the chosen project is live and issues HumanIDs.
  * - `missing`: no project chosen.
  * - `human_id_off`: the chosen project does not issue HumanIDs yet.
+ * - `demo_mode`: the chosen project is in demo mode and accepts a fixed code.
  * - `contact_unverified`: the chosen project's sign-up sends no code to an email or a phone.
  * - `inactive`: the chosen project is not live.
  * - `unknown`: the projects could not be listed, so the chosen one can't be checked here.
@@ -27,6 +30,7 @@ export type HumanIdSourceState =
     | 'ready'
     | 'missing'
     | 'human_id_off'
+    | 'demo_mode'
     | 'contact_unverified'
     | 'inactive'
     | 'unknown';
@@ -64,11 +68,12 @@ export const toHumanIdSourceOptions = (projects: EnrollProject[] | null | undefi
             active: flow.status === 'active',
             humanIdOn: flow.humanAuthn?.enabled === true,
             verifiesContact: verifiesContactWithCode(flow.signUpForm),
+            demoMode: (project as { demoMode?: unknown }).demoMode === true,
         });
     }
 
     const rank = (option: HumanIdSourceOption): number =>
-        (option.humanIdOn ? 0 : 4) + (option.verifiesContact ? 0 : 2) + (option.active ? 0 : 1);
+        (option.humanIdOn ? 0 : 4) + (option.verifiesContact && !option.demoMode ? 0 : 2) + (option.active ? 0 : 1);
 
     return options.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
 };
@@ -102,7 +107,7 @@ export const pickHumanIdSourceId = (
     const linkedIds = linked.map((lp) => lp.project);
     const linkedOptions = options.filter((option) => linkedIds.includes(option.id));
     const fromOptions =
-        linkedOptions.find((option) => option.humanIdOn && option.verifiesContact) ??
+        linkedOptions.find((option) => option.humanIdOn && option.verifiesContact && !option.demoMode) ??
         linkedOptions.find((option) => option.humanIdOn) ??
         linkedOptions[0];
     if (fromOptions) return fromOptions.id;
@@ -141,6 +146,7 @@ export const resolveHumanIdSourceState = (
     const selected = options.find((option) => option.id === selectedId);
     if (!selected) return 'missing';
     if (!selected.humanIdOn) return 'human_id_off';
+    if (selected.demoMode) return 'demo_mode';
     if (!selected.verifiesContact) return 'contact_unverified';
     if (!selected.active) return 'inactive';
 
@@ -149,4 +155,8 @@ export const resolveHumanIdSourceState = (
 
 /** States that stop a sign-in project from moving on with HumanID sign-in on. */
 export const isHumanIdSourceBlocking = (state: HumanIdSourceState): boolean =>
-    state === 'missing' || state === 'human_id_off' || state === 'contact_unverified' || state === 'inactive';
+    state === 'missing' ||
+    state === 'human_id_off' ||
+    state === 'demo_mode' ||
+    state === 'contact_unverified' ||
+    state === 'inactive';

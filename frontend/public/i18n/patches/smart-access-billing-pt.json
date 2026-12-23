@@ -87,6 +87,8 @@
         "legacy_face_note": "O login com rosto sem HumanID não é mais oferecido em projetos novos. Se você desativar e salvar, não será possível ativar de novo. Use o login com HumanID.",
         "option_contact_unverified": "sem código no cadastro",
         "contact_unverified": "{{name}} pede um e-mail ou um telefone sem enviar um código, então ninguém prova que é o dono e ele não serve para decidir quem entra. No formulário de cadastro desse projeto, ative um código por e-mail, SMS ou WhatsApp e depois atualize a lista.",
-        "key_note": "Depois de salvar, os novos HumanIDs desse projeto só poderão ser abertos pelo login da Verifik. Se você abre os HumanIDs desse projeto por conta própria pela API, não o vincule aqui."
+        "key_note": "Depois de salvar, os novos HumanIDs desse projeto só poderão ser abertos pelo login da Verifik. Se você abre os HumanIDs desse projeto por conta própria pela API, não o vincule aqui.",
+        "option_demo_mode": "modo demo",
+        "demo_mode": "{{name}} está em modo demo, em que um código de teste fixo é aceito no lugar de um real, então não serve para decidir quem entra. Desative o modo demo nesse projeto e depois atualize a lista."
     }
 }

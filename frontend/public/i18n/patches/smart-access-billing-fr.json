@@ -87,6 +87,8 @@
         "legacy_face_note": "La connexion par visage sans HumanID n'est plus proposée pour les nouveaux projets. Si vous la désactivez et enregistrez, elle ne pourra plus être réactivée. Utilisez la connexion avec HumanID.",
         "option_contact_unverified": "aucun code à l'inscription",
         "contact_unverified": "{{name}} demande un e-mail ou un téléphone sans envoyer de code : personne ne prouve qu'il lui appartient, il ne peut donc pas servir à décider qui se connecte. Dans le formulaire d'inscription de ce projet, activez un code par e-mail, SMS ou WhatsApp, puis actualisez la liste.",
-        "key_note": "Une fois enregistré, les nouveaux HumanID de ce projet ne pourront être ouverts que via la connexion Verifik. Si vous ouvrez vous-même les HumanID de ce projet via l'API, ne le liez pas ici."
+        "key_note": "Une fois enregistré, les nouveaux HumanID de ce projet ne pourront être ouverts que via la connexion Verifik. Si vous ouvrez vous-même les HumanID de ce projet via l'API, ne le liez pas ici.",
+        "option_demo_mode": "mode démo",
+        "demo_mode": "{{name}} est en mode démo, où un code de test fixe est accepté à la place d'un vrai code : il ne peut donc pas servir à décider qui se connecte. Désactivez le mode démo dans ce projet, puis actualisez la liste."
     }
 }

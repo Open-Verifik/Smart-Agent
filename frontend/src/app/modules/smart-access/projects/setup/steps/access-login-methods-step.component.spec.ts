@@ -241,9 +241,10 @@ describe('AccessLoginMethodsStepComponent - Legacy OpenCV Deprecation', () => {
         const turnOn = (state: string, sourceId: string | null = null): void => {
             loginSettings.get('humanId')?.setValue(true);
             fixture.componentRef.setInput('humanIdSources', [
-                { id: 'p1', name: 'Onboarding', active: true, humanIdOn: true, verifiesContact: true },
-                { id: 'p2', name: 'No HumanID', active: true, humanIdOn: false, verifiesContact: true },
-                { id: 'p3', name: 'No code', active: true, humanIdOn: true, verifiesContact: false },
+                { id: 'p1', name: 'Onboarding', active: true, humanIdOn: true, verifiesContact: true, demoMode: false },
+                { id: 'p2', name: 'No HumanID', active: true, humanIdOn: false, verifiesContact: true, demoMode: false },
+                { id: 'p3', name: 'No code', active: true, humanIdOn: true, verifiesContact: false, demoMode: false },
+                { id: 'p4', name: 'Demo', active: true, humanIdOn: true, verifiesContact: true, demoMode: true },
             ]);
             fixture.componentRef.setInput('humanIdSourceId', sourceId);
             fixture.componentRef.setInput('humanIdSourceState', state);
@@ -286,6 +287,13 @@ describe('AccessLoginMethodsStepComponent - Legacy OpenCV Deprecation', () => {
             turnOn('human_id_off', 'p2');
 
             expect(el('human-id-source-off')).not.toBeNull();
+            expect(component.humanIdSourceBlocking).toBe(true);
+        });
+
+        it('explains when the chosen project is in demo mode', () => {
+            turnOn('demo_mode', 'p4');
+
+            expect(el('human-id-source-demo')).not.toBeNull();
             expect(component.humanIdSourceBlocking).toBe(true);
         });
 

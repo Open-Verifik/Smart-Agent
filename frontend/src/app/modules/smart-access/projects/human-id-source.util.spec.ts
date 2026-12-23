@@ -20,12 +20,19 @@ const project = (id: string, name: string, flow: Record<string, unknown> | null)
             : [],
     }) as unknown as EnrollProject;
 
-const option = (id: string, humanIdOn: boolean, active = true, verifiesContact = true): HumanIdSourceOption => ({
+const option = (
+    id: string,
+    humanIdOn: boolean,
+    active = true,
+    verifiesContact = true,
+    demoMode = false
+): HumanIdSourceOption => ({
     id,
     name: id,
     humanIdOn,
     active,
     verifiesContact,
+    demoMode,
 });
 
 describe('toHumanIdSourceOptions', () => {
@@ -37,7 +44,7 @@ describe('toHumanIdSourceOptions', () => {
         ]);
 
         expect(options.map((o) => o.id)).toEqual(['p-ready', 'p-draft', 'p-off']);
-        expect(options[0]).toEqual({ id: 'p-ready', name: 'Zeta', active: true, humanIdOn: true, verifiesContact: true });
+        expect(options[0]).toEqual({ id: 'p-ready', name: 'Zeta', active: true, humanIdOn: true, verifiesContact: true, demoMode: false });
     });
 
     it('leaves out business projects and projects with no sign-up flow', () => {
@@ -154,7 +161,7 @@ describe('resolveHumanIdSourceState', () => {
 
 describe('isHumanIdSourceBlocking', () => {
     it('blocks only when HumanID sign-in is on and no project can issue the HumanIDs', () => {
-        expect(['missing', 'human_id_off', 'contact_unverified', 'inactive'].every((s) => isHumanIdSourceBlocking(s as never))).toBe(true);
+        expect(['missing', 'human_id_off', 'demo_mode', 'contact_unverified', 'inactive'].every((s) => isHumanIdSourceBlocking(s as never))).toBe(true);
         expect(['off', 'ready', 'unknown'].some((s) => isHumanIdSourceBlocking(s as never))).toBe(false);
     });
 });
@@ -187,5 +194,25 @@ describe('sign-up that proves a contact', () => {
         ];
 
         expect(pickHumanIdSourceId(linked, options)).toBe('proves');
+    });
+});
+
+describe('a project in demo mode', () => {
+    it('is blocked, and a linked project that is not in demo mode is preferred', () => {
+        const [demo] = toHumanIdSourceOptions([
+            {
+                ...project('demo', 'Demo', { target: 'personal', status: 'active', humanAuthn: { enabled: true } }),
+                demoMode: true,
+            } as unknown as EnrollProject,
+        ]);
+        const linked = [
+            { project: 'demo', allowSignUpRedirect: false },
+            { project: 'real', allowSignUpRedirect: false },
+        ];
+
+        expect(demo.demoMode).toBe(true);
+        expect(resolveHumanIdSourceState(true, 'demo', [demo], true)).toBe('demo_mode');
+        expect(isHumanIdSourceBlocking('demo_mode')).toBe(true);
+        expect(pickHumanIdSourceId(linked, [demo, option('real', true)])).toBe('real');
     });
 });
