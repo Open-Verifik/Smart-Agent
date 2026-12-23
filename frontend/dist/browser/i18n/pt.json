@@ -14597,6 +14597,12 @@
             "sla": "Espera / SLA",
             "submitted": "Enviado",
             "action": "Ação"
+        },
+        "bar": {
+            "back": "Voltar para a fila de revisão",
+            "position": "{{current}} de {{total}}",
+            "prev": "Anterior",
+            "next": "Próximo"
         }
     },
     "pricingPage": {
