@@ -10055,7 +10055,14 @@
             "zelf-proof-liveness-active-user": "HumanID（ライブネス・アクティブユーザー）",
             "zelf-proof-encrypt-qr": "HumanID QR を暗号化",
             "zelf-proof-decrypt": "HumanID を復号化",
-            "zelf-proof-preview": "HumanID をプレビュー"
+            "zelf-proof-preview": "HumanID をプレビュー",
+            "human-ids": "HumanID を暗号化",
+            "human-id-encrypt-qr": "HumanID QR を暗号化",
+            "human-id-active-user": "HumanID（ライブネス・アクティブユーザー）",
+            "human-id-decrypt": "HumanID を復号化",
+            "human-id-preview": "HumanID をプレビュー",
+            "human-id-liveness-active-user": "HumanID（ライブネス・アクティブユーザー）",
+            "human-id-liveness-one-time": "HumanID（ワンタイムライブネス）"
         },
         "close": "閉じる"
     },

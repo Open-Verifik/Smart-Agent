@@ -10360,7 +10360,14 @@
             "zelf-proof-liveness-active-user": "HumanID with liveness (active user)",
             "zelf-proof-encrypt-qr": "Encrypt HumanID QR",
             "zelf-proof-decrypt": "Decrypt HumanID",
-            "zelf-proof-preview": "Preview HumanID"
+            "zelf-proof-preview": "Preview HumanID",
+            "human-ids": "Encrypt HumanID",
+            "human-id-encrypt-qr": "Encrypt HumanID QR",
+            "human-id-active-user": "HumanID with liveness (active user)",
+            "human-id-decrypt": "Decrypt HumanID",
+            "human-id-preview": "Preview HumanID",
+            "human-id-liveness-active-user": "HumanID with liveness (active user)",
+            "human-id-liveness-one-time": "HumanID one-time liveness"
         }
     },
     "humanAuthnDemos": {
