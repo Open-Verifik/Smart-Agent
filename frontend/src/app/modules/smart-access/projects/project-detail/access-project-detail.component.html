@@ -2180,6 +2180,15 @@
                                         } @else {
                                             {{ t('smartAccessBilling.usage.people_remaining', { count: people.remaining | number }) }}
                                         }
+                                        @if (people.humanIdPeople > 0) {
+                                            <span data-testid="sa-usage-people-humanid">
+                                                {{
+                                                    t('smartAccessBilling.usage.people_humanid_excluded', {
+                                                        count: people.humanIdPeople | number,
+                                                    })
+                                                }}
+                                            </span>
+                                        }
                                     </p>
                                 </div>
 

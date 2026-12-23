@@ -146,14 +146,22 @@ describe('AccessCostSummaryComponent', () => {
         expect(text('access-cost-total')).toBe('$0.00');
     });
 
-    it('charges people above 50,000 unless they are billed per active user', () => {
+    it('charges people above 50,000 only when they do not sign in with HumanID', () => {
         type('access-cost-people', '60000');
-        expect(text('access-cost-extra-people')).toContain('do not count toward the 50,000');
+        expect(text('access-cost-extra-people')).toBe(
+            'People who sign in with HumanID do not count toward the 50,000, so there is no extra charge.'
+        );
 
         loginSettings.get('humanIdBilling')?.setValue('per_check');
         fixture.detectChanges();
+        expect(text('access-cost-extra-people')).toContain('do not count toward the 50,000');
+        expect(text('access-cost-passkeys')).toContain('$0.00');
+
+        loginSettings.get('allowDirectHumanIdInput')?.setValue(false);
+        fixture.detectChanges();
         expect(text('access-cost-extra-people')).toBe('10,000 people above 50,000, estimated at $0.02 each.');
         expect(text('access-cost-passkeys')).toContain('$200.00');
+        expect(text('access-cost-total')).toBe('$200.00');
     });
 
     it('lists the discount of every plan and marks the current one', () => {

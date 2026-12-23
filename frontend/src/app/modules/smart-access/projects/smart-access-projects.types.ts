@@ -373,6 +373,10 @@ export interface SmartAccessUsageSummary {
     live: {
         totalLogins: number;
         uniqueMau: number;
+        /** People counted against the free amount: `uniqueMau` without HumanID people. */
+        billableUniqueMau?: number;
+        /** People who signed in with HumanID, not counted against the free amount. */
+        waivedByHumanIdMau?: number;
         returningMau: number;
         stepUpCompleted: number;
         biometricAddOnUses: number;

@@ -184,7 +184,7 @@ interface LoginSettingsSnapshot {
                             <span class="block opacity-80">{{ t('free_people', { free: count(estimate().freePeople) }) }}</span>
                             @if (estimate().extraPeople > 0) {
                                 <span class="mt-0.5 block opacity-80" data-testid="access-cost-extra-people">
-                                    @if (peopleAmount() > 0) {
+                                    @if (!estimate().humanIdOn) {
                                         {{
                                             t('extra_people', {
                                                 count: count(estimate().extraPeople),
@@ -395,8 +395,8 @@ export class AccessCostSummaryComponent implements OnChanges, OnDestroy {
     readonly peopleAmount = computed(() => {
         const e = this.estimate();
         if (this.sandboxMode()) return 0;
-        if (!e.humanIdOn) return e.passkeysAmount;
-        return e.selected === 'active_user' ? e.activeUser.extraPeopleAmount : e.perCheck.extraPeopleAmount;
+        // With HumanID on, the estimate assumes everyone signs in with it, and those people are not counted.
+        return e.humanIdOn ? 0 : e.passkeysAmount;
     });
 
     readonly extraPersonPrice = computed(() => SMART_ACCESS_PRICES.extraPerson[this.estimate().tier]);

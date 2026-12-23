@@ -107,7 +107,7 @@ export interface SmartAccessOptionCost {
     unitPrice: number;
     /** HumanID charges for the month. */
     humanIdAmount: number;
-    /** Charge for people above the free amount. */
+    /** Charge for people above the free amount: none, HumanID people are not counted. */
     extraPeopleAmount: number;
     total: number;
     /** Average monthly cost of one person. */
@@ -158,8 +158,7 @@ const optionCost = (
     mode: HumanIdBillingMode,
     tier: UnifiedPlanTier,
     people: number,
-    signIns: number,
-    extraPeople: number
+    signIns: number
 ): SmartAccessOptionCost => {
     const perCheckPrice = SMART_ACCESS_PRICES.perCheck[tier];
     const activeUserPrice = SMART_ACCESS_PRICES.activeUser[tier];
@@ -170,8 +169,9 @@ const optionCost = (
         mode === 'active_user'
             ? people * (activeUserPrice + checksAboveCap * perCheckPrice)
             : people * signIns * perCheckPrice;
-    // People who sign in with HumanID as active users are not counted against the free amount.
-    const extraPeopleAmount = mode === 'active_user' ? 0 : extraPeople * SMART_ACCESS_PRICES.extraPerson[tier];
+    // People who sign in with HumanID are not counted against the free amount, however the
+    // project is billed. The estimate assumes everyone signs in with HumanID when it is on.
+    const extraPeopleAmount = 0;
     const total = round(humanIdAmount + extraPeopleAmount);
 
     return {
@@ -193,7 +193,7 @@ const totalFor = (
     extraPeople: number
 ): number =>
     humanIdOn
-        ? optionCost(mode, tier, people, signIns, extraPeople).total
+        ? optionCost(mode, tier, people, signIns).total
         : round(extraPeople * SMART_ACCESS_PRICES.extraPerson[tier]);
 
 /**
@@ -208,8 +208,8 @@ export const estimateSmartAccessCost = (input: SmartAccessCostInput = {}): Smart
     const selected = normalizeHumanIdBilling(input.mode);
     const extraPeople = Math.max(0, people - SMART_ACCESS_FREE_PEOPLE);
 
-    const activeUser = optionCost('active_user', tier, people, signInsPerPerson, extraPeople);
-    const perCheck = optionCost('per_check', tier, people, signInsPerPerson, extraPeople);
+    const activeUser = optionCost('active_user', tier, people, signInsPerPerson);
+    const perCheck = optionCost('per_check', tier, people, signInsPerPerson);
     const cheaper: HumanIdBillingMode | null =
         activeUser.total === perCheck.total ? null : activeUser.total < perCheck.total ? 'active_user' : 'per_check';
 
@@ -255,7 +255,10 @@ export const readHumanIdUsage = (usage: { humanId?: Partial<SmartAccessHumanIdUs
 };
 
 export interface SmartAccessPeopleUsage {
+    /** People counted against the free amount. HumanID people are left out when the API says so. */
     signedIn: number;
+    /** People who signed in with HumanID and are not counted against the free amount. */
+    humanIdPeople: number;
     freePeople: number;
     remaining: number;
     usedPct: number;
@@ -266,12 +269,27 @@ export interface SmartAccessPeopleUsage {
  * smaller allowance is raised to the amount every plan includes.
  */
 export const readPeopleUsage = (
-    usage: { live?: { uniqueMau?: number | null } | null; plan?: { mauIncluded?: number | null } | null } | null | undefined
+    usage:
+        | {
+              live?: {
+                  uniqueMau?: number | null;
+                  billableUniqueMau?: number | null;
+                  waivedByHumanIdMau?: number | null;
+              } | null;
+              plan?: { mauIncluded?: number | null } | null;
+          }
+        | null
+        | undefined
 ): SmartAccessPeopleUsage => {
-    const signedIn = Math.max(0, Number(usage?.live?.uniqueMau) || 0);
+    const count = (value: unknown): number | null => {
+        const n = Number(value);
+        return value != null && Number.isFinite(n) && n >= 0 ? n : null;
+    };
+    const signedIn = count(usage?.live?.billableUniqueMau) ?? count(usage?.live?.uniqueMau) ?? 0;
     const freePeople = Math.max(SMART_ACCESS_FREE_PEOPLE, Number(usage?.plan?.mauIncluded) || 0);
     return {
         signedIn,
+        humanIdPeople: count(usage?.live?.waivedByHumanIdMau) ?? 0,
         freePeople,
         remaining: Math.max(0, freePeople - signedIn),
         usedPct: Math.min(100, round((signedIn / freePeople) * 100, 1)),

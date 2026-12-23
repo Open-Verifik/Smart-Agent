@@ -127,12 +127,21 @@ describe('smart-access-billing.util', () => {
             expect(e.total).toBe(90);
         });
 
-        it('does not charge extra people who are billed per active user', () => {
+        it('does not charge people above 50,000 who sign in with HumanID, however it is billed', () => {
             const e = estimateSmartAccessCost({ people: 60_000, signInsPerPerson: 4, humanIdOn: true });
             expect(e.activeUser.extraPeopleAmount).toBe(0);
             expect(e.activeUser.total).toBe(12_000);
-            expect(e.perCheck.extraPeopleAmount).toBe(200);
-            expect(e.perCheck.total).toBe(24_200);
+            expect(e.perCheck.extraPeopleAmount).toBe(0);
+            expect(e.perCheck.total).toBe(24_000);
+
+            const once = estimateSmartAccessCost({
+                people: 100_000,
+                signInsPerPerson: 1,
+                humanIdOn: true,
+                mode: 'per_check',
+            });
+            expect(once.perCheck.total).toBe(10_000);
+            expect(once.total).toBe(10_000);
         });
 
         it('shows what the top plan would cost', () => {
@@ -174,7 +183,24 @@ describe('smart-access-billing.util', () => {
 
         it('shows people against 50,000 even when the API still reports an older allowance', () => {
             const people = readPeopleUsage({ live: { uniqueMau: 250 }, plan: { mauIncluded: 500 } });
-            expect(people).toEqual({ signedIn: 250, freePeople: 50_000, remaining: 49_750, usedPct: 0.5 });
+            expect(people).toEqual({
+                signedIn: 250,
+                humanIdPeople: 0,
+                freePeople: 50_000,
+                remaining: 49_750,
+                usedPct: 0.5,
+            });
+        });
+
+        it('leaves HumanID people out of the count when the API reports them', () => {
+            const people = readPeopleUsage({
+                live: { uniqueMau: 1840, billableUniqueMau: 1428, waivedByHumanIdMau: 412 },
+                plan: { mauIncluded: 50_000 },
+            });
+            expect(people.signedIn).toBe(1428);
+            expect(people.humanIdPeople).toBe(412);
+            expect(people.remaining).toBe(48_572);
+            expect(readPeopleUsage({ live: { uniqueMau: 30, billableUniqueMau: 0 } }).signedIn).toBe(0);
         });
 
         it('caps the bar at 100% above the free amount', () => {
