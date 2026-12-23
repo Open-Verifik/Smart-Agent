@@ -11408,7 +11408,19 @@
             "startingCamera": "Starting…",
             "photoCaptured": "Photo captured",
             "holdStill": "Hold still…",
-            "alignFace": "Align your face in the frame"
+            "alignFace": "Align your face in the frame",
+            "noFace": "Put your face inside the oval",
+            "centerFace": "Center your face in the oval",
+            "moveLeft": "Move a little to the left",
+            "moveRight": "Move a little to the right",
+            "moveUp": "Move up a little",
+            "moveDown": "Move down a little",
+            "moveCloser": "Move closer",
+            "moveBack": "Move back a little",
+            "cameraBlocked": "Camera is blocked",
+            "cameraBlockedHint": "Allow camera access in your browser, or upload a photo instead.",
+            "detectionUnavailable": "Face detection is unavailable",
+            "tryAgain": "Try again"
         },
         "faceComparisonLiveness": {
             "headerTitle": "Compare with liveness",

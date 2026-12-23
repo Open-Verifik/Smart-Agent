@@ -55,7 +55,7 @@
         }
     </header>
 
-    @if (previewUrl) {
+    @if (previewUrl && !guidedResultShown) {
         <div
             class="relative overflow-hidden rounded-xl border transition-all duration-300 bg-stone-100 dark:bg-gray-800"
             [ngClass]="
@@ -67,7 +67,7 @@
             <app-demo-raster-image
                 [src]="previewUrl"
                 [alt]="previewAlt"
-                className="w-full max-h-[340px] aspect-[4/3] object-cover"
+                className="mx-auto block max-h-[440px] w-full object-contain"
             />
             <button
                 type="button"
@@ -134,12 +134,38 @@
                 {{ 'smartEnrollDemos.faceComparison.tabCamera' | transloco }} →
             </button>
         </div>
+    } @else if (guidedTurns && (cameraDepth === '3d' || guidedResultShown)) {
+        @if (!previewUrl) {
+            <app-liveness-mode-switch class="self-center" [(mode)]="cameraDepth" />
+        }
+        @for (key of [guidedKey]; track key) {
+            <app-liveness-3d embedded mode="3d" (captured)="onGuidedCaptured($event)" />
+        }
+        @if (previewUrl) {
+            <div class="flex items-center justify-between gap-3 rounded-xl border border-stone-200/80 bg-stone-50 px-4 py-2.5 text-xs dark:border-gray-800 dark:bg-gray-800/50">
+                <span class="inline-flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-300">
+                    <span class="material-symbols-outlined text-base leading-none" aria-hidden="true">check_circle</span>
+                    {{ 'smartEnrollDemos.faceComparison.statusCaptured' | transloco }}
+                </span>
+                <button
+                    type="button"
+                    (click)="cleared.emit()"
+                    class="font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                >
+                    {{ 'smartEnrollDemos.faceComparison.replacePhoto' | transloco }}
+                </button>
+            </div>
+        }
     } @else {
+        @if (guidedTurns) {
+            <app-liveness-mode-switch class="self-center" [(mode)]="cameraDepth" />
+        }
         <app-demo-scanner-shell>
             <div class="flex min-h-0 flex-1 flex-col">
                 @for (_ of [remountKey]; track remountKey) {
                     <app-face-guided-camera
                         [fillFrame]="true"
+                        [autoStart]="true"
                         [hideIdleExplainer]="hideCameraExplainer"
                         [disabled]="disabled"
                         [captureSuccessFeedbackMs]="750"

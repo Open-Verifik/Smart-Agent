@@ -647,3 +647,420 @@
         box-shadow: 0 0 0 1px rgb(96 165 250 / 0.12);
     }
 }
+
+/* Guided selfie camera, scanner frame and page motion */
+.smart-enroll-demos {
+    .demo-scanner-shell {
+        box-shadow: 0 18px 40px -18px rgb(28 25 23 / 0.45);
+
+        .scanner-corner-tl,
+        .scanner-corner-tr,
+        .scanner-corner-bl,
+        .scanner-corner-br {
+            width: 1.5rem;
+            height: 1.5rem;
+            border-color: rgb(255 255 255 / 0.7);
+            border-radius: 2px;
+        }
+
+        .scanner-corner-tl {
+            top: 0.75rem;
+            left: 0.75rem;
+        }
+
+        .scanner-corner-tr {
+            top: 0.75rem;
+            right: 0.75rem;
+        }
+
+        .scanner-corner-bl {
+            bottom: 0.75rem;
+            left: 0.75rem;
+        }
+
+        .scanner-corner-br {
+            right: 0.75rem;
+            bottom: 0.75rem;
+        }
+    }
+
+    .fgc-view {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        max-height: min(74vh, 640px);
+        overflow: hidden;
+        border-radius: 0.75rem;
+        background: radial-gradient(120% 90% at 50% 35%, rgb(41 37 36) 0%, rgb(12 10 9) 70%);
+        color: rgb(255 255 255);
+    }
+
+    .fgc-view--fill {
+        flex: 1 1 0;
+        height: 100%;
+        min-height: 0;
+        max-height: none;
+        aspect-ratio: auto;
+        border-radius: 0;
+    }
+
+    .fgc-video,
+    .fgc-overlay {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .fgc-video {
+        object-fit: cover;
+    }
+
+    .fgc-mirror {
+        transform: scaleX(-1);
+    }
+
+    .fgc-overlay {
+        pointer-events: none;
+    }
+
+    .fgc-mask {
+        fill: rgb(12 10 9 / 0.62);
+        transition: fill 300ms ease;
+    }
+
+    .fgc-ring {
+        fill: none;
+        stroke: rgb(255 255 255 / 0.9);
+        stroke-width: 3;
+        transition: stroke 200ms ease;
+    }
+
+    .fgc-view[data-state='searching'] .fgc-ring {
+        stroke-dasharray: 12 10;
+        animation: fgcMarch 1.2s linear infinite;
+    }
+
+    .fgc-view[data-state='adjust'] .fgc-ring {
+        animation: fgcRingPulse 1.4s ease-in-out infinite;
+    }
+
+    .fgc-view[data-state='ok'] .fgc-ring,
+    .fgc-view[data-state='captured'] .fgc-ring {
+        stroke: rgb(52 211 153 / 0.35);
+    }
+
+    .fgc-view[data-state='ok'] .fgc-mask,
+    .fgc-view[data-state='captured'] .fgc-mask {
+        fill: rgb(6 30 22 / 0.66);
+    }
+
+    .fgc-progress {
+        fill: none;
+        stroke: rgb(52 211 153);
+        stroke-width: 5;
+        stroke-linecap: round;
+        stroke-dasharray: 100;
+        stroke-dashoffset: 100;
+        filter: drop-shadow(0 0 6px rgb(52 211 153 / 0.65));
+        transition: stroke-dashoffset 180ms ease-out;
+    }
+
+    .fgc-view[data-state='ok'] .fgc-progress,
+    .fgc-view[data-state='captured'] .fgc-progress {
+        stroke-dashoffset: 0;
+        transition: stroke-dashoffset var(--fgc-hold, 800ms) linear;
+    }
+
+    .fgc-arrow {
+        position: absolute;
+        z-index: 2;
+        display: inline-flex;
+        width: 2.25rem;
+        height: 2.25rem;
+        align-items: center;
+        justify-content: center;
+        margin: -1.125rem 0 0 -1.125rem;
+        border-radius: 9999px;
+        background: rgb(255 255 255);
+        color: rgb(28 25 23);
+        font-size: 1.375rem;
+        box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+        animation: fgcNudge 0.9s ease-in-out infinite;
+
+        &[data-direction='left'] {
+            --fgc-nudge-x: -6px;
+        }
+
+        &[data-direction='right'] {
+            --fgc-nudge-x: 6px;
+        }
+
+        &[data-direction='up'] {
+            --fgc-nudge-y: -6px;
+        }
+
+        &[data-direction='down'] {
+            --fgc-nudge-y: 6px;
+        }
+    }
+
+    .fgc-status {
+        position: absolute;
+        bottom: 0.875rem;
+        left: 50%;
+        z-index: 3;
+        display: inline-flex;
+        max-width: calc(100% - 1.5rem);
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0.5rem 0.95rem;
+        transform: translateX(-50%);
+        border: 1px solid rgb(255 255 255 / 0.14);
+        border-radius: 9999px;
+        background: rgb(12 10 9 / 0.74);
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-align: center;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        transition:
+            background-color 200ms ease,
+            border-color 200ms ease;
+    }
+
+    .fgc-status-dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        flex: none;
+        border-radius: 9999px;
+        background: rgb(255 255 255 / 0.85);
+        animation: fgcDotPulse 1.2s ease-in-out infinite;
+    }
+
+    .fgc-view[data-state='ok'] .fgc-status {
+        border-color: rgb(52 211 153 / 0.5);
+        background: rgb(6 78 59 / 0.85);
+    }
+
+    .fgc-view[data-state='ok'] .fgc-status-dot {
+        background: rgb(52 211 153);
+    }
+
+    .fgc-success,
+    .fgc-idle {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.875rem;
+        padding: 1.5rem;
+        text-align: center;
+    }
+
+    .fgc-success {
+        background: rgb(6 30 22 / 0.6);
+        font-size: 0.95rem;
+        font-weight: 600;
+        backdrop-filter: blur(2px);
+        animation: fgcFlash 450ms ease-out;
+    }
+
+    .fgc-success-badge {
+        display: flex;
+        width: 4.5rem;
+        height: 4.5rem;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        background: rgb(16 185 129);
+        box-shadow: 0 0 0 10px rgb(16 185 129 / 0.22);
+        animation: fgcPop 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+
+        .material-symbols-outlined {
+            font-size: 2.5rem;
+        }
+    }
+
+    .fgc-idle-oval {
+        display: flex;
+        width: 7.5rem;
+        height: 10rem;
+        align-items: center;
+        justify-content: center;
+        border: 2px dashed rgb(255 255 255 / 0.4);
+        border-radius: 50%;
+        color: rgb(255 255 255 / 0.55);
+        animation: fgcRingPulse 2.2s ease-in-out infinite;
+
+        .material-symbols-outlined {
+            font-size: 3.25rem;
+        }
+    }
+
+    .fgc-idle-title {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .fgc-idle-text {
+        max-width: 18rem;
+        margin: 0;
+        color: rgb(231 229 228);
+        font-size: 0.8rem;
+        line-height: 1.5;
+    }
+
+    .fgc-spinner {
+        width: 1.5rem;
+        height: 1.5rem;
+        border: 2px solid rgb(255 255 255 / 0.25);
+        border-top-color: rgb(255 255 255);
+        border-radius: 9999px;
+        animation: fgcSpin 0.8s linear infinite;
+    }
+
+    /* Each block of a demo page rises into place, one after the other. */
+    .demo-shell-stack > *,
+    .demo-shell-stack > form > *,
+    .demo-shell-stack > .grid > * {
+        animation: demoRise 480ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    }
+
+    .demo-shell-stack > *:nth-child(2),
+    .demo-shell-stack > form > *:nth-child(2),
+    .demo-shell-stack > .grid > *:nth-child(2) {
+        animation-delay: 70ms;
+    }
+
+    .demo-shell-stack > *:nth-child(3) {
+        animation-delay: 140ms;
+    }
+
+    .demo-shell-stack > *:nth-child(n + 4) {
+        animation-delay: 210ms;
+    }
+
+    /* Working state: a ring sweeps around the icon while the request runs. */
+    .demo-processing-orb {
+        position: relative;
+        display: flex;
+        width: 5rem;
+        height: 5rem;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.25rem;
+        border-radius: 9999px;
+        background: rgb(var(--color-primary) / 0.08);
+        color: rgb(var(--color-primary));
+
+        &::before,
+        &::after {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            content: '';
+        }
+
+        &::before {
+            border: 2px solid rgb(var(--color-primary) / 0.15);
+            border-top-color: rgb(var(--color-primary));
+            animation: fgcSpin 0.9s linear infinite;
+        }
+
+        &::after {
+            border: 1px solid rgb(var(--color-primary) / 0.35);
+            animation: demoRipple 1.8s ease-out infinite;
+        }
+
+        .material-symbols-outlined {
+            font-size: 2rem;
+            animation: fgcDotPulse 1.4s ease-in-out infinite;
+        }
+    }
+
+    .demo-pop-in {
+        animation: fgcPop 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    }
+
+    @keyframes fgcMarch {
+        to {
+            stroke-dashoffset: -22;
+        }
+    }
+
+    @keyframes fgcRingPulse {
+        50% {
+            opacity: 0.55;
+        }
+    }
+
+    @keyframes fgcDotPulse {
+        50% {
+            opacity: 0.4;
+        }
+    }
+
+    @keyframes fgcNudge {
+        50% {
+            transform: translate(var(--fgc-nudge-x, 0), var(--fgc-nudge-y, 0));
+        }
+    }
+
+    @keyframes fgcPop {
+        from {
+            opacity: 0;
+            transform: scale(0.5);
+        }
+    }
+
+    @keyframes fgcFlash {
+        from {
+            background: rgb(255 255 255 / 0.85);
+        }
+    }
+
+    @keyframes fgcSpin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes demoRise {
+        from {
+            opacity: 0;
+            transform: translateY(14px);
+        }
+    }
+
+    @keyframes demoRipple {
+        to {
+            opacity: 0;
+            transform: scale(1.6);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .fgc-view *,
+        .demo-shell-stack > *,
+        .demo-shell-stack > form > *,
+        .demo-shell-stack > .grid > *,
+        .demo-processing-orb,
+        .demo-processing-orb::before,
+        .demo-processing-orb::after,
+        .demo-processing-orb *,
+        .demo-pop-in {
+            animation: none !important;
+        }
+
+        .fgc-view[data-state='ok'] .fgc-progress {
+            transition: none;
+        }
+    }
+}
