@@ -80,6 +80,7 @@ export function isSuperAdminOrImpersonating(
     if (jwtPayload) {
         if (
             Boolean(jwtPayload['superAdminId']) ||
+            Boolean(jwtPayload['personifyId']) ||
             Boolean(jwtPayload['impersonatedBy']) ||
             Boolean(jwtPayload['impersonatorId']) ||
             jwtPayload['isImpersonating'] === true
