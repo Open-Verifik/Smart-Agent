@@ -29,6 +29,10 @@ export type SmartAccessLoginSettings = {
     allowPasskeys?: boolean;
     requireBiometricStepUp?: boolean;
     allowDirectHumanIdInput?: boolean;
+    /** HumanID sign-in is offered. It needs a linked SmartEnroll project that issues the HumanIDs. */
+    humanId?: boolean;
+    /** How HumanID sign-ins are charged. Missing means per active user. */
+    humanIdBilling?: 'active_user' | 'per_check';
     magicLink?: boolean;
     magicLinkTtlSeconds?: number;
     magicLinkSameBrowser?: boolean;
@@ -371,6 +375,10 @@ export interface SmartAccessUsageSummary {
     live: {
         totalLogins: number;
         uniqueMau: number;
+        /** People counted against the free amount: `uniqueMau` without HumanID people. */
+        billableUniqueMau?: number;
+        /** People who signed in with HumanID, not counted against the free amount. */
+        waivedByHumanIdMau?: number;
         returningMau: number;
         stepUpCompleted: number;
         biometricAddOnUses: number;
@@ -384,6 +392,12 @@ export interface SmartAccessUsageSummary {
         stepUpCompleted: number;
         biometricAddOnUses: number;
         methodCounts: Record<string, number>;
+    };
+    /** HumanID charges of the period. Missing on an API that does not report them yet. */
+    humanId?: {
+        activeUsers: number;
+        checks: number;
+        amount: number;
     };
 }
 

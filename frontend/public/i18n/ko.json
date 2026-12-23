@@ -14749,5 +14749,60 @@
                 }
             ]
         }
+    },
+    "smartAccessPromo": {
+        "dismiss": "SmartAccess 안내 닫기",
+        "eyebrow": "SmartAccess",
+        "title": "명까지 매달 무료로 로그인",
+        "subtitle": "패스키, 매직 링크, 싱글 사인온은 매달 처음 {{people}}명까지 $0입니다. 실제 사람이 로그인한다는 증명이 필요할 때 HumanID를 추가하세요.",
+        "pointEveryPlan": "종량제를 포함한 모든 플랜에 적용",
+        "pointExtra": "{{people}}명을 넘으면 추가 1명당 월 {{price}}이며, Smart 플랜에서는 더 저렴합니다",
+        "pointCodes": "이메일, SMS, WhatsApp 인증 코드는 크레딧에서 결제됩니다",
+        "cta": {
+            "setup": "SmartAccess 설정",
+            "plans": "플랜 비교"
+        },
+        "humanId": {
+            "heading": "HumanID 로그인 요금을 내는 두 가지 방법",
+            "subheading": "프로젝트마다 하나를 고르고 언제든 바꿀 수 있습니다.",
+            "recommended": "추천",
+            "activeUser": {
+                "name": "활성 사용자당",
+                "unit": "1명 / 월",
+                "body": "한 사람당 매달 한 번만 내고 HumanID 확인은 무제한입니다."
+            },
+            "perCheck": {
+                "name": "확인당",
+                "unit": "확인 1회당",
+                "body": "완료된 확인마다 냅니다. 한 달에 한두 번 로그인하는 경우에 맞습니다."
+            }
+        },
+        "example": {
+            "title": "예: {{people}}명이 한 달에 {{signIns}}번 로그인하는 경우(종량제)",
+            "note": "이 예에서는 활성 사용자당 요금이 월 {{amount}} 더 저렴합니다. 1명당 월 {{equalAt}}회 확인이면 두 요금이 같고, {{cheaperFrom}}번째 확인부터는 모든 플랜에서 활성 사용자당 요금이 더 저렴합니다."
+        },
+        "plans": {
+            "title": "Smart 플랜에서 HumanID 최대 {{percent}}% 할인",
+            "subtitle": "모든 플랜에서 무료 {{people}}명은 그대로이고, HumanID 두 요금과 추가 1명당 요금이 내려가며, 월 요금은 모든 제품에 쓸 수 있는 크레딧으로 돌아옵니다.",
+            "colPlan": "플랜",
+            "colHumanIdDiscount": "HumanID 할인",
+            "colActiveUser": "활성 사용자당 / 월",
+            "colPerCheck": "확인당",
+            "colExtraPeople": "{{people}}명 초과 1명당",
+            "payg": "종량제",
+            "off": "{{percent}}% 할인",
+            "listPrice": "정가",
+            "footnote": "요금은 USD 기준입니다. Smart Starter는 종량제 요금을 사용합니다. 샌드박스와 데모 로그인은 무료입니다."
+        },
+        "headline": {
+            "freePeople": "SmartAccess는 모든 플랜에서 매달 {{people}}명까지 무료",
+            "feeBack": "플랜 요금은 크레딧으로 돌아옵니다"
+        },
+        "card": {
+            "perActiveUser": "/ 활성 사용자·월",
+            "perCheck": "/ 확인",
+            "freePeople": "명까지 SmartAccess 매달 무료",
+            "extraPeople": "이후 1명당 {{price}}"
+        }
     }
 }

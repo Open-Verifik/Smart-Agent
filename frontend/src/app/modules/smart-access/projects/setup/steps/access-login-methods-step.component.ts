@@ -4,8 +4,10 @@ import {
     ChangeDetectorRef,
     Component,
     DestroyRef,
+    EventEmitter,
     Input,
     OnInit,
+    Output,
     inject,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -17,7 +19,25 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSliderModule } from '@angular/material/slider';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { UserService } from 'app/core/user/user.service';
+import {
+    formatUsd,
+    resolveUnifiedPlanTier,
+    type UnifiedPlanTier,
+} from 'app/modules/smart-enroll/projects/unified-billing.util';
+import {
+    ACTIVE_USER_INCLUDED_CHECKS,
+    DEFAULT_HUMAN_ID_BILLING,
+    SMART_ACCESS_PRICES,
+    breakEvenSignIns,
+    normalizeHumanIdBilling,
+    type HumanIdBillingMode,
+} from '../../smart-access-billing.util';
+import { isHumanIdSourceBlocking } from '../../human-id-source.util';
+import type { HumanIdSourceOption, HumanIdSourceState } from '../../human-id-source.util';
+import { AccessCostSummaryComponent } from '../access-cost-summary.component';
 
 /** External docs anchors keyed by section id, matching client-panel ProjectFlowLogin. */
 const DOC_LINKS: Record<number, Record<'en' | 'es', string>> = {
@@ -66,7 +86,9 @@ const computePhoneGateway = (wa: boolean, sms: boolean): PhoneGateway => {
         MatSelectModule,
         MatSliderModule,
         MatSlideToggleModule,
+        RouterModule,
         TranslocoModule,
+        AccessCostSummaryComponent,
     ],
     templateUrl: './access-login-methods-step.component.html',
     styleUrls: ['./access-login-methods-step.component.scss'],
@@ -77,18 +99,61 @@ export class AccessLoginMethodsStepComponent implements OnInit {
     @Input() loading = false;
     @Input() saving = false;
 
+    /** SmartEnroll projects for people that can issue the HumanIDs this project accepts. */
+    @Input() humanIdSources: HumanIdSourceOption[] = [];
+    @Input() humanIdSourcesLoading = false;
+    /** The linked project that issues the HumanIDs, if one is chosen. */
+    @Input() humanIdSourceId: string | null = null;
+    @Input() humanIdSourceState: HumanIdSourceState = 'off';
+    @Output() humanIdSourceChange = new EventEmitter<string | null>();
+    @Output() humanIdSourcesReload = new EventEmitter<void>();
+
+    /**
+     * Face sign-in without a HumanID is no longer offered. It only shows for a project that
+     * already had it on when the page opened, so it can be switched off.
+     */
+    showLegacyFaceLiveness = false;
+
     private _cdr = inject(ChangeDetectorRef);
     private _destroyRef = inject(DestroyRef);
     private _transloco = inject(TranslocoService);
+    private _userService = inject(UserService);
 
     /** Live tile selection state derived from `phoneGateway`. */
     whatsapp = false;
     sms = false;
 
+    /** Plan of the account, for the prices on the HumanID billing tiles. */
+    planTier: UnifiedPlanTier = 'payg';
+
+    readonly humanIdIncludedChecks = ACTIVE_USER_INCLUDED_CHECKS;
+
     ngOnInit(): void {
         if (!this.loginSettings.get('allowDirectHumanIdInput')) {
             this.loginSettings.addControl('allowDirectHumanIdInput', new FormControl(false));
         }
+        if (!this.loginSettings.get('humanId')) {
+            this.loginSettings.addControl('humanId', new FormControl(false));
+        }
+        this.showLegacyFaceLiveness = this.faceLivenessOn;
+
+        // A HumanID can be typed, pasted or scanned whenever HumanID sign-in is on.
+        this.loginSettings
+            .get('humanId')
+            ?.valueChanges.pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe((on: boolean) => {
+                this.loginSettings.get('allowDirectHumanIdInput')?.setValue(!!on, { emitEvent: false });
+                this._cdr.markForCheck();
+            });
+        if (!this.loginSettings.get('humanIdBilling')) {
+            this.loginSettings.addControl('humanIdBilling', new FormControl(DEFAULT_HUMAN_ID_BILLING));
+        }
+
+        this._userService.user$.pipe(takeUntilDestroyed(this._destroyRef)).subscribe((user) => {
+            if (!user) return;
+            this.planTier = resolveUnifiedPlanTier(user).tier;
+            this._cdr.markForCheck();
+        });
 
         this._syncEmailGatewayFromToggle(!!this.loginSettings.get('email')?.value);
 
@@ -191,7 +256,75 @@ export class AccessLoginMethodsStepComponent implements OnInit {
     }
 
     get humanAuthnOn(): boolean {
-        return !!this.loginSettings.get('allowDirectHumanIdInput')?.value;
+        return !!this.loginSettings.get('humanId')?.value;
+    }
+
+    get selectedHumanIdSource(): HumanIdSourceOption | null {
+        return this.humanIdSources.find((source) => source.id === this.humanIdSourceId) ?? null;
+    }
+
+    /** The chosen project is saved but could not be listed here, so its name is unknown. */
+    get humanIdSourceUnlisted(): boolean {
+        return !!this.humanIdSourceId && !this.selectedHumanIdSource;
+    }
+
+    get humanIdSourceBlocking(): boolean {
+        return isHumanIdSourceBlocking(this.humanIdSourceState);
+    }
+
+    onHumanIdSourceSelect(projectId: string | null): void {
+        if (this.loading || this.saving) return;
+        this.humanIdSourceChange.emit(projectId || null);
+    }
+
+    reloadHumanIdSources(): void {
+        if (this.humanIdSourcesLoading) return;
+        this.humanIdSourcesReload.emit();
+    }
+
+    get humanIdBilling(): HumanIdBillingMode {
+        return normalizeHumanIdBilling(this.loginSettings.get('humanIdBilling')?.value);
+    }
+
+    get humanIdActiveUserPrice(): string {
+        return this._price(SMART_ACCESS_PRICES.activeUser[this.planTier]);
+    }
+
+    get humanIdPerCheckPrice(): string {
+        return this._price(SMART_ACCESS_PRICES.perCheck[this.planTier]);
+    }
+
+    /** Checks a month that cost the same as one active user on the account's plan. */
+    get humanIdBreakEven(): number {
+        return breakEvenSignIns(this.planTier);
+    }
+
+    selectHumanIdBilling(mode: HumanIdBillingMode): void {
+        if (this.loading || this.saving || this.humanIdBilling === mode) return;
+        const control = this.loginSettings.get('humanIdBilling');
+        control?.setValue(mode);
+        control?.markAsDirty();
+        this._cdr.markForCheck();
+    }
+
+    /** Arrow keys move between the two billing options, as in a radio group. */
+    onHumanIdBillingKeydown(event: KeyboardEvent): void {
+        const next: Record<string, HumanIdBillingMode> = {
+            ArrowUp: 'active_user',
+            ArrowLeft: 'active_user',
+            ArrowDown: 'per_check',
+            ArrowRight: 'per_check',
+        };
+        const mode = next[event.key];
+        if (!mode) return;
+        event.preventDefault();
+        this.selectHumanIdBilling(mode);
+        const group = event.currentTarget as HTMLElement | null;
+        group?.querySelector<HTMLElement>(`[data-billing-mode="${mode}"]`)?.focus();
+    }
+
+    private _price(value: number): string {
+        return formatUsd(value, Math.round(value * 1000) % 10 === 0 ? 2 : 3);
     }
 
     get activeMethodsCount(): number {

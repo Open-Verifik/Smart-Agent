@@ -15,6 +15,7 @@ import { User } from 'app/core/user/user.types';
 import { environment } from 'environments/environment';
 import { firstValueFrom, take } from 'rxjs';
 import { isKycIncompleteError, KYC_INCOMPLETE_BRIDGE_MESSAGE } from './bridge-auth-error';
+import { confirmOnboardingClearOnAccessOrigin } from './bridge-clear-onboarding';
 import {
     BRIDGE_LINK_INVALID_MESSAGE,
     BRIDGE_SESSION_REVOKED_MESSAGE,
@@ -258,6 +259,8 @@ export class BridgeComponent implements OnInit {
             this._route.snapshot.queryParamMap.get('redirect')
         );
         const projectTypeRaw = this._route.snapshot.queryParamMap.get('type');
+        const onboardingProjectId = this._route.snapshot.queryParamMap.get('projectId');
+        const accessOrigin = this._route.snapshot.queryParamMap.get('accessOrigin');
 
         // Immediately clear sensitive query parameters from the URL bar and browser history.
         this._stripQueryParams();
@@ -273,7 +276,7 @@ export class BridgeComponent implements OnInit {
                 return;
             }
 
-            await this.processAccessAppHandoff(token, redirect, projectTypeRaw);
+            await this.processAccessAppHandoff(token, redirect, projectTypeRaw, onboardingProjectId, accessOrigin);
         } catch (error: unknown) {
             await this.discardUnconfirmedSession();
             this.status.set('error');
@@ -295,7 +298,9 @@ export class BridgeComponent implements OnInit {
     private async processAccessAppHandoff(
         exchangeToken: string,
         redirect: string,
-        projectTypeRaw: string
+        projectTypeRaw: string,
+        onboardingProjectId: string | null = null,
+        accessOrigin: string | null = null
     ): Promise<void> {
         if (!environment.production) {
             console.log('[Bridge] Access-app handoff, exchanging token');
@@ -327,6 +332,9 @@ export class BridgeComponent implements OnInit {
         }
 
         const hydrated = await this.confirmSession(accessToken);
+        if (hydrated === 'ok' && projectTypeRaw === 'onboarding' && onboardingProjectId && accessOrigin) {
+            await confirmOnboardingClearOnAccessOrigin(accessOrigin, onboardingProjectId);
+        }
         this.finishHydration(hydrated, redirect);
     }
 

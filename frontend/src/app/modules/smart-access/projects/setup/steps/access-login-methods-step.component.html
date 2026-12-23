@@ -178,8 +178,9 @@
                                 </div>
                             </div>
 
-                            <!-- Biometric Liveness sub-card -->
-                            <div class="channel-card" [class.channel-card--active]="faceLivenessOn">
+                            <!-- Face sign-in without a HumanID: only for a project that already had it on -->
+                            @if (showLegacyFaceLiveness) {
+                            <div class="channel-card" [class.channel-card--active]="faceLivenessOn" data-testid="legacy-face-liveness">
                                 <div class="flex items-start justify-between gap-2">
                                     <div class="flex flex-col gap-1">
                                         <h4 class="flex items-center gap-2 text-sm font-semibold text-stone-900 dark:text-white">
@@ -196,28 +197,293 @@
                                         [attr.aria-label]="t('smartAccessProjects.setup.login_methods.face_liveness')"
                                     ></mat-slide-toggle>
                                 </div>
+                                <p class="mt-2 text-[11px] leading-snug text-stone-600 dark:text-stone-300">
+                                    {{ t('smartAccessHumanIdSource.legacy_face_note') }}
+                                </p>
                             </div>
+                            }
 
-                            <!-- HumanAuthn (Zero-Knowledge HumanID) sub-card -->
+                            <!-- HumanID sign-in: the face and liveness option -->
                             <div class="channel-card" [class.channel-card--active]="humanAuthnOn">
                                 <div class="flex items-start justify-between gap-2">
                                     <div class="flex flex-col gap-1">
                                         <h4 class="flex items-center gap-2 text-sm font-semibold text-stone-900 dark:text-white">
-                                            <mat-icon class="!h-4 !w-4 text-stone-700 dark:text-stone-200">qr_code_scanner</mat-icon>
-                                            HumanAuthn (Zero-Knowledge HumanID)
+                                            <mat-icon class="!h-4 !w-4 text-stone-700 dark:text-stone-200">face</mat-icon>
+                                            {{ t('smartAccessHumanIdSource.method_title') }}
                                         </h4>
                                         <p class="text-xs text-stone-600 dark:text-stone-300">
-                                            Allow passwordless Zero-Knowledge HumanID authentication via QR code, encrypted proof string, and live facial verification.
+                                            {{ t('smartAccessHumanIdSource.method_subtitle') }}
                                         </p>
                                     </div>
                                     <mat-slide-toggle
-                                        formControlName="allowDirectHumanIdInput"
+                                        formControlName="humanId"
+                                        data-testid="human-id-toggle"
                                         [disabled]="loading || saving"
-                                        aria-label="HumanAuthn (Zero-Knowledge HumanID)"
+                                        [attr.aria-label]="t('smartAccessHumanIdSource.method_title')"
                                     ></mat-slide-toggle>
                                 </div>
+
                             </div>
                         </div>
+
+                        @if (humanAuthnOn) {
+                            <div class="channel-card channel-card--active mt-3.5" data-testid="human-id-source">
+                                <div class="flex flex-wrap items-start justify-between gap-2">
+                                    <div class="flex min-w-0 flex-col gap-1">
+                                        <h4 id="human-id-source-label" class="text-sm font-semibold text-stone-900 dark:text-white">
+                                            {{ t('smartAccessHumanIdSource.title') }}
+                                        </h4>
+                                        <p class="text-xs text-stone-600 dark:text-stone-300">
+                                            {{ t('smartAccessHumanIdSource.subtitle') }}
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        mat-stroked-button
+                                        class="!h-8 !min-h-8 shrink-0 !rounded-full !px-3 !text-xs"
+                                        data-testid="human-id-source-reload"
+                                        [disabled]="humanIdSourcesLoading"
+                                        (click)="reloadHumanIdSources()"
+                                    >
+                                        <mat-icon class="!h-4 !w-4 !text-base">refresh</mat-icon>
+                                        {{ t(humanIdSourcesLoading ? 'smartAccessHumanIdSource.loading' : 'smartAccessHumanIdSource.reload') }}
+                                    </button>
+                                </div>
+
+                                @if (humanIdSources.length) {
+                                    <mat-form-field appearance="outline" class="mt-3 w-full" subscriptSizing="dynamic">
+                                        <mat-label>{{ t('smartAccessHumanIdSource.select_label') }}</mat-label>
+                                        <mat-select
+                                            data-testid="human-id-source-select"
+                                            aria-labelledby="human-id-source-label"
+                                            [value]="humanIdSourceId"
+                                            [disabled]="loading || saving"
+                                            (selectionChange)="onHumanIdSourceSelect($event.value)"
+                                        >
+                                            @for (source of humanIdSources; track source.id) {
+                                                <mat-option [value]="source.id">
+                                                    {{ source.name }}
+                                                    @if (!source.humanIdOn) {
+                                                        · {{ t('smartAccessHumanIdSource.option_human_id_off') }}
+                                                    } @else if (source.demoMode) {
+                                                        · {{ t('smartAccessHumanIdSource.option_demo_mode') }}
+                                                    } @else if (!source.verifiesContact) {
+                                                        · {{ t('smartAccessHumanIdSource.option_contact_unverified') }}
+                                                    } @else if (!source.active) {
+                                                        · {{ t('smartAccessHumanIdSource.option_inactive') }}
+                                                    }
+                                                </mat-option>
+                                            }
+                                        </mat-select>
+                                    </mat-form-field>
+                                } @else if (!humanIdSourcesLoading && humanIdSourceState !== 'unknown') {
+                                    <p class="mt-3 text-xs text-stone-700 dark:text-stone-200" data-testid="human-id-source-empty">
+                                        {{ t('smartAccessHumanIdSource.empty') }}
+                                    </p>
+                                }
+
+                                @if (humanIdSourceId) {
+                                    <p class="mt-2 text-xs text-stone-700 dark:text-stone-200" data-testid="human-id-source-key-note">
+                                        {{ t('smartAccessHumanIdSource.key_note') }}
+                                    </p>
+                                }
+
+                                @switch (humanIdSourceState) {
+                                    @case ('ready') {
+                                        <p
+                                            class="mt-2 flex items-start gap-1.5 text-xs font-medium text-emerald-800 dark:text-emerald-300"
+                                            data-testid="human-id-source-ready"
+                                        >
+                                            <mat-icon class="!h-4 !w-4 shrink-0 !text-base">check_circle</mat-icon>
+                                            <span>{{ t('smartAccessHumanIdSource.ready', { name: selectedHumanIdSource?.name }) }}</span>
+                                        </p>
+                                    }
+                                    @case ('missing') {
+                                        @if (humanIdSources.length) {
+                                            <p class="field-error mt-2" role="alert" data-testid="human-id-source-missing">
+                                                {{ t('smartAccessHumanIdSource.missing') }}
+                                            </p>
+                                        }
+                                    }
+                                    @case ('human_id_off') {
+                                        <div
+                                            class="mt-2 rounded-xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 p-3 text-xs text-rose-950 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-gray-900/90 dark:to-indigo-950/40 dark:text-rose-100"
+                                            role="alert"
+                                            data-testid="human-id-source-off"
+                                        >
+                                            <p>{{ t('smartAccessHumanIdSource.human_id_off', { name: selectedHumanIdSource?.name }) }}</p>
+                                            <a
+                                                class="mt-1.5 inline-flex items-center gap-1 font-semibold underline"
+                                                target="_blank"
+                                                rel="noopener"
+                                                [routerLink]="['/smart-enroll/projects', humanIdSourceId, 'setup']"
+                                            >
+                                                {{ t('smartAccessHumanIdSource.open_project') }}
+                                                <mat-icon class="!h-3.5 !w-3.5 !text-sm">open_in_new</mat-icon>
+                                            </a>
+                                        </div>
+                                    }
+                                    @case ('contact_unverified') {
+                                        <div
+                                            class="mt-2 rounded-xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 p-3 text-xs text-rose-950 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-gray-900/90 dark:to-indigo-950/40 dark:text-rose-100"
+                                            role="alert"
+                                            data-testid="human-id-source-contact"
+                                        >
+                                            <p>{{ t('smartAccessHumanIdSource.contact_unverified', { name: selectedHumanIdSource?.name }) }}</p>
+                                            <a
+                                                class="mt-1.5 inline-flex items-center gap-1 font-semibold underline"
+                                                target="_blank"
+                                                rel="noopener"
+                                                [routerLink]="['/smart-enroll/projects', humanIdSourceId, 'setup']"
+                                            >
+                                                {{ t('smartAccessHumanIdSource.open_project') }}
+                                                <mat-icon class="!h-3.5 !w-3.5 !text-sm">open_in_new</mat-icon>
+                                            </a>
+                                        </div>
+                                    }
+                                    @case ('demo_mode') {
+                                        <div
+                                            class="mt-2 rounded-xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 p-3 text-xs text-rose-950 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-gray-900/90 dark:to-indigo-950/40 dark:text-rose-100"
+                                            role="alert"
+                                            data-testid="human-id-source-demo"
+                                        >
+                                            <p>{{ t('smartAccessHumanIdSource.demo_mode', { name: selectedHumanIdSource?.name }) }}</p>
+                                            <a
+                                                class="mt-1.5 inline-flex items-center gap-1 font-semibold underline"
+                                                target="_blank"
+                                                rel="noopener"
+                                                [routerLink]="['/smart-enroll/projects', humanIdSourceId, 'setup']"
+                                            >
+                                                {{ t('smartAccessHumanIdSource.open_project') }}
+                                                <mat-icon class="!h-3.5 !w-3.5 !text-sm">open_in_new</mat-icon>
+                                            </a>
+                                        </div>
+                                    }
+                                    @case ('inactive') {
+                                        <div
+                                            class="mt-2 rounded-xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 p-3 text-xs text-rose-950 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-gray-900/90 dark:to-indigo-950/40 dark:text-rose-100"
+                                            role="alert"
+                                            data-testid="human-id-source-inactive"
+                                        >
+                                            <p>{{ t('smartAccessHumanIdSource.inactive', { name: selectedHumanIdSource?.name }) }}</p>
+                                            <a
+                                                class="mt-1.5 inline-flex items-center gap-1 font-semibold underline"
+                                                target="_blank"
+                                                rel="noopener"
+                                                [routerLink]="['/smart-enroll/projects', humanIdSourceId, 'setup']"
+                                            >
+                                                {{ t('smartAccessHumanIdSource.open_project') }}
+                                                <mat-icon class="!h-3.5 !w-3.5 !text-sm">open_in_new</mat-icon>
+                                            </a>
+                                        </div>
+                                    }
+                                    @case ('unknown') {
+                                        <p class="mt-2 text-xs text-stone-700 dark:text-stone-200" data-testid="human-id-source-unknown">
+                                            {{ t('smartAccessHumanIdSource.unknown') }}
+                                        </p>
+                                    }
+                                }
+
+                                <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-600 dark:text-stone-300">
+                                    <a
+                                        class="inline-flex items-center gap-1 font-semibold text-indigo-700 underline dark:text-indigo-300"
+                                        data-testid="human-id-source-create"
+                                        target="_blank"
+                                        rel="noopener"
+                                        [routerLink]="['/smart-enroll/projects', 'new', 'setup']"
+                                    >
+                                        {{ t('smartAccessHumanIdSource.create') }}
+                                        <mat-icon class="!h-3.5 !w-3.5 !text-sm">open_in_new</mat-icon>
+                                    </a>
+                                    <span>{{ t('smartAccessHumanIdSource.create_hint') }}</span>
+                                </div>
+                            </div>
+                        }
+
+                        @if (humanAuthnOn) {
+                            <div class="channel-card channel-card--active mt-3.5">
+                                <span
+                                    id="human-id-billing-label"
+                                    class="flex items-center gap-2 text-sm font-semibold text-stone-900 dark:text-white"
+                                >
+                                    {{ t('smartAccessBilling.choice.title') }}
+                                </span>
+                                <div
+                                    class="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2"
+                                    role="radiogroup"
+                                    aria-labelledby="human-id-billing-label"
+                                    data-testid="human-id-billing"
+                                    (keydown)="onHumanIdBillingKeydown($event)"
+                                >
+                                    <button
+                                        type="button"
+                                        role="radio"
+                                        class="billing-tile"
+                                        data-billing-mode="active_user"
+                                        data-testid="human-id-billing-active-user"
+                                        [class.billing-tile--active]="humanIdBilling === 'active_user'"
+                                        [attr.aria-checked]="humanIdBilling === 'active_user'"
+                                        [attr.tabindex]="humanIdBilling === 'active_user' ? 0 : -1"
+                                        [disabled]="loading || saving"
+                                        (click)="selectHumanIdBilling('active_user')"
+                                    >
+                                        <span class="billing-tile__radio" aria-hidden="true"></span>
+                                        <span class="billing-tile__body">
+                                            <span class="billing-tile__title">
+                                                {{ t('smartAccessBilling.choice.active_user') }}
+                                                <span class="billing-tile__badge">
+                                                    {{ t('smartAccessBilling.choice.recommended') }}
+                                                </span>
+                                            </span>
+                                            <span class="billing-tile__price">
+                                                {{ t('smartAccessBilling.choice.active_user_price', { price: humanIdActiveUserPrice }) }}
+                                            </span>
+                                            <span class="billing-tile__detail">
+                                                {{
+                                                    humanIdIncludedChecks === null
+                                                        ? t('smartAccessBilling.choice.active_user_unlimited')
+                                                        : t('smartAccessBilling.choice.active_user_capped', { checks: humanIdIncludedChecks })
+                                                }}
+                                            </span>
+                                        </span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="radio"
+                                        class="billing-tile"
+                                        data-billing-mode="per_check"
+                                        data-testid="human-id-billing-per-check"
+                                        [class.billing-tile--active]="humanIdBilling === 'per_check'"
+                                        [attr.aria-checked]="humanIdBilling === 'per_check'"
+                                        [attr.tabindex]="humanIdBilling === 'per_check' ? 0 : -1"
+                                        [disabled]="loading || saving"
+                                        (click)="selectHumanIdBilling('per_check')"
+                                    >
+                                        <span class="billing-tile__radio" aria-hidden="true"></span>
+                                        <span class="billing-tile__body">
+                                            <span class="billing-tile__title">
+                                                {{ t('smartAccessBilling.choice.per_check') }}
+                                            </span>
+                                            <span class="billing-tile__price">
+                                                {{ t('smartAccessBilling.choice.per_check_price', { price: humanIdPerCheckPrice }) }}
+                                            </span>
+                                            <span class="billing-tile__detail">
+                                                {{ t('smartAccessBilling.choice.per_check_detail') }}
+                                            </span>
+                                        </span>
+                                    </button>
+                                </div>
+                                <p class="mt-2 text-[11px] leading-snug text-stone-600 dark:text-stone-300">
+                                    {{ t('smartAccessBilling.choice.hint', { breakEven: humanIdBreakEven }) }}
+                                </p>
+                            </div>
+                        }
+
+                        <access-cost-summary
+                            class="mt-4"
+                            [form]="form"
+                            [disabled]="loading || saving"
+                        ></access-cost-summary>
 
                         @if (noMethodSelected) {
                             <p class="field-error" role="alert">
@@ -228,7 +494,8 @@
                 </section>
             </li>
 
-            <!-- Stage 2: Biometric liveness threshold -->
+            <!-- Stage 2: Biometric liveness threshold, only with the older face sign-in -->
+            @if (showLegacyFaceLiveness) {
             <li class="integrations-stage">
                 <div class="integrations-stage__marker">2</div>
                 <section class="integrations-panel">
@@ -292,15 +559,16 @@
                     </div>
                 </section>
             </li>
+            }
 
-            <!-- Stage 3: Additional options -->
+            <!-- Additional options -->
             <li class="integrations-stage">
-                <div class="integrations-stage__marker">3</div>
+                <div class="integrations-stage__marker">{{ showLegacyFaceLiveness ? 3 : 2 }}</div>
                 <section class="integrations-panel">
                     <header class="integrations-panel__header">
                         <div>
                             <span class="integrations-panel__eyebrow">
-                                {{ t('smartEnrollProjects.setup.documents.journey.stage', { number: 3 }) }}
+                                {{ t('smartEnrollProjects.setup.documents.journey.stage', { number: showLegacyFaceLiveness ? 3 : 2 }) }}
                             </span>
                             <h3>{{ t('smartAccessProjects.setup.login_methods.additional_options') }}</h3>
                             <p>{{ t('smartAccessProjects.setup.login_methods.additional_subtitle') }}</p>
@@ -308,6 +576,7 @@
                     </header>
 
                     <div class="panel-body">
+                        @if (showLegacyFaceLiveness) {
                         <div class="channel-card">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="flex flex-col gap-1">
@@ -321,6 +590,7 @@
                                 <mat-slide-toggle formControlName="showFaceLivenessRecommendation" [disabled]="loading || saving"></mat-slide-toggle>
                             </div>
                         </div>
+                        }
 
                         <div class="channel-card">
                             <div class="flex flex-col gap-3">
