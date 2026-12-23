@@ -14597,6 +14597,12 @@
             "sla": "等待 / SLA",
             "submitted": "提交时间",
             "action": "操作"
+        },
+        "bar": {
+            "back": "返回审核队列",
+            "position": "{{current}} / {{total}}",
+            "prev": "上一条",
+            "next": "下一条"
         }
     },
     "pricingPage": {
