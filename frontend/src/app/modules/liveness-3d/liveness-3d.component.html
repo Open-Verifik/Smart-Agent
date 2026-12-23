@@ -1,0 +1,101 @@
+<section class="l3d" [attr.data-view]="view()">
+    @switch (view()) {
+        @case ('intro') {
+            <canvas #stage class="l3d-hero" aria-hidden="true"></canvas>
+            <h1 class="l3d-title">{{ copy().introTitle }}</h1>
+            <p class="l3d-body">{{ copy().introBody }}</p>
+            <button type="button" class="l3d-button" (click)="start()">{{ copy().start }}</button>
+        }
+        @case ('camera') {
+            <div class="l3d-heading" aria-live="polite">
+                <h1 class="l3d-title">{{ instruction() }}</h1>
+                <p class="l3d-hint">{{ hint() }}</p>
+            </div>
+            <div class="l3d-scanner" [class.is-ready]="ready()">
+                <canvas #ring class="l3d-ring" aria-hidden="true"></canvas>
+                <div class="l3d-lens">
+                    <video #video class="l3d-video" autoplay muted playsinline></video>
+                    <canvas #overlay class="l3d-overlay" aria-hidden="true"></canvas>
+                </div>
+                <div class="l3d-guide" [class.is-visible]="ready()">
+                    <canvas #guide aria-hidden="true"></canvas>
+                </div>
+            </div>
+            <ol class="l3d-steps">
+                @for (step of steps(); track step.pose) {
+                    <li
+                        [class.is-done]="step.done"
+                        [class.is-active]="step.active"
+                        [attr.aria-current]="step.active ? 'step' : null"
+                    >
+                        <span class="l3d-dot">
+                            @if (step.done) {
+                                <svg viewBox="0 0 16 16" aria-hidden="true">
+                                    <path d="M3.5 8.5l3 3 6-7" />
+                                </svg>
+                            }
+                        </span>
+                        {{ step.label }}
+                    </li>
+                }
+            </ol>
+        }
+        @case ('success') {
+            <div class="l3d-result">
+                <canvas
+                    #stage
+                    class="l3d-hero is-draggable"
+                    role="img"
+                    [attr.aria-label]="copy().meshLabel"
+                    (pointerdown)="dragStart($event)"
+                    (pointermove)="dragMove($event)"
+                    (pointerup)="dragEnd()"
+                    (pointercancel)="dragEnd()"
+                ></canvas>
+                <span class="l3d-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.5 4.5 8.5-10" /></svg>
+                </span>
+            </div>
+            <h1 class="l3d-title" aria-live="polite">{{ copy().successTitle }}</h1>
+            <p class="l3d-body">{{ copy().successBody }}</p>
+            @if (result(); as r) {
+                <div class="l3d-poses">
+                    @for (pose of r.poses; track pose.pose) {
+                        <figure>
+                            <img [src]="pose.image" alt="" />
+                            <figcaption>{{ poseLabel(pose.pose) }}</figcaption>
+                        </figure>
+                    }
+                </div>
+                <dl class="l3d-stats">
+                    <div>
+                        <dt>{{ copy().turnLeft }}</dt>
+                        <dd>{{ r.metrics.leftDeg }}°</dd>
+                    </div>
+                    <div>
+                        <dt>{{ copy().turnRight }}</dt>
+                        <dd>{{ r.metrics.rightDeg }}°</dd>
+                    </div>
+                    <div>
+                        <dt>{{ copy().time }}</dt>
+                        <dd>
+                            {{ r.metrics.durationMs / 1000 | number: '1.1-1' }} {{ copy().seconds }}
+                        </dd>
+                    </div>
+                </dl>
+            }
+            <button type="button" class="l3d-button is-quiet" (click)="start()">
+                {{ copy().restart }}
+            </button>
+        }
+        @case ('problem') {
+            <span class="l3d-problem" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 7v6M12 16.6v.2" /></svg>
+            </span>
+            <h1 class="l3d-title" role="alert">{{ copy()[problem().title] }}</h1>
+            <p class="l3d-body">{{ copy()[problem().body] }}</p>
+            <button type="button" class="l3d-button" (click)="start()">{{ copy().retry }}</button>
+        }
+    }
+    <p class="l3d-privacy">{{ copy().privacy }}</p>
+</section>
