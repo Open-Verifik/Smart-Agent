@@ -58,9 +58,9 @@ export const UNIFIED_FLOW_COST_ESTIMATES: Record<UnifiedBillingProduct, UnifiedF
         from: 0.105,
         rates: {
             payg: 0.2,
-            basic: 0.175,
-            plus: 0.15,
-            business: 0.125,
+            basic: 0.18,
+            plus: 0.155,
+            business: 0.13,
             enterprise: 0.105,
         },
         unit: 'flow',
