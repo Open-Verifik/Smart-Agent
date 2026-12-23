@@ -294,6 +294,8 @@
         </section>
 
         <!-- Plans & Dual-Mode Interactive Estimator -->
+        <smart-access-promo></smart-access-promo>
+
         <humanid-spotlight></humanid-spotlight>
 
         <section id="plans" class="scroll-mt-24 space-y-5">
@@ -549,37 +551,45 @@
                             </div>
 
                             <ul class="space-y-2 text-xs text-zinc-600 dark:text-zinc-300">
-                                <li class="flex items-center gap-2">
+                                <li class="flex items-start gap-2">
                                     <mat-icon
-                                        class="!h-3.5 !w-3.5 !text-sm text-zinc-400"
+                                        class="mt-0.5 !h-3.5 !w-3.5 shrink-0 !text-sm text-zinc-400"
                                         aria-hidden="true"
                                         >check</mat-icon
                                     >
                                     <span>{{ 'pricingPage.listRate' | transloco }}</span>
                                 </li>
-                                <li class="flex items-center gap-2">
+                                <li class="flex items-start gap-2">
                                     <mat-icon
-                                        class="!h-3.5 !w-3.5 !text-sm text-zinc-400"
+                                        class="mt-0.5 !h-3.5 !w-3.5 shrink-0 !text-sm text-zinc-400"
                                         aria-hidden="true"
                                         >check</mat-icon
                                     >
-                                    <span class="tabular-nums">HumanID $0.100</span>
+                                    <span class="tabular-nums">
+                                        HumanID {{ paygHighlights.humanIdActiveUserPrice }}
+                                        {{ 'smartAccessPromo.card.perActiveUser' | transloco }} ·
+                                        {{ paygHighlights.humanIdPrice }}
+                                        {{ 'smartAccessPromo.card.perCheck' | transloco }}
+                                    </span>
                                 </li>
-                                <li class="flex items-center gap-2">
+                                <li class="flex items-start gap-2">
                                     <mat-icon
-                                        class="!h-3.5 !w-3.5 !text-sm text-zinc-400"
+                                        class="mt-0.5 !h-3.5 !w-3.5 shrink-0 !text-sm text-zinc-400"
                                         aria-hidden="true"
                                         >check</mat-icon
                                     >
                                     <span class="tabular-nums">Scan Agent $0.070</span>
                                 </li>
-                                <li class="flex items-center gap-2">
+                                <li class="flex items-start gap-2">
                                     <mat-icon
-                                        class="!h-3.5 !w-3.5 !text-sm text-zinc-400"
+                                        class="mt-0.5 !h-3.5 !w-3.5 shrink-0 !text-sm text-zinc-400"
                                         aria-hidden="true"
                                         >check</mat-icon
                                     >
-                                    <span>500 free MAU</span>
+                                    <span class="tabular-nums">
+                                        {{ paygHighlights.freePeoplePerMonth | number: '1.0-0' }}
+                                        {{ 'smartAccessPromo.card.freePeople' | transloco }}
+                                    </span>
                                 </li>
                             </ul>
                         </div>
@@ -673,9 +683,9 @@
 
                                 <ul class="space-y-2 text-xs text-zinc-600 dark:text-zinc-300">
                                     @if (getIncluded(plan); as included) {
-                                        <li class="flex items-center gap-2">
+                                        <li class="flex items-start gap-2">
                                             <mat-icon
-                                                class="!h-3.5 !w-3.5 !text-sm text-emerald-600 dark:text-emerald-400"
+                                                class="mt-0.5 !h-3.5 !w-3.5 shrink-0 !text-sm text-emerald-600 dark:text-emerald-400"
                                                 aria-hidden="true"
                                                 >check</mat-icon
                                             >
@@ -684,19 +694,33 @@
                                             </span>
                                         </li>
                                     }
-                                    <li class="flex items-center gap-2">
+                                    <li class="flex items-start gap-2">
                                         <mat-icon
-                                            class="!h-3.5 !w-3.5 !text-sm text-emerald-600 dark:text-emerald-400"
+                                            class="mt-0.5 !h-3.5 !w-3.5 shrink-0 !text-sm text-emerald-600 dark:text-emerald-400"
                                             aria-hidden="true"
                                             >check</mat-icon
                                         >
                                         <span class="tabular-nums">
-                                            HumanID {{ highlights.humanIdPrice }}
+                                            HumanID {{ highlights.humanIdActiveUserPrice }}
+                                            {{ 'smartAccessPromo.card.perActiveUser' | transloco }} ·
+                                            {{ highlights.humanIdPrice }}
+                                            {{ 'smartAccessPromo.card.perCheck' | transloco }}
+                                            @if (highlights.humanIdDiscountPercent > 0) {
+                                                <span
+                                                    class="inline-flex whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-1.5 py-px text-[10px] font-bold text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                                    data-testid="pricing-humanid-discount"
+                                                >
+                                                    {{
+                                                        'smartAccessPromo.plans.off'
+                                                            | transloco: { percent: highlights.humanIdDiscountPercent }
+                                                    }}
+                                                </span>
+                                            }
                                         </span>
                                     </li>
-                                    <li class="flex items-center gap-2">
+                                    <li class="flex items-start gap-2">
                                         <mat-icon
-                                            class="!h-3.5 !w-3.5 !text-sm text-emerald-600 dark:text-emerald-400"
+                                            class="mt-0.5 !h-3.5 !w-3.5 shrink-0 !text-sm text-emerald-600 dark:text-emerald-400"
                                             aria-hidden="true"
                                             >check</mat-icon
                                         >
@@ -704,13 +728,30 @@
                                             Scan Agent {{ highlights.scanAgentPrice }}
                                         </span>
                                     </li>
-                                    <li class="flex items-center gap-2">
+                                    <li class="flex items-start gap-2">
                                         <mat-icon
-                                            class="!h-3.5 !w-3.5 !text-sm text-emerald-600 dark:text-emerald-400"
+                                            class="mt-0.5 !h-3.5 !w-3.5 shrink-0 !text-sm text-emerald-600 dark:text-emerald-400"
                                             aria-hidden="true"
                                             >check</mat-icon
                                         >
-                                        <span>{{ highlights.freeMauLabel }}</span>
+                                        <span class="tabular-nums">
+                                            {{ highlights.freePeoplePerMonth | number: '1.0-0' }}
+                                            {{ 'smartAccessPromo.card.freePeople' | transloco }} ·
+                                            {{
+                                                'smartAccessPromo.card.extraPeople'
+                                                    | transloco: { price: highlights.extraPersonPrice }
+                                            }}
+                                            @if (highlights.extraPersonDiscountPercent > 0) {
+                                                <span
+                                                    class="inline-flex whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-1.5 py-px text-[10px] font-bold text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                                >
+                                                    {{
+                                                        'smartAccessPromo.plans.off'
+                                                            | transloco: { percent: highlights.extraPersonDiscountPercent }
+                                                    }}
+                                                </span>
+                                            }
+                                        </span>
                                     </li>
                                 </ul>
                             </div>

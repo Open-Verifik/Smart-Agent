@@ -164,6 +164,15 @@
             </section>
         }
 
+        @if (showSmartAccessPromo()) {
+            <smart-access-promo
+                class="mb-6"
+                [showPlans]="false"
+                [dismissible]="true"
+                (dismissed)="dismissSmartAccessPromo()"
+            ></smart-access-promo>
+        }
+
         @if (showHumanIdSpotlight()) {
             <humanid-spotlight
                 class="mb-6"
@@ -195,7 +204,7 @@
                                 What's New: One Global Subscription &amp; Lower Biometric Pricing
                             </h2>
                             <p class="text-xs leading-5 text-zinc-600 dark:text-zinc-400 sm:text-sm">
-                                Lower HumanID (from $0.070) &amp; Scan Agent OCR (from $0.025), zero double-billing MAU waiver, 12-month top-up credit validity, and a 60-day face-storage grace window for legacy accounts.
+                                Lower HumanID (from $0.070) &amp; Scan Agent OCR (from $0.025), 50,000 people a month free on SmartAccess, 12-month top-up credit validity, and a 60-day face-storage grace window for legacy accounts.
                             </p>
                             <div class="pt-1">
                                 <a
