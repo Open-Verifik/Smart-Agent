@@ -7909,7 +7909,8 @@
             "invalidEmail": "Endereço de e-mail inválido",
             "invalidPhone": "Número de telefone inválido",
             "otpRecentlySent": "Um código acabou de ser enviado. Aguarde um momento antes de solicitar outro.",
-            "otpExpired": "Este código expirou. Solicite um novo."
+            "otpExpired": "Este código expirou. Solicite um novo.",
+            "otpAlreadySentEnterCode": "Já enviamos um código recentemente. Digite-o abaixo para continuar."
         },
         "passkey": {
             "cta": "Entrar com uma passkey",
