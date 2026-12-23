@@ -69,7 +69,8 @@ export function patchSmartAccessSetupDevSample(form: FormGroup, options?: SmartA
         },
         projectFlow: {
             loginSettings: {
-                allowDirectHumanIdInput: true,
+                allowDirectHumanIdInput: false,
+                humanId: false,
                 email: true,
                 emailGateway: 'mailgun',
                 faceLiveness: false,

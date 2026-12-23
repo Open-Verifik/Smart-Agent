@@ -47,7 +47,7 @@ describe('AccessCostSummaryComponent', () => {
 
     const create = async (settings: Record<string, unknown> = {}, user: unknown = null) => {
         loginSettings = new FormGroup({
-            allowDirectHumanIdInput: new FormControl(true),
+            humanId: new FormControl(true),
             humanIdBilling: new FormControl('active_user'),
             allowPasskeys: new FormControl(true),
             email: new FormControl(false),
@@ -138,7 +138,7 @@ describe('AccessCostSummaryComponent', () => {
     });
 
     it('shows only passkeys when HumanID is off', () => {
-        loginSettings.get('allowDirectHumanIdInput')?.setValue(false);
+        loginSettings.get('humanId')?.setValue(false);
         fixture.detectChanges();
 
         expect(el('access-cost-humanid')).toBeNull();
@@ -157,7 +157,7 @@ describe('AccessCostSummaryComponent', () => {
         expect(text('access-cost-extra-people')).toContain('do not count toward the 50,000');
         expect(text('access-cost-passkeys')).toContain('$0.00');
 
-        loginSettings.get('allowDirectHumanIdInput')?.setValue(false);
+        loginSettings.get('humanId')?.setValue(false);
         fixture.detectChanges();
         expect(text('access-cost-extra-people')).toBe('10,000 people above 50,000, estimated at $0.02 each.');
         expect(text('access-cost-passkeys')).toContain('$200.00');

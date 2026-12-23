@@ -46,7 +46,7 @@ const MAX_PEOPLE = 100_000_000;
 const MAX_SIGN_INS = 10_000;
 
 interface LoginSettingsSnapshot {
-    allowDirectHumanIdInput?: boolean | null;
+    humanId?: boolean | null;
     humanIdBilling?: string | null;
     email?: boolean | null;
     phone?: boolean | null;
@@ -384,7 +384,7 @@ export class AccessCostSummaryComponent implements OnChanges, OnDestroy {
             tier: this.planInfo().tier,
             people: this.people(),
             signInsPerPerson: this.signIns(),
-            humanIdOn: Boolean(this._settings().allowDirectHumanIdInput),
+            humanIdOn: Boolean(this._settings().humanId),
             mode: this._settings().humanIdBilling,
         })
     );

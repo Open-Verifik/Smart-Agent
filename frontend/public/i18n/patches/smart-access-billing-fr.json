@@ -64,5 +64,31 @@
             "per_check_note": "Chaque connexion avec HumanID terminée est facturée.",
             "active_user_note": "Chaque personne est facturée une fois par mois, quel que soit le nombre de connexions."
         }
+    },
+    "smartAccessHumanIdSource": {
+        "method_title": "Connexion avec HumanID",
+        "method_subtitle": "Les personnes se connectent avec leur visage et leur HumanID. C'est l'option visage et détection du vivant de SmartAccess.",
+        "title": "D'où viennent les HumanID",
+        "subtitle": "Choisissez le projet SmartEnroll qui inscrit vos utilisateurs et émet leurs HumanID. Seuls les HumanID de ce projet peuvent se connecter ici.",
+        "select_label": "Projet SmartEnroll",
+        "option_human_id_off": "HumanID désactivé",
+        "option_inactive": "non publié",
+        "reload": "Actualiser la liste",
+        "loading": "Chargement…",
+        "empty": "Vous n'avez pas encore de projet SmartEnroll pour les personnes. Créez-en un avec HumanID activé, puis revenez et actualisez la liste.",
+        "missing": "Choisissez le projet SmartEnroll qui émet les HumanID pour continuer.",
+        "ready": "{{name}} est publié et émet des HumanID. Les personnes qui y sont inscrites peuvent se connecter ici.",
+        "human_id_off": "HumanID est désactivé dans {{name}}, qui n'émet donc aucun HumanID. Activez HumanID dans ce projet, puis actualisez la liste.",
+        "inactive": "{{name}} n'est pas publié. Publiez ce projet, puis actualisez la liste.",
+        "unknown": "Impossible de charger vos projets SmartEnroll. Actualisez la liste pour vérifier le projet choisi.",
+        "open_project": "Ouvrir le projet",
+        "create": "Créer un projet SmartEnroll",
+        "create_hint": "Il s'ouvre dans un nouvel onglet. Activez-y HumanID.",
+        "legacy_face_note": "La connexion par visage sans HumanID n'est plus proposée pour les nouveaux projets. Si vous la désactivez et enregistrez, elle ne pourra plus être réactivée. Utilisez la connexion avec HumanID.",
+        "option_contact_unverified": "aucun code à l'inscription",
+        "contact_unverified": "{{name}} demande un e-mail ou un téléphone sans envoyer de code : personne ne prouve qu'il lui appartient, il ne peut donc pas servir à décider qui se connecte. Dans le formulaire d'inscription de ce projet, activez un code par e-mail, SMS ou WhatsApp, puis actualisez la liste.",
+        "key_note": "Une fois enregistré, les nouveaux HumanID de ce projet ne pourront être ouverts que via la connexion Verifik. Si vous ouvrez vous-même les HumanID de ce projet via l'API, ne le liez pas ici.",
+        "option_demo_mode": "mode démo",
+        "demo_mode": "{{name}} est en mode démo, où un code de test fixe est accepté à la place d'un vrai code : il ne peut donc pas servir à décider qui se connecte. Désactivez le mode démo dans ce projet, puis actualisez la liste."
     }
 }
