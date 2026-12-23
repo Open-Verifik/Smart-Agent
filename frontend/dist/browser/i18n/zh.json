@@ -11901,7 +11901,19 @@
             "startingCamera": "正在启动…",
             "photoCaptured": "已拍摄照片",
             "holdStill": "请保持静止…",
-            "alignFace": "请将面部对准取景框"
+            "alignFace": "请将面部对准取景框",
+            "noFace": "请将面部放入椭圆框内",
+            "centerFace": "请将面部对准椭圆框中央",
+            "moveLeft": "请稍微向左移动",
+            "moveRight": "请稍微向右移动",
+            "moveUp": "请稍微向上移动",
+            "moveDown": "请稍微向下移动",
+            "moveCloser": "请靠近一点",
+            "moveBack": "请稍微后退",
+            "cameraBlocked": "摄像头已被阻止",
+            "cameraBlockedHint": "请在浏览器中允许使用摄像头，或上传照片。",
+            "detectionUnavailable": "人脸检测不可用",
+            "tryAgain": "重试"
         }
     },
     "createBatch": {

@@ -11901,7 +11901,19 @@
             "startingCamera": "起動中…",
             "photoCaptured": "写真を撮影しました",
             "holdStill": "そのまま動かさないでください…",
-            "alignFace": "枠内に顔を合わせてください"
+            "alignFace": "枠内に顔を合わせてください",
+            "noFace": "顔を枠の中に入れてください",
+            "centerFace": "顔を枠の中央に合わせてください",
+            "moveLeft": "少し左に動いてください",
+            "moveRight": "少し右に動いてください",
+            "moveUp": "少し上に動いてください",
+            "moveDown": "少し下に動いてください",
+            "moveCloser": "もう少し近づいてください",
+            "moveBack": "少し離れてください",
+            "cameraBlocked": "カメラがブロックされています",
+            "cameraBlockedHint": "ブラウザでカメラへのアクセスを許可するか、写真をアップロードしてください。",
+            "detectionUnavailable": "顔検出を利用できません",
+            "tryAgain": "もう一度試す"
         }
     },
     "createBatch": {
