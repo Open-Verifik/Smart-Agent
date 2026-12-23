@@ -1,8 +1,8 @@
 /* -------------------------------------------------------------------------
  * Onboarding quest card (home right rail, full width below 1024px)
  *
- * Layered indigo/violet gradient while quests are open, emerald/teal once all
- * are done. --quest-from / --quest-to drive the ring, track, icons and figure.
+ * Layered blue/violet gradient in every state; a finished card adds the trophy.
+ * --quest-from / --quest-to drive the ring, track, icons and figure.
  * The card sizes itself by container width because it is narrowest on desktop.
  * ------------------------------------------------------------------------- */
 
@@ -83,27 +83,6 @@ app-onboarding-quests {
     --quest-success: #6ee7b7;
     --quest-success-soft: rgba(16, 185, 129, 0.18);
     --quest-danger: #fb7185;
-}
-
-.quest-card--complete {
-    --quest-from: #047857;
-    --quest-to: #0d9488;
-    --quest-bg: linear-gradient(135deg, #d1fae5 0%, #f7fefb 46%, #e0e7ff 100%);
-    --quest-glow: rgba(16, 185, 129, 0.24);
-    --quest-border: rgba(110, 231, 183, 0.85);
-    --quest-panel-border: rgba(167, 243, 208, 0.8);
-    --quest-track: rgba(16, 185, 129, 0.18);
-}
-
-.dark .quest-card--complete {
-    --quest-from: #34d399;
-    --quest-to: #2dd4bf;
-    --quest-on-gradient: #04231a;
-    --quest-bg: linear-gradient(135deg, #063b2d 0%, #18181b 52%, #1e1b4b 100%);
-    --quest-glow: rgba(16, 185, 129, 0.24);
-    --quest-border: rgba(4, 120, 87, 0.65);
-    --quest-panel-border: rgba(52, 211, 153, 0.22);
-    --quest-marker-ring: #15231f;
 }
 
 .quest-card__glow {
@@ -233,7 +212,7 @@ app-onboarding-quests {
 
 .quest-card__done {
     margin: 0.25rem 0 0;
-    color: var(--quest-success);
+    color: var(--quest-accent);
     font-size: 0.875rem;
     font-weight: 600;
     line-height: 1.35;
