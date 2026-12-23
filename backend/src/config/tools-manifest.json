@@ -4951,7 +4951,7 @@
 			}
 		},
 		{
-			"id": "zelf-proofs",
+			"id": "human-ids",
 			"name": "Global - Encrypt HumanID",
 			"category": "Global - Encrypt HumanID",
 			"url": "https://ai.verifik.co/api/human-id/encrypt",
@@ -5043,7 +5043,7 @@
 			}
 		},
 		{
-			"id": "zelf-proof-liveness-active-user",
+			"id": "human-id-active-user",
 			"name": "Global - HumanID with Liveness (Active user)",
 			"category": "Global - HumanID with Liveness (Active user)",
 			"url": "https://ai.verifik.co/api/human-id/encrypt",
@@ -5135,7 +5135,7 @@
 			}
 		},
 		{
-			"id": "zelf-proof-encrypt-qr",
+			"id": "human-id-encrypt-qr",
 			"name": "Global - Encrypt HumanID QR",
 			"category": "Global - Encrypt HumanID QR",
 			"url": "https://ai.verifik.co/api/human-id/encrypt-qr-code",
@@ -5227,7 +5227,7 @@
 			}
 		},
 		{
-			"id": "zelf-proof-decrypt",
+			"id": "human-id-decrypt",
 			"name": "Global - Decrypt HumanID",
 			"category": "Global - Decrypt HumanID",
 			"url": "https://ai.verifik.co/api/human-id/decrypt",
@@ -5274,7 +5274,7 @@
 			}
 		},
 		{
-			"id": "zelf-proof-preview",
+			"id": "human-id-preview",
 			"name": "Global - Preview HumanID",
 			"category": "Global - Preview HumanID",
 			"url": "https://ai.verifik.co/api/human-id/preview",
