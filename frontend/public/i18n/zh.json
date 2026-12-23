@@ -10055,7 +10055,14 @@
             "zelf-proof-liveness-active-user": "HumanID 活体检测（活跃用户）",
             "zelf-proof-encrypt-qr": "加密 HumanID QR",
             "zelf-proof-decrypt": "解密 HumanID",
-            "zelf-proof-preview": "预览 HumanID"
+            "zelf-proof-preview": "预览 HumanID",
+            "human-ids": "加密 HumanID",
+            "human-id-encrypt-qr": "加密 HumanID QR",
+            "human-id-active-user": "HumanID 活体检测（活跃用户）",
+            "human-id-decrypt": "解密 HumanID",
+            "human-id-preview": "预览 HumanID",
+            "human-id-liveness-active-user": "HumanID 活体检测（活跃用户）",
+            "human-id-liveness-one-time": "HumanID 单次活体检测"
         },
         "close": "关闭"
     },

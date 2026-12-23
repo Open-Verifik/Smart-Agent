@@ -1932,5 +1932,9 @@
       "title": "SETARE Arequipa Taxi Permit",
       "description": "Validate whether a vehicle holds an active SETARE taxi operating permit in Arequipa, Peru via GET /v2/pe/vehiculo/setare-arequipa. Returns permit number, type, operating company, issue/expiration dates, and status."
     }
+  },
+  "human-id-liveness-one-time": {
+    "title": "Global - HumanID One-Time Liveness",
+    "description": "Zero-knowledge HumanID proof creation with one-time live selfie verification."
   }
 }

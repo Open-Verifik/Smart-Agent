@@ -46,7 +46,10 @@ export const parseCreditUsage = (result: Record<string, unknown> | null | undefi
 
 export const formatCreditsAmount = (amount: number): string => {
     if (Number.isInteger(amount)) return String(amount);
-    return amount.toFixed(2).replace(/\.?0+$/, '');
+    return amount
+        .toFixed(4)
+        .replace(/(\.\d*?[1-9])0+$/, '$1')
+        .replace(/\.0+$/, '');
 };
 
 export const formatDisplayValue = (v: unknown, yes: string, no: string): string => {

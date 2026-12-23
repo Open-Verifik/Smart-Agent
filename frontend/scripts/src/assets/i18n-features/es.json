@@ -1932,5 +1932,9 @@
       "title": "Permiso de Taxi SETARE Arequipa",
       "description": "Valida si un vehículo cuenta con permiso de operación SETARE vigente para servicio de taxi en Arequipa, Perú mediante GET /v2/pe/vehiculo/setare-arequipa."
     }
+  },
+  "human-id-liveness-one-time": {
+    "title": "Global - HumanID con Detección de Vida (Una Vez)",
+    "description": "Creación de prueba biométrica HumanID de conocimiento cero con verificación de vida única."
   }
 }

@@ -2,6 +2,7 @@
 export const HUMAN_AUTHN_DEMO_ROUTES: Readonly<Record<string, string>> = {
     'human-ids': '/smart-enroll/demos/humanid-create',
     'human-id-liveness-one-time': '/smart-enroll/demos/humanid-create',
+    'human-id-active-user': '/smart-enroll/demos/humanid-create',
     'human-id-liveness-active-user': '/smart-enroll/demos/humanid-create',
     'human-id-encrypt-qr': '/smart-enroll/demos/humanid-create-qr',
     'human-id-decrypt': '/smart-enroll/demos/humanid-decrypt',
@@ -165,6 +166,7 @@ export const HUMAN_AUTHN_OPERATION_DEPENDENCIES: Readonly<
 > = {
     'human-ids': ENCRYPT_DEPENDENCIES,
     'human-id-liveness-one-time': ENCRYPT_DEPENDENCIES,
+    'human-id-active-user': ENCRYPT_DEPENDENCIES,
     'human-id-liveness-active-user': ENCRYPT_DEPENDENCIES,
     'human-id-encrypt-qr': ENCRYPT_DEPENDENCIES,
     'human-id-decrypt': DECRYPT_DEPENDENCIES,

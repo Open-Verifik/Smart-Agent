@@ -1936,5 +1936,9 @@
             "title": "車両差押命令（SATリマ）",
             "description": "GET /v2/pe/vehiculo/captura-lima でリマの SAT による車両差押命令をナンバープレートから照会します。公式メッセージ、報告日、各債務の項目・金額・期間・文書番号を返します。"
         }
+    },
+    "human-id-liveness-one-time": {
+        "title": "Global - HumanID ワンタイムライブネス",
+        "description": "ワンタイムのライブセルフィー検証を伴うゼロ知識 HumanID 証明書の作成。"
     }
 }

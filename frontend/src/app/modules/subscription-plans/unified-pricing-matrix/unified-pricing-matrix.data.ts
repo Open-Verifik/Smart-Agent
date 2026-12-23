@@ -158,7 +158,7 @@ export const UNIFIED_PRICING_TABLES: Record<UnifiedPricingTab, UnifiedPricingRow
     ],
     human: [
         {
-            label: 'HumanID Static Encrypt (No Liveness)',
+            label: 'HumanID Static Encrypt / QR (No Liveness)',
             code: 'human-ids',
             payg: '$0.080',
             basic: '$0.070',
@@ -177,13 +177,22 @@ export const UNIFIED_PRICING_TABLES: Record<UnifiedPricingTab, UnifiedPricingRow
         },
         {
             label: 'HumanID Active User w/ Liveness (Unlimited checks/mo · waives SmartAccess MAU)',
-            code: 'human-id-liveness-active-user',
+            code: 'human-id-active-user',
             badge: '2+ checks/mo saves',
             payg: '$0.200/mo',
             basic: '$0.190/mo',
             plus: '$0.170/mo',
             business: '$0.150/mo',
             enterprise: '$0.140/mo',
+        },
+        {
+            label: 'HumanID Decrypt (Live Face Unlock)',
+            code: 'human-id-decrypt',
+            payg: '$0.200',
+            basic: '$0.190',
+            plus: '$0.170',
+            business: '$0.150',
+            enterprise: '$0.140',
         },
         {
             label: 'HumanID Preview (Metadata Read)',

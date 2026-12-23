@@ -67,10 +67,10 @@
     "canada_api_driver_license_alberta",
     "api_data_sheet_vehicle",
     "api_data_sheet_vehicle_by-plate_br",
-    "zelf-proof-liveness-active-user",
-    "zelf-proof-encrypt-qr",
-    "zelf-proof-decrypt",
-    "zelf-proof-preview",
+    "human-id-active-user",
+    "human-id-encrypt-qr",
+    "human-id-decrypt",
+    "human-id-preview",
     "co_bogota_taxi_driver_card",
     "colombia_api_driver_basic",
     "smart_enroll_identity_check",
@@ -117521,7 +117521,7 @@
       ]
     },
     {
-      "code": "zelf-proofs",
+      "code": "human-ids",
       "name": "Global - Encrypt HumanID",
       "nameES": "Global - Encriptar HumanID",
       "country": "world",
@@ -117583,7 +117583,7 @@
               "expensesGroup": "613375a1eab2fe08527f81e2_zk_randomid_93558",
               "group": "Zelf",
               "product": "other",
-              "code": "zelf-proofs",
+              "code": "human-ids",
               "transaction": null,
               "expiresAt": null,
               "isExpired": false,
@@ -118243,7 +118243,7 @@
       "dependencies": []
     },
     {
-      "code": "zelf-proof-liveness-active-user",
+      "code": "human-id-active-user",
       "name": "Zelf Proof with Liveness (Active user)",
       "nameES": "Zelf Proof con Detección de Vida",
       "country": "world",
@@ -118522,7 +118522,7 @@
       "dependencies": []
     },
     {
-      "code": "zelf-proof-encrypt-qr",
+      "code": "human-id-encrypt-qr",
       "name": "Global - Encrypt HumanID QR",
       "nameES": "Global - Encriptar HumanID QR",
       "country": "world",
@@ -119413,7 +119413,7 @@
       ]
     },
     {
-      "code": "zelf-proof-decrypt",
+      "code": "human-id-decrypt",
       "name": "Global - Decrypt HumanID",
       "nameES": "Global - Desencriptar HumanID",
       "country": "world",
@@ -119970,7 +119970,7 @@
       ]
     },
     {
-      "code": "zelf-proof-preview",
+      "code": "human-id-preview",
       "name": "Global - Preview HumanID",
       "nameES": "Global - Vista previa HumanID",
       "country": "world",
