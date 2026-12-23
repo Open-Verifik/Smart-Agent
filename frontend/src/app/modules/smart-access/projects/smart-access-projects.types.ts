@@ -29,6 +29,8 @@ export type SmartAccessLoginSettings = {
     allowPasskeys?: boolean;
     requireBiometricStepUp?: boolean;
     allowDirectHumanIdInput?: boolean;
+    /** How HumanID sign-ins are charged. Missing means per active user. */
+    humanIdBilling?: 'active_user' | 'per_check';
     magicLink?: boolean;
     magicLinkTtlSeconds?: number;
     magicLinkSameBrowser?: boolean;
@@ -384,6 +386,12 @@ export interface SmartAccessUsageSummary {
         stepUpCompleted: number;
         biometricAddOnUses: number;
         methodCounts: Record<string, number>;
+    };
+    /** HumanID charges of the period. Missing on an API that does not report them yet. */
+    humanId?: {
+        activeUsers: number;
+        checks: number;
+        amount: number;
     };
 }
 
