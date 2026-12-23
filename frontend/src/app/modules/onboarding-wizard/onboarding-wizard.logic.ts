@@ -40,6 +40,7 @@ const EXCLUDED_ROUTE_PREFIXES = [
     '/payment-return',
     '/smart-access-callback',
     '/smart-access-preview',
+    '/liveness-3d',
     '/reporte-placa',
     '/informe-vehicular',
     '/smart-monitor/status-check',

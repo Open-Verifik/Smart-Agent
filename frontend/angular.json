@@ -43,6 +43,11 @@
                             {
                                 "glob": "**/*",
                                 "input": "public"
+                            },
+                            {
+                                "glob": "vision_wasm*_internal.{js,wasm}",
+                                "input": "node_modules/@mediapipe/tasks-vision/wasm",
+                                "output": "liveness-3d/wasm"
                             }
                         ],
                         "stylePreprocessorOptions": {

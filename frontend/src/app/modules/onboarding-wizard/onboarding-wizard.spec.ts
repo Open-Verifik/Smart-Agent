@@ -302,6 +302,7 @@ describe('Onboarding Wizard — Unavoidable Gate Visibility & Bypass Rules', () 
             '/auth/docs-connect',
             '/auth/mcp-connect',
             '/public/report',
+            '/liveness-3d',
             '/pricing',
             '/pricing?interval=year',
             '/forgot-password',
