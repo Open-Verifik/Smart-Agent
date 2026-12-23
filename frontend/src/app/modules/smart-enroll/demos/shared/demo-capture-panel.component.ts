@@ -5,10 +5,13 @@ import {
     Component,
     EventEmitter,
     Input,
+    OnChanges,
     Output,
+    SimpleChanges,
     inject,
 } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
+import { Liveness3dComponent } from 'app/modules/liveness-3d/liveness-3d.component';
 import { DemoRasterImageComponent } from './demo-raster-image.component';
 import { DemoScannerShellComponent } from './demo-scanner-shell.component';
 import { FaceGuidedCameraComponent } from './face-guided-camera.component';
@@ -24,11 +27,12 @@ export type CaptureMethod = 'upload' | 'camera';
         DemoRasterImageComponent,
         DemoScannerShellComponent,
         FaceGuidedCameraComponent,
+        Liveness3dComponent,
     ],
     templateUrl: './demo-capture-panel.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DemoCapturePanelComponent {
+export class DemoCapturePanelComponent implements OnChanges {
     @Input() fileInputId = 'demo-capture-file';
     @Input() stepBadge = '01';
     @Input() title = '';
@@ -47,6 +51,12 @@ export class DemoCapturePanelComponent {
     @Input() captureMode: CaptureMethod = 'upload';
     @Input() multiple = false;
     @Input() multiPreviews: readonly string[] = [];
+    /**
+     * Use the guided 3D capture for the camera: look ahead, then turn to each side. The person can
+     * switch it to 2D, which asks for the front pose only. Either way the photo that comes out is
+     * the front one, and the API still makes the liveness decision.
+     */
+    @Input() guidedTurns = false;
 
     @Output() captureModeChange = new EventEmitter<CaptureMethod>();
     @Output() filePicked = new EventEmitter<File>();
@@ -57,8 +67,24 @@ export class DemoCapturePanelComponent {
     @Output() multiPreviewRemoved = new EventEmitter<number>();
 
     isDragging = false;
+    /** The current photo came from the guided capture, which stays on screen with its 3D result. */
+    guidedResultShown = false;
+    guidedKey = 0;
 
     private _cdr = inject(ChangeDetectorRef);
+
+    ngOnChanges(changes: SimpleChanges): void {
+        // The page dropped the photo: start the guided capture again.
+        if (changes['previewUrl'] && !this.previewUrl && this.guidedResultShown) {
+            this.guidedResultShown = false;
+            this.guidedKey += 1;
+        }
+    }
+
+    onGuidedCaptured(photo: { dataUrl: string; base64: string }): void {
+        this.guidedResultShown = true;
+        this.captured.emit(photo);
+    }
 
     setMode(mode: CaptureMethod): void {
         if (this.captureMode === mode) return;

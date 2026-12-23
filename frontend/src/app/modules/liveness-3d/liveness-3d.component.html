@@ -1,9 +1,25 @@
-<section class="l3d" [attr.data-view]="view()">
+<section class="l3d" [attr.data-view]="view()" [attr.data-mode]="mode()">
+    @if (view() === 'intro' || view() === 'camera') {
+        <div class="l3d-mode" role="group" [attr.aria-label]="copy().modeLabel">
+            @for (option of modes; track option) {
+                <button
+                    type="button"
+                    [attr.aria-pressed]="mode() === option"
+                    [attr.title]="option === '3d' ? copy().mode3dHint : copy().mode2dHint"
+                    (click)="setMode(option)"
+                >
+                    {{ option === '3d' ? '3D' : '2D' }}
+                </button>
+            }
+        </div>
+    }
     @switch (view()) {
         @case ('intro') {
             <canvas #stage class="l3d-hero" aria-hidden="true"></canvas>
             <h1 class="l3d-title">{{ copy().introTitle }}</h1>
-            <p class="l3d-body">{{ copy().introBody }}</p>
+            <p class="l3d-body">
+                {{ mode() === '2d' ? copy().introBody2d : copy().introBody }}
+            </p>
             <button type="button" class="l3d-button" (click)="start()">{{ copy().start }}</button>
         }
         @case ('camera') {
@@ -21,24 +37,26 @@
                     <canvas #guide aria-hidden="true"></canvas>
                 </div>
             </div>
-            <ol class="l3d-steps">
-                @for (step of steps(); track step.pose) {
-                    <li
-                        [class.is-done]="step.done"
-                        [class.is-active]="step.active"
-                        [attr.aria-current]="step.active ? 'step' : null"
-                    >
-                        <span class="l3d-dot">
-                            @if (step.done) {
-                                <svg viewBox="0 0 16 16" aria-hidden="true">
-                                    <path d="M3.5 8.5l3 3 6-7" />
-                                </svg>
-                            }
-                        </span>
-                        {{ step.label }}
-                    </li>
-                }
-            </ol>
+            @if (mode() === '3d') {
+                <ol class="l3d-steps">
+                    @for (step of steps(); track step.pose) {
+                        <li
+                            [class.is-done]="step.done"
+                            [class.is-active]="step.active"
+                            [attr.aria-current]="step.active ? 'step' : null"
+                        >
+                            <span class="l3d-dot">
+                                @if (step.done) {
+                                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                                        <path d="M3.5 8.5l3 3 6-7" />
+                                    </svg>
+                                }
+                            </span>
+                            {{ step.label }}
+                        </li>
+                    }
+                </ol>
+            }
         }
         @case ('success') {
             <div class="l3d-result">
@@ -56,9 +74,11 @@
                     <svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.5 4.5 8.5-10" /></svg>
                 </span>
             </div>
-            <h1 class="l3d-title" aria-live="polite">{{ copy().successTitle }}</h1>
-            <p class="l3d-body">{{ copy().successBody }}</p>
-            @if (result(); as r) {
+            <h1 class="l3d-title" aria-live="polite">
+                {{ embedded() ? copy().capturedTitle : copy().successTitle }}
+            </h1>
+            <p class="l3d-body">{{ successBody() }}</p>
+            @if (turnsResult(); as r) {
                 <div class="l3d-poses">
                     @for (pose of r.poses; track pose.pose) {
                         <figure>
@@ -84,9 +104,11 @@
                     </div>
                 </dl>
             }
-            <button type="button" class="l3d-button is-quiet" (click)="start()">
-                {{ copy().restart }}
-            </button>
+            @if (!embedded()) {
+                <button type="button" class="l3d-button is-quiet" (click)="start()">
+                    {{ copy().restart }}
+                </button>
+            }
         }
         @case ('problem') {
             <span class="l3d-problem" aria-hidden="true">
@@ -97,5 +119,7 @@
             <button type="button" class="l3d-button" (click)="start()">{{ copy().retry }}</button>
         }
     }
-    <p class="l3d-privacy">{{ copy().privacy }}</p>
+    <p class="l3d-privacy">
+        {{ embedded() ? copy().privacyEmbedded : copy().privacy }}
+    </p>
 </section>

@@ -5,8 +5,12 @@ import {
     DestroyRef,
     ElementRef,
     NgZone,
+    OnInit,
+    booleanAttribute,
     computed,
     inject,
+    input,
+    model,
     output,
     signal,
     viewChild,
@@ -15,6 +19,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { normalizeToSupportedLang } from 'app/core/transloco/initial-language.util';
 import type { SupportedAppLang } from 'app/core/transloco/initial-language.util';
+import { faceCenteredCrop } from 'app/modules/smart-enroll/demos/services/face-guided-capture.service';
 import { FACE_TRIANGLES } from './core/canonical-face.data';
 import {
     type FaceMesh,
@@ -29,6 +34,7 @@ import {
     type LivenessFailure,
     type LivenessHint,
     type LivenessMetrics,
+    type LivenessMode,
     type LivenessPose,
     type LivenessState,
     Liveness3dEngine,
@@ -41,10 +47,17 @@ export interface Liveness3dResult {
     metrics: LivenessMetrics;
 }
 
+/** The front-facing photo, not mirrored and cut around the face, ready to send to the API. */
+export interface Liveness3dPhoto {
+    dataUrl: string;
+    base64: string;
+}
+
 type View = 'intro' | 'camera' | 'success' | 'problem';
 
 /** As shown on screen, which matches the mirrored preview. */
 const STEP_ORDER: readonly LivenessPose[] = ['left', 'center', 'right'];
+const MODE_STORAGE_KEY = 'verifik.livenessCaptureMode';
 const RING_TICKS = 90;
 const SNAPSHOT_SIZE = 240;
 const FACE_POINTS = 468;
@@ -53,6 +66,7 @@ const FINISH_MS = 900;
 
 /**
  * Guided 3D liveness check: look ahead, then turn to each side in a random order.
+ * In 2D mode the same screen asks for the front pose only.
  *
  * Everything runs in the browser. It is a demo and not yet part of any verification flow:
  * a client-side pass must never be trusted as proof on its own.
@@ -64,8 +78,16 @@ const FINISH_MS = 900;
     templateUrl: './liveness-3d.component.html',
     styleUrl: './liveness-3d.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { '[class.is-embedded]': 'embedded()' },
 })
-export class Liveness3dComponent {
+export class Liveness3dComponent implements OnInit {
+    /** 3D is the default. The person's last choice is remembered on this device. */
+    readonly mode = model<LivenessMode>(readStoredMode());
+    /** For use inside another screen: no card or intro, and the camera opens right away. */
+    readonly embedded = input(false, { transform: booleanAttribute });
+
+    /** The front photo, sent once the whole check has passed. */
+    readonly captured = output<Liveness3dPhoto>();
     readonly completed = output<Liveness3dResult>();
     readonly failed = output<LivenessFailure>();
 
@@ -79,6 +101,7 @@ export class Liveness3dComponent {
     private readonly _guide = viewChild<ElementRef<HTMLCanvasElement>>('guide');
     private readonly _stage = viewChild<ElementRef<HTMLCanvasElement>>('stage');
 
+    readonly modes: readonly LivenessMode[] = ['3d', '2d'];
     readonly view = signal<View>('intro');
     readonly ready = signal(false);
     readonly result = signal<Liveness3dResult | null>(null);
@@ -101,10 +124,21 @@ export class Liveness3dComponent {
         this.ready() ? this.copy()[this._pose()] : this.copy().loading
     );
     readonly hint = computed(() => {
-        if (!this.ready() || this._captured().length === STEP_ORDER.length) return '';
+        const stepCount = this.mode() === '2d' ? 1 : STEP_ORDER.length;
+        if (!this.ready() || this._captured().length === stepCount) return '';
         const hint = this._hint();
         if (hint) return this.copy()[hint];
         return this._pose() === 'center' ? '' : this.copy().keepTurning;
+    });
+    readonly successBody = computed(() => {
+        const copy = this.copy();
+        if (this.embedded()) return copy.capturedBody;
+        return (this.result()?.poses.length ?? 0) > 1 ? copy.successBody : copy.successBody2d;
+    });
+    /** The result, when it has turns to show. A 2D capture has the front pose only. */
+    readonly turnsResult = computed(() => {
+        const result = this.result();
+        return result && result.poses.length > 1 ? result : null;
     });
     readonly steps = computed(() =>
         STEP_ORDER.map((pose) => ({
@@ -134,6 +168,7 @@ export class Liveness3dComponent {
     private _poseSince = 0;
     private _finishAt = 0;
     private _poses: Liveness3dResult['poses'] = [];
+    private _front: Liveness3dPhoto | null = null;
     private _faceMesh: FaceMesh = GUIDE_FACE;
     private _tint: [number, number, number] = [38, 66, 255];
     private _done: [number, number, number] = [5, 150, 105];
@@ -161,6 +196,22 @@ export class Liveness3dComponent {
         });
     }
 
+    ngOnInit(): void {
+        if (this.embedded()) void this.start();
+    }
+
+    setMode(mode: LivenessMode): void {
+        if (mode === this.mode()) return;
+        this.mode.set(mode);
+        try {
+            localStorage.setItem(MODE_STORAGE_KEY, mode);
+        } catch {
+            // Private browsing: the choice lasts for this visit only.
+        }
+        // Keep the camera open and begin the check again under the new rules.
+        if (this.view() === 'camera' && !this._finishAt) this._resetCheck();
+    }
+
     poseLabel(pose: LivenessPose): string {
         const copy = this.copy();
         return { center: copy.stepCenter, left: copy.stepLeft, right: copy.stepRight }[pose];
@@ -169,15 +220,8 @@ export class Liveness3dComponent {
     async start(): Promise<void> {
         const run = ++this._run;
         this._stopCamera();
-        this._engine = new Liveness3dEngine();
-        this._state = null;
-        this._poses = [];
-        this._shownProgress = 0;
-        this._finishAt = 0;
+        this._resetCheck();
         this._lastVideoTime = -1;
-        this._pose.set('center');
-        this._hint.set(null);
-        this._captured.set([]);
         this.result.set(null);
         this.ready.set(false);
         this.view.set('camera');
@@ -203,6 +247,19 @@ export class Liveness3dComponent {
                 this._showProblem('loadFailedTitle', 'loadFailed');
             }
         }
+    }
+
+    private _resetCheck(): void {
+        this._engine = new Liveness3dEngine(Math.random, this.mode());
+        this._state = null;
+        this._poses = [];
+        this._front = null;
+        this._shownProgress = 0;
+        this._finishAt = 0;
+        this._poseSince = performance.now();
+        this._pose.set('center');
+        this._hint.set(null);
+        this._captured.set([]);
     }
 
     dragStart(event: PointerEvent): void {
@@ -327,9 +384,11 @@ export class Liveness3dComponent {
             x: (p.x * w - (w - side) / 2) / side,
             y: (p.y * h - (h - side) / 2) / side,
         }));
+        const box = faceBox(face.landmarks, w, h);
         const state = this._engine.update({
             timeMs: now,
             faceCount: face.faceCount,
+            faceSidePx: box ? Math.min(box.width, box.height) : undefined,
             points,
             yaw: face.yaw,
             pitch: face.pitch,
@@ -340,6 +399,7 @@ export class Liveness3dComponent {
 
         if (state.restarted) {
             this._poses = [];
+            this._front = null;
             this._shownProgress = 0;
         }
         if (state.pose !== this._pose()) {
@@ -358,7 +418,8 @@ export class Liveness3dComponent {
                 pose: state.justCaptured,
                 image: frame.canvas.toDataURL('image/jpeg', 0.85),
             });
-            if (state.justCaptured === 'center') {
+            if (state.justCaptured === 'center' && box) {
+                this._front = this._capturePhoto(video, box);
                 this._faceMesh = this._buildMesh(video, face.landmarks);
             }
         }
@@ -380,7 +441,37 @@ export class Liveness3dComponent {
         this._spin = { yaw: 0, pitch: 0, idleSince: now };
         this.result.set(result);
         this.view.set('success');
-        this._zone.run(() => this.completed.emit(result));
+        const front = this._front;
+        this._zone.run(() => {
+            if (front) this.captured.emit(front);
+            this.completed.emit(result);
+        });
+    }
+
+    /**
+     * The photo the API receives: the camera frame as it is, cut around the face with half a
+     * face of room on every side, so a face a little off centre still arrives centred.
+     */
+    private _capturePhoto(video: HTMLVideoElement, box: FaceBox): Liveness3dPhoto {
+        const crop = faceCenteredCrop(box, video.videoWidth, video.videoHeight);
+        const canvas = document.createElement('canvas');
+        canvas.width = crop.width;
+        canvas.height = crop.height;
+        canvas
+            .getContext('2d')!
+            .drawImage(
+                video,
+                crop.x,
+                crop.y,
+                crop.width,
+                crop.height,
+                0,
+                0,
+                crop.width,
+                crop.height
+            );
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        return { dataUrl, base64: dataUrl.slice(dataUrl.indexOf(',') + 1) };
     }
 
     private _snapshot(video: HTMLVideoElement): CanvasRenderingContext2D {
@@ -537,5 +628,40 @@ export class Liveness3dComponent {
         this._tint = dark ? [107, 128, 255] : [38, 66, 255];
         this._ringBase = dark ? 0.32 : 0.18;
         this._done = dark ? [52, 211, 153] : [5, 150, 105];
+    }
+}
+
+type FaceBox = Parameters<typeof faceCenteredCrop>[0];
+
+/** The face's bounding box in camera pixels. */
+function faceBox(
+    landmarks: ReturnType<FaceTracker['track']>['landmarks'],
+    width: number,
+    height: number
+): FaceBox | null {
+    if (landmarks.length < FACE_POINTS) return null;
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (let i = 0; i < FACE_POINTS; i++) {
+        minX = Math.min(minX, landmarks[i].x);
+        maxX = Math.max(maxX, landmarks[i].x);
+        minY = Math.min(minY, landmarks[i].y);
+        maxY = Math.max(maxY, landmarks[i].y);
+    }
+    return {
+        x: minX * width,
+        y: minY * height,
+        width: (maxX - minX) * width,
+        height: (maxY - minY) * height,
+    };
+}
+
+function readStoredMode(): LivenessMode {
+    try {
+        return localStorage.getItem(MODE_STORAGE_KEY) === '2d' ? '2d' : '3d';
+    } catch {
+        return '3d';
     }
 }

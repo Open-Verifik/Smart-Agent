@@ -1,5 +1,7 @@
 import { type Point2, depthParallax } from './head-pose.util';
 
+/** `3d` asks for a turn to each side after the front pose. `2d` stops at the front pose. */
+export type LivenessMode = '3d' | '2d';
 export type LivenessPose = 'center' | 'left' | 'right';
 export type LivenessHint =
     | 'noFace'
@@ -23,6 +25,8 @@ export interface LivenessFrame {
     pitch: number;
     /** Average brightness, 0..255. */
     brightness: number;
+    /** Shorter side of the face in camera pixels, when known. */
+    faceSidePx?: number;
 }
 
 export interface LivenessState {
@@ -57,6 +61,8 @@ export const LIVENESS_RULES = {
     centerTolerance: 0.16,
     turnTolerance: 0.28,
     minBrightness: 38,
+    /** The face comparison on the server will not read a face under 224 pixels. */
+    minFaceSidePx: 222,
     centerHoldMs: 700,
     turnHoldMs: 220,
     /** A larger change between two frames means the face was swapped or tracking slipped. */
@@ -88,7 +94,10 @@ export class Liveness3dEngine {
     private _turn = { left: 0, right: 0 };
     private _depth = Infinity;
 
-    constructor(private readonly _random: () => number = Math.random) {
+    constructor(
+        private readonly _random: () => number = Math.random,
+        private readonly _mode: LivenessMode = '3d'
+    ) {
         this._reset();
     }
 
@@ -207,7 +216,9 @@ export class Liveness3dEngine {
             maxY = Math.max(maxY, p.y);
         }
         const height = maxY - minY;
-        if (height < LIVENESS_RULES.minFaceHeight) return 'moveCloser';
+        const tooFewPixels =
+            frame.faceSidePx !== undefined && frame.faceSidePx < LIVENESS_RULES.minFaceSidePx;
+        if (height < LIVENESS_RULES.minFaceHeight || tooFewPixels) return 'moveCloser';
         if (height > LIVENESS_RULES.maxFaceHeight) return 'moveBack';
         const offset = Math.hypot((minX + maxX) / 2 - 0.5, (minY + maxY) / 2 - 0.5);
         return offset > tolerance ? 'centerFace' : null;
@@ -229,8 +240,9 @@ export class Liveness3dEngine {
 
     /** Picks a new random turn order each time, so a recording can't know what comes next. */
     private _reset(): void {
-        this._steps =
-            this._random() < 0.5 ? ['center', 'left', 'right'] : ['center', 'right', 'left'];
+        if (this._mode === '2d') this._steps = ['center'];
+        else if (this._random() < 0.5) this._steps = ['center', 'left', 'right'];
+        else this._steps = ['center', 'right', 'left'];
         this._captured = [];
         this._front = [];
         this._holdMs = 0;
