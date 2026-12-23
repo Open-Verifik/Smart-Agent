@@ -40,6 +40,14 @@ const EN = {
     stepLeft: 'Left',
     stepRight: 'Right',
     meshLabel: 'Your face in 3D',
+    introBody2d: 'Look at the camera and hold still. It takes a few seconds.',
+    successBody2d: 'We captured your face from the front. Drag it to look around.',
+    capturedTitle: 'Photo captured',
+    capturedBody: 'Your front photo is ready. Drag your 3D face to look around.',
+    privacyEmbedded: 'Only your front photo is sent for this demo. The video stays on this device.',
+    modeLabel: 'Capture mode',
+    mode3dHint: '3D: look ahead, then turn left and right',
+    mode2dHint: '2D: look ahead only',
 };
 
 export type Liveness3dKey = keyof typeof EN;
@@ -87,6 +95,15 @@ export const LIVENESS_3D_I18N: Record<SupportedAppLang, Record<Liveness3dKey, st
         stepLeft: 'Izquierda',
         stepRight: 'Derecha',
         meshLabel: 'Tu rostro en 3D',
+        introBody2d: 'Mira a la cámara y quédate quieto. Toma unos segundos.',
+        successBody2d: 'Capturamos tu rostro de frente. Arrástralo para girarlo.',
+        capturedTitle: 'Foto capturada',
+        capturedBody: 'Tu foto de frente está lista. Arrastra tu rostro en 3D para girarlo.',
+        privacyEmbedded:
+            'Solo se envía tu foto de frente para esta demo. El video se queda en este dispositivo.',
+        modeLabel: 'Modo de captura',
+        mode3dHint: '3D: mira al frente y luego gira a la izquierda y a la derecha',
+        mode2dHint: '2D: solo mira al frente',
     },
     pt: {
         introTitle: 'Vamos confirmar que você está aqui',
@@ -128,6 +145,15 @@ export const LIVENESS_3D_I18N: Record<SupportedAppLang, Record<Liveness3dKey, st
         stepLeft: 'Esquerda',
         stepRight: 'Direita',
         meshLabel: 'Seu rosto em 3D',
+        introBody2d: 'Olhe para a câmera e fique parado. Leva alguns segundos.',
+        successBody2d: 'Capturamos seu rosto de frente. Arraste para girar.',
+        capturedTitle: 'Foto capturada',
+        capturedBody: 'Sua foto de frente está pronta. Arraste seu rosto em 3D para girar.',
+        privacyEmbedded:
+            'Só a sua foto de frente é enviada nesta demonstração. O vídeo fica neste dispositivo.',
+        modeLabel: 'Modo de captura',
+        mode3dHint: '3D: olhe para a frente e depois vire para a esquerda e a direita',
+        mode2dHint: '2D: apenas olhe para a frente',
     },
     fr: {
         introTitle: 'Vérifions que vous êtes bien là',
@@ -172,6 +198,17 @@ export const LIVENESS_3D_I18N: Record<SupportedAppLang, Record<Liveness3dKey, st
         stepLeft: 'Gauche',
         stepRight: 'Droite',
         meshLabel: 'Votre visage en 3D',
+        introBody2d: 'Regardez la caméra sans bouger. Cela prend quelques secondes.',
+        successBody2d:
+            'Nous avons capturé votre visage de face. Faites-le glisser pour le tourner.',
+        capturedTitle: 'Photo capturée',
+        capturedBody:
+            'Votre photo de face est prête. Faites glisser votre visage en 3D pour le tourner.',
+        privacyEmbedded:
+            'Seule votre photo de face est envoyée pour cette démo. La vidéo reste sur cet appareil.',
+        modeLabel: 'Mode de capture',
+        mode3dHint: '3D : regardez devant vous, puis tournez à gauche et à droite',
+        mode2dHint: '2D : regardez seulement devant vous',
     },
     ja: {
         introTitle: 'カメラの前にいることを確認します',
@@ -213,6 +250,14 @@ export const LIVENESS_3D_I18N: Record<SupportedAppLang, Record<Liveness3dKey, st
         stepLeft: '左',
         stepRight: '右',
         meshLabel: 'あなたの顔の3D表示',
+        introBody2d: 'カメラを見て、そのまま動かないでください。数秒で終わります。',
+        successBody2d: '正面の顔を撮影しました。ドラッグすると回転します。',
+        capturedTitle: '撮影しました',
+        capturedBody: '正面の写真の準備ができました。3Dの顔はドラッグで回転します。',
+        privacyEmbedded: 'このデモで送信されるのは正面の写真だけです。映像は端末内にとどまります。',
+        modeLabel: '撮影モード',
+        mode3dHint: '3D：正面を見てから左右を向く',
+        mode2dHint: '2D：正面を見るだけ',
     },
     ko: {
         introTitle: '카메라 앞에 계신지 확인할게요',
@@ -254,6 +299,14 @@ export const LIVENESS_3D_I18N: Record<SupportedAppLang, Record<Liveness3dKey, st
         stepLeft: '왼쪽',
         stepRight: '오른쪽',
         meshLabel: '내 얼굴 3D 보기',
+        introBody2d: '카메라를 보고 그대로 있어 주세요. 몇 초면 끝나요.',
+        successBody2d: '정면 얼굴을 촬영했어요. 끌어서 돌려 보세요.',
+        capturedTitle: '촬영 완료',
+        capturedBody: '정면 사진이 준비됐어요. 3D 얼굴을 끌어서 돌려 보세요.',
+        privacyEmbedded: '이 데모에는 정면 사진만 전송돼요. 영상은 이 기기에만 남아요.',
+        modeLabel: '촬영 모드',
+        mode3dHint: '3D: 정면을 본 뒤 좌우로 돌리기',
+        mode2dHint: '2D: 정면만 보기',
     },
     zh: {
         introTitle: '确认您就在镜头前',
@@ -295,5 +348,13 @@ export const LIVENESS_3D_I18N: Record<SupportedAppLang, Record<Liveness3dKey, st
         stepLeft: '左侧',
         stepRight: '右侧',
         meshLabel: '您的 3D 面部',
+        introBody2d: '请看向摄像头并保持不动，只需几秒钟。',
+        successBody2d: '已拍摄您的正面。拖动即可旋转查看。',
+        capturedTitle: '照片已拍摄',
+        capturedBody: '您的正面照片已就绪。拖动 3D 面部即可旋转查看。',
+        privacyEmbedded: '此演示仅发送您的正面照片。视频保留在此设备上。',
+        modeLabel: '拍摄模式',
+        mode3dHint: '3D：先正视前方，再向左右转头',
+        mode2dHint: '2D：只需正视前方',
     },
 };

@@ -77,6 +77,7 @@
                     [uploadButtonLabel]="'smartEnrollDemos.liveness.uploadSecondary' | transloco"
                     [cameraFooterText]="'smartEnrollDemos.demoStage.captureHelp' | transloco"
                     [disabled]="uploadReading"
+                    [guidedTurns]="true"
                     [(captureMode)]="captureMode"
                     (filePicked)="onFilePicked($event)"
                     (captured)="onCapture($event)"
