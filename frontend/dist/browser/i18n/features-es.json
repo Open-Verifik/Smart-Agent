@@ -1936,5 +1936,9 @@
             "title": "Orden de Captura Vehicular (SAT Lima)",
             "description": "Consulta si un vehículo tiene orden de captura del SAT de Lima por placa mediante GET /v2/pe/vehiculo/captura-lima. Devuelve el mensaje oficial, la fecha del informe y cada deuda con concepto, importe, periodo y documento."
         }
+    },
+    "human-id-liveness-one-time": {
+        "title": "Global - HumanID con Detección de Vida (Una Vez)",
+        "description": "Creación de prueba biométrica HumanID de conocimiento cero con verificación de vida única."
     }
 }
