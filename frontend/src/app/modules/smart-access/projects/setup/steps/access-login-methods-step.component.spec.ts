@@ -10,6 +10,8 @@ import { TranslocoLoader, provideTransloco } from '@jsverse/transloco';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { of } from 'rxjs';
+import { provideRouter } from '@angular/router';
+import { UserService } from 'app/core/user/user.service';
 
 import { AccessLoginMethodsStepComponent } from './access-login-methods-step.component';
 import template from './access-login-methods-step.component.html?raw';
@@ -87,6 +89,8 @@ describe('AccessLoginMethodsStepComponent - Legacy OpenCV Deprecation', () => {
                     },
                     loader: MockTranslocoLoader,
                 }),
+                provideRouter([]),
+                { provide: UserService, useValue: { user$: of(null) } },
             ],
         }).compileComponents();
 
@@ -164,5 +168,69 @@ describe('AccessLoginMethodsStepComponent - Legacy OpenCV Deprecation', () => {
 
         expect(component.humanAuthnOn).toBe(true);
         expect(component.activeMethodsCount).toBe(3);
+    });
+
+    describe('HumanID billing choice', () => {
+        const tile = (mode: 'active-user' | 'per-check'): HTMLButtonElement | null =>
+            (fixture.nativeElement as HTMLElement).querySelector(`[data-testid="human-id-billing-${mode}"]`);
+
+        it('adds the setting with per active user as the default', () => {
+            expect(loginSettings.get('humanIdBilling')?.value).toBe('active_user');
+            expect(component.humanIdBilling).toBe('active_user');
+        });
+
+        it('shows the choice only when HumanID is on', () => {
+            expect(tile('active-user')).toBeNull();
+
+            loginSettings.get('allowDirectHumanIdInput')?.setValue(true);
+            fixture.detectChanges();
+
+            expect(tile('active-user')?.getAttribute('aria-checked')).toBe('true');
+            expect(tile('per-check')?.getAttribute('aria-checked')).toBe('false');
+        });
+
+        it('saves per check on the form and marks it dirty so the wizard saves it', () => {
+            loginSettings.get('allowDirectHumanIdInput')?.setValue(true);
+            loginSettings.markAsPristine();
+            fixture.detectChanges();
+
+            tile('per-check')?.click();
+            fixture.detectChanges();
+
+            expect(loginSettings.get('humanIdBilling')?.value).toBe('per_check');
+            expect(loginSettings.dirty).toBe(true);
+            expect(tile('per-check')?.getAttribute('aria-checked')).toBe('true');
+            expect(tile('active-user')?.getAttribute('aria-checked')).toBe('false');
+        });
+
+        it('moves between the options with the arrow keys', () => {
+            loginSettings.get('allowDirectHumanIdInput')?.setValue(true);
+            fixture.detectChanges();
+            const group = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="human-id-billing"]')!;
+
+            group.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+            fixture.detectChanges();
+            expect(loginSettings.get('humanIdBilling')?.value).toBe('per_check');
+
+            group.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+            fixture.detectChanges();
+            expect(loginSettings.get('humanIdBilling')?.value).toBe('active_user');
+        });
+
+        it('does not change while the wizard is saving', () => {
+            loginSettings.get('allowDirectHumanIdInput')?.setValue(true);
+            fixture.componentRef.setInput('saving', true);
+            fixture.detectChanges();
+
+            component.selectHumanIdBilling('per_check');
+
+            expect(loginSettings.get('humanIdBilling')?.value).toBe('active_user');
+        });
+
+        it('renders the cost card', () => {
+            expect(
+                (fixture.nativeElement as HTMLElement).querySelector('[data-testid="access-cost-summary"]')
+            ).not.toBeNull();
+        });
     });
 });
