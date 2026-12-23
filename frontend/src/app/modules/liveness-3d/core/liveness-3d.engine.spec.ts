@@ -4,6 +4,7 @@ import { type Point2, depthParallax, headPoseFromMatrix } from './head-pose.util
 import {
     LIVENESS_RULES,
     type LivenessFrame,
+    type LivenessMode,
     type LivenessState,
     Liveness3dEngine,
 } from './liveness-3d.engine';
@@ -32,8 +33,8 @@ class Session {
     last!: LivenessState;
     readonly engine: Liveness3dEngine;
 
-    constructor(random = 0) {
-        this.engine = new Liveness3dEngine(() => random);
+    constructor(random = 0, mode: LivenessMode = '3d') {
+        this.engine = new Liveness3dEngine(() => random, mode);
     }
 
     frame(patch: Partial<LivenessFrame> = {}, ms = 50): LivenessState {
@@ -79,6 +80,15 @@ describe('Liveness3dEngine', () => {
         expect(s.last.status).toBe('passed');
         expect(s.engine.metrics.leftDeg).toBeGreaterThanOrEqual(LIVENESS_RULES.turnDeg);
         expect(s.engine.metrics.depth).toBeGreaterThan(LIVENESS_RULES.minDepth);
+    });
+
+    it('passes on the front pose alone in 2D mode', () => {
+        const s = new Session(0, '2d');
+        s.hold(600);
+        expect(s.last.status).toBe('running');
+        s.hold(300);
+        expect(s.last.status).toBe('passed');
+        expect(s.last.captured).toEqual(['center']);
     });
 
     it('asks for the turns in a random order', () => {
@@ -146,6 +156,8 @@ describe('Liveness3dEngine', () => {
         expect(s.frame({ points: view(0, { size: 0.06 }) }).hint).toBe('moveBack');
         expect(s.frame({ points: view(0, { shift: 0.25 }) }).hint).toBe('centerFace');
         expect(s.frame({ brightness: 10 }).hint).toBe('tooDark');
+        expect(s.frame({ faceSidePx: 200 }).hint).toBe('moveCloser');
+        expect(s.frame({ faceSidePx: 240 }).hint).toBe('hold');
         expect(s.frame({ yaw: 15 }).hint).toBe('faceCamera');
         expect(s.frame({ pitch: 30 }).hint).toBe('lookStraight');
         expect(s.last.captured).toEqual([]);
