@@ -8,9 +8,11 @@ import {
     formatUsdUnit,
     getBestPlanIdForVolume,
     getBlendedRateWhenOverIncluded,
+    getPlanIncludedRequests,
     normalizePlanList,
     resolveTierPriceKey,
 } from './pricing-page.util';
+import { MIN_FEATURE_PRICE } from '../subscription-plans/subscription-plan-benefits.util';
 import type { AppFeature, SubscriptionPlan } from '../subscription-plans/subscription-plan.types';
 
 const mkPlan = (overrides: Partial<SubscriptionPlan>): SubscriptionPlan => ({
@@ -123,5 +125,50 @@ describe('pricing-page.util', () => {
         const basic = normalizePlanList([mkPlan({ amount: 129 })], 'month')[0];
         expect(getBlendedRateWhenOverIncluded(basic, 200)).toBeNull();
         expect(getBlendedRateWhenOverIncluded(basic, 2000)).toBeCloseTo(0.25, 3);
+    });
+
+    it('clamps zero/negative discounts, ignores inactive rows, and avoids Infinity included requests', () => {
+        const plan = normalizePlanList(
+            [
+                mkPlan({
+                    changesInPrices: [
+                        { active: false, addOn: '', code: 'ep_floor', price: 0.01 },
+                        { active: true, addOn: '', group: 'apiRequest', discount: 0.2, type: 'amount' },
+                    ],
+                }),
+            ],
+            'month'
+        )[0];
+
+        expect(computeCatalogPriceForPlan({ code: 'ep_floor', group: 'apiRequest', price: 0.2, smartCheckPrice: 0.2 }, plan)).toBe(
+            MIN_FEATURE_PRICE
+        );
+        expect(formatUsdUnit(MIN_FEATURE_PRICE)).toBe('$0.00');
+        expect(
+            getPlanIncludedRequests(
+                mkPlan({ changesInPrices: [{ active: true, addOn: '', group: 'apiRequest', discount: 150, type: 'percent' }] }),
+                0
+            )
+        ).toBe(0);
+    });
+
+    it('mirrors backend applyVigenciaPlanFloor when explicit vigencia entries are absent', () => {
+        const vigencia = {
+            code: 'colombia_api_identity_lookup_vigencia',
+            group: 'apiRequest',
+            baseCategory: 'identity',
+            price: 0.1,
+            smartCheckPrice: 0.1,
+        };
+        const genericOnly = [{ active: true, addOn: '', group: 'apiRequest', discount: 0.2, type: 'amount' as const }];
+        const basic = normalizePlanList([mkPlan({ code: 'smartBasic', changesInPrices: genericOnly })], 'month')[0];
+        const plus = normalizePlanList([mkPlan({ code: 'smartPlus', changesInPrices: genericOnly })], 'month')[0];
+        const biz = normalizePlanList([mkPlan({ code: 'smartBusiness', changesInPrices: genericOnly })], 'month')[0];
+        const ent = normalizePlanList([mkPlan({ code: 'smartEnterprise', changesInPrices: genericOnly })], 'month')[0];
+
+        expect(computeCatalogPriceForPlan(vigencia, basic)).toBe(0.08);
+        expect(computeCatalogPriceForPlan(vigencia, plus)).toBe(0.06);
+        expect(computeCatalogPriceForPlan(vigencia, biz)).toBe(0.04);
+        expect(computeCatalogPriceForPlan(vigencia, ent)).toBe(0.02);
     });
 });

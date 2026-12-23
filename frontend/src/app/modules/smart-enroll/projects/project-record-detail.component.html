@@ -4,6 +4,44 @@
         class="border-b border-zinc-200/80 bg-white px-5 py-4 dark:border-zinc-800 dark:bg-zinc-950 md:px-7 md:py-5"
     >
         <div class="mx-auto max-w-[1440px]">
+            @if (fromReviewQueue()) {
+                <div
+                    class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                    <a
+                        routerLink="/smart-enroll/review-queue"
+                        class="inline-flex items-center gap-1.5 font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+                    >
+                        <mat-icon class="!h-4 !w-4 !text-[16px]">arrow_back</mat-icon>
+                        <span>{{ 'reviewQueue.bar.back' | transloco }}</span>
+                    </a>
+                    @if (queueItems().length > 0 && queuePosition() > 0) {
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                                {{ 'reviewQueue.bar.position' | transloco: { current: queuePosition(), total: queueItems().length } }}
+                            </span>
+                            <button
+                                type="button"
+                                [disabled]="!prevQueueItem()"
+                                (click)="goToQueueItem(prevQueueItem())"
+                                class="inline-flex h-7 items-center gap-1 rounded-md border border-zinc-200 bg-white px-2 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                            >
+                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">chevron_left</mat-icon>
+                                <span>{{ 'reviewQueue.bar.prev' | transloco }}</span>
+                            </button>
+                            <button
+                                type="button"
+                                [disabled]="!nextQueueItem()"
+                                (click)="goToQueueItem(nextQueueItem())"
+                                class="inline-flex h-7 items-center gap-1 rounded-md border border-zinc-200 bg-white px-2 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                            >
+                                <span>{{ 'reviewQueue.bar.next' | transloco }}</span>
+                                <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">chevron_right</mat-icon>
+                            </button>
+                        </div>
+                    }
+                </div>
+            }
             <nav
                 aria-label="Breadcrumb"
                 class="flex flex-wrap items-center text-xs font-medium leading-none text-stone-500 dark:text-stone-400"

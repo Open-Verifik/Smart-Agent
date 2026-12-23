@@ -57,7 +57,7 @@ describe('UnifiedPricingMatrixComponent data & helpers', () => {
         const scanAgent = ocrRows.find((r) => r.code === 'ocr_scan_agent');
         const scanStudio = ocrRows.find((r) => r.code === 'ocr_scan_studio');
         expect(scanAgent?.badge).toBe('Recommended');
-        expect(scanStudio?.payg).toBe('$0.200');
-        expect(scanStudio?.enterprise).toBe('$0.125');
+        expect(scanStudio?.payg).toBe('$0.100');
+        expect(scanStudio?.enterprise).toBe('$0.070');
     });
 });
