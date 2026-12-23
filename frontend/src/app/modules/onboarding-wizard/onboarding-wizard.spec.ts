@@ -380,6 +380,13 @@ describe('Onboarding Wizard — Unavoidable Gate Visibility & Bypass Rules', () 
                 makeBaseGateInput({ jwtPayload: { clientId: 'c1', impersonatedBy: 'sa-1' } })
             )
         ).toBe(false);
+        expect(
+            shouldShowOnboardingGate(
+                makeBaseGateInput({
+                    jwtPayload: { clientId: 'c1', personifyId: 'sa-1', role: 'client' },
+                })
+            )
+        ).toBe(false);
     });
 
     it('BYPASSES active legacy paying clients (like WIWO)', () => {

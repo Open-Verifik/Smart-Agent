@@ -37,7 +37,8 @@ import {
  * Optional query params:
  * - token: Exchange token or final JWT access token (required)
  * - type: When set (e.g. login, onboarding), exchanges via POST v2/auth/project-login;
- *        omit type for legacy final-JWT SSO. Special case: admin-login uses sign-in-with-token.
+ *        omit type for legacy final-JWT SSO. Special case: admin-login confirms the
+ *        issued client impersonation JWT directly via POST v2/auth/session.
  * - redirect: Path to redirect after auth (default: /home)
  * - user: Base64 encoded user data (optional)
  */
@@ -308,10 +309,9 @@ export class BridgeComponent implements OnInit {
 
         let accessToken: string;
         if (projectTypeRaw === 'admin-login') {
-            const signedIn = await firstValueFrom(
-                this._authService.signInUsingToken(exchangeToken).pipe(take(1))
-            );
-            if (!signedIn) {
+            // SuperAdmin impersonation (`POST /v2/super-admins/user/token`) already issues a
+            // final client JWT; validate JWT structure locally and confirm via `/v2/auth/session`.
+            if (!this.isValidJWT(exchangeToken)) {
                 await this.discardUnconfirmedSession();
                 this.showLinkError('rejected');
                 return;
@@ -353,8 +353,12 @@ export class BridgeComponent implements OnInit {
 
             const confirmedToken = issuedAccessToken(res) ?? token;
             this._authService.accessToken = confirmedToken;
-            localStorage.setItem('verifik_account', JSON.stringify(user));
-            this._userService.user = user as User;
+            this._userService.applySessionResponse({
+                data: {
+                    user: user as User,
+                    accessToken: confirmedToken,
+                },
+            });
             this._sessionService.resetReloadTracking();
             return 'ok';
         } catch (error: unknown) {
