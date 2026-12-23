@@ -39,6 +39,10 @@ import {
     type LivenessState,
     Liveness3dEngine,
 } from './core/liveness-3d.engine';
+import {
+    LivenessModeSwitchComponent,
+    readStoredLivenessMode,
+} from './liveness-mode-switch.component';
 import { LIVENESS_3D_I18N, type Liveness3dKey } from './liveness-3d.i18n';
 
 export interface Liveness3dResult {
@@ -57,7 +61,6 @@ type View = 'intro' | 'camera' | 'success' | 'problem';
 
 /** As shown on screen, which matches the mirrored preview. */
 const STEP_ORDER: readonly LivenessPose[] = ['left', 'center', 'right'];
-const MODE_STORAGE_KEY = 'verifik.livenessCaptureMode';
 const RING_TICKS = 90;
 const SNAPSHOT_SIZE = 240;
 const FACE_POINTS = 468;
@@ -74,7 +77,7 @@ const FINISH_MS = 900;
 @Component({
     selector: 'app-liveness-3d',
     standalone: true,
-    imports: [DecimalPipe],
+    imports: [DecimalPipe, LivenessModeSwitchComponent],
     templateUrl: './liveness-3d.component.html',
     styleUrl: './liveness-3d.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -82,8 +85,11 @@ const FINISH_MS = 900;
 })
 export class Liveness3dComponent implements OnInit {
     /** 3D is the default. The person's last choice is remembered on this device. */
-    readonly mode = model<LivenessMode>(readStoredMode());
-    /** For use inside another screen: no card or intro, and the camera opens right away. */
+    readonly mode = model<LivenessMode>(readStoredLivenessMode());
+    /**
+     * For use inside another screen, which also sets the mode: no card, intro or mode switch,
+     * and the camera opens right away.
+     */
     readonly embedded = input(false, { transform: booleanAttribute });
 
     /** The front photo, sent once the whole check has passed. */
@@ -101,7 +107,6 @@ export class Liveness3dComponent implements OnInit {
     private readonly _guide = viewChild<ElementRef<HTMLCanvasElement>>('guide');
     private readonly _stage = viewChild<ElementRef<HTMLCanvasElement>>('stage');
 
-    readonly modes: readonly LivenessMode[] = ['3d', '2d'];
     readonly view = signal<View>('intro');
     readonly ready = signal(false);
     readonly result = signal<Liveness3dResult | null>(null);
@@ -203,11 +208,6 @@ export class Liveness3dComponent implements OnInit {
     setMode(mode: LivenessMode): void {
         if (mode === this.mode()) return;
         this.mode.set(mode);
-        try {
-            localStorage.setItem(MODE_STORAGE_KEY, mode);
-        } catch {
-            // Private browsing: the choice lasts for this visit only.
-        }
         // Keep the camera open and begin the check again under the new rules.
         if (this.view() === 'camera' && !this._finishAt) this._resetCheck();
     }
@@ -656,12 +656,4 @@ function faceBox(
         width: (maxX - minX) * width,
         height: (maxY - minY) * height,
     };
-}
-
-function readStoredMode(): LivenessMode {
-    try {
-        return localStorage.getItem(MODE_STORAGE_KEY) === '2d' ? '2d' : '3d';
-    } catch {
-        return '3d';
-    }
 }

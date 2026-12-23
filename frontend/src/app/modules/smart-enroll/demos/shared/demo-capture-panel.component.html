@@ -134,9 +134,12 @@
                 {{ 'smartEnrollDemos.faceComparison.tabCamera' | transloco }} →
             </button>
         </div>
-    } @else if (guidedTurns) {
+    } @else if (guidedTurns && (cameraDepth === '3d' || guidedResultShown)) {
+        @if (!previewUrl) {
+            <app-liveness-mode-switch class="self-center" [(mode)]="cameraDepth" />
+        }
         @for (key of [guidedKey]; track key) {
-            <app-liveness-3d embedded (captured)="onGuidedCaptured($event)" />
+            <app-liveness-3d embedded mode="3d" (captured)="onGuidedCaptured($event)" />
         }
         @if (previewUrl) {
             <div class="flex items-center justify-between gap-3 rounded-xl border border-stone-200/80 bg-stone-50 px-4 py-2.5 text-xs dark:border-gray-800 dark:bg-gray-800/50">
@@ -154,6 +157,9 @@
             </div>
         }
     } @else {
+        @if (guidedTurns) {
+            <app-liveness-mode-switch class="self-center" [(mode)]="cameraDepth" />
+        }
         <app-demo-scanner-shell>
             <div class="flex min-h-0 flex-1 flex-col">
                 @for (_ of [remountKey]; track remountKey) {

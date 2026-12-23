@@ -11,7 +11,12 @@ import {
     inject,
 } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
+import type { LivenessMode } from 'app/modules/liveness-3d/core/liveness-3d.engine';
 import { Liveness3dComponent } from 'app/modules/liveness-3d/liveness-3d.component';
+import {
+    LivenessModeSwitchComponent,
+    readStoredLivenessMode,
+} from 'app/modules/liveness-3d/liveness-mode-switch.component';
 import { DemoRasterImageComponent } from './demo-raster-image.component';
 import { DemoScannerShellComponent } from './demo-scanner-shell.component';
 import { FaceGuidedCameraComponent } from './face-guided-camera.component';
@@ -28,6 +33,7 @@ export type CaptureMethod = 'upload' | 'camera';
         DemoScannerShellComponent,
         FaceGuidedCameraComponent,
         Liveness3dComponent,
+        LivenessModeSwitchComponent,
     ],
     templateUrl: './demo-capture-panel.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,9 +58,9 @@ export class DemoCapturePanelComponent implements OnChanges {
     @Input() multiple = false;
     @Input() multiPreviews: readonly string[] = [];
     /**
-     * Use the guided 3D capture for the camera: look ahead, then turn to each side. The person can
-     * switch it to 2D, which asks for the front pose only. Either way the photo that comes out is
-     * the front one, and the API still makes the liveness decision.
+     * Offer a 3D / 2D switch above the camera. 3D, the default, is the guided capture: look ahead,
+     * then turn to each side. 2D is the oval camera. Either way the photo that comes out is the
+     * front one, and the API still makes the liveness decision.
      */
     @Input() guidedTurns = false;
 
@@ -70,6 +76,7 @@ export class DemoCapturePanelComponent implements OnChanges {
     /** The current photo came from the guided capture, which stays on screen with its 3D result. */
     guidedResultShown = false;
     guidedKey = 0;
+    cameraDepth: LivenessMode = readStoredLivenessMode();
 
     private _cdr = inject(ChangeDetectorRef);
 

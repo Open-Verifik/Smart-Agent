@@ -64,41 +64,7 @@
 }
 
 .l3d-mode {
-    display: inline-flex;
-    gap: 2px;
     margin: -12px 0 12px;
-    padding: 3px;
-    border-radius: 999px;
-    background: var(--l3d-soft);
-
-    button {
-        min-width: 44px;
-        min-height: 30px;
-        padding: 0 12px;
-        border-radius: 999px;
-        color: var(--l3d-muted);
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: 0.02em;
-        transition:
-            background 160ms ease,
-            color 160ms ease;
-
-        &[aria-pressed='true'] {
-            background: var(--l3d-card);
-            box-shadow: 0 1px 3px rgb(28 25 23 / 0.16);
-            color: var(--l3d-text);
-        }
-
-        &:focus-visible {
-            outline: 2px solid var(--l3d-brand);
-            outline-offset: 2px;
-        }
-    }
-}
-
-:host(.is-embedded) .l3d-mode {
-    margin-top: 0;
 }
 
 .l3d-title {

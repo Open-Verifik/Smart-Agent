@@ -1,17 +1,6 @@
 <section class="l3d" [attr.data-view]="view()" [attr.data-mode]="mode()">
-    @if (view() === 'intro' || view() === 'camera') {
-        <div class="l3d-mode" role="group" [attr.aria-label]="copy().modeLabel">
-            @for (option of modes; track option) {
-                <button
-                    type="button"
-                    [attr.aria-pressed]="mode() === option"
-                    [attr.title]="option === '3d' ? copy().mode3dHint : copy().mode2dHint"
-                    (click)="setMode(option)"
-                >
-                    {{ option === '3d' ? '3D' : '2D' }}
-                </button>
-            }
-        </div>
+    @if (!embedded() && (view() === 'intro' || view() === 'camera')) {
+        <app-liveness-mode-switch class="l3d-mode" [mode]="mode()" (modeChange)="setMode($event)" />
     }
     @switch (view()) {
         @case ('intro') {
