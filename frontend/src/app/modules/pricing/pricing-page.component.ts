@@ -70,6 +70,8 @@ const VOLUME_PRESETS = [500, 2000, 5000, 15000, 50000];
 const INITIAL_VISIBLE_ROWS = 90;
 const NATURAL_COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
+import { HumanIdSpotlightComponent } from 'app/shared/components/humanid-spotlight/humanid-spotlight.component';
+
 @Component({
     selector: 'app-pricing-page',
     standalone: true,
@@ -80,6 +82,7 @@ const NATURAL_COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivi
         RouterModule,
         TranslocoPipe,
         UnifiedPricingMatrixComponent,
+        HumanIdSpotlightComponent,
     ],
     templateUrl: './pricing-page.component.html',
     styleUrl: './pricing-page.component.scss',

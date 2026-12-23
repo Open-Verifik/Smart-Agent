@@ -1,0 +1,112 @@
+<section
+    class="spotlight relative overflow-hidden rounded-3xl border border-stone-800 bg-stone-950 text-white shadow-xl"
+    [class.is-visible]="visible()"
+    aria-labelledby="humanid-spotlight-heading"
+    data-testid="humanid-spotlight"
+>
+    <span class="spotlight-orb spotlight-orb--blue" aria-hidden="true"></span>
+    <span class="spotlight-orb spotlight-orb--violet" aria-hidden="true"></span>
+    <span class="spotlight-grid" aria-hidden="true"></span>
+
+    @if (dismissible) {
+        <button
+            type="button"
+            class="absolute right-3 top-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 transition hover:bg-white/10 hover:text-white"
+            aria-label="Dismiss HumanID highlight"
+            (click)="dismissed.emit()"
+        >
+            <mat-icon class="!h-4 !w-4 !text-[18px] !text-current">close</mat-icon>
+        </button>
+    }
+
+    <div class="relative grid grid-cols-1 gap-8 p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10">
+        <div class="spotlight-rise flex flex-col justify-center">
+            <span
+                class="inline-flex w-fit items-center gap-1.5 rounded-full border border-blue-400/30 bg-blue-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-blue-200"
+            >
+                <mat-icon class="!h-3.5 !w-3.5 !text-[14px] !text-current">fingerprint</mat-icon>
+                HumanID
+            </span>
+
+            <h2 id="humanid-spotlight-heading" class="m-0 mt-4 text-3xl font-semibold leading-tight tracking-tight md:text-4xl">
+                Prove a real human for
+                <span class="spotlight-price whitespace-nowrap">{{ cents() }}¢</span>
+                <span class="sr-only">per liveness check.</span>
+                <span class="ml-[0.25em]" aria-hidden="true">a liveness.</span>
+            </h2>
+
+            <p class="m-0 mt-3 max-w-xl text-sm leading-6 text-stone-300 md:text-base">
+                HumanID turns a live selfie into an encrypted proof your user keeps. We never store the face image or a
+                biometric template, so there is no biometric database to breach.
+            </p>
+
+            <ul class="m-0 mt-5 grid list-none grid-cols-1 gap-2.5 p-0 sm:grid-cols-3">
+                <li class="spotlight-tile">
+                    <span class="spotlight-tile__value">${{ pricing.liveness | number: '1.2-2' }}</span>
+                    <span class="spotlight-tile__label">per liveness, pay as you go</span>
+                </li>
+                <li class="spotlight-tile">
+                    <span class="spotlight-tile__value">0</span>
+                    <span class="spotlight-tile__label">biometrics stored</span>
+                </li>
+                <li class="spotlight-tile">
+                    <span class="spotlight-tile__value">$0</span>
+                    <span class="spotlight-tile__label">monthly minimum</span>
+                </li>
+            </ul>
+
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+                <a
+                    routerLink="/smart-enroll/projects"
+                    class="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-stone-950 transition hover:bg-stone-200"
+                >
+                    Set up a HumanID flow
+                    <mat-icon class="!h-4 !w-4 !text-[16px] !text-current">arrow_forward</mat-icon>
+                </a>
+                <a
+                    routerLink="/smart-enroll/demos/humanid-create"
+                    class="inline-flex items-center gap-1.5 rounded-xl border border-white/20 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
+                >
+                    Try the demo
+                </a>
+                <span class="text-xs text-stone-400">
+                    From ${{ pricing.livenessFrom | number: '1.2-2' }} on plans
+                </span>
+            </div>
+        </div>
+
+        <div class="spotlight-rise spotlight-rise--late">
+            <div class="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-sm">
+                <table class="w-full border-collapse text-left text-sm">
+                    <caption class="sr-only">
+                        HumanID compared with typical identity verification providers
+                    </caption>
+                    <thead>
+                        <tr class="text-[11px] uppercase tracking-wider text-stone-400">
+                            <th scope="col" class="px-4 py-3 font-semibold"><span class="sr-only">Feature</span></th>
+                            <th scope="col" class="spotlight-col px-4 py-3 font-semibold text-blue-200">HumanID</th>
+                            <th scope="col" class="px-4 py-3 font-semibold">Typical KYC providers</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (row of rows; track row.label; let i = $index) {
+                            <tr class="spotlight-row border-t border-white/10" [style.--row]="i">
+                                <th scope="row" class="px-4 py-3 text-xs font-medium text-stone-300">{{ row.label }}</th>
+                                <td class="spotlight-col px-4 py-3 font-semibold text-white">
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <mat-icon class="!h-4 !w-4 shrink-0 !text-[16px] text-emerald-400">check_circle</mat-icon>
+                                        {{ row.humanId }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3 text-stone-400">{{ row.typical }}</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="m-0 mt-2.5 text-[11px] leading-4 text-stone-500">
+                Pay-as-you-go list prices in USD. Other providers' figures are published list prices as of December 2026.
+            </p>
+        </div>
+    </div>
+</section>

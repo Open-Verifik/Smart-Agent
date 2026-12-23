@@ -63,6 +63,8 @@ import type {
 import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import { isIncompleteSmartAccessWizard, resumeStepIndex } from 'app/modules/smart-access/projects/setup/smart-access-setup-draft.util';
 
+import { ProjectCardStatsComponent } from './project-card-stats.component';
+
 @Component({
     selector: 'project-list',
     standalone: true,
@@ -81,6 +83,7 @@ import { isIncompleteSmartAccessWizard, resumeStepIndex } from 'app/modules/smar
         TranslocoModule,
         TeamFilterSelectComponent,
         UnifiedCreditChipComponent,
+        ProjectCardStatsComponent,
         UsageQuotaPreviewComponent,
         VerifikDocsLinkComponent,
     ],

@@ -658,6 +658,13 @@
                                         }
                                     </div>
 
+                                    @if (!isDraft) {
+                                        <project-card-stats
+                                            [projectId]="project._id"
+                                            [flow]="flow"
+                                        ></project-card-stats>
+                                    }
+
                                     <!-- Compact 2x2 Quick Setup Pills -->
                                     <div
                                         class="mt-4 border-t border-zinc-100 pt-3.5 dark:border-zinc-800/80"

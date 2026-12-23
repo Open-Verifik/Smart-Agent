@@ -309,6 +309,10 @@
                             }
                         }
 
+                        @if (form.get('target')?.value !== 'business' && form.get('projectFlow.target')?.value !== 'business') {
+                            <flow-cost-summary [form]="form"></flow-cost-summary>
+                        }
+
                         <div class="flex items-center justify-between gap-3">
                             <button
                                 mat-stroked-button
