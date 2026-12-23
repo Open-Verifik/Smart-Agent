@@ -84,6 +84,8 @@
         "open_project": "Abrir o projeto",
         "create": "Criar um projeto do SmartEnroll",
         "create_hint": "Abre em uma nova aba. Ative o HumanID lá.",
-        "legacy_face_note": "O login com rosto sem HumanID não é mais oferecido em projetos novos. Se você desativar e salvar, não será possível ativar de novo. Use o login com HumanID."
+        "legacy_face_note": "O login com rosto sem HumanID não é mais oferecido em projetos novos. Se você desativar e salvar, não será possível ativar de novo. Use o login com HumanID.",
+        "option_contact_unverified": "sem código no cadastro",
+        "contact_unverified": "{{name}} pede um e-mail ou um telefone sem enviar um código, então ninguém prova que é o dono e ele não serve para decidir quem entra. No formulário de cadastro desse projeto, ative um código por e-mail, SMS ou WhatsApp e depois atualize a lista."
     }
 }

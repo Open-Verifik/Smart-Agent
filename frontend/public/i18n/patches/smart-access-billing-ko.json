@@ -84,6 +84,8 @@
         "open_project": "프로젝트 열기",
         "create": "SmartEnroll 프로젝트 만들기",
         "create_hint": "새 탭에서 열립니다. 그곳에서 HumanID를 켜세요.",
-        "legacy_face_note": "HumanID 없는 얼굴 로그인은 새 프로젝트에서 더 이상 제공되지 않습니다. 끄고 저장하면 다시 켤 수 없습니다. HumanID 로그인을 사용하세요."
+        "legacy_face_note": "HumanID 없는 얼굴 로그인은 새 프로젝트에서 더 이상 제공되지 않습니다. 끄고 저장하면 다시 켤 수 없습니다. HumanID 로그인을 사용하세요.",
+        "option_contact_unverified": "가입 시 코드 미발송",
+        "contact_unverified": "{{name}}은(는) 코드를 보내지 않고 이메일이나 전화번호를 받기 때문에 본인 소유인지 확인되지 않아 로그인 판단에 사용할 수 없습니다. 해당 프로젝트의 가입 양식에서 이메일, SMS 또는 WhatsApp 코드를 켠 다음 목록을 새로 고치세요."
     }
 }

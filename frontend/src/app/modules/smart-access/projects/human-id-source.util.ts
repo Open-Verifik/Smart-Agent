@@ -9,6 +9,8 @@ export interface HumanIdSourceOption {
     active: boolean;
     /** HumanID is switched on in the project. */
     humanIdOn: boolean;
+    /** Sign-up proves the email or the phone with a code, so sign-in can rely on it. */
+    verifiesContact: boolean;
 }
 
 /**
@@ -16,14 +18,34 @@ export interface HumanIdSourceOption {
  * - `ready`: the chosen project is live and issues HumanIDs.
  * - `missing`: no project chosen.
  * - `human_id_off`: the chosen project does not issue HumanIDs yet.
+ * - `contact_unverified`: the chosen project's sign-up sends no code to an email or a phone.
  * - `inactive`: the chosen project is not live.
  * - `unknown`: the projects could not be listed, so the chosen one can't be checked here.
  */
-export type HumanIdSourceState = 'off' | 'ready' | 'missing' | 'human_id_off' | 'inactive' | 'unknown';
+export type HumanIdSourceState =
+    | 'off'
+    | 'ready'
+    | 'missing'
+    | 'human_id_off'
+    | 'contact_unverified'
+    | 'inactive'
+    | 'unknown';
 
 const idOf = (value: unknown): string => {
     if (value && typeof value === 'object') return `${(value as { _id?: unknown })._id ?? ''}`.trim();
     return `${value ?? ''}`.trim();
+};
+
+/** Whether a sign-up form asks for an email or a phone and proves it with a code. */
+export const verifiesContactWithCode = (signUpForm: Record<string, unknown> | null | undefined): boolean => {
+    const form = signUpForm ?? {};
+    const usesGateway = (gateway: unknown): boolean =>
+        typeof gateway === 'string' && gateway.trim().length > 0 && gateway !== 'none';
+
+    return (
+        (form['email'] === true && usesGateway(form['emailGateway'])) ||
+        (form['phone'] === true && usesGateway(form['phoneGateway']))
+    );
 };
 
 /** SmartEnroll projects for people, the only kind that issues HumanIDs. Usable ones first, then by name. */
@@ -41,10 +63,12 @@ export const toHumanIdSourceOptions = (projects: EnrollProject[] | null | undefi
             name: `${project.name ?? ''}`.trim() || id,
             active: flow.status === 'active',
             humanIdOn: flow.humanAuthn?.enabled === true,
+            verifiesContact: verifiesContactWithCode(flow.signUpForm),
         });
     }
 
-    const rank = (option: HumanIdSourceOption): number => (option.humanIdOn ? 0 : 2) + (option.active ? 0 : 1);
+    const rank = (option: HumanIdSourceOption): number =>
+        (option.humanIdOn ? 0 : 4) + (option.verifiesContact ? 0 : 2) + (option.active ? 0 : 1);
 
     return options.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
 };
@@ -77,7 +101,10 @@ export const pickHumanIdSourceId = (
 ): string | null => {
     const linkedIds = linked.map((lp) => lp.project);
     const linkedOptions = options.filter((option) => linkedIds.includes(option.id));
-    const fromOptions = linkedOptions.find((option) => option.humanIdOn) ?? linkedOptions[0];
+    const fromOptions =
+        linkedOptions.find((option) => option.humanIdOn && option.verifiesContact) ??
+        linkedOptions.find((option) => option.humanIdOn) ??
+        linkedOptions[0];
     if (fromOptions) return fromOptions.id;
 
     const linkedMeta = (meta ?? []).filter(
@@ -114,6 +141,7 @@ export const resolveHumanIdSourceState = (
     const selected = options.find((option) => option.id === selectedId);
     if (!selected) return 'missing';
     if (!selected.humanIdOn) return 'human_id_off';
+    if (!selected.verifiesContact) return 'contact_unverified';
     if (!selected.active) return 'inactive';
 
     return 'ready';
@@ -121,4 +149,4 @@ export const resolveHumanIdSourceState = (
 
 /** States that stop a sign-in project from moving on with HumanID sign-in on. */
 export const isHumanIdSourceBlocking = (state: HumanIdSourceState): boolean =>
-    state === 'missing' || state === 'human_id_off' || state === 'inactive';
+    state === 'missing' || state === 'human_id_off' || state === 'contact_unverified' || state === 'inactive';

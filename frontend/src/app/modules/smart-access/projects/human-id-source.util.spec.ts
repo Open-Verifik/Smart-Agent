@@ -6,14 +6,27 @@ import {
     pickHumanIdSourceId,
     resolveHumanIdSourceState,
     toHumanIdSourceOptions,
+    verifiesContactWithCode,
     withHumanIdSource,
     type HumanIdSourceOption,
 } from './human-id-source.util';
 
 const project = (id: string, name: string, flow: Record<string, unknown> | null): EnrollProject =>
-    ({ _id: id, name, projectFlows: flow ? [{ _id: `${id}-flow`, type: 'onboarding', ...flow }] : [] }) as unknown as EnrollProject;
+    ({
+        _id: id,
+        name,
+        projectFlows: flow
+            ? [{ _id: `${id}-flow`, type: 'onboarding', signUpForm: { email: true, emailGateway: 'mailgun' }, ...flow }]
+            : [],
+    }) as unknown as EnrollProject;
 
-const option = (id: string, humanIdOn: boolean, active = true): HumanIdSourceOption => ({ id, name: id, humanIdOn, active });
+const option = (id: string, humanIdOn: boolean, active = true, verifiesContact = true): HumanIdSourceOption => ({
+    id,
+    name: id,
+    humanIdOn,
+    active,
+    verifiesContact,
+});
 
 describe('toHumanIdSourceOptions', () => {
     it('lists SmartEnroll projects for people, with the usable ones first', () => {
@@ -24,7 +37,7 @@ describe('toHumanIdSourceOptions', () => {
         ]);
 
         expect(options.map((o) => o.id)).toEqual(['p-ready', 'p-draft', 'p-off']);
-        expect(options[0]).toEqual({ id: 'p-ready', name: 'Zeta', active: true, humanIdOn: true });
+        expect(options[0]).toEqual({ id: 'p-ready', name: 'Zeta', active: true, humanIdOn: true, verifiesContact: true });
     });
 
     it('leaves out business projects and projects with no sign-up flow', () => {
@@ -141,7 +154,38 @@ describe('resolveHumanIdSourceState', () => {
 
 describe('isHumanIdSourceBlocking', () => {
     it('blocks only when HumanID sign-in is on and no project can issue the HumanIDs', () => {
-        expect(['missing', 'human_id_off', 'inactive'].every((s) => isHumanIdSourceBlocking(s as never))).toBe(true);
+        expect(['missing', 'human_id_off', 'contact_unverified', 'inactive'].every((s) => isHumanIdSourceBlocking(s as never))).toBe(true);
         expect(['off', 'ready', 'unknown'].some((s) => isHumanIdSourceBlocking(s as never))).toBe(false);
+    });
+});
+
+describe('sign-up that proves a contact', () => {
+    const flow = (signUpForm: Record<string, unknown>) =>
+        project('p', 'P', { target: 'personal', status: 'active', humanAuthn: { enabled: true }, signUpForm });
+
+    it('needs a code sent to an email or a phone the form asks for', () => {
+        expect(verifiesContactWithCode({ email: true, emailGateway: 'mailgun' })).toBe(true);
+        expect(verifiesContactWithCode({ phone: true, phoneGateway: 'whatsapp' })).toBe(true);
+        expect(verifiesContactWithCode({ email: true, emailGateway: 'none', phone: true, phoneGateway: 'none' })).toBe(false);
+        expect(verifiesContactWithCode({ email: false, emailGateway: 'mailgun', phone: false, phoneGateway: 'sms' })).toBe(false);
+        expect(verifiesContactWithCode(undefined)).toBe(false);
+    });
+
+    it('blocks a project that only collects the email and phone', () => {
+        const options = toHumanIdSourceOptions([flow({ email: true, emailGateway: 'none', phone: true, phoneGateway: 'none' })]);
+
+        expect(options[0].verifiesContact).toBe(false);
+        expect(resolveHumanIdSourceState(true, 'p', options, true)).toBe('contact_unverified');
+        expect(isHumanIdSourceBlocking('contact_unverified')).toBe(true);
+    });
+
+    it('prefers a linked project that proves a contact', () => {
+        const options = [option('collects', true, true, false), option('proves', true)];
+        const linked = [
+            { project: 'collects', allowSignUpRedirect: false },
+            { project: 'proves', allowSignUpRedirect: false },
+        ];
+
+        expect(pickHumanIdSourceId(linked, options)).toBe('proves');
     });
 });

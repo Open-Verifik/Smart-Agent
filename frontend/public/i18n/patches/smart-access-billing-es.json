@@ -84,6 +84,8 @@
         "open_project": "Abrir el proyecto",
         "create": "Crear un proyecto de SmartEnroll",
         "create_hint": "Se abre en una pestaña nueva. Activa HumanID allí.",
-        "legacy_face_note": "El inicio de sesión con rostro sin HumanID ya no se ofrece en proyectos nuevos. Si lo desactivas y guardas, no se podrá volver a activar. Usa el inicio de sesión con HumanID."
+        "legacy_face_note": "El inicio de sesión con rostro sin HumanID ya no se ofrece en proyectos nuevos. Si lo desactivas y guardas, no se podrá volver a activar. Usa el inicio de sesión con HumanID.",
+        "option_contact_unverified": "sin código en el registro",
+        "contact_unverified": "{{name}} pide un correo o un teléfono sin enviar un código, así que nadie demuestra que es suyo y no sirve para decidir quién inicia sesión. En el formulario de registro de ese proyecto, activa un código por correo, SMS o WhatsApp y luego actualiza la lista."
     }
 }

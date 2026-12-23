@@ -265,6 +265,8 @@
                                                     {{ source.name }}
                                                     @if (!source.humanIdOn) {
                                                         · {{ t('smartAccessHumanIdSource.option_human_id_off') }}
+                                                    } @else if (!source.verifiesContact) {
+                                                        · {{ t('smartAccessHumanIdSource.option_contact_unverified') }}
                                                     } @else if (!source.active) {
                                                         · {{ t('smartAccessHumanIdSource.option_inactive') }}
                                                     }
@@ -302,6 +304,24 @@
                                             data-testid="human-id-source-off"
                                         >
                                             <p>{{ t('smartAccessHumanIdSource.human_id_off', { name: selectedHumanIdSource?.name }) }}</p>
+                                            <a
+                                                class="mt-1.5 inline-flex items-center gap-1 font-semibold underline"
+                                                target="_blank"
+                                                rel="noopener"
+                                                [routerLink]="['/smart-enroll/projects', humanIdSourceId, 'setup']"
+                                            >
+                                                {{ t('smartAccessHumanIdSource.open_project') }}
+                                                <mat-icon class="!h-3.5 !w-3.5 !text-sm">open_in_new</mat-icon>
+                                            </a>
+                                        </div>
+                                    }
+                                    @case ('contact_unverified') {
+                                        <div
+                                            class="mt-2 rounded-xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 p-3 text-xs text-rose-950 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-gray-900/90 dark:to-indigo-950/40 dark:text-rose-100"
+                                            role="alert"
+                                            data-testid="human-id-source-contact"
+                                        >
+                                            <p>{{ t('smartAccessHumanIdSource.contact_unverified', { name: selectedHumanIdSource?.name }) }}</p>
                                             <a
                                                 class="mt-1.5 inline-flex items-center gap-1 font-semibold underline"
                                                 target="_blank"

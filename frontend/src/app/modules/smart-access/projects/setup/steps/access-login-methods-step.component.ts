@@ -35,6 +35,7 @@ import {
     normalizeHumanIdBilling,
     type HumanIdBillingMode,
 } from '../../smart-access-billing.util';
+import { isHumanIdSourceBlocking } from '../../human-id-source.util';
 import type { HumanIdSourceOption, HumanIdSourceState } from '../../human-id-source.util';
 import { AccessCostSummaryComponent } from '../access-cost-summary.component';
 
@@ -268,7 +269,7 @@ export class AccessLoginMethodsStepComponent implements OnInit {
     }
 
     get humanIdSourceBlocking(): boolean {
-        return ['missing', 'human_id_off', 'inactive'].includes(this.humanIdSourceState);
+        return isHumanIdSourceBlocking(this.humanIdSourceState);
     }
 
     onHumanIdSourceSelect(projectId: string | null): void {

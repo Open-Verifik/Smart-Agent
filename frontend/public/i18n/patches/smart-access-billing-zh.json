@@ -84,6 +84,8 @@
         "open_project": "打开项目",
         "create": "创建 SmartEnroll 项目",
         "create_hint": "将在新标签页中打开。请在其中开启 HumanID。",
-        "legacy_face_note": "新项目不再提供不使用 HumanID 的人脸登录。关闭并保存后将无法再次开启。请改用 HumanID 登录。"
+        "legacy_face_note": "新项目不再提供不使用 HumanID 的人脸登录。关闭并保存后将无法再次开启。请改用 HumanID 登录。",
+        "option_contact_unverified": "注册时不发送验证码",
+        "contact_unverified": "{{name}} 收集邮箱或手机号时不发送验证码，无法证明归本人所有，因此不能用来决定谁可以登录。请在该项目的注册表单中开启邮箱、短信或 WhatsApp 验证码，然后刷新列表。"
     }
 }
