@@ -2285,8 +2285,6 @@
             "title": "Explora y obtén créditos",
             "subtitle": "Completa estas tareas para verificar tu integración, probar nuestras APIs y recibir recompensas. Gana $1.00 USD por cada tarea completada (hasta $12.00 USD en total). Las recompensas se acreditarán al saldo de tu cuenta.",
             "progressBar": "Progreso de la Lista: {{completed}} / {{total}} tareas completadas",
-            "pendingApproval": "({{amount}} USD pendientes de aprobación)",
-            "activated": "({{amount}} USD activos en saldo)",
             "verify": "Verificar",
             "verifying": "Comprobando...",
             "completed": "Completado",
@@ -2366,7 +2364,9 @@
                 "completedCount": "Completadas ({{count}})",
                 "milestoneReached": "Hito del {{value}}%",
                 "allDoneTitle": "Misiones completadas",
-                "allDoneBody": "Terminaste toda la lista. Tus recompensas están en camino."
+                "allDoneBody": "Terminaste toda la lista. Tus recompensas están en camino.",
+                "rewardPending": "Pendiente de aprobación",
+                "rewardActive": "Activo en tu saldo"
             },
             "statusLabels": {
                 "NOT_STARTED": "No iniciada",

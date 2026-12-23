@@ -1982,8 +1982,6 @@
             "title": "探索してクレジットを獲得",
             "subtitle": "これらのタスクを完了して、統合を確認し、APIをテストし、報酬を獲得してください。完了したタスクごとに$1.00 USDがアカウント残高に加算されます（最大$12.00 USD）。",
             "progressBar": "進捗状況: {{completed}} / {{total}} タスク完了",
-            "pendingApproval": "（{{amount}} USD 承認待ち）",
-            "activated": "（{{amount}} USD 残高に反映済み）",
             "verify": "確認する",
             "verifying": "確認中...",
             "completed": "完了",
@@ -2063,7 +2061,9 @@
                 "completedCount": "完了 ({{count}})",
                 "milestoneReached": "{{value}}% のマイルストーン",
                 "allDoneTitle": "すべてのクエストを達成",
-                "allDoneBody": "チェックリストをすべて完了しました。報酬をまもなくお届けします。"
+                "allDoneBody": "チェックリストをすべて完了しました。報酬をまもなくお届けします。",
+                "rewardPending": "承認待ち",
+                "rewardActive": "残高に反映済み"
             },
             "statusLabels": {
                 "NOT_STARTED": "未開始",
