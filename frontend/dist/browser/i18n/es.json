@@ -11408,7 +11408,19 @@
             "startingCamera": "Iniciando…",
             "photoCaptured": "Foto capturada",
             "holdStill": "Mantén la posición…",
-            "alignFace": "Centra tu rostro en el encuadre"
+            "alignFace": "Centra tu rostro en el encuadre",
+            "noFace": "Coloca tu rostro dentro del óvalo",
+            "centerFace": "Centra tu rostro en el óvalo",
+            "moveLeft": "Muévete un poco a la izquierda",
+            "moveRight": "Muévete un poco a la derecha",
+            "moveUp": "Sube un poco",
+            "moveDown": "Baja un poco",
+            "moveCloser": "Acércate",
+            "moveBack": "Aléjate un poco",
+            "cameraBlocked": "La cámara está bloqueada",
+            "cameraBlockedHint": "Permite el acceso a la cámara en tu navegador o sube una foto.",
+            "detectionUnavailable": "La detección de rostro no está disponible",
+            "tryAgain": "Intentar de nuevo"
         },
         "faceComparisonLiveness": {
             "headerTitle": "Comparar con prueba de vida",
