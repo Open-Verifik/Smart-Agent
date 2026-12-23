@@ -137,7 +137,17 @@
                                     <access-basic-setup-step [form]="form" [loading]="loading()" [saving]="saving()"></access-basic-setup-step>
                                 }
                                 @case (1) {
-                                    <access-login-methods-step [form]="form" [loading]="loading()" [saving]="saving()"></access-login-methods-step>
+                                    <access-login-methods-step
+                                        [form]="form"
+                                        [loading]="loading()"
+                                        [saving]="saving()"
+                                        [humanIdSources]="humanIdSources()"
+                                        [humanIdSourcesLoading]="humanIdSourcesLoading()"
+                                        [humanIdSourceId]="humanIdSourceId"
+                                        [humanIdSourceState]="humanIdSourceState"
+                                        (humanIdSourceChange)="selectHumanIdSource($event)"
+                                        (humanIdSourcesReload)="loadHumanIdSources()"
+                                    ></access-login-methods-step>
                                 }
                                 @case (2) {
                                     <access-whitelist-step

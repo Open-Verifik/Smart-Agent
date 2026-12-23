@@ -64,5 +64,31 @@
             "per_check_note": "Se cobra cada inicio de sesión con HumanID completado.",
             "active_user_note": "Cada persona se cobra una vez al mes, sin importar cuántas veces inicie sesión."
         }
+    },
+    "smartAccessHumanIdSource": {
+        "method_title": "Inicio de sesión con HumanID",
+        "method_subtitle": "Las personas inician sesión con su rostro y su HumanID. Es la opción de rostro y prueba de vida de SmartAccess.",
+        "title": "De dónde vienen los HumanID",
+        "subtitle": "Elige el proyecto de SmartEnroll que registra a tus personas y emite sus HumanID. Solo los HumanID de ese proyecto pueden iniciar sesión aquí.",
+        "select_label": "Proyecto de SmartEnroll",
+        "option_human_id_off": "HumanID desactivado",
+        "option_inactive": "sin publicar",
+        "reload": "Actualizar lista",
+        "loading": "Cargando…",
+        "empty": "Aún no tienes un proyecto de SmartEnroll para personas. Crea uno con HumanID activado y luego vuelve y actualiza la lista.",
+        "missing": "Elige el proyecto de SmartEnroll que emite los HumanID para continuar.",
+        "ready": "{{name}} está publicado y emite HumanID. Las personas registradas allí pueden iniciar sesión aquí.",
+        "human_id_off": "HumanID está desactivado en {{name}}, así que no emite HumanID. Activa HumanID en ese proyecto y luego actualiza la lista.",
+        "inactive": "{{name}} no está publicado. Publica ese proyecto y luego actualiza la lista.",
+        "unknown": "No se pudieron cargar tus proyectos de SmartEnroll. Actualiza la lista para comprobar el proyecto que elegiste.",
+        "open_project": "Abrir el proyecto",
+        "create": "Crear un proyecto de SmartEnroll",
+        "create_hint": "Se abre en una pestaña nueva. Activa HumanID allí.",
+        "legacy_face_note": "El inicio de sesión con rostro sin HumanID ya no se ofrece en proyectos nuevos. Si lo desactivas y guardas, no se podrá volver a activar. Usa el inicio de sesión con HumanID.",
+        "option_contact_unverified": "sin código en el registro",
+        "contact_unverified": "{{name}} pide un correo o un teléfono sin enviar un código, así que nadie demuestra que es suyo y no sirve para decidir quién inicia sesión. En el formulario de registro de ese proyecto, activa un código por correo, SMS o WhatsApp y luego actualiza la lista.",
+        "key_note": "Al guardar, los nuevos HumanID de ese proyecto solo se podrán abrir mediante el inicio de sesión de Verifik. Si abres los HumanID de ese proyecto por tu cuenta mediante la API, no lo vincules aquí.",
+        "option_demo_mode": "modo demo",
+        "demo_mode": "{{name}} está en modo demo, donde se acepta un código de prueba fijo en lugar de uno real, así que no sirve para decidir quién inicia sesión. Desactiva el modo demo en ese proyecto y luego actualiza la lista."
     }
 }
