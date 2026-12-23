@@ -80,6 +80,19 @@ const COUNT_UP_MS = 450;
         `,
     ],
     template: `
+        @if (compact) {
+            <a
+                href="#flow-cost-heading"
+                class="inline-flex items-center gap-2 rounded-full border border-indigo-200/90 bg-gradient-to-r from-indigo-50/95 via-blue-50/85 to-violet-50/90 px-3.5 py-1.5 text-xs font-medium text-indigo-950 shadow-xs transition hover:border-indigo-300 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-blue-950/40 dark:to-violet-950/45 dark:text-indigo-100"
+                aria-live="polite"
+                data-testid="flow-cost-pill"
+                (click)="scrollToDetails($event)"
+            >
+                <mat-icon class="!h-4 !w-4 !text-[16px] text-indigo-600 dark:text-indigo-300">payments</mat-icon>
+                <span class="cost-total text-sm font-semibold">{{ usd(displayTotal()) }}</span>
+                <span class="opacity-80">per enrollment</span>
+            </a>
+        } @else {
         <section
             class="relative overflow-hidden rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/95 via-blue-50/85 to-violet-50/90 p-5 shadow-sm dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-blue-950/40 dark:to-violet-950/45"
             aria-labelledby="flow-cost-heading"
@@ -100,7 +113,7 @@ const COUNT_UP_MS = 450;
                     </span>
                     <div class="min-w-0">
                         <h2 id="flow-cost-heading" class="m-0 text-sm font-semibold text-indigo-950 dark:text-white">
-                            Cost per enrollment
+                            {{ final ? 'Ready to launch. Here is what each enrollment costs' : 'Cost per enrollment' }}
                         </h2>
                         <p class="m-0 mt-0.5 text-xs text-indigo-900/80 dark:text-indigo-100/80">
                             What each completed enrollment uses from your Unified Credits on
@@ -205,6 +218,7 @@ const COUNT_UP_MS = 450;
                 </a>
             </div>
         </section>
+        }
     `,
 })
 export class FlowCostSummaryComponent implements OnChanges, OnDestroy {
@@ -214,6 +228,10 @@ export class FlowCostSummaryComponent implements OnChanges, OnDestroy {
     private _frame: number | null = null;
 
     @Input({ required: true }) form!: FormGroup;
+    /** Small running-total pill for the wizard header. */
+    @Input() compact = false;
+    /** Last wizard step: the card reads as the launch summary. */
+    @Input() final = false;
 
     readonly planInfo = signal<UnifiedPlanInfo>({ tier: 'payg', label: 'Pay-as-you-go', isPaidPlan: false });
     readonly sandboxMode = signal(false);
@@ -250,6 +268,11 @@ export class FlowCostSummaryComponent implements OnChanges, OnDestroy {
     ngOnDestroy(): void {
         this._formSub?.unsubscribe();
         this._cancelFrame();
+    }
+
+    scrollToDetails(event: Event): void {
+        event.preventDefault();
+        document.getElementById('flow-cost-heading')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     usd(value: number): string {

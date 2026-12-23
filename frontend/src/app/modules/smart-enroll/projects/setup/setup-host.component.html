@@ -49,6 +49,10 @@
                         </div>
                     </div>
 
+                    <div class="flex shrink-0 flex-wrap items-center gap-3">
+                    @if (form && form.get('target')?.value !== 'business') {
+                        <flow-cost-summary [form]="form" [compact]="true"></flow-cost-summary>
+                    }
                     @if (project?.projectFlows?.[0]?.status === 'active' && projectId !== 'new') {
                         <button
                             mat-flat-button
@@ -62,6 +66,7 @@
                             <mat-icon class="!h-4 !w-4">open_in_new</mat-icon>
                         </button>
                     }
+                    </div>
                 </div>
 
                 @if (form) {
@@ -146,6 +151,8 @@
                             </div>
                         }
 
+                        @for (activeStep of [stepIndex]; track activeStep) {
+                        <div class="vk-rise flex flex-col gap-6">
                         @switch (stepIndex) {
                             @case (0) {
                                 @if (showStarterTemplatePicker) {
@@ -308,9 +315,11 @@
                                 ></setup-step-stub>
                             }
                         }
+                        </div>
+                        }
 
                         @if (form.get('target')?.value !== 'business' && form.get('projectFlow.target')?.value !== 'business') {
-                            <flow-cost-summary [form]="form"></flow-cost-summary>
+                            <flow-cost-summary [form]="form" [final]="stepIndex === steps.length - 1"></flow-cost-summary>
                         }
 
                         <div class="flex items-center justify-between gap-3">
