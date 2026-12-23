@@ -164,6 +164,14 @@
             </section>
         }
 
+        @if (showHumanIdSpotlight()) {
+            <humanid-spotlight
+                class="mb-6"
+                [dismissible]="true"
+                (dismissed)="dismissHumanIdSpotlight()"
+            ></humanid-spotlight>
+        }
+
         <!-- UX-8: Dismissible "What's New: One Global Subscription & Lower Biometric Pricing" Card -->
         @if (showWhatsNewBillingCard()) {
             <section
@@ -943,7 +951,7 @@
                 </h2>
 
                 <!-- Featured 4 Primary Workspaces -->
-                <div class="shortcuts-featured-grid">
+                <div class="vk-stagger shortcuts-featured-grid">
                     @for (item of featuredShortcuts; track item.id) {
                         <a [routerLink]="item.link!" class="shortcut-featured-card">
                             <div class="shortcut-featured-card__top">
