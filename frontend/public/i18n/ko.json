@@ -1982,8 +1982,6 @@
             "title": "살펴보고 크레딧 받기",
             "subtitle": "이러한 작업을 완료하여 연동을 확인하고, API를 테스트하고, 리워드를 받으세요. 완료된 작업당 $1.00 USD가 적립됩니다 (최대 $12.00 USD). 리워드는 계정 잔액으로 지급됩니다.",
             "progressBar": "체크리스트 진행률: {{completed}} / {{total}} 작업 완료",
-            "pendingApproval": "({{amount}} USD 승인 대기 중)",
-            "activated": "({{amount}} USD 잔액 활성화됨)",
             "verify": "인증하기",
             "verifying": "확인 중...",
             "completed": "완료됨",
@@ -2063,7 +2061,9 @@
                 "completedCount": "완료 ({{count}})",
                 "milestoneReached": "{{value}}% 마일스톤",
                 "allDoneTitle": "모든 퀘스트 완료",
-                "allDoneBody": "체크리스트를 모두 완료했습니다. 보상이 곧 지급됩니다."
+                "allDoneBody": "체크리스트를 모두 완료했습니다. 보상이 곧 지급됩니다.",
+                "rewardPending": "승인 대기 중",
+                "rewardActive": "잔액에 반영됨"
             },
             "statusLabels": {
                 "NOT_STARTED": "시작 전",
