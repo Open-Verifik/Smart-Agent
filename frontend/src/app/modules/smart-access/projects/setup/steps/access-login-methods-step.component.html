@@ -216,8 +216,94 @@
                                         aria-label="HumanAuthn (Zero-Knowledge HumanID)"
                                     ></mat-slide-toggle>
                                 </div>
+
                             </div>
                         </div>
+
+                        @if (humanAuthnOn) {
+                            <div class="channel-card channel-card--active mt-3.5">
+                                <span
+                                    id="human-id-billing-label"
+                                    class="flex items-center gap-2 text-sm font-semibold text-stone-900 dark:text-white"
+                                >
+                                    {{ t('smartAccessBilling.choice.title') }}
+                                </span>
+                                <div
+                                    class="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2"
+                                    role="radiogroup"
+                                    aria-labelledby="human-id-billing-label"
+                                    data-testid="human-id-billing"
+                                    (keydown)="onHumanIdBillingKeydown($event)"
+                                >
+                                    <button
+                                        type="button"
+                                        role="radio"
+                                        class="billing-tile"
+                                        data-billing-mode="active_user"
+                                        data-testid="human-id-billing-active-user"
+                                        [class.billing-tile--active]="humanIdBilling === 'active_user'"
+                                        [attr.aria-checked]="humanIdBilling === 'active_user'"
+                                        [attr.tabindex]="humanIdBilling === 'active_user' ? 0 : -1"
+                                        [disabled]="loading || saving"
+                                        (click)="selectHumanIdBilling('active_user')"
+                                    >
+                                        <span class="billing-tile__radio" aria-hidden="true"></span>
+                                        <span class="billing-tile__body">
+                                            <span class="billing-tile__title">
+                                                {{ t('smartAccessBilling.choice.active_user') }}
+                                                <span class="billing-tile__badge">
+                                                    {{ t('smartAccessBilling.choice.recommended') }}
+                                                </span>
+                                            </span>
+                                            <span class="billing-tile__price">
+                                                {{ t('smartAccessBilling.choice.active_user_price', { price: humanIdActiveUserPrice }) }}
+                                            </span>
+                                            <span class="billing-tile__detail">
+                                                {{
+                                                    humanIdIncludedChecks === null
+                                                        ? t('smartAccessBilling.choice.active_user_unlimited')
+                                                        : t('smartAccessBilling.choice.active_user_capped', { checks: humanIdIncludedChecks })
+                                                }}
+                                            </span>
+                                        </span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="radio"
+                                        class="billing-tile"
+                                        data-billing-mode="per_check"
+                                        data-testid="human-id-billing-per-check"
+                                        [class.billing-tile--active]="humanIdBilling === 'per_check'"
+                                        [attr.aria-checked]="humanIdBilling === 'per_check'"
+                                        [attr.tabindex]="humanIdBilling === 'per_check' ? 0 : -1"
+                                        [disabled]="loading || saving"
+                                        (click)="selectHumanIdBilling('per_check')"
+                                    >
+                                        <span class="billing-tile__radio" aria-hidden="true"></span>
+                                        <span class="billing-tile__body">
+                                            <span class="billing-tile__title">
+                                                {{ t('smartAccessBilling.choice.per_check') }}
+                                            </span>
+                                            <span class="billing-tile__price">
+                                                {{ t('smartAccessBilling.choice.per_check_price', { price: humanIdPerCheckPrice }) }}
+                                            </span>
+                                            <span class="billing-tile__detail">
+                                                {{ t('smartAccessBilling.choice.per_check_detail') }}
+                                            </span>
+                                        </span>
+                                    </button>
+                                </div>
+                                <p class="mt-2 text-[11px] leading-snug text-stone-600 dark:text-stone-300">
+                                    {{ t('smartAccessBilling.choice.hint', { breakEven: humanIdBreakEven }) }}
+                                </p>
+                            </div>
+                        }
+
+                        <access-cost-summary
+                            class="mt-4"
+                            [form]="form"
+                            [disabled]="loading || saving"
+                        ></access-cost-summary>
 
                         @if (noMethodSelected) {
                             <p class="field-error" role="alert">

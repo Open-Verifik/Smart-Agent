@@ -46,6 +46,7 @@ import {
 
 import { SetupUserInterfaceComponent } from '../../../smart-enroll/projects/setup/steps/user-interface/user-interface.component';
 import { normalizeProjectFlows } from '../login-flow.util';
+import { normalizeHumanIdBilling } from '../smart-access-billing.util';
 import { SmartAccessProjectsService } from '../smart-access-projects.service';
 import type { SmartAccessSecurity } from '../smart-access-projects.types';
 import type { AccessProjectLike, SmartAccessSetupFlow } from '../smart-access-setup.service';
@@ -96,6 +97,7 @@ const LOGIN_SETTINGS_KEYS = [
     `${LOGIN_SETTINGS_PREFIX}.showFaceLivenessRecommendation`,
     `${LOGIN_SETTINGS_PREFIX}.allowPasskeys`,
     `${LOGIN_SETTINGS_PREFIX}.allowDirectHumanIdInput`,
+    `${LOGIN_SETTINGS_PREFIX}.humanIdBilling`,
     `${LOGIN_SETTINGS_PREFIX}.searchMode`,
     `${LOGIN_SETTINGS_PREFIX}.livenessMinScore`,
     `${LOGIN_SETTINGS_PREFIX}.searchMinScore`,
@@ -672,6 +674,7 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
                         ],
                         allowPasskeys: [!!flowLogin?.allowPasskeys],
                         allowDirectHumanIdInput: [!!flowLogin?.allowDirectHumanIdInput],
+                        humanIdBilling: [normalizeHumanIdBilling(flowLogin?.humanIdBilling)],
                     },
                     { validators: loginSettingsGroupValidator }
                 ),

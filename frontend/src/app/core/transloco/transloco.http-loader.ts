@@ -122,6 +122,25 @@ const mergeKybVerificationPatch = (
     .pipe(
       map((patch) => deepMergeTranslations(merged, patch)),
       catchError(() => of(merged)),
+      switchMap((withKyb) => mergeSmartAccessBillingPatch(http, lang, withKyb)),
+    );
+
+/**
+ * SmartAccess billing copy: HumanID billing choice, setup cost card and usage tab.
+ */
+const mergeSmartAccessBillingPatch = (
+  http: HttpClient,
+  lang: string,
+  merged: Translation,
+): Observable<Translation> =>
+  http
+    .get<Translation>(`./i18n/patches/smart-access-billing-${lang}.json`, {
+      responseType: 'json',
+      observe: 'body',
+    })
+    .pipe(
+      map((patch) => deepMergeTranslations(merged, patch)),
+      catchError(() => of(merged)),
     );
 
 /** Optional patch files for AppFeature URL strings (avoids editing root-owned features-*.json). */

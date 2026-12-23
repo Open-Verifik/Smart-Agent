@@ -1,3 +1,5 @@
+import { normalizeHumanIdBilling } from '../smart-access-billing.util';
+
 export type WizardProgress = {
     currentStep: number;
     lastStep: number;
@@ -104,6 +106,7 @@ export const safeLoginSettings = (raw: unknown): Record<string, unknown> => {
         email: !!src['email'],
         emailGateway,
         faceLiveness: !!src['faceLiveness'],
+        humanIdBilling: normalizeHumanIdBilling(src['humanIdBilling']),
         magicLink: !!src['magicLink'],
         magicLinkSameBrowser: src['magicLinkSameBrowser'] !== false,
         magicLinkTtlSeconds,

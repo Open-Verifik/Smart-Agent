@@ -24,6 +24,12 @@ describe('smart-access-setup-draft.util display helpers', () => {
         expect(isNumericStepValue(undefined)).toBe(false);
     });
 
+    it('keeps the HumanID billing option and defaults to per active user', () => {
+        expect(safeLoginSettings({ humanIdBilling: 'per_check' })['humanIdBilling']).toBe('per_check');
+        expect(safeLoginSettings({})['humanIdBilling']).toBe('active_user');
+        expect(safeLoginSettings({ humanIdBilling: 'free' })['humanIdBilling']).toBe('active_user');
+    });
+
     it('preserves allowDirectHumanIdInput and allowPasskeys in safeLoginSettings', () => {
         const res = safeLoginSettings({
             allowDirectHumanIdInput: true,
