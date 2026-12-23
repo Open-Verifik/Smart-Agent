@@ -57,7 +57,7 @@ describe('UX-1..UX-8 unified credits, zero-face-storage & onboarding UX', () => 
             });
             expect(resolveProductUnitRate('humanId', 'payg')).toBe(0.08);
             expect(resolveProductUnitRate('humanId', 'enterprise')).toBe(0.07);
-            expect(resolveProductUnitRate('smartEnroll', 'business')).toBe(0.125);
+            expect(resolveProductUnitRate('smartEnroll', 'business')).toBe(0.13);
         });
 
         it('UX-2 design & plan alignment: unified-credit-chip unifies balance + depleted alert with layered gradient alerts and omits yellow/amber backgrounds', () => {
