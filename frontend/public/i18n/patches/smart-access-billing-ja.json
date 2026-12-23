@@ -64,5 +64,31 @@
             "per_check_note": "完了した HumanID サインインごとに課金されます。",
             "active_user_note": "何回サインインしても、課金は 1 人につき月 1 回です。"
         }
+    },
+    "smartAccessHumanIdSource": {
+        "method_title": "HumanID サインイン",
+        "method_subtitle": "顔と HumanID でサインインします。SmartAccess の顔認証・生体検知の方法です。",
+        "title": "HumanID の発行元",
+        "subtitle": "利用者を登録して HumanID を発行する SmartEnroll プロジェクトを選んでください。そのプロジェクトの HumanID だけがここでサインインできます。",
+        "select_label": "SmartEnroll プロジェクト",
+        "option_human_id_off": "HumanID はオフ",
+        "option_inactive": "未公開",
+        "reload": "一覧を更新",
+        "loading": "読み込み中…",
+        "empty": "個人向けの SmartEnroll プロジェクトがまだありません。HumanID をオンにして作成し、戻って一覧を更新してください。",
+        "missing": "続けるには、HumanID を発行する SmartEnroll プロジェクトを選んでください。",
+        "ready": "{{name}} は公開中で、HumanID を発行しています。そこで登録した人がここでサインインできます。",
+        "human_id_off": "{{name}} では HumanID がオフのため、HumanID は発行されません。そのプロジェクトで HumanID をオンにしてから、一覧を更新してください。",
+        "inactive": "{{name}} は公開されていません。そのプロジェクトを公開してから、一覧を更新してください。",
+        "unknown": "SmartEnroll プロジェクトを読み込めませんでした。一覧を更新して、選んだプロジェクトを確認してください。",
+        "open_project": "プロジェクトを開く",
+        "create": "SmartEnroll プロジェクトを作成",
+        "create_hint": "新しいタブで開きます。そこで HumanID をオンにしてください。",
+        "legacy_face_note": "HumanID を使わない顔サインインは、新しいプロジェクトでは提供していません。オフにして保存すると、再びオンにはできません。HumanID サインインをご利用ください。",
+        "option_contact_unverified": "登録時にコード送信なし",
+        "contact_unverified": "{{name}} はメールアドレスや電話番号を確認コードなしで受け付けているため、本人のものか確認できず、サインインの判定に使えません。そのプロジェクトの登録フォームでメール、SMS、または WhatsApp のコードを有効にしてから、一覧を更新してください。",
+        "key_note": "保存すると、そのプロジェクトで新しく発行される HumanID は Verifik のサインインでのみ開けるようになります。そのプロジェクトの HumanID を API でご自身で開いている場合は、ここでリンクしないでください。",
+        "option_demo_mode": "デモモード",
+        "demo_mode": "{{name}} はデモモードで、本物のコードの代わりに固定のテストコードが通るため、サインインの判定に使えません。そのプロジェクトのデモモードをオフにしてから、一覧を更新してください。"
     }
 }

@@ -295,7 +295,7 @@ export class AccessSignInPreviewComponent implements OnInit {
     }
 
     get humanAuthnEnabled(): boolean {
-        return !!this.loginSettings?.get('allowDirectHumanIdInput')?.value;
+        return !!this.loginSettings?.get('humanId')?.value;
     }
 
     /**

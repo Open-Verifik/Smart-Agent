@@ -262,7 +262,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
     /** HumanID active users, checks and charges of the period (zeros when not reported). */
     humanIdUsage = computed(() => readHumanIdUsage(this.usageSummary()));
 
-    humanIdSignInOn = computed(() => !!this.flow()?.loginSettings?.allowDirectHumanIdInput);
+    humanIdSignInOn = computed(() => this.flow()?.loginSettings?.humanId === true);
 
     humanIdBilling = computed(() => normalizeHumanIdBilling(this.flow()?.loginSettings?.humanIdBilling));
 
