@@ -267,7 +267,7 @@
                 </div>
             } @else if (viewMode() === 'cards') {
                 <!-- Monochrome Cards View -->
-                <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <div class="vk-stagger grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                     @for (project of filteredProjects(); track project._id) {
                         @let flow = currentFlow(project);
                         @let members = membersForCard(project);
