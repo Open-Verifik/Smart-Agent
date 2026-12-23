@@ -30,7 +30,16 @@ import { SessionService } from 'app/core/services/session.service';
 import { WalletEncryptionService } from 'app/core/services/wallet-encryption.service';
 import { environment } from 'environments/environment';
 import { firstValueFrom } from 'rxjs';
-import { resolveOtpVerifyError } from './auth-modal-otp.util';
+import {
+  clearPendingOtpSession,
+  getPendingOtpSession,
+  isPendingOtpWithinCooldown,
+  resolveOtpVerifyError,
+  savePendingOtpSession,
+  shouldRedirectToOtpOnSendError,
+  type OtpChannel,
+  type PendingOtpSession,
+} from './auth-modal-otp.util';
 
 // Extend Window interface for MetaMask
 declare global {
@@ -90,6 +99,8 @@ export class AuthModalComponent implements OnDestroy {
   private static readonly OTP_TTL_MS = 10 * 60 * 1000;
   /** Matches `_resendMessage`: block while timePassed <= 2 minutes. */
   private static readonly OTP_RESEND_COOLDOWN_MS = 2 * 60 * 1000;
+  /** Fallback cooldown when redirected to OTP entry by a backend 429 with no local session. */
+  private static readonly OTP_COOLDOWN_REDIRECT_WAIT_MS = 60 * 1000;
   private static readonly OTP_VERIFY_STATES: AuthState[] = [
     'OTP_VERIFY_EMAIL',
     'OTP_VERIFY_PHONE',
@@ -249,6 +260,7 @@ export class AuthModalComponent implements OnDestroy {
     this.otpArray.set(new Array(6).fill(''));
     this.error.set(null);
     this.errorKey.set(null);
+    this.noticeKey.set(null);
 
     const leavingOtp =
       AuthModalComponent.OTP_VERIFY_STATES.includes(previous) &&
@@ -320,6 +332,7 @@ export class AuthModalComponent implements OnDestroy {
     this.isLoading.set(true);
     this.error.set(null);
     this.errorKey.set(null);
+    this.noticeKey.set(null);
 
     try {
       const hasPasskey = await this._refreshPasskeyAvailability(emailValue);
@@ -365,6 +378,7 @@ export class AuthModalComponent implements OnDestroy {
     this.isLoading.set(true);
     this.error.set(null);
     this.errorKey.set(null);
+    this.noticeKey.set(null);
 
     const contact = this._normalizedPhoneContact();
 
@@ -384,6 +398,7 @@ export class AuthModalComponent implements OnDestroy {
 
   error = signal<string | null>(null);
   errorKey = signal<string | null>(null); // Translation key for error messages
+  noticeKey = signal<string | null>(null); // Informational notice key (e.g. OTP already sent)
 
   // --- Email Flow ---
   startEmailFlow() {
@@ -413,9 +428,18 @@ export class AuthModalComponent implements OnDestroy {
       return;
     }
 
+    if (!options.stayOnOtp) {
+      const pending = getPendingOtpSession('email', emailValue, this.projectId);
+      if (isPendingOtpWithinCooldown(pending, AuthModalComponent.OTP_RESEND_COOLDOWN_MS)) {
+        this._openExistingOtpScreen('email', pending!);
+        return;
+      }
+    }
+
     this.isLoading.set(true);
     this.error.set(null);
     this.errorKey.set(null);
+    this.noticeKey.set(null);
 
     this._authApiService
       .sendEmailOtp({
@@ -428,13 +452,27 @@ export class AuthModalComponent implements OnDestroy {
         next: (res) => {
           this.isLoading.set(false);
           if (res.data?._id) {
+            const sentAt = new Date();
+            const expiresAtIso = this._resolveExpiresAtIso(res.data.expiresAt);
             this.validationId.set(res.data._id);
+            savePendingOtpSession({
+              channel: 'email',
+              contact: emailValue,
+              projectId: this.projectId,
+              validationId: res.data._id,
+              expiresAt: expiresAtIso,
+              sentAt: sentAt.toISOString(),
+            });
             this.setState('OTP_VERIFY_EMAIL');
-            this._beginOtpCountdown(res.data.expiresAt);
+            this._beginOtpCountdown(expiresAtIso, sentAt);
           }
         },
         error: (err) => {
           this.isLoading.set(false);
+          if (shouldRedirectToOtpOnSendError(err)) {
+            this._handleOtpSendCooldown('email', emailValue, Boolean(options.stayOnOtp));
+            return;
+          }
           if (!options.stayOnOtp) {
             this.setState('EMAIL_INPUT');
           }
@@ -446,16 +484,17 @@ export class AuthModalComponent implements OnDestroy {
   async verifyEmailOtp() {
     const code = this.otpArray().join('');
 
-    if (this.isLoading() || this.isOtpExpired || code.length !== 6 || !this.validationId()) return;
+    if (this.isLoading() || this.isOtpExpired || code.length !== 6) return;
 
     this.isLoading.set(true);
     this.error.set(null);
     this.errorKey.set(null);
+    this.noticeKey.set(null);
 
     this._authApiService
       .validateEmailOtp({
         otp: code,
-        email: this.email(),
+        email: this.email().trim(),
         projectFlow: this.projectFlowId,
         project: this.projectId,
         type: 'login',
@@ -573,6 +612,22 @@ export class AuthModalComponent implements OnDestroy {
     }
 
     const gateway = this.phoneGateway();
+    const channel: OtpChannel = gateway === 'whatsapp' ? 'whatsapp' : 'sms';
+    const contactKey = `${country.dialCode}${finalPhone}`;
+
+    if (!options.stayOnOtp) {
+      const pending = getPendingOtpSession(channel, contactKey, this.projectId);
+      if (isPendingOtpWithinCooldown(pending, AuthModalComponent.OTP_RESEND_COOLDOWN_MS)) {
+        this._openExistingOtpScreen(channel, pending!);
+        return;
+      }
+    }
+
+    this.isLoading.set(true);
+    this.error.set(null);
+    this.errorKey.set(null);
+    this.noticeKey.set(null);
+
     this._authApiService
       .sendPhoneOtp({
         phone: finalPhone,
@@ -586,13 +641,27 @@ export class AuthModalComponent implements OnDestroy {
         next: (res) => {
           this.isLoading.set(false);
           if (res.data?._id) {
+            const sentAt = new Date();
+            const expiresAtIso = this._resolveExpiresAtIso(res.data.expiresAt);
             this.validationId.set(res.data._id);
+            savePendingOtpSession({
+              channel,
+              contact: contactKey,
+              projectId: this.projectId,
+              validationId: res.data._id,
+              expiresAt: expiresAtIso,
+              sentAt: sentAt.toISOString(),
+            });
             this.setState(gateway === 'whatsapp' ? 'OTP_VERIFY_WHATSAPP' : 'OTP_VERIFY_PHONE');
-            this._beginOtpCountdown(res.data.expiresAt);
+            this._beginOtpCountdown(expiresAtIso, sentAt);
           }
         },
         error: (err) => {
           this.isLoading.set(false);
+          if (shouldRedirectToOtpOnSendError(err)) {
+            this._handleOtpSendCooldown(channel, contactKey, Boolean(options.stayOnOtp));
+            return;
+          }
           if (!options.stayOnOtp) {
             this.setState(gateway === 'whatsapp' ? 'WHATSAPP_INPUT' : 'PHONE_INPUT');
           }
@@ -611,6 +680,7 @@ export class AuthModalComponent implements OnDestroy {
 
     this.error.set(null);
     this.errorKey.set(null);
+    this.noticeKey.set(null);
     this.otpArray.set(new Array(6).fill(''));
 
     if (this.state() === 'OTP_VERIFY_EMAIL') {
@@ -623,11 +693,12 @@ export class AuthModalComponent implements OnDestroy {
 
   async verifyPhoneOtp() {
     const code = this.otpArray().join('');
-    if (this.isLoading() || this.isOtpExpired || code.length !== 6 || !this.validationId()) return;
+    if (this.isLoading() || this.isOtpExpired || code.length !== 6) return;
 
     this.isLoading.set(true);
     this.error.set(null);
     this.errorKey.set(null);
+    this.noticeKey.set(null);
 
     const country = this.selectedCountry();
     if (!country) return;
@@ -639,15 +710,17 @@ export class AuthModalComponent implements OnDestroy {
       finalPhone = finalPhone.substring(dialCodeDigits.length);
     }
 
+    const payload = {
+      otp: code,
+      ...(this.validationId() ? { phoneValidation: this.validationId()! } : {}),
+      project: this.projectId,
+      type: 'login',
+      phone: finalPhone,
+      countryCode: country.dialCode,
+    };
+
     this._authApiService
-      .validatePhoneOtp({
-        otp: code,
-        phoneValidation: this.validationId()!,
-        project: this.projectId,
-        type: 'login',
-        phone: finalPhone,
-        countryCode: country.dialCode,
-      })
+      .validatePhoneOtp(payload)
       .subscribe({
         next: (res) => {
           this.isLoading.set(false);
@@ -858,6 +931,8 @@ export class AuthModalComponent implements OnDestroy {
       invalid_email: 'authModal.errors.invalidEmail',
       invalid_phone: 'authModal.errors.invalidPhone',
       otp_recently_sent: 'authModal.errors.otpRecentlySent',
+      otp_resend_cooldown: 'authModal.errors.otpRecentlySent',
+      RATE_LIMIT_EXCEEDED: 'authModal.errors.otpRecentlySent',
       phoneValidation_has_expired: 'authModal.errors.otpExpired',
       phone_validation_has_expired: 'authModal.errors.otpExpired',
       emailValidation_has_expired: 'authModal.errors.otpExpired',
@@ -878,10 +953,12 @@ export class AuthModalComponent implements OnDestroy {
 
   handleSuccess(res: any) {
     this._clearOtpExpiryTimer();
+    this._clearActivePendingOtpSession();
     this.otpExpiresAt.set(null);
     this.otpRemainingSeconds.set(0);
     this.otpResendRemainingSeconds.set(0);
     this._otpSentAt = null;
+    this.noticeKey.set(null);
 
     const data = res.data || res;
     // This is the temporary token from the validation endpoint
@@ -905,9 +982,81 @@ export class AuthModalComponent implements OnDestroy {
     }
   }
 
-  private _beginOtpCountdown(expiresAtValue?: string | Date | null): void {
+  private _otpStateForChannel(channel: OtpChannel): AuthState {
+    if (channel === 'email') return 'OTP_VERIFY_EMAIL';
+    if (channel === 'whatsapp') return 'OTP_VERIFY_WHATSAPP';
+    return 'OTP_VERIFY_PHONE';
+  }
+
+  private _resolveExpiresAtIso(expiresAtValue?: string | Date | null): string {
+    if (expiresAtValue) {
+      const parsed = new Date(expiresAtValue);
+      if (!Number.isNaN(parsed.getTime())) {
+        return parsed.toISOString();
+      }
+    }
+    return new Date(Date.now() + AuthModalComponent.OTP_TTL_MS).toISOString();
+  }
+
+  private _openExistingOtpScreen(channel: OtpChannel, session: PendingOtpSession): void {
+    this.validationId.set(session.validationId);
+    this.setState(this._otpStateForChannel(channel));
+    this.noticeKey.set('authModal.errors.otpAlreadySentEnterCode');
+    this._beginOtpCountdown(session.expiresAt, new Date(session.sentAt));
+  }
+
+  private _handleOtpSendCooldown(channel: OtpChannel, contact: string, stayOnOtp: boolean): void {
+    if (stayOnOtp) {
+      this.error.set(null);
+      this.errorKey.set(null);
+      this.noticeKey.set('authModal.errors.otpRecentlySent');
+      if (this.otpResendRemainingSeconds() <= 0) {
+        const cooldownStart = new Date(
+          Date.now() -
+            (AuthModalComponent.OTP_RESEND_COOLDOWN_MS -
+              AuthModalComponent.OTP_COOLDOWN_REDIRECT_WAIT_MS),
+        );
+        this._beginOtpCountdown(this.otpExpiresAt(), cooldownStart);
+      }
+      return;
+    }
+
+    const pending = getPendingOtpSession(channel, contact, this.projectId);
+    if (pending) {
+      this._openExistingOtpScreen(channel, pending);
+      return;
+    }
+
+    this.validationId.set(null);
+    this.setState(this._otpStateForChannel(channel));
+    this.noticeKey.set('authModal.errors.otpAlreadySentEnterCode');
+    const cooldownStart = new Date(
+      Date.now() -
+        (AuthModalComponent.OTP_RESEND_COOLDOWN_MS -
+          AuthModalComponent.OTP_COOLDOWN_REDIRECT_WAIT_MS),
+    );
+    this._beginOtpCountdown(null, cooldownStart);
+  }
+
+  private _clearActivePendingOtpSession(): void {
+    const state = this.state();
+    if (state === 'OTP_VERIFY_EMAIL') {
+      clearPendingOtpSession('email', this.email().trim(), this.projectId);
+      return;
+    }
+    if (state === 'OTP_VERIFY_PHONE' || state === 'OTP_VERIFY_WHATSAPP') {
+      const channel: OtpChannel = state === 'OTP_VERIFY_WHATSAPP' ? 'whatsapp' : 'sms';
+      clearPendingOtpSession(channel, this._normalizedPhoneContact(), this.projectId);
+    }
+  }
+
+  private _beginOtpCountdown(
+    expiresAtValue?: string | Date | null,
+    sentAtValue?: Date | null,
+  ): void {
     this._clearOtpExpiryTimer();
-    this._otpSentAt = new Date();
+    this._otpSentAt =
+      sentAtValue && !Number.isNaN(sentAtValue.getTime()) ? sentAtValue : new Date();
 
     const expiresAt = expiresAtValue
       ? new Date(expiresAtValue)

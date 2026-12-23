@@ -21,6 +21,14 @@
     <span *ngIf="!errorKey() && error()">{{ error() }}</span>
   </div>
 
+  <!-- Informational Notice (e.g. OTP already sent) -->
+  <div
+    *ngIf="noticeKey() && !error() && !errorKey()"
+    class="mb-4 p-3 bg-blue-50 dark:bg-blue-900/15 border border-blue-100 dark:border-blue-900/30 text-blue-700 dark:text-blue-200 rounded-md text-sm text-center"
+  >
+    {{ noticeKey() | transloco }}
+  </div>
+
   <!-- CHOICE State -->
   <div *ngIf="state() === 'CHOICE'" class="space-y-3">
     <!-- Only show email/SMS options if user doesn't have Web2 auth -->
