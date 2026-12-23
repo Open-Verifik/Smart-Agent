@@ -14550,6 +14550,12 @@
             "sla": "Espera / SLA",
             "submitted": "Enviado",
             "action": "Acción"
+        },
+        "bar": {
+            "back": "Volver a la cola de revisión",
+            "position": "{{current}} de {{total}}",
+            "prev": "Anterior",
+            "next": "Siguiente"
         }
     },
     "pricingPage": {

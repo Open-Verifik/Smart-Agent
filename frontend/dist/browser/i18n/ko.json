@@ -14597,6 +14597,12 @@
             "sla": "대기 / SLA",
             "submitted": "제출일",
             "action": "작업"
+        },
+        "bar": {
+            "back": "검토 대기열로 돌아가기",
+            "position": "{{current}} / {{total}}",
+            "prev": "이전",
+            "next": "다음"
         }
     },
     "pricingPage": {
