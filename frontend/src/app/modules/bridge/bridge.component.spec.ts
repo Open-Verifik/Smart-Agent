@@ -330,24 +330,46 @@ describe('BridgeComponent fail-closed handoff', () => {
         expectClearedSession();
     });
 
-    it('stores an admin-login token only after the session API confirms it', async () => {
+    it('stores an admin-login token only after the session API confirms it (without calling dead mock sign-in-with-token)', async () => {
         vi.useFakeTimers();
-        const token = futureJwt({ clientId: 'admin' });
-        httpPost.mockImplementation((url: string, body: { accessToken?: string }) => {
-            expect(localStorage.getItem('accessToken')).toBeNull();
-            expect(String(url)).toContain('sign-in-with-token');
-            expect(body.accessToken).toBe(token);
-            return of({ user: realUser });
-        });
-        authApi.getSession.mockReturnValue(of({ data: { user: realUser } }));
+        const token = futureJwt({ clientId: 'admin', personifyId: 'sa-1', role: 'client' });
+        const pending = new Subject<unknown>();
+        authApi.getSession.mockReturnValue(pending.asObservable());
 
         const bridge = await boot({ type: 'admin-login', token, redirect: '/home' });
 
-        expect(bridge.status()).toBe('success');
+        expect(httpPost).not.toHaveBeenCalled();
+        expect(localStorage.getItem('accessToken')).toBeNull();
+        expect(bridge.status()).toBe('loading');
+        expect(authApi.getSession).toHaveBeenCalledTimes(1);
         expect(authApi.getSession).toHaveBeenCalledWith(token);
+
+        pending.next({ data: { user: realUser } });
+        pending.complete();
+        await flush();
+
+        expect(bridge.status()).toBe('success');
         expect(localStorage.getItem('accessToken')).toBe(token);
+        expect(JSON.parse(localStorage.getItem('verifik_account') || '{}')).toEqual(realUser);
 
         vi.advanceTimersByTime(3000);
         expect(router.navigateByUrl).toHaveBeenCalledWith('/home');
+    });
+
+    it('fails closed on admin-login when token is malformed', async () => {
+        const malformed = await boot({ type: 'admin-login', token: 'not-a-jwt', redirect: '/home' });
+        expect(malformed.status()).toBe('error');
+        expect(malformed.errorTitle()).toBe(BRIDGE_LINK_INVALID_MESSAGE);
+        expect(authApi.getSession).not.toHaveBeenCalled();
+        expectClearedSession();
+    });
+
+    it('fails closed on admin-login when session API rejects token', async () => {
+        const token = futureJwt({ clientId: 'admin', personifyId: 'sa-1' });
+        authApi.getSession.mockReturnValue(throwError(() => httpError(401, 'invalid_token')));
+        const rejected = await boot({ type: 'admin-login', token, redirect: '/home' });
+        expect(rejected.status()).toBe('error');
+        expect(rejected.errorTitle()).toBe(BRIDGE_LINK_INVALID_MESSAGE);
+        expectClearedSession();
     });
 });
