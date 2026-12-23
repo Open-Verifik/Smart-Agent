@@ -62,7 +62,13 @@ export const EXPLORER_QUICK_STARTS: Readonly<Record<Exclude<PostmanExplorerMode,
             title: 'Encrypt HumanID',
             subtitle: 'Zero-knowledge biometric proof with optional liveness',
             badge: 'Zero Storage',
-            codeCandidates: ['human-ids', 'zelf-proofs', 'human-id-liveness-active-user', 'zelf-proof-liveness-active-user'],
+            codeCandidates: [
+                'human-ids',
+                'human-id-active-user',
+                'human-id-liveness-active-user',
+                'zelf-proofs',
+                'zelf-proof-liveness-active-user',
+            ],
             urlPattern: /\/(human-id|zelf-proof)\/encrypt/i,
         },
         {
@@ -233,7 +239,13 @@ export function explorerEndpointRank(ep: Pick<ApiEndpoint, 'code'>): number {
     const code = (ep.code || '').toLowerCase();
     if (code === 'human-ids' || code === 'zelf-proofs') return 1;
     if (code === 'human-id-liveness-one-time') return 2;
-    if (code === 'human-id-liveness-active-user' || code === 'zelf-proof-liveness-active-user') return 3;
+    if (
+        code === 'human-id-active-user' ||
+        code === 'human-id-liveness-active-user' ||
+        code === 'zelf-proof-liveness-active-user'
+    ) {
+        return 3;
+    }
     if (code === 'human-id-encrypt-qr' || code === 'zelf-proof-encrypt-qr') return 4;
     if (code === 'human-id-decrypt' || code === 'zelf-proof-decrypt') return 5;
     if (code === 'human-id-preview' || code === 'zelf-proof-preview') return 6;

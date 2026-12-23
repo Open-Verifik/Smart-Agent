@@ -10055,7 +10055,14 @@
             "zelf-proof-liveness-active-user": "HumanID avec liveness (utilisateur actif)",
             "zelf-proof-encrypt-qr": "Chiffrer HumanID QR",
             "zelf-proof-decrypt": "Déchiffrer HumanID",
-            "zelf-proof-preview": "Aperçu HumanID"
+            "zelf-proof-preview": "Aperçu HumanID",
+            "human-ids": "Chiffrer HumanID",
+            "human-id-encrypt-qr": "Chiffrer HumanID QR",
+            "human-id-active-user": "HumanID avec liveness (utilisateur actif)",
+            "human-id-decrypt": "Déchiffrer HumanID",
+            "human-id-preview": "Aperçu HumanID",
+            "human-id-liveness-active-user": "HumanID avec liveness (utilisateur actif)",
+            "human-id-liveness-one-time": "HumanID avec liveness (unique)"
         },
         "close": "Fermer"
     },

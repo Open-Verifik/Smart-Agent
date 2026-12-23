@@ -1932,5 +1932,9 @@
             "title": "Ordre de capture de véhicule (SAT Lima)",
             "description": "Vérifiez si un véhicule a un ordre de capture du SAT de Lima par plaque via GET /v2/pe/vehiculo/captura-lima. Retourne le message officiel, la date du rapport et chaque dette avec concept, montant, période et document."
         }
+    },
+    "human-id-liveness-one-time": {
+        "title": "Global - HumanID avec Liveness (Unique)",
+        "description": "Création d’une preuve biométrique HumanID zéro-connaissance avec vérification de vivacité unique."
     }
 }

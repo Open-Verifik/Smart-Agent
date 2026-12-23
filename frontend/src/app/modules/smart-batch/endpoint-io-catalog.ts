@@ -4179,6 +4179,166 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
             ]
         }
     },
+    "human-ids": {
+        "inputs": [
+            "publicData",
+            "metadata",
+            "faceBase64",
+            "os",
+            "identifier",
+            "requireLiveness",
+            "livenessDetectionPriorCreation",
+            "tolerance",
+            "password",
+            "referenceFaceBase64",
+            "verifierKey"
+        ],
+        "outputs": [
+            "humanID",
+            "ipfs",
+            "storage"
+        ],
+        "inputEnums": {
+            "os": [
+                "DESKTOP",
+                "ANDROID",
+                "IOS"
+            ],
+            "tolerance": [
+                "SOFT",
+                "REGULAR",
+                "HARDENED",
+                "REGULAR_HARD",
+                "REGULAR_SOFT"
+            ]
+        }
+    },
+    "human-id-liveness-one-time": {
+        "inputs": [
+            "publicData",
+            "metadata",
+            "faceBase64",
+            "os",
+            "identifier",
+            "requireLiveness",
+            "livenessDetectionPriorCreation",
+            "tolerance",
+            "password",
+            "referenceFaceBase64",
+            "verifierKey"
+        ],
+        "outputs": [
+            "humanID",
+            "ipfs",
+            "storage"
+        ],
+        "inputEnums": {
+            "os": [
+                "DESKTOP",
+                "ANDROID",
+                "IOS"
+            ],
+            "tolerance": [
+                "SOFT",
+                "REGULAR",
+                "HARDENED",
+                "REGULAR_HARD",
+                "REGULAR_SOFT"
+            ]
+        }
+    },
+    "human-id-active-user": {
+        "inputs": [
+            "publicData",
+            "metadata",
+            "faceBase64",
+            "os",
+            "identifier",
+            "requireLiveness",
+            "livenessDetectionPriorCreation",
+            "tolerance",
+            "password",
+            "referenceFaceBase64",
+            "verifierKey"
+        ],
+        "outputs": [
+            "humanID",
+            "ipfs",
+            "storage"
+        ],
+        "inputEnums": {
+            "os": [
+                "DESKTOP",
+                "ANDROID",
+                "IOS"
+            ],
+            "tolerance": [
+                "SOFT",
+                "REGULAR",
+                "HARDENED",
+                "REGULAR_HARD",
+                "REGULAR_SOFT"
+            ]
+        }
+    },
+    "human-id-encrypt-qr": {
+        "inputs": [
+            "publicData",
+            "metadata",
+            "faceBase64",
+            "os",
+            "identifier",
+            "requireLiveness",
+            "livenessDetectionPriorCreation",
+            "tolerance",
+            "password",
+            "referenceFaceBase64",
+            "verifierKey"
+        ],
+        "outputs": [
+            "humanIDQR",
+            "ipfs",
+            "storage"
+        ],
+        "inputEnums": {
+            "os": [
+                "DESKTOP",
+                "ANDROID",
+                "IOS"
+            ],
+            "tolerance": [
+                "SOFT",
+                "REGULAR",
+                "HARDENED",
+                "REGULAR_HARD",
+                "REGULAR_SOFT"
+            ]
+        }
+    },
+    "human-id-decrypt": {
+        "inputs": [
+            "faceBase64",
+            "os",
+            "humanID",
+            "password",
+            "verifierKey"
+        ],
+        "outputs": [],
+        "inputEnums": {
+            "os": [
+                "DESKTOP",
+                "ANDROID",
+                "IOS"
+            ]
+        }
+    },
+    "human-id-preview": {
+        "inputs": [
+            "humanID",
+            "verifierKey"
+        ],
+        "outputs": []
+    },
     "zelf-proofs": {
         "inputs": [
             "publicData",
