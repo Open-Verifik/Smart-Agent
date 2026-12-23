@@ -11901,7 +11901,19 @@
             "startingCamera": "시작 중…",
             "photoCaptured": "사진 촬영됨",
             "holdStill": "움직이지 마세요…",
-            "alignFace": "프레임 안에 얼굴을 맞추세요"
+            "alignFace": "프레임 안에 얼굴을 맞추세요",
+            "noFace": "얼굴을 타원 안에 맞춰 주세요",
+            "centerFace": "얼굴을 타원 중앙에 맞춰 주세요",
+            "moveLeft": "왼쪽으로 조금 이동하세요",
+            "moveRight": "오른쪽으로 조금 이동하세요",
+            "moveUp": "위로 조금 이동하세요",
+            "moveDown": "아래로 조금 이동하세요",
+            "moveCloser": "더 가까이 오세요",
+            "moveBack": "조금 뒤로 물러나세요",
+            "cameraBlocked": "카메라가 차단되었습니다",
+            "cameraBlockedHint": "브라우저에서 카메라 접근을 허용하거나 사진을 업로드하세요.",
+            "detectionUnavailable": "얼굴 감지를 사용할 수 없습니다",
+            "tryAgain": "다시 시도"
         }
     },
     "createBatch": {
