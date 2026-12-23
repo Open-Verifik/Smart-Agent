@@ -219,10 +219,75 @@
                 </div>
             </div>
 
+            <!-- Phones: one card per plan, so every price is visible without scrolling sideways -->
+            <ul class="m-0 mt-4 grid list-none grid-cols-1 gap-3 p-0 sm:hidden" data-testid="smart-access-promo-plan-cards">
+                @for (row of rows; track row.tier) {
+                    <li
+                        class="rounded-2xl border border-zinc-200/90 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900"
+                        [attr.data-tier]="row.tier"
+                    >
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-sm font-semibold text-zinc-900 dark:text-white">
+                                {{ row.name ?? ('smartAccessPromo.plans.payg' | transloco) }}
+                            </span>
+                            @if (row.humanIdDiscountPercent > 0) {
+                                <span
+                                    class="inline-flex whitespace-nowrap rounded-full border border-emerald-200/90 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold tabular-nums text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+                                >
+                                    HumanID
+                                    {{ 'smartAccessPromo.plans.off' | transloco: { percent: row.humanIdDiscountPercent } }}
+                                </span>
+                            } @else {
+                                <span class="text-xs text-zinc-600 dark:text-zinc-300">{{
+                                    'smartAccessPromo.plans.listPrice' | transloco
+                                }}</span>
+                            }
+                        </div>
+                        <dl class="m-0 mt-3 space-y-1.5 text-xs">
+                            <div class="flex items-baseline justify-between gap-3">
+                                <dt class="text-zinc-600 dark:text-zinc-300">
+                                    {{ 'smartAccessPromo.plans.colActiveUser' | transloco }}
+                                </dt>
+                                <dd class="m-0 whitespace-nowrap font-mono text-sm tabular-nums text-zinc-900 dark:text-white">
+                                    {{ row.activeUser | currency: 'USD' : 'symbol' : '1.3-3' }}
+                                </dd>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-3">
+                                <dt class="text-zinc-600 dark:text-zinc-300">
+                                    {{ 'smartAccessPromo.plans.colPerCheck' | transloco }}
+                                </dt>
+                                <dd class="m-0 whitespace-nowrap font-mono text-sm tabular-nums text-zinc-900 dark:text-white">
+                                    {{ row.perCheck | currency: 'USD' : 'symbol' : '1.3-3' }}
+                                </dd>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-3">
+                                <dt class="text-zinc-600 dark:text-zinc-300">
+                                    {{
+                                        'smartAccessPromo.plans.colExtraPeople'
+                                            | transloco: { people: (freePeople | number: '1.0-0') }
+                                    }}
+                                </dt>
+                                <dd class="m-0 whitespace-nowrap font-mono text-sm tabular-nums text-zinc-900 dark:text-white">
+                                    {{ row.extraPerson | currency: 'USD' : 'symbol' : '1.3-3' }}
+                                    @if (row.extraPersonDiscountPercent > 0) {
+                                        <span class="ml-1 font-sans text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                                            {{
+                                                'smartAccessPromo.plans.off'
+                                                    | transloco: { percent: row.extraPersonDiscountPercent }
+                                            }}
+                                        </span>
+                                    }
+                                </dd>
+                            </div>
+                        </dl>
+                    </li>
+                }
+            </ul>
+
             <div
-                class="mt-4 overflow-x-auto rounded-2xl border border-zinc-200/90 bg-white dark:border-zinc-700 dark:bg-zinc-900"
+                class="mt-4 hidden overflow-x-auto rounded-2xl border border-zinc-200/90 bg-white dark:border-zinc-700 dark:bg-zinc-900 sm:block"
             >
-                <table class="w-full min-w-[640px] border-collapse text-left text-sm">
+                <table class="w-full min-w-[600px] border-collapse text-left text-sm">
                     <caption class="sr-only">
                         {{ 'smartAccessPromo.plans.title' | transloco: { percent: maxDiscount } }}
                     </caption>
