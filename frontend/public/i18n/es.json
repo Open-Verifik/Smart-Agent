@@ -8213,7 +8213,8 @@
             "invalidEmail": "Dirección de correo electrónico inválida",
             "invalidPhone": "Número de teléfono inválido",
             "otpRecentlySent": "Acabamos de enviar un código. Espera un momento antes de solicitar otro.",
-            "otpExpired": "Este código ha expirado. Solicita uno nuevo."
+            "otpExpired": "Este código ha expirado. Solicita uno nuevo.",
+            "otpAlreadySentEnterCode": "Ya enviamos un código recientemente. Ingrésalo abajo para continuar."
         },
         "passkey": {
             "cta": "Iniciar sesión con un passkey",
