@@ -193,6 +193,9 @@
         "smart_fleet_live_demo_subtitle": "インタラクティブ 2D/3D 検証スタジオ",
         "review_queue": "審査キュー",
         "review_queue_subtitle": "手動KYC確認と未解決チケット",
+        "smart_enroll_section_documents": "書類・OCR",
+        "smart_enroll_section_developers": "デモ・開発者",
+        "smart_enroll_section_biometrics": "生体ディレクトリ",
         "pricing": "料金・プラン比較"
     },
     "smartBatchLanding": {
