@@ -7909,7 +7909,8 @@
             "invalidEmail": "Adresse email invalide",
             "invalidPhone": "Numéro de téléphone invalide",
             "otpRecentlySent": "Un code vient d'être envoyé. Veuillez patienter avant d'en demander un autre.",
-            "otpExpired": "Ce code a expiré. Demandez-en un nouveau."
+            "otpExpired": "Ce code a expiré. Demandez-en un nouveau.",
+            "otpAlreadySentEnterCode": "Un code a déjà été envoyé récemment. Saisissez-le ci-dessous pour continuer."
         },
         "passkey": {
             "cta": "Se connecter avec une passkey",
