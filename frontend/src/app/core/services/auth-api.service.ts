@@ -43,7 +43,7 @@ export interface PhoneValidationResponse {
 
 export interface PhoneValidationValidateRequest {
   otp: string;
-  phoneValidation: string;
+  phoneValidation?: string;
   project: string;
   type: string;
   phone: string;
