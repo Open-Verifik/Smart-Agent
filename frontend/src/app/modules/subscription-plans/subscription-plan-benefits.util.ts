@@ -1,22 +1,29 @@
 import { ChangesInPrice, SubscriptionPlan } from './subscription-plan.types';
 
+export const MIN_FEATURE_PRICE = 0.00001;
+
 /**
  * Applies the plan's apiRequest discount (amount or percent) to a base credit price.
- * Matches subscription slider logic for BASE_REQUEST_PRICE vs per-endpoint catalog prices.
+ * Matches backend resolvePlanPriceChange floor/bounds clamping.
  */
 export const applyApiRequestDiscountToBasePrice = (
     basePrice: number,
     change: ChangesInPrice | undefined
 ): number => {
     const d = change;
-    const discount = d?.discount ?? 0;
-    if (!discount) {
+    if (!d || d.active === false) {
         return basePrice;
     }
-    if (d.type === 'amount') {
-        return Math.max(0, basePrice - discount);
+    const rawDiscount = Number(d.discount ?? 0);
+    if (!Number.isFinite(rawDiscount) || rawDiscount <= 0) {
+        return basePrice;
     }
-    return Math.max(0, basePrice * (1 - discount / 100));
+    const floor = basePrice > 0 ? MIN_FEATURE_PRICE : 0;
+    if (d.type === 'amount') {
+        return Math.max(floor, basePrice - rawDiscount);
+    }
+    const clampedPct = Math.min(100, Math.max(0, rawDiscount));
+    return Math.max(floor, basePrice * (1 - clampedPct / 100));
 };
 
 /**

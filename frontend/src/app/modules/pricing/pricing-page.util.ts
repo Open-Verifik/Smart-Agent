@@ -1,7 +1,33 @@
-import { applyApiRequestDiscountToBasePrice } from '../subscription-plans/subscription-plan-benefits.util';
+import {
+    MIN_FEATURE_PRICE,
+    applyApiRequestDiscountToBasePrice,
+} from '../subscription-plans/subscription-plan-benefits.util';
 import { AppFeature, ChangesInPrice, SubscriptionPlan } from '../subscription-plans/subscription-plan.types';
 
 export const DEFAULT_BASE_REQUEST_PRICE = 0.3;
+
+const VIGENCIA_CODE = 'colombia_api_identity_lookup_vigencia';
+const VIGENCIA_TIER_FLOOR = {
+    basic: 0.08,
+    plus: 0.06,
+    business: 0.04,
+    enterprise: 0.02,
+} as const;
+
+export function applyVigenciaPlanFloor(
+    featureCode: string | undefined,
+    planCode: string | undefined,
+    price: number
+): number {
+    if (featureCode !== VIGENCIA_CODE) return price;
+    const code = String(planCode || '').toLowerCase();
+    let floor: number = VIGENCIA_TIER_FLOOR.enterprise;
+    if (code.includes('enterprise')) floor = VIGENCIA_TIER_FLOOR.enterprise;
+    else if (code.includes('business')) floor = VIGENCIA_TIER_FLOOR.business;
+    else if (code.includes('plus')) floor = VIGENCIA_TIER_FLOOR.plus;
+    else if (code.includes('basic')) floor = VIGENCIA_TIER_FLOOR.basic;
+    return Math.max(price, floor);
+}
 
 export interface NormalizedPublicPlan extends SubscriptionPlan {
     displayName: string;
@@ -46,7 +72,7 @@ export function getFeatureBasePrice(
 
 export function computeCatalogPriceForPlan(
     feature: Pick<AppFeature, 'price' | 'smartCheckPrice' | 'code' | 'group' | 'baseCategory'>,
-    plan?: Pick<SubscriptionPlan, 'isSmartcheck' | 'discount' | 'changesInPrices'> | null
+    plan?: Pick<SubscriptionPlan, 'code' | 'isSmartcheck' | 'discount' | 'changesInPrices'> | null
 ): number {
     const base = getFeatureBasePrice(feature, plan);
     if (!plan) return Math.max(0, base);
@@ -57,7 +83,7 @@ export function computeCatalogPriceForPlan(
     let genericPrice: number | null = null;
 
     for (const change of changes) {
-        if (!change) continue;
+        if (!change || change.active === false) continue;
         const isCodeMatch =
             (Array.isArray(change.codes) && Boolean(feature.code) && change.codes.includes(feature.code!)) ||
             (Boolean(change.code) && change.code === feature.code);
@@ -67,9 +93,10 @@ export function computeCatalogPriceForPlan(
 
         if (!isCodeMatch && !isGenericMatch) continue;
 
+        const floor = base > 0 ? MIN_FEATURE_PRICE : 0;
         let effective = base;
         if (change.price != null && Number.isFinite(Number(change.price))) {
-            effective = Number(change.price);
+            effective = Math.max(floor, Number(change.price));
         } else if (change.discount != null) {
             effective = applyApiRequestDiscountToBasePrice(base, change);
         }
@@ -78,20 +105,27 @@ export function computeCatalogPriceForPlan(
             if (codePrice === null || effective < codePrice) {
                 codePrice = effective;
                 const scp = (change as { smartCheckPrice?: unknown }).smartCheckPrice;
-                codeSmartCheckPrice = scp != null && Number.isFinite(Number(scp)) ? Number(scp) : null;
+                codeSmartCheckPrice =
+                    scp != null && Number.isFinite(Number(scp)) ? Math.max(floor, Number(scp)) : null;
             }
         } else {
             genericPrice = Math.min(genericPrice === null ? base : genericPrice, effective);
         }
     }
 
+    const finalFloor = base > 0 ? MIN_FEATURE_PRICE : 0;
+    let resolvedPrice: number;
     if (codePrice !== null) {
-        return Math.max(0, plan.isSmartcheck && codeSmartCheckPrice !== null ? codeSmartCheckPrice : codePrice);
+        resolvedPrice = Math.max(
+            finalFloor,
+            plan.isSmartcheck && codeSmartCheckPrice !== null ? codeSmartCheckPrice : codePrice
+        );
+    } else if (genericPrice !== null) {
+        resolvedPrice = Math.max(finalFloor, genericPrice);
+    } else {
+        resolvedPrice = applyApiRequestDiscountToBasePrice(base, plan.discount);
     }
-    if (genericPrice !== null) {
-        return Math.max(0, genericPrice);
-    }
-    return applyApiRequestDiscountToBasePrice(base, plan.discount);
+    return applyVigenciaPlanFloor(feature.code, plan.code, resolvedPrice);
 }
 
 export function getPlanMonthlyBase(plan: Pick<SubscriptionPlan, 'amount' | 'interval'>): number {
@@ -114,7 +148,7 @@ export function getPlanIncludedRequests(
 ): number {
     const monthlyBase = getPlanMonthlyBase(plan);
     const unitRate = getPlanEffectiveUnitRate(plan, baseRate);
-    if (unitRate <= 0) return Infinity;
+    if (!Number.isFinite(unitRate) || unitRate <= 0) return 0;
     return Math.floor(monthlyBase / unitRate);
 }
 
@@ -159,9 +193,9 @@ export function getBestPlanIdForVolume(
 }
 
 export function formatUsdUnit(price: number): string {
-    if (!Number.isFinite(price)) return '$0.00';
-    if (price === 0) return '$0.00';
+    if (!Number.isFinite(price) || price <= 0) return '$0.00';
     const rounded4 = Math.round(price * 10000) / 10000;
+    if (rounded4 === 0) return '$0.00';
     const str4 = rounded4.toFixed(4);
     return str4.endsWith('0') ? `$${rounded4.toFixed(3)}` : `$${str4}`;
 }

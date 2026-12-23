@@ -21,6 +21,14 @@ import { Observable, Subject, catchError, forkJoin, map, of, takeUntil } from 'r
 export type QueueSourceType = 'all' | 'kyc' | 'ticket';
 export type SlaTier = 'ok' | 'warn' | 'breach';
 
+export const REVIEW_QUEUE_KYC_STORAGE_KEY = 'verifik_review_queue_kyc_v1';
+
+export interface ReviewQueueKycSnapshotItem {
+    projectId: string;
+    recordId: string;
+    title: string;
+}
+
 export interface SmartAgentReviewItem {
     id: string;
     type: Exclude<QueueSourceType, 'all'>;
@@ -86,9 +94,13 @@ export class SmartEnrollReviewQueueComponent implements OnInit, OnDestroy {
         const target = event.target as HTMLElement | null;
         if (
             target &&
-            (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
-                target.isContentEditable)
+            (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(target.tagName) ||
+                target.isContentEditable ||
+                Boolean(target.closest('button, a, [role="button"], [role="dialog"]')))
         ) {
+            return;
+        }
+        if (document.querySelector('[role="dialog"], .cdk-overlay-pane')) {
             return;
         }
         if (event.metaKey || event.ctrlKey || event.altKey) {
@@ -160,6 +172,24 @@ export class SmartEnrollReviewQueueComponent implements OnInit, OnDestroy {
     }
 
     openItem(item: SmartAgentReviewItem): void {
+        if (item.type === 'kyc' && item.queryParams?.from === 'review-queue') {
+            try {
+                const snapshot: ReviewQueueKycSnapshotItem[] = this.filteredItems
+                    .filter((row) => row.type === 'kyc' && row.queryParams?.from === 'review-queue')
+                    .map((row) => {
+                        const parts = row.link.split('/');
+                        return {
+                            projectId: parts[3] || '',
+                            recordId: parts[5] || '',
+                            title: row.title,
+                        };
+                    })
+                    .filter((entry) => Boolean(entry.projectId && entry.recordId));
+                sessionStorage.setItem(REVIEW_QUEUE_KYC_STORAGE_KEY, JSON.stringify(snapshot));
+            } catch {
+                // Ignore storage quota or restricted-mode errors
+            }
+        }
         void this._router.navigate([item.link], {
             queryParams: item.queryParams,
         });
@@ -191,7 +221,7 @@ export class SmartEnrollReviewQueueComponent implements OnInit, OnDestroy {
                     .pipe(
                         map((res) =>
                             (res?.data || []).map((rec) => {
-                                const createdAt = rec.updatedAt || rec.createdAt || '';
+                                const createdAt = rec.createdAt || rec.updatedAt || '';
                                 const ageMinutes = this._minutesSince(createdAt);
                                 const projObj = typeof rec.project === 'object' ? rec.project : null;
                                 const projId = projObj?._id || (typeof rec.project === 'string' ? rec.project : '');
