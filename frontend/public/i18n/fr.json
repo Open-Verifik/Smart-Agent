@@ -1954,8 +1954,6 @@
             "title": "Explorez et obtenez des crédits",
             "subtitle": "Effectuez ces tâches pour vérifier votre intégration, tester nos API et obtenir des récompenses. Gagnez 1,00 USD pour chaque tâche complétée (jusqu'à 12,00 USD au total). Les récompenses seront créditées sur le solde de votre compte.",
             "progressBar": "Progression : {{completed}} / {{total}} tâches complétées",
-            "pendingApproval": "({{amount}} USD en attente d'approbation)",
-            "activated": "({{amount}} USD actif sur le solde)",
             "verify": "Vérifier",
             "verifying": "Vérification...",
             "completed": "Complété",
@@ -2035,7 +2033,9 @@
                 "completedCount": "Terminées ({{count}})",
                 "milestoneReached": "Palier de {{value}} %",
                 "allDoneTitle": "Toutes les quêtes sont terminées",
-                "allDoneBody": "Vous avez terminé toute la liste. Vos récompenses arrivent."
+                "allDoneBody": "Vous avez terminé toute la liste. Vos récompenses arrivent.",
+                "rewardPending": "En attente d'approbation",
+                "rewardActive": "Actif sur votre solde"
             },
             "statusLabels": {
                 "NOT_STARTED": "Non commencée",
