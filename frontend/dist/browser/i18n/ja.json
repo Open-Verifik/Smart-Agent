@@ -14749,5 +14749,60 @@
                 }
             ]
         }
+    },
+    "smartAccessPromo": {
+        "dismiss": "SmartAccess のお知らせを閉じる",
+        "eyebrow": "SmartAccess",
+        "title": "人まで毎月無料でサインイン",
+        "subtitle": "パスキー、マジックリンク、シングルサインオンは、毎月最初の {{people}} 人まで $0 です。実在する本人がサインインしていることを証明したいときは HumanID を追加できます。",
+        "pointEveryPlan": "従量課金を含むすべてのプランが対象",
+        "pointExtra": "{{people}} 人を超えた分は 1 人あたり月額 {{price}}。Smart プランならさらに安くなります",
+        "pointCodes": "メール、SMS、WhatsApp の認証コードはクレジットから支払われます",
+        "cta": {
+            "setup": "SmartAccess を設定",
+            "plans": "プランを比較"
+        },
+        "humanId": {
+            "heading": "HumanID サインインの 2 つの支払い方法",
+            "subheading": "プロジェクトごとに選べ、いつでも切り替えられます。",
+            "recommended": "おすすめ",
+            "activeUser": {
+                "name": "アクティブユーザー単位",
+                "unit": "1 人 / 月",
+                "body": "1 人あたり月額固定で、HumanID のチェックは無制限です。"
+            },
+            "perCheck": {
+                "name": "チェック単位",
+                "unit": "1 チェックあたり",
+                "body": "完了したチェックごとに支払います。サインインが月に 1、2 回の場合に向いています。"
+            }
+        },
+        "example": {
+            "title": "例: {{people}} 人が月に {{signIns}} 回サインインする場合(従量課金)",
+            "note": "この例ではアクティブユーザー単位のほうが月 {{amount}} 安くなります。1 人あたり月 {{equalAt}} チェックで同額になり、{{cheaperFrom}} チェック目からはどのプランでもアクティブユーザー単位のほうが安くなります。"
+        },
+        "plans": {
+            "title": "Smart プランなら HumanID が最大 {{percent}}% オフ",
+            "subtitle": "すべてのプランで {{people}} 人の無料枠はそのまま、HumanID の 2 つの料金と超過分の 1 人あたり料金が下がり、月額料金はどの製品にも使えるクレジットとして戻ります。",
+            "colPlan": "プラン",
+            "colHumanIdDiscount": "HumanID の割引",
+            "colActiveUser": "アクティブユーザー単位 / 月",
+            "colPerCheck": "チェック単位",
+            "colExtraPeople": "{{people}} 人を超えた 1 人あたり",
+            "payg": "従量課金",
+            "off": "{{percent}}% オフ",
+            "listPrice": "定価",
+            "footnote": "料金は米ドルです。Smart Starter は従量課金の料金が適用されます。サンドボックスとデモのサインインは無料です。"
+        },
+        "headline": {
+            "freePeople": "SmartAccess はすべてのプランで毎月 {{people}} 人まで無料",
+            "feeBack": "プラン料金はクレジットとして戻ります"
+        },
+        "card": {
+            "perActiveUser": "/ アクティブユーザー・月",
+            "perCheck": "/ チェック",
+            "freePeople": "人まで SmartAccess が毎月無料",
+            "extraPeople": "以降 1 人 {{price}}"
+        }
     }
 }
