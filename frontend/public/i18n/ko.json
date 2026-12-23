@@ -193,6 +193,9 @@
         "smart_fleet_live_demo_subtitle": "대화형 2D/3D 검증 스튜디오",
         "review_queue": "검토 대기열",
         "review_queue_subtitle": "수동 KYC 및 미해결 티켓",
+        "smart_enroll_section_documents": "문서 및 OCR",
+        "smart_enroll_section_developers": "데모 및 개발자",
+        "smart_enroll_section_biometrics": "생체 디렉터리",
         "pricing": "요금제 및 비교"
     },
     "smartBatchLanding": {

@@ -137,3 +137,44 @@
 .dark .fuse-vertical-navigation-item-wrapper.nav-item--locked .nav-lock-badge {
     color: rgb(100 116 139);
 }
+
+/* Labeled section dividers inside product submenus (e.g. SmartEnroll) */
+fuse-vertical-navigation-divider-item:has(.nav-section-divider) {
+    margin: 6px 0 2px !important;
+    display: block;
+}
+
+.nav-section-divider {
+    margin: 0 16px;
+    padding-top: 10px;
+    padding-bottom: 4px;
+    border-top: 1px solid rgb(226 232 240 / 0.9);
+}
+
+.dark .nav-section-divider {
+    border-top-color: rgb(255 255 255 / 0.1);
+}
+
+.nav-section-divider__label {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(100 116 139);
+}
+
+.dark .nav-section-divider__label {
+    color: rgb(148 163 184);
+}
+
+.fuse-vertical-navigation-item-children > fuse-vertical-navigation-divider-item .nav-section-divider {
+    margin-left: 16px;
+    margin-right: 16px;
+}
+
+.fuse-vertical-navigation-aside-wrapper .nav-section-divider {
+    margin-left: 20px;
+    margin-right: 20px;
+}
