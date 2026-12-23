@@ -67,7 +67,7 @@
             <app-demo-raster-image
                 [src]="previewUrl"
                 [alt]="previewAlt"
-                className="w-full max-h-[340px] aspect-[4/3] object-cover"
+                className="mx-auto block max-h-[440px] w-full object-contain"
             />
             <button
                 type="button"
@@ -140,6 +140,7 @@
                 @for (_ of [remountKey]; track remountKey) {
                     <app-face-guided-camera
                         [fillFrame]="true"
+                        [autoStart]="true"
                         [hideIdleExplainer]="hideCameraExplainer"
                         [disabled]="disabled"
                         [captureSuccessFeedbackMs]="750"
