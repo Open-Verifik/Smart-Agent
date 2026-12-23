@@ -45,10 +45,21 @@ import {
 } from 'rxjs';
 
 import { SetupUserInterfaceComponent } from '../../../smart-enroll/projects/setup/steps/user-interface/user-interface.component';
+import { SmartEnrollProjectsService } from '../../../smart-enroll/projects/smart-enroll-projects.service';
+import {
+    isHumanIdSourceBlocking,
+    normalizeLinkedProjects,
+    pickHumanIdSourceId,
+    resolveHumanIdSourceState,
+    toHumanIdSourceOptions,
+    withHumanIdSource,
+    type HumanIdSourceOption,
+    type HumanIdSourceState,
+} from '../human-id-source.util';
 import { normalizeProjectFlows } from '../login-flow.util';
 import { normalizeHumanIdBilling } from '../smart-access-billing.util';
 import { SmartAccessProjectsService } from '../smart-access-projects.service';
-import type { SmartAccessSecurity } from '../smart-access-projects.types';
+import type { LinkedProjectMeta, SmartAccessLinkedProject, SmartAccessSecurity } from '../smart-access-projects.types';
 import type { AccessProjectLike, SmartAccessSetupFlow } from '../smart-access-setup.service';
 import { SmartAccessSetupService } from '../smart-access-setup.service';
 import { AccessSignInPreviewComponent } from './preview/access-sign-in-preview.component';
@@ -97,6 +108,7 @@ const LOGIN_SETTINGS_KEYS = [
     `${LOGIN_SETTINGS_PREFIX}.showFaceLivenessRecommendation`,
     `${LOGIN_SETTINGS_PREFIX}.allowPasskeys`,
     `${LOGIN_SETTINGS_PREFIX}.allowDirectHumanIdInput`,
+    `${LOGIN_SETTINGS_PREFIX}.humanId`,
     `${LOGIN_SETTINGS_PREFIX}.humanIdBilling`,
     `${LOGIN_SETTINGS_PREFIX}.searchMode`,
     `${LOGIN_SETTINGS_PREFIX}.livenessMinScore`,
@@ -112,10 +124,10 @@ const loginSettingsGroupValidator: ValidatorFn = (control) => {
     const phone = !!g.get('phone')?.value;
     const faceLiveness = !!g.get('faceLiveness')?.value;
     const allowPasskeys = !!g.get('allowPasskeys')?.value;
-    const allowDirectHumanIdInput = !!g.get('allowDirectHumanIdInput')?.value;
+    const humanId = !!g.get('humanId')?.value;
     const phoneGateway = `${g.get('phoneGateway')?.value ?? ''}`;
     const errors: Record<string, boolean> = {};
-    if (!email && !magicLink && !phone && !faceLiveness && !allowPasskeys && !allowDirectHumanIdInput)
+    if (!email && !magicLink && !phone && !faceLiveness && !allowPasskeys && !humanId)
         errors['atLeastOneMethod'] = true;
     if (phone && !['whatsapp', 'sms', 'both'].includes(phoneGateway))
         errors['phoneGatewayRequired'] = true;
@@ -196,6 +208,7 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
     private _fb = inject(FormBuilder);
     private _setup = inject(SmartAccessSetupService);
     private _projects = inject(SmartAccessProjectsService);
+    private _enrollProjects = inject(SmartEnrollProjectsService);
     private _cdr = inject(ChangeDetectorRef);
     private _dialog = inject(MatDialog);
     private _transloco = inject(TranslocoService);
@@ -233,6 +246,12 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
 
     loading = signal(true);
     saving = signal(false);
+
+    /** SmartEnroll projects for people: the projects that can issue the HumanIDs this project accepts. */
+    readonly humanIdSources = signal<HumanIdSourceOption[]>([]);
+    readonly humanIdSourcesLoading = signal(false);
+    readonly humanIdSourcesLoaded = signal(false);
+
     projectId = '';
     stepIndex = 0;
     project: AccessProjectLike = {} as AccessProjectLike;
@@ -261,6 +280,8 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         this.projectId = idSnap;
         this.stepIndex = Number(stepSnap) || 0;
 
+        this.loadHumanIdSources();
+
         if (idSnap !== 'new') {
             this._loadProject(idSnap);
         } else {
@@ -283,12 +304,67 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         if (idx === 1) {
             const fieldsOk = LOGIN_SETTINGS_KEYS.every((k) => !this.form.get(k)?.invalid);
             const group = this.form.get(LOGIN_SETTINGS_PREFIX);
-            return fieldsOk && !group?.errors;
+            return fieldsOk && !group?.errors && !this.humanIdSourceBlocked;
         }
         if (idx === 2) return this._connectStepValid();
-        if (idx === 3) return BRANDING_KEYS.every((k) => !this.form.get(k)?.invalid);
+        // The last step is where the project goes live: not with HumanID sign-in on and no project issuing HumanIDs.
+        if (idx === 3) return BRANDING_KEYS.every((k) => !this.form.get(k)?.invalid) && !this.humanIdSourceBlocked;
         return false;
     };
+
+    /** Loads the SmartEnroll projects that can issue HumanIDs. Also used to refresh after one was created or changed. */
+    loadHumanIdSources(): void {
+        if (this.humanIdSourcesLoading()) return;
+        this.humanIdSourcesLoading.set(true);
+        this._enrollProjects
+            .listProjects()
+            .pipe(
+                takeUntil(this._unsub$),
+                finalize(() => {
+                    this.humanIdSourcesLoading.set(false);
+                    this._cdr.markForCheck();
+                })
+            )
+            .subscribe({
+                next: (projects) => {
+                    this.humanIdSources.set(toHumanIdSourceOptions(projects));
+                    this.humanIdSourcesLoaded.set(true);
+                },
+                error: () => this.humanIdSourcesLoaded.set(false),
+            });
+    }
+
+    get linkedProjects(): SmartAccessLinkedProject[] {
+        return normalizeLinkedProjects(this.form?.get('projectFlow.security.linkedProjects')?.value);
+    }
+
+    /** The linked SmartEnroll project that issues the HumanIDs, if one is chosen. */
+    get humanIdSourceId(): string | null {
+        const flow = this._loginFlow(this.project) as { linkedProjectsMeta?: LinkedProjectMeta[] } | undefined;
+        return pickHumanIdSourceId(this.linkedProjects, this.humanIdSources(), flow?.linkedProjectsMeta);
+    }
+
+    get humanIdSourceState(): HumanIdSourceState {
+        return resolveHumanIdSourceState(
+            !!this.form?.get(`${LOGIN_SETTINGS_PREFIX}.humanId`)?.value,
+            this.humanIdSourceId,
+            this.humanIdSources(),
+            this.humanIdSourcesLoaded()
+        );
+    }
+
+    get humanIdSourceBlocked(): boolean {
+        return isHumanIdSourceBlocking(this.humanIdSourceState);
+    }
+
+    /** Links the chosen SmartEnroll project as the issuer of this project's HumanIDs. */
+    selectHumanIdSource(projectId: string | null): void {
+        const control = this.form?.get('projectFlow.security.linkedProjects');
+        if (!control || !this.canNavigate) return;
+        control.setValue(withHumanIdSource(this.linkedProjects, this.humanIdSourceId, projectId));
+        control.markAsDirty();
+        this._cdr.markForCheck();
+    }
 
     confirmNavigation(): MatDialogRef<SmartAccessLeaveDialogComponent, SmartAccessLeaveAction> {
         return this._dialog.open(SmartAccessLeaveDialogComponent, {
@@ -673,7 +749,8 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
                             !!flowLogin?.showFaceLivenessRecommendation,
                         ],
                         allowPasskeys: [!!flowLogin?.allowPasskeys],
-                        allowDirectHumanIdInput: [!!flowLogin?.allowDirectHumanIdInput],
+                        allowDirectHumanIdInput: [flowLogin?.humanId === true],
+                        humanId: [flowLogin?.humanId === true],
                         humanIdBilling: [normalizeHumanIdBilling(flowLogin?.humanIdBilling)],
                     },
                     { validators: loginSettingsGroupValidator }
@@ -758,6 +835,7 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
                     ],
                     source: [(flow.security as SmartAccessSecurity)?.source ?? null],
                     strategy: [(flow.security as SmartAccessSecurity)?.strategy || 'whitelist'],
+                    linkedProjects: [normalizeLinkedProjects((flow.security as SmartAccessSecurity)?.linkedProjects)],
                 }),
             }),
         });
@@ -881,7 +959,9 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         };
 
         if (this.stepIndex === 1) {
-            projectFlow = { ...projectFlow, loginSettings };
+            // The HumanID source is chosen on this step and stored with the access settings.
+            const sourceChanged = !!this.form.get('projectFlow.security.linkedProjects')?.dirty;
+            projectFlow = { ...projectFlow, loginSettings, ...(sourceChanged ? { security } : {}) };
         } else if (this.stepIndex === 2) {
             projectFlow = { ...projectFlow, integrations, oauth, security };
         } else if (this.stepIndex === 3) {

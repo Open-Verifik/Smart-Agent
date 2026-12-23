@@ -29,6 +29,8 @@ export type SmartAccessLoginSettings = {
     allowPasskeys?: boolean;
     requireBiometricStepUp?: boolean;
     allowDirectHumanIdInput?: boolean;
+    /** HumanID sign-in is offered. It needs a linked SmartEnroll project that issues the HumanIDs. */
+    humanId?: boolean;
     /** How HumanID sign-ins are charged. Missing means per active user. */
     humanIdBilling?: 'active_user' | 'per_check';
     magicLink?: boolean;

@@ -102,6 +102,7 @@ export const safeLoginSettings = (raw: unknown): Record<string, unknown> => {
         : 600;
     const settings: Record<string, unknown> = {
         allowDirectHumanIdInput: !!src['allowDirectHumanIdInput'],
+        ...(typeof src['humanId'] === 'boolean' ? { humanId: src['humanId'] } : {}),
         allowPasskeys: !!src['allowPasskeys'],
         email: !!src['email'],
         emailGateway,
@@ -149,6 +150,7 @@ export const safeSecurity = (raw: unknown): Record<string, unknown> | null => {
         apiUrl: source === 'API' || !apiUrl || isHttpUrl(apiUrl) ? apiUrl : '',
         source,
         strategy: `${src['strategy'] ?? ''}` === 'none' ? 'none' : 'whitelist',
+        ...(Array.isArray(src['linkedProjects']) ? { linkedProjects: src['linkedProjects'] } : {}),
     };
 };
 
