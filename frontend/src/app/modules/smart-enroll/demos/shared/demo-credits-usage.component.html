@@ -29,7 +29,7 @@
                     </p>
                 </div>
             </div>
-        } @else if (usage.creditsCharged != null) {
+        } @else if (!usage.charged) {
             <div class="flex items-start gap-3">
                 <span class="material-symbols-outlined text-xl text-stone-400 dark:text-stone-500 shrink-0" aria-hidden="true">info</span>
                 <p class="text-sm leading-relaxed text-on-surface-variant">
