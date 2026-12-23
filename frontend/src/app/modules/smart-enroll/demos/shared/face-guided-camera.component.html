@@ -1,55 +1,83 @@
 <ng-container *transloco="let t">
-@if (modelsError) {
-    <div class="rounded-xl border border-outline-variant/30 bg-surface-container-low p-4 text-sm text-on-surface">{{ modelsError }}</div>
-} @else if (!modelsReady) {
-    <div class="flex flex-col items-center justify-center gap-3 rounded-xl border border-outline-variant/30 bg-surface-container-low p-8">
-        <span class="material-symbols-outlined text-4xl text-primary animate-pulse" aria-hidden="true">face_retouching_natural</span>
-        <p class="text-sm text-on-surface-variant">{{ t('smartEnrollDemos.guidedCamera.loadingModels') }}</p>
-    </div>
-} @else {
-    <div [class]="fillFrame ? 'flex h-full min-h-0 flex-1 flex-col gap-2.5' : 'space-y-2.5'">
-        <div #container [class]="viewfinderClass">
-            <div class="absolute inset-0" [class.scale-x-[-1]]="mirror">
-                <video #video class="absolute inset-0 h-full w-full object-cover bg-stone-950" autoplay playsinline muted></video>
-                <canvas #mask class="pointer-events-none absolute inset-0 z-[1] h-full w-full" aria-hidden="true"></canvas>
+    <div
+        #container
+        class="fgc-view"
+        [class.fgc-view--fill]="fillFrame"
+        [attr.data-state]="viewState"
+        [style.--fgc-hold]="holdStillMs + 'ms'"
+    >
+        <video #video class="fgc-video" [class.fgc-mirror]="mirror" autoplay playsinline muted></video>
+
+        @if (streamActive && oval; as o) {
+            <svg class="fgc-overlay" [attr.viewBox]="'0 0 ' + o.w + ' ' + o.h" preserveAspectRatio="none" aria-hidden="true">
+                <path class="fgc-mask" fill-rule="evenodd" [attr.d]="maskPath" />
+                <path class="fgc-ring" [attr.d]="ovalPath" />
+                <path class="fgc-progress" pathLength="100" [attr.d]="ovalPath" />
+            </svg>
+
+            @for (arrow of arrows; track arrow.direction) {
+                <span
+                    class="fgc-arrow material-symbols-outlined"
+                    [attr.data-direction]="arrow.direction"
+                    [style.left.px]="arrow.left"
+                    [style.top.px]="arrow.top"
+                    aria-hidden="true"
+                    >{{ arrow.icon }}</span
+                >
+            }
+        }
+
+        @if (streamActive && !captureSuccess) {
+            <p class="fgc-status" data-guide-status role="status" aria-live="polite">
+                <span class="fgc-status-dot" aria-hidden="true"></span>
+                {{ t(statusKey) }}
+            </p>
+        }
+
+        @if (captureSuccess) {
+            <div class="fgc-success" data-guide-status role="status">
+                <div class="fgc-success-badge">
+                    <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                </div>
+                <p>{{ t('smartEnrollDemos.guidedCamera.photoCaptured') }}</p>
             </div>
-            @if (captureSuccess) {
-                <div class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-emerald-950/55 px-4 text-center backdrop-blur-[2px]">
-                    <div class="flex h-14 w-14 items-center justify-center rounded-full border border-emerald-300/40 bg-emerald-400/20">
-                        <span class="material-symbols-outlined text-3xl text-emerald-200" aria-hidden="true">check_circle</span>
-                    </div>
-                    <p class="text-sm font-semibold text-white">{{ t('smartEnrollDemos.guidedCamera.photoCaptured') }}</p>
+        }
+
+        @if (!streamActive) {
+            <div class="fgc-idle">
+                <div class="fgc-idle-oval" aria-hidden="true">
+                    <span class="material-symbols-outlined">{{ cameraBlocked || modelsError ? 'videocam_off' : 'face' }}</span>
                 </div>
-            }
-            @if (!streamActive) {
-                <div class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-stone-900/75 px-5 text-center backdrop-blur-xs">
-                    @if (!hideIdleExplainer) {
-                        <p class="max-w-xs text-xs leading-relaxed text-stone-200">{{ t('smartEnrollDemos.guidedCamera.idleExplainer') }}</p>
+
+                @if (modelsError) {
+                    <p class="fgc-idle-title">{{ t('smartEnrollDemos.guidedCamera.detectionUnavailable') }}</p>
+                    <p class="fgc-idle-text">{{ modelsError }}</p>
+                } @else if (!modelsReady) {
+                    <p class="fgc-idle-title" data-guide-status>{{ t('smartEnrollDemos.guidedCamera.loadingModels') }}</p>
+                    <span class="fgc-spinner" aria-hidden="true"></span>
+                } @else {
+                    @if (cameraBlocked) {
+                        <p class="fgc-idle-title" data-guide-status>{{ t('smartEnrollDemos.guidedCamera.cameraBlocked') }}</p>
+                        <p class="fgc-idle-text">{{ t('smartEnrollDemos.guidedCamera.cameraBlockedHint') }}</p>
+                    } @else if (!hideIdleExplainer && !cameraStarting && !autoStartPending) {
+                        <p class="fgc-idle-text">{{ t('smartEnrollDemos.guidedCamera.idleExplainer') }}</p>
                     }
-                    <button
-                        type="button"
-                        [disabled]="disabled || cameraStarting"
-                        (click)="startCamera()"
-                        class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary-cta px-5 py-2.5 text-sm font-semibold text-white shadow-primary transition-transform active:scale-[0.98] disabled:opacity-50"
-                    >
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">photo_camera</span>
-                        {{ cameraStarting ? t('smartEnrollDemos.guidedCamera.startingCamera') : t('smartEnrollDemos.guidedCamera.openCamera') }}
-                    </button>
-                </div>
-            }
-        </div>
-        <div class="min-h-[2.25rem] text-center text-xs sm:text-sm">
-            @if (captureSuccess) {
-                <p class="font-semibold text-emerald-600 dark:text-emerald-400">{{ t('smartEnrollDemos.guidedCamera.photoCaptured') }}</p>
-            } @else if (guideError) {
-                <p class="font-semibold text-on-surface">{{ guideError.title }}</p>
-                <p class="text-xs text-on-surface-variant">{{ guideError.subtitle }}</p>
-            } @else if (statusOk) {
-                <p class="font-medium text-emerald-600 dark:text-emerald-400">{{ t('smartEnrollDemos.guidedCamera.holdStill') }}</p>
-            } @else {
-                <p class="text-on-surface-variant">{{ t('smartEnrollDemos.guidedCamera.alignFace') }}</p>
-            }
-        </div>
+                    @if (cameraStarting || autoStartPending) {
+                        <p class="fgc-idle-title" data-guide-status>{{ t('smartEnrollDemos.guidedCamera.startingCamera') }}</p>
+                        <span class="fgc-spinner" aria-hidden="true"></span>
+                    } @else {
+                        <button
+                            type="button"
+                            [disabled]="disabled"
+                            (click)="startCamera()"
+                            class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary-cta px-5 py-2.5 text-sm font-semibold text-white shadow-primary transition-transform active:scale-[0.98] disabled:opacity-50"
+                        >
+                            <span class="material-symbols-outlined text-lg" aria-hidden="true">photo_camera</span>
+                            {{ t(cameraBlocked ? 'smartEnrollDemos.guidedCamera.tryAgain' : 'smartEnrollDemos.guidedCamera.openCamera') }}
+                        </button>
+                    }
+                }
+            </div>
+        }
     </div>
-}
 </ng-container>

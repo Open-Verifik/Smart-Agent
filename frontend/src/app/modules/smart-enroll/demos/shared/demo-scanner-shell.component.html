@@ -1,16 +1,14 @@
 <div
     [class]="
-        'group relative mx-auto w-full max-w-[460px] aspect-[4/3] min-h-[260px] max-h-[360px] overflow-hidden rounded-xl border border-stone-200 bg-stone-100/80 dark:border-gray-800 dark:bg-gray-950 ' +
+        'demo-scanner-shell group relative mx-auto flex w-full max-w-[440px] aspect-[3/4] max-h-[min(74vh,640px)] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-stone-950 dark:border-gray-800 ' +
         shellClass
     "
 >
-    <div class="pointer-events-none absolute inset-0 opacity-[0.025] blueprint-grid" aria-hidden="true"></div>
+    <div [class]="'relative flex h-full w-full min-h-0 flex-1 flex-col ' + innerClass">
+        <ng-content />
+    </div>
     <div class="scanner-corner-tl"></div>
     <div class="scanner-corner-tr"></div>
     <div class="scanner-corner-bl"></div>
     <div class="scanner-corner-br"></div>
-    <div class="scan-line"></div>
-    <div [class]="'relative z-20 flex h-full w-full min-h-0 flex-col p-2 sm:p-3 ' + innerClass">
-        <ng-content />
-    </div>
 </div>
