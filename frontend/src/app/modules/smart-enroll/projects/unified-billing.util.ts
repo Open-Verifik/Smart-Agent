@@ -73,12 +73,12 @@ export const UNIFIED_FLOW_COST_ESTIMATES: Record<UnifiedBillingProduct, UnifiedF
         rates: {
             payg: 0.02,
             basic: 0.015,
-            plus: 0.01,
-            business: 0.008,
+            plus: 0.012,
+            business: 0.009,
             enterprise: 0.005,
         },
-        unit: 'MAU beyond free tier',
-        note: '500–10,000 free MAU/mo by plan · waived for HumanID Active Users',
+        unit: 'person beyond the free 50,000',
+        note: '50,000 people free every month on every plan · waived for HumanID Active Users',
         pricingFocus: 'smart-access',
     },
     humanId: {
@@ -126,8 +126,9 @@ export const UNIFIED_FLOW_COST_ESTIMATES: Record<UnifiedBillingProduct, UnifiedF
     },
 };
 
-const TIER_LABELS: Record<UnifiedPlanTier, string> = {
+const TIER_LABELS: Record<UnifiedPlanTier | 'starter', string> = {
     payg: 'Pay-as-you-go',
+    starter: 'Smart Starter',
     basic: 'SmartBasic',
     plus: 'SmartPlus',
     business: 'SmartBusiness',
@@ -164,7 +165,11 @@ export const resolveUnifiedPlanTier = (
     if (raw.includes('plus')) {
         return { tier: 'plus', label: TIER_LABELS.plus, isPaidPlan: true };
     }
-    if (raw.includes('basic') || raw.includes('starter')) {
+    if (raw.includes('starter')) {
+        // Smart Starter is a paid plan that keeps pay-as-you-go unit prices (backend `smartStarter`).
+        return { tier: 'payg', label: TIER_LABELS.starter, isPaidPlan: true };
+    }
+    if (raw.includes('basic')) {
         return { tier: 'basic', label: TIER_LABELS.basic, isPaidPlan: true };
     }
 

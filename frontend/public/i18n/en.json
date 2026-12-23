@@ -14702,5 +14702,60 @@
                 }
             ]
         }
+    },
+    "smartAccessPromo": {
+        "dismiss": "Dismiss SmartAccess highlight",
+        "eyebrow": "SmartAccess",
+        "title": "people sign in free every month",
+        "subtitle": "Passkeys, magic links and single sign-on cost $0 for your first {{people}} people each month. Add HumanID when you need proof that a real person is signing in.",
+        "pointEveryPlan": "On every plan, pay-as-you-go included",
+        "pointExtra": "Above {{people}}, each extra person costs {{price}} a month, less on Smart plans",
+        "pointCodes": "Email, SMS and WhatsApp codes are paid from your credits",
+        "cta": {
+            "setup": "Set up SmartAccess",
+            "plans": "Compare plans"
+        },
+        "humanId": {
+            "heading": "Two ways to pay for HumanID sign-ins",
+            "subheading": "You choose one per project and can switch at any time.",
+            "recommended": "Recommended",
+            "activeUser": {
+                "name": "Per active user",
+                "unit": "per person / month",
+                "body": "One price per person each month, with unlimited HumanID checks."
+            },
+            "perCheck": {
+                "name": "Per check",
+                "unit": "per check",
+                "body": "Pay for each completed check. Fits people who sign in once or twice a month."
+            }
+        },
+        "example": {
+            "title": "Example: {{people}} people signing in {{signIns}} times a month, pay-as-you-go",
+            "note": "Per active user saves {{amount}} a month here. Both cost the same at {{equalAt}} checks per person a month, and per active user is cheaper from check {{cheaperFrom}}, on every plan."
+        },
+        "plans": {
+            "title": "Up to {{percent}}% off HumanID on Smart plans",
+            "subtitle": "Every plan keeps the {{people}} free people, lowers both HumanID prices and the price of each extra person, and gives your monthly fee back as credits you can spend on any product.",
+            "colPlan": "Plan",
+            "colHumanIdDiscount": "HumanID discount",
+            "colActiveUser": "Per active user / month",
+            "colPerCheck": "Per check",
+            "colExtraPeople": "Each person above {{people}}",
+            "payg": "Pay-as-you-go",
+            "off": "{{percent}}% off",
+            "listPrice": "List price",
+            "footnote": "Prices in USD. Smart Starter uses pay-as-you-go prices. Sandbox and demo sign-ins are free."
+        },
+        "headline": {
+            "freePeople": "{{people}} people a month free on SmartAccess, on every plan",
+            "feeBack": "Your plan fee comes back as credits"
+        },
+        "card": {
+            "perActiveUser": "per active user/mo",
+            "perCheck": "per check",
+            "freePeople": "people free/mo on SmartAccess",
+            "extraPeople": "then {{price}} each"
+        }
     }
 }
