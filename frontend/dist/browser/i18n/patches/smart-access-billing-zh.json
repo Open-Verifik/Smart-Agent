@@ -64,5 +64,31 @@
             "per_check_note": "每次完成的 HumanID 登录都会收费。",
             "active_user_note": "无论登录多少次，每人每月只收费一次。"
         }
+    },
+    "smartAccessHumanIdSource": {
+        "method_title": "HumanID 登录",
+        "method_subtitle": "用户使用人脸和 HumanID 登录。这是 SmartAccess 的人脸与活体检测方式。",
+        "title": "HumanID 的来源",
+        "subtitle": "选择为您的用户注册并签发 HumanID 的 SmartEnroll 项目。只有该项目的 HumanID 可以在此登录。",
+        "select_label": "SmartEnroll 项目",
+        "option_human_id_off": "HumanID 已关闭",
+        "option_inactive": "未发布",
+        "reload": "刷新列表",
+        "loading": "加载中…",
+        "empty": "您还没有面向个人的 SmartEnroll 项目。请创建一个并开启 HumanID，然后返回并刷新列表。",
+        "missing": "请选择签发 HumanID 的 SmartEnroll 项目后继续。",
+        "ready": "{{name}} 已发布并签发 HumanID。在该项目注册的用户可以在此登录。",
+        "human_id_off": "{{name}} 中的 HumanID 已关闭，因此不会签发 HumanID。请在该项目中开启 HumanID，然后刷新列表。",
+        "inactive": "{{name}} 尚未发布。请发布该项目，然后刷新列表。",
+        "unknown": "无法加载您的 SmartEnroll 项目。请刷新列表以检查所选项目。",
+        "open_project": "打开项目",
+        "create": "创建 SmartEnroll 项目",
+        "create_hint": "将在新标签页中打开。请在其中开启 HumanID。",
+        "legacy_face_note": "新项目不再提供不使用 HumanID 的人脸登录。关闭并保存后将无法再次开启。请改用 HumanID 登录。",
+        "option_contact_unverified": "注册时不发送验证码",
+        "contact_unverified": "{{name}} 收集邮箱或手机号时不发送验证码，无法证明归本人所有，因此不能用来决定谁可以登录。请在该项目的注册表单中开启邮箱、短信或 WhatsApp 验证码，然后刷新列表。",
+        "key_note": "保存后，该项目新签发的 HumanID 只能通过 Verifik 登录打开。如果您通过 API 自行打开该项目的 HumanID，请不要在此关联。",
+        "option_demo_mode": "演示模式",
+        "demo_mode": "{{name}} 处于演示模式，会接受固定的测试验证码而不是真实验证码，因此不能用来决定谁可以登录。请在该项目中关闭演示模式，然后刷新列表。"
     }
 }
