@@ -164,6 +164,14 @@
             </section>
         }
 
+        @if (showHumanIdSpotlight()) {
+            <humanid-spotlight
+                class="mb-6"
+                [dismissible]="true"
+                (dismissed)="dismissHumanIdSpotlight()"
+            ></humanid-spotlight>
+        }
+
         <!-- UX-8: Dismissible "What's New: One Global Subscription & Lower Biometric Pricing" Card -->
         @if (showWhatsNewBillingCard()) {
             <section
