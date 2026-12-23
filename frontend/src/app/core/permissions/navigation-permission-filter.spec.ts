@@ -157,4 +157,29 @@ describe('filterNavigationForStaff', () => {
         const filteredEnroll = filteredProducts?.children?.find((item) => item.id === 'smart-enroll');
         expect(filteredEnroll?.children?.some((item) => item.id === 'smart-enroll-projects')).toBe(true);
     });
+
+    it('orders SmartEnroll Projects before Review Queue and separates sections with labeled dividers', () => {
+        const productsSection = defaultNavigation.find((item) => item.id === 'group-products');
+        const smartEnroll = productsSection?.children?.find((item) => item.id === 'smart-enroll');
+        const children = smartEnroll?.children ?? [];
+        const ids = children.map((item) => item.id);
+
+        expect(ids).toEqual([
+            'smart-enroll-projects',
+            'smart-enroll-review-queue',
+            'smart-enroll-divider-documents',
+            'smart-scan',
+            'smart-enroll-document-templates',
+            'smart-enroll-divider-developers',
+            'smart-enroll-demos',
+            'smart-enroll-api',
+            'smart-enroll-usage-history',
+            'smart-enroll-divider-biometrics',
+            'smart-enroll-collections',
+            'smart-enroll-people',
+        ]);
+        expect(ids.indexOf('smart-enroll-projects')).toBeLessThan(ids.indexOf('smart-enroll-review-queue'));
+        expect(children[2]?.type).toBe('divider');
+        expect(children[2]?.title).toBe('nav.smart_enroll_section_documents');
+    });
 });
