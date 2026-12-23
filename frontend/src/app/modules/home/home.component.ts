@@ -168,6 +168,10 @@ export function resolvePersonalizedGoalAction(
     }
 }
 
+import { HumanIdSpotlightComponent } from 'app/shared/components/humanid-spotlight/humanid-spotlight.component';
+
+const HUMANID_SPOTLIGHT_DISMISSED_KEY = 'verifik_home_humanid_spotlight_dismissed_v1';
+
 @Component({
     selector: 'app-home',
     standalone: true,
@@ -184,6 +188,7 @@ export function resolvePersonalizedGoalAction(
         OnboardingQuestsComponent,
         UsageGlobeComponent,
         VerifikSnowfallComponent,
+        HumanIdSpotlightComponent,
     ],
     templateUrl: './home.component.html',
     styleUrls: ['./home.component.scss'],
@@ -231,6 +236,7 @@ export class HomeComponent implements OnInit {
 
     // UX-8: Dismissible "What's New" billing card + onboardingProfile quick-launch strip
     showWhatsNewBillingCard = signal<boolean>(true);
+    showHumanIdSpotlight = signal<boolean>(true);
     onboardingProfile = signal<HomeOnboardingProfileSnapshot | null>(null);
     personalizedGoalAction = computed(() =>
         resolvePersonalizedGoalAction(this.onboardingProfile())
@@ -511,6 +517,7 @@ export class HomeComponent implements OnInit {
     ngOnInit(): void {
         this.isAuthenticated.set(this._sessionService.hasValidAuthentication());
         this.showWhatsNewBillingCard.set(!this._isWhatsNewDismissed());
+        this.showHumanIdSpotlight.set(!this._isHumanIdSpotlightDismissed());
 
         if (this.isAuthenticated()) {
             this._handleOpenNotificationsQueryParam();
@@ -637,6 +644,23 @@ export class HomeComponent implements OnInit {
             localStorage.setItem(WHATS_NEW_BILLING_DISMISSED_KEY, '1');
         } catch {
             // ignore storage errors
+        }
+    }
+
+    dismissHumanIdSpotlight(): void {
+        this.showHumanIdSpotlight.set(false);
+        try {
+            localStorage.setItem(HUMANID_SPOTLIGHT_DISMISSED_KEY, '1');
+        } catch {
+            // ignore storage errors
+        }
+    }
+
+    private _isHumanIdSpotlightDismissed(): boolean {
+        try {
+            return localStorage.getItem(HUMANID_SPOTLIGHT_DISMISSED_KEY) === '1';
+        } catch {
+            return false;
         }
     }
 

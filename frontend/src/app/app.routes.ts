@@ -42,6 +42,15 @@ export const appRoutes: Route[] = [
             ),
     },
 
+    // Unlisted 3D liveness demo. Runs on the device and is not part of any flow yet.
+    {
+        path: 'liveness-3d',
+        loadComponent: () =>
+            import('app/modules/liveness-3d/liveness-3d-demo-page.component').then(
+                (m) => m.Liveness3dDemoPageComponent
+            ),
+    },
+
     {
         path: 'pay/return',
         loadComponent: () =>

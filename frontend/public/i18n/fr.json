@@ -11901,7 +11901,19 @@
             "startingCamera": "Démarrage…",
             "photoCaptured": "Photo capturée",
             "holdStill": "Ne bougez plus…",
-            "alignFace": "Alignez votre visage dans le cadre"
+            "alignFace": "Alignez votre visage dans le cadre",
+            "noFace": "Placez votre visage dans l'ovale",
+            "centerFace": "Centrez votre visage dans l'ovale",
+            "moveLeft": "Déplacez-vous un peu vers la gauche",
+            "moveRight": "Déplacez-vous un peu vers la droite",
+            "moveUp": "Montez un peu",
+            "moveDown": "Descendez un peu",
+            "moveCloser": "Rapprochez-vous",
+            "moveBack": "Reculez un peu",
+            "cameraBlocked": "La caméra est bloquée",
+            "cameraBlockedHint": "Autorisez l'accès à la caméra dans votre navigateur ou importez une photo.",
+            "detectionUnavailable": "La détection du visage est indisponible",
+            "tryAgain": "Réessayer"
         }
     },
     "createBatch": {
