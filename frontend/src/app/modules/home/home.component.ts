@@ -169,8 +169,10 @@ export function resolvePersonalizedGoalAction(
 }
 
 import { HumanIdSpotlightComponent } from 'app/shared/components/humanid-spotlight/humanid-spotlight.component';
+import { SmartAccessPromoComponent } from 'app/modules/subscription-plans/smart-access-promo/smart-access-promo.component';
 
 const HUMANID_SPOTLIGHT_DISMISSED_KEY = 'verifik_home_humanid_spotlight_dismissed_v1';
+const SMART_ACCESS_PROMO_DISMISSED_KEY = 'verifik_home_smart_access_promo_dismissed_v1';
 
 @Component({
     selector: 'app-home',
@@ -189,6 +191,7 @@ const HUMANID_SPOTLIGHT_DISMISSED_KEY = 'verifik_home_humanid_spotlight_dismisse
         UsageGlobeComponent,
         VerifikSnowfallComponent,
         HumanIdSpotlightComponent,
+        SmartAccessPromoComponent,
     ],
     templateUrl: './home.component.html',
     styleUrls: ['./home.component.scss'],
@@ -237,6 +240,7 @@ export class HomeComponent implements OnInit {
     // UX-8: Dismissible "What's New" billing card + onboardingProfile quick-launch strip
     showWhatsNewBillingCard = signal<boolean>(true);
     showHumanIdSpotlight = signal<boolean>(true);
+    showSmartAccessPromo = signal<boolean>(true);
     onboardingProfile = signal<HomeOnboardingProfileSnapshot | null>(null);
     personalizedGoalAction = computed(() =>
         resolvePersonalizedGoalAction(this.onboardingProfile())
@@ -518,6 +522,7 @@ export class HomeComponent implements OnInit {
         this.isAuthenticated.set(this._sessionService.hasValidAuthentication());
         this.showWhatsNewBillingCard.set(!this._isWhatsNewDismissed());
         this.showHumanIdSpotlight.set(!this._isHumanIdSpotlightDismissed());
+        this.showSmartAccessPromo.set(!this._isDismissed(SMART_ACCESS_PROMO_DISMISSED_KEY));
 
         if (this.isAuthenticated()) {
             this._handleOpenNotificationsQueryParam();
@@ -653,6 +658,23 @@ export class HomeComponent implements OnInit {
             localStorage.setItem(HUMANID_SPOTLIGHT_DISMISSED_KEY, '1');
         } catch {
             // ignore storage errors
+        }
+    }
+
+    dismissSmartAccessPromo(): void {
+        this.showSmartAccessPromo.set(false);
+        try {
+            localStorage.setItem(SMART_ACCESS_PROMO_DISMISSED_KEY, '1');
+        } catch {
+            // ignore storage errors
+        }
+    }
+
+    private _isDismissed(storageKey: string): boolean {
+        try {
+            return localStorage.getItem(storageKey) === '1';
+        } catch {
+            return false;
         }
     }
 
