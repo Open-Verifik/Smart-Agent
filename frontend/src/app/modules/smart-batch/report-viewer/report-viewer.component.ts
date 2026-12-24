@@ -1191,6 +1191,7 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
             inputData: current['inputData'] ?? {},
             results: current['results'] ?? {},
             errors: current['errors'],
+            processedAt: current['processedAt'],
             report: current['report'],
             steps: this._batchStepsForSample(),
         };
