@@ -4418,6 +4418,7 @@
             "partialOcrHint": "スキャンは失敗しましたが、これらの項目は抽出されました。予期しないラベルの下に書類番号があれば、スキャンは復旧できます。",
             "documentFailedReason": {
                 "document_number_is_not_extracted": "スキャンから書類番号を読み取れませんでした。",
+                "document_sides_mismatch": "表面と裏面が別の書類のものです。書類番号が一致していません。",
                 "document_type_not_detected": "書類の種類を判別できませんでした。",
                 "existing_document_validation_with_document_number": "この書類番号は別の記録で既に使われています。",
                 "image_is_required": "スキャナーに画像が届きませんでした。",

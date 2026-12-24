@@ -3,8 +3,7 @@ import {
     CriminalCheckDialogData,
 } from './criminal-check-detail-dialog.component';
 import {
-    DEFAULT_ENROLL_LOOKUP_DISCOUNT_PERCENT,
-    discountedOveragePrice,
+    enrollLookupPrice,
 } from '../../../../legacy-quota/smart-enroll-usage.util';
 import {
     criminalCheckDocs,
@@ -91,16 +90,16 @@ describe('CriminalCheckDetailDialogComponent logic and catalog integration', () 
         expect(mockData.onToggle).toHaveBeenCalled();
     });
 
-    it('calculates SmartEnroll 50% discount price correctly', () => {
+    it('shows $0.05 per source, and half the list price for the expensive ones', () => {
         const sicaacDetail = getCriminalCheckEndpointDetail('colombia_api_sicaac_cases', 'en');
         expect(sicaacDetail?.price).toBe(1);
-        const sicaacDiscounted = discountedOveragePrice(sicaacDetail?.price, DEFAULT_ENROLL_LOOKUP_DISCOUNT_PERCENT);
+        const sicaacDiscounted = enrollLookupPrice('colombia_api_sicaac_cases', sicaacDetail!.price!);
         expect(sicaacDiscounted).toBe(0.5);
 
         const inpecDetail = getCriminalCheckEndpointDetail('colombia_api_inpec', 'en');
         expect(inpecDetail?.price).toBe(0.5);
-        const inpecDiscounted = discountedOveragePrice(inpecDetail?.price, DEFAULT_ENROLL_LOOKUP_DISCOUNT_PERCENT);
-        expect(inpecDiscounted).toBe(0.25);
+        const inpecDiscounted = enrollLookupPrice('colombia_api_inpec', inpecDetail!.price!);
+        expect(inpecDiscounted).toBe(0.05);
     });
 
     it('groups parameters for endpoints with XOR search modes like Interpol', () => {
