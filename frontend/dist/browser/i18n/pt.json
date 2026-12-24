@@ -1982,8 +1982,6 @@
             "title": "Explore e obtenha créditos",
             "subtitle": "Conclua estas tarefas para verificar sua integração, testar nossas APIs e obter recompensas. Ganhe $1.00 USD por cada tarefa concluída (até $12.00 USD no total). As recompensas serão creditadas no saldo da sua conta.",
             "progressBar": "Progresso da Lista: {{completed}} / {{total}} tarefas concluídas",
-            "pendingApproval": "({{amount}} USD aguardando aprovação)",
-            "activated": "({{amount}} USD ativo no saldo)",
             "verify": "Verificar",
             "verifying": "Verificando...",
             "completed": "Concluído",
@@ -2063,7 +2061,9 @@
                 "completedCount": "Concluídas ({{count}})",
                 "milestoneReached": "Marco de {{value}}%",
                 "allDoneTitle": "Todas as missões concluídas",
-                "allDoneBody": "Você terminou a lista inteira. Suas recompensas estão a caminho."
+                "allDoneBody": "Você terminou a lista inteira. Suas recompensas estão a caminho.",
+                "rewardPending": "Aguardando aprovação",
+                "rewardActive": "Ativo no seu saldo"
             },
             "statusLabels": {
                 "NOT_STARTED": "Não iniciada",
@@ -4418,6 +4418,7 @@
             "partialOcrHint": "A leitura falhou, mas estes campos foram extraídos. Se o número do documento estiver aqui com um rótulo inesperado, a leitura pode ser recuperada.",
             "documentFailedReason": {
                 "document_number_is_not_extracted": "Não foi possível ler o número do documento na imagem.",
+                "document_sides_mismatch": "A frente e o verso são de documentos diferentes: os números não coincidem.",
                 "document_type_not_detected": "Não foi possível identificar o tipo de documento.",
                 "existing_document_validation_with_document_number": "Outro registro já usa este número de documento.",
                 "image_is_required": "Nenhuma imagem chegou ao leitor.",
@@ -11901,7 +11902,19 @@
             "startingCamera": "Iniciando…",
             "photoCaptured": "Foto capturada",
             "holdStill": "Fique parado…",
-            "alignFace": "Centralize seu rosto no quadro"
+            "alignFace": "Centralize seu rosto no quadro",
+            "noFace": "Coloque o rosto dentro do oval",
+            "centerFace": "Centralize o rosto no oval",
+            "moveLeft": "Mova-se um pouco para a esquerda",
+            "moveRight": "Mova-se um pouco para a direita",
+            "moveUp": "Suba um pouco",
+            "moveDown": "Desça um pouco",
+            "moveCloser": "Aproxime-se",
+            "moveBack": "Afaste-se um pouco",
+            "cameraBlocked": "A câmera está bloqueada",
+            "cameraBlockedHint": "Permita o acesso à câmera no navegador ou envie uma foto.",
+            "detectionUnavailable": "A detecção de rosto não está disponível",
+            "tryAgain": "Tentar novamente"
         }
     },
     "createBatch": {
@@ -14543,6 +14556,25 @@
         "accentColor": "Cor de destaque",
         "contactEmail": "E-mail de contato",
         "contactWhatsapp": "WhatsApp / telefone",
+        "designTitle": "Design do relatório",
+        "designs": {
+            "classic": {
+                "name": "Clássico",
+                "hint": "Uma tabela com todas as fontes"
+            },
+            "visual": {
+                "name": "Visual",
+                "hint": "Números, cores e cartões"
+            },
+            "score": {
+                "name": "Pontuação",
+                "hint": "Primeiro a pontuação e os dados em tabelas"
+            },
+            "dossier": {
+                "name": "Anterior",
+                "hint": "O visual que você tinha antes"
+            }
+        },
         "includeTrustScore": "Incluir resumo de Trust Score",
         "insufficientCredits": "Saldo insuficiente: você tem ${{balance}} USD e precisa de ${{required}} USD para este relatório com marca branca.",
         "addCredits": "Adicionar créditos",
@@ -14736,6 +14768,91 @@
                     "a": "Não. O HumanID não armazena rostos por padrão; o armazenamento 1:N é opcional."
                 }
             ]
+        }
+    },
+    "smartAccessPromo": {
+        "dismiss": "Fechar o destaque do SmartAccess",
+        "eyebrow": "SmartAccess",
+        "title": "pessoas entram grátis todo mês",
+        "subtitle": "Passkeys, links mágicos e login único custam $0 para as suas primeiras {{people}} pessoas de cada mês. Adicione o HumanID quando precisar comprovar que quem entra é uma pessoa real.",
+        "pointEveryPlan": "Em todos os planos, incluindo o pagamento por uso",
+        "pointExtra": "Acima de {{people}}, cada pessoa adicional custa {{price}} por mês, e menos nos planos Smart",
+        "pointCodes": "Os códigos por e-mail, SMS e WhatsApp são pagos com os seus créditos",
+        "cta": {
+            "setup": "Configurar o SmartAccess",
+            "plans": "Comparar planos"
+        },
+        "humanId": {
+            "heading": "Duas formas de pagar os logins com HumanID",
+            "subheading": "Você escolhe uma por projeto e pode trocar quando quiser.",
+            "recommended": "Recomendado",
+            "activeUser": {
+                "name": "Por usuário ativo",
+                "unit": "por pessoa / mês",
+                "body": "Um preço por pessoa a cada mês, com verificações HumanID ilimitadas."
+            },
+            "perCheck": {
+                "name": "Por verificação",
+                "unit": "por verificação",
+                "body": "Você paga cada verificação concluída. Indicado para quem entra uma ou duas vezes por mês."
+            }
+        },
+        "example": {
+            "title": "Exemplo: {{people}} pessoas que entram {{signIns}} vezes por mês, no pagamento por uso",
+            "note": "Aqui, por usuário ativo economiza {{amount}} por mês. As duas custam o mesmo com {{equalAt}} verificações por pessoa ao mês, e por usuário ativo fica mais barato a partir da verificação {{cheaperFrom}}, em todos os planos."
+        },
+        "plans": {
+            "title": "Até {{percent}}% de desconto no HumanID com os planos Smart",
+            "subtitle": "Todos os planos mantêm as {{people}} pessoas grátis, reduzem os dois preços do HumanID e o de cada pessoa adicional, e devolvem a mensalidade em créditos para usar em qualquer produto.",
+            "colPlan": "Plano",
+            "colHumanIdDiscount": "Desconto no HumanID",
+            "colActiveUser": "Por usuário ativo / mês",
+            "colPerCheck": "Por verificação",
+            "colExtraPeople": "Cada pessoa acima de {{people}}",
+            "payg": "Pagamento por uso",
+            "off": "{{percent}}% a menos",
+            "listPrice": "Preço de tabela",
+            "footnote": "Preços em USD. O Smart Starter usa os preços do pagamento por uso. Logins em sandbox e em demos são grátis.",
+            "colMonthlyFee": "Mensalidade",
+            "viewFullRates": "Ver tabela completa"
+        },
+        "headline": {
+            "freePeople": "{{people}} pessoas por mês grátis no SmartAccess, em todos os planos",
+            "feeBack": "A mensalidade do plano volta em créditos"
+        },
+        "card": {
+            "perActiveUser": "por usuário ativo/mês",
+            "perCheck": "por verificação",
+            "freePeople": "pessoas grátis/mês no SmartAccess",
+            "extraPeople": "depois {{price}} cada"
+        },
+        "calculator": {
+            "tierLabel": "Estimar com plano",
+            "peopleLabel": "Pessoas ativas / mês",
+            "checksLabel": "Verificações HumanID / pessoa",
+            "tieBadge": "Empate",
+            "mauWaived": "MAU extra isento (economia de {{amount}}/mês)",
+            "mauAdded": "+{{extra}} MAU extra ({{amount}}/mês)",
+            "perCheckSavingsNote": "Por verificação economiza {{amount}} por mês aqui. Ambos custam igual em {{equalAt}} verificações por pessoa ao mês, e por usuário ativo fica mais barato a partir da {{cheaperFrom}}ª.",
+            "tieNote": "As duas opções custam o mesmo em {{equalAt}} verificações por pessoa ao mês (dentro da cota gratuita). Por usuário ativo fica mais barato a partir da {{cheaperFrom}}ª, ou antes se houver MAU extra.",
+            "passwordlessLine": "Somente passkeys, links mágicos ou SSO ({{people}} pessoas): {{amount}}/mês"
+        },
+        "explainer": {
+            "heading": "Como os usuários ativos são cobrados",
+            "mauTitle": "1. MAU sem senha",
+            "mauBody": "Pessoa única que entra com passkey, link mágico, OIDC ou TOTP. Grátis até {{people}}/mês em todos os planos; depois {{price}}/pessoa/mês.",
+            "activeUserTitle": "2. HumanID Usuário Ativo",
+            "activeUserBody": "{{price}}/pessoa/mês com verificações HumanID ilimitadas naquele mês. Isenta automaticamente o MAU extra do SmartAccess para essa pessoa.",
+            "perCheckTitle": "3. HumanID por verificação",
+            "perCheckBody": "{{price}} por verificação concluída. Ideal para 1 ou 2 verificações por mês; empata com Usuário Ativo em {{equalAt}} verificações."
+        },
+        "scenarios": {
+            "title": "Ponto de equilíbrio com {{people}} pessoas/mês ({{plan}})",
+            "checksHeader": "Checks / pessoa",
+            "bestHeader": "Melhor opção",
+            "winnerActive": "Usuário Ativo",
+            "winnerPerCheck": "Por verificação",
+            "winnerTie": "Empate"
         }
     }
 }

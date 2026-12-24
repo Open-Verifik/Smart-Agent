@@ -1982,8 +1982,6 @@
             "title": "探索并获取积分",
             "subtitle": "完成这些任务以验证您的集成、测试我们的 API 并获得奖励。每完成一项任务可赚取 $1.00 USD（总计高达 $12.00 USD）。奖励将记入您的账户余额中。",
             "progressBar": "清单进度：已完成 {{completed}} / {{total}} 项任务",
-            "pendingApproval": "（{{amount}} USD 待批准）",
-            "activated": "（{{amount}} USD 余额已激活）",
             "verify": "验证",
             "verifying": "正在检查...",
             "completed": "已完成",
@@ -2063,7 +2061,9 @@
                 "completedCount": "已完成 ({{count}})",
                 "milestoneReached": "{{value}}% 里程碑",
                 "allDoneTitle": "全部任务已完成",
-                "allDoneBody": "您已完成整个清单，奖励即将发放。"
+                "allDoneBody": "您已完成整个清单，奖励即将发放。",
+                "rewardPending": "待批准",
+                "rewardActive": "已计入余额"
             },
             "statusLabels": {
                 "NOT_STARTED": "未开始",
@@ -4418,6 +4418,7 @@
             "partialOcrHint": "扫描失败，但已提取到这些字段。如果证件号码就在其中却使用了意外的标签，该扫描仍可挽回。",
             "documentFailedReason": {
                 "document_number_is_not_extracted": "无法从扫描件中读取证件号码。",
+                "document_sides_mismatch": "正面和反面来自不同的证件：证件号码不一致。",
                 "document_type_not_detected": "无法识别证件类型。",
                 "existing_document_validation_with_document_number": "另一条记录已使用该证件号码。",
                 "image_is_required": "没有图像送达扫描服务。",
@@ -11901,7 +11902,19 @@
             "startingCamera": "正在启动…",
             "photoCaptured": "已拍摄照片",
             "holdStill": "请保持静止…",
-            "alignFace": "请将面部对准取景框"
+            "alignFace": "请将面部对准取景框",
+            "noFace": "请将面部放入椭圆框内",
+            "centerFace": "请将面部对准椭圆框中央",
+            "moveLeft": "请稍微向左移动",
+            "moveRight": "请稍微向右移动",
+            "moveUp": "请稍微向上移动",
+            "moveDown": "请稍微向下移动",
+            "moveCloser": "请靠近一点",
+            "moveBack": "请稍微后退",
+            "cameraBlocked": "摄像头已被阻止",
+            "cameraBlockedHint": "请在浏览器中允许使用摄像头，或上传照片。",
+            "detectionUnavailable": "人脸检测不可用",
+            "tryAgain": "重试"
         }
     },
     "createBatch": {
@@ -14543,6 +14556,25 @@
         "accentColor": "主题色",
         "contactEmail": "联系邮箱",
         "contactWhatsapp": "WhatsApp / 电话",
+        "designTitle": "报告样式",
+        "designs": {
+            "classic": {
+                "name": "经典",
+                "hint": "用一张表显示所有来源"
+            },
+            "visual": {
+                "name": "可视化",
+                "hint": "数字、颜色和卡片"
+            },
+            "score": {
+                "name": "评分",
+                "hint": "先显示评分，数据以表格呈现"
+            },
+            "dossier": {
+                "name": "旧版样式",
+                "hint": "您之前使用的样式"
+            }
+        },
         "includeTrustScore": "包含 Trust Score 摘要",
         "insufficientCredits": "余额不足：当前 ${{balance}} USD，使用白标生成此报告需要 ${{required}} USD。",
         "addCredits": "充值积分",
@@ -14736,6 +14768,91 @@
                     "a": "不会。HumanID 默认无状态加密核验，不存储人脸模板。"
                 }
             ]
+        }
+    },
+    "smartAccessPromo": {
+        "dismiss": "关闭 SmartAccess 提示",
+        "eyebrow": "SmartAccess",
+        "title": "人每月免费登录",
+        "subtitle": "每月前 {{people}} 人使用通行密钥、魔法链接和单点登录的费用为 $0。需要证明登录的是真人时，可以加上 HumanID。",
+        "pointEveryPlan": "适用于所有套餐，包括按量付费",
+        "pointExtra": "超过 {{people}} 人后，每多一人每月 {{price}}，Smart 套餐更低",
+        "pointCodes": "邮件、短信和 WhatsApp 验证码从您的额度中扣费",
+        "cta": {
+            "setup": "设置 SmartAccess",
+            "plans": "比较套餐"
+        },
+        "humanId": {
+            "heading": "HumanID 登录的两种付费方式",
+            "subheading": "每个项目选择一种，可随时切换。",
+            "recommended": "推荐",
+            "activeUser": {
+                "name": "按活跃用户",
+                "unit": "每人 / 月",
+                "body": "每人每月一个价格，HumanID 验证次数不限。"
+            },
+            "perCheck": {
+                "name": "按次验证",
+                "unit": "每次验证",
+                "body": "每完成一次验证付费一次。适合每月只登录一两次的用户。"
+            }
+        },
+        "example": {
+            "title": "示例：{{people}} 人每月登录 {{signIns}} 次，按量付费",
+            "note": "在这个例子中，按活跃用户每月节省 {{amount}}。每人每月验证 {{equalAt}} 次时两种方式价格相同，从第 {{cheaperFrom}} 次验证起，所有套餐都是按活跃用户更便宜。"
+        },
+        "plans": {
+            "title": "Smart 套餐 HumanID 最高优惠 {{percent}}%",
+            "subtitle": "所有套餐都保留 {{people}} 人的免费额度，同时降低 HumanID 的两种价格和超出部分的每人价格，月费还会以额度返还，可用于任何产品。",
+            "colPlan": "套餐",
+            "colHumanIdDiscount": "HumanID 折扣",
+            "colActiveUser": "按活跃用户 / 月",
+            "colPerCheck": "按次验证",
+            "colExtraPeople": "超过 {{people}} 人后每人",
+            "payg": "按量付费",
+            "off": "优惠 {{percent}}%",
+            "listPrice": "标准价",
+            "footnote": "价格以美元计。Smart Starter 使用按量付费价格。沙盒和演示登录免费。",
+            "colMonthlyFee": "月费",
+            "viewFullRates": "查看完整费率表"
+        },
+        "headline": {
+            "freePeople": "SmartAccess 在所有套餐中每月 {{people}} 人免费",
+            "feeBack": "套餐月费以额度返还"
+        },
+        "card": {
+            "perActiveUser": "/ 活跃用户·月",
+            "perCheck": "/ 次验证",
+            "freePeople": "人每月免费使用 SmartAccess",
+            "extraPeople": "之后每人 {{price}}"
+        },
+        "calculator": {
+            "tierLabel": "按方案估算",
+            "peopleLabel": "月活跃人数",
+            "checksLabel": "每人 HumanID 验证次数",
+            "tieBadge": "持平",
+            "mauWaived": "已免除超额 MAU（省 {{amount}}/月）",
+            "mauAdded": "+{{extra}} 超额 MAU（{{amount}}/月）",
+            "perCheckSavingsNote": "在此场景下按次计费每月省 {{amount}}。所有方案在每人每月 {{equalAt}} 次时费用相同，从第 {{cheaperFrom}} 次起按活跃用户更划算。",
+            "tieNote": "在免费额度内，每人每月 {{equalAt}} 次时两者相同；从第 {{cheaperFrom}} 次起或超出免费人数时，按活跃用户更划算。",
+            "passwordlessLine": "仅通行密钥、魔法链接或 SSO（{{people}} 人）：{{amount}}/月"
+        },
+        "explainer": {
+            "heading": "活跃用户如何计费",
+            "mauTitle": "1. 无密码 MAU",
+            "mauBody": "通过通行密钥、魔法链接、OIDC 或 TOTP 登录的独立用户。所有方案每月前 {{people}} 人免费，超出后每人每月 {{price}}。",
+            "activeUserTitle": "2. HumanID 活跃用户",
+            "activeUserBody": "每人每月 {{price}}，当自然月内不限次 HumanID 验证，并自动免除该用户的 SmartAccess 超额 MAU 费用。",
+            "perCheckTitle": "3. HumanID 按次计费",
+            "perCheckBody": "每次完成验证 {{price}}。适合每月仅验证 1 至 2 次的场景，在 {{equalAt}} 次时与活跃用户持平。"
+        },
+        "scenarios": {
+            "title": "{{people}} 人/月的盈亏平衡对比（{{plan}}）",
+            "checksHeader": "次数 / 人",
+            "bestHeader": "更优方案",
+            "winnerActive": "活跃用户",
+            "winnerPerCheck": "按次计费",
+            "winnerTie": "持平"
         }
     }
 }

@@ -1982,8 +1982,6 @@
             "title": "探索してクレジットを獲得",
             "subtitle": "これらのタスクを完了して、統合を確認し、APIをテストし、報酬を獲得してください。完了したタスクごとに$1.00 USDがアカウント残高に加算されます（最大$12.00 USD）。",
             "progressBar": "進捗状況: {{completed}} / {{total}} タスク完了",
-            "pendingApproval": "（{{amount}} USD 承認待ち）",
-            "activated": "（{{amount}} USD 残高に反映済み）",
             "verify": "確認する",
             "verifying": "確認中...",
             "completed": "完了",
@@ -2063,7 +2061,9 @@
                 "completedCount": "完了 ({{count}})",
                 "milestoneReached": "{{value}}% のマイルストーン",
                 "allDoneTitle": "すべてのクエストを達成",
-                "allDoneBody": "チェックリストをすべて完了しました。報酬をまもなくお届けします。"
+                "allDoneBody": "チェックリストをすべて完了しました。報酬をまもなくお届けします。",
+                "rewardPending": "承認待ち",
+                "rewardActive": "残高に反映済み"
             },
             "statusLabels": {
                 "NOT_STARTED": "未開始",
@@ -4418,6 +4418,7 @@
             "partialOcrHint": "スキャンは失敗しましたが、これらの項目は抽出されました。予期しないラベルの下に書類番号があれば、スキャンは復旧できます。",
             "documentFailedReason": {
                 "document_number_is_not_extracted": "スキャンから書類番号を読み取れませんでした。",
+                "document_sides_mismatch": "表面と裏面が別の書類のものです。書類番号が一致していません。",
                 "document_type_not_detected": "書類の種類を判別できませんでした。",
                 "existing_document_validation_with_document_number": "この書類番号は別の記録で既に使われています。",
                 "image_is_required": "スキャナーに画像が届きませんでした。",
@@ -11901,7 +11902,19 @@
             "startingCamera": "起動中…",
             "photoCaptured": "写真を撮影しました",
             "holdStill": "そのまま動かさないでください…",
-            "alignFace": "枠内に顔を合わせてください"
+            "alignFace": "枠内に顔を合わせてください",
+            "noFace": "顔を枠の中に入れてください",
+            "centerFace": "顔を枠の中央に合わせてください",
+            "moveLeft": "少し左に動いてください",
+            "moveRight": "少し右に動いてください",
+            "moveUp": "少し上に動いてください",
+            "moveDown": "少し下に動いてください",
+            "moveCloser": "もう少し近づいてください",
+            "moveBack": "少し離れてください",
+            "cameraBlocked": "カメラがブロックされています",
+            "cameraBlockedHint": "ブラウザでカメラへのアクセスを許可するか、写真をアップロードしてください。",
+            "detectionUnavailable": "顔検出を利用できません",
+            "tryAgain": "もう一度試す"
         }
     },
     "createBatch": {
@@ -14543,6 +14556,25 @@
         "accentColor": "アクセントカラー",
         "contactEmail": "連絡先メール",
         "contactWhatsapp": "WhatsApp / 電話",
+        "designTitle": "レポートのデザイン",
+        "designs": {
+            "classic": {
+                "name": "クラシック",
+                "hint": "すべての情報源を1つの表に表示"
+            },
+            "visual": {
+                "name": "ビジュアル",
+                "hint": "数字、色、カードで表示"
+            },
+            "score": {
+                "name": "スコア",
+                "hint": "最初にスコア、データは表で表示"
+            },
+            "dossier": {
+                "name": "以前のデザイン",
+                "hint": "これまで使っていたデザイン"
+            }
+        },
         "includeTrustScore": "Trust Score サマリーを含める",
         "insufficientCredits": "残高不足：現在 ${{balance}} USD（ホワイトラベル適用時 ${{required}} USD 必要）。",
         "addCredits": "クレジットを追加",
@@ -14736,6 +14768,91 @@
                     "a": "いいえ。HumanID はデフォルトで顔テンプレートを保存しません。"
                 }
             ]
+        }
+    },
+    "smartAccessPromo": {
+        "dismiss": "SmartAccess のお知らせを閉じる",
+        "eyebrow": "SmartAccess",
+        "title": "人まで毎月無料でサインイン",
+        "subtitle": "パスキー、マジックリンク、シングルサインオンは、毎月最初の {{people}} 人まで $0 です。実在する本人がサインインしていることを証明したいときは HumanID を追加できます。",
+        "pointEveryPlan": "従量課金を含むすべてのプランが対象",
+        "pointExtra": "{{people}} 人を超えた分は 1 人あたり月額 {{price}}。Smart プランならさらに安くなります",
+        "pointCodes": "メール、SMS、WhatsApp の認証コードはクレジットから支払われます",
+        "cta": {
+            "setup": "SmartAccess を設定",
+            "plans": "プランを比較"
+        },
+        "humanId": {
+            "heading": "HumanID サインインの 2 つの支払い方法",
+            "subheading": "プロジェクトごとに選べ、いつでも切り替えられます。",
+            "recommended": "おすすめ",
+            "activeUser": {
+                "name": "アクティブユーザー単位",
+                "unit": "1 人 / 月",
+                "body": "1 人あたり月額固定で、HumanID のチェックは無制限です。"
+            },
+            "perCheck": {
+                "name": "チェック単位",
+                "unit": "1 チェックあたり",
+                "body": "完了したチェックごとに支払います。サインインが月に 1、2 回の場合に向いています。"
+            }
+        },
+        "example": {
+            "title": "例: {{people}} 人が月に {{signIns}} 回サインインする場合(従量課金)",
+            "note": "この例ではアクティブユーザー単位のほうが月 {{amount}} 安くなります。1 人あたり月 {{equalAt}} チェックで同額になり、{{cheaperFrom}} チェック目からはどのプランでもアクティブユーザー単位のほうが安くなります。"
+        },
+        "plans": {
+            "title": "Smart プランなら HumanID が最大 {{percent}}% オフ",
+            "subtitle": "すべてのプランで {{people}} 人の無料枠はそのまま、HumanID の 2 つの料金と超過分の 1 人あたり料金が下がり、月額料金はどの製品にも使えるクレジットとして戻ります。",
+            "colPlan": "プラン",
+            "colHumanIdDiscount": "HumanID の割引",
+            "colActiveUser": "アクティブユーザー単位 / 月",
+            "colPerCheck": "チェック単位",
+            "colExtraPeople": "{{people}} 人を超えた 1 人あたり",
+            "payg": "従量課金",
+            "off": "{{percent}}% オフ",
+            "listPrice": "定価",
+            "footnote": "料金は米ドルです。Smart Starter は従量課金の料金が適用されます。サンドボックスとデモのサインインは無料です。",
+            "colMonthlyFee": "月額料金",
+            "viewFullRates": "全料金表を見る"
+        },
+        "headline": {
+            "freePeople": "SmartAccess はすべてのプランで毎月 {{people}} 人まで無料",
+            "feeBack": "プラン料金はクレジットとして戻ります"
+        },
+        "card": {
+            "perActiveUser": "/ アクティブユーザー・月",
+            "perCheck": "/ チェック",
+            "freePeople": "人まで SmartAccess が毎月無料",
+            "extraPeople": "以降 1 人 {{price}}"
+        },
+        "calculator": {
+            "tierLabel": "プランで試算",
+            "peopleLabel": "月間アクティブ人数",
+            "checksLabel": "HumanID 認証回数 / 人",
+            "tieBadge": "同額",
+            "mauWaived": "超過MAU免除（月{{amount}}節約）",
+            "mauAdded": "+{{extra}} 超過MAU（月{{amount}}）",
+            "perCheckSavingsNote": "ここでは1回ごと課金の方が月{{amount}}お得です。1人あたり月{{equalAt}}回で同額になり、{{cheaperFrom}}回目以降はアクティブユーザー課金が最安です。",
+            "tieNote": "無料枠内では1人あたり月{{equalAt}}回で同額です。{{cheaperFrom}}回目以降、または超過MAUが発生する規模ではアクティブユーザー課金がお得です。",
+            "passwordlessLine": "パスキー・マジックリンク・SSOのみ（{{people}}人）: 月{{amount}}"
+        },
+        "explainer": {
+            "heading": "アクティブユーザーの課金方法",
+            "mauTitle": "1. パスワードレス MAU",
+            "mauBody": "パスキー、マジックリンク、OIDC、TOTPでログインするユニークユーザー。全プラン月{{people}}人まで無料、超過分は1人月{{price}}。",
+            "activeUserTitle": "2. HumanID アクティブユーザー",
+            "activeUserBody": "1人あたり月{{price}}でその月のHumanID認証が無制限。対象ユーザーのSmartAccess超過MAU料金も自動で免除されます。",
+            "perCheckTitle": "3. HumanID 都度課金",
+            "perCheckBody": "完了した認証1回につき{{price}}。月1〜2回程度の利用に最適で、{{equalAt}}回でアクティブユーザー課金と同額になります。"
+        },
+        "scenarios": {
+            "title": "月{{people}}人の損益分岐比較（{{plan}}）",
+            "checksHeader": "回数 / 人",
+            "bestHeader": "最適な方式",
+            "winnerActive": "アクティブユーザー",
+            "winnerPerCheck": "都度課金",
+            "winnerTie": "同額"
         }
     }
 }
