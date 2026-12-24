@@ -14835,7 +14835,13 @@
             "mauAdded": "+{{extra}} 超额 MAU（{{amount}}/月）",
             "perCheckSavingsNote": "在此场景下按次计费每月省 {{amount}}。所有方案在每人每月 {{equalAt}} 次时费用相同，从第 {{cheaperFrom}} 次起按活跃用户更划算。",
             "tieNote": "在免费额度内，每人每月 {{equalAt}} 次时两者相同；从第 {{cheaperFrom}} 次起或超出免费人数时，按活跃用户更划算。",
-            "passwordlessLine": "仅通行密钥、魔法链接或 SSO（{{people}} 人）：{{amount}}/月"
+            "passwordlessLine": "仅通行密钥、魔法链接或 SSO（{{people}} 人）：{{amount}}/月",
+            "autoBadge": "自动",
+            "autoEnable": "自动选择最佳方案",
+            "autoSwitched": "已自动切换为 {{plan}} —— 当前用量下月度总费用最低。",
+            "upgradePrompt": "当前用量下 {{plan}} 每月可省 {{amount}}。",
+            "switchAction": "切换",
+            "planCommitNote": "包含 {{amount}}/月的可消费额度。"
         },
         "explainer": {
             "heading": "活跃用户如何计费",

@@ -69,9 +69,46 @@
     }
 }
 
+@keyframes promo-price-pop-a {
+    0% {
+        opacity: 0.72;
+        transform: translateY(-1px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes promo-price-pop-b {
+    0% {
+        opacity: 0.72;
+        transform: translateY(-1px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.promo-price-pulse-a {
+    display: inline-block;
+    animation: promo-price-pop-a 200ms ease-out;
+}
+
+.promo-price-pulse-b {
+    display: inline-block;
+    animation: promo-price-pop-b 200ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .promo-bar__fill {
         transition: none;
+    }
+
+    .promo-price-pulse-a,
+    .promo-price-pulse-b {
+        animation: none;
     }
 }
 

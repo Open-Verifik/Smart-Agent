@@ -127,6 +127,18 @@ export const SMART_ACCESS_PEOPLE_PRESETS = [500, 1_000, 10_000, 50_000, 75_000] 
 export const SMART_ACCESS_CHECKS_PRESETS = [1, 2, 3, 5, 8, 20] as const;
 export const SMART_ACCESS_SCENARIO_CHECKS = [1, 2, 3, 5, 10] as const;
 
+/** Default monthly plan fees (USD) mirrored by `/pricing`; overridden live when API fees load. */
+export const DEFAULT_SMART_ACCESS_MONTHLY_FEES: Record<UnifiedPlanTier, number> = {
+    payg: 0,
+    basic: 129,
+    plus: 299,
+    business: 649,
+    enterprise: 1_300,
+};
+
+/** Evenly-spaced slider breakpoints so every tier transition is easy to feel while dragging. */
+export const SMART_ACCESS_PEOPLE_BREAKPOINTS = [100, 1_000, 5_000, 10_000, 50_000, 100_000] as const;
+
 export interface SmartAccessTotalEstimate {
     tier: UnifiedPlanTier;
     people: number;
@@ -182,4 +194,104 @@ export const estimateSmartAccessTotal = (
         cheaper,
         savings: toCents(Math.abs(activeUserTotal - perCheckTotal)),
     };
+};
+
+export interface BestSmartAccessTierResult {
+    tier: UnifiedPlanTier;
+    estimate: SmartAccessTotalEstimate;
+    monthlyFee: number;
+    /** True effective monthly bill (`max(planMonthlyFee, min(activeUser, perCheck))`) because fees return 1:1 as credits. */
+    effectiveTotal: number;
+    paygEffectiveTotal: number;
+    savingsVsPayg: number;
+}
+
+/**
+ * Selects the tier with the lowest effective monthly bill at the given volume.
+ * Ties break toward the higher tier (lower unit rates on every other product, same monthly bill).
+ */
+export const resolveBestTierForSmartAccess = (
+    people: number,
+    signInsPerPerson: number,
+    monthlyFees?: Partial<Record<UnifiedPlanTier, number>> | null
+): BestSmartAccessTierResult => {
+    const feeFor = (tier: UnifiedPlanTier): number =>
+        Math.max(0, toCount(monthlyFees?.[tier] ?? DEFAULT_SMART_ACCESS_MONTHLY_FEES[tier] ?? 0));
+
+    const paygEstimate = estimateSmartAccessTotal(people, signInsPerPerson, 'payg');
+    const paygUsage = Math.min(paygEstimate.activeUserTotal, paygEstimate.perCheckTotal);
+    const paygEffectiveTotal = toCents(Math.max(feeFor('payg'), paygUsage));
+
+    let best: {
+        tier: UnifiedPlanTier;
+        estimate: SmartAccessTotalEstimate;
+        monthlyFee: number;
+        effectiveTotal: number;
+    } | null = null;
+
+    for (const tier of SMART_ACCESS_PLAN_TIERS) {
+        const estimate = tier === 'payg' ? paygEstimate : estimateSmartAccessTotal(people, signInsPerPerson, tier);
+        const monthlyFee = feeFor(tier);
+        const usageTotal = Math.min(estimate.activeUserTotal, estimate.perCheckTotal);
+        const effectiveTotal = toCents(Math.max(monthlyFee, usageTotal));
+
+        if (!best || effectiveTotal <= best.effectiveTotal) {
+            best = { tier, estimate, monthlyFee, effectiveTotal };
+        }
+    }
+
+    const winner = best!;
+    return {
+        ...winner,
+        paygEffectiveTotal,
+        savingsVsPayg: toCents(Math.max(0, paygEffectiveTotal - winner.effectiveTotal)),
+    };
+};
+
+const clamp = (value: number, min: number, max: number): number => Math.max(min, Math.min(max, value));
+
+const roundPeopleValue = (raw: number): number => {
+    const min = SMART_ACCESS_PEOPLE_BREAKPOINTS[0];
+    const max = SMART_ACCESS_PEOPLE_BREAKPOINTS[SMART_ACCESS_PEOPLE_BREAKPOINTS.length - 1];
+    const clamped = clamp(raw, min, max);
+    const step = clamped < 500 ? 50 : 100;
+    return clamp(Math.round(clamped / step) * step, min, max);
+};
+
+/**
+ * Maps a slider track position (`0..100`) to a people count using evenly spaced bands across
+ * `SMART_ACCESS_PEOPLE_BREAKPOINTS` (`100 → 1k → 5k → 10k → 50k → 100k`).
+ */
+export const sliderPositionToPeople = (position: number): number => {
+    const bp = SMART_ACCESS_PEOPLE_BREAKPOINTS;
+    if (!Number.isFinite(position)) return bp[0];
+    const clamped = clamp(position, 0, 100);
+    const bands = bp.length - 1;
+    const bandSize = 100 / bands;
+    const bandIndex = Math.min(bands - 1, Math.floor(clamped / bandSize));
+    const localT = (clamped - bandIndex * bandSize) / bandSize;
+    const raw = bp[bandIndex] + localT * (bp[bandIndex + 1] - bp[bandIndex]);
+    return roundPeopleValue(raw);
+};
+
+/**
+ * Inverse of `sliderPositionToPeople`: maps a people count onto `0..100` along the piecewise-linear curve.
+ */
+export const peopleToSliderPosition = (people: number): number => {
+    const bp = SMART_ACCESS_PEOPLE_BREAKPOINTS;
+    if (!Number.isFinite(people)) return 0;
+    const clamped = clamp(people, bp[0], bp[bp.length - 1]);
+    const bands = bp.length - 1;
+    const bandSize = 100 / bands;
+
+    for (let i = 0; i < bands; i++) {
+        const start = bp[i];
+        const end = bp[i + 1];
+        if (clamped <= end) {
+            const localT = (clamped - start) / (end - start);
+            return Math.round((i * bandSize + localT * bandSize) * 100) / 100;
+        }
+    }
+
+    return 100;
 };

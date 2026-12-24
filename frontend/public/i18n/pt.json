@@ -14835,7 +14835,13 @@
             "mauAdded": "+{{extra}} MAU extra ({{amount}}/mês)",
             "perCheckSavingsNote": "Por verificação economiza {{amount}} por mês aqui. Ambos custam igual em {{equalAt}} verificações por pessoa ao mês, e por usuário ativo fica mais barato a partir da {{cheaperFrom}}ª.",
             "tieNote": "As duas opções custam o mesmo em {{equalAt}} verificações por pessoa ao mês (dentro da cota gratuita). Por usuário ativo fica mais barato a partir da {{cheaperFrom}}ª, ou antes se houver MAU extra.",
-            "passwordlessLine": "Somente passkeys, links mágicos ou SSO ({{people}} pessoas): {{amount}}/mês"
+            "passwordlessLine": "Somente passkeys, links mágicos ou SSO ({{people}} pessoas): {{amount}}/mês",
+            "autoBadge": "Auto",
+            "autoEnable": "Escolher melhor plano",
+            "autoSwitched": "Ajustado automaticamente para {{plan}}: menor total mensal para este volume.",
+            "upgradePrompt": "{{plan}} economiza {{amount}}/mês neste volume.",
+            "switchAction": "Trocar",
+            "planCommitNote": "Inclui {{amount}}/mês em créditos utilizáveis."
         },
         "explainer": {
             "heading": "Como os usuários ativos são cobrados",
