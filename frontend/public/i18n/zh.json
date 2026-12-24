@@ -11315,7 +11315,6 @@
             "subtitle": "用摄像头扫描身份证件，判断它是否为真实的实体证件。",
             "stepScan": "扫描",
             "stepResult": "结果",
-            "scanTitle": "实时扫描",
             "scanHelp": "将证件放在取景框内，系统会自动拍照。",
             "reviewTitle": "照片清晰吗？",
             "reviewHelp": "请确认证件完整可见且容易辨认。",
@@ -11332,7 +11331,7 @@
             "scanAnother": "扫描其他证件",
             "foolTitle": "试着骗过它",
             "foolHelp": "先用真实证件测试，再尝试以下方法。",
-            "billingNote": "每次扫描按一份证件计费，包含全部四项检查。此演示不会保存照片。",
+            "billingNote": "每一面单独检查。正面运行全部四项检查，背面没有头像，因此运行三项。此演示不会保存照片。",
             "fool": {
                 "screen": "扫描手机或电脑屏幕上的证件。",
                 "print": "扫描复印件或彩色打印件。",
@@ -11374,7 +11373,16 @@
                     "description": "发送证件照片并通过 API 获取结果。",
                     "badge": "POST"
                 }
-            }
+            },
+            "scanFrontTitle": "扫描正面",
+            "scanBackTitle": "扫描背面",
+            "front": "正面",
+            "back": "背面",
+            "reviewTitleBoth": "两张照片都清晰吗？",
+            "addBack": "添加背面",
+            "skipBack": "不添加背面，继续",
+            "checkBoth": "检查两面",
+            "sidesAria": "证件的两面"
         },
         "humanidCreate": {
             "headerTitle": "创建 HumanID",
