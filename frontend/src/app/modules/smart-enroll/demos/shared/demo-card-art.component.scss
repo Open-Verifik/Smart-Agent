@@ -1,0 +1,398 @@
+/* One story per card, told in a six second loop. Without animation the last frame is shown. */
+:host {
+    --art-line: rgb(120 113 108);
+    --art-soft: rgb(214 211 209);
+    --art-panel: rgb(255 255 255);
+    --art-edge: rgb(231 229 228);
+    --art-accent: rgb(37 99 235);
+    --art-accent-2: rgb(79 70 229);
+    --art-ok: rgb(5 150 105);
+    --art-loop: 6s;
+
+    display: block;
+    background: linear-gradient(135deg, rgb(239 246 255) 0%, rgb(238 242 255) 55%, rgb(245 243 255) 100%);
+}
+
+:host-context(.dark) {
+    --art-line: rgb(168 162 158);
+    --art-soft: rgb(71 85 105);
+    --art-panel: rgb(17 24 39);
+    --art-edge: rgb(51 65 85);
+    --art-accent: rgb(96 165 250);
+    --art-accent-2: rgb(129 140 248);
+    --art-ok: rgb(52 211 153);
+
+    background: linear-gradient(135deg, rgb(30 41 59 / 0.7) 0%, rgb(30 27 75 / 0.55) 100%);
+}
+
+svg {
+    display: block;
+    width: 100%;
+    height: 132px;
+}
+
+.panel {
+    fill: var(--art-panel);
+    stroke: var(--art-edge);
+    stroke-width: 1.5;
+}
+
+.token {
+    fill: var(--art-accent);
+}
+
+.token ~ g .stroke,
+.token ~ g .lock-body {
+    stroke: #fff;
+}
+
+.token ~ .ink,
+.token ~ g .ink {
+    fill: rgb(255 255 255 / 0.85);
+}
+
+.chip {
+    fill: var(--art-panel);
+    stroke: var(--art-edge);
+    stroke-width: 2;
+}
+
+.face,
+.stroke,
+.finder,
+.focus,
+.link {
+    fill: none;
+    stroke: var(--art-line);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.face {
+    stroke: var(--art-accent);
+}
+
+.lock-body {
+    fill: none;
+    stroke: var(--art-line);
+    stroke-width: 2.5;
+}
+
+.shackle {
+    transform-origin: 6px -2px;
+    animation: art-unlock var(--art-loop) ease-in-out infinite;
+}
+
+.ink {
+    fill: var(--art-accent-2);
+}
+
+.finder {
+    stroke: var(--art-accent-2);
+}
+
+.line {
+    fill: var(--art-line);
+}
+
+.line--soft,
+.hidden-line {
+    fill: var(--art-soft);
+}
+
+.portrait {
+    fill: rgb(59 130 246 / 0.12);
+}
+
+.focus {
+    stroke: var(--art-accent);
+    stroke-dasharray: 5 5;
+}
+
+.link {
+    stroke: var(--art-accent);
+    stroke-dasharray: 1;
+    animation: art-draw var(--art-loop) ease-out infinite;
+}
+
+.ok circle {
+    fill: var(--art-ok);
+}
+
+.ok path {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.scan {
+    fill: var(--art-accent);
+    opacity: 0;
+    animation: art-scan-down var(--art-loop) ease-in-out infinite;
+}
+
+.scan--wide {
+    animation-name: art-scan-across;
+}
+
+.flow circle {
+    fill: var(--art-accent);
+    opacity: 0;
+    animation: art-flow var(--art-loop) linear infinite;
+
+    &:nth-child(2) {
+        animation-delay: 0.25s;
+    }
+
+    &:nth-child(3) {
+        animation-delay: 0.5s;
+    }
+}
+
+.pulse {
+    fill: none;
+    stroke: var(--art-accent);
+    stroke-width: 2;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: art-pulse 3s ease-out infinite;
+}
+
+.pulse--late {
+    animation-delay: 1.5s;
+}
+
+.ring,
+.gauge,
+.gauge-track {
+    fill: none;
+    stroke: var(--art-ok);
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.ring,
+.gauge {
+    stroke-dasharray: 1;
+    animation: art-draw var(--art-loop) ease-out infinite;
+}
+
+.gauge-track {
+    stroke: var(--art-soft);
+}
+
+.score {
+    fill: var(--art-ok);
+    font: 700 15px/1 ui-sans-serif, system-ui, sans-serif;
+}
+
+.lens {
+    animation: art-lens var(--art-loop) ease-in-out infinite;
+}
+
+.lens-glass {
+    fill: rgb(59 130 246 / 0.14);
+    stroke: var(--art-accent);
+    stroke-width: 2.5;
+}
+
+.in1,
+.in2,
+.in3,
+.in4 {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: art-in1 var(--art-loop) ease-out infinite;
+}
+
+.grow {
+    transform-origin: left center;
+}
+
+.in2 {
+    animation-name: art-in2;
+}
+
+.in3 {
+    animation-name: art-in3;
+}
+
+.in4 {
+    animation-name: art-in4;
+}
+
+@mixin appear($name, $at) {
+    @keyframes #{$name} {
+        0%,
+        #{$at} {
+            opacity: 0;
+            transform: scale(0.4);
+        }
+
+        #{$at + 7%},
+        94% {
+            opacity: 1;
+            transform: none;
+        }
+
+        100% {
+            opacity: 0;
+            transform: none;
+        }
+    }
+}
+
+@include appear(art-in1, 34%);
+@include appear(art-in2, 44%);
+@include appear(art-in3, 54%);
+@include appear(art-in4, 64%);
+
+@keyframes art-scan-down {
+    0% {
+        opacity: 0;
+        transform: none;
+    }
+
+    4%,
+    26% {
+        opacity: 0.9;
+    }
+
+    15% {
+        transform: translateY(53px);
+    }
+
+    30% {
+        opacity: 0;
+        transform: none;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes art-scan-across {
+    0% {
+        opacity: 0;
+        transform: none;
+    }
+
+    4%,
+    26% {
+        opacity: 0.9;
+    }
+
+    15% {
+        transform: translateX(113px);
+    }
+
+    30% {
+        opacity: 0;
+        transform: none;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes art-flow {
+    0%,
+    22% {
+        opacity: 0;
+        transform: none;
+    }
+
+    26% {
+        opacity: 1;
+    }
+
+    36% {
+        opacity: 1;
+        transform: translateX(52px);
+    }
+
+    38%,
+    100% {
+        opacity: 0;
+        transform: translateX(52px);
+    }
+}
+
+@keyframes art-pulse {
+    0% {
+        opacity: 0.5;
+        transform: scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.5);
+    }
+}
+
+@keyframes art-draw {
+    0%,
+    20% {
+        stroke-dashoffset: 1;
+    }
+
+    60%,
+    94% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+    }
+
+    100% {
+        stroke-dashoffset: 0;
+        opacity: 0;
+    }
+}
+
+@keyframes art-unlock {
+    0%,
+    38% {
+        transform: none;
+    }
+
+    46%,
+    94% {
+        transform: rotate(38deg);
+    }
+
+    100% {
+        transform: none;
+    }
+}
+
+@keyframes art-lens {
+    0%,
+    100% {
+        transform: none;
+    }
+
+    30% {
+        transform: translate(26px, 6px);
+    }
+
+    60% {
+        transform: translate(8px, 26px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+    }
+
+    .scan,
+    .flow circle,
+    .pulse {
+        opacity: 0;
+    }
+}
