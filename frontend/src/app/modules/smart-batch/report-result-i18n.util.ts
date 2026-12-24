@@ -1,0 +1,167 @@
+/**
+ * Words for the label/value rows of a result table, applied only while drawing.
+ * The rows keep their original strings: exports and column keys use them, and
+ * stored server text is read elsewhere (e.g. to decide on a retry).
+ */
+
+export type TranslateFn = (key: string) => string;
+
+/** i18n id -> the labels it stands for, lowercased and without spaces. */
+const FIELD_ALIASES: Record<string, string[]> = {
+    documentNumber: ['documentnumber', 'documento', 'númerodedocumento'],
+    documentType: ['documenttype', 'tipodocumento', 'tipodedocumento'],
+    fullName: ['fullname', 'nombrecompleto'],
+    firstName: ['firstname', 'nombres'],
+    lastName: ['lastname', 'apellidos', 'apellido'],
+    arrayName: ['arrayname'],
+    name: ['name', 'nombre'],
+    dateOfBirth: ['dateofbirth', 'fechanacimiento'],
+    gender: ['gender'],
+    nationality: ['nationality'],
+    address: ['address'],
+    city: ['city', 'ciudad'],
+    country: ['country'],
+    department: ['department', 'departamento'],
+    municipality: ['municipality', 'municipio'],
+    email: ['email'],
+    phone: ['phone'],
+    status: ['status', 'estado'],
+    type: ['type', 'tipo'],
+    date: ['date', 'fecha'],
+    code: ['code'],
+    message: ['message'],
+    details: ['details'],
+    description: ['description'],
+    summary: ['summary'],
+    result: ['result'],
+    records: ['records'],
+    total: ['total'],
+    score: ['score'],
+    category: ['category'],
+    entity: ['entity', 'entidad'],
+    valid: ['valid'],
+    expirationDate: ['expirationdate', 'fechavencimiento', 'fechadevencimiento', 'vence', 'vencimiento'],
+    issueDate: ['issuedate', 'fechaexpedicion', 'expedida'],
+    isRequired: ['isrequired'],
+    hasRecord: ['hasrecord'],
+    citizen: ['citizen'],
+    legend: ['legend'],
+    antecedentes: ['antecedentes'],
+    sanciones: ['sanciones'],
+    instancias: ['instancias'],
+    delitos: ['delitos'],
+    inhabilidades: ['inhabilidades'],
+    plate: ['plate', 'placa', 'noplaca'],
+    brand: ['brand', 'marca'],
+    model: ['model', 'modelo'],
+    year: ['year', 'año'],
+    line: ['line', 'línea', 'linea'],
+    color: ['color'],
+    vehicle: ['vehicle', 'vehículo'],
+    vehicleClass: ['class', 'clase', 'clasevehiculo'],
+    serviceType: ['service', 'servicio'],
+    fuel: ['fuel', 'combustible', 'tipocombustible'],
+    body: ['carrocería', 'tipocarroceria'],
+    engine: ['motor', 'enginenumber'],
+    chassis: ['chasis', 'nochasis'],
+    registrationDate: ['registrationdate', 'fechamatrícula'],
+    vehicleStatus: ['estadovehículo'],
+    trafficAuthority: ['organismo', 'organismotránsito'],
+    liens: ['prendas', 'garantías'],
+    encumbrances: ['gravámenes'],
+    armored: ['blindado'],
+    dianValidation: ['validacióndian'],
+    requests: ['solicitudes'],
+    policy: ['póliza'],
+    validityStart: ['vigencia', 'vigenciadesde'],
+    insurer: ['aseguradora'],
+    certificate: ['certificado', 'certificatedownload'],
+    current: ['vigente'],
+    totalGeneral: ['totalgeneral'],
+    finesToPay: ['multasapagar'],
+    goodStanding: ['pazysalvo'],
+    suspended: ['suspendida'],
+    cancelled: ['cancelada'],
+    finesQueried: ['multasenconsulta'],
+    fines: ['multas'],
+    fine: ['multa'],
+    note: ['nota'],
+    resolution: ['resolución'],
+    ticketDate: ['fechacomparendo'],
+    debtStatus: ['estadocartera'],
+    amountDue: ['valorapagar'],
+    offender: ['infractor'],
+    infraction: ['infracción'],
+    totalAgreements: ['totalacuerdos'],
+    paymentAgreements: ['acuerdosdepago'],
+    agreement: ['acuerdo'],
+    claimsHistory: ['historialdesiniestros'],
+    totalClaims: ['totalsiniestros'],
+    claim: ['siniestro'],
+    fasecoldaCode: ['códigofasecolda'],
+    typology: ['tipología'],
+    transmission: ['transmisión', 'transmission'],
+    brakes: ['frenos'],
+    modelValues: ['valorespormodelo'],
+    value: ['valor'],
+    program: ['programa'],
+    title: ['title', 'título'],
+    certificationDate: ['fechadecertificación', 'certificationdate'],
+    signatureDate: ['fechadefirma'],
+    sex: ['sex', 'sexo'],
+    make: ['make', 'mark'],
+    vehicleType: ['vehicletype'],
+    typeOfService: ['servicetype', 'tiposervicio'],
+    expeditionDate: ['expeditiondate'],
+    hasRecords: ['hasrecords'],
+    truncated: ['…truncated'],
+};
+
+/** i18n id -> the whole values it stands for, lowercased. */
+const VALUE_ALIASES: Record<string, string[]> = {
+    recordNotFound: ['record not found.', 'record not found'],
+    ownersDontMatch: ['current_owners_dont_match'],
+    noFines: ['sin multas registradas'],
+    noFinesUnconfirmed: ['sin multas en consulta por placa; paz y salvo no confirmado en esta consulta'],
+    noAgreements: ['sin acuerdos registrados'],
+    noClaimsHistory: ['sin historial registrado'],
+    noClaims: ['sin siniestros registrados'],
+    yes: ['sí'],
+    no: ['no'],
+    expiredOrLast: ['no (vencida o última registrada)'],
+    fieldsOmitted: ['additional fields omitted'],
+};
+
+const invert = (table: Record<string, string[]>): Map<string, string> =>
+    new Map(Object.entries(table).flatMap(([id, aliases]) => aliases.map((alias) => [alias, id] as const)));
+
+const FIELD_IDS = invert(FIELD_ALIASES);
+const VALUE_IDS = invert(VALUE_ALIASES);
+
+/** Joiners used by flattened paths and by the step presenters. */
+const LABEL_SEPARATORS = /( › | — | · )/;
+
+const translated = (translate: TranslateFn, key: string, fallback: string): string => {
+    const text = translate(key);
+    return text && text !== key ? text : fallback;
+};
+
+const translatePart = (part: string, translate: TranslateFn): string => {
+    const numbered = /^(.*?)( \d+)$/.exec(part);
+    const word = numbered ? numbered[1] : part;
+    const id = FIELD_IDS.get(word.toLowerCase().replace(/\s+/g, ''));
+    if (!id) return part;
+    return translated(translate, `smartReport.resultField.${id}`, word) + (numbered?.[2] ?? '');
+};
+
+/** Unknown words stay as they are: result keys are open-ended. */
+export const translateResultLabel = (label: string, translate: TranslateFn): string =>
+    String(label ?? '')
+        .split(LABEL_SEPARATORS)
+        .map((part, index) => (index % 2 ? part : translatePart(part, translate)))
+        .join('');
+
+export const translateResultValue = (value: string, translate: TranslateFn): string => {
+    const id = VALUE_IDS.get(String(value ?? '').trim().toLowerCase());
+    return id ? translated(translate, `smartReport.resultValue.${id}`, value) : value;
+};

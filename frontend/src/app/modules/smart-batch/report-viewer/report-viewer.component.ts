@@ -43,6 +43,7 @@ import { SmartReportAgentKitComponent } from '../agent-kit/smart-report-agent-ki
 import { SmartReportKitContext } from '../agent-kit/smart-report-kit-builders.util';
 import { extractRequiredFieldsFromConfig } from '../batch-required-fields.util';
 import { ReportBuilderPreviewDataService } from '../report-builder-preview-data.service';
+import { translateResultLabel, translateResultValue } from '../report-result-i18n.util';
 import { SendSampleModalComponent } from '../report-builder/send-sample-modal/send-sample-modal.component';
 import { applyTextCase, isReportTextCase } from '../report-text-case.util';
 import {
@@ -798,7 +799,13 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
             },
         ];
         fieldLabels.forEach((label) => {
-            colDefs.push({ field: label, headerName: label, minWidth: 130, flex: 1 });
+            colDefs.push({
+                field: label,
+                headerName: this.resultLabel(label),
+                valueFormatter: (cell) => this.resultValue(cell.value),
+                minWidth: 130,
+                flex: 1,
+            });
         });
         return colDefs;
     }
@@ -995,7 +1002,7 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
 
     private _getStepLabel(step: BatchStep): string {
         const feature = step.appFeature as { name?: string; code?: string };
-        return feature?.name || feature?.code || `Step ${step.sequence}`;
+        return feature?.name || feature?.code || `${this._transloco.translate('smartReport.step')} ${step.sequence}`;
     }
 
     onStepBlocksDrop(event: CdkDragDrop<StepBlockDescriptor[]>): void {
@@ -1013,6 +1020,15 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
         featureCode?: string | null
     ): { label: string; value: string }[] {
         return getStepDisplayFields({ featureCode: featureCode ?? undefined }, data);
+    }
+
+    /** Result rows keep their original strings; these only change what is drawn. */
+    resultLabel(label: string): string {
+        return translateResultLabel(label, (key) => this._transloco.translate(key));
+    }
+
+    resultValue(value: string): string {
+        return translateResultValue(value, (key) => this._transloco.translate(key));
     }
 
     /** Format object as pretty-printed JSON for display */

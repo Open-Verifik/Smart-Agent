@@ -111,7 +111,7 @@ export class BatchDashboardComponent implements OnInit {
                 const feature = step.appFeature as any;
                 return {
                     sequence: step.sequence,
-                    name: feature?.name || feature?.code || 'Unknown',
+                    name: feature?.name || feature?.code || this._transloco.translate('batchDashboard.unknownStepName'),
                     url: feature?.url || '',
                     price: feature?.price || feature?.smartCheckPrice || 0,
                     enabled: step.enabled,

@@ -6731,10 +6731,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this.selectedLayoutSectionId.set(nextSections[0]?.id ?? null);
         this.selectedLayoutSectionIds.set(nextSections[0] ? [nextSections[0].id] : []);
         this._preferCompactFormatBar();
-        const msg =
-            this._editorLang() === 'en'
-                ? 'Ungrouped into free-form blocks — every text, card, and table is now independently editable (Ctrl+Z to undo).'
-                : 'Plantilla desagrupada a diseño libre — ahora puedes editar cada texto, tarjeta y tabla por separado (Ctrl+Z para deshacer).';
+        const msg = this._transloco.translate('visitaGuide.layoutUngrouped');
         this._snack.open(msg, undefined, { duration: 4500 });
     }
 
@@ -9519,13 +9516,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
         const section = this.layoutSections().find((s) => s.id === targetId);
         if (!section || (section.type !== 'keyValueGrid' && section.type !== 'dataTable')) {
-            this._snack.open('Selecciona un bloque de datos para formatear', undefined, { duration: 2500 });
+            this._snack.open(this._transloco.translate('visitaGuide.smartFormatSelectBlock'), undefined, { duration: 2500 });
             return;
         }
 
         this._pushLayoutUndo();
         this._applySmartFormatToSection(section.id);
-        this._snack.open('Formato inteligente aplicado al bloque', undefined, { duration: 2500 });
+        this._snack.open(this._transloco.translate('visitaGuide.smartFormatBlockApplied'), undefined, { duration: 2500 });
     }
 
     smartFormatAllSections(): void {
@@ -9533,7 +9530,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             (s) => s.type === 'keyValueGrid' || s.type === 'dataTable'
         );
         if (!dataSections.length) {
-            this._snack.open('No hay bloques de datos para formatear', undefined, { duration: 2500 });
+            this._snack.open(this._transloco.translate('visitaGuide.smartFormatNoBlocks'), undefined, { duration: 2500 });
             return;
         }
 
@@ -9541,7 +9538,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         for (const s of dataSections) {
             this._applySmartFormatToSection(s.id);
         }
-        this._snack.open(`Formato inteligente aplicado a ${dataSections.length} bloques`, undefined, {
+        this._snack.open(this._transloco.translate('visitaGuide.smartFormatBlocksApplied', { count: dataSections.length }), undefined, {
             duration: 2500,
         });
     }

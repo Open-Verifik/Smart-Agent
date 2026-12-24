@@ -617,7 +617,7 @@ export class CreateBatchComponent implements OnInit {
             this.csvParseWarnings.set(warnings);
             this.validateAllData(mergedColumns, mergedRows);
         } catch (err) {
-            this.parseError.set(err instanceof Error ? err.message : 'Failed to parse file.');
+            this.parseError.set(err instanceof Error ? err.message : this._transloco.translate('createBatch.errorParseFile'));
         } finally {
             this.isParsingFiles.set(false);
         }
@@ -631,7 +631,7 @@ export class CreateBatchComponent implements OnInit {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = (e) => resolve(String(e.target?.result ?? ''));
-            reader.onerror = () => reject(new Error('Failed to read file.'));
+            reader.onerror = () => reject(new Error(this._transloco.translate('createBatch.errorReadFile')));
             reader.readAsText(file);
         });
     }
@@ -642,9 +642,9 @@ export class CreateBatchComponent implements OnInit {
             reader.onload = (e) => {
                 const result = e.target?.result;
                 if (result instanceof ArrayBuffer) resolve(result);
-                else reject(new Error('Failed to read Excel file.'));
+                else reject(new Error(this._transloco.translate('createBatch.errorReadExcel')));
             };
-            reader.onerror = () => reject(new Error('Failed to read Excel file.'));
+            reader.onerror = () => reject(new Error(this._transloco.translate('createBatch.errorReadExcel')));
             reader.readAsArrayBuffer(file);
         });
     }
@@ -654,7 +654,7 @@ export class CreateBatchComponent implements OnInit {
         if (extension === 'csv') return this.parseCsvFileForMerge(file);
         if (extension === 'jsonl') return this.parseJsonlFileForMerge(file);
         if (extension === 'xlsx' || extension === 'xls') return this.parseXlsxFileForMerge(file);
-        throw new Error(`Unsupported file format: .${extension}`);
+        throw new Error(this._transloco.translate('createBatch.errorUnsupportedFormat', { extension }));
     }
 
     private async parseCsvFileForMerge(file: File): Promise<ParsedBatchFileResult> {
@@ -664,11 +664,11 @@ export class CreateBatchComponent implements OnInit {
             .map((line) => line.replace(/\r$/, ''))
             .filter((line) => line.trim());
 
-        if (lines.length < 2) throw new Error('CSV must have a header row and at least one data row.');
+        if (lines.length < 2) throw new Error(this._transloco.translate('createBatch.errorCsvNeedsRows'));
 
         const { delimiter } = detectBestCsvDelimiter(lines);
         const headers = parseCSVLine(lines[0], delimiter);
-        if (!headers.some((h) => h.trim())) throw new Error('CSV header row is empty or invalid.');
+        if (!headers.some((h) => h.trim())) throw new Error(this._transloco.translate('createBatch.errorCsvHeader'));
 
         const rows: Record<string, unknown>[] = [];
         let skippedRowCount = 0;
@@ -700,7 +700,7 @@ export class CreateBatchComponent implements OnInit {
         const result = await this.readFileAsArrayBuffer(file);
         const workbook = XLSX.read(result, { type: 'array' });
         const firstSheet = workbook.SheetNames[0];
-        if (!firstSheet) throw new Error('The workbook has no sheets.');
+        if (!firstSheet) throw new Error(this._transloco.translate('createBatch.errorNoSheets'));
 
         const sheet = workbook.Sheets[firstSheet];
         const matrix = XLSX.utils.sheet_to_json(sheet, {
@@ -708,10 +708,10 @@ export class CreateBatchComponent implements OnInit {
             defval: '',
         }) as unknown[][];
         const { rows: grid } = sanitizeMatrix(matrix);
-        if (grid.length < 2) throw new Error('Excel must have a header row and at least one data row.');
+        if (grid.length < 2) throw new Error(this._transloco.translate('createBatch.errorExcelNeedsRows'));
 
         const headerRow = grid[0].map((c) => String(c ?? '').trim());
-        if (!headerRow.some((h) => h)) throw new Error('Excel header row is empty or invalid.');
+        if (!headerRow.some((h) => h)) throw new Error(this._transloco.translate('createBatch.errorExcelHeader'));
 
         const objects: Record<string, unknown>[] = grid.slice(1).map((cells) => {
             const row: Record<string, unknown> = {};
@@ -726,7 +726,7 @@ export class CreateBatchComponent implements OnInit {
     private async parseJsonlFileForMerge(file: File): Promise<ParsedBatchFileResult> {
         const text = await this.readFileAsText(file);
         const lines = text.split('\n').filter((line) => line.trim());
-        if (lines.length === 0) throw new Error('JSONL file is empty.');
+        if (lines.length === 0) throw new Error(this._transloco.translate('createBatch.errorJsonlEmpty'));
 
         const rows: Record<string, unknown>[] = [];
         const allKeys = new Set<string>();
@@ -787,14 +787,14 @@ export class CreateBatchComponent implements OnInit {
                     .filter((line) => line.trim());
 
                 if (lines.length < 2) {
-                    this.parseError.set('CSV must have a header row and at least one data row.');
+                    this.parseError.set(this._transloco.translate('createBatch.errorCsvNeedsRows'));
                     return;
                 }
 
                 const { delimiter } = detectBestCsvDelimiter(lines);
                 const headers = parseCSVLine(lines[0], delimiter);
                 if (!headers.some((h) => h.trim())) {
-                    this.parseError.set('CSV header row is empty or invalid.');
+                    this.parseError.set(this._transloco.translate('createBatch.errorCsvHeader'));
                     return;
                 }
 
@@ -818,7 +818,7 @@ export class CreateBatchComponent implements OnInit {
                 const { fieldOrder, rows: sanitized } = sanitizePapaObjectRows(rows, headers);
                 if (sanitized.length === 0) {
                     this.parseError.set(
-                        'CSV has no data rows. Remove leading or trailing empty rows, or fill in at least one row.'
+                        this._transloco.translate('createBatch.errorCsvNoData')
                     );
                     this.previewColumns.set(fieldOrder);
                     this.parsedRows.set([]);
@@ -842,7 +842,7 @@ export class CreateBatchComponent implements OnInit {
                 );
                 this.applyConfiguredFieldFilterAndContinue(fieldOrder, sanitized, csvWarnings);
             } catch (err) {
-                this.parseError.set('Failed to parse CSV file.');
+                this.parseError.set(this._transloco.translate('createBatch.errorParseCsv'));
             }
         };
         reader.readAsText(file);
@@ -1008,13 +1008,13 @@ export class CreateBatchComponent implements OnInit {
             try {
                 const result = e.target?.result;
                 if (!result || !(result instanceof ArrayBuffer)) {
-                    this.parseError.set('Failed to read Excel file.');
+                    this.parseError.set(this._transloco.translate('createBatch.errorReadExcel'));
                     return;
                 }
                 const workbook = XLSX.read(result, { type: 'array' });
                 const firstSheet = workbook.SheetNames[0];
                 if (!firstSheet) {
-                    this.parseError.set('The workbook has no sheets.');
+                    this.parseError.set(this._transloco.translate('createBatch.errorNoSheets'));
                     return;
                 }
                 const sheet = workbook.Sheets[firstSheet];
@@ -1024,7 +1024,7 @@ export class CreateBatchComponent implements OnInit {
                 }) as unknown[][];
                 const { rows: grid } = sanitizeMatrix(matrix);
                 if (grid.length < 2) {
-                    this.parseError.set('Excel must have a header row and at least one data row.');
+                    this.parseError.set(this._transloco.translate('createBatch.errorExcelNeedsRows'));
                     this.previewColumns.set([]);
                     this.parsedRows.set([]);
                     this.validationResult.set(null);
@@ -1032,7 +1032,7 @@ export class CreateBatchComponent implements OnInit {
                 }
                 const headerRow = grid[0].map((c) => String(c ?? '').trim());
                 if (!headerRow.some((h) => h)) {
-                    this.parseError.set('Excel header row is empty or invalid.');
+                    this.parseError.set(this._transloco.translate('createBatch.errorExcelHeader'));
                     this.previewColumns.set([]);
                     this.parsedRows.set([]);
                     this.validationResult.set(null);
@@ -1049,7 +1049,7 @@ export class CreateBatchComponent implements OnInit {
                 const { fieldOrder, rows: sanitized } = sanitizePapaObjectRows(objects, headerRow);
                 if (sanitized.length === 0) {
                     this.parseError.set(
-                        'Excel has no data rows. Remove empty rows or fill in at least one data row.'
+                        this._transloco.translate('createBatch.errorExcelNoData')
                     );
                     this.previewColumns.set(fieldOrder);
                     this.parsedRows.set([]);
@@ -1058,7 +1058,7 @@ export class CreateBatchComponent implements OnInit {
                 }
                 this.applyConfiguredFieldFilterAndContinue(fieldOrder, sanitized, []);
             } catch {
-                this.parseError.set('Failed to parse Excel file.');
+                this.parseError.set(this._transloco.translate('createBatch.errorReadExcel'));
             }
         };
         reader.readAsArrayBuffer(file);
@@ -1072,7 +1072,7 @@ export class CreateBatchComponent implements OnInit {
                 const lines = text.split('\n').filter((line) => line.trim());
 
                 if (lines.length === 0) {
-                    this.parseError.set('JSONL file is empty.');
+                    this.parseError.set(this._transloco.translate('createBatch.errorJsonlEmpty'));
                     return;
                 }
 
@@ -1089,7 +1089,7 @@ export class CreateBatchComponent implements OnInit {
                 const { fieldOrder, rows: sanitized } = sanitizePapaObjectRows(rows, keyOrder);
                 if (sanitized.length === 0) {
                     this.parseError.set(
-                        'JSONL has no data rows. Remove empty lines or provide at least one object with at least one value.'
+                        this._transloco.translate('createBatch.errorJsonlNoData')
                     );
                     this.previewColumns.set(fieldOrder);
                     this.parsedRows.set([]);
@@ -1098,7 +1098,7 @@ export class CreateBatchComponent implements OnInit {
                 }
                 this.applyConfiguredFieldFilterAndContinue(fieldOrder, sanitized, []);
             } catch (err) {
-                this.parseError.set('Failed to parse JSONL file. Ensure each line is valid JSON.');
+                this.parseError.set(this._transloco.translate('createBatch.errorParseJsonl'));
             }
         };
         reader.readAsText(file);
@@ -1144,7 +1144,7 @@ export class CreateBatchComponent implements OnInit {
                 const feature = step.appFeature as any;
                 const deps: FeatureDependency[] = dependenciesAskedOfTheUser(step, config);
                 if (!deps.length) return;
-                const stepLabel = feature?.name || 'Unknown Step';
+                const stepLabel = feature?.name || this._transloco.translate('smartReport.unknownStep');
                 this.appendStepDependencyValidationErrors(
                     r,
                     rowIndex,
@@ -1314,7 +1314,7 @@ export class CreateBatchComponent implements OnInit {
                     rowIndex,
                     column: d.field,
                     type: 'missing',
-                    message: `"${d.field}" is required but empty`,
+                    message: this._transloco.translate('createBatch.requiredButEmpty', { field: d.field }),
                 });
             }
             this.appendEnumErrorIfAny(rowIndex, d, raw, stepName, errors, warnings);
@@ -1380,7 +1380,7 @@ export class CreateBatchComponent implements OnInit {
                     rowIndex,
                     column: d.field,
                     type: 'missing',
-                    message: `"${d.field}" is required but empty`,
+                    message: this._transloco.translate('createBatch.requiredButEmpty', { field: d.field }),
                 });
             }
             this.appendEnumErrorIfAny(rowIndex, d, raw, stepName, errors, warnings);
@@ -1461,7 +1461,7 @@ export class CreateBatchComponent implements OnInit {
         const fields: RequiredField[] = dependenciesAskedOfTheUser(step, this.configuration()).map((dep) => ({
             field: dep.field,
             required: Boolean(dep.required),
-            stepName: feature?.name || 'Unknown Step',
+            stepName: feature?.name || this._transloco.translate('smartReport.unknownStep'),
             stepSequence: step.sequence,
             enumValues: dep.enum || undefined,
             type: dep.type || 'string',
@@ -1476,7 +1476,7 @@ export class CreateBatchComponent implements OnInit {
         const autoFilledFields = autoFilledFieldsForStep(step, this.configuration());
         const baseView = {
             sequence: step.sequence,
-            name: feature?.name || 'Unknown Step',
+            name: feature?.name || this._transloco.translate('smartReport.unknownStep'),
             code: feature?.code || '',
             enabled: step.enabled !== false,
             autoFilledFields,
@@ -1512,26 +1512,17 @@ export class CreateBatchComponent implements OnInit {
     }
 
     autoFilledLabel(): string {
-        return (this._transloco.getActiveLang() || 'en').toLowerCase().startsWith('es')
-            ? 'Completado automáticamente'
-            : 'Auto-filled automatically';
+        return this._transloco.translate('quickValidate.autoFilled');
     }
 
     autoFilledBadgeText(item: StepAutoFilledField): string {
-        const isEs = (this._transloco.getActiveLang() || 'en').toLowerCase().startsWith('es');
         if (item.source === 'default') {
-            return isEs ? `Predeterminado: ${item.defaultValue}` : `Default: ${item.defaultValue}`;
+            return this._transloco.translate('quickValidate.badgeDefault', { value: item.defaultValue });
         }
-        const steps = item.fromSteps ?? [];
-        if (steps.length === 1) {
-            return isEs ? `Automático desde Paso ${steps[0]}` : `Auto-filled from Step ${steps[0]}`;
-        }
-        if (steps.length > 1) {
-            return isEs
-                ? `Automático desde Paso ${steps[0]} (respaldo Paso ${steps.slice(1).join(', ')})`
-                : `Auto-filled from Step ${steps[0]} (fallback Step ${steps.slice(1).join(', ')})`;
-        }
-        return isEs ? 'Automático desde paso anterior' : 'Auto-filled from prior step';
+        const [step, ...fallback] = item.fromSteps ?? [];
+        if (step == null) return this._transloco.translate('quickValidate.badgeFromPrior');
+        if (!fallback.length) return this._transloco.translate('quickValidate.badgeFromStep', { step });
+        return this._transloco.translate('quickValidate.badgeFromSteps', { step, fallback: fallback.join(', ') });
     }
 
     /**

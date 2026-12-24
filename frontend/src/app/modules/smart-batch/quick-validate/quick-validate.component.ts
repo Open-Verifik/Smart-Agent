@@ -65,25 +65,26 @@ interface EndpointFieldsView {
     autoFilledFields: StepAutoFilledField[];
 }
 
-const KNOWN_FIELD_LABELS: Record<string, { en: string; es: string }> = {
-    documentType: { en: 'Document type', es: 'Tipo de documento' },
-    documentNumber: { en: 'Document number', es: 'Número de documento' },
-    plate: { en: 'License plate', es: 'Placa del vehículo' },
-    vin: { en: 'VIN / Chassis number', es: 'VIN / Número de chasis' },
-    fullName: { en: 'Full name', es: 'Nombre completo' },
-    firstSurname: { en: 'First surname', es: 'Primer apellido' },
-    date: { en: 'Expedition date (DD/MM/YYYY)', es: 'Fecha de expedición (DD/MM/AAAA)' },
-    dateOfBirth: { en: 'Date of birth', es: 'Fecha de nacimiento' },
-    expirationDate: { en: 'Expiration date', es: 'Fecha de expiración' },
-    city: { en: 'City', es: 'Ciudad' },
-};
+/** Fields with their own label under `quickValidate.field`. */
+const KNOWN_FIELD_LABELS = new Set([
+    'documentType',
+    'documentNumber',
+    'plate',
+    'vin',
+    'fullName',
+    'firstSurname',
+    'date',
+    'dateOfBirth',
+    'expirationDate',
+    'city',
+]);
 
-const KNOWN_FIELD_PLACEHOLDERS: Record<string, { en: string; es: string }> = {
-    documentNumber: { en: 'e.g. 1032386359', es: 'Ej. 1032386359' },
-    plate: { en: 'e.g. ABC123', es: 'Ej. ABC123' },
-    vin: { en: 'e.g. JM8KE2W72J0420517', es: 'Ej. JM8KE2W72J0420517' },
-    fullName: { en: 'e.g. Juan Pérez Gómez', es: 'Ej. Juan Pérez Gómez' },
-    date: { en: 'DD/MM/YYYY', es: 'DD/MM/AAAA' },
+/** Sample value shown after "e.g." in the field's placeholder. */
+const FIELD_EXAMPLES: Record<string, string> = {
+    documentNumber: '1032386359',
+    plate: 'ABC123',
+    vin: 'JM8KE2W72J0420517',
+    fullName: 'Juan Pérez Gómez',
 };
 
 @Component({
@@ -379,27 +380,25 @@ export class QuickValidateComponent implements OnInit, OnDestroy {
     }
 
     fieldErrorMessage(field: BatchRequiredField): string {
-        const isEs = this._isSpanish();
         const label = this.fieldLabel(field);
         if (field.enumValues?.length) {
-            return isEs ? `Selecciona una opción para ${label}.` : `Please select an option for ${label}.`;
+            return this._t('selectOption', { label });
         }
-        return isEs ? `Ingresa ${label.toLowerCase()} para continuar.` : `Please enter ${label.toLowerCase()} to continue.`;
+        return this._t('enterToContinue', { label: label.toLowerCase() });
     }
 
     selectPlaceholder(): string {
-        return this._isSpanish() ? 'Selecciona una opción...' : 'Select an option...';
+        return this._t('selectPlaceholder');
     }
 
     fieldPlaceholder(field: BatchRequiredField): string {
-        const preset = KNOWN_FIELD_PLACEHOLDERS[field.field];
-        if (preset) return this._isSpanish() ? preset.es : preset.en;
-        return field.field;
+        if (field.field === 'date') return this._t('datePlaceholder');
+        const value = FIELD_EXAMPLES[field.field];
+        return value ? this._t('example', { value }) : field.field;
     }
 
     fieldLabel(field: BatchRequiredField): string {
-        const known = KNOWN_FIELD_LABELS[field.field];
-        if (known) return this._isSpanish() ? known.es : known.en;
+        if (KNOWN_FIELD_LABELS.has(field.field)) return this._t(`field.${field.field}`);
         const cleaned = stripInlineMarkdown(field.description);
         if (cleaned && cleaned.length <= 54) return cleaned.replace(/\.$/, '');
         return field.field;
@@ -420,67 +419,47 @@ export class QuickValidateComponent implements OnInit, OnDestroy {
     pipelineSummaryText(): string {
         const steps = this.endpointFieldsViews().length;
         const userFields = this.requiredFields().length;
-        const autoFilled = this.autoFilledParamCount();
-        if (this._isSpanish()) {
-            if (autoFilled > 0) {
-                return `${steps} consultas · Solo ingresas ${userFields} ${userFields === 1 ? 'campo' : 'campos'} — ${autoFilled} parámetros se completan automáticamente desde pasos previos.`;
-            }
-            return `${steps} consultas · Ingresas ${userFields} ${userFields === 1 ? 'campo' : 'campos'}.`;
-        }
-        if (autoFilled > 0) {
-            return `${steps} checks · You enter ${userFields} ${userFields === 1 ? 'field' : 'fields'} — ${autoFilled} downstream parameters are auto-filled automatically.`;
-        }
-        return `${steps} checks · You enter ${userFields} ${userFields === 1 ? 'field' : 'fields'}.`;
+        const auto = this.autoFilledParamCount();
+        const fields = this._t(userFields === 1 ? 'fieldCountOne' : 'fieldCountMany', { count: userFields });
+        return this._t(auto > 0 ? 'summaryAuto' : 'summary', { steps, fields, auto });
     }
 
     autoFilledLabel(): string {
-        return this._isSpanish() ? 'Completado automáticamente' : 'Auto-filled automatically';
+        return this._t('autoFilled');
     }
 
     autoFilledShortLabel(): string {
-        return this._isSpanish() ? 'Automático' : 'Auto-filled';
+        return this._t('autoFilledShort');
     }
 
     allCompatibleLabel(): string {
-        const count = this.compatibleStepCount();
-        const docType = this.documentTypeValue();
-        return this._isSpanish()
-            ? `Los ${count} pasos son compatibles con ${docType}`
-            : `All ${count} steps will run with ${docType}`;
+        return this._t('allCompatible', { count: this.compatibleStepCount(), documentType: this.documentTypeValue() });
     }
 
     someSkippedLabel(): string {
-        const skipped = this.incompatibleStepViews().length;
-        const ok = this.compatibleStepCount();
-        const docType = this.documentTypeValue();
-        return this._isSpanish()
-            ? `${ok} pasos se ejecutarán y ${skipped} se omitirán con ${docType}`
-            : `${ok} steps will run and ${skipped} will be skipped with ${docType}`;
+        return this._t('someSkipped', {
+            ok: this.compatibleStepCount(),
+            skipped: this.incompatibleStepViews().length,
+            documentType: this.documentTypeValue(),
+        });
     }
 
     viewAllStepsLabel(): string {
-        return this._isSpanish() ? 'Ver detalle por paso' : 'View per-step details';
+        return this._t('viewStepDetails');
     }
 
     autoFilledBadgeText(item: StepAutoFilledField): string {
-        const isEs = this._isSpanish();
         if (item.source === 'default') {
-            return isEs ? `Predeterminado: ${item.defaultValue}` : `Default: ${item.defaultValue}`;
+            return this._t('badgeDefault', { value: item.defaultValue });
         }
-        const steps = item.fromSteps ?? [];
-        if (steps.length === 1) {
-            return isEs ? `Automático desde Paso ${steps[0]}` : `Auto-filled from Step ${steps[0]}`;
-        }
-        if (steps.length > 1) {
-            return isEs
-                ? `Automático desde Paso ${steps[0]} (respaldo Paso ${steps.slice(1).join(', ')})`
-                : `Auto-filled from Step ${steps[0]} (fallback Step ${steps.slice(1).join(', ')})`;
-        }
-        return isEs ? 'Automático desde paso anterior' : 'Auto-filled from prior step';
+        const [step, ...fallback] = item.fromSteps ?? [];
+        if (step == null) return this._t('badgeFromPrior');
+        if (!fallback.length) return this._t('badgeFromStep', { step });
+        return this._t('badgeFromSteps', { step, fallback: fallback.join(', ') });
     }
 
-    private _isSpanish(): boolean {
-        return (this._transloco.getActiveLang() || 'en').toLowerCase().startsWith('es');
+    private _t(key: string, params?: Record<string, unknown>): string {
+        return this._transloco.translate(`quickValidate.${key}`, params);
     }
 
     private _focusFirstInvalidControl(): void {
@@ -535,7 +514,7 @@ export class QuickValidateComponent implements OnInit, OnDestroy {
     }
 
     private _submitNewBatch(row: Record<string, unknown>): void {
-        const configName = this.configuration()?.name ?? 'Quick validation';
+        const configName = this.configuration()?.name ?? this._t('defaultBatchName');
 
         this._smartBatchService
             .createSmartBatch({
@@ -585,7 +564,7 @@ export class QuickValidateComponent implements OnInit, OnDestroy {
         const fields: RequiredField[] = dependenciesAskedOfTheUser(step, this.configuration()).map((dep) => ({
             field: dep.field,
             required: Boolean(dep.required),
-            stepName: feature?.name || 'Unknown Step',
+            stepName: feature?.name || this._transloco.translate('smartReport.unknownStep'),
             stepSequence: step.sequence,
             enumValues: dep.enum || undefined,
             type: dep.type || 'string',
@@ -600,7 +579,7 @@ export class QuickValidateComponent implements OnInit, OnDestroy {
         const autoFilledFields = autoFilledFieldsForStep(step, this.configuration());
         const baseView = {
             sequence: step.sequence,
-            name: feature?.name || 'Unknown Step',
+            name: feature?.name || this._transloco.translate('smartReport.unknownStep'),
             code: feature?.code || '',
             enabled: step.enabled !== false,
             autoFilledFields,

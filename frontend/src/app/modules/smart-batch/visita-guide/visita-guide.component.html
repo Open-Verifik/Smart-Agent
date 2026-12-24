@@ -3380,7 +3380,7 @@
                                                         type="button"
                                                         class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-400 opacity-0 transition-opacity hover:bg-slate-100 hover:text-slate-700 focus:opacity-100 group-hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:bg-gray-800 dark:hover:text-slate-200"
                                                         [disabled]="isLayoutLayerLocked(layer.id)"
-                                                        title="Renombrar capa"
+                                                        [title]="t('visitaGuide.layoutLayerRename')"
                                                         [attr.aria-label]="t('visitaGuide.layoutLayerRename')"
                                                         (click)="startRenameLayoutLayer(layer, $event)"
                                                     >
@@ -3399,7 +3399,7 @@
                                                     [class.opacity-0]="!isLayoutLayerHidden(layer.id)"
                                                     [class.text-indigo-600]="isLayoutLayerHidden(layer.id)"
                                                     [attr.aria-pressed]="isLayoutLayerHidden(layer.id)"
-                                                    [title]="isLayoutLayerHidden(layer.id) ? 'Mostrar capa' : 'Ocultar capa'"
+                                                    [title]="t(isLayoutLayerHidden(layer.id) ? 'visitaGuide.layoutLayerShow' : 'visitaGuide.layoutLayerHide')"
                                                     (click)="toggleLayoutLayerHidden(layer.id, $event)"
                                                 >
                                                     @if (isLayoutLayerHidden(layer.id)) {
@@ -3421,7 +3421,7 @@
                                                         type="button"
                                                         class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-400 opacity-0 transition-opacity hover:bg-slate-100 hover:text-slate-700 focus:opacity-100 group-hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:bg-gray-800 dark:hover:text-slate-200"
                                                         [disabled]="isLayoutLayerLocked(layer.id)"
-                                                        title="Duplicar bloque"
+                                                        [title]="t('visitaGuide.layoutCopyBlock')"
                                                         [attr.aria-label]="t('visitaGuide.layoutCopyBlock')"
                                                         (click)="copyLayoutLayer(layer, $event)"
                                                     >
@@ -3440,7 +3440,7 @@
                                                     [class.opacity-0]="!isLayoutLayerLocked(layer.id)"
                                                     [class.text-indigo-600]="isLayoutLayerLocked(layer.id)"
                                                     [attr.aria-pressed]="isLayoutLayerLocked(layer.id)"
-                                                    [title]="isLayoutLayerLocked(layer.id) ? 'Desbloquear capa' : 'Bloquear capa'"
+                                                    [title]="t(isLayoutLayerLocked(layer.id) ? 'visitaGuide.layoutLayerUnlock' : 'visitaGuide.layoutLayerLock')"
                                                     (click)="toggleLayoutLayerLocked(layer.id, $event)"
                                                 >
                                                     @if (isLayoutLayerLocked(layer.id)) {
