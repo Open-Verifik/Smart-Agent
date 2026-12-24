@@ -14676,6 +14676,25 @@
         "accentColor": "Color de acento",
         "contactEmail": "Correo de contacto",
         "contactWhatsapp": "WhatsApp / teléfono",
+        "designTitle": "Diseño del reporte",
+        "designs": {
+            "classic": {
+                "name": "Clásico",
+                "hint": "Una tabla con todas las fuentes"
+            },
+            "visual": {
+                "name": "Visual",
+                "hint": "Cifras, colores y tarjetas"
+            },
+            "score": {
+                "name": "Puntaje",
+                "hint": "Un puntaje primero y los datos en tablas"
+            },
+            "dossier": {
+                "name": "Anterior",
+                "hint": "El diseño que tenías antes"
+            }
+        },
         "includeTrustScore": "Incluir resumen de Trust Score",
         "insufficientCredits": "Saldo insuficiente: tienes ${{balance}} USD y necesitas ${{required}} USD para generar este informe con marca blanca.",
         "addCredits": "Agregar créditos",
