@@ -87,19 +87,24 @@ export function buildRowDataForResolution(
         inputData?: Record<string, any>;
         results?: Record<number, any>;
         errors?: { step: number; message: string; code: string }[];
+        processedAt?: string;
     },
     options?: BuildRowDataForResolutionOptions
 ): Record<string, any> {
+    const errors = row.errors ?? options?.errors;
+    // The server reads "not found" and failed sources from `errors`: without them the preview looks clean.
     const data: Record<string, any> = {
         inputData: row.inputData ?? {},
         results: row.results ?? {},
+        ...(errors?.length ? { errors } : {}),
+        ...(row.processedAt ? { processedAt: row.processedAt } : {}),
     };
 
     const steps = options?.steps ?? [];
     data.consultStats = buildConsultStats(
         {
             results: row.results,
-            errors: row.errors ?? options?.errors,
+            errors,
             inputData: row.inputData,
         },
         { steps }
@@ -111,7 +116,7 @@ export function buildRowDataForResolution(
                 rowIndex: row.rowIndex ?? 0,
                 inputData: row.inputData,
                 results: row.results,
-                errors: row.errors ?? options?.errors,
+                errors,
             },
             steps,
             { batchName: options?.batchName }

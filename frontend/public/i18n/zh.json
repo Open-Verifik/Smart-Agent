@@ -14556,6 +14556,25 @@
         "accentColor": "主题色",
         "contactEmail": "联系邮箱",
         "contactWhatsapp": "WhatsApp / 电话",
+        "designTitle": "报告样式",
+        "designs": {
+            "classic": {
+                "name": "经典",
+                "hint": "用一张表显示所有来源"
+            },
+            "visual": {
+                "name": "可视化",
+                "hint": "数字、颜色和卡片"
+            },
+            "score": {
+                "name": "评分",
+                "hint": "先显示评分，数据以表格呈现"
+            },
+            "dossier": {
+                "name": "旧版样式",
+                "hint": "您之前使用的样式"
+            }
+        },
         "includeTrustScore": "包含 Trust Score 摘要",
         "insufficientCredits": "余额不足：当前 ${{balance}} USD，使用白标生成此报告需要 ${{required}} USD。",
         "addCredits": "充值积分",

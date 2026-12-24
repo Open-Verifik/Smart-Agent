@@ -342,6 +342,11 @@ export interface ReportEmailDelivery {
 
 export type ReportRenderMode = 'builder' | 'system_dossier';
 
+/** Looks of a person report. "dossier" is the one simple reports had before the three shared designs. */
+export const SYSTEM_REPORT_DESIGNS = ['classic', 'visual', 'score', 'dossier'] as const;
+export type SystemReportDesign = (typeof SYSTEM_REPORT_DESIGNS)[number];
+export const DEFAULT_SYSTEM_REPORT_DESIGN: SystemReportDesign = 'classic';
+
 export interface SystemReportBranding {
     logoUrl: string;
     businessName: string;
@@ -350,6 +355,8 @@ export interface SystemReportBranding {
     contactWhatsapp: string;
     hideVerifikBranding: boolean;
     includeTrustScore: boolean;
+    /** Left out until one is picked, because older servers refuse the field. */
+    design?: SystemReportDesign;
 }
 
 export interface WhiteLabelEntitlement {
@@ -357,6 +364,13 @@ export interface WhiteLabelEntitlement {
     addonUsd: number;
     baseAddonUsd?: number;
     isSandbox: boolean;
+}
+
+export interface SystemReportPreview {
+    html: string;
+    whiteLabel?: WhiteLabelEntitlement;
+    /** Designs this report can use. Missing when it only has one. */
+    designs?: string[];
 }
 
 export const defaultSystemBranding = (): SystemReportBranding => ({
@@ -1208,7 +1222,7 @@ export class SmartReportService {
         template: Partial<SmartReportTemplate>,
         sampleData: SampleReportData,
         options?: { preview?: boolean; language?: 'en' | 'es' | 'pt' }
-    ): Observable<{ html: string; whiteLabel?: WhiteLabelEntitlement }> {
+    ): Observable<SystemReportPreview> {
         const clean = sanitizeTemplateForApi(template, 'create') as Record<string, unknown>;
         delete clean['scoreSettings'];
         const payload: Record<string, unknown> = {
@@ -1218,7 +1232,7 @@ export class SmartReportService {
             ...(options?.preview === false ? { preview: false } : {}),
         };
         return this._httpClient
-            .post<{ data: { html: string; whiteLabel?: WhiteLabelEntitlement } }>(
+            .post<{ data: SystemReportPreview }>(
                 `${environment.apiUrl}/v2/smart-report-templates/preview-html`,
                 payload
             )

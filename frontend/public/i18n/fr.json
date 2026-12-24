@@ -14556,6 +14556,25 @@
         "accentColor": "Couleur d'accent",
         "contactEmail": "E-mail de contact",
         "contactWhatsapp": "WhatsApp / téléphone",
+        "designTitle": "Modèle du rapport",
+        "designs": {
+            "classic": {
+                "name": "Classique",
+                "hint": "Un tableau avec toutes les sources"
+            },
+            "visual": {
+                "name": "Visuel",
+                "hint": "Chiffres, couleurs et cartes"
+            },
+            "score": {
+                "name": "Score",
+                "hint": "D'abord un score, puis les données en tableaux"
+            },
+            "dossier": {
+                "name": "Précédent",
+                "hint": "L'apparence que vous aviez avant"
+            }
+        },
         "includeTrustScore": "Inclure le résumé Trust Score",
         "insufficientCredits": "Solde insuffisant : {{balance}} $ USD disponibles, {{required}} $ USD requis avec marque blanche.",
         "addCredits": "Ajouter des crédits",

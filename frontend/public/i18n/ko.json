@@ -14556,6 +14556,25 @@
         "accentColor": "강조 색상",
         "contactEmail": "연락처 이메일",
         "contactWhatsapp": "WhatsApp / 전화",
+        "designTitle": "보고서 디자인",
+        "designs": {
+            "classic": {
+                "name": "클래식",
+                "hint": "모든 출처를 한 표에 표시"
+            },
+            "visual": {
+                "name": "비주얼",
+                "hint": "숫자, 색상, 카드로 표시"
+            },
+            "score": {
+                "name": "점수",
+                "hint": "점수를 먼저, 데이터는 표로 표시"
+            },
+            "dossier": {
+                "name": "이전 디자인",
+                "hint": "이전에 사용하던 디자인"
+            }
+        },
         "includeTrustScore": "Trust Score 요약 포함",
         "insufficientCredits": "잔액 부족: 현재 ${{balance}} USD (화이트라벨 포함 ${{required}} USD 필요).",
         "addCredits": "크레딧 추가",

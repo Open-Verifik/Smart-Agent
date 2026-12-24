@@ -60,6 +60,15 @@
             </div>
         </div>
 
+        @if (designs().length > 1) {
+            <report-design-picker
+                class="block border-t border-zinc-100 pt-3 dark:border-zinc-800"
+                [designs]="designs()"
+                [value]="design()"
+                (valueChange)="patchBranding({ design: $event })"
+            />
+        }
+
         <!-- White-label Branding -->
         <div class="flex flex-col gap-3 border-t border-zinc-100 pt-3 dark:border-zinc-800">
             <div class="flex items-center justify-between gap-2">
@@ -186,15 +195,17 @@
             </div>
 
             <!-- Trust Score toggle -->
-            <label class="flex cursor-pointer items-center gap-2 border-t border-zinc-100 pt-2.5 text-xs text-zinc-700 dark:border-zinc-800 dark:text-zinc-300">
-                <input
-                    type="checkbox"
-                    class="h-4 w-4 rounded border-zinc-300 text-zinc-950 focus:ring-zinc-900"
-                    [ngModel]="branding().includeTrustScore"
-                    (ngModelChange)="patchBranding({ includeTrustScore: $event })"
-                />
-                <span>{{ t('systemDossier.includeTrustScore') }}</span>
-            </label>
+            @if (showTrustScoreToggle()) {
+                <label class="flex cursor-pointer items-center gap-2 border-t border-zinc-100 pt-2.5 text-xs text-zinc-700 dark:border-zinc-800 dark:text-zinc-300">
+                    <input
+                        type="checkbox"
+                        class="h-4 w-4 rounded border-zinc-300 text-zinc-950 focus:ring-zinc-900"
+                        [ngModel]="branding().includeTrustScore"
+                        (ngModelChange)="patchBranding({ includeTrustScore: $event })"
+                    />
+                    <span>{{ t('systemDossier.includeTrustScore') }}</span>
+                </label>
+            }
         </div>
 
         <!-- Session Balance Pre-Flight Warning -->
