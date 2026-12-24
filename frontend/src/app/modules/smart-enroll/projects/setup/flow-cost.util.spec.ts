@@ -60,11 +60,27 @@ describe('estimateFlowCost', () => {
             },
             'payg'
         );
-        // 0.01 + 0.07 + 0.24 + 0.30 + 2 * 0.10 + 0.12 + 0.10 + 0.03
-        expect(estimate.total).toBe(1.07);
+        // 0.01 + 0.07 + 0.24 + 0.05 + 2 * 0.05 + 0.12 + 0.10 + 0.03
+        expect(estimate.total).toBe(0.72);
         expect(estimate.hasCarrierPricedItems).toBe(true);
         expect(estimate.items.find((item) => item.key === 'phoneOtp')?.unitPrice).toBeNull();
-        expect(estimate.items.find((item) => item.key === 'backgroundCheck')?.amount).toBe(0.2);
+        expect(estimate.items.find((item) => item.key === 'backgroundCheck')?.amount).toBe(0.1);
+    });
+
+    it('follows the background sources that were chosen', () => {
+        const cost = (endpoints?: string[]) =>
+            estimateFlowCost({
+                ...coreKyc,
+                documents: { criminalHistoryVerification: true, criminalHistoryVerificationEndpoints: endpoints },
+            }).items.find((item) => item.key === 'backgroundCheck');
+        const lists = ['interpol', 'fbi', 'dea', 'europol', 'ofac', 'onu'].map((name) => `world_api_${name}`);
+
+        expect(cost([...lists, 'colombia_api_inpec', 'colombia_special_api_police_identity_lookup'])?.amount).toBe(0.4);
+        expect(cost([...lists, 'local_api'])?.amount).toBe(0.4);
+        expect(cost(['colombia_api_inpec', 'world_api_ofac'])?.amount).toBe(0.1);
+        expect(cost(['world_api_ofac', 'colombia_api_sicaac_insolvency'])?.amount).toBe(0.8);
+        expect(cost([])).toBeUndefined();
+        expect(cost(undefined)?.quantity).toBe(8);
     });
 
     it('reports a lower minimum when the document step is optional', () => {
