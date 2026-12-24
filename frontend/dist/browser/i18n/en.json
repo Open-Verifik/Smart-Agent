@@ -5566,6 +5566,7 @@
             "partialOcrHint": "The scan failed, but these fields were extracted. If the document number is here under an unexpected label, the scan can be recovered.",
             "documentFailedReason": {
                 "document_number_is_not_extracted": "The document number could not be read from the scan.",
+                "document_sides_mismatch": "The front and the back are from different documents: their document numbers don't match.",
                 "document_type_not_detected": "The kind of document could not be identified.",
                 "existing_document_validation_with_document_number": "Another record already uses this document number.",
                 "image_is_required": "No image reached the scanner.",
@@ -14745,7 +14746,9 @@
             "payg": "Pay-as-you-go",
             "off": "{{percent}}% off",
             "listPrice": "List price",
-            "footnote": "Prices in USD. Smart Starter uses pay-as-you-go prices. Sandbox and demo sign-ins are free."
+            "footnote": "Prices in USD. Smart Starter uses pay-as-you-go prices. Sandbox and demo sign-ins are free.",
+            "colMonthlyFee": "Monthly fee",
+            "viewFullRates": "View full rate matrix"
         },
         "headline": {
             "freePeople": "{{people}} people a month free on SmartAccess, on every plan",
@@ -14756,6 +14759,34 @@
             "perCheck": "per check",
             "freePeople": "people free/mo on SmartAccess",
             "extraPeople": "then {{price}} each"
+        },
+        "calculator": {
+            "tierLabel": "Estimate with plan",
+            "peopleLabel": "Active people / month",
+            "checksLabel": "HumanID checks / person",
+            "tieBadge": "Tie",
+            "mauWaived": "Extra MAU waived ({{amount}}/mo saved)",
+            "mauAdded": "+{{extra}} extra MAU ({{amount}}/mo)",
+            "perCheckSavingsNote": "Per check saves {{amount}} a month here. Both cost the same at {{equalAt}} checks per person a month, and per active user is cheaper from check {{cheaperFrom}}, on every plan.",
+            "tieNote": "Both options cost the same at {{equalAt}} checks per person a month (below the free allowance). Per active user is cheaper from check {{cheaperFrom}}, or above it when extra MAU applies.",
+            "passwordlessLine": "Passkeys, magic links or SSO only ({{people}} people): {{amount}}/mo"
+        },
+        "explainer": {
+            "heading": "How active users are billed",
+            "mauTitle": "1. Passwordless MAU",
+            "mauBody": "A unique person signing in with passkey, magic link, OIDC or TOTP. Free up to {{people}}/mo on every plan; then {{price}}/person/mo.",
+            "activeUserTitle": "2. HumanID Active User",
+            "activeUserBody": "{{price}}/person/mo for unlimited HumanID checks that calendar month. Automatically waives any extra SmartAccess MAU fee for that person.",
+            "perCheckTitle": "3. HumanID Per-Check",
+            "perCheckBody": "{{price}} per completed check. Best when users verify once or twice a month; breaks even with Active User at {{equalAt}} checks."
+        },
+        "scenarios": {
+            "title": "Break-even at {{people}} people/mo ({{plan}})",
+            "checksHeader": "Checks / person",
+            "bestHeader": "Best option",
+            "winnerActive": "Active User",
+            "winnerPerCheck": "Per Check",
+            "winnerTie": "Tie"
         }
     }
 }
