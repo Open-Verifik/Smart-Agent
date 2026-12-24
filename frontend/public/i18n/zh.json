@@ -11312,7 +11312,7 @@
         "documentLiveness": {
             "eyebrow": "证件活体检测",
             "title": "扫描证件",
-            "subtitle": "用摄像头扫描身份证件，判断它是否为真实的实体证件。",
+            "subtitle": "用摄像头扫描身份证件。确认它是否为真实的实体证件，读取其中的信息，并核对正面和背面是否属于同一份证件。",
             "stepScan": "扫描",
             "stepResult": "结果",
             "scanHelp": "将证件放在取景框内，系统会自动拍照。",
@@ -11331,7 +11331,7 @@
             "scanAnother": "扫描其他证件",
             "foolTitle": "试着骗过它",
             "foolHelp": "先用真实证件测试，再尝试以下方法。",
-            "billingNote": "每一面单独检查。正面运行全部四项检查，背面没有头像，因此运行三项。此演示不会保存照片。",
+            "billingNote": "活体检测针对正面执行全部四项检查，每份证件收费一次。读取信息和比对条形码是单独的请求。扫描记录会保存在您账户的扫描记录中。",
             "fool": {
                 "screen": "扫描手机或电脑屏幕上的证件。",
                 "print": "扫描复印件或彩色打印件。",
@@ -11382,7 +11382,56 @@
             "addBack": "添加背面",
             "skipBack": "不添加背面，继续",
             "checkBoth": "检查两面",
-            "sidesAria": "证件的两面"
+            "keepPhoto": "保留现有照片",
+            "retakeBack": "重拍背面",
+            "sides": {
+                "eyebrow": "正面和背面",
+                "field": "字段",
+                "barcode": "条形码",
+                "differs": "不一致",
+                "match": {
+                    "title": "正面和背面一致",
+                    "help": "背面条形码中的信息与正面相同。"
+                },
+                "mismatch": {
+                    "title": "正面和背面不一致",
+                    "help": "背面条形码中的信息不同。这是两份证件，或者正面被篡改过。"
+                },
+                "unreadable": {
+                    "title": "无法读取条形码",
+                    "help": "请重拍背面，确保条形码清晰、完整且没有反光。"
+                },
+                "unsupported": {
+                    "title": "此证件不进行比对",
+                    "help": "正面和背面的比对适用于哥伦比亚身份证，使用背面的条形码。"
+                },
+                "noBack": {
+                    "title": "尚未添加背面",
+                    "help": "添加背面以便与正面比对。"
+                },
+                "failed": {
+                    "title": "比对未完成",
+                    "help": "需要正面的信息和条形码才能比对。"
+                }
+            },
+            "data": {
+                "eyebrow": "读取",
+                "title": "从证件读取的信息",
+                "empty": "无法读取此证件的信息。"
+            },
+            "fields": {
+                "fullName": "全名",
+                "firstName": "名",
+                "lastName": "姓",
+                "documentNumber": "证件号码",
+                "dateOfBirth": "出生日期",
+                "gender": "性别",
+                "nationality": "国籍",
+                "country": "国家",
+                "expirationDate": "有效期至",
+                "issueDate": "签发日期",
+                "bloodType": "血型"
+            }
         },
         "humanidCreate": {
             "headerTitle": "创建 HumanID",

@@ -3,7 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from 'environments/environment';
 import { Observable, catchError, map, throwError } from 'rxjs';
-import type { DocumentLivenessResult, RunDocumentLivenessRequest } from '../../smart-scan/smart-scan.types';
+import type { CedulaBarcodeValidation } from '../../projects/barcode-validation-panel.component';
+import type { DocumentLivenessResult, RunDocumentLivenessRequest, ScanResult } from '../../smart-scan/smart-scan.types';
 import type {
     ApiErrorResponse,
     CompareLivePayload,
@@ -179,6 +180,35 @@ export class BiometricsDemoApiService {
             .post<{ data?: DocumentLivenessResult }>(
                 `${this.baseUrl}/document-liveness`,
                 this.stripImages(payload),
+                { headers: this.authHeaders() }
+            )
+            .pipe(
+                map((res) => res?.data ?? null),
+                catchError((e) => this.handleError(e))
+            );
+    }
+
+    /** Reads the data printed on a document. The back is optional. */
+    readDocument(image: string, backImage?: string): Observable<ScanResult | null> {
+        const body: Record<string, string> = { image: normalizeImageBase64ForApi(image) };
+        if (backImage) body['backImage'] = normalizeImageBase64ForApi(backImage);
+        return this._http
+            .post<{ data?: ScanResult }>(`${this.baseUrl}/ocr/scan-agent`, body, { headers: this.authHeaders() })
+            .pipe(
+                map((res) => res?.data ?? null),
+                catchError((e) => this.handleError(e))
+            );
+    }
+
+    /** Reads the barcode on the back of a Colombian cédula and compares it with the data of the front. */
+    compareCedulaBarcode(
+        backImage: string,
+        front: { documentNumber?: string; firstName?: string; lastName?: string }
+    ): Observable<CedulaBarcodeValidation | null> {
+        return this._http
+            .post<{ data?: CedulaBarcodeValidation }>(
+                `${this.baseUrl}/co/cedula/barcode`,
+                { ...front, backImage: normalizeImageBase64ForApi(backImage) },
                 { headers: this.authHeaders() }
             )
             .pipe(
