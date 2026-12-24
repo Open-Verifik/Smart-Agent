@@ -11398,19 +11398,23 @@
                 "differs": "différent",
                 "match": {
                     "title": "Le recto et le verso correspondent",
-                    "help": "Le code-barres du verso contient les mêmes données que le recto."
+                    "help": "Le code-barres du verso contient les mêmes données que le recto.",
+                    "helpMrz": "Les lignes de lettres et de chiffres au verso portent le même nom et la même date de naissance que le recto."
                 },
                 "mismatch": {
                     "title": "Le recto et le verso ne correspondent pas",
-                    "help": "Le code-barres du verso contient d'autres données. Ce sont deux documents, ou le recto a été modifié."
+                    "help": "Le code-barres du verso contient d'autres données. Ce sont deux documents, ou le recto a été modifié.",
+                    "helpMrz": "Les lignes de lettres et de chiffres au verso portent un autre nom ou une autre date de naissance. Il s'agit de deux documents, ou le recto a été modifié."
                 },
                 "unreadable": {
                     "title": "Nous n'avons pas pu lire le code-barres",
-                    "help": "Reprenez le verso avec le code-barres net, entier et sans reflet."
+                    "help": "Reprenez le verso avec le code-barres net, entier et sans reflet.",
+                    "helpMrz": "Reprenez le verso avec les trois lignes de lettres et de chiffres du bas nettes, complètes et sans reflets.",
+                    "titleMrz": "Nous n'avons pas pu lire les lignes du verso"
                 },
                 "unsupported": {
                     "title": "Pas de comparaison pour ce document",
-                    "help": "Le recto et le verso sont comparés sur les cédulas colombiennes, grâce au code-barres du verso."
+                    "help": "Le recto et le verso sont comparés sur les cédulas colombiennes, avec le code-barres, et sur les cartes INE mexicaines, avec les lignes de lettres et de chiffres au verso."
                 },
                 "noBack": {
                     "title": "Le verso n'a pas été ajouté",
@@ -11419,7 +11423,10 @@
                 "failed": {
                     "title": "La comparaison n'a pas abouti",
                     "help": "Il nous faut les données du recto et le code-barres pour les comparer."
-                }
+                },
+                "mrz": "Verso",
+                "male": "Homme",
+                "female": "Femme"
             },
             "data": {
                 "eyebrow": "Lecture",

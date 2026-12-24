@@ -11760,19 +11760,23 @@
                 "differs": "diferente",
                 "match": {
                     "title": "El frente y el reverso coinciden",
-                    "help": "El código de barras del reverso tiene los mismos datos que el frente."
+                    "help": "El código de barras del reverso tiene los mismos datos que el frente.",
+                    "helpMrz": "Las líneas de letras y números del reverso tienen el mismo nombre y fecha de nacimiento que el frente."
                 },
                 "mismatch": {
                     "title": "El frente y el reverso no coinciden",
-                    "help": "El código de barras del reverso tiene otros datos. Son dos documentos, o el frente fue alterado."
+                    "help": "El código de barras del reverso tiene otros datos. Son dos documentos, o el frente fue alterado.",
+                    "helpMrz": "Las líneas de letras y números del reverso tienen otro nombre u otra fecha de nacimiento. Son dos documentos, o el frente fue alterado."
                 },
                 "unreadable": {
                     "title": "No pudimos leer el código de barras",
-                    "help": "Repite el reverso con el código de barras nítido, completo y sin reflejos."
+                    "help": "Repite el reverso con el código de barras nítido, completo y sin reflejos.",
+                    "helpMrz": "Repite la foto del reverso con las tres líneas de letras y números de la parte inferior nítidas, completas y sin reflejos.",
+                    "titleMrz": "No pudimos leer las líneas del reverso"
                 },
                 "unsupported": {
                     "title": "No se compara en este documento",
-                    "help": "El frente y el reverso se comparan en cédulas colombianas, con el código de barras del reverso."
+                    "help": "El frente y el reverso se comparan en cédulas colombianas, con el código de barras, y en credenciales INE de México, con las líneas de letras y números del reverso."
                 },
                 "noBack": {
                     "title": "No se agregó el reverso",
@@ -11781,7 +11785,10 @@
                 "failed": {
                     "title": "La comparación no terminó",
                     "help": "Necesitamos los datos del frente y el código de barras para compararlos."
-                }
+                },
+                "mrz": "Reverso",
+                "male": "Hombre",
+                "female": "Mujer"
             },
             "data": {
                 "eyebrow": "Lectura",
