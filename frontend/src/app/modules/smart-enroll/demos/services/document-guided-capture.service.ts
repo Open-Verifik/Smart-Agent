@@ -19,8 +19,17 @@ export const DOCUMENT_GUIDE = {
     /** Fingers or a similar background can hide one of the four edges. */
     minSides: 3,
     minBrightness: 45,
-    /** Mean change per pixel between two frames. */
-    maxMotion: 7,
+    /**
+     * Movement is compared on the average of small blocks of pixels, so the tremor of a hand, which
+     * shifts fine print by a pixel or two, is not counted. A document that slides is.
+     */
+    motionBlock: 8,
+    /** Mean change per block between two frames. */
+    maxMotion: 9,
+    /** Time the document must be well framed, added up, before the photo is taken. */
+    holdMs: 650,
+    /** How long the document may be lost before the time already added up is dropped. */
+    lostGraceMs: 1200,
     minSharpness: 0.012,
     /** Share of blown out pixels. Above the maximum it is a white document, not a reflection. */
     minGlareRatio: 0.03,
@@ -129,6 +138,23 @@ const hasStraightEdge = (frame: GrayFrame, guide: Rect, side: Side): boolean => 
 export const countDocumentSides = (frame: GrayFrame, guide: Rect): number =>
     (['top', 'right', 'bottom', 'left'] as const).filter((side) => hasStraightEdge(frame, guide, side)).length;
 
+/** Average brightness of each block of the area, row by row. */
+const blockMeans = (frame: GrayFrame, x0: number, y0: number, x1: number, y1: number): number[] => {
+    const size = DOCUMENT_GUIDE.motionBlock;
+    const means: number[] = [];
+    for (let by = y0; by + size <= y1; by += size) {
+        for (let bx = x0; bx + size <= x1; bx += size) {
+            let sum = 0;
+            for (let y = by; y < by + size; y += 1) {
+                const row = y * frame.width;
+                for (let x = bx; x < bx + size; x += 1) sum += frame.data[row + x];
+            }
+            means.push(sum / (size * size));
+        }
+    }
+    return means;
+};
+
 /** Brightness, glare, focus and movement inside the guide. */
 export const measureDocumentFrame = (
     frame: GrayFrame,
@@ -140,15 +166,13 @@ export const measureDocumentFrame = (
     const x1 = Math.min(width - 1, Math.round(guide.x + guide.width * 0.94));
     const y0 = Math.max(1, Math.round(guide.y + guide.height * 0.06));
     const y1 = Math.min(frame.height - 1, Math.round(guide.y + guide.height * 0.94));
-    const comparable =
-        previous !== null && previous.width === width && previous.height === frame.height ? previous.data : null;
+    const comparable = previous !== null && previous.width === width && previous.height === frame.height ? previous : null;
 
     let count = 0;
     let sum = 0;
     let squares = 0;
     let blown = 0;
     let laplacianSquares = 0;
-    let moved = 0;
     for (let y = y0; y < y1; y += 1) {
         for (let x = x0; x < x1; x += 1) {
             const i = y * width + x;
@@ -159,10 +183,16 @@ export const measureDocumentFrame = (
             squares += value * value;
             laplacianSquares += laplacian * laplacian;
             if (value >= 252) blown += 1;
-            if (comparable) moved += Math.abs(value - comparable[i]);
         }
     }
     if (!count) return { brightness: 0, glare: 0, sharpness: 0, motion: Infinity };
+
+    let motion = Infinity;
+    if (comparable) {
+        const now = blockMeans(frame, x0, y0, x1, y1);
+        const before = blockMeans(comparable, x0, y0, x1, y1);
+        motion = now.length ? now.reduce((total, mean, i) => total + Math.abs(mean - before[i]), 0) / now.length : Infinity;
+    }
 
     const brightness = sum / count;
     const variance = Math.max(1, squares / count - brightness * brightness);
@@ -171,21 +201,45 @@ export const measureDocumentFrame = (
         glare: blown / count,
         // Fine detail relative to the overall contrast, so it does not depend on the light.
         sharpness: laplacianSquares / count / variance,
-        motion: comparable ? moved / count : Infinity,
+        motion,
     };
 };
 
-/** Decides whether the frame shows a whole, still and readable document, and if not, what to fix first. */
-export const evaluateDocumentFrame = (
+/** The verdict on a frame, and how sharp it is, to keep the best of the good frames. */
+export const inspectDocumentFrame = (
     frame: GrayFrame,
     guide: Rect,
     previous: GrayFrame | null
-): DocumentVerdict => {
+): { verdict: DocumentVerdict; sharpness: number } => {
     const measured = measureDocumentFrame(frame, guide, previous);
-    if (measured.brightness < DOCUMENT_GUIDE.minBrightness) return 'dark';
-    if (countDocumentSides(frame, guide) < DOCUMENT_GUIDE.minSides) return 'searching';
-    if (measured.glare > DOCUMENT_GUIDE.minGlareRatio && measured.glare < DOCUMENT_GUIDE.maxGlareRatio) return 'glare';
-    if (measured.motion > DOCUMENT_GUIDE.maxMotion) return 'moving';
-    if (measured.sharpness < DOCUMENT_GUIDE.minSharpness) return 'blurry';
-    return 'ok';
+    const verdict = ((): DocumentVerdict => {
+        if (measured.brightness < DOCUMENT_GUIDE.minBrightness) return 'dark';
+        if (countDocumentSides(frame, guide) < DOCUMENT_GUIDE.minSides) return 'searching';
+        if (measured.glare > DOCUMENT_GUIDE.minGlareRatio && measured.glare < DOCUMENT_GUIDE.maxGlareRatio) return 'glare';
+        if (measured.motion > DOCUMENT_GUIDE.maxMotion) return 'moving';
+        if (measured.sharpness < DOCUMENT_GUIDE.minSharpness) return 'blurry';
+        return 'ok';
+    })();
+
+    return { verdict, sharpness: measured.sharpness };
+};
+
+/** Decides whether the frame shows a whole, still and readable document, and if not, what to fix first. */
+export const evaluateDocumentFrame = (frame: GrayFrame, guide: Rect, previous: GrayFrame | null): DocumentVerdict =>
+    inspectDocumentFrame(frame, guide, previous).verdict;
+
+/** Good time added up so far, and how long the document has been out of the frame. */
+export type HoldState = { heldMs: number; lostMs: number };
+
+/**
+ * Adds up the time a document is well framed. A hand never holds a card perfectly still, so one frame
+ * that moves or loses focus only pauses the count. The count starts over when the document has
+ * really gone: out of the guide, in the dark or under a reflection for longer than the grace time.
+ */
+export const advanceHold = (state: HoldState, verdict: DocumentVerdict, elapsedMs: number): HoldState => {
+    if (verdict === 'ok') return { heldMs: state.heldMs + elapsedMs, lostMs: 0 };
+    if (verdict === 'moving' || verdict === 'blurry') return { heldMs: state.heldMs, lostMs: 0 };
+    const lostMs = state.lostMs + elapsedMs;
+
+    return { heldMs: lostMs >= DOCUMENT_GUIDE.lostGraceMs ? 0 : state.heldMs, lostMs };
 };

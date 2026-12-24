@@ -55,7 +55,7 @@
                                         </option>
                                         @for (name of countries(); track name) {
                                             <option [value]="name" [selected]="name === country()">
-                                                {{ name }}
+                                                {{ countryLabel(name) }}
                                             </option>
                                         }
                                     </select>
@@ -139,7 +139,7 @@
                                 >
                                 {{
                                     choice()
-                                        ? choice()!.country + ' · ' + choice()!.name
+                                        ? countryLabel(choice()!.country) + ' · ' + choice()!.name
                                         : t('choose.otherChosen')
                                 }}
                             </span>
