@@ -14769,7 +14769,13 @@
             "mauAdded": "+{{extra}} extra MAU ({{amount}}/mo)",
             "perCheckSavingsNote": "Per check saves {{amount}} a month here. Both cost the same at {{equalAt}} checks per person a month, and per active user is cheaper from check {{cheaperFrom}}, on every plan.",
             "tieNote": "Both options cost the same at {{equalAt}} checks per person a month (below the free allowance). Per active user is cheaper from check {{cheaperFrom}}, or above it when extra MAU applies.",
-            "passwordlessLine": "Passkeys, magic links or SSO only ({{people}} people): {{amount}}/mo"
+            "passwordlessLine": "Passkeys, magic links or SSO only ({{people}} people): {{amount}}/mo",
+            "autoBadge": "Auto",
+            "autoEnable": "Auto-pick best plan",
+            "autoSwitched": "Auto-matched to {{plan}} — lowest monthly total at this volume.",
+            "upgradePrompt": "{{plan}} saves {{amount}}/mo at this volume.",
+            "switchAction": "Switch",
+            "planCommitNote": "Includes {{amount}}/mo in spendable credits."
         },
         "explainer": {
             "heading": "How active users are billed",
