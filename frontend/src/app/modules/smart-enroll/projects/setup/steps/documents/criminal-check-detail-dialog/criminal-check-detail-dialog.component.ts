@@ -13,6 +13,10 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import {
+    isPostmanEndpointsIoLoaded,
+    loadPostmanEndpointsIo,
+} from '../../../../../../postman/postman-endpoints-io.store';
 import { FuseHighlightService } from '../../../../../../../../@fuse/components/highlight/highlight.service';
 import {
     enrollLookupListPrice,
@@ -67,9 +71,21 @@ export class CriminalCheckDetailDialogComponent {
     readonly copiedKey = signal<string | null>(null);
     readonly isSelected = signal<boolean>(this.data?.isSelected ?? false);
 
-    readonly detail = signal<CriminalCheckDetail | null>(
-        getCriminalCheckEndpointDetail(this.data.check.value, this._transloco.getActiveLang())
-    );
+    readonly detail = signal<CriminalCheckDetail | null>(this._readDetail());
+
+    constructor() {
+        // The endpoint catalog downloads on demand; fill the dialog in once it arrives.
+        if (!isPostmanEndpointsIoLoaded()) {
+            void loadPostmanEndpointsIo().then(() => this.detail.set(this._readDetail()));
+        }
+    }
+
+    private _readDetail(): CriminalCheckDetail | null {
+        return getCriminalCheckEndpointDetail(
+            this.data.check.value,
+            this._transloco.getActiveLang()
+        );
+    }
 
     readonly localizedOverview = computed(() => {
         const d = this.detail();
