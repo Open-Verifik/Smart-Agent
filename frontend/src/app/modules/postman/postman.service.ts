@@ -88,7 +88,11 @@ import {
     throwError,
 } from 'rxjs';
 import { mergeParamsFromDocs } from './postman-docs-params.util';
-import postmanEndpointsIo from './postman-endpoints-io.json';
+import {
+    afterPostmanEndpointsIo,
+    loadPostmanEndpointsIo,
+    postmanEndpointsIo,
+} from './postman-endpoints-io.store';
 import { postmanEndpointDetailCache } from './postman-endpoint-detail.cache';
 import { endpointNeedsSubscriptionUpgrade } from './postman-subscription-access.util';
 import { isClientVisibleBatchDependencyField } from '../smart-batch/smart-batch-dependency.constants';
@@ -388,6 +392,8 @@ export class PostmanService {
     }
 
     private _fetchSlimFeatures(countries: string[]) {
+        // Rows are enriched from the static catalog; start its download alongside the request.
+        void loadPostmanEndpointsIo();
         const apiUrl = this._apiUrl();
         const params = this._catalogListParams(countries);
         const workspaceUrl = `${apiUrl}/v2/app-features/my-list`;
@@ -413,7 +419,8 @@ export class PostmanService {
             catchError((err) => {
                 console.error('Failed to fetch features', err);
                 return of({ data: [] });
-            })
+            }),
+            afterPostmanEndpointsIo()
         );
     }
 
@@ -646,8 +653,9 @@ export class PostmanService {
     private _fetchFeatureDetail(codeOrId: string) {
         const cached = postmanEndpointDetailCache.get(codeOrId);
 
-        if (cached) return of(cached);
+        if (cached) return of(cached).pipe(afterPostmanEndpointsIo());
 
+        void loadPostmanEndpointsIo();
         const apiUrl = this._apiUrl();
         const public$ = this._httpClient.get<any>(
             `${apiUrl}/v2/public/app-features/${encodeURIComponent(codeOrId)}`
@@ -665,7 +673,8 @@ export class PostmanService {
             catchError((err) => {
                 console.error('Failed to fetch feature detail', err);
                 return of(null);
-            })
+            }),
+            afterPostmanEndpointsIo()
         );
     }
 
@@ -683,7 +692,10 @@ export class PostmanService {
 
         const cached = postmanEndpointDetailCache.get(codeOrId);
         if (cached && !catalogNeedsDetailHydration(cached as any)) {
-            return of(this._mergeHydratedFeature(endpoint, cached));
+            return of(cached).pipe(
+                afterPostmanEndpointsIo(),
+                map((feature) => this._mergeHydratedFeature(endpoint, feature))
+            );
         }
 
         this.detailLoading.set(true);
@@ -964,10 +976,7 @@ export class PostmanService {
 
     private _findStaticCatalogEntry(code: unknown): any | undefined {
         if (typeof code !== 'string' || !code.trim()) return undefined;
-        const staticEndpoints =
-            (postmanEndpointsIo as any)?.endpoints ??
-            (Array.isArray(postmanEndpointsIo) ? postmanEndpointsIo : []);
-        return staticEndpoints.find((entry: any) => entry?.code === code.trim());
+        return postmanEndpointsIo().endpoints.find((entry: any) => entry?.code === code.trim());
     }
 
     private _toPostmanDependencyMeta(rawDeps: any[]): PostmanDependencyMeta[] {

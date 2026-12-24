@@ -1,3 +1,18 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { setPostmanEndpointsIoSyncSource } from './src/app/modules/postman/postman-endpoints-io.store';
+
+// The app downloads the endpoint catalog on demand. Tests read it from disk instead,
+// and only when a test asks for it.
+setPostmanEndpointsIoSyncSource(() =>
+    JSON.parse(
+        readFileSync(
+            path.resolve(__dirname, 'src/app/modules/postman/postman-endpoints-io.json'),
+            'utf8'
+        )
+    )
+);
+
 function createMemoryStorage(): Storage {
     const store = new Map<string, string>();
     return {
