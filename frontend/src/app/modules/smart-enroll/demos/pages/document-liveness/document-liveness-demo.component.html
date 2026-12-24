@@ -12,7 +12,11 @@
                     <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <h3 class="text-base font-semibold text-stone-900 dark:text-white">
-                                {{ step() === 'capture' ? t('scanTitle') : t('reviewTitle') }}
+                                {{
+                                    step() !== 'capture'
+                                        ? t(sides().length > 1 ? 'reviewTitleBoth' : 'reviewTitle')
+                                        : t(side() === 'back' ? 'scanBackTitle' : 'scanFrontTitle')
+                                }}
                             </h3>
                             <p class="text-xs text-stone-600 dark:text-stone-400">
                                 {{ step() === 'capture' ? t('scanHelp') : t('reviewHelp') }}
@@ -52,7 +56,9 @@
 
                     @if (step() === 'capture') {
                         @if (captureMode() === 'camera') {
-                            <app-document-live-camera (captured)="onPhoto($event.dataUrl)" />
+                            @for (current of [side()]; track current) {
+                                <app-document-live-camera (captured)="onPhoto($event.dataUrl)" />
+                            }
                         } @else {
                             <label
                                 for="document-liveness-file"
@@ -76,14 +82,35 @@
                                 <p role="alert" class="text-sm text-red-700 dark:text-red-300">{{ t('errors.unreadable') }}</p>
                             }
                         }
+                        @if (side() === 'back') {
+                            <button type="button" (click)="skipBack()" class="demo-btn-secondary demo-btn-inline self-start">
+                                {{ t('skipBack') }}
+                            </button>
+                        }
                     } @else {
-                        <div class="relative overflow-hidden rounded-xl bg-stone-100 dark:bg-gray-800">
-                            <img
-                                [src]="photo()"
-                                [alt]="t('photoAlt')"
-                                class="mx-auto block max-h-[440px] w-full object-contain transition-opacity"
-                                [class.opacity-40]="step() === 'processing'"
-                            />
+                        <div class="relative">
+                            <div class="grid gap-4" [class.sm:grid-cols-2]="sides().length > 1" [class.opacity-40]="step() === 'processing'">
+                                @for (item of sides(); track item.id) {
+                                    <figure [attr.data-side]="item.id">
+                                        <img
+                                            [src]="item.photo"
+                                            [alt]="t('photoAlt') + ': ' + t(item.id)"
+                                            class="block max-h-[440px] w-full rounded-xl bg-stone-100 object-contain dark:bg-gray-800"
+                                        />
+                                        <figcaption class="mt-2 flex items-center justify-between gap-3 text-sm">
+                                            <span class="font-semibold text-stone-900 dark:text-white">{{ t(item.id) }}</span>
+                                            <button
+                                                type="button"
+                                                [disabled]="step() === 'processing'"
+                                                (click)="capture(item.id)"
+                                                class="min-h-[44px] px-2 font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                                            >
+                                                {{ t('retake') }}
+                                            </button>
+                                        </figcaption>
+                                    </figure>
+                                }
+                            </div>
                             @if (step() === 'processing') {
                                 <div class="absolute inset-0 flex flex-col items-center justify-center text-center" role="status">
                                     <div class="demo-processing-orb !mb-3 !bg-white dark:!bg-gray-900">
@@ -97,11 +124,14 @@
                         </div>
                         @if (step() === 'review') {
                             <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                                <button type="button" (click)="reset()" class="demo-btn-secondary demo-btn-inline">
-                                    {{ t('retake') }}
-                                </button>
+                                @if (!back()) {
+                                    <button type="button" (click)="capture('back')" class="demo-btn-secondary demo-btn-inline">
+                                        <span class="material-symbols-outlined text-lg" aria-hidden="true">flip</span>
+                                        {{ t('addBack') }}
+                                    </button>
+                                }
                                 <button type="button" (click)="check()" class="demo-btn-primary demo-btn-inline">
-                                    {{ t('check') }}
+                                    {{ t(back() ? 'checkBoth' : 'check') }}
                                 </button>
                             </div>
                         }
@@ -131,12 +161,47 @@
             </div>
         } @else {
             <div>
-                @if (result(); as res) {
+                @if (sides().length > 1) {
+                    <div role="group" [attr.aria-label]="t('sidesAria')" class="mb-5 flex flex-wrap gap-3">
+                        @for (item of sides(); track item.id) {
+                            <button
+                                type="button"
+                                [attr.aria-pressed]="shownSide() === item.id"
+                                [attr.data-result-side]="item.id"
+                                (click)="shownSide.set(item.id)"
+                                class="inline-flex min-h-[44px] items-center gap-2 rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-stone-900 dark:bg-gray-900 dark:text-white"
+                                [class]="
+                                    shownSide() === item.id
+                                        ? 'border-blue-600 ring-1 ring-blue-600 dark:border-blue-400 dark:ring-blue-400'
+                                        : 'border-stone-200 hover:border-stone-400 dark:border-gray-700'
+                                "
+                            >
+                                <span
+                                    class="material-symbols-outlined text-xl leading-none"
+                                    [class]="
+                                        item.result?.isLive
+                                            ? 'text-emerald-600 dark:text-emerald-400'
+                                            : 'text-rose-600 dark:text-rose-400'
+                                    "
+                                    aria-hidden="true"
+                                    >{{ item.result?.isLive ? 'check_circle' : 'error' }}</span
+                                >
+                                {{ t(item.id) }}:
+                                {{
+                                    item.result
+                                        ? ('smartScan.liveness.verdict.' + (item.result.isLive ? 'live' : 'spoof') | transloco)
+                                        : t('errors.title')
+                                }}
+                            </button>
+                        }
+                    </div>
+                }
+                @if (shown()?.result; as res) {
                     <app-demo-sandbox-result-banner />
                     <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
                         <img
-                            [src]="photo()"
-                            [alt]="t('photoAlt')"
+                            [src]="shown()!.photo"
+                            [alt]="t('photoAlt') + ': ' + t(shownSide())"
                             class="w-full rounded-2xl border border-stone-200 bg-stone-100 object-contain lg:col-span-4 dark:border-gray-800 dark:bg-gray-800"
                         />
                         <document-liveness-forensics-panel
@@ -146,14 +211,14 @@
                             [compact]="true"
                         />
                     </div>
-                } @else if (error()) {
+                } @else if (shown()?.error) {
                     <div
                         role="alert"
                         class="mx-auto max-w-2xl rounded-2xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 p-8 text-center text-rose-950 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-gray-900/90 dark:to-indigo-950/40 dark:text-rose-100"
                     >
                         <h3 class="text-lg font-bold">{{ t('errors.title') }}</h3>
-                        <p class="mt-1 text-sm">{{ error()!.message }}</p>
-                        @if (error()!.insufficientCredits) {
+                        <p class="mt-1 text-sm">{{ shown()!.error!.message }}</p>
+                        @if (shown()!.error!.insufficientCredits) {
                             <a routerLink="/add-credits" class="demo-btn-primary demo-btn-inline mt-5">
                                 {{ 'smartEnrollDemos.common.addCredits' | transloco }}
                             </a>

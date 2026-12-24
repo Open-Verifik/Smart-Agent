@@ -11315,7 +11315,6 @@
             "subtitle": "Scannez une pièce d'identité avec la caméra et découvrez s'il s'agit d'un vrai document physique.",
             "stepScan": "Scan",
             "stepResult": "Résultat",
-            "scanTitle": "Scan en direct",
             "scanHelp": "Tenez la pièce dans le cadre. La photo est prise automatiquement.",
             "reviewTitle": "La photo est-elle nette ?",
             "reviewHelp": "Vérifiez que le document est entièrement visible et lisible.",
@@ -11332,7 +11331,7 @@
             "scanAnother": "Scanner un autre",
             "foolTitle": "Essayez de le tromper",
             "foolHelp": "Commencez par une vraie pièce d'identité, puis essayez l'un de ces cas.",
-            "billingNote": "Chaque scan est facturé comme un document, avec les quatre contrôles inclus. Cette démo ne conserve pas la photo.",
+            "billingNote": "Chaque face est vérifiée séparément. Le recto passe les quatre contrôles et le verso trois, car il n'a pas de portrait. Cette démo ne conserve pas les photos.",
             "fool": {
                 "screen": "Scannez la pièce depuis un écran de téléphone ou d'ordinateur.",
                 "print": "Scannez une photocopie ou une impression couleur.",
@@ -11374,7 +11373,16 @@
                     "description": "Envoyez la photo d'un document et recevez le résultat via l'API.",
                     "badge": "POST"
                 }
-            }
+            },
+            "scanFrontTitle": "Scannez le recto",
+            "scanBackTitle": "Scannez le verso",
+            "front": "Recto",
+            "back": "Verso",
+            "reviewTitleBoth": "Les deux photos sont-elles nettes ?",
+            "addBack": "Ajouter le verso",
+            "skipBack": "Continuer sans le verso",
+            "checkBoth": "Vérifier les deux faces",
+            "sidesAria": "Faces du document"
         },
         "humanidCreate": {
             "headerTitle": "Créer un HumanID",
