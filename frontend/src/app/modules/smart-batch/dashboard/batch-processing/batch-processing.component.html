@@ -873,7 +873,7 @@
                                                 </p>
                                                 <p class="truncate text-xs text-stone-400 dark:text-stone-500">
                                                     {{
-                                                        item.row.errors?.[0]?.message ||
+                                                        resultValue(item.row.errors?.[0]?.message) ||
                                                             ('batchProcessing.partial' | transloco)
                                                     }}
                                                 </p>
@@ -996,7 +996,7 @@
                                                 </p>
                                                 <p class="truncate text-xs text-stone-400 dark:text-stone-500">
                                                     {{
-                                                        item.row.errors?.[0]?.message ||
+                                                        resultValue(item.row.errors?.[0]?.message) ||
                                                             ('batchProcessing.failed' | transloco)
                                                     }}
                                                 </p>
@@ -1421,11 +1421,11 @@
                                                     >
                                                         <span
                                                             class="min-w-[140px] shrink-0 text-stone-500 dark:text-stone-400"
-                                                            >{{ field.label }}</span
+                                                            >{{ resultLabel(field.label) }}</span
                                                         >
                                                         <span
                                                             class="break-words font-medium text-stone-950 dark:text-stone-100"
-                                                            >{{ field.value }}</span
+                                                            >{{ resultValue(field.value) }}</span
                                                         >
                                                     </div>
                                                 }
@@ -1613,9 +1613,7 @@
                                                                     <div
                                                                         class="flex flex-col gap-3 border-b border-stone-100 py-4 text-sm last:border-0 dark:border-gray-800"
                                                                     >
-                                                                        <span class="text-stone-500 dark:text-stone-400">{{
-                                                                            field.label
-                                                                        }}</span>
+                                                                        <span class="text-stone-500 dark:text-stone-400">{{ resultLabel(field.label) }}</span>
                                                                         <iframe
                                                                             [title]="
                                                                                 'batchProcessing.pdfPreview'
@@ -1689,11 +1687,11 @@
                                                                     >
                                                                         <span
                                                                             class="min-w-[140px] shrink-0 text-stone-500 dark:text-stone-400"
-                                                                            >{{ field.label }}</span
+                                                                            >{{ resultLabel(field.label) }}</span
                                                                         >
                                                                         <span
                                                                             class="break-words font-medium text-stone-950 dark:text-stone-100"
-                                                                            >{{ field.value }}</span
+                                                                            >{{ resultValue(field.value) }}</span
                                                                         >
                                                                     </div>
                                                                 }
