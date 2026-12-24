@@ -5,6 +5,7 @@ import {
     ChangeDetectorRef,
     Component,
     inject,
+    Injector,
     Input,
     OnDestroy,
     OnInit,
@@ -41,7 +42,7 @@ import {
 import { QuickChatService } from 'app/layout/common/quick-chat/quick-chat.service';
 import { FuseDrawerService } from '@fuse/components/drawer/drawer.service';
 import { FuseConfig, FuseConfigService, Scheme } from '@fuse/services/config';
-import { AgentWalletService } from '../../../modules/chat/services/agent-wallet.service';
+import type { AgentWalletService } from '../../../modules/chat/services/agent-wallet.service';
 import { AuthModalComponent } from '../auth-modal/auth-modal.component';
 import { AccountMenuService } from './account-menu.service';
 
@@ -89,6 +90,10 @@ export class UserComponent implements OnInit, OnDestroy {
 
     private _unsubscribeAll: Subject<any> = new Subject<any>();
 
+    private readonly _injector = inject(Injector);
+    private _walletServicePromise: Promise<AgentWalletService> | null = null;
+    private _destroyed = false;
+
     /**
      * Constructor
      */
@@ -98,7 +103,6 @@ export class UserComponent implements OnInit, OnDestroy {
         private _userService: UserService,
         private _matDialog: MatDialog,
         private _authService: AuthService,
-        private _walletService: AgentWalletService,
         private _encryptionService: WalletEncryptionService,
         private _sessionService: SessionService,
         private _snackBar: MatSnackBar
@@ -299,12 +303,16 @@ export class UserComponent implements OnInit, OnDestroy {
     }
 
     async fetchWalletInfo() {
-        this.walletAddress = this._walletService.getAddress();
-        if (this.walletAddress) {
-            this._walletService.refreshBalance();
-        }
+        // Same key AgentWalletService.getAddress() reads; kept here so accounts without
+        // a wallet never download the wallet code.
+        this.walletAddress = localStorage.getItem('x402_agent_address') || '';
         // Mark for check to update UI state (isWeb2Only, etc.)
         this._changeDetectorRef.markForCheck();
+        if (this.walletAddress) {
+            const wallet = await this._loadWalletService();
+            if (this._destroyed) return;
+            wallet.refreshBalance();
+        }
     }
 
     /**
@@ -404,25 +412,44 @@ export class UserComponent implements OnInit, OnDestroy {
             this._changeDetectorRef.markForCheck();
         });
 
-        // Subscribe to wallet balance updates
-        this._walletService.balance$.pipe(takeUntil(this._unsubscribeAll)).subscribe((balance) => {
-            this.avaxBalance = balance;
-            this._changeDetectorRef.markForCheck();
-        });
+        // Starting values of the wallet service's balance streams. The live values arrive
+        // from `_loadWalletService` once an account with a wallet loads it.
+        this.avaxBalance = '0.00';
+        this.tokenBalance = '0.00';
+    }
 
-        // Subscribe to token balance updates
-        this._walletService.tokenBalance$
-            .pipe(takeUntil(this._unsubscribeAll))
-            .subscribe((balance) => {
+    /**
+     * Loads the wallet service (and the ethers library behind it) the first time an
+     * account with a wallet needs it, then keeps the balances in sync.
+     */
+    private _loadWalletService(): Promise<AgentWalletService> {
+        this._walletServicePromise ??= import(
+            '../../../modules/chat/services/agent-wallet.service'
+        ).then(({ AgentWalletService }) => {
+            const wallet = this._injector.get(AgentWalletService);
+            if (this._destroyed) return wallet;
+
+            wallet.balance$.pipe(takeUntil(this._unsubscribeAll)).subscribe((balance) => {
+                this.avaxBalance = balance;
+                this._changeDetectorRef.markForCheck();
+            });
+
+            wallet.tokenBalance$.pipe(takeUntil(this._unsubscribeAll)).subscribe((balance) => {
                 this.tokenBalance = balance;
                 this._changeDetectorRef.markForCheck();
             });
+
+            return wallet;
+        });
+        return this._walletServicePromise;
     }
 
     /**
      * On destroy
      */
     ngOnDestroy(): void {
+        this._destroyed = true;
+
         // Unsubscribe from all subscriptions
         this._unsubscribeAll.next(null);
         this._unsubscribeAll.complete();

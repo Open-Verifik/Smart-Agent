@@ -1,4 +1,4 @@
-import postmanEndpointsIo from '../../../../../postman/postman-endpoints-io.json';
+import { postmanEndpointsIo } from '../../../../../postman/postman-endpoints-io.store';
 
 export type CriminalCheckDocs = {
     en: string;
@@ -494,8 +494,12 @@ export const buildCriminalCheckParamGroups = (
     };
 };
 
+/**
+ * Reads the endpoint catalog, which loads on demand: wait for `loadPostmanEndpointsIo()`
+ * before calling, or this returns null.
+ */
 export const getCriminalCheckEndpointDetail = (code: string, lang = 'en'): CriminalCheckDetail | null => {
-    const ep = (postmanEndpointsIo.endpoints as any[]).find((e) => e.code === code);
+    const ep = postmanEndpointsIo().endpoints.find((e) => e.code === code);
     if (!ep) return null;
 
     const isEs = lang.toLowerCase().startsWith('es');

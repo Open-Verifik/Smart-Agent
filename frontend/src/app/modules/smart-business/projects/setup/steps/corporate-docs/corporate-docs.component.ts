@@ -27,6 +27,7 @@ import {
     CountryCheckSection,
     CriminalCheckOption,
 } from 'app/modules/smart-enroll/projects/setup/steps/documents/criminal-check-catalog.util';
+import { loadPostmanEndpointsIo } from 'app/modules/postman/postman-endpoints-io.store';
 import { CriminalCheckDetailDialogComponent } from 'app/modules/smart-enroll/projects/setup/steps/documents/criminal-check-detail-dialog/criminal-check-detail-dialog.component';
 import { DocumentVerificationTypeListComponent } from 'app/modules/smart-enroll/projects/setup/steps/documents/document-verification-type/document-verification-type-list.component';
 import { KYB_COUNTRY_CHECKS, KYB_INTERNATIONAL_CHECKS } from './kyb-check-catalog.util';
@@ -74,6 +75,8 @@ export class CorporateDocsComponent implements OnInit, OnChanges {
     readonly internationalChecks: CriminalCheckOption[] = KYB_INTERNATIONAL_CHECKS;
 
     ngOnInit(): void {
+        // Warm the endpoint catalog in the background so the check details dialog opens filled in.
+        void loadPostmanEndpointsIo();
         this._bindChanges();
     }
 

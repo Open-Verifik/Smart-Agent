@@ -45,6 +45,11 @@
                                 "input": "public"
                             },
                             {
+                                "glob": "postman-endpoints-io.json",
+                                "input": "src/app/modules/postman",
+                                "output": "data"
+                            },
+                            {
                                 "glob": "vision_wasm*_internal.{js,wasm}",
                                 "input": "node_modules/@mediapipe/tasks-vision/wasm",
                                 "output": "liveness-3d/wasm"
@@ -62,9 +67,7 @@
                             "src/@fuse/styles/main.scss",
                             "src/styles/styles.scss",
                             "src/app/modules/smart-fleet/smart-fleet-mobile.scss",
-                            "src/styles/tailwind.scss",
-                            "ag-grid-community/styles/ag-grid.css",
-                            "ag-grid-community/styles/ag-theme-quartz.css"
+                            "src/styles/tailwind.scss"
                         ],
                         "scripts": []
                     },
