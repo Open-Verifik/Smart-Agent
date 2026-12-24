@@ -199,27 +199,75 @@ export type ConsultSampleSlice = {
     createdAt?: string;
 };
 
-/** Keep last good consult payloads on the template sample, independent of layout. */
+/** What belongs to one check of one person or vehicle, never to the template. */
+const CONSULT_KEYS = [
+    'rowIndex',
+    'inputData',
+    'results',
+    'errors',
+    'report',
+    'consultStats',
+    'verificationScore',
+    'consultedAt',
+    'generatedAt',
+    'processedAt',
+    'startedAt',
+    'createdAt',
+];
+
+const filledInputs = (input: Record<string, unknown> | undefined): Map<string, string> =>
+    new Map(
+        Object.entries(input ?? {})
+            .filter(([, value]) => !isEmptyConsultPayload(value) && value !== '')
+            .map(([key, value]) => [key, JSON.stringify(value)])
+    );
+
+/** Inputs that share a field and agree on all the shared ones. A side without inputs can't disagree. */
+const isSameSubject = (
+    stored: Record<string, unknown> | undefined,
+    live: Record<string, unknown> | undefined
+): boolean => {
+    const storedInputs = filledInputs(stored);
+    const liveInputs = filledInputs(live);
+    if (!storedInputs.size || !liveInputs.size) return true;
+    const shared = [...liveInputs.keys()].filter((key) => storedInputs.has(key));
+    return shared.length > 0 && shared.every((key) => storedInputs.get(key) === liveInputs.get(key));
+};
+
+const withoutSteps = (
+    results: Record<string | number, unknown> | undefined,
+    steps: Set<string>
+): Record<string | number, unknown> =>
+    Object.fromEntries(Object.entries(results ?? {}).filter(([step]) => !steps.has(step)));
+
+/**
+ * Keep last good consult payloads on the template sample, independent of layout. Only for the same
+ * person or vehicle: another one's data must never fill the gaps of a source that didn't answer.
+ */
 export const mergeConsultSample = <T extends ConsultSampleSlice>(
     stored: T | null | undefined,
     live: T | null | undefined
 ): T => {
     const previous = (stored ?? {}) as T;
     const incoming = (live ?? {}) as T;
-    const liveErrors = incoming.errors;
-    const hasLiveErrors = Array.isArray(liveErrors) && liveErrors.length > 0;
+    if (!isSameSubject(previous.inputData, incoming.inputData)) {
+        const templateData = Object.fromEntries(
+            Object.entries(previous).filter(([key]) => !CONSULT_KEYS.includes(key))
+        );
+        return { ...templateData, ...incoming } as T;
+    }
+
+    const liveErrors = incoming.errors ?? [];
+    const erroredSteps = new Set(liveErrors.map(({ step }) => String(step)));
+    const errors = liveErrors.length
+        ? liveErrors
+        : previous.errors?.filter(({ step }) => isEmptyConsultPayload(incoming.results?.[step]));
     return {
         ...previous,
         ...incoming,
-        inputData: mergeConsultInput(
-            previous.inputData as Record<string, unknown> | undefined,
-            incoming.inputData as Record<string, unknown> | undefined
-        ),
-        results: mergeConsultResults(
-            previous.results as Record<string | number, unknown> | undefined,
-            incoming.results as Record<string | number, unknown> | undefined
-        ),
-        errors: (hasLiveErrors ? liveErrors : previous.errors) as T['errors'],
+        inputData: mergeConsultInput(previous.inputData, incoming.inputData),
+        results: mergeConsultResults(withoutSteps(previous.results, erroredSteps), incoming.results),
+        errors: errors as T['errors'],
         report: (incoming.report ?? previous.report) as T['report'],
         consultedAt: incoming.consultedAt || previous.consultedAt,
         generatedAt: incoming.generatedAt || previous.generatedAt,
