@@ -10420,11 +10420,9 @@
             "title": "Demostraciones",
             "metaTitle": "Panel de demos",
             "metaDescription": "Autenticación anclada a la presencia humana. Ejecuta en el navegador las demos en vivo de Verifik para coincidencia facial, vida y HumanID.",
-            "heroEyebrow": "Biometría · Demos en vivo",
-            "heroTitle": "Biometría sin galerías · HumanID y Comparación 1:1",
-            "heroBody": "Ejecuta pruebas de vida 3D, credenciales HumanID cifradas y comparación facial 1:1 en el navegador sin almacenar galerías centrales de rostros.",
-            "traditionalEyebrow": "Verifik · HumanAuthn y Motor Biométrico",
-            "traditionalTitle": "Verificación facial y HumanID",
+            "heroEyebrow": "HumanID · Demos en vivo",
+            "heroTitle": "Mira HumanID en acción",
+            "heroBody": "Crea un HumanID con un rostro en vivo, ábrelo con ese mismo rostro y comprueba que las personas y los documentos son reales. Sin una base central de rostros.",
             "decentralizedEyebrow": "HumanAuthn · HumanID · v4",
             "decentralizedTitle": "Biometría descentralizada · HumanAuthn",
             "decentralizedVersion": "v4",
@@ -10436,12 +10434,13 @@
             "pillSoc2": "Listo para SOC 2",
             "demoCta": "Ejecutar demo",
             "sections": {
-                "humanAuthn": "HumanID y Prueba de vida",
+                "humanId": "HumanID",
+                "presence": "Prueba de vida y documentos",
+                "gallery": "Colecciones de rostros",
                 "enroll": "Registro",
-                "manage": "Gestión",
                 "search": "Búsqueda",
                 "detection": "Detección",
-                "comparison": "Comparación facial 1:1 y Detección"
+                "manage": "Gestión"
             },
             "demos": {
                 "create-collection": {
@@ -10514,6 +10513,11 @@
                     "title": "Detección de vida",
                     "description": "Demuestra que hay una persona real frente a la cámara, no una foto, máscara o reproducción."
                 },
+                "document-liveness": {
+                    "badge": "Nuevo",
+                    "title": "Escanear un documento",
+                    "description": "Escanea un documento con la cámara y descubre si es auténtico, una copia, una pantalla o una imagen editada."
+                },
                 "humanid-create": {
                     "badge": "Cifrar",
                     "title": "Crear HumanID",
@@ -10539,6 +10543,11 @@
                     "title": "HumanID",
                     "description": "Captura un rostro en vivo y autentícate con una prueba HumanID descentralizada. No se requiere base de datos facial central."
                 }
+            },
+            "sectionHelp": {
+                "humanId": "Convierte un rostro en vivo en una identidad cifrada. Luego ábrela, compártela como código QR o lee sus datos públicos.",
+                "presence": "Comprueba que la persona y el documento frente a la cámara son reales.",
+                "gallery": "Para proyectos que guardan personas registradas y buscan entre ellas. HumanID no necesita nada de esto."
             }
         },
         "common": {
@@ -11660,6 +11669,150 @@
                     "description": "Inspecciona metadatos públicos de una prueba antes de descifrar, sin enviar una imagen facial.",
                     "badge": "POST"
                 }
+            }
+        },
+        "documentLiveness": {
+            "eyebrow": "Prueba de vida de documentos",
+            "title": "Escanear un documento",
+            "subtitle": "Escanea una identificación con tu cámara. Comprueba si es un documento físico real, lee sus datos y verifica que el frente y el reverso sean del mismo documento.",
+            "stepScan": "Escaneo",
+            "stepResult": "Resultado",
+            "scanHelp": "Mantén el documento dentro del marco. La foto se toma automáticamente.",
+            "reviewTitle": "¿La foto es clara?",
+            "reviewHelp": "Revisa que el documento se vea completo y se lea bien.",
+            "methodAria": "Cómo agregar el documento",
+            "tabCamera": "Cámara",
+            "tabUpload": "Subir",
+            "uploadTitle": "Elige una foto del documento",
+            "uploadHint": "JPEG, PNG o WebP",
+            "photoAlt": "Foto del documento",
+            "processing": "Revisando el documento…",
+            "retake": "Repetir foto",
+            "check": "Revisar documento",
+            "retry": "Intentar de nuevo",
+            "scanAnother": "Escanear otro",
+            "foolTitle": "Intenta engañarlo",
+            "foolHelp": "Prueba primero con un documento real y luego con uno de estos.",
+            "billingNote": "La prueba de vida se hace sobre el frente, con las cuatro comprobaciones, y se cobra una vez por documento. Leer los datos y comparar el código de barras son solicitudes aparte. El escaneo se guarda con los escaneos de tu cuenta.",
+            "fool": {
+                "screen": "Escanea el documento desde la pantalla de un teléfono o computador.",
+                "print": "Escanea una fotocopia o una impresión a color.",
+                "portrait": "Cubre el retrato con otra foto.",
+                "edit": "Sube una foto con un nombre o una fecha editados."
+            },
+            "camera": {
+                "fitDocument": "Ajusta el documento dentro del marco",
+                "moreLight": "Busca más luz",
+                "avoidGlare": "Inclina el documento para evitar el reflejo",
+                "holdStill": "No te muevas…",
+                "focusDocument": "Espera a que la cámara enfoque",
+                "takePhoto": "Tomar foto",
+                "photoTaken": "Foto tomada",
+                "starting": "Iniciando la cámara…",
+                "blocked": "La cámara está bloqueada",
+                "blockedHint": "Permite el acceso a la cámara en tu navegador o sube una foto.",
+                "tryAgain": "Intentar de nuevo"
+            },
+            "errors": {
+                "title": "La revisión no terminó",
+                "failed": "No pudimos revisar este documento. Inténtalo de nuevo en un momento.",
+                "credits": "No tienes créditos suficientes para esta revisión.",
+                "unreadable": "No pudimos abrir ese archivo. Usa una foto JPEG, PNG o WebP."
+            },
+            "relatedDocs": {
+                "0": {
+                    "title": "Prueba de vida de documentos",
+                    "description": "Qué buscan las cuatro revisiones y cuándo usarlas.",
+                    "badge": "Guía"
+                },
+                "1": {
+                    "title": "Puntajes y análisis forense",
+                    "description": "Cómo leer los puntajes, la sensibilidad y la recomendación.",
+                    "badge": "Guía"
+                },
+                "2": {
+                    "title": "Crear una prueba de vida de documento",
+                    "description": "Envía la foto de un documento y recibe el resultado desde la API.",
+                    "badge": "POST"
+                }
+            },
+            "scanFrontTitle": "Escanea el frente",
+            "scanBackTitle": "Escanea el reverso",
+            "front": "Frente",
+            "back": "Reverso",
+            "reviewTitleBoth": "¿Las dos fotos son claras?",
+            "addBack": "Agregar el reverso",
+            "skipBack": "Continuar sin el reverso",
+            "checkBoth": "Revisar ambos lados",
+            "keepPhoto": "Conservar la foto que tengo",
+            "retakeBack": "Repetir el reverso",
+            "sides": {
+                "eyebrow": "Frente y reverso",
+                "field": "Campo",
+                "barcode": "Código de barras",
+                "differs": "diferente",
+                "match": {
+                    "title": "El frente y el reverso coinciden",
+                    "help": "El código de barras del reverso tiene los mismos datos que el frente."
+                },
+                "mismatch": {
+                    "title": "El frente y el reverso no coinciden",
+                    "help": "El código de barras del reverso tiene otros datos. Son dos documentos, o el frente fue alterado."
+                },
+                "unreadable": {
+                    "title": "No pudimos leer el código de barras",
+                    "help": "Repite el reverso con el código de barras nítido, completo y sin reflejos."
+                },
+                "unsupported": {
+                    "title": "No se compara en este documento",
+                    "help": "El frente y el reverso se comparan en cédulas colombianas, con el código de barras del reverso."
+                },
+                "noBack": {
+                    "title": "No se agregó el reverso",
+                    "help": "Agrega el reverso para compararlo con el frente."
+                },
+                "failed": {
+                    "title": "La comparación no terminó",
+                    "help": "Necesitamos los datos del frente y el código de barras para compararlos."
+                }
+            },
+            "data": {
+                "eyebrow": "Lectura",
+                "title": "Datos leídos del documento",
+                "empty": "No pudimos leer los datos de este documento.",
+                "wrongDocument": "Este no parece el documento que elegiste ({{document}}). Revisa los datos de abajo."
+            },
+            "fields": {
+                "fullName": "Nombre completo",
+                "firstName": "Nombres",
+                "lastName": "Apellidos",
+                "documentNumber": "Número de documento",
+                "dateOfBirth": "Fecha de nacimiento",
+                "gender": "Sexo",
+                "nationality": "Nacionalidad",
+                "country": "País",
+                "expirationDate": "Vence",
+                "issueDate": "Expedido",
+                "bloodType": "Tipo de sangre"
+            },
+            "stepDocument": "Documento",
+            "choose": {
+                "title": "¿Qué documento vas a escanear?",
+                "help": "Elígelo para leerlo con la plantilla correcta.",
+                "loading": "Cargando los documentos…",
+                "country": "País",
+                "countryPlaceholder": "Elige un país",
+                "documents": "Documentos",
+                "other": "Mi documento no está en la lista",
+                "otherHelp": "Lo leeremos sin plantilla.",
+                "otherChosen": "Otro documento",
+                "change": "Cambiar",
+                "kind": {
+                    "government_id": "Documento de identidad",
+                    "passport": "Pasaporte",
+                    "license": "Licencia de conducción"
+                },
+                "continue": "Continuar"
             }
         },
         "humanidCreate": {
@@ -14765,7 +14918,9 @@
             "payg": "Pago por uso",
             "off": "{{percent}}% menos",
             "listPrice": "Precio de lista",
-            "footnote": "Precios en USD. Smart Starter usa los precios de pago por uso. Los inicios de sesión en sandbox y en demos son gratis."
+            "footnote": "Precios en USD. Smart Starter usa los precios de pago por uso. Los inicios de sesión en sandbox y en demos son gratis.",
+            "colMonthlyFee": "Cuota mensual",
+            "viewFullRates": "Ver tabla completa de tarifas"
         },
         "headline": {
             "freePeople": "{{people}} personas al mes gratis en SmartAccess, en todos los planes",
@@ -14776,6 +14931,40 @@
             "perCheck": "por verificación",
             "freePeople": "personas gratis/mes en SmartAccess",
             "extraPeople": "luego {{price}} cada una"
+        },
+        "calculator": {
+            "tierLabel": "Estimar con plan",
+            "peopleLabel": "Personas activas / mes",
+            "checksLabel": "Verificaciones HumanID / persona",
+            "tieBadge": "Empate",
+            "mauWaived": "MAU extra exonerado (ahorras {{amount}}/mes)",
+            "mauAdded": "+{{extra}} MAU extra ({{amount}}/mes)",
+            "perCheckSavingsNote": "Aquí, por verificación ahorra {{amount}} al mes. Ambas cuestan lo mismo con {{equalAt}} verificaciones por persona al mes, y por usuario activo es más barato desde la verificación {{cheaperFrom}}, en todos los planes.",
+            "tieNote": "Ambas opciones cuestan lo mismo con {{equalAt}} verificaciones por persona al mes (dentro del cupo gratis). Por usuario activo es más barato desde la verificación {{cheaperFrom}}, o antes si aplica MAU extra.",
+            "passwordlessLine": "Solo passkeys, enlaces mágicos o SSO ({{people}} personas): {{amount}}/mes",
+            "autoBadge": "Auto",
+            "autoEnable": "Elegir mejor plan",
+            "autoSwitched": "Ajustado automáticamente a {{plan}}: el menor total mensual para este volumen.",
+            "upgradePrompt": "{{plan}} ahorra {{amount}}/mes con este volumen.",
+            "switchAction": "Cambiar",
+            "planCommitNote": "Incluye {{amount}}/mes en créditos utilizables."
+        },
+        "explainer": {
+            "heading": "Cómo se facturan los usuarios activos",
+            "mauTitle": "1. MAU sin contraseña",
+            "mauBody": "Cada persona única que inicia sesión con passkey, enlace mágico, OIDC o TOTP. Gratis hasta {{people}}/mes en todos los planes; luego {{price}}/persona/mes.",
+            "activeUserTitle": "2. HumanID Usuario Activo",
+            "activeUserBody": "{{price}}/persona/mes con verificaciones HumanID ilimitadas ese mes calendario. Exonera automáticamente el cargo de MAU extra de SmartAccess para esa persona.",
+            "perCheckTitle": "3. HumanID por verificación",
+            "perCheckBody": "{{price}} por verificación completada. Conviene cuando verifican una o dos veces al mes; empata con Usuario Activo en {{equalAt}} verificaciones."
+        },
+        "scenarios": {
+            "title": "Punto de equilibrio con {{people}} personas/mes ({{plan}})",
+            "checksHeader": "Checks / persona",
+            "bestHeader": "Mejor opción",
+            "winnerActive": "Usuario Activo",
+            "winnerPerCheck": "Por verificación",
+            "winnerTie": "Empate"
         }
     }
 }

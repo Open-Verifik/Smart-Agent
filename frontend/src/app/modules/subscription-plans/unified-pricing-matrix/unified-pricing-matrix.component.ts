@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
 import {
@@ -18,6 +18,9 @@ import {
 })
 export class UnifiedPricingMatrixComponent implements OnChanges {
     @Input() focus: string | null = null;
+    /** Hides auth-gated settings links when embedded on the public `/pricing` page. */
+    @Input() isPublic = false;
+    @Output() tabChange = new EventEmitter<UnifiedPricingTab>();
 
     activeTab: UnifiedPricingTab = 'smartcheck';
 
@@ -40,8 +43,12 @@ export class UnifiedPricingMatrixComponent implements OnChanges {
         return UNIFIED_PRICING_TABLES[this.activeTab] || [];
     }
 
-    setTab(tab: UnifiedPricingTab): void {
+    setTab(tab: UnifiedPricingTab, event?: Event): void {
         this.activeTab = tab;
+        this.tabChange.emit(tab);
+        if (event?.currentTarget instanceof HTMLElement) {
+            event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
     }
 
     isFreeValue(val: string): boolean {

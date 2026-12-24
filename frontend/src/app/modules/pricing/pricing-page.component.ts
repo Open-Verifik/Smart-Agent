@@ -16,6 +16,7 @@ import { RouterModule } from '@angular/router';
 import { FuseConfigService } from '@fuse/services/config';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { SessionService } from 'app/core/services/session.service';
+import type { UnifiedPlanTier } from '../smart-enroll/projects/unified-billing.util';
 import { environment } from 'environments/environment';
 import { Subject, catchError, of, take, takeUntil } from 'rxjs';
 import {
@@ -143,6 +144,9 @@ export class PricingPageComponent implements OnInit, OnDestroy {
     readonly showAllRows = signal(false);
     readonly copiedPath = signal<string | null>(null);
     readonly jsonFeedCopied = signal(false);
+    readonly productRatesTab = signal<string | null>(null);
+    readonly highlightedSection = signal<'plans' | 'product-rates' | null>(null);
+    private _scrollToken = 0;
 
     readonly activePlans = computed<NormalizedPublicPlan[]>(() =>
         normalizePlanList(this.rawPlans(), this.selectedInterval())
@@ -152,6 +156,18 @@ export class PricingPageComponent implements OnInit, OnDestroy {
     readonly comparePlans = computed<NormalizedPublicPlan[]>(() => {
         const smart = this.activePlans().filter((p) => /smart/i.test(p.name) || /smart/i.test(p.code));
         return smart.length ? smart : this.activePlans();
+    });
+
+    /** Live monthly fees passed into SmartAccessPromo so its table stays synced with backend plans. */
+    readonly promoPlanMonthlyFees = computed<Partial<Record<UnifiedPlanTier, number>>>(() => {
+        const map: Partial<Record<UnifiedPlanTier, number>> = { payg: 0 };
+        for (const plan of this.activePlans()) {
+            const key = resolveTierPriceKey(plan);
+            if (key !== 'payg') {
+                map[key] = getPlanMonthlyBase(plan);
+            }
+        }
+        return map;
     });
 
     readonly currentPlanCode = computed<string | null>(
@@ -447,12 +463,79 @@ export class PricingPageComponent implements OnInit, OnDestroy {
         this.categoryFilter.set('');
     }
 
-    scrollTo(event: Event, id: string): void {
-        event.preventDefault();
-        const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
-        if (el) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollTo(event: Event | null, id: string, highlight?: 'plans' | 'product-rates'): void {
+        event?.preventDefault();
+        if (typeof document === 'undefined') return;
+        const el = document.getElementById(id);
+        if (!el) return;
+
+        const token = ++this._scrollToken;
+        const reduceMotion =
+            typeof window !== 'undefined' &&
+            window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        const scrollBehavior: ScrollBehavior = reduceMotion ? 'auto' : 'smooth';
+
+        void this._scrollIntoViewAsync(el, scrollBehavior).then(() => {
+            if (token !== this._scrollToken) return;
+            if (highlight) {
+                this.highlightedSection.set(highlight);
+                setTimeout(() => {
+                    if (token === this._scrollToken && this.highlightedSection() === highlight) {
+                        this.highlightedSection.set(null);
+                    }
+                }, 1400);
+            }
+            const heading = el.querySelector<HTMLElement>('[tabindex="-1"], h2, h3');
+            if (heading) {
+                if (!heading.hasAttribute('tabindex')) {
+                    heading.setAttribute('tabindex', '-1');
+                }
+                heading.focus({ preventScroll: true });
+            }
+        });
+    }
+
+    focusSmartAccessComparison(): void {
+        this.productRatesTab.set('access');
+        this.scrollTo(null, 'plans', 'plans');
+    }
+
+    focusProductRates(tab: 'access' | 'human'): void {
+        this.productRatesTab.set(tab);
+        this.scrollTo(null, 'product-rates', 'product-rates');
+    }
+
+    openAuthForAction(event?: Event): void {
+        event?.preventDefault();
+        this._session.openAuthModal();
+    }
+
+    private _scrollIntoViewAsync(element: HTMLElement, behavior: ScrollBehavior): Promise<void> {
+        const result = element.scrollIntoView({ behavior, block: 'start' }) as unknown;
+        if (result instanceof Promise) {
+            return result;
         }
+
+        if (typeof window === 'undefined' || behavior === 'auto') {
+            return Promise.resolve();
+        }
+
+        return new Promise((resolve) => {
+            let timeoutId: ReturnType<typeof setTimeout>;
+            const finish = () => {
+                clearTimeout(timeoutId);
+                window.removeEventListener('scrollend', finish);
+                window.removeEventListener('scroll', onScroll);
+                resolve();
+            };
+            const onScroll = () => {
+                clearTimeout(timeoutId);
+                timeoutId = setTimeout(finish, 120);
+            };
+            window.addEventListener('scrollend', finish, { once: true });
+            window.addEventListener('scroll', onScroll, { passive: true });
+            timeoutId = setTimeout(finish, 120);
+        });
     }
 
     copyEndpointPath(path: string): void {

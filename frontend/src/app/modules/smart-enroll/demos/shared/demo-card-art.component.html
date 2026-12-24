@@ -1,0 +1,184 @@
+<svg viewBox="0 0 280 132" preserveAspectRatio="xMidYMid meet" focusable="false" [attr.data-art]="demo()">
+    @switch (demo()) {
+        @case ('humanid-create') {
+            <!-- A face becomes an encrypted HumanID. -->
+            <g transform="translate(26 30)">
+                <rect class="panel" width="60" height="72" rx="14" />
+                <g transform="translate(30 36)"><ng-container *ngTemplateOutlet="face" /></g>
+                <rect class="scan" x="6" y="8" width="48" height="3" rx="1.5" />
+            </g>
+            <ng-container *ngTemplateOutlet="flow" />
+            <g transform="translate(166 34)">
+                <rect class="token" width="92" height="64" rx="14" />
+                <g transform="translate(18 20)"><ng-container *ngTemplateOutlet="lock" /></g>
+                <rect class="ink in1" x="40" y="16" width="38" height="6" rx="3" />
+                <rect class="ink in2" x="40" y="29" width="26" height="6" rx="3" />
+                <rect class="ink in3" x="40" y="42" width="34" height="6" rx="3" />
+                <g transform="translate(84 4)"><g class="in4"><ng-container *ngTemplateOutlet="ok" /></g></g>
+            </g>
+        }
+        @case ('humanid-decrypt') {
+            <!-- The same face opens the HumanID and the data comes out. -->
+            <g transform="translate(22 34)">
+                <rect class="token" width="76" height="64" rx="14" />
+                <g transform="translate(38 30)"><ng-container *ngTemplateOutlet="lock; context: { open: true }" /></g>
+                <g transform="translate(66 54) scale(0.55)">
+                    <g class="in1">
+                        <circle class="chip" r="20" />
+                        <ng-container *ngTemplateOutlet="face" />
+                    </g>
+                </g>
+            </g>
+            <ng-container *ngTemplateOutlet="flow" />
+            <g transform="translate(166 30)">
+                <rect class="panel" width="92" height="72" rx="14" />
+                <rect class="line grow in2" x="14" y="16" width="64" height="7" rx="3.5" />
+                <rect class="line grow in3" x="14" y="32" width="46" height="7" rx="3.5" />
+                <rect class="line grow in4" x="14" y="48" width="56" height="7" rx="3.5" />
+            </g>
+        }
+        @case ('humanid-create-qr') {
+            <!-- A face becomes a code that can be printed or shown. -->
+            <g transform="translate(26 30)">
+                <rect class="panel" width="60" height="72" rx="14" />
+                <g transform="translate(30 36)"><ng-container *ngTemplateOutlet="face" /></g>
+                <rect class="scan" x="6" y="8" width="48" height="3" rx="1.5" />
+            </g>
+            <ng-container *ngTemplateOutlet="flow" />
+            <g transform="translate(172 26)">
+                <rect class="panel" width="80" height="80" rx="14" />
+                <g transform="translate(12 12)"><ng-container *ngTemplateOutlet="code" /></g>
+            </g>
+        }
+        @case ('humanid-preview') {
+            <!-- Only the public part of a HumanID is read. No face is needed. -->
+            <g transform="translate(26 26)">
+                <rect class="panel" width="80" height="80" rx="14" />
+                <g transform="translate(12 12)"><ng-container *ngTemplateOutlet="code; context: { still: true }" /></g>
+                <g class="lens">
+                    <circle class="lens-glass" cx="26" cy="30" r="17" />
+                    <path class="stroke" d="M38 42l10 10" />
+                </g>
+            </g>
+            <g transform="translate(150 30)">
+                <rect class="panel" width="108" height="72" rx="14" />
+                <rect class="line grow in2" x="14" y="16" width="70" height="7" rx="3.5" />
+                <rect class="line grow in3" x="14" y="32" width="52" height="7" rx="3.5" />
+                <rect class="hidden-line" x="14" y="48" width="48" height="7" rx="3.5" />
+                <g transform="translate(86 51) scale(0.5)"><ng-container *ngTemplateOutlet="lock" /></g>
+            </g>
+        }
+        @case ('liveness') {
+            <!-- A real person is in front of the camera. -->
+            <g transform="translate(140 66)">
+                <circle class="pulse" r="34" />
+                <circle class="pulse pulse--late" r="34" />
+                <circle class="panel" r="34" />
+                <circle class="ring" r="40" pathLength="1" transform="rotate(-90)" />
+                <ng-container *ngTemplateOutlet="face; context: { large: true }" />
+                <g transform="translate(30 26)"><g class="in4"><ng-container *ngTemplateOutlet="ok" /></g></g>
+            </g>
+        }
+        @case ('document-liveness') {
+            <!-- A document is scanned and its four checks pass. -->
+            <g transform="translate(24 28)">
+                <ng-container *ngTemplateOutlet="idCard" />
+                <rect class="scan scan--wide" x="6" y="6" width="3" height="64" rx="1.5" />
+            </g>
+            <g transform="translate(176 30)">
+                @for (row of [0, 1, 2, 3]; track row) {
+                    <g [attr.transform]="'translate(0 ' + (8 + row * 19) + ')'">
+                        <g [class]="'in' + (row + 1)">
+                            <ng-container *ngTemplateOutlet="ok; context: { small: true }" />
+                            <rect class="line" x="16" y="-3.5" height="7" rx="3.5" [attr.width]="62 - row * 8" />
+                        </g>
+                    </g>
+                }
+            </g>
+        }
+        @case ('face-comparison-liveness') {
+            <!-- A live selfie is compared with the portrait of the document. -->
+            <g transform="translate(64 66)">
+                <circle class="pulse" r="30" />
+                <circle class="panel" r="30" />
+                <ng-container *ngTemplateOutlet="face; context: { large: true }" />
+            </g>
+            <path class="link" d="M100 66h44" pathLength="1" />
+            <g transform="translate(122 66)"><g class="in3"><ng-container *ngTemplateOutlet="ok" /></g></g>
+            <g transform="translate(150 34)">
+                <ng-container *ngTemplateOutlet="idCard; context: { small: true }" />
+                <rect class="focus in2" x="7" y="11" width="34" height="42" rx="7" />
+            </g>
+        }
+        @case ('face-comparison') {
+            <!-- Two photos, one answer: the same person or not. -->
+            @for (x of [34, 186]; track x) {
+                <g [attr.transform]="'translate(' + x + ' 30)'">
+                    <rect class="panel" width="60" height="72" rx="14" />
+                    <g transform="translate(30 36)"><ng-container *ngTemplateOutlet="face" /></g>
+                    <rect class="scan" x="6" y="8" width="48" height="3" rx="1.5" />
+                </g>
+            }
+            <g transform="translate(140 70)">
+                <path class="gauge-track" d="M-24 8a24 24 0 0 1 48 0" />
+                <path class="gauge" d="M-24 8a24 24 0 0 1 48 0" pathLength="1" />
+                <text class="score in3" y="8" text-anchor="middle">98%</text>
+            </g>
+        }
+    }
+
+
+<ng-template #face let-large="large">
+    <g class="face" [attr.transform]="large ? 'scale(1.25)' : null">
+        <circle cy="-7" r="9" />
+        <path d="M-15 17c0-9 7-13 15-13s15 4 15 13" />
+    </g>
+</ng-template>
+
+<ng-template #lock let-open="open">
+    <g class="lock">
+        <path class="stroke" [class.shackle]="open" d="M-6 -2v-5a6 6 0 0 1 12 0v5" />
+        <rect class="lock-body" x="-9" y="-2" width="18" height="14" rx="4" />
+    </g>
+</ng-template>
+
+<ng-template #ok let-small="small">
+    <g class="ok" [attr.transform]="small ? 'scale(0.7)' : null">
+        <circle r="9" />
+        <path d="M-4 0l3 3 5-6" />
+    </g>
+</ng-template>
+
+<ng-template #flow>
+    <g class="flow">
+        <circle cx="100" cy="66" r="3" />
+        <circle cx="100" cy="66" r="3" />
+        <circle cx="100" cy="66" r="3" />
+    </g>
+</ng-template>
+
+<ng-template #code let-still="still">
+    @for (corner of finders; track $index) {
+        <g [attr.transform]="'translate(' + corner.x + ' ' + corner.y + ')'">
+            <rect class="finder" x="1.5" y="1.5" width="13" height="13" rx="3" />
+            <rect class="ink" x="5.5" y="5.5" width="5" height="5" rx="1" />
+        </g>
+    }
+    @for (cell of codeCells; track $index) {
+        <rect class="ink" [class]="still ? '' : 'in' + cell.group" [attr.x]="cell.x + 1" [attr.y]="cell.y + 1" width="6" height="6" rx="1.5" />
+    }
+</ng-template>
+
+<ng-template #idCard let-small="small">
+    <rect class="panel" [attr.width]="small ? 104 : 128" [attr.height]="small ? 64 : 76" rx="10" />
+    <rect class="portrait" [attr.x]="small ? 10 : 12" [attr.y]="small ? 14 : 16" [attr.width]="small ? 28 : 36" [attr.height]="small ? 36 : 44" rx="5" />
+    <g [attr.transform]="small ? 'translate(24 34) scale(0.6)' : 'translate(30 40) scale(0.75)'">
+        <ng-container *ngTemplateOutlet="face" />
+    </g>
+    <g [attr.transform]="small ? 'translate(48 16)' : 'translate(60 18)'">
+        <rect class="line" width="46" height="6" rx="3" />
+        <rect class="line line--soft" y="13" width="34" height="6" rx="3" />
+        <rect class="line line--soft" y="26" width="40" height="6" rx="3" />
+    </g>
+</ng-template>
+</svg>
