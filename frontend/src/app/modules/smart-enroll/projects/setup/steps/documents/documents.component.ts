@@ -40,6 +40,7 @@ import {
     isCountryCheckSelected,
     toggleCountryCheck,
 } from './criminal-check-catalog.util';
+import { loadPostmanEndpointsIo } from '../../../../../postman/postman-endpoints-io.store';
 import { CriminalCheckDetailDialogComponent } from './criminal-check-detail-dialog/criminal-check-detail-dialog.component';
 import { DocumentVerificationTypeListComponent } from './document-verification-type/document-verification-type-list.component';
 
@@ -166,6 +167,8 @@ export class SetupDocumentsComponent implements OnInit {
     private _previousDocumentStepValue: string | null = null;
 
     ngOnInit(): void {
+        // Warm the endpoint catalog in the background so the check details dialog opens filled in.
+        void loadPostmanEndpointsIo();
         this.documentTypesFormArray?.valueChanges.pipe(takeUntilDestroyed(this._destroyRef)).subscribe(() => {
             this._syncColombianBarcodeAvailability();
             this._cdr.markForCheck();

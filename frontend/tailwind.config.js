@@ -41,29 +41,9 @@ const themes = {
             500: colors.red['50'],
         },
     },
-    // Rest of the themes will use the 'default' as the base
-    // theme and will extend it with their given configuration.
-    brand: {
-        primary: customPalettes.brand,
-    },
-    teal: {
-        primary: {
-            ...colors.teal,
-            DEFAULT: colors.teal[600],
-        },
-    },
-    rose: {
-        primary: colors.rose,
-    },
-    purple: {
-        primary: {
-            ...colors.purple,
-            DEFAULT: colors.purple[600],
-        },
-    },
-    amber: {
-        primary: colors.amber,
-    },
+    // Only the default theme ships. Every extra theme here adds a full copy of the
+    // Angular Material color styles (light and dark) to the global stylesheet, about
+    // 160 kB each. Add one back only together with an entry in `fuse.themes` (app.config.ts).
 };
 
 /** Demo semantic colors (CSS vars on `.smart-enroll-demos`) */
