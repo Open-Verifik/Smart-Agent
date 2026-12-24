@@ -11355,7 +11355,14 @@
                 "title": "확인을 완료하지 못했습니다",
                 "failed": "이 문서를 확인할 수 없습니다. 잠시 후 다시 시도하세요.",
                 "credits": "이 확인에 필요한 크레딧이 부족합니다.",
-                "unreadable": "파일을 열 수 없습니다. JPEG, PNG 또는 WebP 사진을 사용하세요."
+                "unreadable": "파일을 열 수 없습니다. JPEG, PNG 또는 WebP 사진을 사용하세요.",
+                "wrongDocumentTitle": "선택한 문서가 아닙니다",
+                "wrongDocument": "{{document}}을(를) 선택했지만 사진에는 다른 문서가 있어 읽을 수 없었습니다. 가지고 있는 문서를 선택하거나 선택한 문서를 스캔하세요.",
+                "noNumberTitle": "문서 번호를 읽지 못했습니다",
+                "noNumber": "문서 전체가 프레임 안에 들어오도록 선명하고 반사 없이 앞면을 다시 촬영하세요.",
+                "chooseDocument": "다른 문서 선택",
+                "scanAgain": "다시 스캔",
+                "code": "서비스 응답: {{code}}"
             },
             "relatedDocs": {
                 "0": {

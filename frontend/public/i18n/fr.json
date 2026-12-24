@@ -11355,7 +11355,14 @@
                 "title": "La vérification n'a pas abouti",
                 "failed": "Nous n'avons pas pu vérifier ce document. Réessayez dans un instant.",
                 "credits": "Vous n'avez pas assez de crédits pour cette vérification.",
-                "unreadable": "Impossible d'ouvrir ce fichier. Utilisez une photo JPEG, PNG ou WebP."
+                "unreadable": "Impossible d'ouvrir ce fichier. Utilisez une photo JPEG, PNG ou WebP.",
+                "wrongDocumentTitle": "Ce n'est pas le document que vous avez choisi",
+                "wrongDocument": "Vous avez choisi {{document}}, mais la photo montre un autre document, nous n'avons donc pas pu le lire. Choisissez le document que vous avez ou scannez celui que vous avez choisi.",
+                "noNumberTitle": "Nous n'avons pas pu lire le numéro du document",
+                "noNumber": "Reprenez le recto avec le document entier dans le cadre, net et sans reflets.",
+                "chooseDocument": "Choisir un autre document",
+                "scanAgain": "Scanner à nouveau",
+                "code": "Réponse du service : {{code}}"
             },
             "relatedDocs": {
                 "0": {

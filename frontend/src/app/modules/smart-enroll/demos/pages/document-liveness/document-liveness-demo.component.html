@@ -414,23 +414,58 @@
                         role="alert"
                         class="mx-auto mt-6 max-w-2xl rounded-2xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 p-8 text-center text-rose-950 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-gray-900/90 dark:to-indigo-950/40 dark:text-rose-100"
                     >
-                        <h3 class="text-lg font-bold">{{ t('errors.title') }}</h3>
+                        <h3 class="text-lg font-bold">{{ failure.title }}</h3>
                         <p class="mt-1 text-sm">{{ failure.message }}</p>
-                        @if (failure.insufficientCredits) {
-                            <a
-                                routerLink="/add-credits"
-                                class="demo-btn-primary demo-btn-inline mt-5"
-                            >
-                                {{ 'smartEnrollDemos.common.addCredits' | transloco }}
-                            </a>
-                        } @else {
-                            <button
-                                type="button"
-                                (click)="check()"
-                                class="demo-btn-primary demo-btn-inline mt-5"
-                            >
-                                {{ t('retry') }}
-                            </button>
+                        @if (failure.code) {
+                            <p class="mt-2 text-xs opacity-75">
+                                {{ t('errors.code', { code: failure.code }) }}
+                            </p>
+                        }
+                        @switch (failure.kind) {
+                            @case ('credits') {
+                                <a
+                                    routerLink="/add-credits"
+                                    class="demo-btn-primary demo-btn-inline mt-5"
+                                >
+                                    {{ 'smartEnrollDemos.common.addCredits' | transloco }}
+                                </a>
+                            }
+                            @case ('wrongDocument') {
+                                <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+                                    <button
+                                        type="button"
+                                        (click)="changeDocument()"
+                                        class="demo-btn-primary demo-btn-inline"
+                                    >
+                                        {{ t('errors.chooseDocument') }}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        (click)="reset()"
+                                        class="min-h-[44px] px-3 text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                                    >
+                                        {{ t('errors.scanAgain') }}
+                                    </button>
+                                </div>
+                            }
+                            @case ('noNumber') {
+                                <button
+                                    type="button"
+                                    (click)="reset()"
+                                    class="demo-btn-primary demo-btn-inline mt-5"
+                                >
+                                    {{ t('errors.scanAgain') }}
+                                </button>
+                            }
+                            @default {
+                                <button
+                                    type="button"
+                                    (click)="check()"
+                                    class="demo-btn-primary demo-btn-inline mt-5"
+                                >
+                                    {{ t('retry') }}
+                                </button>
+                            }
                         }
                     </div>
                 }
