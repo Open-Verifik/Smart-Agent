@@ -1,0 +1,180 @@
+<app-demo-page-shell sectionLink="/smart-enroll/demos" sectionLabelKey="nav.smart_enroll" demosLink="/smart-enroll/demos">
+    <ng-container *transloco="let t; prefix: 'smartEnrollDemos.documentLiveness'">
+        <app-demo-stage-hero [eyebrow]="t('eyebrow')" [title]="t('title')" [subtitle]="t('subtitle')" />
+
+        <app-demo-step-pills [labels]="stepLabels" [currentStep]="currentStep()" ariaLabel="Progress" />
+
+        @if (step() !== 'result') {
+            <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+                <section
+                    class="flex flex-col gap-5 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 lg:col-span-7 dark:border-gray-800 dark:bg-gray-900"
+                >
+                    <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h3 class="text-base font-semibold text-stone-900 dark:text-white">
+                                {{ step() === 'capture' ? t('scanTitle') : t('reviewTitle') }}
+                            </h3>
+                            <p class="text-xs text-stone-600 dark:text-stone-400">
+                                {{ step() === 'capture' ? t('scanHelp') : t('reviewHelp') }}
+                            </p>
+                        </div>
+                        @if (step() === 'capture') {
+                            <div
+                                role="group"
+                                [attr.aria-label]="t('methodAria')"
+                                class="inline-flex shrink-0 self-start rounded-xl border border-stone-200 bg-stone-100 p-1 dark:border-gray-700 dark:bg-gray-800"
+                            >
+                                @for (
+                                    mode of [
+                                        { id: 'camera', icon: 'photo_camera', label: t('tabCamera') },
+                                        { id: 'upload', icon: 'upload_file', label: t('tabUpload') }
+                                    ];
+                                    track mode.id
+                                ) {
+                                    <button
+                                        type="button"
+                                        [attr.aria-pressed]="captureMode() === mode.id"
+                                        (click)="setMode($any(mode.id))"
+                                        class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+                                        [class]="
+                                            captureMode() === mode.id
+                                                ? 'bg-white text-stone-900 dark:bg-gray-900 dark:text-white'
+                                                : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white'
+                                        "
+                                    >
+                                        <span class="material-symbols-outlined text-base leading-none" aria-hidden="true">{{ mode.icon }}</span>
+                                        {{ mode.label }}
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </header>
+
+                    @if (step() === 'capture') {
+                        @if (captureMode() === 'camera') {
+                            <app-document-live-camera (captured)="onPhoto($event.dataUrl)" />
+                        } @else {
+                            <label
+                                for="document-liveness-file"
+                                class="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-stone-300 bg-stone-50/70 px-6 py-14 text-center transition-colors focus-within:border-blue-500 hover:border-blue-500 dark:border-gray-700 dark:bg-gray-800/40"
+                                (dragover)="$event.preventDefault()"
+                                (drop)="$event.preventDefault(); onFiles($event.dataTransfer?.files)"
+                            >
+                                <span class="material-symbols-outlined mb-2 text-4xl text-blue-600 dark:text-blue-400" aria-hidden="true">id_card</span>
+                                <span class="text-sm font-semibold text-stone-900 dark:text-white">{{ t('uploadTitle') }}</span>
+                                <span class="text-xs text-stone-600 dark:text-stone-400">{{ t('uploadHint') }}</span>
+                                <input
+                                    #file
+                                    id="document-liveness-file"
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    class="sr-only"
+                                    (change)="onFiles(file.files); file.value = ''"
+                                />
+                            </label>
+                            @if (uploadError()) {
+                                <p role="alert" class="text-sm text-red-700 dark:text-red-300">{{ t('errors.unreadable') }}</p>
+                            }
+                        }
+                    } @else {
+                        <div class="relative overflow-hidden rounded-xl bg-stone-100 dark:bg-gray-800">
+                            <img
+                                [src]="photo()"
+                                [alt]="t('photoAlt')"
+                                class="mx-auto block max-h-[440px] w-full object-contain transition-opacity"
+                                [class.opacity-40]="step() === 'processing'"
+                            />
+                            @if (step() === 'processing') {
+                                <div class="absolute inset-0 flex flex-col items-center justify-center text-center" role="status">
+                                    <div class="demo-processing-orb !mb-3 !bg-white dark:!bg-gray-900">
+                                        <span class="material-symbols-outlined" aria-hidden="true">id_card</span>
+                                    </div>
+                                    <p class="rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-stone-900 dark:bg-gray-900 dark:text-white">
+                                        {{ t('processing') }}
+                                    </p>
+                                </div>
+                            }
+                        </div>
+                        @if (step() === 'review') {
+                            <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                                <button type="button" (click)="reset()" class="demo-btn-secondary demo-btn-inline">
+                                    {{ t('retake') }}
+                                </button>
+                                <button type="button" (click)="check()" class="demo-btn-primary demo-btn-inline">
+                                    {{ t('check') }}
+                                </button>
+                            </div>
+                        }
+                    }
+                </section>
+
+                <section
+                    class="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 lg:col-span-5 dark:border-gray-800 dark:bg-gray-900"
+                >
+                    <h3 class="text-base font-semibold text-stone-900 dark:text-white">{{ t('foolTitle') }}</h3>
+                    <p class="mt-0.5 text-sm text-stone-600 dark:text-stone-400">{{ t('foolHelp') }}</p>
+                    <ul class="mt-5 space-y-4">
+                        @for (item of checks; track item.id) {
+                            <li class="flex gap-3">
+                                <span class="material-symbols-outlined shrink-0 text-xl leading-6 text-blue-600 dark:text-blue-400" aria-hidden="true">{{ item.icon }}</span>
+                                <div>
+                                    <p class="text-sm font-semibold text-stone-900 dark:text-white">{{ item.labelKey | transloco }}</p>
+                                    <p class="text-sm text-stone-600 dark:text-stone-400">{{ t('fool.' + item.id) }}</p>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                    <p class="mt-5 border-t border-stone-200 pt-4 text-xs leading-relaxed text-stone-600 dark:border-gray-800 dark:text-stone-400">
+                        {{ t('billingNote') }}
+                    </p>
+                </section>
+            </div>
+        } @else {
+            <div>
+                @if (result(); as res) {
+                    <app-demo-sandbox-result-banner />
+                    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+                        <img
+                            [src]="photo()"
+                            [alt]="t('photoAlt')"
+                            class="w-full rounded-2xl border border-stone-200 bg-stone-100 object-contain lg:col-span-4 dark:border-gray-800 dark:bg-gray-800"
+                        />
+                        <document-liveness-forensics-panel
+                            class="lg:col-span-8"
+                            [liveness]="res"
+                            [canRun]="false"
+                            [compact]="true"
+                        />
+                    </div>
+                } @else if (error()) {
+                    <div
+                        role="alert"
+                        class="mx-auto max-w-2xl rounded-2xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 p-8 text-center text-rose-950 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-gray-900/90 dark:to-indigo-950/40 dark:text-rose-100"
+                    >
+                        <h3 class="text-lg font-bold">{{ t('errors.title') }}</h3>
+                        <p class="mt-1 text-sm">{{ error()!.message }}</p>
+                        @if (error()!.insufficientCredits) {
+                            <a routerLink="/add-credits" class="demo-btn-primary demo-btn-inline mt-5">
+                                {{ 'smartEnrollDemos.common.addCredits' | transloco }}
+                            </a>
+                        } @else {
+                            <button type="button" (click)="check()" class="demo-btn-primary demo-btn-inline mt-5">
+                                {{ t('retry') }}
+                            </button>
+                        }
+                    </div>
+                }
+                <div class="mt-6 flex justify-center">
+                    <app-demo-result-actions
+                        [secondaryLabel]="t('scanAnother')"
+                        [primaryLabel]="'smartEnrollDemos.common.backToDemos' | transloco"
+                        primaryRouterLink="/smart-enroll/demos"
+                        (secondary)="reset()"
+                    />
+                </div>
+            </div>
+        }
+
+        <app-demo-related-docs-section [items]="relatedDocs" />
+    </ng-container>
+</app-demo-page-shell>

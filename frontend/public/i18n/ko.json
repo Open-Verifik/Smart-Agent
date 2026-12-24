@@ -10116,11 +10116,9 @@
             "title": "데모",
             "metaTitle": "데모 대시보드",
             "metaDescription": "실제 사용자의 존재에 기반한 인증. 브라우저에서 Verifik의 실시간 생체 데모를 실행하세요—얼굴 매칭, 라이브니스, HumanID.",
-            "heroEyebrow": "생체 인식 · 실시간 데모",
-            "heroTitle": "중앙화 생체 인식 · 얼굴 갤러리",
-            "heroBody": "브라우저에서 얼굴 매칭, 등록 및 라이브 검출을 실행합니다. 중앙화 생체 인식은 서버 측 얼굴 갤러리 관리와 검색을 다룹니다.",
-            "traditionalEyebrow": "Verifik · 서버 측 갤러리",
-            "traditionalTitle": "전통적 생체 인식",
+            "heroEyebrow": "HumanID · 라이브 데모",
+            "heroTitle": "HumanID를 직접 확인해 보세요",
+            "heroBody": "실제 얼굴로 HumanID를 만들고, 같은 얼굴로 열고, 사람과 문서가 진짜인지 확인하세요. 중앙 얼굴 데이터베이스가 필요 없습니다.",
             "decentralizedEyebrow": "HumanAuthn · HumanID · v4",
             "decentralizedTitle": "탈중앙화 생체 인식 · HumanAuthn",
             "decentralizedVersion": "v4",
@@ -10132,12 +10130,13 @@
             "pillSoc2": "SOC 2 준비",
             "demoCta": "데모 실행",
             "sections": {
+                "humanId": "HumanID",
+                "presence": "라이브니스 및 문서",
+                "gallery": "얼굴 컬렉션",
                 "enroll": "등록",
-                "manage": "관리",
                 "search": "검색",
                 "detection": "검출",
-                "comparison": "비교",
-                "humanAuthn": "HumanID 및 라이브니스"
+                "manage": "관리"
             },
             "demos": {
                 "create-collection": {
@@ -10210,6 +10209,11 @@
                     "title": "라이브니스 검출",
                     "description": "카메라 앞에 실제 사람이 있음을 보여 줍니다. 사진, 마스크, 재생이 아닙니다."
                 },
+                "document-liveness": {
+                    "badge": "신규",
+                    "title": "문서 스캔",
+                    "description": "카메라로 신분증을 스캔해 진짜인지, 사본인지, 화면인지, 편집된 이미지인지 확인하세요."
+                },
                 "humanid-create": {
                     "badge": "암호화",
                     "title": "HumanID 만들기",
@@ -10235,6 +10239,11 @@
                     "title": "HumanID",
                     "description": "실시간 얼굴을 캡처하고 분산형 HumanID 증명으로 인증하세요. 중앙 얼굴 데이터베이스가 필요하지 않습니다."
                 }
+            },
+            "sectionHelp": {
+                "humanId": "실제 얼굴을 암호화된 신원으로 바꾼 다음 열어 보거나, QR 코드로 공유하거나, 공개 데이터를 확인하세요.",
+                "presence": "카메라 앞의 사람과 신분증이 진짜인지 확인하세요.",
+                "gallery": "등록된 사람을 저장하고 그중에서 검색하는 프로젝트용입니다. HumanID에는 필요하지 않습니다."
             }
         },
         "common": {
@@ -11296,6 +11305,73 @@
                 "5": {
                     "title": "HumanID 미리보기",
                     "description": "얼굴 이미지를 보내지 않고 복호화 전에 공개 메타데이터를 확인합니다.",
+                    "badge": "POST"
+                }
+            }
+        },
+        "documentLiveness": {
+            "eyebrow": "문서 라이브니스",
+            "title": "문서 스캔",
+            "subtitle": "카메라로 신분증을 스캔해 실제 실물 문서인지 확인하세요.",
+            "stepScan": "스캔",
+            "stepResult": "결과",
+            "scanTitle": "라이브 스캔",
+            "scanHelp": "신분증을 프레임 안에 두세요. 사진은 자동으로 촬영됩니다.",
+            "reviewTitle": "사진이 선명한가요?",
+            "reviewHelp": "문서 전체가 보이고 잘 읽히는지 확인하세요.",
+            "methodAria": "문서 추가 방법",
+            "tabCamera": "카메라",
+            "tabUpload": "업로드",
+            "uploadTitle": "문서 사진 선택",
+            "uploadHint": "JPEG, PNG 또는 WebP",
+            "photoAlt": "문서 사진",
+            "processing": "문서를 확인하는 중…",
+            "retake": "다시 촬영",
+            "check": "문서 확인",
+            "retry": "다시 시도",
+            "scanAnother": "다른 문서 스캔",
+            "foolTitle": "속여 보세요",
+            "foolHelp": "먼저 실제 신분증으로 해 본 다음 아래 방법을 시도해 보세요.",
+            "billingNote": "스캔 1회는 문서 1건으로 청구되며 네 가지 검사가 모두 포함됩니다. 이 데모는 사진을 저장하지 않습니다.",
+            "fool": {
+                "screen": "휴대폰이나 컴퓨터 화면에 띄운 신분증을 스캔하세요.",
+                "print": "복사본이나 컬러 인쇄물을 스캔하세요.",
+                "portrait": "인물 사진 위에 다른 사진을 올려 보세요.",
+                "edit": "이름이나 날짜를 편집한 사진을 업로드하세요."
+            },
+            "camera": {
+                "fitDocument": "문서를 프레임 안에 맞춰 주세요",
+                "moreLight": "더 밝은 곳으로 이동하세요",
+                "avoidGlare": "반사를 피하도록 문서를 기울이세요",
+                "holdStill": "움직이지 마세요…",
+                "focusDocument": "초점이 맞을 때까지 기다리세요",
+                "takePhoto": "사진 촬영",
+                "photoTaken": "촬영 완료",
+                "starting": "카메라를 시작하는 중…",
+                "blocked": "카메라가 차단되었습니다",
+                "blockedHint": "브라우저에서 카메라 접근을 허용하거나 사진을 업로드하세요.",
+                "tryAgain": "다시 시도"
+            },
+            "errors": {
+                "title": "확인을 완료하지 못했습니다",
+                "failed": "이 문서를 확인할 수 없습니다. 잠시 후 다시 시도하세요.",
+                "credits": "이 확인에 필요한 크레딧이 부족합니다.",
+                "unreadable": "파일을 열 수 없습니다. JPEG, PNG 또는 WebP 사진을 사용하세요."
+            },
+            "relatedDocs": {
+                "0": {
+                    "title": "문서 라이브니스",
+                    "description": "네 가지 검사가 찾는 것과 사용 시점을 설명합니다.",
+                    "badge": "가이드"
+                },
+                "1": {
+                    "title": "점수 및 포렌식 보고서",
+                    "description": "점수, 민감도, 권장 사항을 읽는 방법입니다.",
+                    "badge": "가이드"
+                },
+                "2": {
+                    "title": "문서 라이브니스 검사 생성",
+                    "description": "문서 사진을 보내고 API로 결과를 받으세요.",
                     "badge": "POST"
                 }
             }
