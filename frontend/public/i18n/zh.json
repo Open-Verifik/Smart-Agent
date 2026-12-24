@@ -14812,7 +14812,9 @@
             "payg": "按量付费",
             "off": "优惠 {{percent}}%",
             "listPrice": "标准价",
-            "footnote": "价格以美元计。Smart Starter 使用按量付费价格。沙盒和演示登录免费。"
+            "footnote": "价格以美元计。Smart Starter 使用按量付费价格。沙盒和演示登录免费。",
+            "colMonthlyFee": "月费",
+            "viewFullRates": "查看完整费率表"
         },
         "headline": {
             "freePeople": "SmartAccess 在所有套餐中每月 {{people}} 人免费",
@@ -14823,6 +14825,34 @@
             "perCheck": "/ 次验证",
             "freePeople": "人每月免费使用 SmartAccess",
             "extraPeople": "之后每人 {{price}}"
+        },
+        "calculator": {
+            "tierLabel": "按方案估算",
+            "peopleLabel": "月活跃人数",
+            "checksLabel": "每人 HumanID 验证次数",
+            "tieBadge": "持平",
+            "mauWaived": "已免除超额 MAU（省 {{amount}}/月）",
+            "mauAdded": "+{{extra}} 超额 MAU（{{amount}}/月）",
+            "perCheckSavingsNote": "在此场景下按次计费每月省 {{amount}}。所有方案在每人每月 {{equalAt}} 次时费用相同，从第 {{cheaperFrom}} 次起按活跃用户更划算。",
+            "tieNote": "在免费额度内，每人每月 {{equalAt}} 次时两者相同；从第 {{cheaperFrom}} 次起或超出免费人数时，按活跃用户更划算。",
+            "passwordlessLine": "仅通行密钥、魔法链接或 SSO（{{people}} 人）：{{amount}}/月"
+        },
+        "explainer": {
+            "heading": "活跃用户如何计费",
+            "mauTitle": "1. 无密码 MAU",
+            "mauBody": "通过通行密钥、魔法链接、OIDC 或 TOTP 登录的独立用户。所有方案每月前 {{people}} 人免费，超出后每人每月 {{price}}。",
+            "activeUserTitle": "2. HumanID 活跃用户",
+            "activeUserBody": "每人每月 {{price}}，当自然月内不限次 HumanID 验证，并自动免除该用户的 SmartAccess 超额 MAU 费用。",
+            "perCheckTitle": "3. HumanID 按次计费",
+            "perCheckBody": "每次完成验证 {{price}}。适合每月仅验证 1 至 2 次的场景，在 {{equalAt}} 次时与活跃用户持平。"
+        },
+        "scenarios": {
+            "title": "{{people}} 人/月的盈亏平衡对比（{{plan}}）",
+            "checksHeader": "次数 / 人",
+            "bestHeader": "更优方案",
+            "winnerActive": "活跃用户",
+            "winnerPerCheck": "按次计费",
+            "winnerTie": "持平"
         }
     }
 }

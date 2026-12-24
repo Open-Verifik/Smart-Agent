@@ -14812,7 +14812,9 @@
             "payg": "Paiement à l'usage",
             "off": "−{{percent}} %",
             "listPrice": "Prix catalogue",
-            "footnote": "Prix en USD. Smart Starter utilise les prix du paiement à l'usage. Les connexions en sandbox et en démo sont gratuites."
+            "footnote": "Prix en USD. Smart Starter utilise les prix du paiement à l'usage. Les connexions en sandbox et en démo sont gratuites.",
+            "colMonthlyFee": "Forfait mensuel",
+            "viewFullRates": "Voir la grille complète"
         },
         "headline": {
             "freePeople": "{{people}} personnes par mois gratuites sur SmartAccess, sur tous les forfaits",
@@ -14823,6 +14825,34 @@
             "perCheck": "par vérification",
             "freePeople": "personnes gratuites/mois sur SmartAccess",
             "extraPeople": "puis {{price}} chacune"
+        },
+        "calculator": {
+            "tierLabel": "Estimer avec un forfait",
+            "peopleLabel": "Utilisateurs actifs / mois",
+            "checksLabel": "Vérifications HumanID / personne",
+            "tieBadge": "Égalité",
+            "mauWaived": "MAU supp. offert ({{amount}}/mois économisés)",
+            "mauAdded": "+{{extra}} MAU supp. ({{amount}}/mois)",
+            "perCheckSavingsNote": "Par vérification économise {{amount}} par mois ici. Les deux reviennent au même à {{equalAt}} vérifications par personne et par mois, et par utilisateur actif est moins cher dès la {{cheaperFrom}}e.",
+            "tieNote": "Les deux options coûtent le même prix à {{equalAt}} vérifications par personne et par mois (sous le quota gratuit). Par utilisateur actif est moins cher dès la {{cheaperFrom}}e, ou avant si des MAU supp. s’appliquent.",
+            "passwordlessLine": "Passkeys, liens magiques ou SSO seuls ({{people}} personnes) : {{amount}}/mois"
+        },
+        "explainer": {
+            "heading": "Comment les utilisateurs actifs sont facturés",
+            "mauTitle": "1. MAU sans mot de passe",
+            "mauBody": "Une personne unique se connectant par passkey, lien magique, OIDC ou TOTP. Gratuit jusqu’à {{people}}/mois sur chaque forfait ; puis {{price}}/personne/mois.",
+            "activeUserTitle": "2. HumanID Utilisateur actif",
+            "activeUserBody": "{{price}}/personne/mois pour des vérifications HumanID illimitées ce mois calendaire. Exonère automatiquement les MAU SmartAccess supplémentaires pour cette personne.",
+            "perCheckTitle": "3. HumanID par vérification",
+            "perCheckBody": "{{price}} par vérification terminée. Idéal pour 1 ou 2 vérifications par mois ; égalité avec Utilisateur actif à {{equalAt}} vérifications."
+        },
+        "scenarios": {
+            "title": "Seuil de rentabilité pour {{people}} personnes/mois ({{plan}})",
+            "checksHeader": "Vérifs / personne",
+            "bestHeader": "Meilleure option",
+            "winnerActive": "Utilisateur actif",
+            "winnerPerCheck": "Par vérification",
+            "winnerTie": "Égalité"
         }
     }
 }
