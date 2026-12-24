@@ -5704,6 +5704,7 @@
             "partialOcrHint": "The scan failed, but these fields were extracted. If the document number is here under an unexpected label, the scan can be recovered.",
             "documentFailedReason": {
                 "document_number_is_not_extracted": "The document number could not be read from the scan.",
+                "document_sides_mismatch": "The front and the back are from different documents: their document numbers don't match.",
                 "document_type_not_detected": "The kind of document could not be identified.",
                 "existing_document_validation_with_document_number": "Another record already uses this document number.",
                 "image_is_required": "No image reached the scanner.",

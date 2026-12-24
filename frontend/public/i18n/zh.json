@@ -4556,6 +4556,7 @@
             "partialOcrHint": "扫描失败，但已提取到这些字段。如果证件号码就在其中却使用了意外的标签，该扫描仍可挽回。",
             "documentFailedReason": {
                 "document_number_is_not_extracted": "无法从扫描件中读取证件号码。",
+                "document_sides_mismatch": "正面和反面来自不同的证件：证件号码不一致。",
                 "document_type_not_detected": "无法识别证件类型。",
                 "existing_document_validation_with_document_number": "另一条记录已使用该证件号码。",
                 "image_is_required": "没有图像送达扫描服务。",

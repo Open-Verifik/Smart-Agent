@@ -4556,6 +4556,7 @@
             "partialOcrHint": "스캔은 실패했지만 이 항목들은 추출되었습니다. 예상치 못한 이름으로 신분증 번호가 들어 있다면 스캔을 복구할 수 있습니다.",
             "documentFailedReason": {
                 "document_number_is_not_extracted": "스캔에서 신분증 번호를 읽을 수 없었습니다.",
+                "document_sides_mismatch": "앞면과 뒷면이 서로 다른 신분증입니다. 신분증 번호가 일치하지 않습니다.",
                 "document_type_not_detected": "신분증 종류를 식별할 수 없었습니다.",
                 "existing_document_validation_with_document_number": "다른 기록이 이미 이 신분증 번호를 사용하고 있습니다.",
                 "image_is_required": "스캐너에 이미지가 전달되지 않았습니다.",
