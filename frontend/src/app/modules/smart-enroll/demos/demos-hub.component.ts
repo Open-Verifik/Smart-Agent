@@ -9,6 +9,7 @@ import {
     getDemoCatalogEntry,
     type DemoId,
 } from './demo-catalog';
+import { DemoCardArtComponent } from './shared/demo-card-art.component';
 
 interface DemoCard {
     id: DemoId;
@@ -23,7 +24,7 @@ interface DemoCard {
 @Component({
     selector: 'app-demos-hub',
     standalone: true,
-    imports: [NgTemplateOutlet, RouterLink, TranslocoModule],
+    imports: [NgTemplateOutlet, RouterLink, TranslocoModule, DemoCardArtComponent],
     templateUrl: './demos-hub.component.html',
     styleUrl: './styles/_demos-theme.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
