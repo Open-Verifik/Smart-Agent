@@ -1,0 +1,56 @@
+<ng-container *transloco="let t; prefix: 'smartEnrollDemos.documentLiveness.camera'">
+    <div #view class="fgc-view fgc-view--document" [attr.data-state]="viewState()" [style.--fgc-hold]="holdMs() + 'ms'">
+        <video #video class="fgc-video" autoplay playsinline muted></video>
+
+        @if (viewSize(); as size) {
+            @if (state() === 'live' || state() === 'captured') {
+                <svg class="fgc-overlay" [attr.viewBox]="'0 0 ' + size.width + ' ' + size.height" preserveAspectRatio="none" aria-hidden="true">
+                    <path class="fgc-mask" fill-rule="evenodd" [attr.d]="maskPath()" />
+                    <path class="fgc-ring" [attr.d]="guidePath()" />
+                    <path class="fgc-progress" pathLength="100" [attr.d]="guidePath()" />
+                </svg>
+            }
+        }
+
+        @if (state() === 'live') {
+            <p class="fgc-status" data-guide-status role="status" aria-live="polite">
+                <span class="fgc-status-dot" aria-hidden="true"></span>
+                {{ statusKey() | transloco }}
+            </p>
+            <button type="button" class="fgc-shutter" (click)="capture()" [attr.aria-label]="t('takePhoto')" [title]="t('takePhoto')">
+                <span aria-hidden="true"></span>
+            </button>
+        }
+
+        @if (state() === 'captured') {
+            <div class="fgc-success" data-guide-status role="status">
+                <div class="fgc-success-badge">
+                    <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                </div>
+                <p>{{ t('photoTaken') }}</p>
+            </div>
+        }
+
+        @if (state() === 'starting') {
+            <div class="fgc-idle" role="status">
+                <p class="fgc-idle-title">{{ t('starting') }}</p>
+                <span class="fgc-spinner" aria-hidden="true"></span>
+            </div>
+        }
+
+        @if (state() === 'blocked') {
+            <div class="fgc-idle" role="alert">
+                <span class="material-symbols-outlined text-5xl" aria-hidden="true">videocam_off</span>
+                <p class="fgc-idle-title">{{ t('blocked') }}</p>
+                <p class="fgc-idle-text">{{ t('blockedHint') }}</p>
+                <button
+                    type="button"
+                    (click)="start()"
+                    class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary-cta px-5 py-2.5 text-sm font-semibold text-white transition-transform active:scale-[0.98]"
+                >
+                    {{ t('tryAgain') }}
+                </button>
+            </div>
+        }
+    </div>
+</ng-container>

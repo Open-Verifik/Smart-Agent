@@ -10116,11 +10116,9 @@
             "title": "演示",
             "metaTitle": "演示控制台",
             "metaDescription": "以真人在场为锚的身份认证。在浏览器中运行 Verifik 的实时生物识别演示：人脸匹配、活体与 HumanID。",
-            "heroEyebrow": "生物识别 · 实时演示",
-            "heroTitle": "中心化生物识别 · 人脸库",
-            "heroBody": "在浏览器中运行人脸匹配、注册与实时检测。中心化生物识别涵盖服务端人脸库管理与检索。",
-            "traditionalEyebrow": "Verifik · 服务端图库",
-            "traditionalTitle": "传统生物识别",
+            "heroEyebrow": "HumanID · 实时演示",
+            "heroTitle": "体验 HumanID",
+            "heroBody": "用真人面部创建 HumanID，用同一张脸打开它，并确认人员和证件是否真实。无需中心化人脸数据库。",
             "decentralizedEyebrow": "HumanAuthn · HumanID · v4",
             "decentralizedTitle": "去中心化生物识别 · HumanAuthn",
             "decentralizedVersion": "v4",
@@ -10132,12 +10130,13 @@
             "pillSoc2": "SOC 2 就绪",
             "demoCta": "运行演示",
             "sections": {
+                "humanId": "HumanID",
+                "presence": "活体与证件",
+                "gallery": "人脸集合",
                 "enroll": "注册",
-                "manage": "管理",
                 "search": "检索",
                 "detection": "检测",
-                "comparison": "比对",
-                "humanAuthn": "HumanID 与活体检测"
+                "manage": "管理"
             },
             "demos": {
                 "create-collection": {
@@ -10210,6 +10209,11 @@
                     "title": "活体检测",
                     "description": "证明摄像头前是真人，而非照片、面具或重放。"
                 },
+                "document-liveness": {
+                    "badge": "新",
+                    "title": "扫描证件",
+                    "description": "用摄像头扫描证件，判断它是真实原件、复印件、屏幕画面还是经过编辑的图像。"
+                },
                 "humanid-create": {
                     "badge": "加密",
                     "title": "创建 HumanID",
@@ -10235,6 +10239,11 @@
                     "title": "HumanID",
                     "description": "采集实时人脸，使用去中心化 HumanID 证明进行认证。无需中央人脸数据库。"
                 }
+            },
+            "sectionHelp": {
+                "humanId": "将真人面部转换为加密身份，然后打开它、以二维码分享，或读取其公开数据。",
+                "presence": "确认摄像头前的人员和证件是否真实。",
+                "gallery": "适用于存储已注册人员并在其中检索的项目。HumanID 不需要这些功能。"
             }
         },
         "common": {
@@ -11298,6 +11307,150 @@
                     "description": "在解密前查看公开元数据，无需发送人脸图像。",
                     "badge": "POST"
                 }
+            }
+        },
+        "documentLiveness": {
+            "eyebrow": "证件活体检测",
+            "title": "扫描证件",
+            "subtitle": "用摄像头扫描身份证件。确认它是否为真实的实体证件，读取其中的信息，并核对正面和背面是否属于同一份证件。",
+            "stepScan": "扫描",
+            "stepResult": "结果",
+            "scanHelp": "将证件放在取景框内，系统会自动拍照。",
+            "reviewTitle": "照片清晰吗？",
+            "reviewHelp": "请确认证件完整可见且容易辨认。",
+            "methodAria": "添加证件的方式",
+            "tabCamera": "摄像头",
+            "tabUpload": "上传",
+            "uploadTitle": "选择证件照片",
+            "uploadHint": "JPEG、PNG 或 WebP",
+            "photoAlt": "证件照片",
+            "processing": "正在检查证件…",
+            "retake": "重拍",
+            "check": "检查证件",
+            "retry": "重试",
+            "scanAnother": "扫描其他证件",
+            "foolTitle": "试着骗过它",
+            "foolHelp": "先用真实证件测试，再尝试以下方法。",
+            "billingNote": "活体检测针对正面执行全部四项检查，每份证件收费一次。读取信息和比对条形码是单独的请求。扫描记录会保存在您账户的扫描记录中。",
+            "fool": {
+                "screen": "扫描手机或电脑屏幕上的证件。",
+                "print": "扫描复印件或彩色打印件。",
+                "portrait": "用另一张照片盖住证件头像。",
+                "edit": "上传姓名或日期被编辑过的照片。"
+            },
+            "camera": {
+                "fitDocument": "请将证件放入取景框内",
+                "moreLight": "请到光线更亮的地方",
+                "avoidGlare": "倾斜证件以避开反光",
+                "holdStill": "请保持不动…",
+                "focusDocument": "请等待摄像头对焦",
+                "takePhoto": "拍照",
+                "photoTaken": "已拍照",
+                "starting": "正在启动摄像头…",
+                "blocked": "摄像头已被阻止",
+                "blockedHint": "请在浏览器中允许访问摄像头，或改为上传照片。",
+                "tryAgain": "重试"
+            },
+            "errors": {
+                "title": "检查未完成",
+                "failed": "无法检查此证件，请稍后重试。",
+                "credits": "您的积分不足，无法进行此检查。",
+                "unreadable": "无法打开该文件，请使用 JPEG、PNG 或 WebP 照片。"
+            },
+            "relatedDocs": {
+                "0": {
+                    "title": "证件活体检测",
+                    "description": "四项检查的内容及适用场景。",
+                    "badge": "指南"
+                },
+                "1": {
+                    "title": "评分与取证报告",
+                    "description": "如何解读评分、灵敏度和建议。",
+                    "badge": "指南"
+                },
+                "2": {
+                    "title": "创建证件活体检测",
+                    "description": "发送证件照片并通过 API 获取结果。",
+                    "badge": "POST"
+                }
+            },
+            "scanFrontTitle": "扫描正面",
+            "scanBackTitle": "扫描背面",
+            "front": "正面",
+            "back": "背面",
+            "reviewTitleBoth": "两张照片都清晰吗？",
+            "addBack": "添加背面",
+            "skipBack": "不添加背面，继续",
+            "checkBoth": "检查两面",
+            "keepPhoto": "保留现有照片",
+            "retakeBack": "重拍背面",
+            "sides": {
+                "eyebrow": "正面和背面",
+                "field": "字段",
+                "barcode": "条形码",
+                "differs": "不一致",
+                "match": {
+                    "title": "正面和背面一致",
+                    "help": "背面条形码中的信息与正面相同。"
+                },
+                "mismatch": {
+                    "title": "正面和背面不一致",
+                    "help": "背面条形码中的信息不同。这是两份证件，或者正面被篡改过。"
+                },
+                "unreadable": {
+                    "title": "无法读取条形码",
+                    "help": "请重拍背面，确保条形码清晰、完整且没有反光。"
+                },
+                "unsupported": {
+                    "title": "此证件不进行比对",
+                    "help": "正面和背面的比对适用于哥伦比亚身份证，使用背面的条形码。"
+                },
+                "noBack": {
+                    "title": "尚未添加背面",
+                    "help": "添加背面以便与正面比对。"
+                },
+                "failed": {
+                    "title": "比对未完成",
+                    "help": "需要正面的信息和条形码才能比对。"
+                }
+            },
+            "data": {
+                "eyebrow": "读取",
+                "title": "从证件读取的信息",
+                "empty": "无法读取此证件的信息。",
+                "wrongDocument": "这似乎不是您选择的证件（{{document}}）。请检查下面的信息。"
+            },
+            "fields": {
+                "fullName": "全名",
+                "firstName": "名",
+                "lastName": "姓",
+                "documentNumber": "证件号码",
+                "dateOfBirth": "出生日期",
+                "gender": "性别",
+                "nationality": "国籍",
+                "country": "国家",
+                "expirationDate": "有效期至",
+                "issueDate": "签发日期",
+                "bloodType": "血型"
+            },
+            "stepDocument": "证件",
+            "choose": {
+                "title": "您要扫描哪种证件？",
+                "help": "选择证件，以便我们使用正确的模板读取。",
+                "loading": "正在加载证件列表…",
+                "country": "国家",
+                "countryPlaceholder": "选择国家",
+                "documents": "证件",
+                "other": "列表中没有我的证件",
+                "otherHelp": "我们将不使用模板读取。",
+                "otherChosen": "其他证件",
+                "change": "更换",
+                "kind": {
+                    "government_id": "身份证",
+                    "passport": "护照",
+                    "license": "驾驶证"
+                },
+                "continue": "继续"
             }
         },
         "humanidCreate": {
