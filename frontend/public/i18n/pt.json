@@ -11312,7 +11312,7 @@
         "documentLiveness": {
             "eyebrow": "Prova de vida de documentos",
             "title": "Escanear um documento",
-            "subtitle": "Escaneie um documento de identidade com a câmera e descubra se é um documento físico real.",
+            "subtitle": "Escaneie um documento de identidade com a câmera. Descubra se é um documento físico real, leia os dados e confira se a frente e o verso são do mesmo documento.",
             "stepScan": "Escaneamento",
             "stepResult": "Resultado",
             "scanHelp": "Mantenha o documento dentro da moldura. A foto é tirada automaticamente.",
@@ -11331,7 +11331,7 @@
             "scanAnother": "Escanear outro",
             "foolTitle": "Tente enganar",
             "foolHelp": "Teste primeiro com um documento real e depois com um destes.",
-            "billingNote": "Cada lado é verificado separadamente. A frente passa pelas quatro verificações e o verso por três, porque não tem retrato. Esta demo não guarda as fotos.",
+            "billingNote": "A prova de vida é feita na frente, com as quatro verificações, e é cobrada uma vez por documento. Ler os dados e comparar o código de barras são solicitações separadas. A digitalização fica guardada com as digitalizações da sua conta.",
             "fool": {
                 "screen": "Escaneie o documento na tela de um celular ou computador.",
                 "print": "Escaneie uma fotocópia ou impressão colorida.",
@@ -11382,7 +11382,56 @@
             "addBack": "Adicionar o verso",
             "skipBack": "Continuar sem o verso",
             "checkBoth": "Verificar os dois lados",
-            "sidesAria": "Lados do documento"
+            "keepPhoto": "Manter a foto que tenho",
+            "retakeBack": "Refazer o verso",
+            "sides": {
+                "eyebrow": "Frente e verso",
+                "field": "Campo",
+                "barcode": "Código de barras",
+                "differs": "diferente",
+                "match": {
+                    "title": "A frente e o verso coincidem",
+                    "help": "O código de barras do verso tem os mesmos dados da frente."
+                },
+                "mismatch": {
+                    "title": "A frente e o verso não coincidem",
+                    "help": "O código de barras do verso tem outros dados. São dois documentos, ou a frente foi alterada."
+                },
+                "unreadable": {
+                    "title": "Não conseguimos ler o código de barras",
+                    "help": "Refaça o verso com o código de barras nítido, completo e sem reflexos."
+                },
+                "unsupported": {
+                    "title": "Sem comparação para este documento",
+                    "help": "A frente e o verso são comparados em cédulas colombianas, pelo código de barras do verso."
+                },
+                "noBack": {
+                    "title": "O verso não foi adicionado",
+                    "help": "Adicione o verso para compará-lo com a frente."
+                },
+                "failed": {
+                    "title": "A comparação não terminou",
+                    "help": "Precisamos dos dados da frente e do código de barras para compará-los."
+                }
+            },
+            "data": {
+                "eyebrow": "Leitura",
+                "title": "Dados lidos do documento",
+                "empty": "Não conseguimos ler os dados deste documento."
+            },
+            "fields": {
+                "fullName": "Nome completo",
+                "firstName": "Nomes",
+                "lastName": "Sobrenomes",
+                "documentNumber": "Número do documento",
+                "dateOfBirth": "Data de nascimento",
+                "gender": "Sexo",
+                "nationality": "Nacionalidade",
+                "country": "País",
+                "expirationDate": "Vence em",
+                "issueDate": "Emitido em",
+                "bloodType": "Tipo sanguíneo"
+            }
         },
         "humanidCreate": {
             "headerTitle": "Criar HumanID",

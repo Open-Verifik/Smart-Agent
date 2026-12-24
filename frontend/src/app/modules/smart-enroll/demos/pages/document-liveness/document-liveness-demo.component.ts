@@ -2,16 +2,25 @@ import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal
 import { RouterLink } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { getVerifikDocsTopicUrl } from 'app/core/docs/verifik-docs-urls';
-import { Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
+import { Observable, Subscription, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { DocumentLivenessForensicsPanelComponent } from '../../../smart-scan/document-liveness/document-liveness-forensics-panel.component';
 import {
     buildDefaultLivenessConfig,
     buildLivenessRequestPayload,
 } from '../../../smart-scan/document-liveness/document-liveness-forensics.util';
-import type { DocumentLivenessResult } from '../../../smart-scan/smart-scan.types';
+import type { CedulaBarcodeValidation } from '../../../projects/barcode-validation-panel.component';
+import type { DocumentLivenessResult, ScanResult } from '../../../smart-scan/smart-scan.types';
 import { BiometricsDemoApiService } from '../../services/biometrics-demo-api.service';
 import type { ApiErrorResponse } from '../../services/biometrics-demo.types';
 import { isInsufficientCreditsError } from '../../services/biometrics-demo.util';
+import {
+    SidesVerdict,
+    documentFields,
+    fieldLabel,
+    frontDataForBarcode,
+    isColombianCedula,
+    sidesVerdict,
+} from '../../services/document-sides.util';
 import type { CaptureMethod } from '../../shared/demo-capture-panel.component';
 import { DemoPageShellComponent } from '../../shared/demo-page-shell.component';
 import { DemoRelatedDocsSectionComponent } from '../../shared/demo-related-docs-section.component';
@@ -24,8 +33,19 @@ import { DocumentLiveCameraComponent } from '../../shared/document-live-camera.c
 
 type Step = 'capture' | 'review' | 'processing' | 'result';
 type Side = 'front' | 'back';
-type SideError = { message: string; insufficientCredits: boolean };
-type SideState = { photo: string; result: DocumentLivenessResult | null; error: SideError | null };
+type StepError = { message: string; insufficientCredits: boolean };
+/** One request of the check: it has a result, or the reason it has none. */
+type Outcome<T> = { result: T | null; error: StepError | null };
+type SidesState = SidesVerdict | 'noBack' | 'failed';
+
+const SIDES_LOOK: Record<SidesState, { icon: string; tone: string }> = {
+    match: { icon: 'check_circle', tone: 'text-emerald-600 dark:text-emerald-400' },
+    mismatch: { icon: 'error', tone: 'text-rose-600 dark:text-rose-400' },
+    unreadable: { icon: 'help', tone: 'text-stone-500 dark:text-stone-400' },
+    unsupported: { icon: 'info', tone: 'text-stone-500 dark:text-stone-400' },
+    noBack: { icon: 'flip', tone: 'text-stone-500 dark:text-stone-400' },
+    failed: { icon: 'error', tone: 'text-rose-600 dark:text-rose-400' },
+};
 
 /** The API refuses photos over 8 MB and works at 1536 pixels, so larger files are reduced first. */
 const MAX_UPLOAD_BYTES = 6 * 1024 * 1024;
@@ -95,22 +115,52 @@ export class DocumentLivenessDemoComponent implements OnDestroy {
     readonly captureMode = signal<CaptureMethod>('camera');
     /** The side being photographed. */
     readonly side = signal<Side>('front');
-    readonly front = signal<SideState | null>(null);
-    /** Optional: the person can check the front alone. */
-    readonly back = signal<SideState | null>(null);
-    /** The side whose result is open. */
-    readonly shownSide = signal<Side>('front');
-
-    readonly sides = computed(() =>
-        (['front', 'back'] as const).flatMap((id) => {
-            const state = this[id]();
-            return state ? [{ id, ...state }] : [];
-        })
-    );
-    readonly shown = computed(() => this.sides().find((side) => side.id === this.shownSide()) ?? null);
+    readonly front = signal('');
+    /** Optional: without it the front is checked alone, and the sides are not compared. */
+    readonly back = signal('');
     readonly uploadError = signal(false);
 
+    readonly liveness = signal<Outcome<DocumentLivenessResult> | null>(null);
+    readonly reading = signal<Outcome<ScanResult> | null>(null);
+    readonly barcode = signal<Outcome<CedulaBarcodeValidation> | null>(null);
+
+    readonly sides = computed(() =>
+        (['front', 'back'] as const).flatMap((id) => (this[id]() ? [{ id, photo: this[id]() }] : []))
+    );
     readonly currentStep = computed(() => (this.step() === 'result' ? 2 : 1));
+
+    /** The first request that failed. Trying again sends only the requests that have no result. */
+    readonly error = computed(() => this.liveness()?.error ?? this.reading()?.error ?? this.barcode()?.error ?? null);
+    readonly fields = computed(() =>
+        documentFields(this.reading()?.result ?? null).map((field) => ({ ...field, label: this._label(field.key) }))
+    );
+    readonly sidesState = computed<SidesState>(() => {
+        if (!this.back()) return 'noBack';
+        const scan = this.reading()?.result ?? null;
+        if (!scan || this.barcode()?.error) return 'failed';
+
+        return sidesVerdict(scan, this.barcode()?.result ?? null);
+    });
+    readonly sidesLook = computed(() => SIDES_LOOK[this.sidesState()]);
+    /** Front against barcode, field by field, when the barcode was read. */
+    readonly comparison = computed(() => {
+        const code = this.barcode()?.result;
+        if (!code?.barcode) return [];
+        const front = frontDataForBarcode(this.reading()?.result ?? null);
+        const differs = new Set(code.disagreements ?? []);
+        const rows = [
+            { key: 'documentNumber', front: front.documentNumber, back: code.barcode.documentNumber },
+            { key: 'fullName', front: [front.firstName, front.lastName].filter(Boolean).join(' '), back: code.barcode.fullName },
+        ];
+
+        return rows
+            .filter((row) => row.front || row.back)
+            .map((row) => ({
+                ...row,
+                label: this._label(row.key),
+                differs: differs.has(row.key) || (row.key === 'fullName' && (differs.has('firstName') || differs.has('lastName'))),
+            }));
+    });
 
     readonly relatedDocs: DemoRelatedDocItem[] = (
         ['documentLiveness', 'documentLivenessScoring', 'documentLivenessCreate'] as const
@@ -146,56 +196,87 @@ export class DocumentLivenessDemoComponent implements OnDestroy {
     }
 
     onPhoto(photo: string): void {
-        this[this.side()].set({ photo, result: null, error: null });
+        const side = this.side();
+        this[side].set(photo);
+        // A new photo makes what was read from the old one wrong.
+        if (side === 'front') this.liveness.set(null);
+        this.reading.set(null);
+        this.barcode.set(null);
         this.step.set('review');
     }
 
     /** Photographs one side, and keeps the photo of the other one. */
     capture(side: Side): void {
-        this[side].set(null);
         this.side.set(side);
         this.uploadError.set(false);
         this.step.set('capture');
     }
 
-    /** Goes back to the front photo without adding the back. */
-    skipBack(): void {
+    /** Goes back to the review without a new photo. */
+    cancelCapture(): void {
         this.step.set('review');
     }
 
     /**
-     * Sent only after the person has seen the photos, because every check is charged. On a retry, a
-     * side that already has its result is not sent, or charged, again.
+     * Sent only after the person has seen the photos, because every request is charged. Liveness runs
+     * on the front alone, as in a sign-up, so a document is charged once. On a retry, a request that
+     * already has its result is not sent, or charged, again.
      */
     check(): void {
-        const pending = this.sides().filter((side) => !side.result);
-        if (!pending.length || this.step() === 'processing' || !this._api.ensureAuthenticated()) return;
+        if (!this.front() || this.step() === 'processing' || !this._api.ensureAuthenticated()) return;
         this.step.set('processing');
-        this._request = forkJoin(pending.map((side) => this._checkSide(side.id, side.photo))).subscribe((states) => {
-            pending.forEach((side, i) => this[side.id].set(states[i]));
-            const failed = this.sides().find((side) => side.error || !side.result?.isLive);
-            this.shownSide.set(failed?.id ?? 'front');
-            this.step.set('result');
-        });
+        const back = this.back();
+        const liveness$ = this._once(this.liveness(), () =>
+            this._api.checkDocumentLiveness(buildLivenessRequestPayload(this.front(), buildDefaultLivenessConfig(true)))
+        );
+        const reading$ = this._once(this.reading(), () => this._api.readDocument(this.front(), back || undefined));
+
+        this._request = forkJoin([liveness$, reading$])
+            .pipe(
+                switchMap(([liveness, reading]) => {
+                    this.liveness.set(liveness);
+                    this.reading.set(reading);
+                    if (!back || !isColombianCedula(reading.result)) return of(null);
+
+                    return this._once(this.barcode(), () =>
+                        this._api.compareCedulaBarcode(back, frontDataForBarcode(reading.result))
+                    );
+                })
+            )
+            .subscribe((barcode) => {
+                this.barcode.set(barcode);
+                this.step.set('result');
+            });
     }
 
     reset(): void {
         this._request?.unsubscribe();
-        this.back.set(null);
+        this.front.set('');
+        this.back.set('');
+        this.liveness.set(null);
+        this.reading.set(null);
+        this.barcode.set(null);
         this.capture('front');
     }
 
-    private _checkSide(side: Side, photo: string): Observable<SideState> {
-        const config = buildDefaultLivenessConfig(true);
-        // The back has no portrait to replace.
-        if (side === 'back') config.validatePortraitSubstitution = false;
-        return this._api.checkDocumentLiveness(buildLivenessRequestPayload(photo, config)).pipe(
-            map((result) => ({ photo, result, error: result ? null : this._describe(null) })),
-            catchError((err: ApiErrorResponse) => of({ photo, result: null, error: this._describe(err) }))
+    private _once<T>(done: Outcome<T> | null, request: () => Observable<T | null>): Observable<Outcome<T>> {
+        if (done?.result) return of(done);
+
+        return request().pipe(
+            map((result) => ({ result, error: result ? null : this._describe(null) })),
+            catchError((err: ApiErrorResponse) => of({ result: null, error: this._describe(err) }))
         );
     }
 
-    private _describe(err: ApiErrorResponse | null): SideError {
+    /** A translated name for a field, or its key in plain words. */
+    private _label(key: string): string {
+        const path = `smartEnrollDemos.documentLiveness.fields.${key}`;
+        const label = this._transloco.translate(path);
+
+        return label === path ? fieldLabel(key) : label;
+    }
+
+    private _describe(err: ApiErrorResponse | null): StepError {
         const insufficientCredits = isInsufficientCreditsError(err);
         return {
             insufficientCredits,

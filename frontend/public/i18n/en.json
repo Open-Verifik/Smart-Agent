@@ -11674,7 +11674,7 @@
         "documentLiveness": {
             "eyebrow": "Document liveness",
             "title": "Scan a document",
-            "subtitle": "Scan an ID with your camera and find out if it is a real, physical document.",
+            "subtitle": "Scan an ID with your camera. Find out if it is a real, physical document, read its data and check that the front and the back belong together.",
             "stepScan": "Scan",
             "stepResult": "Result",
             "scanHelp": "Hold the ID inside the frame. The photo is taken automatically.",
@@ -11693,7 +11693,7 @@
             "scanAnother": "Scan another",
             "foolTitle": "Try to fool it",
             "foolHelp": "Run a real ID first, then try one of these.",
-            "billingNote": "Each side is a separate check. The front runs all four checks and the back runs three, because it has no portrait. This demo doesn't store the photos.",
+            "billingNote": "Liveness runs on the front, with all four checks, and is charged once per document. Reading the data and comparing the barcode are separate requests. The scan is kept with your account's scans.",
             "fool": {
                 "screen": "Scan the ID from a phone or computer screen.",
                 "print": "Scan a photocopy or a color print.",
@@ -11744,7 +11744,56 @@
             "addBack": "Add the back",
             "skipBack": "Continue without the back",
             "checkBoth": "Check both sides",
-            "sidesAria": "Sides of the document"
+            "keepPhoto": "Keep the photo I have",
+            "retakeBack": "Retake the back",
+            "sides": {
+                "eyebrow": "Front and back",
+                "field": "Field",
+                "barcode": "Barcode",
+                "differs": "different",
+                "match": {
+                    "title": "Front and back match",
+                    "help": "The barcode on the back carries the same data as the front."
+                },
+                "mismatch": {
+                    "title": "Front and back don't match",
+                    "help": "The barcode on the back has different data. These are two documents, or the front was altered."
+                },
+                "unreadable": {
+                    "title": "We couldn't read the barcode",
+                    "help": "Retake the back with the barcode sharp, complete and without reflections."
+                },
+                "unsupported": {
+                    "title": "Not compared for this document",
+                    "help": "Front and back are compared on Colombian cédulas, using the barcode on the back."
+                },
+                "noBack": {
+                    "title": "The back wasn't added",
+                    "help": "Add the back to compare it with the front."
+                },
+                "failed": {
+                    "title": "The comparison didn't finish",
+                    "help": "We need the data of the front and the barcode to compare them."
+                }
+            },
+            "data": {
+                "eyebrow": "Reading",
+                "title": "Data read from the document",
+                "empty": "We couldn't read the data of this document."
+            },
+            "fields": {
+                "fullName": "Full name",
+                "firstName": "First names",
+                "lastName": "Last names",
+                "documentNumber": "Document number",
+                "dateOfBirth": "Date of birth",
+                "gender": "Sex",
+                "nationality": "Nationality",
+                "country": "Country",
+                "expirationDate": "Expires",
+                "issueDate": "Issued",
+                "bloodType": "Blood type"
+            }
         },
         "humanidCreate": {
             "headerTitle": "Create HumanID",
