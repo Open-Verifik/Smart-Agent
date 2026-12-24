@@ -15,6 +15,7 @@ import {
     activeBlockIdsForSelection,
     autoChainSimpleFlow,
     buildSimplePackCatalog,
+    curatedPackCodes,
     detectSimpleFlowPitfalls,
     featuresForSimpleUseCase,
     isCustomAdvancedFlowGraph,
@@ -536,5 +537,102 @@ describe('simple-endpoint-packs.util', () => {
 
         const withCustomWire = connectPorts(simpleGraph, 'f-police', 'documentNumber', 'f-bdme', 'documentNumber');
         expect(isCustomAdvancedFlowGraph(withCustomWire)).toBe(true);
+    });
+
+    describe('curated packs', () => {
+        const feature = (code: string, fields: string[], extra: Partial<PricedFeature> = {}): PricedFeature =>
+            makeFeature({
+                _id: code,
+                code,
+                name: code,
+                baseCategory: 'transit',
+                smartCheckPrice: 0.3,
+                dependencies: fields.map((field) => ({ field, required: true })),
+                ...extra,
+            });
+
+        const CO_VEHICLE: PricedFeature[] = [
+            feature('colombia_api_vehicle_complete_by_plate', ['plate', 'documentType', 'documentNumber']),
+            feature('colombia_api_simit_plate', ['plate']),
+            feature('colombia_api_simit_complete', ['documentType', 'documentNumber']),
+            feature('colombia_api_vehicle_fines_medellin', ['plate']),
+            feature('colombia_api_runt_owners', ['plate'], { smartCheckPrice: 6 }),
+            feature('colombia_api_vehicle_owners', ['plate'], { smartCheckPrice: 6 }),
+            feature('co_bogota_taxi_plate', ['plate']),
+            feature('colombia_api_superfinanciera_concordatos', [], { baseCategory: 'company' }),
+        ];
+
+        const codesOf = (catalog: ReturnType<typeof buildSimplePackCatalog>, tierId: string) =>
+            catalog.tiers.find((tier) => tier.id === tierId)?.features.map((item) => item.code);
+
+        it('gives Colombian vehicles only vehicle sources, and the ownership history once', () => {
+            const catalog = buildSimplePackCatalog({
+                availableFeatures: CO_VEHICLE,
+                countries: ['Colombia'],
+                entities: ['vehicle'],
+            });
+
+            expect(catalog.mode).toBe('curated');
+            expect(catalog.showUseCases).toBe(false);
+            expect(codesOf(catalog, 'basic')).toEqual(['colombia_api_vehicle_complete_by_plate']);
+            expect(codesOf(catalog, 'standard')).toEqual([
+                'colombia_api_vehicle_complete_by_plate',
+                'colombia_api_simit_plate',
+                'colombia_api_simit_complete',
+                'colombia_api_vehicle_fines_medellin',
+            ]);
+            expect(codesOf(catalog, 'full')).toEqual([
+                ...codesOf(catalog, 'standard')!,
+                'colombia_api_runt_owners',
+            ]);
+            expect(catalog.tiers.find((tier) => tier.id === 'full')!.estimatedUsd).toBe(7.2);
+        });
+
+        it('asks only for the plate and the owner document', () => {
+            const catalog = buildSimplePackCatalog({
+                availableFeatures: CO_VEHICLE,
+                countries: ['Colombia'],
+                entities: ['vehicle'],
+            });
+            const features = catalog.tiers.at(-1)!.features;
+            const profiles = Object.fromEntries(features.map((item) => [item._id, chainProfileForFeature(item)]));
+            const graph = autoChainSimpleFlow(features, profiles);
+
+            expect([...flowSeedFields(graph, profiles)].sort()).toEqual(['documentNumber', 'documentType', 'plate']);
+        });
+
+        it('leaves out sources this account can not run, and the pack that needed them', () => {
+            const catalog = buildSimplePackCatalog({
+                availableFeatures: CO_VEHICLE.map((item) =>
+                    item.code.endsWith('_owners') ? { ...item, runnable: false } : item
+                ),
+                countries: ['Colombia'],
+                entities: ['vehicle'],
+            });
+
+            expect(catalog.tiers.map((tier) => tier.id)).toEqual(['basic', 'standard']);
+            expect(catalog.blocks.map((block) => block.id)).not.toContain('owner_history');
+        });
+
+        it('uses one identity lookup for Peruvian people and lets the driver licence through', () => {
+            const catalog = buildSimplePackCatalog({
+                availableFeatures: [
+                    feature('peru_identity_extra_lookup_v3', ['documentNumber'], { country: 'Peru' }),
+                    feature('peru_identity_lookup_v3', ['documentNumber'], { country: 'Peru' }),
+                    feature('peru_api_driver_license_lookup', ['documentNumber'], { country: 'Peru' }),
+                ],
+                countries: ['Peru'],
+                entities: ['citizen'],
+            });
+
+            expect(codesOf(catalog, 'basic')).toEqual(['peru_identity_lookup_v3']);
+            expect(codesOf(catalog, 'standard')).toEqual([
+                'peru_identity_lookup_v3',
+                'peru_api_driver_license_lookup',
+            ]);
+            expect(curatedPackCodes(['Peru'], ['citizen']).has('peru_api_driver_license_lookup')).toBe(true);
+            expect(curatedPackCodes(['Mexico'], ['citizen']).size).toBe(0);
+            expect(curatedPackCodes(['Peru', 'Colombia'], ['citizen']).size).toBe(0);
+        });
     });
 });
