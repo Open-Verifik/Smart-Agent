@@ -14827,6 +14827,7 @@
     "readyBlocks": {
         "menu": "Blocs du rapport",
         "menuHint": "Ajouter un bloc prêt à l'emploi : résumé, score, thèmes, sources ou code de vérification",
+        "olderSheet": "Ce modèle a été créé avec l'ancien éditeur. Créez un nouveau modèle pour utiliser ces blocs.",
         "kind": {
             "findings": "Résumé et points à vérifier",
             "score": "Score",
