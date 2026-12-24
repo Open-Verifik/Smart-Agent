@@ -11760,19 +11760,23 @@
                 "differs": "different",
                 "match": {
                     "title": "Front and back match",
-                    "help": "The barcode on the back carries the same data as the front."
+                    "help": "The barcode on the back carries the same data as the front.",
+                    "helpMrz": "The lines of letters and digits on the back carry the same name and birth date as the front."
                 },
                 "mismatch": {
                     "title": "Front and back don't match",
-                    "help": "The barcode on the back has different data. These are two documents, or the front was altered."
+                    "help": "The barcode on the back has different data. These are two documents, or the front was altered.",
+                    "helpMrz": "The lines of letters and digits on the back carry a different name or birth date. These are two documents, or the front was altered."
                 },
                 "unreadable": {
                     "title": "We couldn't read the barcode",
-                    "help": "Retake the back with the barcode sharp, complete and without reflections."
+                    "help": "Retake the back with the barcode sharp, complete and without reflections.",
+                    "helpMrz": "Retake the back with the three lines of letters and digits at the bottom sharp, complete and without reflections.",
+                    "titleMrz": "We couldn't read the lines on the back"
                 },
                 "unsupported": {
                     "title": "Not compared for this document",
-                    "help": "Front and back are compared on Colombian cédulas, using the barcode on the back."
+                    "help": "Front and back are compared on Colombian cédulas, using the barcode, and on Mexican INE cards, using the lines of letters and digits on the back."
                 },
                 "noBack": {
                     "title": "The back wasn't added",
@@ -11781,7 +11785,10 @@
                 "failed": {
                     "title": "The comparison didn't finish",
                     "help": "We need the data of the front and the barcode to compare them."
-                }
+                },
+                "mrz": "Back",
+                "male": "Male",
+                "female": "Female"
             },
             "data": {
                 "eyebrow": "Reading",

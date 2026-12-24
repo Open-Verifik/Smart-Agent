@@ -489,10 +489,10 @@
                                 aria-hidden="true"
                                 >{{ sidesLook().icon }}</span
                             >
-                            {{ t('sides.' + sidesState() + '.title') }}
+                            {{ t('sides.' + sidesState() + (mrz() && sidesState() === 'unreadable' ? '.titleMrz' : '.title')) }}
                         </h3>
                         <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">
-                            {{ t('sides.' + sidesState() + '.help') }}
+                            {{ t('sides.' + sidesState() + (mrz() ? '.helpMrz' : '.help')) }}
                         </p>
                         @if (comparison().length) {
                             <table class="mt-4 w-full text-left text-sm">
@@ -505,7 +505,7 @@
                                             {{ t('front') }}
                                         </th>
                                         <th scope="col" class="pb-2 font-medium">
-                                            {{ t('sides.barcode') }}
+                                            {{ t(mrz() ? 'sides.mrz' : 'sides.barcode') }}
                                         </th>
                                     </tr>
                                 </thead>
