@@ -11315,7 +11315,6 @@
             "subtitle": "카메라로 신분증을 스캔해 실제 실물 문서인지 확인하세요.",
             "stepScan": "스캔",
             "stepResult": "결과",
-            "scanTitle": "라이브 스캔",
             "scanHelp": "신분증을 프레임 안에 두세요. 사진은 자동으로 촬영됩니다.",
             "reviewTitle": "사진이 선명한가요?",
             "reviewHelp": "문서 전체가 보이고 잘 읽히는지 확인하세요.",
@@ -11332,7 +11331,7 @@
             "scanAnother": "다른 문서 스캔",
             "foolTitle": "속여 보세요",
             "foolHelp": "먼저 실제 신분증으로 해 본 다음 아래 방법을 시도해 보세요.",
-            "billingNote": "스캔 1회는 문서 1건으로 청구되며 네 가지 검사가 모두 포함됩니다. 이 데모는 사진을 저장하지 않습니다.",
+            "billingNote": "각 면은 따로 검사합니다. 앞면은 네 가지 검사를 모두 실행하고, 뒷면은 인물 사진이 없어 세 가지만 실행합니다. 이 데모는 사진을 저장하지 않습니다.",
             "fool": {
                 "screen": "휴대폰이나 컴퓨터 화면에 띄운 신분증을 스캔하세요.",
                 "print": "복사본이나 컬러 인쇄물을 스캔하세요.",
@@ -11374,7 +11373,16 @@
                     "description": "문서 사진을 보내고 API로 결과를 받으세요.",
                     "badge": "POST"
                 }
-            }
+            },
+            "scanFrontTitle": "앞면 스캔",
+            "scanBackTitle": "뒷면 스캔",
+            "front": "앞면",
+            "back": "뒷면",
+            "reviewTitleBoth": "두 사진이 모두 선명한가요?",
+            "addBack": "뒷면 추가",
+            "skipBack": "뒷면 없이 계속",
+            "checkBoth": "양면 확인",
+            "sidesAria": "문서의 면"
         },
         "humanidCreate": {
             "headerTitle": "휴먼ID 생성",

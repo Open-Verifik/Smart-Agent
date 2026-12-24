@@ -11315,7 +11315,6 @@
             "subtitle": "Escaneie um documento de identidade com a câmera e descubra se é um documento físico real.",
             "stepScan": "Escaneamento",
             "stepResult": "Resultado",
-            "scanTitle": "Escaneamento ao vivo",
             "scanHelp": "Mantenha o documento dentro da moldura. A foto é tirada automaticamente.",
             "reviewTitle": "A foto está nítida?",
             "reviewHelp": "Confira se o documento aparece inteiro e está legível.",
@@ -11332,7 +11331,7 @@
             "scanAnother": "Escanear outro",
             "foolTitle": "Tente enganar",
             "foolHelp": "Teste primeiro com um documento real e depois com um destes.",
-            "billingNote": "Cada escaneamento é cobrado como um documento, com as quatro verificações incluídas. Esta demo não guarda a foto.",
+            "billingNote": "Cada lado é verificado separadamente. A frente passa pelas quatro verificações e o verso por três, porque não tem retrato. Esta demo não guarda as fotos.",
             "fool": {
                 "screen": "Escaneie o documento na tela de um celular ou computador.",
                 "print": "Escaneie uma fotocópia ou impressão colorida.",
@@ -11374,7 +11373,16 @@
                     "description": "Envie a foto de um documento e receba o resultado pela API.",
                     "badge": "POST"
                 }
-            }
+            },
+            "scanFrontTitle": "Escaneie a frente",
+            "scanBackTitle": "Escaneie o verso",
+            "front": "Frente",
+            "back": "Verso",
+            "reviewTitleBoth": "As duas fotos estão nítidas?",
+            "addBack": "Adicionar o verso",
+            "skipBack": "Continuar sem o verso",
+            "checkBoth": "Verificar os dois lados",
+            "sidesAria": "Lados do documento"
         },
         "humanidCreate": {
             "headerTitle": "Criar HumanID",

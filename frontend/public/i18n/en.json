@@ -11677,7 +11677,6 @@
             "subtitle": "Scan an ID with your camera and find out if it is a real, physical document.",
             "stepScan": "Scan",
             "stepResult": "Result",
-            "scanTitle": "Live scan",
             "scanHelp": "Hold the ID inside the frame. The photo is taken automatically.",
             "reviewTitle": "Is the photo clear?",
             "reviewHelp": "Check that the whole document is visible and easy to read.",
@@ -11694,7 +11693,7 @@
             "scanAnother": "Scan another",
             "foolTitle": "Try to fool it",
             "foolHelp": "Run a real ID first, then try one of these.",
-            "billingNote": "Each scan is charged as one document, with all four checks included. This demo doesn't store the photo.",
+            "billingNote": "Each side is a separate check. The front runs all four checks and the back runs three, because it has no portrait. This demo doesn't store the photos.",
             "fool": {
                 "screen": "Scan the ID from a phone or computer screen.",
                 "print": "Scan a photocopy or a color print.",
@@ -11736,7 +11735,16 @@
                     "description": "Send a document photo and get the result from the API.",
                     "badge": "POST"
                 }
-            }
+            },
+            "scanFrontTitle": "Scan the front",
+            "scanBackTitle": "Scan the back",
+            "front": "Front",
+            "back": "Back",
+            "reviewTitleBoth": "Are both photos clear?",
+            "addBack": "Add the back",
+            "skipBack": "Continue without the back",
+            "checkBoth": "Check both sides",
+            "sidesAria": "Sides of the document"
         },
         "humanidCreate": {
             "headerTitle": "Create HumanID",

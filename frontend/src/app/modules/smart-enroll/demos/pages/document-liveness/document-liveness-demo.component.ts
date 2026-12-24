@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal
 import { RouterLink } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { getVerifikDocsTopicUrl } from 'app/core/docs/verifik-docs-urls';
-import { Subscription } from 'rxjs';
+import { Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
 import { DocumentLivenessForensicsPanelComponent } from '../../../smart-scan/document-liveness/document-liveness-forensics-panel.component';
 import {
     buildDefaultLivenessConfig,
@@ -23,6 +23,9 @@ import { DemoStepPillsComponent } from '../../shared/demo-step-pills.component';
 import { DocumentLiveCameraComponent } from '../../shared/document-live-camera.component';
 
 type Step = 'capture' | 'review' | 'processing' | 'result';
+type Side = 'front' | 'back';
+type SideError = { message: string; insufficientCredits: boolean };
+type SideState = { photo: string; result: DocumentLivenessResult | null; error: SideError | null };
 
 /** The API refuses photos over 8 MB and works at 1536 pixels, so larger files are reduced first. */
 const MAX_UPLOAD_BYTES = 6 * 1024 * 1024;
@@ -90,9 +93,21 @@ export class DocumentLivenessDemoComponent implements OnDestroy {
 
     readonly step = signal<Step>('capture');
     readonly captureMode = signal<CaptureMethod>('camera');
-    readonly photo = signal<string | null>(null);
-    readonly result = signal<DocumentLivenessResult | null>(null);
-    readonly error = signal<{ message: string; insufficientCredits: boolean } | null>(null);
+    /** The side being photographed. */
+    readonly side = signal<Side>('front');
+    readonly front = signal<SideState | null>(null);
+    /** Optional: the person can check the front alone. */
+    readonly back = signal<SideState | null>(null);
+    /** The side whose result is open. */
+    readonly shownSide = signal<Side>('front');
+
+    readonly sides = computed(() =>
+        (['front', 'back'] as const).flatMap((id) => {
+            const state = this[id]();
+            return state ? [{ id, ...state }] : [];
+        })
+    );
+    readonly shown = computed(() => this.sides().find((side) => side.id === this.shownSide()) ?? null);
     readonly uploadError = signal(false);
 
     readonly currentStep = computed(() => (this.step() === 'result' ? 2 : 1));
@@ -130,48 +145,63 @@ export class DocumentLivenessDemoComponent implements OnDestroy {
         }
     }
 
-    onPhoto(dataUrl: string): void {
-        this.photo.set(dataUrl);
+    onPhoto(photo: string): void {
+        this[this.side()].set({ photo, result: null, error: null });
         this.step.set('review');
     }
 
-    /** Sent only after the person has seen the photo, because every check is charged. */
+    /** Photographs one side, and keeps the photo of the other one. */
+    capture(side: Side): void {
+        this[side].set(null);
+        this.side.set(side);
+        this.uploadError.set(false);
+        this.step.set('capture');
+    }
+
+    /** Goes back to the front photo without adding the back. */
+    skipBack(): void {
+        this.step.set('review');
+    }
+
+    /**
+     * Sent only after the person has seen the photos, because every check is charged. On a retry, a
+     * side that already has its result is not sent, or charged, again.
+     */
     check(): void {
-        const photo = this.photo();
-        if (!photo || this.step() === 'processing' || !this._api.ensureAuthenticated()) return;
+        const pending = this.sides().filter((side) => !side.result);
+        if (!pending.length || this.step() === 'processing' || !this._api.ensureAuthenticated()) return;
         this.step.set('processing');
-        this.error.set(null);
-        this.result.set(null);
-        this._request = this._api
-            .checkDocumentLiveness(buildLivenessRequestPayload(photo, buildDefaultLivenessConfig(true)))
-            .subscribe({
-                next: (result) => {
-                    if (result) this.result.set(result);
-                    else this._fail(null);
-                    this.step.set('result');
-                },
-                error: (err: ApiErrorResponse) => {
-                    this._fail(err);
-                    this.step.set('result');
-                },
-            });
+        this._request = forkJoin(pending.map((side) => this._checkSide(side.id, side.photo))).subscribe((states) => {
+            pending.forEach((side, i) => this[side.id].set(states[i]));
+            const failed = this.sides().find((side) => side.error || !side.result?.isLive);
+            this.shownSide.set(failed?.id ?? 'front');
+            this.step.set('result');
+        });
     }
 
     reset(): void {
         this._request?.unsubscribe();
-        this.photo.set(null);
-        this.result.set(null);
-        this.error.set(null);
-        this.step.set('capture');
+        this.back.set(null);
+        this.capture('front');
     }
 
-    private _fail(err: ApiErrorResponse | null): void {
+    private _checkSide(side: Side, photo: string): Observable<SideState> {
+        const config = buildDefaultLivenessConfig(true);
+        // The back has no portrait to replace.
+        if (side === 'back') config.validatePortraitSubstitution = false;
+        return this._api.checkDocumentLiveness(buildLivenessRequestPayload(photo, config)).pipe(
+            map((result) => ({ photo, result, error: result ? null : this._describe(null) })),
+            catchError((err: ApiErrorResponse) => of({ photo, result: null, error: this._describe(err) }))
+        );
+    }
+
+    private _describe(err: ApiErrorResponse | null): SideError {
         const insufficientCredits = isInsufficientCreditsError(err);
-        this.error.set({
+        return {
             insufficientCredits,
             message: this._transloco.translate(
                 `smartEnrollDemos.documentLiveness.errors.${insufficientCredits ? 'credits' : 'failed'}`
             ),
-        });
+        };
     }
 }
