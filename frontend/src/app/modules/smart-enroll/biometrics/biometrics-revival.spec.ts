@@ -11,8 +11,8 @@ import apiComponentContent from '../biometrics-api/biometrics-api.component.ts?r
 import collectionsTemplate from '../collections/collections-list.component.html?raw';
 import { DEFAULT_FACE_SEARCH_MIN_SCORE } from './biometrics.constants';
 import {
+    DEMO_SECTIONS,
     LEGACY_DEMO_REDIRECTS,
-    TRADITIONAL_SECTIONS,
     demoRoute,
     getAllDemoEntries,
 } from '../demos/demo-catalog';
@@ -69,12 +69,17 @@ describe('SmartEnroll Biometrics 1:N Views & Demos Revival', () => {
         }
     });
 
-    it('restores all 6 SmartEnroll demo sections (18 demos) and removes OpenCV deprecation redirects', () => {
-        const sectionIds = TRADITIONAL_SECTIONS.map((s) => s.id);
-        expect(sectionIds).toEqual(['enroll', 'manage', 'search', 'detection', 'comparison', 'humanAuthn']);
+    it('leads with HumanID, keeps every face collection demo last, and has no OpenCV deprecation redirects', () => {
+        const sectionIds = DEMO_SECTIONS.map((s) => s.id);
+        expect(sectionIds).toEqual(['humanId', 'presence', 'gallery']);
 
         const allEntries = getAllDemoEntries();
-        expect(allEntries).toHaveLength(18);
+        expect(allEntries).toHaveLength(19);
+        expect(new Set(allEntries.map((entry) => entry.id)).size).toBe(19);
+        expect(allEntries[0].id).toBe('humanid-create');
+        for (const entry of allEntries) {
+            expect(demosRoutesContent).toContain(`path: '${entry.id}'`);
+        }
         expect(demoRoute('search-person')).toBe('/smart-enroll/demos/search-person');
 
         const revivedSlugs = [

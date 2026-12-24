@@ -10116,11 +10116,9 @@
             "title": "演示",
             "metaTitle": "演示控制台",
             "metaDescription": "以真人在场为锚的身份认证。在浏览器中运行 Verifik 的实时生物识别演示：人脸匹配、活体与 HumanID。",
-            "heroEyebrow": "生物识别 · 实时演示",
-            "heroTitle": "中心化生物识别 · 人脸库",
-            "heroBody": "在浏览器中运行人脸匹配、注册与实时检测。中心化生物识别涵盖服务端人脸库管理与检索。",
-            "traditionalEyebrow": "Verifik · 服务端图库",
-            "traditionalTitle": "传统生物识别",
+            "heroEyebrow": "HumanID · 实时演示",
+            "heroTitle": "体验 HumanID",
+            "heroBody": "用真人面部创建 HumanID，用同一张脸打开它，并确认人员和证件是否真实。无需中心化人脸数据库。",
             "decentralizedEyebrow": "HumanAuthn · HumanID · v4",
             "decentralizedTitle": "去中心化生物识别 · HumanAuthn",
             "decentralizedVersion": "v4",
@@ -10132,12 +10130,13 @@
             "pillSoc2": "SOC 2 就绪",
             "demoCta": "运行演示",
             "sections": {
+                "humanId": "HumanID",
+                "presence": "活体与证件",
+                "gallery": "人脸集合",
                 "enroll": "注册",
-                "manage": "管理",
                 "search": "检索",
                 "detection": "检测",
-                "comparison": "比对",
-                "humanAuthn": "HumanID 与活体检测"
+                "manage": "管理"
             },
             "demos": {
                 "create-collection": {
@@ -10210,6 +10209,11 @@
                     "title": "活体检测",
                     "description": "证明摄像头前是真人，而非照片、面具或重放。"
                 },
+                "document-liveness": {
+                    "badge": "新",
+                    "title": "扫描证件",
+                    "description": "用摄像头扫描证件，判断它是真实原件、复印件、屏幕画面还是经过编辑的图像。"
+                },
                 "humanid-create": {
                     "badge": "加密",
                     "title": "创建 HumanID",
@@ -10235,6 +10239,11 @@
                     "title": "HumanID",
                     "description": "采集实时人脸，使用去中心化 HumanID 证明进行认证。无需中央人脸数据库。"
                 }
+            },
+            "sectionHelp": {
+                "humanId": "将真人面部转换为加密身份，然后打开它、以二维码分享，或读取其公开数据。",
+                "presence": "确认摄像头前的人员和证件是否真实。",
+                "gallery": "适用于存储已注册人员并在其中检索的项目。HumanID 不需要这些功能。"
             }
         },
         "common": {
@@ -11296,6 +11305,73 @@
                 "5": {
                     "title": "预览 HumanID",
                     "description": "在解密前查看公开元数据，无需发送人脸图像。",
+                    "badge": "POST"
+                }
+            }
+        },
+        "documentLiveness": {
+            "eyebrow": "证件活体检测",
+            "title": "扫描证件",
+            "subtitle": "用摄像头扫描身份证件，判断它是否为真实的实体证件。",
+            "stepScan": "扫描",
+            "stepResult": "结果",
+            "scanTitle": "实时扫描",
+            "scanHelp": "将证件放在取景框内，系统会自动拍照。",
+            "reviewTitle": "照片清晰吗？",
+            "reviewHelp": "请确认证件完整可见且容易辨认。",
+            "methodAria": "添加证件的方式",
+            "tabCamera": "摄像头",
+            "tabUpload": "上传",
+            "uploadTitle": "选择证件照片",
+            "uploadHint": "JPEG、PNG 或 WebP",
+            "photoAlt": "证件照片",
+            "processing": "正在检查证件…",
+            "retake": "重拍",
+            "check": "检查证件",
+            "retry": "重试",
+            "scanAnother": "扫描其他证件",
+            "foolTitle": "试着骗过它",
+            "foolHelp": "先用真实证件测试，再尝试以下方法。",
+            "billingNote": "每次扫描按一份证件计费，包含全部四项检查。此演示不会保存照片。",
+            "fool": {
+                "screen": "扫描手机或电脑屏幕上的证件。",
+                "print": "扫描复印件或彩色打印件。",
+                "portrait": "用另一张照片盖住证件头像。",
+                "edit": "上传姓名或日期被编辑过的照片。"
+            },
+            "camera": {
+                "fitDocument": "请将证件放入取景框内",
+                "moreLight": "请到光线更亮的地方",
+                "avoidGlare": "倾斜证件以避开反光",
+                "holdStill": "请保持不动…",
+                "focusDocument": "请等待摄像头对焦",
+                "takePhoto": "拍照",
+                "photoTaken": "已拍照",
+                "starting": "正在启动摄像头…",
+                "blocked": "摄像头已被阻止",
+                "blockedHint": "请在浏览器中允许访问摄像头，或改为上传照片。",
+                "tryAgain": "重试"
+            },
+            "errors": {
+                "title": "检查未完成",
+                "failed": "无法检查此证件，请稍后重试。",
+                "credits": "您的积分不足，无法进行此检查。",
+                "unreadable": "无法打开该文件，请使用 JPEG、PNG 或 WebP 照片。"
+            },
+            "relatedDocs": {
+                "0": {
+                    "title": "证件活体检测",
+                    "description": "四项检查的内容及适用场景。",
+                    "badge": "指南"
+                },
+                "1": {
+                    "title": "评分与取证报告",
+                    "description": "如何解读评分、灵敏度和建议。",
+                    "badge": "指南"
+                },
+                "2": {
+                    "title": "创建证件活体检测",
+                    "description": "发送证件照片并通过 API 获取结果。",
                     "badge": "POST"
                 }
             }

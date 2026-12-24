@@ -100,6 +100,13 @@ const demoRoutes: Routes = [
             import('./pages/liveness/liveness-demo.component').then((m) => m.LivenessDemoComponent),
     },
     {
+        path: 'document-liveness',
+        loadComponent: () =>
+            import('./pages/document-liveness/document-liveness-demo.component').then(
+                (m) => m.DocumentLivenessDemoComponent
+            ),
+    },
+    {
         path: 'humanid-create',
         loadComponent: () =>
             import('./pages/humanid-create/humanid-create-demo.component').then(
