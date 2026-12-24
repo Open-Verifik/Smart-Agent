@@ -4418,6 +4418,7 @@
             "partialOcrHint": "Le scan a échoué, mais ces champs ont été extraits. Si le numéro du document s'y trouve sous un libellé inattendu, le scan est récupérable.",
             "documentFailedReason": {
                 "document_number_is_not_extracted": "Le numéro du document n'a pas pu être lu sur le scan.",
+                "document_sides_mismatch": "Le recto et le verso proviennent de documents différents : leurs numéros ne correspondent pas.",
                 "document_type_not_detected": "Le type de document n'a pas pu être identifié.",
                 "existing_document_validation_with_document_number": "Un autre dossier utilise déjà ce numéro de document.",
                 "image_is_required": "Aucune image n'est parvenue au scanner.",

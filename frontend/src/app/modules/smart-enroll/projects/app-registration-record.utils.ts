@@ -415,6 +415,7 @@ export const buildFailedBiometricAttempts = (record: AppRegistrationDetail | nul
  */
 const DOCUMENT_FAILURE_REASONS = new Set([
     'document_number_is_not_extracted',
+    'document_sides_mismatch',
     'document_type_not_detected',
     'existing_document_validation_with_document_number',
     'image_is_required',
