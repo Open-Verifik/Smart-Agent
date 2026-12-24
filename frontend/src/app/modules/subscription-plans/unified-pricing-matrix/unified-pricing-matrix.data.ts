@@ -243,7 +243,7 @@ export const UNIFIED_PRICING_TABLES: Record<UnifiedPricingTab, UnifiedPricingRow
             enterprise: '$0.070',
         },
         {
-            label: 'Document Liveness (per enabled pipeline, 1–4)',
+            label: 'Document Liveness (per document, all 4 checks)',
             code: 'document-liveness',
             payg: '$0.240',
             basic: '$0.190',
