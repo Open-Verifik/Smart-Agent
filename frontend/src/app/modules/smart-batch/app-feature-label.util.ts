@@ -17,5 +17,9 @@ export const appFeatureLabel = (transloco: TranslocoLike, feature: NamedFeature)
 const ENGLISH_WORDS = /\b(the|of|and|or|when|for|without|required|optional|full|date|document|number|name|type|city|license)\b/i;
 const SPANISH_WORDS = /[áéíóúñ]|\b(de|del|la|el|los|las|para|por|con|sin|una?|en)\b/i;
 
-/** Field help comes from the server in one language only, so an English one is recognised before it is shown. */
-export const isEnglishHelp = (text: string): boolean => ENGLISH_WORDS.test(text) && !SPANISH_WORDS.test(text);
+/** Field help comes from the server in one language only, English or Spanish: true when it isn't the one on screen. */
+export const isHelpInAnotherLanguage = (text: string, lang: string): boolean => {
+    const isSpanish = SPANISH_WORDS.test(text);
+    const isEnglish = !isSpanish && ENGLISH_WORDS.test(text);
+    return (isSpanish && !lang.startsWith('es')) || (isEnglish && !lang.startsWith('en'));
+};

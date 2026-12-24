@@ -1023,7 +1023,7 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
         return getStepDisplayFields({ featureCode: featureCode ?? undefined }, data);
     }
 
-    /** Result rows keep their original strings; these only change what is drawn. */
+    /** Rows and CSV files keep their original strings; these change what is drawn and the Excel file. */
     resultLabel(label: string): string {
         return translateResultLabel(label, (key) => this._transloco.translate(key));
     }
@@ -1656,7 +1656,7 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
         sheetData.push([
             this._transloco.translate('smartReport.step'),
             this._transloco.translate('smartReport.rowNum'),
-            ...fieldLabels,
+            ...fieldLabels.map((label) => this.resultLabel(label)),
         ]);
         for (const block of blocks) {
             for (const rowResult of block.rowResults) {
@@ -1675,13 +1675,13 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
                     fieldsMap.set('Document Type', String(rowResult.inputData.documentType));
                 }
 
-                const values = fieldLabels.map((label) => fieldsMap.get(label) ?? '');
+                const values = fieldLabels.map((label) => this.resultValue(fieldsMap.get(label) ?? ''));
                 sheetData.push([block.label, rowResult.rowIndex + 1, ...values]);
             }
         }
         const wb = XLSX.utils.book_new();
         const ws = XLSX.utils.aoa_to_sheet(sheetData);
-        XLSX.utils.book_append_sheet(wb, ws, 'Batch Records');
+        XLSX.utils.book_append_sheet(wb, ws, this._transloco.translate('smartReport.excelSheetName'));
         const filename = `batch-records_${this.batch()?.name || 'export'}.xlsx`.replace(
             /[^a-z0-9_.-]/gi,
             '_'

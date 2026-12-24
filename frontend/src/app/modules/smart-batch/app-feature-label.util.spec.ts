@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { appFeatureLabel, isEnglishHelp } from './app-feature-label.util';
+import { appFeatureLabel, isHelpInAnotherLanguage } from './app-feature-label.util';
 
 const transloco = (lang: string, appFeatures: Record<string, { title: string }> = {}) => ({
     getActiveLang: () => lang,
@@ -25,10 +25,14 @@ describe('source names on the reports screens', () => {
         expect(appFeatureLabel(transloco('es'), { code: 'only_code' })).toBe('only_code');
     });
 
-    it('recognises English help texts', () => {
-        expect(isEnglishHelp('City of judicial district (default: bogota). Supports all 25 Colombian JEPMS cities.')).toBe(true);
-        expect(isEnglishHelp('Document number. Required with documentType when fullName is omitted.')).toBe(true);
-        expect(isEnglishHelp('Número de documento a consultar, sin espacios ni puntos.')).toBe(false);
-        expect(isEnglishHelp('Placa a consultar, sin espacios ni puntos.')).toBe(false);
+    it('recognises help written in a language that is not the one on screen', () => {
+        const english = 'City of judicial district (default: bogota). Supports all 25 Colombian JEPMS cities.';
+        const spanish = 'Placa a consultar, sin espacios ni puntos.';
+        expect(isHelpInAnotherLanguage(english, 'es')).toBe(true);
+        expect(isHelpInAnotherLanguage(english, 'en')).toBe(false);
+        expect(isHelpInAnotherLanguage(spanish, 'es')).toBe(false);
+        expect(isHelpInAnotherLanguage(spanish, 'en')).toBe(true);
+        expect(isHelpInAnotherLanguage(spanish, 'pt')).toBe(true);
+        expect(isHelpInAnotherLanguage('VIN', 'es')).toBe(false);
     });
 });

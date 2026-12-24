@@ -11,7 +11,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoDirective, TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { appFeatureLabel, isEnglishHelp } from '../app-feature-label.util';
+import { appFeatureLabel, isHelpInAnotherLanguage } from '../app-feature-label.util';
 import {
     autoFilledFieldsForStep,
     BatchRequiredField,
@@ -415,11 +415,11 @@ export class QuickValidateComponent implements OnInit, OnDestroy {
         return cleaned;
     }
 
-    /** The label already names a known field, so its help is left out when it only exists in English. */
+    /** The label already names a known field, so its help is left out when it is in another language. */
     fieldHelp(field: { field: string; description?: string }): string {
         const text = stripInlineMarkdown(field.description);
-        const isEnglish = this._transloco.getActiveLang().startsWith('en');
-        return !isEnglish && KNOWN_FIELD_LABELS.has(field.field) && isEnglishHelp(text) ? '' : text;
+        const isForeign = isHelpInAnotherLanguage(text, this._transloco.getActiveLang());
+        return isForeign && KNOWN_FIELD_LABELS.has(field.field) ? '' : text;
     }
 
     pipelineSummaryText(): string {

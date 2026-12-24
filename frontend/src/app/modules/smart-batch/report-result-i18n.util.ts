@@ -121,6 +121,16 @@ const FIELD_ALIASES: Record<string, string[]> = {
     consultedSubject: ['consultedsubject'],
     pagination: ['pagination'],
     page: ['page'],
+    pages: ['pages'],
+    recordsPerPage: ['recordsperpage'],
+    certificateCode: ['certificatecode'],
+    reportingEntity: ['reportingentity'],
+    legalStatus: ['legalstatus'],
+    detail: ['detail'],
+    reportedName: ['reportedname'],
+    foundIn: ['foundin'],
+    consultedAt: ['consultedat'],
+    documentStatus: ['documentstatus'],
 };
 
 /** i18n id -> the whole values it stands for, lowercased. */

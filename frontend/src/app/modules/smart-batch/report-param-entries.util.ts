@@ -1,4 +1,5 @@
 import type { ReportSection, SampleReportData } from './smart-report.service';
+import { toSpanishValue } from './spanish-value.util';
 
 export type ScalarParamEntry = { key: string; label: string; value: string };
 
@@ -137,6 +138,16 @@ const ROOT_TABLE_KEY = '__list';
 
 export const PARAM_LABELS_BY_LANG: Record<'es' | 'en', Record<string, string>> = {
     es: {
+        isRequired: 'Tiene registros',
+        reportedName: 'Nombre reportado',
+        foundIn: 'Aparece en',
+        reportingEntity: 'Entidad que reporta',
+        legalStatus: 'Estado jurídico',
+        detail: 'Detalle',
+        expeditionPlace: 'Lugar de expedición',
+        isAlive: 'Está vivo',
+        pages: 'Páginas',
+        recordsPerPage: 'Registros por página',
         // Stats & generic
         consultStats: 'Estadísticas de consultas',
         successPercent: 'Porcentaje de éxito',
@@ -276,6 +287,7 @@ export const PARAM_LABELS_BY_LANG: Record<'es' | 'en', Record<string, string>> =
         tiempoPropiedad: 'Tiempo de propiedad',
     },
     en: {
+        isRequired: 'Has records',
         // Stats & generic
         consultStats: 'Query statistics',
         successPercent: 'Success rate',
@@ -514,7 +526,7 @@ export const formatParamDisplayValue = (
     }
 
     if (value == null) return '—';
-    return String(value);
+    return toSpanishValue(String(value), lang);
 };
 
 export const isNotFoundPayload = (node: unknown): boolean => {
@@ -821,7 +833,8 @@ const paramKeyLeaf = (key: string): string =>
     key.split('.').filter((part) => part && part !== ROOT_TABLE_KEY).pop() || key;
 
 /** Live RUNT extras that previews used to invent; they are not part of the sheet design. */
-const AUTO_OMITTED_PARAM_LEAVES = new Set(['tipoTarifa']);
+/** `extractionMethod` says how we read a certificate: ours to know, not the reader's. */
+const AUTO_OMITTED_PARAM_LEAVES = new Set(['tipoTarifa', 'extractionMethod']);
 
 export const isAutoOmittedParamKey = (key: string): boolean =>
     AUTO_OMITTED_PARAM_LEAVES.has(paramKeyLeaf(key));
@@ -1061,7 +1074,7 @@ const isObjectRecordArray = (value: unknown): value is Record<string, unknown>[]
 /** Display string for a table cell or bound field (mirrors backend `_sheetCellText`). */
 export const formatReportCellValue = (value: unknown, lang: 'es' | 'en' = 'es'): string => {
     if (value == null) return '—';
-    if (isScalar(value)) return String(value);
+    if (isScalar(value)) return toSpanishValue(String(value), lang);
     if (isCodeDescriptionObject(value)) return formatCodeDescriptionLine(value);
     if (isPeriodObject(value)) return formatPeriodObject(value, lang);
     const nested = collectScalarParams(value, { maxItems: 12, maxDepth: 4, skipObjectArrays: false, lang });
