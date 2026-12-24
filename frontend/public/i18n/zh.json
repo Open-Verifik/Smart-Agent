@@ -1899,7 +1899,7 @@
             "valid": "有效",
             "expirationDate": "到期日期",
             "issueDate": "签发日期",
-            "isRequired": "是否被当局通缉",
+            "isRequired": "是否有记录",
             "hasRecord": "是否有记录",
             "citizen": "公民",
             "legend": "法律说明",

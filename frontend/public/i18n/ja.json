@@ -1899,7 +1899,7 @@
             "valid": "有効",
             "expirationDate": "有効期限",
             "issueDate": "発行日",
-            "isRequired": "当局による手配",
+            "isRequired": "記録の有無",
             "hasRecord": "記録の有無",
             "citizen": "対象者",
             "legend": "注記",

@@ -42,6 +42,7 @@ const FIELD_ALIASES: Record<string, string[]> = {
     valid: ['valid'],
     expirationDate: ['expirationdate', 'fechavencimiento', 'fechadevencimiento', 'vence', 'vencimiento'],
     issueDate: ['issuedate', 'fechaexpedicion', 'expedida'],
+    // The Procuraduría answers `isRequired: true` when the person has records, not when they are wanted.
     isRequired: ['isrequired'],
     hasRecord: ['hasrecord'],
     citizen: ['citizen'],

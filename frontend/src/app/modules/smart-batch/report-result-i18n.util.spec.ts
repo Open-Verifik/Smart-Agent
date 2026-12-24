@@ -14,7 +14,7 @@ const translator = (tree: unknown) => (key: string) =>
 describe('report result words', () => {
     it('translates flattened and presenter labels, keeping joiners and numbers', () => {
         const t = translator(es);
-        expect(translateResultLabel('Is Required', t)).toBe('Requerido por autoridades');
+        expect(translateResultLabel('Is Required', t)).toBe('Tiene registros');
         expect(translateResultLabel('Records › 2 › Document Number', t)).toBe('Registros › 2 › Número de documento');
         expect(translateResultLabel('Multa 1 — Resolución', translator(en))).toBe('Fine 1 — Resolution');
     });

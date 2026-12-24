@@ -2216,7 +2216,7 @@
             "valid": "Válido",
             "expirationDate": "Fecha de vencimiento",
             "issueDate": "Fecha de expedición",
-            "isRequired": "Requerido por autoridades",
+            "isRequired": "Tiene registros",
             "hasRecord": "Tiene registros",
             "citizen": "Ciudadano",
             "legend": "Nota legal",

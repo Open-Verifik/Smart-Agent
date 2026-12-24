@@ -1899,7 +1899,7 @@
             "valid": "유효",
             "expirationDate": "만료일",
             "issueDate": "발급일",
-            "isRequired": "당국 수배 여부",
+            "isRequired": "기록 있음",
             "hasRecord": "기록 있음",
             "citizen": "대상자",
             "legend": "법적 고지",

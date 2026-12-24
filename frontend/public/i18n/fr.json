@@ -1899,7 +1899,7 @@
             "valid": "Valide",
             "expirationDate": "Date d’expiration",
             "issueDate": "Date de délivrance",
-            "isRequired": "Recherché par les autorités",
+            "isRequired": "Présence d’antécédents",
             "hasRecord": "Présence d’antécédents",
             "citizen": "Citoyen",
             "legend": "Mention légale",

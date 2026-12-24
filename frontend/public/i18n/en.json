@@ -2216,7 +2216,7 @@
             "valid": "Valid",
             "expirationDate": "Expiration Date",
             "issueDate": "Issue Date",
-            "isRequired": "Is Required",
+            "isRequired": "Has Records",
             "hasRecord": "Has Record",
             "citizen": "Citizen",
             "legend": "Legend",
