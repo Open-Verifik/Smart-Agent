@@ -85,3 +85,20 @@ describe('document sides', () => {
         expect(fieldLabel('place_of_birth')).toBe('Place of birth');
     });
 });
+
+describe('front against the MRZ of the back', () => {
+    it('finds the comparison in the reading and hides it from the data list', async () => {
+        const { documentFields, mrzSidesVerdict, mrzValidationOf } = await import('./document-sides.util');
+        const validation = { decoded: true, verdict: 'confirmed' as const, compared: [] };
+        const scan = { documentType: 'INE', OCRExtraction: { fullName: 'ANA SPECIMEN', mrzValidation: validation } };
+
+        expect(mrzValidationOf(scan)).toBe(validation);
+        expect(mrzValidationOf({ documentType: 'CC', OCRExtraction: {} })).toBeNull();
+        expect(mrzValidationOf(null)).toBeNull();
+        expect(documentFields(scan).map((field) => field.key)).toEqual(['fullName']);
+        expect(mrzSidesVerdict(validation)).toBe('match');
+        expect(mrzSidesVerdict({ verdict: 'mismatch' })).toBe('mismatch');
+        expect(mrzSidesVerdict({ decoded: false, verdict: 'unreadable' })).toBe('unreadable');
+        expect(mrzSidesVerdict({})).toBe('unreadable');
+    });
+});

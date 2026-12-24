@@ -11398,19 +11398,23 @@
                 "differs": "diferente",
                 "match": {
                     "title": "A frente e o verso coincidem",
-                    "help": "O código de barras do verso tem os mesmos dados da frente."
+                    "help": "O código de barras do verso tem os mesmos dados da frente.",
+                    "helpMrz": "As linhas de letras e números do verso têm o mesmo nome e a mesma data de nascimento da frente."
                 },
                 "mismatch": {
                     "title": "A frente e o verso não coincidem",
-                    "help": "O código de barras do verso tem outros dados. São dois documentos, ou a frente foi alterada."
+                    "help": "O código de barras do verso tem outros dados. São dois documentos, ou a frente foi alterada.",
+                    "helpMrz": "As linhas de letras e números do verso têm outro nome ou outra data de nascimento. São dois documentos, ou a frente foi alterada."
                 },
                 "unreadable": {
                     "title": "Não conseguimos ler o código de barras",
-                    "help": "Refaça o verso com o código de barras nítido, completo e sem reflexos."
+                    "help": "Refaça o verso com o código de barras nítido, completo e sem reflexos.",
+                    "helpMrz": "Refaça a foto do verso com as três linhas de letras e números da parte inferior nítidas, completas e sem reflexos.",
+                    "titleMrz": "Não conseguimos ler as linhas do verso"
                 },
                 "unsupported": {
                     "title": "Sem comparação para este documento",
-                    "help": "A frente e o verso são comparados em cédulas colombianas, pelo código de barras do verso."
+                    "help": "A frente e o verso são comparados em cédulas colombianas, pelo código de barras, e em credenciais INE do México, pelas linhas de letras e números do verso."
                 },
                 "noBack": {
                     "title": "O verso não foi adicionado",
@@ -11419,7 +11423,10 @@
                 "failed": {
                     "title": "A comparação não terminou",
                     "help": "Precisamos dos dados da frente e do código de barras para compará-los."
-                }
+                },
+                "mrz": "Verso",
+                "male": "Homem",
+                "female": "Mulher"
             },
             "data": {
                 "eyebrow": "Leitura",
