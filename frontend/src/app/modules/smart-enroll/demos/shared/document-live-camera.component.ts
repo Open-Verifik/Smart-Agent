@@ -14,11 +14,13 @@ import { TranslocoModule } from '@jsverse/transloco';
 import {
     DOCUMENT_GUIDE,
     documentGuideRect,
-    evaluateDocumentFrame,
+    advanceHold,
+    inspectDocumentFrame,
     expandRect,
     toGrayFrame,
     type DocumentVerdict,
     type GrayFrame,
+    type HoldState,
 } from '../services/document-guided-capture.service';
 import { coverLayout, type Rect } from '../services/face-guided-capture.service';
 
@@ -46,9 +48,9 @@ const STATUS_KEYS: Record<DocumentVerdict, string> = {
     host: { class: 'block w-full' },
 })
 export class DocumentLiveCameraComponent implements OnInit, OnDestroy {
-    /** How long the document must stay well framed before the photo is taken. */
-    readonly holdMs = input(900);
-    readonly tickMs = input(180);
+    /** Good time, added up, before the photo is taken. Small movements pause it and do not restart it. */
+    readonly holdMs = input<number>(DOCUMENT_GUIDE.holdMs);
+    readonly tickMs = input(130);
 
     readonly captured = output<{ dataUrl: string; base64: string }>();
 
@@ -58,6 +60,8 @@ export class DocumentLiveCameraComponent implements OnInit, OnDestroy {
     readonly state = signal<CameraState>('starting');
     readonly verdict = signal<DocumentVerdict>('searching');
     readonly viewSize = signal<{ width: number; height: number } | null>(null);
+    /** Share of the hold time already added up, from 0 to 100. */
+    readonly progress = signal(0);
 
     readonly guide = computed<Rect | null>(() => {
         const size = this.viewSize();
@@ -72,7 +76,8 @@ export class DocumentLiveCameraComponent implements OnInit, OnDestroy {
     readonly viewState = computed(() => {
         if (this.state() === 'captured') return 'captured';
         if (this.state() !== 'live') return 'idle';
-        if (this.verdict() === 'ok') return 'ok';
+        // Once the count has started, a frame that moves does not take the green frame away.
+        if (this.verdict() === 'ok' || (this.progress() > 0 && this._waits(this.verdict()))) return 'ok';
         return this.verdict() === 'searching' ? 'searching' : 'adjust';
     });
 
@@ -98,7 +103,10 @@ export class DocumentLiveCameraComponent implements OnInit, OnDestroy {
     private _finish: ReturnType<typeof setTimeout> | null = null;
     private _resize: ResizeObserver | null = null;
     private _previous: GrayFrame | null = null;
-    private _okSince = 0;
+    private _hold: HoldState = { heldMs: 0, lostMs: 0 };
+    private _lastTick = 0;
+    /** The sharpest good frame seen while counting. It is the photo that is kept. */
+    private _best: { canvas: HTMLCanvasElement; sharpness: number } | null = null;
     private _destroyed = false;
     private readonly _analysis = document.createElement('canvas');
 
@@ -116,7 +124,7 @@ export class DocumentLiveCameraComponent implements OnInit, OnDestroy {
         this.state.set('starting');
         this.verdict.set('searching');
         this._previous = null;
-        this._okSince = 0;
+        this._resetHold();
         try {
             const stream = await navigator.mediaDevices.getUserMedia({
                 video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
@@ -143,9 +151,27 @@ export class DocumentLiveCameraComponent implements OnInit, OnDestroy {
         }
     }
 
+    /** Takes the photo now, from the shutter button. */
     capture(): void {
+        const photo = this._snapshot();
+        if (photo) this._finishWith(photo);
+    }
+
+    private _waits(verdict: DocumentVerdict): boolean {
+        return verdict === 'moving' || verdict === 'blurry';
+    }
+
+    private _resetHold(): void {
+        this._hold = { heldMs: 0, lostMs: 0 };
+        this._lastTick = 0;
+        this._best = null;
+        this.progress.set(0);
+    }
+
+    /** The guide and its margin, as the camera sees them now. */
+    private _snapshot(): HTMLCanvasElement | null {
         const source = this._guideInVideo();
-        if (this.state() !== 'live' || !source) return;
+        if (this.state() !== 'live' || !source) return null;
         const video = this._video().nativeElement;
         const crop = expandRect(source, DOCUMENT_GUIDE.cropMarginRatio, video.videoWidth, video.videoHeight);
         const photo = document.createElement('canvas');
@@ -154,7 +180,13 @@ export class DocumentLiveCameraComponent implements OnInit, OnDestroy {
         photo
             .getContext('2d')
             ?.drawImage(video, crop.x, crop.y, crop.width, crop.height, 0, 0, crop.width, crop.height);
+        return photo;
+    }
+
+    private _finishWith(photo: HTMLCanvasElement): void {
+        const video = this._video().nativeElement;
         const dataUrl = photo.toDataURL('image/jpeg', 0.92);
+        this.progress.set(100);
 
         video.pause();
         this._stop(false);
@@ -220,16 +252,23 @@ export class DocumentLiveCameraComponent implements OnInit, OnDestroy {
             width: source.width * scale,
             height: source.height * scale,
         };
-        const verdict = evaluateDocumentFrame(frame, guide, this._previous);
+        const { verdict, sharpness } = inspectDocumentFrame(frame, guide, this._previous);
         this._previous = frame;
         this.verdict.set(verdict);
 
-        if (verdict !== 'ok') {
-            this._okSince = 0;
-            return;
-        }
         const now = performance.now();
-        if (!this._okSince) this._okSince = now;
-        if (now - this._okSince >= this.holdMs()) this.capture();
+        // A tab that was in the background must not count as time well framed.
+        const elapsed = this._lastTick ? Math.min(now - this._lastTick, this.tickMs() * 2) : this.tickMs();
+        this._lastTick = now;
+        this._hold = advanceHold(this._hold, verdict, elapsed);
+        if (!this._hold.heldMs) this._best = null;
+        this.progress.set(Math.min(100, (this._hold.heldMs / this.holdMs()) * 100));
+
+        if (verdict !== 'ok') return;
+        if (!this._best || sharpness > this._best.sharpness) {
+            const canvas = this._snapshot();
+            if (canvas) this._best = { canvas, sharpness };
+        }
+        if (this._hold.heldMs >= this.holdMs() && this._best) this._finishWith(this._best.canvas);
     }
 }

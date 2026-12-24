@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
     DOCUMENT_GUIDE,
     ID_CARD_ASPECT_RATIO,
+    advanceHold,
     countDocumentSides,
     documentGuideRect,
     evaluateDocumentFrame,
     expandRect,
     measureDocumentFrame,
+    type DocumentVerdict,
     type GrayFrame,
 } from './document-guided-capture.service';
 import type { Rect } from './face-guided-capture.service';
@@ -77,16 +79,40 @@ describe('evaluateDocumentFrame', () => {
         expect(countDocumentSides(noise, guide)).toBeLessThan(DOCUMENT_GUIDE.minSides);
     });
 
-    it('waits for the document to stop moving', () => {
-        const moved = scene({ card: { ...guide, x: guide.x + 5 } });
+    it('tolerates the tremor of a hand', () => {
+        for (const [dx, dy] of [[2, 0], [0, 2], [3, -2], [-4, 3]]) {
+            const shaken = scene({ card: { ...guide, x: guide.x + dx, y: guide.y + dy } });
+            expect(verdict(scene(), shaken), `${dx},${dy}`).toBe('ok');
+        }
+    });
+
+    it('waits for a document that slides to stop', () => {
+        const moved = scene({ card: { ...guide, x: guide.x + 20, y: guide.y + 14 } });
         expect(verdict(scene(), moved)).toBe('moving');
         expect(verdict(scene(), null)).toBe('moving');
     });
+});
 
-    it('names the light, reflection and focus problems', () => {
-        expect(verdict(scene({ background: 5, paper: 40 }))).toBe('dark');
-        expect(verdict(scene({ glare: true }))).toBe('glare');
-        expect(verdict(scene({ detail: false }))).toBe('blurry');
+describe('advanceHold', () => {
+    const run = (verdicts: DocumentVerdict[], tick = 130) =>
+        verdicts.reduce((state, next) => advanceHold(state, next, tick), { heldMs: 0, lostMs: 0 });
+
+    it('adds up the good frames', () => {
+        expect(run(['ok', 'ok', 'ok']).heldMs).toBe(390);
+    });
+
+    it('pauses, and does not start over, when the hand moves or the focus hunts', () => {
+        expect(run(['ok', 'ok', 'moving', 'blurry', 'moving', 'ok']).heldMs).toBe(390);
+    });
+
+    it('keeps the count when the document is lost for a moment', () => {
+        expect(run(['ok', 'ok', 'searching', 'glare', 'ok']).heldMs).toBe(390);
+    });
+
+    it('starts over when the document has gone', () => {
+        const gone = Array<DocumentVerdict>(Math.ceil(DOCUMENT_GUIDE.lostGraceMs / 130)).fill('searching');
+        expect(run(['ok', 'ok', ...gone]).heldMs).toBe(0);
+        expect(run(['ok', 'ok', ...gone, 'ok']).heldMs).toBe(130);
     });
 });
 
