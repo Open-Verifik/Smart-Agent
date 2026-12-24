@@ -19,6 +19,7 @@ export type FlowCostItemKey =
     | 'backgroundCheck'
     | 'amlScreening'
     | 'humanId'
+    | 'humanIdSession'
     | 'humanIdActiveUser';
 
 export interface FlowCostItem {
@@ -69,6 +70,7 @@ export const FLOW_COST_RATES: Record<Exclude<FlowCostItemKey, 'phoneOtp'>, TierR
     backgroundCheck: rates(0.1, 0.09, 0.08, 0.07, 0.06),
     amlScreening: rates(0.12, 0.1, 0.08, 0.06, 0.04),
     humanId: rates(0.08, 0.07, 0.07, 0.07, 0.07),
+    humanIdSession: rates(0.1, 0.095, 0.085, 0.075, 0.07),
     humanIdActiveUser: rates(0.2, 0.19, 0.17, 0.15, 0.14),
 };
 
@@ -83,6 +85,7 @@ const ITEM_META: Record<FlowCostItemKey, { label: string; icon: string }> = {
     backgroundCheck: { label: 'Background check', icon: 'gavel' },
     amlScreening: { label: 'AML / sanctions screening', icon: 'policy' },
     humanId: { label: 'HumanID issued', icon: 'fingerprint' },
+    humanIdSession: { label: 'HumanID session (selfie included)', icon: 'fingerprint' },
     humanIdActiveUser: { label: 'HumanID active user (monthly)', icon: 'fingerprint' },
 };
 
@@ -161,9 +164,9 @@ export const estimateFlowCost = (
         (issuesHumanId && humanAuthn?.livenessAtCreation !== false);
     const livenessOptional = livenessStep === 'optional' && !issuesHumanId;
 
-    if (issuesHumanId && humanAuthn?.mode === 'active_user') {
-        // Active User bundles liveness and unlimited monthly checks into one charge.
-        add('humanIdActiveUser');
+    if (issuesHumanId && (livenessOn || humanAuthn?.mode === 'active_user')) {
+        // One session charge covers the selfie check and the HumanID it creates, also for active-user flows.
+        add('humanIdSession');
     } else if (livenessOn) {
         add('liveness', livenessOptional);
     } else if (issuesHumanId) {

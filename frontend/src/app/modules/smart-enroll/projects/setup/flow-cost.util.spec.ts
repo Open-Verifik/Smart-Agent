@@ -25,12 +25,12 @@ describe('estimateFlowCost', () => {
             },
             'payg'
         );
-        expect(estimate.items.map((item) => item.key)).toEqual(['liveness']);
+        expect(estimate.items.map((item) => item.key)).toEqual(['humanIdSession']);
         expect(estimate.total).toBe(0.1);
         expect(estimate.issuesHumanId).toBe(true);
     });
 
-    it('uses the static HumanID price when liveness is off, and the monthly price for active users', () => {
+    it('uses the static HumanID price when liveness is off, and the session price for active users', () => {
         const noLiveness = estimateFlowCost(
             { steps: { document: 'skip', liveness: 'skip' }, humanAuthn: { enabled: true, livenessAtCreation: false } },
             'payg'
@@ -41,8 +41,8 @@ describe('estimateFlowCost', () => {
             { steps: { document: 'skip', liveness: 'mandatory' }, humanAuthn: { enabled: true, mode: 'active_user' } },
             'plus'
         );
-        expect(activeUser.items.map((item) => item.key)).toEqual(['humanIdActiveUser']);
-        expect(activeUser.total).toBe(0.17);
+        expect(activeUser.items.map((item) => item.key)).toEqual(['humanIdSession']);
+        expect(activeUser.total).toBe(0.085);
     });
 
     it('adds every enabled document add-on and counts each background source', () => {
