@@ -11355,7 +11355,14 @@
                 "title": "A verificação não foi concluída",
                 "failed": "Não conseguimos verificar este documento. Tente de novo em instantes.",
                 "credits": "Você não tem créditos suficientes para esta verificação.",
-                "unreadable": "Não conseguimos abrir esse arquivo. Use uma foto JPEG, PNG ou WebP."
+                "unreadable": "Não conseguimos abrir esse arquivo. Use uma foto JPEG, PNG ou WebP.",
+                "wrongDocumentTitle": "Este não é o documento que você escolheu",
+                "wrongDocument": "Você escolheu {{document}}, mas a foto mostra outro documento, por isso não conseguimos lê-lo. Escolha o documento que você tem ou escaneie o que escolheu.",
+                "noNumberTitle": "Não conseguimos ler o número do documento",
+                "noNumber": "Tire a frente de novo com o documento inteiro dentro da moldura, nítido e sem reflexos.",
+                "chooseDocument": "Escolher outro documento",
+                "scanAgain": "Escanear de novo",
+                "code": "Resposta do serviço: {{code}}"
             },
             "relatedDocs": {
                 "0": {
