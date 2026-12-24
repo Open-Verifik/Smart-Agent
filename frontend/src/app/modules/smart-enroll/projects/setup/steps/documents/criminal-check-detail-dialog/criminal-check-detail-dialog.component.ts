@@ -15,8 +15,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { FuseHighlightService } from '../../../../../../../../@fuse/components/highlight/highlight.service';
 import {
-    DEFAULT_ENROLL_LOOKUP_DISCOUNT_PERCENT,
-    discountedOveragePrice,
+    enrollLookupListPrice,
+    enrollLookupPrice,
 } from '../../../../legacy-quota/smart-enroll-usage.util';
 import {
     CriminalCheckCodeExample,
@@ -81,17 +81,20 @@ export class CriminalCheckDetailDialogComponent {
     });
 
     readonly listPrice = computed<number | null>(() => {
-        return this.detail()?.price ?? null;
-    });
-
-    readonly discountPercent = computed<number>(() => {
-        return DEFAULT_ENROLL_LOOKUP_DISCOUNT_PERCENT;
+        const price = this.detail()?.price;
+        return price == null ? null : enrollLookupListPrice(this.data.check.value, price);
     });
 
     readonly smartEnrollPrice = computed<number | null>(() => {
         const list = this.listPrice();
         if (list == null) return null;
-        return discountedOveragePrice(list, this.discountPercent());
+        return enrollLookupPrice(this.data.check.value, list);
+    });
+
+    readonly discountPercent = computed<number>(() => {
+        const list = this.listPrice();
+        const price = this.smartEnrollPrice();
+        return list && price != null ? Math.round((1 - price / list) * 100) : 0;
     });
 
     readonly paramsList = computed<CriminalCheckParam[]>(() => {
