@@ -8,8 +8,10 @@ import {
     SMART_ACCESS_FREE_PEOPLE_PER_MONTH,
     SMART_ACCESS_PLAN_TIERS,
     SMART_ACCESS_PRICING,
+    SMART_ACCESS_SCENARIO_CHECKS,
     SMART_ACCESS_WORKED_EXAMPLE,
     estimateHumanIdSignInCost,
+    estimateSmartAccessTotal,
     humanIdBreakEvenChecks,
 } from './smart-access-pricing.util';
 
@@ -100,6 +102,28 @@ describe('SmartAccess pricing', () => {
         expect(estimateHumanIdSignInCost(1_000, 8, 'enterprise')).toMatchObject({ activeUser: 140, perCheck: 560 });
         expect(estimateHumanIdSignInCost(1_000, 0)).toMatchObject({ activeUser: 0, perCheck: 0, cheaper: 'equal' });
         expect(estimateHumanIdSignInCost(-5, Number.NaN)).toMatchObject({ activeUser: 0, perCheck: 0 });
+    });
+
+    it('includes extra MAU above 50,000 on Per-Check and waives it on Active User', () => {
+        const belowCap = estimateSmartAccessTotal(10_000, 1, 'payg');
+        expect(belowCap.billableExtraMau).toBe(0);
+        expect(belowCap.extraMauCostWithoutWaiver).toBe(0);
+        expect(belowCap.cheaper).toBe('per_check');
+
+        const aboveCap = estimateSmartAccessTotal(75_000, 2, 'payg');
+        expect(aboveCap.billableExtraMau).toBe(25_000);
+        expect(aboveCap.extraMauCostWithoutWaiver).toBe(500);
+        expect(aboveCap.passwordlessOnlyTotal).toBe(500);
+        expect(aboveCap.activeUserTotal).toBe(15_000);
+        expect(aboveCap.perCheckTotal).toBe(15_500);
+        expect(aboveCap.cheaper).toBe('active_user');
+        expect(aboveCap.savings).toBe(500);
+
+        const enterpriseAboveCap = estimateSmartAccessTotal(75_000, 8, 'enterprise');
+        expect(enterpriseAboveCap.extraMauCostWithoutWaiver).toBe(125);
+        expect(enterpriseAboveCap.activeUserTotal).toBe(10_500);
+        expect(enterpriseAboveCap.perCheckTotal).toBe(42_125);
+        expect(SMART_ACCESS_SCENARIO_CHECKS).toEqual([1, 2, 3, 5, 10]);
     });
 
     it('bills Smart Starter at pay-as-you-go prices while keeping its paid plan label', () => {

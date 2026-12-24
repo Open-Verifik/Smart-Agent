@@ -122,3 +122,64 @@ export const estimateHumanIdSignInCost = (
 
 /** The example shown in the promotion: 1,000 people signing in 8 times a month, pay-as-you-go. */
 export const SMART_ACCESS_WORKED_EXAMPLE = estimateHumanIdSignInCost(1_000, 8, 'payg');
+
+export const SMART_ACCESS_PEOPLE_PRESETS = [500, 1_000, 10_000, 50_000, 75_000] as const;
+export const SMART_ACCESS_CHECKS_PRESETS = [1, 2, 3, 5, 8, 20] as const;
+export const SMART_ACCESS_SCENARIO_CHECKS = [1, 2, 3, 5, 10] as const;
+
+export interface SmartAccessTotalEstimate {
+    tier: UnifiedPlanTier;
+    people: number;
+    signInsPerPerson: number;
+    billableExtraMau: number;
+    /** Monthly extra-MAU fee above the free allowance when not waived by HumanID Active User. */
+    extraMauCostWithoutWaiver: number;
+    /** Monthly total for Passkey / Magic Link / OIDC / TOTP sign-ins without HumanID. */
+    passwordlessOnlyTotal: number;
+    /** Monthly total for HumanID Active User (waives extra SmartAccess MAU for verified users). */
+    activeUserTotal: number;
+    /** Monthly total for HumanID Per-Check plus extra SmartAccess MAU above the free allowance. */
+    perCheckTotal: number;
+    cheaper: HumanIdBillingMode | 'equal';
+    /** Monthly USD saved by picking the cheaper HumanID option (0 when equal). */
+    savings: number;
+}
+
+/**
+ * Full monthly SmartAccess + HumanID estimate including the 50,000 free MAU allowance
+ * and the fact that HumanID Active User waives extra MAU charges (zero double-billing).
+ */
+export const estimateSmartAccessTotal = (
+    people: number,
+    signInsPerPerson: number,
+    tier: UnifiedPlanTier = 'payg'
+): SmartAccessTotalEstimate => {
+    const pricing = SMART_ACCESS_PRICING[tier] ?? SMART_ACCESS_PRICING.payg;
+    const peopleCount = toCount(people);
+    const signIns = toCount(signInsPerPerson);
+    const billableExtraMau = Math.max(0, peopleCount - SMART_ACCESS_FREE_PEOPLE_PER_MONTH);
+    const extraMauCostWithoutWaiver = toCents(billableExtraMau * pricing.extraPerson);
+    const humanId = estimateHumanIdSignInCost(peopleCount, signIns, tier);
+
+    const activeUserTotal = humanId.activeUser;
+    const perCheckTotal = toCents(humanId.perCheck + extraMauCostWithoutWaiver);
+    const cheaper: SmartAccessTotalEstimate['cheaper'] =
+        activeUserTotal === perCheckTotal
+            ? 'equal'
+            : activeUserTotal < perCheckTotal
+              ? 'active_user'
+              : 'per_check';
+
+    return {
+        tier,
+        people: peopleCount,
+        signInsPerPerson: signIns,
+        billableExtraMau,
+        extraMauCostWithoutWaiver,
+        passwordlessOnlyTotal: extraMauCostWithoutWaiver,
+        activeUserTotal,
+        perCheckTotal,
+        cheaper,
+        savings: toCents(Math.abs(activeUserTotal - perCheckTotal)),
+    };
+};

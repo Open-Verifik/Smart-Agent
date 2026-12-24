@@ -7,6 +7,16 @@
     overflow-anchor: none;
 }
 
+.pricing-section-highlight {
+    box-shadow: 0 0 0 2px rgb(79 70 229 / 0.45), 0 12px 32px -18px rgb(79 70 229 / 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pricing-section-highlight {
+        transition: none;
+    }
+}
+
 /* State-aware sticky top bar (Modern Web Guidance `state-aware-sticky-headers`) */
 .pricing-topbar-shell {
     position: sticky;
