@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from 'environments/environment';
 import { Observable, catchError, map, throwError } from 'rxjs';
+import type { DocumentLivenessResult, RunDocumentLivenessRequest } from '../../smart-scan/smart-scan.types';
 import type {
     ApiErrorResponse,
     CompareLivePayload,
@@ -171,6 +172,19 @@ export class BiometricsDemoApiService {
                 headers: this.authHeaders(),
             })
             .pipe(catchError((e) => this.handleError(e)));
+    }
+
+    checkDocumentLiveness(payload: RunDocumentLivenessRequest): Observable<DocumentLivenessResult | null> {
+        return this._http
+            .post<{ data?: DocumentLivenessResult }>(
+                `${this.baseUrl}/document-liveness`,
+                this.stripImages(payload),
+                { headers: this.authHeaders() }
+            )
+            .pipe(
+                map((res) => res?.data ?? null),
+                catchError((e) => this.handleError(e))
+            );
     }
 
     compareFaces(payload: FaceComparisonPayload): Observable<unknown> {
