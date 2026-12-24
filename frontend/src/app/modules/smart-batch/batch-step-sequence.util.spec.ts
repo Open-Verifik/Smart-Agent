@@ -85,6 +85,42 @@ describe('mergeConsultSample', () => {
         expect(merged.inputData).toEqual({ documentNumber: '1' });
         expect(merged.results?.[1]).toEqual({ name: 'Ana' });
     });
+
+    it('never fills the gaps of one person with the data of another', () => {
+        const merged = mergeConsultSample(
+            {
+                inputData: { documentNumber: '1' },
+                results: { 1: { name: 'Ana' }, 2: { matches: 0 } },
+                errors: [{ step: 3, message: 'timeout', code: 'timeout' }],
+                report: { blocks: ['Ana'] },
+                processedAt: '2026-01-01',
+            },
+            { inputData: { documentNumber: '2' }, results: { 2: { matches: 4 } } }
+        );
+        expect(merged.inputData).toEqual({ documentNumber: '2' });
+        expect(merged.results).toEqual({ 2: { matches: 4 } });
+        expect(merged.errors).toBeUndefined();
+        expect(merged.report).toBeUndefined();
+        expect(merged.processedAt).toBeUndefined();
+    });
+
+    it('shows the last state of each source when the same person is checked again', () => {
+        const input = { documentNumber: '1' };
+        const notFound = { step: 1, message: 'Record not found.', code: 'NotFound' };
+        const failed = { step: 2, message: 'timeout', code: 'timeout' };
+        const merged = mergeConsultSample(
+            { inputData: input, results: { 1: { name: 'Ana' } }, errors: [failed] },
+            { inputData: input, results: { 2: { matches: 0 } }, errors: [notFound] }
+        );
+        expect(merged.results).toEqual({ 2: { matches: 0 } });
+        expect(merged.errors).toEqual([notFound]);
+
+        const recovered = mergeConsultSample(
+            { inputData: input, errors: [failed] },
+            { inputData: input, results: { 2: { matches: 0 } } }
+        );
+        expect(recovered.errors).toEqual([]);
+    });
 });
 
 describe('remapReportSectionPaths', () => {
