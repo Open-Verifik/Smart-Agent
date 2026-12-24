@@ -537,7 +537,7 @@
                                                     <div class="flex min-w-0 flex-1 flex-col">
                                                         <span
                                                             class="text-sm font-medium text-stone-900 dark:text-white"
-                                                            >{{ feature.name }}</span
+                                                            >{{ featureLabel(feature) }}</span
                                                         >
                                                         <span
                                                             *ngIf="isParamHighlighted(feature)"
@@ -638,7 +638,7 @@
                                                 <div class="flex min-w-0 flex-1 flex-col">
                                                     <span
                                                         class="text-sm font-medium text-stone-900 dark:text-white"
-                                                        >{{ feature.name }}</span
+                                                        >{{ featureLabel(feature) }}</span
                                                     >
                                                     <span class="truncate text-xs text-stone-500">{{
                                                         featureGroupLabel(featureGroup(feature))
@@ -736,7 +736,7 @@
                                             >
                                             <span
                                                 class="min-w-0 break-words font-medium text-stone-900 dark:text-white"
-                                                >{{ feature.name }}</span
+                                                >{{ featureLabel(feature) }}</span
                                             >
                                         </div>
                                         <span
@@ -893,7 +893,7 @@
                                             class="flex justify-between text-sm"
                                         >
                                             <span class="text-stone-600 dark:text-stone-400">{{
-                                                feature.name
+                                                featureLabel(feature)
                                             }}</span>
                                             <span class="font-medium text-stone-900 dark:text-white"
                                                 >${{

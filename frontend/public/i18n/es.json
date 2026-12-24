@@ -2182,6 +2182,11 @@
         "lineStyleDotted": "Punteada",
         "dividerSpacing": "Espaciado vertical",
         "resultField": {
+            "expeditionPlace": "Lugar de expedición",
+            "isAlive": "Está vivo",
+            "consultedSubject": "Sujeto consultado",
+            "pagination": "Paginación",
+            "page": "Página",
             "documentNumber": "Número de documento",
             "documentType": "Tipo de documento",
             "fullName": "Nombre completo",

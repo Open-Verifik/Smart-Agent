@@ -11,6 +11,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoDirective, TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { appFeatureLabel, isEnglishHelp } from '../app-feature-label.util';
 import {
     autoFilledFieldsForStep,
     BatchRequiredField,
@@ -85,6 +86,8 @@ const FIELD_EXAMPLES: Record<string, string> = {
     plate: 'ABC123',
     vin: 'JM8KE2W72J0420517',
     fullName: 'Juan Pérez Gómez',
+    firstSurname: 'Pérez',
+    city: 'BOGOTA',
 };
 
 @Component({
@@ -392,9 +395,9 @@ export class QuickValidateComponent implements OnInit, OnDestroy {
     }
 
     fieldPlaceholder(field: BatchRequiredField): string {
-        if (field.field === 'date') return this._t('datePlaceholder');
+        if (field.field === 'date' || field.field === 'dateOfBirth') return this._t('datePlaceholder');
         const value = FIELD_EXAMPLES[field.field];
-        return value ? this._t('example', { value }) : field.field;
+        return value ? this._t('example', { value }) : this.fieldLabel(field);
     }
 
     fieldLabel(field: BatchRequiredField): string {
@@ -405,15 +408,18 @@ export class QuickValidateComponent implements OnInit, OnDestroy {
     }
 
     fieldHint(field: BatchRequiredField): string {
-        const cleaned = stripInlineMarkdown(field.description);
+        const cleaned = this.fieldHelp(field);
         if (!cleaned) return '';
         const label = this.fieldLabel(field);
         if (cleaned.replace(/\.$/, '').toLowerCase() === label.toLowerCase()) return '';
         return cleaned;
     }
 
-    cleanDescription(text?: string | null): string {
-        return stripInlineMarkdown(text);
+    /** The label already names a known field, so its help is left out when it only exists in English. */
+    fieldHelp(field: { field: string; description?: string }): string {
+        const text = stripInlineMarkdown(field.description);
+        const isEnglish = this._transloco.getActiveLang().startsWith('en');
+        return !isEnglish && KNOWN_FIELD_LABELS.has(field.field) && isEnglishHelp(text) ? '' : text;
     }
 
     pipelineSummaryText(): string {
@@ -558,13 +564,14 @@ export class QuickValidateComponent implements OnInit, OnDestroy {
     private buildEndpointFieldsView(step: any): EndpointFieldsView {
         const feature = step.appFeature as {
             name?: string;
+            nameES?: string;
             code?: string;
             dependencies?: unknown[];
         };
         const fields: RequiredField[] = dependenciesAskedOfTheUser(step, this.configuration()).map((dep) => ({
             field: dep.field,
             required: Boolean(dep.required),
-            stepName: feature?.name || this._transloco.translate('smartReport.unknownStep'),
+            stepName: appFeatureLabel(this._transloco, feature) || this._transloco.translate('smartReport.unknownStep'),
             stepSequence: step.sequence,
             enumValues: dep.enum || undefined,
             type: dep.type || 'string',
@@ -579,7 +586,7 @@ export class QuickValidateComponent implements OnInit, OnDestroy {
         const autoFilledFields = autoFilledFieldsForStep(step, this.configuration());
         const baseView = {
             sequence: step.sequence,
-            name: feature?.name || this._transloco.translate('smartReport.unknownStep'),
+            name: appFeatureLabel(this._transloco, feature) || this._transloco.translate('smartReport.unknownStep'),
             code: feature?.code || '',
             enabled: step.enabled !== false,
             autoFilledFields,

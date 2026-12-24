@@ -1865,6 +1865,11 @@
         "lineStyleDotted": "Dotted",
         "dividerSpacing": "Vertical spacing",
         "resultField": {
+            "expeditionPlace": "発行地",
+            "isAlive": "生存",
+            "consultedSubject": "照会対象",
+            "pagination": "ページ分割",
+            "page": "ページ",
             "documentNumber": "書類番号",
             "documentType": "書類の種類",
             "fullName": "氏名",

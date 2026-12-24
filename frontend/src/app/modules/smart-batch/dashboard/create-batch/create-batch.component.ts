@@ -19,6 +19,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { appFeatureLabel } from '../../app-feature-label.util';
 import { distinctUntilChanged, map, startWith } from 'rxjs';
 import {
     detectBestCsvDelimiter,
@@ -1144,7 +1145,7 @@ export class CreateBatchComponent implements OnInit {
                 const feature = step.appFeature as any;
                 const deps: FeatureDependency[] = dependenciesAskedOfTheUser(step, config);
                 if (!deps.length) return;
-                const stepLabel = feature?.name || this._transloco.translate('smartReport.unknownStep');
+                const stepLabel = appFeatureLabel(this._transloco, feature) || this._transloco.translate('smartReport.unknownStep');
                 this.appendStepDependencyValidationErrors(
                     r,
                     rowIndex,
@@ -1455,13 +1456,14 @@ export class CreateBatchComponent implements OnInit {
     private buildEndpointFieldsView(step: BatchStep): EndpointFieldsView {
         const feature = step.appFeature as {
             name?: string;
+            nameES?: string;
             code?: string;
             dependencies?: unknown[];
         };
         const fields: RequiredField[] = dependenciesAskedOfTheUser(step, this.configuration()).map((dep) => ({
             field: dep.field,
             required: Boolean(dep.required),
-            stepName: feature?.name || this._transloco.translate('smartReport.unknownStep'),
+            stepName: appFeatureLabel(this._transloco, feature) || this._transloco.translate('smartReport.unknownStep'),
             stepSequence: step.sequence,
             enumValues: dep.enum || undefined,
             type: dep.type || 'string',
@@ -1476,7 +1478,7 @@ export class CreateBatchComponent implements OnInit {
         const autoFilledFields = autoFilledFieldsForStep(step, this.configuration());
         const baseView = {
             sequence: step.sequence,
-            name: feature?.name || this._transloco.translate('smartReport.unknownStep'),
+            name: appFeatureLabel(this._transloco, feature) || this._transloco.translate('smartReport.unknownStep'),
             code: feature?.code || '',
             enabled: step.enabled !== false,
             autoFilledFields,

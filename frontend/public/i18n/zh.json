@@ -1865,6 +1865,11 @@
         "lineStyleDotted": "Dotted",
         "dividerSpacing": "Vertical spacing",
         "resultField": {
+            "expeditionPlace": "签发地",
+            "isAlive": "在世",
+            "consultedSubject": "查询对象",
+            "pagination": "分页",
+            "page": "页",
             "documentNumber": "证件号码",
             "documentType": "证件类型",
             "fullName": "姓名",

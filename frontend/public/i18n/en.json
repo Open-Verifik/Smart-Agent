@@ -2182,6 +2182,11 @@
         "lineStyleDotted": "Dotted",
         "dividerSpacing": "Vertical spacing",
         "resultField": {
+            "expeditionPlace": "Place of Issue",
+            "isAlive": "Is Alive",
+            "consultedSubject": "Consulted Subject",
+            "pagination": "Pagination",
+            "page": "Page",
             "documentNumber": "Document Number",
             "documentType": "Document Type",
             "fullName": "Full Name",

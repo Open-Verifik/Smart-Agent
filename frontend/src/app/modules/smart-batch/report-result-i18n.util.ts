@@ -116,6 +116,11 @@ const FIELD_ALIASES: Record<string, string[]> = {
     expeditionDate: ['expeditiondate'],
     hasRecords: ['hasrecords'],
     truncated: ['…truncated'],
+    expeditionPlace: ['expeditionplace', 'lugarexpedicion', 'lugardeexpedición'],
+    isAlive: ['isalive'],
+    consultedSubject: ['consultedsubject'],
+    pagination: ['pagination'],
+    page: ['page'],
 };
 
 /** i18n id -> the whole values it stands for, lowercased. */
@@ -127,8 +132,8 @@ const VALUE_ALIASES: Record<string, string[]> = {
     noAgreements: ['sin acuerdos registrados'],
     noClaimsHistory: ['sin historial registrado'],
     noClaims: ['sin siniestros registrados'],
-    yes: ['sí'],
-    no: ['no'],
+    yes: ['sí', 'true'],
+    no: ['no', 'false'],
     expiredOrLast: ['no (vencida o última registrada)'],
     fieldsOmitted: ['additional fields omitted'],
 };

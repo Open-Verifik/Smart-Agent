@@ -8,6 +8,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { appFeatureLabel } from '../app-feature-label.util';
 import { HasStaffPermissionDirective, StaffPermissionService } from 'app/core/permissions';
 import { WebhookEventsComponent } from '../../smart-monitor/webhooks/webhook-events.component';
 import { WebhooksService } from '../../smart-monitor/webhooks/webhooks.service';
@@ -111,7 +112,7 @@ export class BatchDashboardComponent implements OnInit {
                 const feature = step.appFeature as any;
                 return {
                     sequence: step.sequence,
-                    name: feature?.name || feature?.code || this._transloco.translate('batchDashboard.unknownStepName'),
+                    name: appFeatureLabel(this._transloco, feature) || this._transloco.translate('batchDashboard.unknownStepName'),
                     url: feature?.url || '',
                     price: feature?.price || feature?.smartCheckPrice || 0,
                     enabled: step.enabled,

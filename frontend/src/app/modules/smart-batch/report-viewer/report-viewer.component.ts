@@ -34,6 +34,7 @@ import { fuseAnimations } from '@fuse/animations';
 import { isInsufficientCreditsError } from 'app/core/utils/insufficient-credits.util';
 import { sanitizePreviewHtmlDocument } from 'app/core/security/preview-html-sanitize.util';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { appFeatureLabel } from '../app-feature-label.util';
 import { catchError, debounceTime, distinctUntilChanged, firstValueFrom, map, of, Subject, switchMap } from 'rxjs';
 import { AgGridAngular } from 'ag-grid-angular';
 import { AllCommunityModule, ColDef, ModuleRegistry } from 'ag-grid-community';
@@ -1001,8 +1002,8 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
     }
 
     private _getStepLabel(step: BatchStep): string {
-        const feature = step.appFeature as { name?: string; code?: string };
-        return feature?.name || feature?.code || `${this._transloco.translate('smartReport.step')} ${step.sequence}`;
+        const feature = step.appFeature as { name?: string; nameES?: string; code?: string };
+        return appFeatureLabel(this._transloco, feature) || `${this._transloco.translate('smartReport.step')} ${step.sequence}`;
     }
 
     onStepBlocksDrop(event: CdkDragDrop<StepBlockDescriptor[]>): void {

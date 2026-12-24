@@ -17,6 +17,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { fuseAnimations } from '@fuse/animations';
 import { FuseConfirmationService } from '@fuse/services/confirmation';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { appFeatureLabel } from '../../app-feature-label.util';
 import { isSafePdfDataUrl } from 'app/core/security/safe-url.util';
 import { firstValueFrom, Subject } from 'rxjs';
 import * as XLSX from 'xlsx';
@@ -1299,7 +1300,7 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
 
     getStepName(step: BatchStep): string {
         const feature = step.appFeature as AppFeature;
-        return feature?.name || feature?.code || `${this._transloco.translate('smartReport.step')} ${step.sequence}`;
+        return appFeatureLabel(this._transloco, feature) || `${this._transloco.translate('smartReport.step')} ${step.sequence}`;
     }
 
     getStepUrl(step: BatchStep): string {

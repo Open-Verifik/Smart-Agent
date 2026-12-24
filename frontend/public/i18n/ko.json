@@ -1865,6 +1865,11 @@
         "lineStyleDotted": "Dotted",
         "dividerSpacing": "Vertical spacing",
         "resultField": {
+            "expeditionPlace": "발급 장소",
+            "isAlive": "생존 여부",
+            "consultedSubject": "조회 대상",
+            "pagination": "페이지 구분",
+            "page": "페이지",
             "documentNumber": "문서 번호",
             "documentType": "문서 유형",
             "fullName": "전체 이름",
