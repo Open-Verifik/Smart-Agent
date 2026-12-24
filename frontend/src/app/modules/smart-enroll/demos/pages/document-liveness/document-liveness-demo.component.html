@@ -82,9 +82,9 @@
                                 <p role="alert" class="text-sm text-red-700 dark:text-red-300">{{ t('errors.unreadable') }}</p>
                             }
                         }
-                        @if (side() === 'back') {
-                            <button type="button" (click)="skipBack()" class="demo-btn-secondary demo-btn-inline self-start">
-                                {{ t('skipBack') }}
+                        @if (front()) {
+                            <button type="button" (click)="cancelCapture()" class="demo-btn-secondary demo-btn-inline self-start">
+                                {{ t(side() === 'back' && !back() ? 'skipBack' : 'keepPhoto') }}
                             </button>
                         }
                     } @else {
@@ -161,47 +161,12 @@
             </div>
         } @else {
             <div>
-                @if (sides().length > 1) {
-                    <div role="group" [attr.aria-label]="t('sidesAria')" class="mb-5 flex flex-wrap gap-3">
-                        @for (item of sides(); track item.id) {
-                            <button
-                                type="button"
-                                [attr.aria-pressed]="shownSide() === item.id"
-                                [attr.data-result-side]="item.id"
-                                (click)="shownSide.set(item.id)"
-                                class="inline-flex min-h-[44px] items-center gap-2 rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-stone-900 dark:bg-gray-900 dark:text-white"
-                                [class]="
-                                    shownSide() === item.id
-                                        ? 'border-blue-600 ring-1 ring-blue-600 dark:border-blue-400 dark:ring-blue-400'
-                                        : 'border-stone-200 hover:border-stone-400 dark:border-gray-700'
-                                "
-                            >
-                                <span
-                                    class="material-symbols-outlined text-xl leading-none"
-                                    [class]="
-                                        item.result?.isLive
-                                            ? 'text-emerald-600 dark:text-emerald-400'
-                                            : 'text-rose-600 dark:text-rose-400'
-                                    "
-                                    aria-hidden="true"
-                                    >{{ item.result?.isLive ? 'check_circle' : 'error' }}</span
-                                >
-                                {{ t(item.id) }}:
-                                {{
-                                    item.result
-                                        ? ('smartScan.liveness.verdict.' + (item.result.isLive ? 'live' : 'spoof') | transloco)
-                                        : t('errors.title')
-                                }}
-                            </button>
-                        }
-                    </div>
-                }
-                @if (shown()?.result; as res) {
+                @if (liveness()?.result; as res) {
                     <app-demo-sandbox-result-banner />
                     <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
                         <img
-                            [src]="shown()!.photo"
-                            [alt]="t('photoAlt') + ': ' + t(shownSide())"
+                            [src]="front()"
+                            [alt]="t('photoAlt') + ': ' + t('front')"
                             class="w-full rounded-2xl border border-stone-200 bg-stone-100 object-contain lg:col-span-4 dark:border-gray-800 dark:bg-gray-800"
                         />
                         <document-liveness-forensics-panel
@@ -211,14 +176,15 @@
                             [compact]="true"
                         />
                     </div>
-                } @else if (shown()?.error) {
+                }
+                @if (error(); as failure) {
                     <div
                         role="alert"
-                        class="mx-auto max-w-2xl rounded-2xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 p-8 text-center text-rose-950 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-gray-900/90 dark:to-indigo-950/40 dark:text-rose-100"
+                        class="mx-auto mt-6 max-w-2xl rounded-2xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 p-8 text-center text-rose-950 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-gray-900/90 dark:to-indigo-950/40 dark:text-rose-100"
                     >
                         <h3 class="text-lg font-bold">{{ t('errors.title') }}</h3>
-                        <p class="mt-1 text-sm">{{ shown()!.error!.message }}</p>
-                        @if (shown()!.error!.insufficientCredits) {
+                        <p class="mt-1 text-sm">{{ failure.message }}</p>
+                        @if (failure.insufficientCredits) {
                             <a routerLink="/add-credits" class="demo-btn-primary demo-btn-inline mt-5">
                                 {{ 'smartEnrollDemos.common.addCredits' | transloco }}
                             </a>
@@ -229,6 +195,73 @@
                         }
                     </div>
                 }
+                <div class="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+                    <section
+                        id="document-sides"
+                        [attr.data-sides]="sidesState()"
+                        class="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900"
+                    >
+                        <p class="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">{{ t('sides.eyebrow') }}</p>
+                        <h3 class="mt-1 flex items-center gap-2 text-lg font-bold text-stone-900 dark:text-white">
+                            <span class="material-symbols-outlined text-2xl leading-none" [class]="sidesLook().tone" aria-hidden="true">{{ sidesLook().icon }}</span>
+                            {{ t('sides.' + sidesState() + '.title') }}
+                        </h3>
+                        <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">{{ t('sides.' + sidesState() + '.help') }}</p>
+                        @if (comparison().length) {
+                            <table class="mt-4 w-full text-left text-sm">
+                                <thead class="text-xs text-stone-500 dark:text-stone-400">
+                                    <tr>
+                                        <th scope="col" class="pb-2 font-medium"><span class="sr-only">{{ t('sides.field') }}</span></th>
+                                        <th scope="col" class="pb-2 font-medium">{{ t('front') }}</th>
+                                        <th scope="col" class="pb-2 font-medium">{{ t('sides.barcode') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (row of comparison(); track row.key) {
+                                        <tr class="border-t border-stone-200 align-top dark:border-gray-800">
+                                            <th scope="row" class="py-2 pr-3 font-medium text-stone-600 dark:text-stone-400">{{ row.label }}</th>
+                                            <td class="break-words py-2 pr-3 text-stone-900 dark:text-white">{{ row.front || '—' }}</td>
+                                            <td
+                                                class="break-words py-2 font-semibold"
+                                                [class]="row.differs ? 'text-rose-700 dark:text-rose-300' : 'text-stone-900 dark:text-white'"
+                                            >
+                                                {{ row.back || '—' }}
+                                                @if (row.differs) {
+                                                    <span class="sr-only">({{ t('sides.differs') }})</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        @if (sidesState() === 'noBack' || sidesState() === 'unreadable') {
+                            <button type="button" (click)="capture('back')" class="demo-btn-secondary demo-btn-inline mt-4">
+                                <span class="material-symbols-outlined text-lg" aria-hidden="true">flip</span>
+                                {{ t(back() ? 'retakeBack' : 'addBack') }}
+                            </button>
+                        }
+                    </section>
+                    <section
+                        id="document-data"
+                        class="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900"
+                    >
+                        <p class="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">{{ t('data.eyebrow') }}</p>
+                        <h3 class="mt-1 text-lg font-bold text-stone-900 dark:text-white">{{ t('data.title') }}</h3>
+                        @if (fields().length) {
+                            <dl class="mt-3 text-sm">
+                                @for (field of fields(); track field.key) {
+                                    <div class="flex justify-between gap-4 border-t border-stone-200 py-2 first:border-t-0 dark:border-gray-800">
+                                        <dt class="shrink-0 text-stone-600 dark:text-stone-400">{{ field.label }}</dt>
+                                        <dd class="break-words text-right font-medium text-stone-900 dark:text-white">{{ field.value }}</dd>
+                                    </div>
+                                }
+                            </dl>
+                        } @else {
+                            <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">{{ t('data.empty') }}</p>
+                        }
+                    </section>
+                </div>
                 <div class="mt-6 flex justify-center">
                     <app-demo-result-actions
                         [secondaryLabel]="t('scanAnother')"

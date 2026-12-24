@@ -11312,7 +11312,7 @@
         "documentLiveness": {
             "eyebrow": "Vivacité du document",
             "title": "Scanner un document",
-            "subtitle": "Scannez une pièce d'identité avec la caméra et découvrez s'il s'agit d'un vrai document physique.",
+            "subtitle": "Scannez une pièce d'identité avec votre caméra. Vérifiez qu'il s'agit d'un vrai document physique, lisez ses données et contrôlez que le recto et le verso vont ensemble.",
             "stepScan": "Scan",
             "stepResult": "Résultat",
             "scanHelp": "Tenez la pièce dans le cadre. La photo est prise automatiquement.",
@@ -11331,7 +11331,7 @@
             "scanAnother": "Scanner un autre",
             "foolTitle": "Essayez de le tromper",
             "foolHelp": "Commencez par une vraie pièce d'identité, puis essayez l'un de ces cas.",
-            "billingNote": "Chaque face est vérifiée séparément. Le recto passe les quatre contrôles et le verso trois, car il n'a pas de portrait. Cette démo ne conserve pas les photos.",
+            "billingNote": "Le contrôle d'authenticité porte sur le recto, avec les quatre vérifications, et il est facturé une fois par document. La lecture des données et la comparaison du code-barres sont des requêtes séparées. Le scan est conservé avec les scans de votre compte.",
             "fool": {
                 "screen": "Scannez la pièce depuis un écran de téléphone ou d'ordinateur.",
                 "print": "Scannez une photocopie ou une impression couleur.",
@@ -11382,7 +11382,56 @@
             "addBack": "Ajouter le verso",
             "skipBack": "Continuer sans le verso",
             "checkBoth": "Vérifier les deux faces",
-            "sidesAria": "Faces du document"
+            "keepPhoto": "Garder la photo actuelle",
+            "retakeBack": "Reprendre le verso",
+            "sides": {
+                "eyebrow": "Recto et verso",
+                "field": "Champ",
+                "barcode": "Code-barres",
+                "differs": "différent",
+                "match": {
+                    "title": "Le recto et le verso correspondent",
+                    "help": "Le code-barres du verso contient les mêmes données que le recto."
+                },
+                "mismatch": {
+                    "title": "Le recto et le verso ne correspondent pas",
+                    "help": "Le code-barres du verso contient d'autres données. Ce sont deux documents, ou le recto a été modifié."
+                },
+                "unreadable": {
+                    "title": "Nous n'avons pas pu lire le code-barres",
+                    "help": "Reprenez le verso avec le code-barres net, entier et sans reflet."
+                },
+                "unsupported": {
+                    "title": "Pas de comparaison pour ce document",
+                    "help": "Le recto et le verso sont comparés sur les cédulas colombiennes, grâce au code-barres du verso."
+                },
+                "noBack": {
+                    "title": "Le verso n'a pas été ajouté",
+                    "help": "Ajoutez le verso pour le comparer au recto."
+                },
+                "failed": {
+                    "title": "La comparaison n'a pas abouti",
+                    "help": "Il nous faut les données du recto et le code-barres pour les comparer."
+                }
+            },
+            "data": {
+                "eyebrow": "Lecture",
+                "title": "Données lues sur le document",
+                "empty": "Nous n'avons pas pu lire les données de ce document."
+            },
+            "fields": {
+                "fullName": "Nom complet",
+                "firstName": "Prénoms",
+                "lastName": "Noms",
+                "documentNumber": "Numéro du document",
+                "dateOfBirth": "Date de naissance",
+                "gender": "Sexe",
+                "nationality": "Nationalité",
+                "country": "Pays",
+                "expirationDate": "Expire le",
+                "issueDate": "Délivré le",
+                "bloodType": "Groupe sanguin"
+            }
         },
         "humanidCreate": {
             "headerTitle": "Créer un HumanID",
