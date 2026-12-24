@@ -16,6 +16,25 @@ const {
 	validateProxyTargetSafety,
 } = require("../config/smart-report-auth-policy");
 
+const { isSmartReportsCatalogPath } = require("../config/public-passthrough-paths");
+
+/** Signature the SMART Reports app puts on each guest catalog request. */
+const CATALOG_SIGNATURE_HEADERS = ["x-app-time", "x-app-nonce", "x-app-signature"];
+
+const BINARY_CONTENT = /^(application\/(pdf|zip|octet-stream)|image\/)/i;
+
+/** Files stay as bytes: read as text, a PDF arrives broken. The rest is parsed as axios does by default. */
+const decodeBody = (data, contentType) => {
+	if (!Buffer.isBuffer(data)) return data;
+	if (BINARY_CONTENT.test(String(contentType || ""))) return data;
+	const text = data.toString("utf8").replace(/^\uFEFF/, "");
+	try {
+		return JSON.parse(text);
+	} catch {
+		return text;
+	}
+};
+
 const VERIFIK_BASE_URL = (config.verifik.apiUrl || "https://api.verifik.co").replace(/\/$/, "");
 
 let _manifest = null;
@@ -103,6 +122,9 @@ const buildUpstreamHeaders = (ctx, upstreamPath) => {
 	if (ctx.get("x-payment-tx")) headers["x-payment-tx"] = ctx.get("x-payment-tx");
 	if (ctx.get("x-wallet-address")) headers["x-wallet-address"] = ctx.get("x-wallet-address");
 	if (ctx.get("x-payment-amount")) headers["x-payment-amount"] = ctx.get("x-payment-amount");
+	if (isSmartReportsCatalogPath(upstreamPath, ctx.method)) {
+		for (const name of CATALOG_SIGNATURE_HEADERS) if (ctx.get(name)) headers[name] = ctx.get(name);
+	}
 	// Never forward raw visitor forwarding headers; use the verified platform client IP.
 	const clientIp = getClientIp(ctx);
 	if (clientIp && clientIp !== "unknown") {
@@ -160,15 +182,16 @@ const handleRequest = async (ctx) => {
 			data: ctx.request.body,
 			headers,
 			timeout: 60000,
+			responseType: "arraybuffer",
 			maxRedirects: 0,
 			maxContentLength: MAX_PROXY_BYTES,
 			maxBodyLength: MAX_PROXY_BYTES,
 			validateStatus: () => true,
 		});
 
-		let responseBody = response.data;
+		let responseBody = decodeBody(response.data, response.headers["content-type"]);
 		if (response.status < 400 && isSmartLinkSessionCreate(ctx.method, upstreamPath)) {
-			const scoped = scopeCreatedSessionBody(response.data, ctx.request.body);
+			const scoped = scopeCreatedSessionBody(responseBody, ctx.request.body);
 			if (!scoped.ok) {
 				console.error("[Proxy] SmartLink create response was not a single session; dropping upstream body");
 				ctx.status = 502;
@@ -202,6 +225,7 @@ const handleRequest = async (ctx) => {
 };
 
 module.exports = {
+	decodeBody,
 	handleRequest,
 	buildUpstreamHeaders,
 };
