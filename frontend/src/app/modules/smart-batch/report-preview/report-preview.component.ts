@@ -2731,23 +2731,19 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     private _flowPages(): ReportSection[][] | null {
         const flow = this._sheetFlow();
         if (!flow?.length) return null;
+        const continuations = flow.filter((slice) => slice.continuation);
+        if (!continuations.length) return null;
         const authored = this.pages();
-        const maxFlow = flow.reduce((max, slice) => Math.max(max, slice.page), 0);
-        const count = Math.max(authored.length, maxFlow + 1, 1);
+        const maxPage = continuations.reduce((max, slice) => Math.max(max, slice.page), authored.length - 1);
+        const count = Math.max(authored.length, maxPage + 1, 1);
         const byId = new Map((this.template().sections ?? []).map((section) => [section.id, section]));
-        const placed = new Set(flow.map((slice) => slice.sectionId));
-        const pages: ReportSection[][] = Array.from({ length: count }, () => []);
-        const ordered = [...flow].sort((left, right) => left.page - right.page || left.y - right.y);
-        for (const slice of ordered) {
+        const pages: ReportSection[][] = Array.from({ length: count }, (_, index) => [...(authored[index] ?? [])]);
+        for (const slice of continuations) {
             const section = byId.get(slice.sectionId);
-            if (section) pages[slice.page].push(section);
+            const page = pages[slice.page];
+            if (!section || !page || page.includes(section)) continue;
+            page.push(section);
         }
-        authored.forEach((page, index) => {
-            if (index >= count) return;
-            for (const section of page) {
-                if (!placed.has(section.id)) pages[index].push(section);
-            }
-        });
         return pages;
     }
 
@@ -3156,14 +3152,14 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
 
     sectionDesignTop(section: ReportSection, pageIndex?: number): number | null {
         const slice = this._flowSlice(section.id, pageIndex);
-        if (slice) return Math.round(slice.y);
+        if (slice?.continuation) return Math.round(slice.y);
         const y = Number(this.displayFrame(section)?.y);
         return Number.isFinite(y) ? Math.round(y) : null;
     }
 
     sectionDesignHeight(section: ReportSection, pageIndex?: number): number | null {
         const slice = this._flowSlice(section.id, pageIndex);
-        if (slice) return Math.round(slice.height);
+        if (slice?.continuation) return Math.round(slice.height);
         const height = Number(this.displayFrame(section)?.height);
         return Number.isFinite(height) && height > 0 ? Math.round(height) : null;
     }
@@ -3232,9 +3228,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         const slice = this._flowSlice(section.id, pageIndex);
         const dragging =
             this.draggingSectionId() === section.id || this._groupDragIds().includes(section.id);
-        const sizingThis =
-            this._sectionResize?.id === section.id && /[ns]/.test(this._sectionResize.handle);
-        const useSlice = Boolean(slice && (slice.continuation || (!dragging && !sizingThis)));
+        const useSlice = Boolean(slice?.continuation);
         const x = Number(frame.x);
         const y = useSlice && slice ? slice.y : Number(frame.y);
         const drawnHeight = useSlice && slice ? slice.height : Number(frame.height);
@@ -6525,13 +6519,14 @@ html,body{margin:0;padding:0;width:${pageWidthMm}mm;height:${pageCount * pageHei
             if (!dst) return;
             const section = (this.template()?.sections ?? []).find((item) => item.id === id);
             const isHug = section ? this.hugsText(section) : src.style.width === 'max-content';
+            const pinned = dst.style.left.includes('%') && dst.style.width.includes('%');
             dst.style.margin = '0';
             dst.style.maxHeight = 'none';
             dst.style.overflow = 'visible';
             dst.style.whiteSpace = 'pre-wrap';
             dst.style.overflowWrap = 'break-word';
             dst.style.wordBreak = 'normal';
-            if (isHug) {
+            if (isHug && !pinned) {
                 dst.style.width = 'max-content';
                 dst.style.height = 'auto';
                 if (src.style.maxWidth) {
@@ -6548,7 +6543,7 @@ html,body{margin:0;padding:0;width:${pageWidthMm}mm;height:${pageCount * pageHei
                 el.style.maxWidth = '100%';
                 el.style.overflowWrap = 'break-word';
                 el.style.wordBreak = 'normal';
-                if (isHug && el.tagName === 'DIV') {
+                if (isHug && !pinned && el.tagName === 'DIV') {
                     el.style.width = 'fit-content';
                 }
             });

@@ -481,7 +481,7 @@
                         [attr.data-design-top]="sectionDesignTop(section, pageIndex)"
                         [attr.data-design-height]="sectionDesignHeight(section, pageIndex)"
                         [attr.data-design-rows]="sectionDesignRows(section, pageIndex)"
-                        [attr.data-design-sized]="designSized(section) ? '1' : null"
+                        [attr.data-design-sized]="(displayFrame(section)?.height || 0) > 0 ? '1' : null"
                         [attr.data-flow]="sectionFlowsInPrint(section) ? '1' : null"
                         [class.relative]="!hasFreeLayout()"
                         [class.absolute]="hasFreeLayout()"
