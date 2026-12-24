@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { ScanResult } from '../../smart-scan/smart-scan.types';
-import { documentFields, fieldLabel, frontDataForBarcode, isColombianCedula, sidesVerdict } from './document-sides.util';
+import {
+    type DocumentChoice,
+    documentCountries,
+    documentFields,
+    documentsOfCountry,
+    fieldLabel,
+    frontDataForBarcode,
+    isCedulaCode,
+    isColombianCedula,
+    sidesVerdict,
+} from './document-sides.util';
 
 const scan = (documentType: string, ocr: Record<string, unknown> = {}): ScanResult =>
     ({ documentType, OCRExtraction: ocr }) as ScanResult;
@@ -21,11 +31,11 @@ describe('document sides', () => {
     });
 
     it('only gives a verdict when the barcode was compared', () => {
-        expect(sidesVerdict(scan('DNI'), { verdict: 'confirmed' })).toBe('unsupported');
-        expect(sidesVerdict(scan('CC'), { verdict: 'confirmed' })).toBe('match');
-        expect(sidesVerdict(scan('CC'), { verdict: 'mismatch' })).toBe('mismatch');
-        expect(sidesVerdict(scan('CC'), { verdict: 'unreadable' })).toBe('unreadable');
-        expect(sidesVerdict(scan('CC'), null)).toBe('unreadable');
+        expect(sidesVerdict(false, { verdict: 'confirmed' })).toBe('unsupported');
+        expect(sidesVerdict(true, { verdict: 'confirmed' })).toBe('match');
+        expect(sidesVerdict(true, { verdict: 'mismatch' })).toBe('mismatch');
+        expect(sidesVerdict(true, { verdict: 'unreadable' })).toBe('unreadable');
+        expect(sidesVerdict(true, null)).toBe('unreadable');
     });
 
     it('sends only the front data that was read', () => {
@@ -52,6 +62,22 @@ describe('document sides', () => {
             { key: 'lastName', value: 'PEREZ' },
             { key: 'zone', value: 'A' },
         ]);
+    });
+
+    it('offers the countries and the documents of one country', () => {
+        const choices = [
+            { name: 'Pasaporte', code: 'PA', country: 'Colombia', category: 'passport' },
+            { name: 'Cédula de ciudadanía', code: 'CC', country: 'Colombia', category: 'government_id' },
+            { name: 'Cédula (copy)', code: 'CC', country: 'Colombia', category: 'government_id' },
+            { name: 'Antecedentes', code: 'AN', country: 'Colombia', category: 'criminal' },
+            { name: 'DNI', code: 'DNI', country: 'Argentina', category: 'government_id' },
+        ] as DocumentChoice[];
+
+        expect(documentCountries(choices)).toEqual(['Argentina', 'Colombia']);
+        expect(documentsOfCountry(choices, 'Colombia').map((choice) => choice.code)).toEqual(['CC', 'PA']);
+        expect(isCedulaCode(' cc ')).toBe(true);
+        expect(isCedulaCode('PA')).toBe(false);
+        expect(isCedulaCode(undefined)).toBe(false);
     });
 
     it('turns a field key into a label', () => {

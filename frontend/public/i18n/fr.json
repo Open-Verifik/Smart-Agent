@@ -11417,7 +11417,8 @@
             "data": {
                 "eyebrow": "Lecture",
                 "title": "Données lues sur le document",
-                "empty": "Nous n'avons pas pu lire les données de ce document."
+                "empty": "Nous n'avons pas pu lire les données de ce document.",
+                "wrongDocument": "Ce document ne ressemble pas à celui que vous avez choisi ({{document}}). Vérifiez les données ci-dessous."
             },
             "fields": {
                 "fullName": "Nom complet",
@@ -11431,6 +11432,25 @@
                 "expirationDate": "Expire le",
                 "issueDate": "Délivré le",
                 "bloodType": "Groupe sanguin"
+            },
+            "stepDocument": "Document",
+            "choose": {
+                "title": "Quel document scannez-vous ?",
+                "help": "Choisissez-le pour que nous le lisions avec le bon modèle.",
+                "loading": "Chargement des documents…",
+                "country": "Pays",
+                "countryPlaceholder": "Choisissez un pays",
+                "documents": "Documents",
+                "other": "Mon document n'est pas dans la liste",
+                "otherHelp": "Nous le lirons sans modèle.",
+                "otherChosen": "Autre document",
+                "change": "Changer",
+                "kind": {
+                    "government_id": "Carte d'identité",
+                    "passport": "Passeport",
+                    "license": "Permis de conduire"
+                },
+                "continue": "Continuer"
             }
         },
         "humanidCreate": {
