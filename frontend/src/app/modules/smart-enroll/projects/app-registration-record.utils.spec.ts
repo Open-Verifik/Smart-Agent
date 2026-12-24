@@ -166,6 +166,10 @@ describe('documentFailureReasonKey', () => {
         expect(documentFailureReasonKey('409:document_number_is_not_extracted')).toBe('document_number_is_not_extracted');
     });
 
+    it('names a front and back from two documents', () => {
+        expect(documentFailureReasonKey('document_sides_mismatch')).toBe('document_sides_mismatch');
+    });
+
     it('falls back rather than rendering an unrecognised or missing value verbatim', () => {
         expect(documentFailureReasonKey('409:some_new_backend_reason')).toBe('scan_failed');
         expect(documentFailureReasonKey(null)).toBe('unspecified');
