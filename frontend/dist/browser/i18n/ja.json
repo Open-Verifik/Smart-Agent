@@ -10116,11 +10116,9 @@
             "title": "デモ",
             "metaTitle": "デモダッシュボード",
             "metaDescription": "人の存在に根ざした認証。ブラウザでVerifikのライブ生体デモ—顔マッチ、ライブネス、HumanIDを実行。",
-            "heroEyebrow": "生体認識 · ライブデモ",
-            "heroTitle": "集中型生体認証 · 顔ギャラリー",
-            "heroBody": "ブラウザで顔マッチ、登録、ライブ検出を実行します。集中型生体認証はサーバ側の顔ギャラリー管理と検索を扱います。",
-            "traditionalEyebrow": "Verifik · サーバ側ギャラリー",
-            "traditionalTitle": "従来生体認識",
+            "heroEyebrow": "HumanID · ライブデモ",
+            "heroTitle": "HumanIDを体験する",
+            "heroBody": "本人の顔からHumanIDを作成し、同じ顔で開き、人物と書類が本物かを確認できます。中央の顔データベースは不要です。",
             "decentralizedEyebrow": "HumanAuthn · HumanID · v4",
             "decentralizedTitle": "分散型生体認識 · HumanAuthn",
             "decentralizedVersion": "v4",
@@ -10132,12 +10130,13 @@
             "pillSoc2": "SOC 2対応",
             "demoCta": "デモを実行",
             "sections": {
+                "humanId": "HumanID",
+                "presence": "ライブネスと書類",
+                "gallery": "顔コレクション",
                 "enroll": "登録",
-                "manage": "管理",
                 "search": "検索",
                 "detection": "検出",
-                "comparison": "照合",
-                "humanAuthn": "HumanIDと生体検知"
+                "manage": "管理"
             },
             "demos": {
                 "create-collection": {
@@ -10210,6 +10209,11 @@
                     "title": "ライブネス検出",
                     "description": "カメラの前に実在する人物がいることを示します。写真、マスク、リプレイではありません。"
                 },
+                "document-liveness": {
+                    "badge": "新着",
+                    "title": "書類をスキャン",
+                    "description": "カメラで身分証をスキャンし、本物か、コピーか、画面か、編集された画像かを確認します。"
+                },
                 "humanid-create": {
                     "badge": "暗号化",
                     "title": "HumanID作成",
@@ -10235,6 +10239,11 @@
                     "title": "HumanID",
                     "description": "ライブ顔をキャプチャし、分散型 HumanID 証明で認証します。中央の顔データベースは不要です。"
                 }
+            },
+            "sectionHelp": {
+                "humanId": "本人の顔を暗号化されたIDに変換し、開いたり、QRコードで共有したり、公開データを確認したりできます。",
+                "presence": "カメラの前の人物と身分証が本物かを確認します。",
+                "gallery": "登録した人物を保存し、その中から検索するプロジェクト向けです。HumanIDには必要ありません。"
             }
         },
         "common": {
@@ -11298,6 +11307,150 @@
                     "description": "顔画像を送らずに、復号前の公開メタデータを確認します。",
                     "badge": "POST"
                 }
+            }
+        },
+        "documentLiveness": {
+            "eyebrow": "書類ライブネス",
+            "title": "書類をスキャン",
+            "subtitle": "カメラで身分証をスキャンします。実物の書類かどうかを確認し、記載内容を読み取り、表面と裏面が同じ書類かどうかを確認します。",
+            "stepScan": "スキャン",
+            "stepResult": "結果",
+            "scanHelp": "身分証を枠内に合わせてください。写真は自動で撮影されます。",
+            "reviewTitle": "写真は鮮明ですか？",
+            "reviewHelp": "書類全体が写り、はっきり読めることを確認してください。",
+            "methodAria": "書類の追加方法",
+            "tabCamera": "カメラ",
+            "tabUpload": "アップロード",
+            "uploadTitle": "書類の写真を選択",
+            "uploadHint": "JPEG、PNG、WebP",
+            "photoAlt": "書類の写真",
+            "processing": "書類を確認しています…",
+            "retake": "撮り直す",
+            "check": "書類を確認",
+            "retry": "もう一度試す",
+            "scanAnother": "別の書類をスキャン",
+            "foolTitle": "だませるか試す",
+            "foolHelp": "まず本物の身分証で試し、次に以下を試してください。",
+            "billingNote": "ライブネスは表面に対して4つのチェックをすべて実行し、書類1件につき1回課金されます。記載内容の読み取りとバーコードの比較は別のリクエストです。スキャンはアカウントのスキャン履歴に保存されます。",
+            "fool": {
+                "screen": "スマートフォンやパソコンの画面に表示した身分証をスキャンする。",
+                "print": "コピーやカラー印刷をスキャンする。",
+                "portrait": "顔写真の上に別の写真を重ねる。",
+                "edit": "名前や日付を編集した写真をアップロードする。"
+            },
+            "camera": {
+                "fitDocument": "書類を枠内に合わせてください",
+                "moreLight": "もっと明るい場所へ移動してください",
+                "avoidGlare": "反射を避けるため書類を傾けてください",
+                "holdStill": "動かさないでください…",
+                "focusDocument": "ピントが合うまでお待ちください",
+                "takePhoto": "写真を撮る",
+                "photoTaken": "撮影しました",
+                "starting": "カメラを起動しています…",
+                "blocked": "カメラがブロックされています",
+                "blockedHint": "ブラウザでカメラへのアクセスを許可するか、写真をアップロードしてください。",
+                "tryAgain": "もう一度試す"
+            },
+            "errors": {
+                "title": "確認を完了できませんでした",
+                "failed": "この書類を確認できませんでした。しばらくしてからもう一度お試しください。",
+                "credits": "この確認に必要なクレジットが不足しています。",
+                "unreadable": "ファイルを開けませんでした。JPEG、PNG、WebPの写真を使用してください。"
+            },
+            "relatedDocs": {
+                "0": {
+                    "title": "書類ライブネス",
+                    "description": "4つのチェックの内容と使いどころ。",
+                    "badge": "ガイド"
+                },
+                "1": {
+                    "title": "スコアとフォレンジックレポート",
+                    "description": "スコア、感度、推奨結果の読み方。",
+                    "badge": "ガイド"
+                },
+                "2": {
+                    "title": "書類ライブネスチェックを作成",
+                    "description": "書類の写真を送信し、APIで結果を受け取ります。",
+                    "badge": "POST"
+                }
+            },
+            "scanFrontTitle": "表面をスキャン",
+            "scanBackTitle": "裏面をスキャン",
+            "front": "表面",
+            "back": "裏面",
+            "reviewTitleBoth": "2枚の写真は鮮明ですか？",
+            "addBack": "裏面を追加",
+            "skipBack": "裏面なしで続ける",
+            "checkBoth": "両面を確認",
+            "keepPhoto": "今の写真を使う",
+            "retakeBack": "裏面を撮り直す",
+            "sides": {
+                "eyebrow": "表面と裏面",
+                "field": "項目",
+                "barcode": "バーコード",
+                "differs": "不一致",
+                "match": {
+                    "title": "表面と裏面は一致しています",
+                    "help": "裏面のバーコードに表面と同じ情報が入っています。"
+                },
+                "mismatch": {
+                    "title": "表面と裏面が一致しません",
+                    "help": "裏面のバーコードの情報が異なります。別々の書類か、表面が改ざんされています。"
+                },
+                "unreadable": {
+                    "title": "バーコードを読み取れませんでした",
+                    "help": "バーコード全体が鮮明に写り、反射がないように裏面を撮り直してください。"
+                },
+                "unsupported": {
+                    "title": "この書類は比較の対象外です",
+                    "help": "表面と裏面の比較は、コロンビアのセドゥラで裏面のバーコードを使って行います。"
+                },
+                "noBack": {
+                    "title": "裏面が追加されていません",
+                    "help": "表面と比較するには裏面を追加してください。"
+                },
+                "failed": {
+                    "title": "比較が完了しませんでした",
+                    "help": "比較には表面の情報とバーコードが必要です。"
+                }
+            },
+            "data": {
+                "eyebrow": "読み取り",
+                "title": "書類から読み取った情報",
+                "empty": "この書類の情報を読み取れませんでした。",
+                "wrongDocument": "選択した書類（{{document}}）ではないようです。下の情報を確認してください。"
+            },
+            "fields": {
+                "fullName": "氏名",
+                "firstName": "名",
+                "lastName": "姓",
+                "documentNumber": "書類番号",
+                "dateOfBirth": "生年月日",
+                "gender": "性別",
+                "nationality": "国籍",
+                "country": "国",
+                "expirationDate": "有効期限",
+                "issueDate": "発行日",
+                "bloodType": "血液型"
+            },
+            "stepDocument": "書類",
+            "choose": {
+                "title": "どの書類をスキャンしますか？",
+                "help": "適切なテンプレートで読み取るために選択してください。",
+                "loading": "書類を読み込んでいます…",
+                "country": "国",
+                "countryPlaceholder": "国を選択",
+                "documents": "書類",
+                "other": "自分の書類が一覧にありません",
+                "otherHelp": "テンプレートなしで読み取ります。",
+                "otherChosen": "その他の書類",
+                "change": "変更",
+                "kind": {
+                    "government_id": "身分証明書",
+                    "passport": "パスポート",
+                    "license": "運転免許証"
+                },
+                "continue": "続ける"
             }
         },
         "humanidCreate": {
