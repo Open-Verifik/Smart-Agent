@@ -25,6 +25,8 @@ import {
     fieldLabel,
     frontDataForBarcode,
     isColombianCedula,
+    mrzSidesVerdict,
+    mrzValidationOf,
     sidesVerdict,
 } from '../../services/document-sides.util';
 import type { CaptureMethod } from '../../shared/demo-capture-panel.component';
@@ -181,16 +183,30 @@ export class DocumentLivenessDemoComponent implements OnDestroy {
     readonly fields = computed(() =>
         documentFields(this.reading()?.result ?? null).map((field) => ({ ...field, label: this._label(field.key) }))
     );
+    /** Set when the reading compared the front with the lines of letters and digits on the back. */
+    readonly mrz = computed(() => (this.back() ? mrzValidationOf(this.reading()?.result ?? null) : null));
     readonly sidesState = computed<SidesState>(() => {
         if (!this.back()) return 'noBack';
         const scan = this.reading()?.result ?? null;
         if (!scan || this.barcode()?.error) return 'failed';
+        const mrz = this.mrz();
+        if (mrz) return mrzSidesVerdict(mrz);
 
         return sidesVerdict(this.isCedula(), this.barcode()?.result ?? null);
     });
     readonly sidesLook = computed(() => SIDES_LOOK[this.sidesState()]);
     /** Front against barcode, field by field, when the barcode was read. */
     readonly comparison = computed(() => {
+        const mrz = this.mrz();
+        if (mrz) {
+            return (mrz.compared ?? []).map((row) => ({
+                key: row.field,
+                front: this._sideValue(row.field, row.front),
+                back: this._sideValue(row.field, row.back),
+                label: this._label(row.field),
+                differs: row.agrees === false,
+            }));
+        }
         const code = this.barcode()?.result;
         if (!code?.barcode) return [];
         const front = frontDataForBarcode(this.reading()?.result ?? null);
@@ -346,6 +362,13 @@ export class DocumentLivenessDemoComponent implements OnDestroy {
             map((result) => ({ result, error: result ? null : this._describe(null) })),
             catchError((err: ApiErrorResponse) => of({ result: null, error: this._describe(err) }))
         );
+    }
+
+    /** A compared value as it is shown: the sex comes as a word of the API. */
+    private _sideValue(field: string, value?: string): string {
+        if (field !== 'sex' || (value !== 'male' && value !== 'female')) return value ?? '';
+
+        return this._transloco.translate(`smartEnrollDemos.documentLiveness.sides.${value}`);
     }
 
     /** A translated name for a field, or its key in plain words. */
