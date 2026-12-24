@@ -55,6 +55,10 @@ export const isColombianCedula = (scan: ScanResult | null): boolean => {
 /** Whether the document the person chose is a Colombian cédula. */
 export const isCedulaCode = (code: string | undefined): boolean => CEDULA_CODES.has(`${code ?? ''}`.trim().toUpperCase());
 
+/** "colombia" is shown as "Colombia". The value sent to the API stays as it came. */
+export const countryLabel = (country: string): string =>
+    country.replace(/(^|[\s-])(\p{L})/gu, (_, gap: string, letter: string) => gap + letter.toUpperCase());
+
 /** The countries that have documents, in alphabetical order. */
 export const documentCountries = (choices: DocumentChoice[]): string[] =>
     [...new Set(choices.map((choice) => choice.country?.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
