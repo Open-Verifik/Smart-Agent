@@ -14835,7 +14835,13 @@
             "mauAdded": "+{{extra}} 超過MAU（月{{amount}}）",
             "perCheckSavingsNote": "ここでは1回ごと課金の方が月{{amount}}お得です。1人あたり月{{equalAt}}回で同額になり、{{cheaperFrom}}回目以降はアクティブユーザー課金が最安です。",
             "tieNote": "無料枠内では1人あたり月{{equalAt}}回で同額です。{{cheaperFrom}}回目以降、または超過MAUが発生する規模ではアクティブユーザー課金がお得です。",
-            "passwordlessLine": "パスキー・マジックリンク・SSOのみ（{{people}}人）: 月{{amount}}"
+            "passwordlessLine": "パスキー・マジックリンク・SSOのみ（{{people}}人）: 月{{amount}}",
+            "autoBadge": "自動",
+            "autoEnable": "最適プランを自動選択",
+            "autoSwitched": "この規模で月額が最も安い {{plan}} に自動切り替えしました。",
+            "upgradePrompt": "この規模なら {{plan}} で月 {{amount}} 節約できます。",
+            "switchAction": "切替",
+            "planCommitNote": "月 {{amount}} 分の利用可能クレジットを含みます。"
         },
         "explainer": {
             "heading": "アクティブユーザーの課金方法",

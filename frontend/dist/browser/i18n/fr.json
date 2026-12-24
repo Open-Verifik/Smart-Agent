@@ -14835,7 +14835,13 @@
             "mauAdded": "+{{extra}} MAU supp. ({{amount}}/mois)",
             "perCheckSavingsNote": "Par vérification économise {{amount}} par mois ici. Les deux reviennent au même à {{equalAt}} vérifications par personne et par mois, et par utilisateur actif est moins cher dès la {{cheaperFrom}}e.",
             "tieNote": "Les deux options coûtent le même prix à {{equalAt}} vérifications par personne et par mois (sous le quota gratuit). Par utilisateur actif est moins cher dès la {{cheaperFrom}}e, ou avant si des MAU supp. s’appliquent.",
-            "passwordlessLine": "Passkeys, liens magiques ou SSO seuls ({{people}} personnes) : {{amount}}/mois"
+            "passwordlessLine": "Passkeys, liens magiques ou SSO seuls ({{people}} personnes) : {{amount}}/mois",
+            "autoBadge": "Auto",
+            "autoEnable": "Choix auto du meilleur forfait",
+            "autoSwitched": "Ajusté automatiquement sur {{plan}} : total mensuel le plus bas à ce volume.",
+            "upgradePrompt": "{{plan}} économise {{amount}}/mois à ce volume.",
+            "switchAction": "Passer",
+            "planCommitNote": "Inclut {{amount}}/mois en crédits utilisables."
         },
         "explainer": {
             "heading": "Comment les utilisateurs actifs sont facturés",
