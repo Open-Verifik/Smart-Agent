@@ -11779,7 +11779,8 @@
             "data": {
                 "eyebrow": "Reading",
                 "title": "Data read from the document",
-                "empty": "We couldn't read the data of this document."
+                "empty": "We couldn't read the data of this document.",
+                "wrongDocument": "This doesn't look like the document you chose ({{document}}). Check the data below."
             },
             "fields": {
                 "fullName": "Full name",
@@ -11793,6 +11794,25 @@
                 "expirationDate": "Expires",
                 "issueDate": "Issued",
                 "bloodType": "Blood type"
+            },
+            "stepDocument": "Document",
+            "choose": {
+                "title": "Which document are you scanning?",
+                "help": "Choose it so we read it with the right template.",
+                "loading": "Loading the documents…",
+                "country": "Country",
+                "countryPlaceholder": "Choose a country",
+                "documents": "Documents",
+                "other": "My document isn't listed",
+                "otherHelp": "We'll read it without a template.",
+                "otherChosen": "Another document",
+                "change": "Change",
+                "kind": {
+                    "government_id": "Identity card",
+                    "passport": "Passport",
+                    "license": "Driver's license"
+                },
+                "continue": "Continue"
             }
         },
         "humanidCreate": {

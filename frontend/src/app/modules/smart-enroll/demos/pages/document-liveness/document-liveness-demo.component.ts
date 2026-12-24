@@ -14,8 +14,13 @@ import { BiometricsDemoApiService } from '../../services/biometrics-demo-api.ser
 import type { ApiErrorResponse } from '../../services/biometrics-demo.types';
 import { isInsufficientCreditsError } from '../../services/biometrics-demo.util';
 import {
+    type DocumentChoice,
+    type DocumentKind,
     SidesVerdict,
+    documentCountries,
     documentFields,
+    documentsOfCountry,
+    isCedulaCode,
     fieldLabel,
     frontDataForBarcode,
     isColombianCedula,
@@ -31,7 +36,7 @@ import { DemoStageHeroComponent } from '../../shared/demo-stage-hero.component';
 import { DemoStepPillsComponent } from '../../shared/demo-step-pills.component';
 import { DocumentLiveCameraComponent } from '../../shared/document-live-camera.component';
 
-type Step = 'capture' | 'review' | 'processing' | 'result';
+type Step = 'choose' | 'capture' | 'review' | 'processing' | 'result';
 type Side = 'front' | 'back';
 type StepError = { message: string; insufficientCredits: boolean };
 /** One request of the check: it has a result, or the reason it has none. */
@@ -46,6 +51,9 @@ const SIDES_LOOK: Record<SidesState, { icon: string; tone: string }> = {
     noBack: { icon: 'flip', tone: 'text-stone-500 dark:text-stone-400' },
     failed: { icon: 'error', tone: 'text-rose-600 dark:text-rose-400' },
 };
+
+/** The last country chosen, so the list opens on it next time. */
+const COUNTRY_KEY = 'verifik.demos.documentCountry';
 
 /** The API refuses photos over 8 MB and works at 1536 pixels, so larger files are reduced first. */
 const MAX_UPLOAD_BYTES = 6 * 1024 * 1024;
@@ -98,8 +106,10 @@ export class DocumentLivenessDemoComponent implements OnDestroy {
     private readonly _api = inject(BiometricsDemoApiService);
     private readonly _transloco = inject(TranslocoService);
     private _request: Subscription | null = null;
+    private _choices: Subscription | null = null;
 
     readonly stepLabels = [
+        'smartEnrollDemos.documentLiveness.stepDocument',
         'smartEnrollDemos.documentLiveness.stepScan',
         'smartEnrollDemos.documentLiveness.stepResult',
     ];
@@ -111,7 +121,29 @@ export class DocumentLivenessDemoComponent implements OnDestroy {
         { id: 'edit', icon: 'auto_fix_high', labelKey: 'smartScan.liveness.pipeline.digitalManipulation' },
     ];
 
-    readonly step = signal<Step>('capture');
+    readonly kindIcons: Record<DocumentKind, string> = {
+        government_id: 'id_card',
+        passport: 'menu_book',
+        license: 'directions_car',
+    };
+
+    readonly step = signal<Step>('choose');
+    /** Every document we have a template for. Empty while loading, and when the list can't be loaded. */
+    readonly choices = signal<DocumentChoice[]>([]);
+    readonly choicesState = signal<'loading' | 'ready' | 'failed'>('loading');
+    readonly country = signal(localStorage.getItem(COUNTRY_KEY) ?? '');
+    /** The document being scanned. Null reads it without a template. */
+    readonly choice = signal<DocumentChoice | null>(null);
+    readonly countries = computed(() => documentCountries(this.choices()));
+    readonly documents = computed(() => documentsOfCountry(this.choices(), this.country()));
+    readonly isCedula = computed(
+        () => isCedulaCode(this.choice()?.code) || isColombianCedula(this.reading()?.result ?? null)
+    );
+    /** True when the reading says this is not the document that was chosen. */
+    readonly wrongDocument = computed(
+        () => this.reading()?.result?.OCRExtraction?.documentClassification?.isMatch === false
+    );
+
     readonly captureMode = signal<CaptureMethod>('camera');
     /** The side being photographed. */
     readonly side = signal<Side>('front');
@@ -127,7 +159,7 @@ export class DocumentLivenessDemoComponent implements OnDestroy {
     readonly sides = computed(() =>
         (['front', 'back'] as const).flatMap((id) => (this[id]() ? [{ id, photo: this[id]() }] : []))
     );
-    readonly currentStep = computed(() => (this.step() === 'result' ? 2 : 1));
+    readonly currentStep = computed(() => (this.step() === 'result' ? 3 : this.step() === 'choose' ? 1 : 2));
 
     /** The first request that failed. Trying again sends only the requests that have no result. */
     readonly error = computed(() => this.liveness()?.error ?? this.reading()?.error ?? this.barcode()?.error ?? null);
@@ -139,7 +171,7 @@ export class DocumentLivenessDemoComponent implements OnDestroy {
         const scan = this.reading()?.result ?? null;
         if (!scan || this.barcode()?.error) return 'failed';
 
-        return sidesVerdict(scan, this.barcode()?.result ?? null);
+        return sidesVerdict(this.isCedula(), this.barcode()?.result ?? null);
     });
     readonly sidesLook = computed(() => SIDES_LOOK[this.sidesState()]);
     /** Front against barcode, field by field, when the barcode was read. */
@@ -172,10 +204,37 @@ export class DocumentLivenessDemoComponent implements OnDestroy {
     }));
 
     constructor() {
-        this._api.ensureAuthenticated();
+        if (!this._api.ensureAuthenticated()) return;
+        this._choices = this._api.listDocumentChoices().subscribe({
+            next: (choices) => {
+                this.choices.set(choices);
+                this.choicesState.set(choices.length ? 'ready' : 'failed');
+                if (!this.countries().includes(this.country())) this.country.set('');
+            },
+            error: () => this.choicesState.set('failed'),
+        });
+    }
+
+    setCountry(country: string): void {
+        this.country.set(country);
+        this.choice.set(null);
+        localStorage.setItem(COUNTRY_KEY, country);
+    }
+
+    /** Starts the scan for one document, or for any document when none is given. */
+    start(choice: DocumentChoice | null): void {
+        this.choice.set(choice);
+        this.reset();
+    }
+
+    /** Back to the list of documents. The photos belong to the document that was chosen, so they go. */
+    changeDocument(): void {
+        this._clear();
+        this.step.set('choose');
     }
 
     ngOnDestroy(): void {
+        this._choices?.unsubscribe();
         this._request?.unsubscribe();
     }
 
@@ -229,14 +288,14 @@ export class DocumentLivenessDemoComponent implements OnDestroy {
         const liveness$ = this._once(this.liveness(), () =>
             this._api.checkDocumentLiveness(buildLivenessRequestPayload(this.front(), buildDefaultLivenessConfig(true)))
         );
-        const reading$ = this._once(this.reading(), () => this._api.readDocument(this.front(), back || undefined));
+        const reading$ = this._once(this.reading(), () => this._api.readDocument(this.front(), back || undefined, this.choice()?.code));
 
         this._request = forkJoin([liveness$, reading$])
             .pipe(
                 switchMap(([liveness, reading]) => {
                     this.liveness.set(liveness);
                     this.reading.set(reading);
-                    if (!back || !isColombianCedula(reading.result)) return of(null);
+                    if (!back || !this.isCedula()) return of(null);
 
                     return this._once(this.barcode(), () =>
                         this._api.compareCedulaBarcode(back, frontDataForBarcode(reading.result))
@@ -249,14 +308,19 @@ export class DocumentLivenessDemoComponent implements OnDestroy {
             });
     }
 
+    /** Scans another document of the same type. */
     reset(): void {
+        this._clear();
+        this.capture('front');
+    }
+
+    private _clear(): void {
         this._request?.unsubscribe();
         this.front.set('');
         this.back.set('');
         this.liveness.set(null);
         this.reading.set(null);
         this.barcode.set(null);
-        this.capture('front');
     }
 
     private _once<T>(done: Outcome<T> | null, request: () => Observable<T | null>): Observable<Outcome<T>> {

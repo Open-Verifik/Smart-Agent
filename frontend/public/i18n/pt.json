@@ -11417,7 +11417,8 @@
             "data": {
                 "eyebrow": "Leitura",
                 "title": "Dados lidos do documento",
-                "empty": "Não conseguimos ler os dados deste documento."
+                "empty": "Não conseguimos ler os dados deste documento.",
+                "wrongDocument": "Este não parece ser o documento que você escolheu ({{document}}). Confira os dados abaixo."
             },
             "fields": {
                 "fullName": "Nome completo",
@@ -11431,6 +11432,25 @@
                 "expirationDate": "Vence em",
                 "issueDate": "Emitido em",
                 "bloodType": "Tipo sanguíneo"
+            },
+            "stepDocument": "Documento",
+            "choose": {
+                "title": "Qual documento você vai escanear?",
+                "help": "Escolha para lermos com o modelo certo.",
+                "loading": "Carregando os documentos…",
+                "country": "País",
+                "countryPlaceholder": "Escolha um país",
+                "documents": "Documentos",
+                "other": "Meu documento não está na lista",
+                "otherHelp": "Vamos ler sem modelo.",
+                "otherChosen": "Outro documento",
+                "change": "Trocar",
+                "kind": {
+                    "government_id": "Documento de identidade",
+                    "passport": "Passaporte",
+                    "license": "Carteira de motorista"
+                },
+                "continue": "Continuar"
             }
         },
         "humanidCreate": {

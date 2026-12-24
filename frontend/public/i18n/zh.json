@@ -11417,7 +11417,8 @@
             "data": {
                 "eyebrow": "读取",
                 "title": "从证件读取的信息",
-                "empty": "无法读取此证件的信息。"
+                "empty": "无法读取此证件的信息。",
+                "wrongDocument": "这似乎不是您选择的证件（{{document}}）。请检查下面的信息。"
             },
             "fields": {
                 "fullName": "全名",
@@ -11431,6 +11432,25 @@
                 "expirationDate": "有效期至",
                 "issueDate": "签发日期",
                 "bloodType": "血型"
+            },
+            "stepDocument": "证件",
+            "choose": {
+                "title": "您要扫描哪种证件？",
+                "help": "选择证件，以便我们使用正确的模板读取。",
+                "loading": "正在加载证件列表…",
+                "country": "国家",
+                "countryPlaceholder": "选择国家",
+                "documents": "证件",
+                "other": "列表中没有我的证件",
+                "otherHelp": "我们将不使用模板读取。",
+                "otherChosen": "其他证件",
+                "change": "更换",
+                "kind": {
+                    "government_id": "身份证",
+                    "passport": "护照",
+                    "license": "驾驶证"
+                },
+                "continue": "继续"
             }
         },
         "humanidCreate": {

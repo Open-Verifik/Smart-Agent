@@ -11779,7 +11779,8 @@
             "data": {
                 "eyebrow": "Lectura",
                 "title": "Datos leídos del documento",
-                "empty": "No pudimos leer los datos de este documento."
+                "empty": "No pudimos leer los datos de este documento.",
+                "wrongDocument": "Este no parece el documento que elegiste ({{document}}). Revisa los datos de abajo."
             },
             "fields": {
                 "fullName": "Nombre completo",
@@ -11793,6 +11794,25 @@
                 "expirationDate": "Vence",
                 "issueDate": "Expedido",
                 "bloodType": "Tipo de sangre"
+            },
+            "stepDocument": "Documento",
+            "choose": {
+                "title": "¿Qué documento vas a escanear?",
+                "help": "Elígelo para leerlo con la plantilla correcta.",
+                "loading": "Cargando los documentos…",
+                "country": "País",
+                "countryPlaceholder": "Elige un país",
+                "documents": "Documentos",
+                "other": "Mi documento no está en la lista",
+                "otherHelp": "Lo leeremos sin plantilla.",
+                "otherChosen": "Otro documento",
+                "change": "Cambiar",
+                "kind": {
+                    "government_id": "Documento de identidad",
+                    "passport": "Pasaporte",
+                    "license": "Licencia de conducción"
+                },
+                "continue": "Continuar"
             }
         },
         "humanidCreate": {

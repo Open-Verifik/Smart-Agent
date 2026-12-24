@@ -6,6 +6,13 @@ export type SidesVerdict = 'match' | 'mismatch' | 'unreadable' | 'unsupported';
 
 export type DocumentField = { key: string; value: string };
 
+/** The kinds of document a person carries, in the order they are offered. */
+export const DOCUMENT_KINDS = ['government_id', 'passport', 'license'] as const;
+export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
+
+/** A document the person can say they are scanning. */
+export type DocumentChoice = { name: string; code: string; country: string; category: DocumentKind };
+
 const CEDULA_CODES = new Set(['CC', 'CO:1993_CC', 'CO:DIGITAL_CC']);
 
 /** The fields shown first, in this order. Anything else the scan read follows. */
@@ -45,6 +52,26 @@ export const isColombianCedula = (scan: ScanResult | null): boolean => {
     return /C[EÉ]DULA/.test(kind) && /\bCOL?\b|COLOMBIA/.test(place);
 };
 
+/** Whether the document the person chose is a Colombian cédula. */
+export const isCedulaCode = (code: string | undefined): boolean => CEDULA_CODES.has(`${code ?? ''}`.trim().toUpperCase());
+
+/** The countries that have documents, in alphabetical order. */
+export const documentCountries = (choices: DocumentChoice[]): string[] =>
+    [...new Set(choices.map((choice) => choice.country?.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
+/** The documents of one country, identity cards first, without repeated names. */
+export const documentsOfCountry = (choices: DocumentChoice[], country: string): DocumentChoice[] => {
+    const seen = new Set<string>();
+
+    return choices
+        .filter((choice) => choice.country?.trim() === country && choice.code && DOCUMENT_KINDS.includes(choice.category))
+        .sort(
+            (a, b) =>
+                DOCUMENT_KINDS.indexOf(a.category) - DOCUMENT_KINDS.indexOf(b.category) || a.name.localeCompare(b.name)
+        )
+        .filter((choice) => !seen.has(choice.code) && Boolean(seen.add(choice.code)));
+};
+
 /** The front data the barcode is compared with. */
 export const frontDataForBarcode = (
     scan: ScanResult | null
@@ -63,8 +90,8 @@ export const frontDataForBarcode = (
  * A barcode that confirms the front means one document. One that disagrees means two documents, or
  * an altered front. Anything else is not a verdict.
  */
-export const sidesVerdict = (scan: ScanResult | null, barcode: CedulaBarcodeValidation | null): SidesVerdict => {
-    if (!isColombianCedula(scan)) return 'unsupported';
+export const sidesVerdict = (isCedula: boolean, barcode: CedulaBarcodeValidation | null): SidesVerdict => {
+    if (!isCedula) return 'unsupported';
     if (barcode?.verdict === 'confirmed') return 'match';
     if (barcode?.verdict === 'mismatch') return 'mismatch';
 
