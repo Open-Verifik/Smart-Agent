@@ -22,14 +22,18 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { UserService } from 'app/core/user/user.service';
 import { Subject, catchError, debounceTime, of, switchMap } from 'rxjs';
 import {
+    DEFAULT_SYSTEM_REPORT_DESIGN,
     ReportRenderMode,
     SampleReportData,
     SmartReportService,
     SmartReportTemplate,
+    SYSTEM_REPORT_DESIGNS,
     SystemReportBranding,
+    SystemReportDesign,
     WhiteLabelEntitlement,
     defaultSystemBranding,
 } from '../smart-report.service';
+import { ReportDesignPickerComponent } from './report-design-picker.component';
 
 const MAX_LOGO_BYTES = 400 * 1024;
 const ALLOWED_LOGO_TYPES = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp']);
@@ -43,7 +47,7 @@ const SAFE_HEX_RE = /^#[0-9a-fA-F]{6}$/;
 @Component({
     selector: 'system-dossier-studio',
     standalone: true,
-    imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule, RouterModule, TranslocoModule],
+    imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule, RouterModule, TranslocoModule, ReportDesignPickerComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './system-dossier-studio.component.html',
 })
@@ -84,6 +88,10 @@ export class SystemDossierStudioComponent implements OnInit {
     readonly previewLoading = signal<boolean>(false);
     readonly previewError = signal<string | null>(null);
     readonly logoError = signal<string | null>(null);
+    readonly designs = signal<SystemReportDesign[]>([]);
+    readonly design = computed<SystemReportDesign>(() => this.branding().design ?? DEFAULT_SYSTEM_REPORT_DESIGN);
+    /** The shared designs decide by themselves whether to show the score, so the switch is only for the older look. */
+    readonly showTrustScoreToggle = computed<boolean>(() => this.designs().length === 0 || this.design() === 'dossier');
     readonly entitlement = signal<WhiteLabelEntitlement>({
         included: false,
         addonUsd: 1.0,
@@ -151,6 +159,7 @@ export class SystemDossierStudioComponent implements OnInit {
                 this.previewLoading.set(false);
                 if (!result) return;
                 this.previewHtml.set(result.html || '');
+                this.designs.set(SYSTEM_REPORT_DESIGNS.filter((design) => result.designs?.includes(design)));
                 if (result.whiteLabel) {
                     this.entitlement.set(result.whiteLabel);
                 }
