@@ -14508,6 +14508,25 @@
         "accentColor": "Accent color",
         "contactEmail": "Contact email",
         "contactWhatsapp": "WhatsApp / phone",
+        "designTitle": "Report design",
+        "designs": {
+            "classic": {
+                "name": "Classic",
+                "hint": "One table with every source"
+            },
+            "visual": {
+                "name": "Visual",
+                "hint": "Numbers, colours and cards"
+            },
+            "score": {
+                "name": "Score",
+                "hint": "A score first and the data in tables"
+            },
+            "dossier": {
+                "name": "Previous",
+                "hint": "The look you had before"
+            }
+        },
         "includeTrustScore": "Include Trust Score summary",
         "insufficientCredits": "Insufficient balance: you have ${{balance}} USD and need ${{required}} USD to run this report with white-label branding.",
         "addCredits": "Add Credits",
