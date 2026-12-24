@@ -202,6 +202,7 @@ import {
 } from './visita-guide-pipeline.service';
 import { getAppFeatureCatalogCopy } from '../../postman/postman-endpoint-copy.util';
 import { visitaEndpointTooltipDetails } from './visita-guide-endpoint-tooltip.util';
+import { curatedPackCodes } from './simple-endpoint-packs.util';
 import { GuideTemplateChoice, VisitaGuideStateService } from './visita-guide-state.service';
 import {
     clearScratchDraft,
@@ -1240,9 +1241,11 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         const entities = this.entities();
         const query = this.endpointSearchQuery().trim().toLowerCase();
         const paramFilters = this.requiredParamFilters();
+        const packCodes = curatedPackCodes(this.countryNames(), entities);
         return this.countryFilteredFeatures().filter((feature) => {
             const group = featureGroup(feature);
-            if (entities.length && group !== 'other' && !entities.includes(group as GuideEntity)) return false;
+            const inEntity = !entities.length || group === 'other' || entities.includes(group as GuideEntity);
+            if (!inEntity && !packCodes.has(feature.code)) return false;
             if (!matchesRequiredParamFilters(feature, paramFilters)) return false;
             if (!query) return true;
             const blob = `${this.featureDisplayName(feature)} ${feature.name ?? ''} ${feature.code ?? ''} ${feature.url ?? ''} ${feature.description ?? ''}`.toLowerCase();

@@ -68,7 +68,7 @@ export interface SimpleTierCard {
 }
 
 export interface SimplePackCatalog {
-    mode: 'co_citizen' | 'dynamic';
+    mode: 'co_citizen' | 'curated' | 'dynamic';
     showUseCases: boolean;
     useCases: readonly SimpleUseCase[];
     blocks: SimpleBlockGroup[];
@@ -527,23 +527,6 @@ const dedupeFeatures = (features: readonly AppFeature[]): AppFeature[] => {
     return out;
 };
 
-const isColombiaCountry = (value: string): boolean => {
-    const normalized = value.trim().toLowerCase();
-    return normalized === 'co' || normalized === 'colombia';
-};
-
-const isColombiaCitizenContext = (
-    countries: readonly string[],
-    entities: readonly GuideEntity[]
-): boolean => {
-    const entityOk =
-        entities.length === 0 || (entities.length === 1 && entities[0] === 'citizen');
-    if (!entityOk) return false;
-    const nonEmptyCountries = countries.map((c) => c.trim()).filter(Boolean);
-    if (!nonEmptyCountries.length) return true;
-    return nonEmptyCountries.length === 1 && isColombiaCountry(nonEmptyCountries[0]);
-};
-
 const resolveBlockSpecs = (
     specs: readonly CuratedBlockSpec[],
     availableFeatures: readonly AppFeature[]
@@ -584,6 +567,496 @@ const resolveBlockSpecs = (
         });
     }
     return blocks;
+};
+
+type TierCopy = { badge: LocalizedText; name: LocalizedText; description: LocalizedText };
+
+/** Hand-picked packs for one country and one kind of check. */
+interface CuratedPackSpec {
+    mode: 'co_citizen' | 'curated';
+    countries: readonly string[];
+    entity: GuideEntity;
+    blocks: readonly CuratedBlockSpec[];
+    tierBlockIds: Partial<Record<SimpleTierId, readonly string[]>>;
+    tierCopy: Partial<Record<SimpleTierId, TierCopy>>;
+    useCases: readonly SimpleUseCase[];
+}
+
+/**
+ * Same sources as the vehicle reports of reports.verifik.co. Everything else for vehicles
+ * (taxis, licences, dangerous goods) stays in the advanced board.
+ */
+const CO_VEHICLE_PACK: CuratedPackSpec = {
+    mode: 'curated',
+    countries: ['co', 'colombia'],
+    entity: 'vehicle',
+    useCases: [],
+    blocks: [
+        {
+            id: 'vehicle_registry',
+            label: { es: 'Datos del vehículo (RUNT)', en: 'Vehicle Record (RUNT)' },
+            description: {
+                es: 'Características, estado, SOAT, revisión técnica, prendas y limitaciones.',
+                en: 'Specifications, status, SOAT insurance, inspection, liens and restrictions.',
+            },
+            required: true,
+            slots: ['colombia_api_vehicle_complete_by_plate'],
+        },
+        {
+            id: 'traffic_fines',
+            label: { es: 'Multas del vehículo y del dueño (SIMIT)', en: 'Vehicle & Owner Fines (SIMIT)' },
+            description: {
+                es: 'Comparendos por placa y por documento, acuerdos de pago y resoluciones.',
+                en: 'Tickets by plate and by ID, payment agreements and resolutions.',
+            },
+            required: false,
+            slots: [
+                'colombia_api_simit_plate',
+                'colombia_api_simit_complete',
+                'colombia_api_simit_agreements',
+                'colombia_api_simit_resolutions',
+            ],
+        },
+        {
+            id: 'bogota_records',
+            label: { es: 'Bogotá: accidentes, multas e impuestos', en: 'Bogotá: Accidents, Fines & Taxes' },
+            description: {
+                es: 'Secretaría de Movilidad y Secretaría de Hacienda.',
+                en: 'City mobility and tax offices.',
+            },
+            required: false,
+            slots: [
+                'colombia_api_vehicle_accidentality_bogota',
+                'colombia_api_vehicle_fines_bogota',
+                'colombia_api_vehicle_tax',
+            ],
+        },
+        {
+            id: 'medellin_fines',
+            label: { es: 'Medellín: multas', en: 'Medellín: Fines' },
+            description: {
+                es: 'Comparendos en la Secretaría de Movilidad de Medellín.',
+                en: 'Tickets at the Medellín mobility office.',
+            },
+            required: false,
+            slots: ['colombia_api_vehicle_fines_medellin'],
+        },
+        {
+            id: 'claims_value',
+            label: { es: 'Siniestros y valor comercial', en: 'Claims & Market Value' },
+            description: {
+                es: 'Siniestros y precio de Fasecolda, y avalúo oficial SIBGA.',
+                en: 'Fasecolda claims and price, and the official SIBGA valuation.',
+            },
+            required: false,
+            slots: [
+                'colombia_api_vehicle_sinister_fasecolda_by_plate',
+                'colombia_api_vehicle_valores_fasecolda_by_plate',
+                'colombia_api_vehicle_valuation_sibga',
+            ],
+        },
+        {
+            id: 'owner_history',
+            label: { es: 'Historial de propietarios (RUNT)', en: 'Ownership History (RUNT)' },
+            description: {
+                es: 'Dueño actual y dueños anteriores del vehículo.',
+                en: 'Current and previous owners of the vehicle.',
+            },
+            required: false,
+            // Two codes for the same lookup: never charge both.
+            slots: [['colombia_api_runt_owners', 'colombia_api_vehicle_owners']],
+        },
+    ],
+    tierBlockIds: {
+        basic: ['vehicle_registry'],
+        standard: ['vehicle_registry', 'traffic_fines', 'bogota_records', 'medellin_fines', 'claims_value'],
+        full: [
+            'vehicle_registry',
+            'traffic_fines',
+            'bogota_records',
+            'medellin_fines',
+            'claims_value',
+            'owner_history',
+        ],
+    },
+    tierCopy: {
+        basic: {
+            badge: { es: 'RÁPIDO', en: 'QUICK' },
+            name: { es: 'Básico · Datos del vehículo', en: 'Basic · Vehicle Record' },
+            description: {
+                es: 'Registro oficial en RUNT con la placa y el documento del dueño.',
+                en: 'Official RUNT record with the plate and the owner’s ID.',
+            },
+        },
+        standard: {
+            badge: { es: 'RECOMENDADO', en: 'RECOMMENDED' },
+            name: { es: 'Estándar · Compra de vehículo', en: 'Standard · Vehicle Purchase' },
+            description: {
+                es: 'RUNT, multas SIMIT, Bogotá, Medellín, siniestros Fasecolda y avalúo SIBGA.',
+                en: 'RUNT, SIMIT fines, Bogotá, Medellín, Fasecolda claims and SIBGA valuation.',
+            },
+        },
+        full: {
+            badge: { es: 'CON HISTORIAL', en: 'WITH HISTORY' },
+            name: { es: 'Completo · Historial de dueños', en: 'Full · Ownership History' },
+            description: {
+                es: 'Todo el Estándar más el historial de propietarios en RUNT.',
+                en: 'Everything in Standard plus the RUNT ownership history.',
+            },
+        },
+    },
+};
+
+const CO_COMPANY_PACK: CuratedPackSpec = {
+    mode: 'curated',
+    countries: ['co', 'colombia'],
+    entity: 'company',
+    useCases: [],
+    blocks: [
+        {
+            id: 'company_registry',
+            label: { es: 'Identificación tributaria (DIAN)', en: 'Tax Registration (DIAN)' },
+            description: {
+                es: 'Confirma que el NIT existe y a nombre de qué empresa está.',
+                en: 'Confirms that the NIT exists and which company it belongs to.',
+            },
+            required: true,
+            slots: ['colombia_api_dian'],
+        },
+        {
+            id: 'supplier_risk',
+            label: { es: 'Facturación y proveedores ficticios', en: 'Invoicing & Fictitious Suppliers' },
+            description: {
+                es: 'Si está habilitada para facturar y si la DIAN la reporta como proveedor ficticio.',
+                en: 'Whether it can issue invoices and whether DIAN lists it as a fictitious supplier.',
+            },
+            required: false,
+            slots: ['colombia_api_dian_invoicer', 'colombia_api_dian_proveedores_ficticios'],
+        },
+        {
+            id: 'financial_risk',
+            label: { es: 'Deudores morosos del Estado (BDME)', en: 'State Delinquent Debtors (BDME)' },
+            description: {
+                es: 'Reportes de deudas morosas con entidades públicas.',
+                en: 'Delinquent state debt filings.',
+            },
+            required: false,
+            slots: ['colombia_api_delinquent_debtors'],
+        },
+        {
+            id: 'supervision',
+            label: { es: 'Superintendencias', en: 'Supervisory Agencies' },
+            description: {
+                es: 'Supersociedades, concordatos de Superfinanciera y sanciones de Supersolidaria.',
+                en: 'Corporate, financial and solidarity-sector supervisors: status, insolvency and sanctions.',
+            },
+            required: false,
+            slots: [
+                'colombia_api_supersociedades_siis',
+                'colombia_api_superfinanciera_concordatos',
+                'colombia_api_supersolidaria_sanciones',
+            ],
+        },
+        {
+            id: 'chamber_of_commerce',
+            label: { es: 'Registro mercantil (RUES)', en: 'Chamber of Commerce (RUES)' },
+            description: {
+                es: 'Matrícula, estado y renovación. Pide además la categoría del registro.',
+                en: 'Registration, status and renewal. Also asks for the registry category.',
+            },
+            required: false,
+            slots: [['colombia_api_rues_full_v3', 'colombia_api_rues_v3']],
+        },
+    ],
+    tierBlockIds: {
+        basic: ['company_registry'],
+        standard: ['company_registry', 'supplier_risk', 'financial_risk'],
+        full: ['company_registry', 'supplier_risk', 'financial_risk', 'supervision'],
+    },
+    tierCopy: {
+        basic: {
+            badge: { es: 'RÁPIDO', en: 'QUICK' },
+            name: { es: 'Básico · NIT', en: 'Basic · Tax ID' },
+            description: {
+                es: 'Confirma en la DIAN que el NIT existe y su razón social.',
+                en: 'Confirms the NIT and legal name with DIAN.',
+            },
+        },
+        standard: {
+            badge: { es: 'RECOMENDADO', en: 'RECOMMENDED' },
+            name: { es: 'Estándar · Proveedores', en: 'Standard · Suppliers' },
+            description: {
+                es: 'DIAN, facturación, proveedores ficticios y deudores morosos del Estado.',
+                en: 'DIAN, invoicing, fictitious suppliers and state debtors.',
+            },
+        },
+        full: {
+            badge: { es: 'CUMPLIMIENTO', en: 'COMPLIANCE' },
+            name: { es: 'Completo · Cumplimiento', en: 'Full · Compliance' },
+            description: {
+                es: 'Todo el Estándar más Supersociedades, Superfinanciera y Supersolidaria.',
+                en: 'Everything in Standard plus the three supervisory agencies.',
+            },
+        },
+    },
+};
+
+/** Same sources as the Peruvian person reports of reports.verifik.co. */
+const PE_CITIZEN_PACK: CuratedPackSpec = {
+    mode: 'curated',
+    countries: ['pe', 'peru', 'perú'],
+    entity: 'citizen',
+    useCases: [],
+    blocks: [
+        {
+            id: 'identity_core',
+            label: { es: 'Identidad oficial (RENIEC)', en: 'Official Identity (RENIEC)' },
+            description: {
+                es: 'Confirma que el DNI existe y a nombre de quién está.',
+                en: 'Confirms that the DNI exists and whose name it is under.',
+            },
+            required: true,
+            // The extended lookup repeats the same person: one of them is enough.
+            slots: [['peru_identity_lookup_v3', 'peru_identity_extra_lookup_v3']],
+        },
+        {
+            id: 'driver_profile',
+            label: { es: 'Licencia de conducir (MTC)', en: 'Driver’s Licence (MTC)' },
+            description: {
+                es: 'Categoría, vencimiento y estado, y si tiene papeletas o sanciones.',
+                en: 'Class, expiry and status, and whether there are tickets or sanctions.',
+            },
+            required: false,
+            slots: ['peru_api_driver_license_lookup'],
+        },
+        {
+            id: 'politically_exposed',
+            label: { es: 'Personas expuestas políticamente (PEP Perú)', en: 'Politically Exposed Persons (Peru PEP)' },
+            description: {
+                es: 'Cargos públicos relevantes de hoy y de los últimos dos años.',
+                en: 'Relevant public positions held today or in the last two years.',
+            },
+            required: false,
+            slots: ['peru_api_pep'],
+        },
+        {
+            id: 'global_watchlists',
+            label: {
+                es: 'Listas globales (OFAC, ONU, INTERPOL, FBI, DEA, PEP)',
+                en: 'Global Watchlists (OFAC, UN, INTERPOL, FBI, DEA, PEP)',
+            },
+            description: {
+                es: 'Sanciones y personas buscadas, Banco Mundial y PEP de otros países.',
+                en: 'Sanctions and wanted persons, World Bank, and PEPs from other countries.',
+            },
+            required: false,
+            slots: [
+                'world_api_ofac',
+                'world_api_onu',
+                'world_api_interpol',
+                'world_api_fbi',
+                'world_api_dea',
+                'world_api_pep',
+                'world_api_world_bank',
+            ],
+        },
+        {
+            id: 'research_profile',
+            label: { es: 'Investigadores y grados (RENACYT)', en: 'Researchers & Degrees (RENACYT)' },
+            description: {
+                es: 'Solo cubre a quienes están en el registro nacional de investigadores.',
+                en: 'Only covers people in the national registry of researchers.',
+            },
+            required: false,
+            slots: ['peru_api_renacyt_education'],
+        },
+    ],
+    tierBlockIds: {
+        basic: ['identity_core'],
+        standard: ['identity_core', 'driver_profile', 'politically_exposed'],
+        full: ['identity_core', 'driver_profile', 'politically_exposed', 'global_watchlists'],
+    },
+    tierCopy: {
+        basic: {
+            badge: { es: 'RÁPIDO', en: 'QUICK' },
+            name: { es: 'Básico · Identidad', en: 'Basic · Identity' },
+            description: {
+                es: 'Confirma en RENIEC que el DNI existe y su titular.',
+                en: 'Confirms the DNI and its holder with RENIEC.',
+            },
+        },
+        standard: {
+            badge: { es: 'RECOMENDADO', en: 'RECOMMENDED' },
+            name: { es: 'Estándar · Contratación y alquiler', en: 'Standard · Hiring & Renting' },
+            description: {
+                es: 'Identidad, licencia de conducir y cargos públicos. No incluye antecedentes.',
+                en: 'Identity, driver’s licence and public positions. No criminal records.',
+            },
+        },
+        full: {
+            badge: { es: 'CUMPLIMIENTO', en: 'COMPLIANCE' },
+            name: { es: 'Completo · Cumplimiento y global', en: 'Full · Compliance & Global' },
+            description: {
+                es: 'Todo el Estándar más 7 listas globales. No incluye antecedentes.',
+                en: 'Everything in Standard plus 7 global lists. No criminal records.',
+            },
+        },
+    },
+};
+
+const PE_VEHICLE_PACK: CuratedPackSpec = {
+    mode: 'curated',
+    countries: ['pe', 'peru', 'perú'],
+    entity: 'vehicle',
+    useCases: [],
+    blocks: [
+        {
+            id: 'vehicle_registry',
+            label: { es: 'Datos del vehículo (SUNARP)', en: 'Vehicle Record (SUNARP)' },
+            description: {
+                es: 'Características y registro del vehículo por placa.',
+                en: 'Vehicle specifications and registration by plate.',
+            },
+            required: true,
+            slots: [['peru_api_vehicle_v3', 'peru_api_vehicle']],
+        },
+        {
+            id: 'insurance',
+            label: { es: 'Seguro obligatorio (SOAT)', en: 'Mandatory Insurance (SOAT)' },
+            description: {
+                es: 'Vigencia del SOAT y aseguradora.',
+                en: 'SOAT validity and insurer.',
+            },
+            required: false,
+            slots: ['peru_api_vehicle_soat'],
+        },
+        {
+            id: 'inspection_capture',
+            label: { es: 'Revisión técnica y orden de captura', en: 'Inspection & Capture Order' },
+            description: {
+                es: 'Revisión técnica vehicular y órdenes de captura del SAT de Lima.',
+                en: 'Technical inspection and SAT Lima capture orders.',
+            },
+            required: false,
+            slots: ['peru_api_vehicle_citv', 'peru_api_vehicle_sat_captura'],
+        },
+        {
+            id: 'taxi_permit',
+            label: { es: 'Permiso de taxi en Arequipa (SETARE)', en: 'Arequipa Taxi Permit (SETARE)' },
+            description: {
+                es: 'Solo para taxis registrados en Arequipa.',
+                en: 'Only for taxis registered in Arequipa.',
+            },
+            required: false,
+            slots: ['peru_api_vehicle_setare_arequipa'],
+        },
+    ],
+    tierBlockIds: {
+        basic: ['vehicle_registry'],
+        standard: ['vehicle_registry', 'insurance'],
+        full: ['vehicle_registry', 'insurance', 'inspection_capture'],
+    },
+    tierCopy: {
+        basic: {
+            badge: { es: 'RÁPIDO', en: 'QUICK' },
+            name: { es: 'Básico · Datos del vehículo', en: 'Basic · Vehicle Record' },
+            description: {
+                es: 'Registro del vehículo en SUNARP solo con la placa.',
+                en: 'SUNARP vehicle record with the plate only.',
+            },
+        },
+        standard: {
+            badge: { es: 'RECOMENDADO', en: 'RECOMMENDED' },
+            name: { es: 'Estándar · Compra de vehículo', en: 'Standard · Vehicle Purchase' },
+            description: {
+                es: 'SUNARP y SOAT solo con la placa.',
+                en: 'SUNARP and SOAT with the plate only.',
+            },
+        },
+        full: {
+            badge: { es: 'COMPLETO', en: 'FULL' },
+            name: { es: 'Completo · Revisión y captura', en: 'Full · Inspection & Capture' },
+            description: {
+                es: 'Todo el Estándar más revisión técnica y orden de captura.',
+                en: 'Everything in Standard plus inspection and capture orders.',
+            },
+        },
+    },
+};
+
+const CO_CITIZEN_PACK: CuratedPackSpec = {
+    mode: 'co_citizen',
+    countries: ['co', 'colombia'],
+    entity: 'citizen',
+    useCases: SIMPLE_USE_CASES,
+    blocks: CO_CITIZEN_BLOCK_SPECS,
+    tierBlockIds: CO_TIER_BLOCK_IDS,
+    tierCopy: CO_TIER_COPY,
+};
+
+const CURATED_PACKS: readonly CuratedPackSpec[] = [
+    CO_CITIZEN_PACK,
+    CO_VEHICLE_PACK,
+    CO_COMPANY_PACK,
+    PE_CITIZEN_PACK,
+    PE_VEHICLE_PACK,
+];
+
+/** With no country or kind of check chosen yet, the guide starts as a Colombian person. */
+const curatedPackFor = (
+    countries: readonly string[],
+    entities: readonly GuideEntity[]
+): CuratedPackSpec | null => {
+    const chosen = countries.map((country) => country.trim().toLowerCase()).filter(Boolean);
+    if (chosen.length > 1 || entities.length > 1) return null;
+    const country = chosen[0] ?? 'colombia';
+    const entity = entities[0] ?? 'citizen';
+    return CURATED_PACKS.find((pack) => pack.entity === entity && pack.countries.includes(country)) ?? null;
+};
+
+/**
+ * Sources the curated pack uses. A person report can use a source filed under vehicles
+ * (a driver's licence), so the kind-of-check filter must let these through.
+ */
+export const curatedPackCodes = (
+    countries: readonly string[],
+    entities: readonly GuideEntity[]
+): ReadonlySet<string> =>
+    new Set(curatedPackFor(countries, entities)?.blocks.flatMap((block) => block.slots.flat()) ?? []);
+
+const buildCuratedCatalog = (
+    pack: CuratedPackSpec,
+    availableFeatures: readonly AppFeature[]
+): SimplePackCatalog | null => {
+    const blocks = resolveBlockSpecs(pack.blocks, availableFeatures);
+    const byBlockId = new Map(blocks.map((block) => [block.id, block]));
+    if (pack.blocks.some((block) => block.required && !byBlockId.has(block.id))) return null;
+
+    const tiers: SimpleTierCard[] = [];
+    for (const tierId of ['basic', 'standard', 'full'] as const) {
+        const copy = pack.tierCopy[tierId];
+        if (!copy) continue;
+        const blockIds = (pack.tierBlockIds[tierId] ?? []).filter((id) => byBlockId.has(id));
+        const features = dedupeFeatures(blockIds.flatMap((id) => byBlockId.get(id)?.features ?? []));
+        // A source missing from this account can leave a pack equal to the smaller one.
+        if (features.length === (tiers.at(-1)?.features.length ?? 0)) continue;
+        tiers.push({
+            id: tierId,
+            ...copy,
+            blockIds,
+            features,
+            sourceCount: features.length,
+            estimatedUsd: sumEstimatedUsd(features),
+        });
+    }
+
+    return {
+        mode: pack.mode,
+        showUseCases: pack.useCases.length > 0,
+        useCases: pack.useCases,
+        blocks,
+        tiers,
+    };
 };
 
 const DYNAMIC_GLOBAL_WATCHLIST_SPECS: readonly CuratedBlockSpec[] = [
@@ -703,6 +1176,7 @@ const scoreCoreCandidate = (feature: AppFeature): number => {
     if (code.includes('identity') || code.includes('basic') || code.includes('lookup')) score += 3;
     if (code.includes('by_plate') || code.includes('complete')) score += 2;
     if (isLowFrictionDefaultFeature(feature)) score += 5;
+    if (/vehicle|vehiculo/.test(code) && !/driver|soat/.test(code)) score += 4;
     return score;
 };
 
@@ -855,12 +1329,11 @@ const buildDynamicCatalog = (
         },
     ];
 
-    const showUseCases = entities.length === 0 || entities.includes('citizen');
-
     return {
         mode: 'dynamic',
-        showUseCases,
-        useCases: showUseCases ? SIMPLE_USE_CASES : [],
+        // The use cases name Colombian sources, so they only go with the Colombian pack.
+        showUseCases: false,
+        useCases: [],
         blocks,
         tiers,
     };
@@ -875,46 +1348,16 @@ export const buildSimplePackCatalog = (options: {
     countries?: readonly string[];
     entities?: readonly GuideEntity[];
 }): SimplePackCatalog => {
-    const availableFeatures = options.availableFeatures.filter((feature) => Boolean(feature?._id));
+    const availableFeatures = options.availableFeatures.filter(
+        (feature) => Boolean(feature?._id) && feature.runnable !== false
+    );
     const countries = options.countries ?? [];
     const entities = options.entities ?? [];
 
-    if (isColombiaCitizenContext(countries, entities)) {
-        const blocks = resolveBlockSpecs(CO_CITIZEN_BLOCK_SPECS, availableFeatures);
-        if (blocks.length > 0) {
-            const byBlockId = new Map(blocks.map((block) => [block.id, block]));
-            const tiers: SimpleTierCard[] = (['basic', 'standard', 'full'] as const).map((tierId) => {
-                const activeBlockIds = CO_TIER_BLOCK_IDS[tierId].filter((id) => byBlockId.has(id));
-                const resolvedBlockIds = activeBlockIds.length
-                    ? activeBlockIds
-                    : blocks.slice(0, 1).map((block) => block.id);
-                const features = dedupeFeatures(
-                    resolvedBlockIds.flatMap((id) => byBlockId.get(id)?.features ?? [])
-                );
-                const copy = CO_TIER_COPY[tierId];
-                return {
-                    id: tierId,
-                    badge: copy.badge,
-                    name: copy.name,
-                    description: copy.description,
-                    blockIds: resolvedBlockIds,
-                    features,
-                    sourceCount: features.length,
-                    estimatedUsd: sumEstimatedUsd(features),
-                };
-            });
+    const pack = curatedPackFor(countries, entities);
+    const curated = pack ? buildCuratedCatalog(pack, availableFeatures) : null;
 
-            return {
-                mode: 'co_citizen',
-                showUseCases: true,
-                useCases: SIMPLE_USE_CASES,
-                blocks,
-                tiers,
-            };
-        }
-    }
-
-    return buildDynamicCatalog(availableFeatures, entities);
+    return curated ?? buildDynamicCatalog(availableFeatures, entities);
 };
 
 const findIdentitySourceNode = (
