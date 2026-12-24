@@ -10116,11 +10116,9 @@
             "title": "Démonstrations",
             "metaTitle": "Tableau de bord des démos",
             "metaDescription": "Authentification ancrée sur la présence humaine. Exécutez dans le navigateur les démos biométriques en direct de Verifik : correspondance faciale, vivacité et HumanID.",
-            "heroEyebrow": "Biométrie · Démos en direct",
-            "heroTitle": "Biométrie centralisée · Galerie faciale",
-            "heroBody": "Exécutez la correspondance faciale, l'inscription et la détection en direct dans le navigateur. La biométrie centralisée couvre la gestion de galerie faciale côté serveur et la recherche.",
-            "traditionalEyebrow": "Verifik · Galerie côté serveur",
-            "traditionalTitle": "Biométrie classique",
+            "heroEyebrow": "HumanID · Démos en direct",
+            "heroTitle": "Découvrez HumanID en action",
+            "heroBody": "Créez un HumanID à partir d'un visage en direct, ouvrez-le avec ce même visage et vérifiez que les personnes et les documents sont authentiques. Sans base centrale de visages.",
             "decentralizedEyebrow": "HumanAuthn · HumanID · v4",
             "decentralizedTitle": "Biométrie décentralisée · HumanAuthn",
             "decentralizedVersion": "v4",
@@ -10132,12 +10130,13 @@
             "pillSoc2": "Prêt SOC 2",
             "demoCta": "Lancer la démo",
             "sections": {
+                "humanId": "HumanID",
+                "presence": "Preuve de vie et documents",
+                "gallery": "Collections de visages",
                 "enroll": "Enrôlement",
-                "manage": "Gestion",
                 "search": "Recherche",
                 "detection": "Détection",
-                "comparison": "Comparaison",
-                "humanAuthn": "HumanID et preuve de vie"
+                "manage": "Gestion"
             },
             "demos": {
                 "create-collection": {
@@ -10210,6 +10209,11 @@
                     "title": "Détection de vivacité",
                     "description": "Prouvez qu'une vraie personne est devant la caméra, pas une photo, un masque ou une relecture."
                 },
+                "document-liveness": {
+                    "badge": "Nouveau",
+                    "title": "Scanner un document",
+                    "description": "Scannez une pièce d'identité avec la caméra et découvrez si elle est authentique, copiée, affichée sur un écran ou modifiée."
+                },
                 "humanid-create": {
                     "badge": "Chiffrer",
                     "title": "Créer un HumanID",
@@ -10235,6 +10239,11 @@
                     "title": "HumanID",
                     "description": "Capturez un visage en direct et authentifiez-vous avec une preuve HumanID décentralisée. Aucune base de visages centrale requise."
                 }
+            },
+            "sectionHelp": {
+                "humanId": "Transformez un visage en direct en identité chiffrée, puis ouvrez-la, partagez-la en QR code ou lisez ses données publiques.",
+                "presence": "Vérifiez que la personne et la pièce d'identité devant la caméra sont authentiques.",
+                "gallery": "Pour les projets qui enregistrent des personnes et effectuent des recherches parmi elles. HumanID n'a besoin de rien de tout cela."
             }
         },
         "common": {
@@ -11298,6 +11307,150 @@
                     "description": "Inspectez les métadonnées publiques d'une preuve avant de déchiffrer, sans envoyer d'image faciale.",
                     "badge": "POST"
                 }
+            }
+        },
+        "documentLiveness": {
+            "eyebrow": "Vivacité du document",
+            "title": "Scanner un document",
+            "subtitle": "Scannez une pièce d'identité avec votre caméra. Vérifiez qu'il s'agit d'un vrai document physique, lisez ses données et contrôlez que le recto et le verso vont ensemble.",
+            "stepScan": "Scan",
+            "stepResult": "Résultat",
+            "scanHelp": "Tenez la pièce dans le cadre. La photo est prise automatiquement.",
+            "reviewTitle": "La photo est-elle nette ?",
+            "reviewHelp": "Vérifiez que le document est entièrement visible et lisible.",
+            "methodAria": "Comment ajouter le document",
+            "tabCamera": "Caméra",
+            "tabUpload": "Importer",
+            "uploadTitle": "Choisissez une photo du document",
+            "uploadHint": "JPEG, PNG ou WebP",
+            "photoAlt": "Photo du document",
+            "processing": "Vérification du document…",
+            "retake": "Reprendre",
+            "check": "Vérifier le document",
+            "retry": "Réessayer",
+            "scanAnother": "Scanner un autre",
+            "foolTitle": "Essayez de le tromper",
+            "foolHelp": "Commencez par une vraie pièce d'identité, puis essayez l'un de ces cas.",
+            "billingNote": "Le contrôle d'authenticité porte sur le recto, avec les quatre vérifications, et il est facturé une fois par document. La lecture des données et la comparaison du code-barres sont des requêtes séparées. Le scan est conservé avec les scans de votre compte.",
+            "fool": {
+                "screen": "Scannez la pièce depuis un écran de téléphone ou d'ordinateur.",
+                "print": "Scannez une photocopie ou une impression couleur.",
+                "portrait": "Couvrez le portrait avec une autre photo.",
+                "edit": "Importez une photo dont un nom ou une date a été modifié."
+            },
+            "camera": {
+                "fitDocument": "Placez le document dans le cadre",
+                "moreLight": "Trouvez plus de lumière",
+                "avoidGlare": "Inclinez le document pour éviter le reflet",
+                "holdStill": "Ne bougez plus…",
+                "focusDocument": "Attendez la mise au point",
+                "takePhoto": "Prendre la photo",
+                "photoTaken": "Photo prise",
+                "starting": "Démarrage de la caméra…",
+                "blocked": "La caméra est bloquée",
+                "blockedHint": "Autorisez l'accès à la caméra dans votre navigateur ou importez une photo.",
+                "tryAgain": "Réessayer"
+            },
+            "errors": {
+                "title": "La vérification n'a pas abouti",
+                "failed": "Nous n'avons pas pu vérifier ce document. Réessayez dans un instant.",
+                "credits": "Vous n'avez pas assez de crédits pour cette vérification.",
+                "unreadable": "Impossible d'ouvrir ce fichier. Utilisez une photo JPEG, PNG ou WebP."
+            },
+            "relatedDocs": {
+                "0": {
+                    "title": "Vivacité du document",
+                    "description": "Ce que recherchent les quatre contrôles et quand les utiliser.",
+                    "badge": "Guide"
+                },
+                "1": {
+                    "title": "Scores et rapport d'analyse",
+                    "description": "Comment lire les scores, la sensibilité et la recommandation.",
+                    "badge": "Guide"
+                },
+                "2": {
+                    "title": "Créer un contrôle de vivacité de document",
+                    "description": "Envoyez la photo d'un document et recevez le résultat via l'API.",
+                    "badge": "POST"
+                }
+            },
+            "scanFrontTitle": "Scannez le recto",
+            "scanBackTitle": "Scannez le verso",
+            "front": "Recto",
+            "back": "Verso",
+            "reviewTitleBoth": "Les deux photos sont-elles nettes ?",
+            "addBack": "Ajouter le verso",
+            "skipBack": "Continuer sans le verso",
+            "checkBoth": "Vérifier les deux faces",
+            "keepPhoto": "Garder la photo actuelle",
+            "retakeBack": "Reprendre le verso",
+            "sides": {
+                "eyebrow": "Recto et verso",
+                "field": "Champ",
+                "barcode": "Code-barres",
+                "differs": "différent",
+                "match": {
+                    "title": "Le recto et le verso correspondent",
+                    "help": "Le code-barres du verso contient les mêmes données que le recto."
+                },
+                "mismatch": {
+                    "title": "Le recto et le verso ne correspondent pas",
+                    "help": "Le code-barres du verso contient d'autres données. Ce sont deux documents, ou le recto a été modifié."
+                },
+                "unreadable": {
+                    "title": "Nous n'avons pas pu lire le code-barres",
+                    "help": "Reprenez le verso avec le code-barres net, entier et sans reflet."
+                },
+                "unsupported": {
+                    "title": "Pas de comparaison pour ce document",
+                    "help": "Le recto et le verso sont comparés sur les cédulas colombiennes, grâce au code-barres du verso."
+                },
+                "noBack": {
+                    "title": "Le verso n'a pas été ajouté",
+                    "help": "Ajoutez le verso pour le comparer au recto."
+                },
+                "failed": {
+                    "title": "La comparaison n'a pas abouti",
+                    "help": "Il nous faut les données du recto et le code-barres pour les comparer."
+                }
+            },
+            "data": {
+                "eyebrow": "Lecture",
+                "title": "Données lues sur le document",
+                "empty": "Nous n'avons pas pu lire les données de ce document.",
+                "wrongDocument": "Ce document ne ressemble pas à celui que vous avez choisi ({{document}}). Vérifiez les données ci-dessous."
+            },
+            "fields": {
+                "fullName": "Nom complet",
+                "firstName": "Prénoms",
+                "lastName": "Noms",
+                "documentNumber": "Numéro du document",
+                "dateOfBirth": "Date de naissance",
+                "gender": "Sexe",
+                "nationality": "Nationalité",
+                "country": "Pays",
+                "expirationDate": "Expire le",
+                "issueDate": "Délivré le",
+                "bloodType": "Groupe sanguin"
+            },
+            "stepDocument": "Document",
+            "choose": {
+                "title": "Quel document scannez-vous ?",
+                "help": "Choisissez-le pour que nous le lisions avec le bon modèle.",
+                "loading": "Chargement des documents…",
+                "country": "Pays",
+                "countryPlaceholder": "Choisissez un pays",
+                "documents": "Documents",
+                "other": "Mon document n'est pas dans la liste",
+                "otherHelp": "Nous le lirons sans modèle.",
+                "otherChosen": "Autre document",
+                "change": "Changer",
+                "kind": {
+                    "government_id": "Carte d'identité",
+                    "passport": "Passeport",
+                    "license": "Permis de conduire"
+                },
+                "continue": "Continuer"
             }
         },
         "humanidCreate": {

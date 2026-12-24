@@ -10420,11 +10420,9 @@
             "title": "Demos",
             "metaTitle": "Demo Dashboard",
             "metaDescription": "Authentication anchored to human presence. Run Verifik's live biometric demos for face match, liveness, and HumanID in the browser.",
-            "heroEyebrow": "Biometrics · Live demos",
-            "heroTitle": "Zero-Gallery Biometrics · HumanID & 1:1 Face Match",
-            "heroBody": "Run live 3D liveness checks, encrypted HumanID credentials, and 1:1 face comparisons in the browser without storing centralized face galleries.",
-            "traditionalEyebrow": "Verifik · HumanAuthn & Biometric Engine",
-            "traditionalTitle": "Face Verification & HumanID",
+            "heroEyebrow": "HumanID · Live demos",
+            "heroTitle": "See HumanID in action",
+            "heroBody": "Create a HumanID from a live face, open it with that same face, and check that people and documents are real. No central face database needed.",
             "decentralizedEyebrow": "HumanAuthn · HumanID · v4",
             "decentralizedTitle": "Decentralized Biometrics · HumanAuthn",
             "decentralizedVersion": "v4",
@@ -10436,12 +10434,13 @@
             "pillSoc2": "SOC 2 Ready",
             "demoCta": "Run demo",
             "sections": {
-                "humanAuthn": "HumanID & Liveness",
+                "humanId": "HumanID",
+                "presence": "Liveness and documents",
+                "gallery": "Face collections",
                 "enroll": "Enroll",
-                "manage": "Manage",
                 "search": "Search",
                 "detection": "Detection",
-                "comparison": "1:1 Face Comparison & Detection"
+                "manage": "Manage"
             },
             "demos": {
                 "create-collection": {
@@ -10514,6 +10513,11 @@
                     "title": "Liveness Detection",
                     "description": "Show that a real person is in front of the camera, not a photo, mask, or replay."
                 },
+                "document-liveness": {
+                    "badge": "New",
+                    "title": "Scan a Document",
+                    "description": "Scan an ID with your camera and find out if it is the real thing, a copy, a screen or an edited image."
+                },
                 "humanid": {
                     "badge": "HumanID",
                     "title": "HumanID",
@@ -10539,6 +10543,11 @@
                     "title": "Preview HumanID",
                     "description": "Inspect the public metadata inside a HumanID string without a face image or extra credentials."
                 }
+            },
+            "sectionHelp": {
+                "humanId": "Turn a live face into an encrypted identity, then open it, share it as a QR code or read its public data.",
+                "presence": "Check that the person and the ID in front of the camera are real.",
+                "gallery": "For projects that store enrolled people and search among them. HumanID doesn't need any of this."
             }
         },
         "common": {
@@ -11660,6 +11669,150 @@
                     "description": "Inspect public metadata from a proof before you decrypt, without sending a face image.",
                     "badge": "POST"
                 }
+            }
+        },
+        "documentLiveness": {
+            "eyebrow": "Document liveness",
+            "title": "Scan a document",
+            "subtitle": "Scan an ID with your camera. Find out if it is a real, physical document, read its data and check that the front and the back belong together.",
+            "stepScan": "Scan",
+            "stepResult": "Result",
+            "scanHelp": "Hold the ID inside the frame. The photo is taken automatically.",
+            "reviewTitle": "Is the photo clear?",
+            "reviewHelp": "Check that the whole document is visible and easy to read.",
+            "methodAria": "How to add the document",
+            "tabCamera": "Camera",
+            "tabUpload": "Upload",
+            "uploadTitle": "Choose a photo of the document",
+            "uploadHint": "JPEG, PNG or WebP",
+            "photoAlt": "Photo of the document",
+            "processing": "Checking the document…",
+            "retake": "Retake",
+            "check": "Check document",
+            "retry": "Try again",
+            "scanAnother": "Scan another",
+            "foolTitle": "Try to fool it",
+            "foolHelp": "Run a real ID first, then try one of these.",
+            "billingNote": "Liveness runs on the front, with all four checks, and is charged once per document. Reading the data and comparing the barcode are separate requests. The scan is kept with your account's scans.",
+            "fool": {
+                "screen": "Scan the ID from a phone or computer screen.",
+                "print": "Scan a photocopy or a color print.",
+                "portrait": "Cover the portrait with another photo.",
+                "edit": "Upload a photo with a name or date edited."
+            },
+            "camera": {
+                "fitDocument": "Fit the document inside the frame",
+                "moreLight": "Find more light",
+                "avoidGlare": "Tilt the document to avoid the reflection",
+                "holdStill": "Hold still…",
+                "focusDocument": "Wait for the camera to focus",
+                "takePhoto": "Take photo",
+                "photoTaken": "Photo taken",
+                "starting": "Starting the camera…",
+                "blocked": "The camera is blocked",
+                "blockedHint": "Allow camera access in your browser, or upload a photo instead.",
+                "tryAgain": "Try again"
+            },
+            "errors": {
+                "title": "The check didn't finish",
+                "failed": "We couldn't check this document. Try again in a moment.",
+                "credits": "You don't have enough credits for this check.",
+                "unreadable": "We couldn't open that file. Use a JPEG, PNG or WebP photo."
+            },
+            "relatedDocs": {
+                "0": {
+                    "title": "Document liveness",
+                    "description": "What the four checks look for and when to use them.",
+                    "badge": "Guide"
+                },
+                "1": {
+                    "title": "Scores and forensic report",
+                    "description": "How to read the scores, the sensitivity and the recommendation.",
+                    "badge": "Guide"
+                },
+                "2": {
+                    "title": "Create a document liveness check",
+                    "description": "Send a document photo and get the result from the API.",
+                    "badge": "POST"
+                }
+            },
+            "scanFrontTitle": "Scan the front",
+            "scanBackTitle": "Scan the back",
+            "front": "Front",
+            "back": "Back",
+            "reviewTitleBoth": "Are both photos clear?",
+            "addBack": "Add the back",
+            "skipBack": "Continue without the back",
+            "checkBoth": "Check both sides",
+            "keepPhoto": "Keep the photo I have",
+            "retakeBack": "Retake the back",
+            "sides": {
+                "eyebrow": "Front and back",
+                "field": "Field",
+                "barcode": "Barcode",
+                "differs": "different",
+                "match": {
+                    "title": "Front and back match",
+                    "help": "The barcode on the back carries the same data as the front."
+                },
+                "mismatch": {
+                    "title": "Front and back don't match",
+                    "help": "The barcode on the back has different data. These are two documents, or the front was altered."
+                },
+                "unreadable": {
+                    "title": "We couldn't read the barcode",
+                    "help": "Retake the back with the barcode sharp, complete and without reflections."
+                },
+                "unsupported": {
+                    "title": "Not compared for this document",
+                    "help": "Front and back are compared on Colombian cédulas, using the barcode on the back."
+                },
+                "noBack": {
+                    "title": "The back wasn't added",
+                    "help": "Add the back to compare it with the front."
+                },
+                "failed": {
+                    "title": "The comparison didn't finish",
+                    "help": "We need the data of the front and the barcode to compare them."
+                }
+            },
+            "data": {
+                "eyebrow": "Reading",
+                "title": "Data read from the document",
+                "empty": "We couldn't read the data of this document.",
+                "wrongDocument": "This doesn't look like the document you chose ({{document}}). Check the data below."
+            },
+            "fields": {
+                "fullName": "Full name",
+                "firstName": "First names",
+                "lastName": "Last names",
+                "documentNumber": "Document number",
+                "dateOfBirth": "Date of birth",
+                "gender": "Sex",
+                "nationality": "Nationality",
+                "country": "Country",
+                "expirationDate": "Expires",
+                "issueDate": "Issued",
+                "bloodType": "Blood type"
+            },
+            "stepDocument": "Document",
+            "choose": {
+                "title": "Which document are you scanning?",
+                "help": "Choose it so we read it with the right template.",
+                "loading": "Loading the documents…",
+                "country": "Country",
+                "countryPlaceholder": "Choose a country",
+                "documents": "Documents",
+                "other": "My document isn't listed",
+                "otherHelp": "We'll read it without a template.",
+                "otherChosen": "Another document",
+                "change": "Change",
+                "kind": {
+                    "government_id": "Identity card",
+                    "passport": "Passport",
+                    "license": "Driver's license"
+                },
+                "continue": "Continue"
             }
         },
         "humanidCreate": {
