@@ -14776,5 +14776,37 @@
             "freePeople": "personas gratis/mes en SmartAccess",
             "extraPeople": "luego {{price}} cada una"
         }
+    },
+    "readyBlocks": {
+        "menu": "Bloques del informe",
+        "menuHint": "Agregar un bloque ya hecho: resumen, puntaje, temas, fuentes o código de verificación",
+        "kind": {
+            "findings": "Resumen y puntos por revisar",
+            "score": "Puntaje",
+            "themeCards": "Resultado por tema",
+            "sourceTables": "Resultado de cada fuente",
+            "verification": "Código de verificación con QR"
+        },
+        "loading": "Cargando bloque…",
+        "failed": "No se pudo mostrar este bloque.",
+        "fill": "Fondo del bloque",
+        "accent": "Color de acento",
+        "title": "Título del bloque",
+        "flag": {
+            "showTitle": "Título",
+            "showDetails": "Detalles",
+            "showMeaning": "Qué significa",
+            "showQr": "QR"
+        },
+        "flagHint": {
+            "showTitle": "Mostrar el título del bloque",
+            "showDetails": "Mostrar los datos que entregó cada fuente",
+            "showMeaning": "Explicar qué significa cada punto",
+            "showQr": "Mostrar el código QR junto al código"
+        },
+        "gauge": "Medidor",
+        "gaugeHint": "Mostrar el puntaje con medidor o solo con el número",
+        "columns": "Columnas",
+        "columnsHint": "Tarjetas por fila"
     }
 }

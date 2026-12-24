@@ -14823,5 +14823,37 @@
             "freePeople": "명까지 SmartAccess 매달 무료",
             "extraPeople": "이후 1명당 {{price}}"
         }
+    },
+    "readyBlocks": {
+        "menu": "보고서 블록",
+        "menuHint": "미리 만들어진 블록 추가: 요약, 점수, 주제, 출처 또는 확인 코드",
+        "kind": {
+            "findings": "요약 및 검토할 항목",
+            "score": "점수",
+            "themeCards": "주제별 결과",
+            "sourceTables": "출처별 결과",
+            "verification": "확인 코드(QR 포함)"
+        },
+        "loading": "블록 불러오는 중…",
+        "failed": "이 블록을 표시할 수 없습니다.",
+        "fill": "블록 배경",
+        "accent": "강조 색상",
+        "title": "블록 제목",
+        "flag": {
+            "showTitle": "제목",
+            "showDetails": "세부 정보",
+            "showMeaning": "의미",
+            "showQr": "QR"
+        },
+        "flagHint": {
+            "showTitle": "블록 제목 표시",
+            "showDetails": "각 출처가 반환한 데이터 표시",
+            "showMeaning": "각 항목의 의미 설명",
+            "showQr": "코드 옆에 QR 코드 표시"
+        },
+        "gauge": "게이지",
+        "gaugeHint": "점수를 게이지와 함께 또는 숫자만 표시",
+        "columns": "열",
+        "columnsHint": "한 줄의 카드 수"
     }
 }

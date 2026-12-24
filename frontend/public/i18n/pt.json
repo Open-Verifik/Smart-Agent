@@ -14823,5 +14823,37 @@
             "freePeople": "pessoas grátis/mês no SmartAccess",
             "extraPeople": "depois {{price}} cada"
         }
+    },
+    "readyBlocks": {
+        "menu": "Blocos do relatório",
+        "menuHint": "Adicionar um bloco pronto: resumo, pontuação, temas, fontes ou código de verificação",
+        "kind": {
+            "findings": "Resumo e pontos a revisar",
+            "score": "Pontuação",
+            "themeCards": "Resultado por tema",
+            "sourceTables": "Resultado de cada fonte",
+            "verification": "Código de verificação com QR"
+        },
+        "loading": "Carregando bloco…",
+        "failed": "Não foi possível mostrar este bloco.",
+        "fill": "Fundo do bloco",
+        "accent": "Cor de destaque",
+        "title": "Título do bloco",
+        "flag": {
+            "showTitle": "Título",
+            "showDetails": "Detalhes",
+            "showMeaning": "O que significa",
+            "showQr": "QR"
+        },
+        "flagHint": {
+            "showTitle": "Mostrar o título do bloco",
+            "showDetails": "Mostrar os dados que cada fonte retornou",
+            "showMeaning": "Explicar o que cada ponto significa",
+            "showQr": "Mostrar o código QR ao lado do código"
+        },
+        "gauge": "Medidor",
+        "gaugeHint": "Mostrar a pontuação com medidor ou só com o número",
+        "columns": "Colunas",
+        "columnsHint": "Cartões por linha"
     }
 }
