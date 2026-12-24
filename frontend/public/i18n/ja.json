@@ -11417,7 +11417,8 @@
             "data": {
                 "eyebrow": "読み取り",
                 "title": "書類から読み取った情報",
-                "empty": "この書類の情報を読み取れませんでした。"
+                "empty": "この書類の情報を読み取れませんでした。",
+                "wrongDocument": "選択した書類（{{document}}）ではないようです。下の情報を確認してください。"
             },
             "fields": {
                 "fullName": "氏名",
@@ -11431,6 +11432,25 @@
                 "expirationDate": "有効期限",
                 "issueDate": "発行日",
                 "bloodType": "血液型"
+            },
+            "stepDocument": "書類",
+            "choose": {
+                "title": "どの書類をスキャンしますか？",
+                "help": "適切なテンプレートで読み取るために選択してください。",
+                "loading": "書類を読み込んでいます…",
+                "country": "国",
+                "countryPlaceholder": "国を選択",
+                "documents": "書類",
+                "other": "自分の書類が一覧にありません",
+                "otherHelp": "テンプレートなしで読み取ります。",
+                "otherChosen": "その他の書類",
+                "change": "変更",
+                "kind": {
+                    "government_id": "身分証明書",
+                    "passport": "パスポート",
+                    "license": "運転免許証"
+                },
+                "continue": "続ける"
             }
         },
         "humanidCreate": {
