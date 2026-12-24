@@ -14555,6 +14555,25 @@
         "accentColor": "アクセントカラー",
         "contactEmail": "連絡先メール",
         "contactWhatsapp": "WhatsApp / 電話",
+        "designTitle": "レポートのデザイン",
+        "designs": {
+            "classic": {
+                "name": "クラシック",
+                "hint": "すべての情報源を1つの表に表示"
+            },
+            "visual": {
+                "name": "ビジュアル",
+                "hint": "数字、色、カードで表示"
+            },
+            "score": {
+                "name": "スコア",
+                "hint": "最初にスコア、データは表で表示"
+            },
+            "dossier": {
+                "name": "以前のデザイン",
+                "hint": "これまで使っていたデザイン"
+            }
+        },
         "includeTrustScore": "Trust Score サマリーを含める",
         "insufficientCredits": "残高不足：現在 ${{balance}} USD（ホワイトラベル適用時 ${{required}} USD 必要）。",
         "addCredits": "クレジットを追加",
