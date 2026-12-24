@@ -104,9 +104,10 @@ export class SystemDossierStudioComponent implements OnInit {
         return Number.isFinite(raw) ? Math.round(raw * 100) / 100 : 0;
     });
 
+    /** Same rule the server prints and charges with: the client asked for their brand and gave one. */
     readonly requestsWhiteLabel = computed<boolean>(() => {
         const b = this.branding();
-        return Boolean(b.hideVerifikBranding || b.logoUrl.trim() || b.businessName.trim());
+        return b.hideVerifikBranding && Boolean(b.logoUrl.trim() || b.businessName.trim());
     });
 
     readonly whiteLabelAddonCostUsd = computed<number>(() => {
