@@ -1,18 +1,24 @@
 const WalletBalanceModule = require("../modules/wallet-balance.module");
+const { parseInput, walletBalancesQuerySchema } = require("../validation");
 
 /**
  * GET /api/agent/wallet-balances?walletAddress=0x...&tokenAddress=0x... (token optional)
  */
 const getWalletBalances = async (ctx) => {
-	const walletAddress = ctx.query.walletAddress;
-	const tokenAddress = ctx.query.tokenAddress;
-	const chainId = ctx.query.chainId;
-
-	if (!walletAddress) {
+	if (!ctx.query.walletAddress) {
 		ctx.status = 400;
 		ctx.body = { error: "walletAddress is required", code: "MissingParameter" };
 		return;
 	}
+
+	const parsedQuery = parseInput(walletBalancesQuerySchema, ctx.query);
+	if (!parsedQuery.ok) {
+		ctx.status = 400;
+		ctx.body = { error: parsedQuery.error, code: "InvalidParameter" };
+		return;
+	}
+
+	const { walletAddress, tokenAddress, chainId } = parsedQuery.data;
 
 	try {
 		ctx.body = await WalletBalanceModule.getBalances(walletAddress, tokenAddress, chainId);

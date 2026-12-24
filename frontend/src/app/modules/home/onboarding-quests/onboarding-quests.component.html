@@ -1,56 +1,83 @@
-<section class="quest-card" [class.quest-card--complete]="allQuestsComplete()">
-    <!-- Header: progress ring, tier, rewards -->
-    <header class="quest-card__header">
-        <div class="quest-ring-wrap">
-            <svg class="quest-ring" viewBox="0 0 80 80" aria-hidden="true">
-                <circle class="quest-ring__track" cx="40" cy="40" r="34"></circle>
-                <circle
-                    class="quest-ring__fill"
-                    cx="40"
-                    cy="40"
-                    r="34"
-                    [style.stroke-dasharray]="ringCircumference"
-                    [style.stroke-dashoffset]="ringOffset()"
-                ></circle>
-            </svg>
-            <span class="quest-ring__value">
-                <strong>{{ completedCount() }}</strong>
-                <span class="quest-ring__total">/{{ totalCount() }}</span>
-            </span>
-        </div>
+<section class="quest-card">
+    <span class="quest-card__glow" aria-hidden="true"></span>
 
-        <div class="quest-card__intro">
-            <h2 class="quest-card__title">{{ 'home.onboarding.title' | transloco }}</h2>
-            <p class="quest-card__meta">
+    <!-- Header: progress ring + reward. Side by side when the card is wide, stacked in the rail. -->
+    <div class="quest-card__top">
+        <header class="quest-card__header">
+            <div class="quest-ring-wrap">
+                <svg class="quest-ring" viewBox="0 0 80 80" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="quest-ring-gradient" x1="0" y1="0" x2="1" y2="1">
+                            <stop class="quest-ring__stop-from" offset="0%"></stop>
+                            <stop class="quest-ring__stop-to" offset="100%"></stop>
+                        </linearGradient>
+                    </defs>
+                    <circle class="quest-ring__track" cx="40" cy="40" r="34"></circle>
+                    <circle
+                        class="quest-ring__fill"
+                        [class.quest-ring__fill--empty]="completedCount() === 0"
+                        cx="40"
+                        cy="40"
+                        r="34"
+                        stroke="url(#quest-ring-gradient)"
+                        [style.stroke-dasharray]="ringCircumference"
+                        [style.stroke-dashoffset]="ringOffset()"
+                    ></circle>
+                </svg>
+                <span class="quest-ring__value">
+                    <strong>{{ completedCount() }}</strong>
+                    <span class="quest-ring__total">/{{ totalCount() }}</span>
+                </span>
                 @if (allQuestsComplete()) {
-                    {{ 'home.onboarding.quests.allDoneTitle' | transloco }}
-                } @else {
-                    {{
-                        'home.onboarding.quests.questsRemaining'
-                            | transloco: { count: openQuests().length }
-                    }}
+                    <span class="quest-ring__trophy" aria-hidden="true">
+                        <mat-icon>emoji_events</mat-icon>
+                    </span>
                 }
-            </p>
-        </div>
-    </header>
+            </div>
 
-    <!-- Reward summary -->
-    <div class="quest-reward">
-        <mat-icon class="icon-size-5">savings</mat-icon>
-        <span class="quest-reward__amount">${{ totalRewarded() | number: '1.2-2' }} USD</span>
-        <span class="quest-reward__note">
-            @if (isActivated()) {
-                {{
-                    'home.onboarding.activated'
-                        | transloco: { amount: totalRewarded() | number: '1.2-2' }
-                }}
-            } @else {
-                {{
-                    'home.onboarding.pendingApproval'
-                        | transloco: { amount: totalRewarded() | number: '1.2-2' }
-                }}
-            }
-        </span>
+            <div class="quest-card__intro">
+                <h2 class="quest-card__title">{{ 'home.onboarding.title' | transloco }}</h2>
+                @if (allQuestsComplete()) {
+                    <p class="quest-card__done">
+                        {{ 'home.onboarding.quests.allDoneTitle' | transloco }}
+                    </p>
+                    <!-- "On the way" only holds until the rewards reach the balance. -->
+                    @if (!isActivated()) {
+                        <p class="quest-card__meta">
+                            {{ 'home.onboarding.quests.allDoneBody' | transloco }}
+                        </p>
+                    }
+                } @else {
+                    <p class="quest-card__meta">
+                        {{
+                            'home.onboarding.quests.questsRemaining'
+                                | transloco: { count: openQuests().length }
+                        }}
+                    </p>
+                }
+            </div>
+        </header>
+
+        <div class="quest-reward">
+            <span class="quest-reward__icon" aria-hidden="true">
+                <mat-icon>savings</mat-icon>
+            </span>
+            <div class="quest-reward__body">
+                <p class="quest-reward__amount">
+                    <span class="quest-reward__figure">${{ totalRewarded() | number: '1.2-2' }}</span>
+                    <span class="quest-reward__currency">USD</span>
+                </p>
+                <p class="quest-reward__note" [class.quest-reward__note--active]="isActivated()">
+                    <mat-icon aria-hidden="true">{{ isActivated() ? 'check_circle' : 'schedule' }}</mat-icon>
+                    {{
+                        (isActivated()
+                            ? 'home.onboarding.quests.rewardActive'
+                            : 'home.onboarding.quests.rewardPending'
+                        ) | transloco
+                    }}
+                </p>
+            </div>
+        </div>
     </div>
 
     <!-- Milestone track -->
@@ -68,7 +95,7 @@
                         'home.onboarding.quests.milestoneReached' | transloco: { value: milestone }
                     "
                 >
-                    <mat-icon class="icon-size-3">
+                    <mat-icon>
                         {{ milestone === 100 ? 'emoji_events' : 'star' }}
                     </mat-icon>
                 </span>
@@ -83,77 +110,71 @@
         </div>
     }
 
-    @if (allQuestsComplete()) {
-        <!-- Trophy summary replaces the quest list once everything is done -->
-        <div class="quest-trophy">
-            <div class="quest-trophy__badge">
-                <mat-icon>emoji_events</mat-icon>
-            </div>
-            <p class="quest-trophy__title">{{ 'home.onboarding.quests.allDoneTitle' | transloco }}</p>
-            <p class="quest-trophy__body">{{ 'home.onboarding.quests.allDoneBody' | transloco }}</p>
-        </div>
-    } @else {
+    @if (!allQuestsComplete()) {
         <div class="quest-list">
             <p class="quest-list__label">{{ 'home.onboarding.quests.nextUp' | transloco }}</p>
 
-            @for (task of nextQuests(); track task.taskId; let first = $first, i = $index) {
-                <article
-                    class="quest-row"
-                    [class.quest-row--active]="first"
-                    [style.--quest-row-index]="i"
-                >
-                    <div class="quest-row__head">
-                        <span class="quest-row__status" [attr.data-status]="task.status">
-                            @if (task.status === 'STUCK') {
-                                <mat-icon class="icon-size-4">warning</mat-icon>
-                            } @else if (task.status === 'STARTED' || task.status === 'VISITED') {
-                                <mat-icon class="icon-size-4">play_circle</mat-icon>
-                            } @else {
-                                <mat-icon class="icon-size-4">radio_button_unchecked</mat-icon>
-                            }
-                        </span>
-
-                        <p class="quest-row__title">
-                            {{ 'home.onboarding.tasks.' + task.taskId | transloco }}
-                        </p>
-
-                        <button
-                            type="button"
-                            class="quest-row__help"
-                            (click)="onOpenExplanation(task)"
-                            [title]="'home.onboarding.explanationModal.helpTooltip' | transloco"
-                        >
-                            <mat-icon class="icon-size-4">help_outline</mat-icon>
-                        </button>
-                    </div>
-
-                    <div class="quest-row__foot">
-                        <span class="quest-chip">{{ 'home.onboarding.taskReward' | transloco }}</span>
-
-                        @if (first) {
-                            <span class="quest-chip quest-chip--active">
-                                {{ 'home.onboarding.quests.activeQuest' | transloco }}
+            <div class="quest-list__rows">
+                @for (task of nextQuests(); track task.taskId; let first = $first, i = $index) {
+                    <article
+                        class="quest-row"
+                        [class.quest-row--active]="first"
+                        [style.--quest-row-index]="i"
+                    >
+                        <div class="quest-row__head">
+                            <span class="quest-row__status" [attr.data-status]="task.status">
+                                @if (task.status === 'STUCK') {
+                                    <mat-icon class="icon-size-4">warning</mat-icon>
+                                } @else if (task.status === 'STARTED' || task.status === 'VISITED') {
+                                    <mat-icon class="icon-size-4">play_circle</mat-icon>
+                                } @else {
+                                    <mat-icon class="icon-size-4">radio_button_unchecked</mat-icon>
+                                }
                             </span>
-                        } @else {
-                            <span class="quest-row__status-label">
-                                {{ 'home.onboarding.statusLabels.' + task.status | transloco }}
-                            </span>
-                        }
 
-                        @if (verifyingTaskId() === task.taskId) {
-                            <mat-spinner class="quest-row__spinner" diameter="18"></mat-spinner>
-                        } @else if (task.taskId === 'complete_kyc') {
-                            <button type="button" class="quest-row__cta" (click)="onStartKyc()">
-                                {{ 'home.onboarding.explanationModal.verifyIdentity' | transloco }}
+                            <p class="quest-row__title">
+                                {{ 'home.onboarding.tasks.' + task.taskId | transloco }}
+                            </p>
+
+                            <button
+                                type="button"
+                                class="quest-row__help"
+                                (click)="onOpenExplanation(task)"
+                                [title]="'home.onboarding.explanationModal.helpTooltip' | transloco"
+                                [attr.aria-label]="'home.onboarding.explanationModal.helpTooltip' | transloco"
+                            >
+                                <mat-icon class="icon-size-4">help_outline</mat-icon>
                             </button>
-                        } @else {
-                            <a class="quest-row__cta" [routerLink]="taskLink()(task.taskId)">
-                                {{ 'home.onboarding.completeTask' | transloco }}
-                            </a>
-                        }
-                    </div>
-                </article>
-            }
+                        </div>
+
+                        <div class="quest-row__foot">
+                            <span class="quest-chip">{{ 'home.onboarding.taskReward' | transloco }}</span>
+
+                            @if (first) {
+                                <span class="quest-chip quest-chip--active">
+                                    {{ 'home.onboarding.quests.activeQuest' | transloco }}
+                                </span>
+                            } @else {
+                                <span class="quest-row__status-label">
+                                    {{ 'home.onboarding.statusLabels.' + task.status | transloco }}
+                                </span>
+                            }
+
+                            @if (verifyingTaskId() === task.taskId) {
+                                <mat-spinner class="quest-row__spinner" diameter="18"></mat-spinner>
+                            } @else if (task.taskId === 'complete_kyc') {
+                                <button type="button" class="quest-row__cta" (click)="onStartKyc()">
+                                    {{ 'home.onboarding.explanationModal.verifyIdentity' | transloco }}
+                                </button>
+                            } @else {
+                                <a class="quest-row__cta" [routerLink]="taskLink()(task.taskId)">
+                                    {{ 'home.onboarding.completeTask' | transloco }}
+                                </a>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
 
             @if (hiddenQuestCount() > 0) {
                 <p class="quest-list__more">
@@ -169,7 +190,12 @@
     <!-- Completed accordion -->
     @if (completedCount() > 0) {
         <div class="quest-completed">
-            <button type="button" class="quest-completed__toggle" (click)="toggleCompleted()">
+            <button
+                type="button"
+                class="quest-completed__toggle"
+                [attr.aria-expanded]="completedExpanded()"
+                (click)="toggleCompleted()"
+            >
                 <mat-icon class="icon-size-4 quest-completed__check">check_circle</mat-icon>
                 <span>
                     {{
@@ -196,6 +222,7 @@
                                 class="quest-row__help"
                                 (click)="onOpenExplanation(task)"
                                 [title]="'home.onboarding.explanationModal.helpTooltip' | transloco"
+                                [attr.aria-label]="'home.onboarding.explanationModal.helpTooltip' | transloco"
                             >
                                 <mat-icon class="icon-size-4">help_outline</mat-icon>
                             </button>

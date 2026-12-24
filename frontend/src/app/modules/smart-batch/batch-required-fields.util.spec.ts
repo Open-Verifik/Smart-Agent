@@ -276,6 +276,43 @@ describe('extractRequiredFieldsFromConfig', () => {
             'Fecha de expedición en DD/MM/AAAA.'
         );
     });
+
+    it('keeps ungrouped shared modifiers optional when a queryMode is active', () => {
+        const pepConfig: BatchConfiguration = {
+            name: 'PEP + Adverse Media',
+            country: 'world',
+            inputFormat: 'csv',
+            outputFormat: 'csv',
+            mergeStrategy: 'sequential',
+            steps: [
+                {
+                    sequence: 1,
+                    enabled: true,
+                    queryMode: '2',
+                    appFeature: {
+                        _id: 'pep',
+                        code: 'world_api_pep',
+                        name: 'World PEP',
+                        dependencies: [
+                            { field: 'fullName', required: false, dependencyGroup: '2' },
+                            { field: 'documentNumber', required: false, dependencyGroup: '1' },
+                            { field: 'documentType', required: false },
+                            { field: 'includeFormer', required: false },
+                            { field: 'country', required: false },
+                        ],
+                    },
+                },
+            ],
+        };
+        const fields = extractRequiredFieldsFromConfig(pepConfig);
+        const byName = Object.fromEntries(fields.map((f) => [f.field, f.required]));
+        expect(byName).toEqual({
+            fullName: true,
+            documentType: false,
+            includeFormer: false,
+            country: false,
+        });
+    });
 });
 
 describe('step compatibility', () => {

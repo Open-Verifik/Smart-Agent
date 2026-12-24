@@ -231,6 +231,125 @@
     box-shadow: inset 0 0 0 1px #292524;
 }
 
+.billing-tile {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid #e7e5e4;
+    background: #fafaf9;
+    padding: 0.65rem 0.75rem;
+    text-align: left;
+    color: #44403c;
+    cursor: pointer;
+    transition:
+        border-color 140ms ease,
+        background-color 140ms ease,
+        box-shadow 140ms ease;
+
+    &:hover:not(:disabled) {
+        border-color: #a8a29e;
+        background: #f5f5f4;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #1c1917;
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+}
+
+.billing-tile--active {
+    border-color: #4f46e5;
+    background: #eef2ff;
+    box-shadow: inset 0 0 0 1px #4f46e5;
+
+    &:hover:not(:disabled) {
+        border-color: #4f46e5;
+        background: #eef2ff;
+    }
+
+    .billing-tile__radio {
+        border-color: #4f46e5;
+
+        &::after {
+            transform: scale(1);
+        }
+    }
+}
+
+.billing-tile__radio {
+    position: relative;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.1rem;
+    border: 1.5px solid #a8a29e;
+    border-radius: 9999px;
+    background: #fff;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 2.5px;
+        border-radius: 9999px;
+        background: #4f46e5;
+        transform: scale(0);
+        transition: transform 140ms ease;
+    }
+}
+
+.billing-tile__body {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.billing-tile__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #1c1917;
+}
+
+.billing-tile__badge {
+    border-radius: 9999px;
+    background: linear-gradient(to bottom right, #2563eb, #4f46e5);
+    padding: 0.05rem 0.45rem;
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: #fff;
+}
+
+.billing-tile__price {
+    font-size: 0.8rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #312e81;
+}
+
+.billing-tile__detail {
+    font-size: 0.72rem;
+    line-height: 1.35;
+    color: #57534e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .billing-tile,
+    .billing-tile__radio::after {
+        transition: none;
+    }
+}
+
 .disabled-stage {
     display: flex;
     align-items: center;
@@ -319,133 +438,180 @@
     color-scheme: dark;
 
     .integrations-intro {
-        border-color: #1e293b;
-        background: linear-gradient(135deg, #0f172a 0%, #131c31 70%);
+        border-color: #27272a;
+        background: linear-gradient(135deg, #18181b 0%, #18181b 70%);
 
         h2 {
-            color: #f8fafc;
+            color: #fafafa;
         }
 
         p {
-            color: #94a3b8;
+            color: #a1a1aa;
         }
     }
 
     .integrations-intro__icon {
-        border: 1px solid #334155;
-        background: #1e293b;
-        color: #f8fafc;
+        border: 1px solid #3f3f46;
+        background: #27272a;
+        color: #fafafa;
     }
 
     .docs-pill {
-        border-color: #334155;
-        background: #1e293b;
-        color: #f1f5f9;
+        border-color: #3f3f46;
+        background: #27272a;
+        color: #f4f4f5;
 
         &:hover {
-            background: #334155;
-            border-color: #475569;
+            background: #3f3f46;
+            border-color: #52525b;
         }
     }
 
     .integrations-stage:not(:last-child)::before {
-        background: #334155;
+        background: #27272a;
     }
 
     .integrations-stage__marker {
-        border-color: #475569;
-        background: #1e293b;
-        color: #f8fafc;
+        border-color: #3f3f46;
+        background: #27272a;
+        color: #fafafa;
     }
 
     .integrations-panel {
-        border-color: #1e293b;
-        background: #0f172a;
+        border-color: #27272a;
+        background: rgba(24, 24, 27, 0.9);
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
     }
 
     .integrations-panel__header {
         h3 {
-            color: #f8fafc;
+            color: #fafafa;
         }
 
         p {
-            color: #94a3b8;
+            color: #a1a1aa;
         }
     }
 
     .integrations-panel__eyebrow {
-        color: #94a3b8;
+        color: #a1a1aa;
     }
 
     .integrations-panel__status {
-        border-color: #334155;
-        background: #1e293b;
-        color: #e2e8f0;
+        border-color: #3f3f46;
+        background: #27272a;
+        color: #e4e4e7;
     }
 
     .channel-card {
-        border-color: #334155;
-        background: rgba(30, 41, 59, 0.55);
+        border-color: #27272a;
+        background: rgba(9, 9, 11, 0.55);
     }
 
     .channel-card--active {
-        border-color: #64748b;
-        background: #1e293b;
+        border-color: #52525b;
+        background: #27272a;
     }
 
     .gateway-tile {
-        border-color: #334155;
-        background: rgba(15, 23, 42, 0.7);
-        color: #cbd5e1;
+        border-color: #3f3f46;
+        background: rgba(9, 9, 11, 0.7);
+        color: #d4d4d8;
 
         &:hover:not(:disabled) {
-            border-color: #64748b;
-            background: #1e293b;
+            border-color: #71717a;
+            background: #27272a;
         }
 
         &:focus-visible {
-            outline-color: #f8fafc;
+            outline-color: #fafafa;
         }
     }
 
     .gateway-tile-active {
-        border-color: #e2e8f0;
-        background: #1e293b;
+        border-color: #f4f4f5;
+        background: #27272a;
         color: #ffffff;
-        box-shadow: inset 0 0 0 1px #e2e8f0;
+        box-shadow: inset 0 0 0 1px #f4f4f5;
+    }
+
+    .billing-tile {
+        border-color: #3f3f46;
+        background: rgba(9, 9, 11, 0.7);
+        color: #d4d4d8;
+
+        &:hover:not(:disabled) {
+            border-color: #71717a;
+            background: #27272a;
+        }
+
+        &:focus-visible {
+            outline-color: #fafafa;
+        }
+    }
+
+    .billing-tile--active,
+    .billing-tile--active:hover:not(:disabled) {
+        border-color: #818cf8;
+        background: rgba(49, 46, 129, 0.45);
+        box-shadow: inset 0 0 0 1px #818cf8;
+    }
+
+    .billing-tile__radio {
+        border-color: #71717a;
+        background: #18181b;
+
+        &::after {
+            background: #a5b4fc;
+        }
+    }
+
+    .billing-tile--active .billing-tile__radio {
+        border-color: #a5b4fc;
+    }
+
+    .billing-tile__title {
+        color: #ffffff;
+    }
+
+    .billing-tile__price {
+        color: #c7d2fe;
+    }
+
+    .billing-tile__detail {
+        color: #d4d4d8;
     }
 
     .disabled-stage {
-        border-color: #334155;
-        background: rgba(30, 41, 59, 0.55);
-        color: #94a3b8;
+        border-color: #3f3f46;
+        background: rgba(9, 9, 11, 0.55);
+        color: #a1a1aa;
     }
 
     .threshold-card {
-        border-color: #334155;
-        background: rgba(30, 41, 59, 0.55);
+        border-color: #3f3f46;
+        background: rgba(9, 9, 11, 0.55);
 
         header h4 {
-            color: #f8fafc;
+            color: #fafafa;
         }
 
         header p {
-            color: #94a3b8;
+            color: #a1a1aa;
         }
     }
 
     .threshold-note {
-        border-color: #334155;
-        background: rgba(15, 23, 42, 0.75);
-        color: #cbd5e1;
+        border-color: #3f3f46;
+        background: rgba(24, 24, 27, 0.85);
+        color: #d4d4d8;
 
         mat-icon {
-            color: #94a3b8;
+            color: #a1a1aa;
         }
     }
 
     .field-error {
-        color: #fca5a5;
+        color: #fda4af;
     }
 }

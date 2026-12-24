@@ -241,14 +241,15 @@
                     <div>
                         <div class="notice-title">Popup opener unavailable</div>
                         <p class="notice-desc">
-                            This page was opened directly without a parent Docs window. Copy your active
-                            JWT below and paste it into the Live API bar on Verifik Docs.
+                            This page was opened directly without a parent Docs window. Copy the
+                            short-lived handoff code below and paste it into Verifik Docs. The
+                            long-lived session JWT is never shown or copied.
                         </p>
                     </div>
                 </div>
                 <div class="actions">
                     <button type="button" class="btn btn--primary" (click)="copyFallbackToken()">
-                        <span>{{ copied() ? 'Token Copied!' : 'Copy Session JWT' }}</span>
+                        <span>{{ copied() ? 'Code Copied!' : 'Copy handoff code' }}</span>
                     </button>
                     <button type="button" class="btn btn--secondary" (click)="cancel()">
                         Close

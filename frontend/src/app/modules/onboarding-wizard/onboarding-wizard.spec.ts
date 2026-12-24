@@ -68,6 +68,7 @@ import {
     OnboardingWizardService,
 } from './onboarding-wizard.service';
 import { OnboardingGateInput } from './onboarding-wizard.types';
+import { isReportsVerifikHref } from './onboarding-wizard.component';
 
 function makeBaseGateInput(overrides: Partial<OnboardingGateInput> = {}): OnboardingGateInput {
     return {
@@ -301,6 +302,9 @@ describe('Onboarding Wizard — Unavoidable Gate Visibility & Bypass Rules', () 
             '/auth/docs-connect',
             '/auth/mcp-connect',
             '/public/report',
+            '/liveness-3d',
+            '/pricing',
+            '/pricing?interval=year',
             '/forgot-password',
             '/reset-password',
             '/bridge?token=abc',
@@ -377,6 +381,13 @@ describe('Onboarding Wizard — Unavoidable Gate Visibility & Bypass Rules', () 
                 makeBaseGateInput({ jwtPayload: { clientId: 'c1', impersonatedBy: 'sa-1' } })
             )
         ).toBe(false);
+        expect(
+            shouldShowOnboardingGate(
+                makeBaseGateInput({
+                    jwtPayload: { clientId: 'c1', personifyId: 'sa-1', role: 'client' },
+                })
+            )
+        ).toBe(false);
     });
 
     it('BYPASSES active legacy paying clients (like WIWO)', () => {
@@ -432,7 +443,7 @@ describe('Onboarding Wizard — Tier Recommendation, v4 Pricing & Workspace Rout
             api: '$0.30',
             kyc: '$0.200',
             human: '$0.100',
-            mau: '500 free MAU',
+            mau: '50,000 free MAU',
         });
 
         expect(mapVolumeCountToBucket(1500)).toBe('500_to_2500');
@@ -444,7 +455,7 @@ describe('Onboarding Wizard — Tier Recommendation, v4 Pricing & Workspace Rout
             api: '$0.20',
             kyc: '$0.155',
             human: '$0.085',
-            mau: '2,500 free MAU',
+            mau: '50,000 free MAU',
         });
 
         expect(mapVolumeCountToBucket(5000)).toBe('2500_to_10000');
@@ -456,7 +467,7 @@ describe('Onboarding Wizard — Tier Recommendation, v4 Pricing & Workspace Rout
             api: '$0.15',
             kyc: '$0.130',
             human: '$0.075',
-            mau: '5,000 free MAU',
+            mau: '50,000 free MAU',
         });
 
         expect(mapVolumeCountToBucket(15000)).toBe('over_10000');
@@ -468,7 +479,7 @@ describe('Onboarding Wizard — Tier Recommendation, v4 Pricing & Workspace Rout
             api: '$0.10',
             kyc: '$0.105',
             human: '$0.070',
-            mau: '10,000 free MAU',
+            mau: '50,000 free MAU',
         });
     });
 
@@ -1126,6 +1137,16 @@ describe('Onboarding Wizard — Zero-PII Anonymous Guest Funnel Telemetry', () =
         const freshA = generateOnboardingFunnelSessionId();
         const freshB = generateOnboardingFunnelSessionId();
         expect(freshA).not.toBe(freshB);
+        const randomSpy = vi.spyOn(Math, 'random').mockImplementation(() => {
+            throw new Error('Math.random must not mint funnel session ids');
+        });
+        try {
+            expect(generateOnboardingFunnelSessionId()).toMatch(
+                /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+            );
+        } finally {
+            randomSpy.mockRestore();
+        }
 
         // Survives throwing / unavailable sessionStorage cleanly without blocking
         const throwingStorage = {
@@ -1359,6 +1380,12 @@ describe('Onboarding Wizard — Zero-PII Anonymous Guest Funnel Telemetry', () =
         expect(componentSrc).toContain("event: 'clicked_smart_enroll'");
         expect(componentSrc).toContain("event: 'clicked_reports_b2c'");
         expect(componentSrc).toContain('https://reports.verifik.co');
+        expect(isReportsVerifikHref('https://reports.verifik.co')).toBe(true);
+        expect(isReportsVerifikHref('https://reports.verifik.co/start?utm_source=smart_agent')).toBe(true);
+        expect(isReportsVerifikHref('https://reports.verifik.co.evil.example')).toBe(false);
+        expect(isReportsVerifikHref('https://evil.example/?next=https://reports.verifik.co')).toBe(false);
+        expect(isReportsVerifikHref('http://reports.verifik.co')).toBe(false);
+        expect(isReportsVerifikHref('javascript:alert(1)')).toBe(false);
     });
 
     it('OnboardingWizardService.trackWizardStartedOnce and trackFunnelEvent fire once per session and swallow errors', () => {

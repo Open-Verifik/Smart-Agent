@@ -68,6 +68,7 @@ import {
     type BillingGuardError,
 } from '../unified-billing.util';
 import { UserService } from 'app/core/user/user.service';
+import { FlowCostSummaryComponent } from './flow-cost-summary.component';
 
 /** v3 smartEnrollKYCUpdateFields — signUpForm.* keys only (personal onboarding). */
 const V3_SIGNUP_FORM_KEYS_PERSONAL = [
@@ -130,6 +131,7 @@ const V3_SIGNUP_FORM_KEYS_BUSINESS = [
         SetupIntegrationsComponent,
         SetupUserInterfaceComponent,
         SmartEnrollPreviewComponent,
+        FlowCostSummaryComponent,
     ],
     templateUrl: './setup-host.component.html',
     styleUrls: ['./setup-host.component.scss'],

@@ -4,7 +4,9 @@ export const LIVE_DEMO_I18N = {
     en: {
         // Brand & header
         'brand.title': 'Ride-Sharing Demo',
-        'brand.badge': 'Verifik HumanID',
+        'brand.title.ridesharing': 'Ride-Sharing Demo',
+        'brand.title.logistics': 'Logistics Demo',
+        'brand.badge': 'HumanID',
         'brand.subtitle.ridesharing':
             'Driver KYC & Shift-Start Verification · Bogotá Operations',
         'brand.subtitle.logistics':
@@ -34,7 +36,7 @@ export const LIVE_DEMO_I18N = {
         'stage.1.code': '01',
         'stage.1.title': '01. ONBOARD & OCR',
         'stage.1.desc':
-            'Colombian Cédula, License & SOAT scanned once + 1× Official Transit Registry (RUNT) check.',
+            'Colombian Cédula, License & SOAT scanned once + 1× Official Registry check.',
         'stage.2.code': '02',
         'stage.2.title': '02. HUMANID ENCRYPT',
         'stage.2.desc':
@@ -55,8 +57,8 @@ export const LIVE_DEMO_I18N = {
         'stage.tokenizedProof': 'Tokenized Proof',
         'stage.shiftStart': 'Shift Start',
         'stage.destination': 'Destination',
-        'stage.onceRunt': '1× RUNT',
-        'stage.officialRegistry': 'Official Transit Registry (1× RUNT)',
+        'stage.onceRegistry': '1× Official Registry',
+        'stage.officialRegistry': '1× Official Registry Check',
         'stage.impostorDetected': 'Impostor Detected',
         'stage.keyReconFailed': 'Key Reconstruction Failed',
         'stage.deviceSwapFlag': 'Device Swap Flag',
@@ -102,7 +104,7 @@ export const LIVE_DEMO_I18N = {
         'driver.status.highWatch': 'High-Watch Active',
         'driver.status.locked': 'Shift Locked',
         'driver.step.ocr': 'OCR',
-        'driver.step.runt': '1× RUNT',
+        'driver.step.registry': '1× Registry',
         'driver.step.humanid': 'HumanID',
         'driver.step.onShift': 'On Shift',
         'driver.phone.tab.ocr': '1. OCR',
@@ -118,7 +120,7 @@ export const LIVE_DEMO_I18N = {
         'driver.phone.failedSub1': 'Unauthorized Driver',
         'driver.phone.failedSub2': 'Shift Blocked',
         'driver.phone.ocrTitle': 'Official Documents Verified',
-        'driver.phone.ocrSub': '1× Official Transit Registry (RUNT)',
+        'driver.phone.ocrSub': '1× Official Registry Check',
         'driver.phone.encryptTitle': 'HumanID Sealed',
         'driver.phone.encryptSub': 'Biometric template purged from memory',
         'driver.action.verifyReal': 'Simulate Real Driver',
@@ -176,7 +178,7 @@ export const LIVE_DEMO_I18N = {
         'roi.bannerHeadline': 'Verification Cost Reduction',
         'roi.bannerSub':
             'Pay only for new & high-watch drivers — zero repeated face-match or Official Registry calls',
-        'roi.legacyLabel': 'Legacy KYC (Face Compare + RUNT)',
+        'roi.legacyLabel': 'Legacy KYC (Face Compare + Registry)',
         'roi.verifikLabel': 'Verifik HumanID Adaptive',
         'roi.perDriverMo': '/driver/mo',
         'roi.savedUnit': 'saved',
@@ -203,7 +205,7 @@ export const LIVE_DEMO_I18N = {
         'crypto.publicMetadata': 'Public Signed Metadata',
         'crypto.howItWorksTitle': 'Why Impostors Cannot Decrypt',
         'crypto.howItWorksBody':
-            'During onboarding, Verifik scans the official ID once, anchors it against the Official Transit Registry (1× RUNT), and encrypts the signed credential using an ephemeral key derived from the live driver’s biometrics. At shift start, only the real driver’s live liveness scan reconstructs the exact key—an impostor produces the wrong key and decryption fails automatically.',
+            'During onboarding, Verifik scans the official ID once, anchors it against the Official Registry (1× check), and encrypts the signed credential using an ephemeral key derived from the live driver’s biometrics. At shift start, only the real driver’s live liveness scan reconstructs the exact key—an impostor produces the wrong key and decryption fails automatically.',
         'crypto.close': 'Close Inspector',
         'crypto.realBadge': 'Real HumanID Crypto',
         'crypto.connecting': 'Connecting HumanID Engine...',
@@ -242,8 +244,10 @@ export const LIVE_DEMO_I18N = {
     },
     es: {
         // Brand & header
-        'brand.title': 'Demo Ride-Sharing',
-        'brand.badge': 'Verifik HumanID',
+        'brand.title': 'Demo de Movilidad',
+        'brand.title.ridesharing': 'Demo de Movilidad',
+        'brand.title.logistics': 'Demo de Logística',
+        'brand.badge': 'HumanID',
         'brand.subtitle.ridesharing':
             'KYC de Conductores y Verificación al Inicio de Turno · Operación Bogotá',
         'brand.subtitle.logistics':
@@ -273,7 +277,7 @@ export const LIVE_DEMO_I18N = {
         'stage.1.code': '01',
         'stage.1.title': '01. REGISTRO Y OCR',
         'stage.1.desc':
-            'Cédula colombiana, licencia y SOAT escaneados una vez + 1× consulta al Registro Oficial (RUNT).',
+            'Cédula colombiana, licencia y SOAT escaneados una vez + 1× consulta al Registro Oficial.',
         'stage.2.code': '02',
         'stage.2.title': '02. CIFRADO HUMANID',
         'stage.2.desc':
@@ -294,8 +298,8 @@ export const LIVE_DEMO_I18N = {
         'stage.tokenizedProof': 'Prueba Tokenizada',
         'stage.shiftStart': 'Inicio de Turno',
         'stage.destination': 'Destino',
-        'stage.onceRunt': '1× RUNT',
-        'stage.officialRegistry': 'Registro Oficial de Tránsito (1× RUNT)',
+        'stage.onceRegistry': '1× Registro Oficial',
+        'stage.officialRegistry': '1× Consulta al Registro Oficial',
         'stage.impostorDetected': 'Impostor Detectado',
         'stage.keyReconFailed': 'Falló Reconstrucción de Clave',
         'stage.deviceSwapFlag': 'Alerta de Cambio de Dispositivo',
@@ -341,7 +345,7 @@ export const LIVE_DEMO_I18N = {
         'driver.status.highWatch': 'Vigilancia Activa',
         'driver.status.locked': 'Turno Bloqueado',
         'driver.step.ocr': 'OCR',
-        'driver.step.runt': '1× RUNT',
+        'driver.step.registry': '1× Registro',
         'driver.step.humanid': 'HumanID',
         'driver.step.onShift': 'En Turno',
         'driver.phone.tab.ocr': '1. OCR',
@@ -357,7 +361,7 @@ export const LIVE_DEMO_I18N = {
         'driver.phone.failedSub1': 'Conductor No Autorizado',
         'driver.phone.failedSub2': 'Turno Bloqueado',
         'driver.phone.ocrTitle': 'Documentos Oficiales Verificados',
-        'driver.phone.ocrSub': '1× Registro Oficial de Tránsito (RUNT)',
+        'driver.phone.ocrSub': '1× Consulta al Registro Oficial',
         'driver.phone.encryptTitle': 'HumanID Sellado',
         'driver.phone.encryptSub': 'Plantilla biométrica purgada de memoria',
         'driver.action.verifyReal': 'Simular Conductor Real',
@@ -414,8 +418,8 @@ export const LIVE_DEMO_I18N = {
         'roi.liveBadge': 'EN VIVO',
         'roi.bannerHeadline': 'Reducción de Costo de Verificación',
         'roi.bannerSub':
-            'Pague solo por conductores nuevos o en vigilancia — cero llamadas repetidas de biometría o RUNT',
-        'roi.legacyLabel': 'KYC Tradicional (Rostro + RUNT)',
+            'Pague solo por conductores nuevos o en vigilancia — cero llamadas repetidas de biometría o Registro Oficial',
+        'roi.legacyLabel': 'KYC Tradicional (Rostro + Registro)',
         'roi.verifikLabel': 'Verifik HumanID Adaptativo',
         'roi.perDriverMo': '/conductor/mes',
         'roi.savedUnit': 'ahorrados',
@@ -443,7 +447,7 @@ export const LIVE_DEMO_I18N = {
         'crypto.publicMetadata': 'Metadatos Públicos Firmados',
         'crypto.howItWorksTitle': 'Por Qué un Impostor No Puede Descifrar',
         'crypto.howItWorksBody':
-            'En el registro inicial, Verifik escanea los documentos una sola vez, valida contra el Registro Oficial de Tránsito (1× RUNT) y cifra la credencial con una clave efímera derivada de la biometría viva del conductor. Al iniciar turno, solo el rostro real reconstruye la clave exacta; un impostor deriva una clave incorrecta y el descifrado falla automáticamente.',
+            'En el registro inicial, Verifik escanea los documentos una sola vez, valida contra el Registro Oficial (1× consulta) y cifra la credencial con una clave efímera derivada de la biometría viva del conductor. Al iniciar turno, solo el rostro real reconstruye la clave exacta; un impostor deriva una clave incorrecta y el descifrado falla automáticamente.',
         'crypto.close': 'Cerrar Inspector',
         'crypto.realBadge': 'Cripto HumanID Real',
         'crypto.connecting': 'Conectando Motor HumanID...',

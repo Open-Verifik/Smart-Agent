@@ -3,7 +3,11 @@ import { Injectable, inject } from '@angular/core';
 import { toHttpParams } from 'app/modules/smart-enroll/biometrics/http-params.util';
 import { environment } from 'environments/environment';
 import { Observable, map } from 'rxjs';
-import { HUMAN_AUTHN_FEATURE_CODES, isHumanAuthnFeatureCode } from './human-authn-history.constants';
+import {
+    HUMAN_AUTHN_QUERY_FEATURE_CODES,
+    expandHumanAuthnFilterCodes,
+    isHumanAuthnFeatureCode,
+} from './human-authn-history.constants';
 
 export interface HumanAuthnHistoryRow {
     _id: string;
@@ -64,15 +68,18 @@ export class HumanAuthnHistoryService {
      */
     listRequests = (params: HumanAuthnHistoryListParams = {}): Observable<HumanAuthnHistoryListResponse> => {
         const { like_code, where_code, ...rest } = params;
+        const filterCodes = where_code
+            ? [...expandHumanAuthnFilterCodes(where_code)]
+            : [...HUMAN_AUTHN_QUERY_FEATURE_CODES];
         const query: Record<string, unknown> = {
             columns: LIST_COLUMNS,
-            in_code: where_code ? undefined : [...HUMAN_AUTHN_FEATURE_CODES],
+            in_code: filterCodes.length > 1 ? filterCodes : undefined,
             lean: true,
             sort: '-createdAt',
             ...rest,
         };
 
-        if (where_code) query['where_code'] = where_code;
+        if (filterCodes.length === 1) query['where_code'] = filterCodes[0];
         if (like_code) query['like_code'] = like_code;
 
         return this._http.get<HumanAuthnHistoryListResponse>(`${this.apiUrl}/v2/api-requests`, {

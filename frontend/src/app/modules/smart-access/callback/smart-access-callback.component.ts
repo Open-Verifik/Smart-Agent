@@ -31,32 +31,32 @@ interface CallbackClaims {
     imports: [CommonModule, RouterLink],
     styles: [':host { display: block; width: 100%; min-height: 100vh; }'],
     template: `
-        <div class="min-h-screen bg-slate-50 px-4 py-10 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+        <div class="min-h-screen bg-[#FAFAFA] px-4 py-10 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
             <div class="mx-auto max-w-3xl space-y-6">
                 @if (stepUpProof()) {
                     <section
                         aria-labelledby="stepup-proof-heading"
-                        class="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm dark:border-emerald-800/70 dark:bg-slate-900"
+                        class="rounded-2xl border border-emerald-200/90 bg-white p-6 shadow-xs dark:border-emerald-800/70 dark:bg-zinc-900/90"
                     >
                         <div class="flex flex-wrap items-start justify-between gap-4">
                             <div>
-                                <div class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                <div class="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                                     AAL2 Step-Up Verification
                                 </div>
-                                <h2 id="stepup-proof-heading" class="mt-3 text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+                                <h2 id="stepup-proof-heading" class="mt-3 text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
                                     Step-Up Proof Received
                                 </h2>
-                                <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                                <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
                                     Cryptographic <code class="font-mono text-xs">verifik.step_up+jwt</code> proof returned from the hosted step-up challenge.
                                 </p>
                             </div>
 
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                <span class="rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                                     {{ stepUpClaims()?.acr || 'aal2' | uppercase }}
                                 </span>
                                 @for (method of stepUpClaims()?.amr || []; track method) {
-                                    <span class="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 font-mono text-xs font-semibold text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300">
+                                    <span class="rounded-full border border-blue-200/80 bg-blue-50 px-2.5 py-1 font-mono text-xs font-semibold text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
                                         {{ method }}
                                     </span>
                                 }
@@ -65,31 +65,31 @@ interface CallbackClaims {
 
                         <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                             @if (challengeId() || stepUpClaims()?.step_up_id) {
-                                <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-950/60">
-                                    <div class="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                <div class="rounded-xl border border-zinc-200/85 bg-zinc-50/70 px-3.5 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/60">
+                                    <div class="text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                         Challenge ID
                                     </div>
-                                    <div class="mt-0.5 break-all font-mono text-xs text-slate-900 dark:text-slate-100">
+                                    <div class="mt-0.5 break-all font-mono text-xs text-zinc-900 dark:text-zinc-100">
                                         {{ challengeId() || stepUpClaims()?.step_up_id }}
                                     </div>
                                 </div>
                             }
                             @if (stepUpClaims()?.action_type) {
-                                <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-950/60">
-                                    <div class="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                <div class="rounded-xl border border-zinc-200/85 bg-zinc-50/70 px-3.5 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/60">
+                                    <div class="text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                         Action Type
                                     </div>
-                                    <div class="mt-0.5 break-all font-mono text-xs text-slate-900 dark:text-slate-100">
+                                    <div class="mt-0.5 break-all font-mono text-xs text-zinc-900 dark:text-zinc-100">
                                         {{ stepUpClaims()?.action_type }}
                                     </div>
                                 </div>
                             }
                             @if (stepUpClaims()?.action_hash) {
-                                <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 sm:col-span-2 dark:border-slate-800 dark:bg-slate-950/60">
-                                    <div class="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                <div class="rounded-xl border border-zinc-200/85 bg-zinc-50/70 px-3.5 py-2.5 sm:col-span-2 dark:border-zinc-800 dark:bg-zinc-950/60">
+                                    <div class="text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                         Action Hash
                                     </div>
-                                    <div class="mt-0.5 break-all font-mono text-xs text-slate-900 dark:text-slate-100">
+                                    <div class="mt-0.5 break-all font-mono text-xs text-zinc-900 dark:text-zinc-100">
                                         {{ stepUpClaims()?.action_hash }}
                                     </div>
                                 </div>
@@ -98,43 +98,43 @@ interface CallbackClaims {
 
                         <div class="mt-5">
                             <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-                                <span class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                <span class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                     Step-Up Proof JWT
                                 </span>
                                 <button
                                     type="button"
                                     (click)="copyStepUpProof()"
-                                    class="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-900 transition-colors hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200 dark:hover:bg-emerald-900/60"
+                                    class="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200 dark:hover:bg-emerald-900/60"
                                 >
                                     {{ copiedStepUp() ? 'Copied Proof Token' : 'Copy Step-Up Proof' }}
                                 </button>
                             </div>
-                            <div class="break-all rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 font-mono text-xs text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200">
+                            <div class="break-all rounded-xl border border-zinc-200/85 bg-zinc-100 px-3.5 py-2.5 font-mono text-xs text-zinc-800 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200">
                                 {{ stepUpProof() }}
                             </div>
                         </div>
 
                         @if (stepUpClaimsJson()) {
                             <div class="mt-5">
-                                <span class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                <span class="mb-2 block text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                     Decoded Step-Up JWT Preview
                                 </span>
-                                <pre class="max-h-72 overflow-auto rounded-xl border border-slate-200 bg-slate-900 p-4 text-xs leading-relaxed text-slate-100 dark:border-slate-800">{{ stepUpClaimsJson() }}</pre>
+                                <pre class="max-h-72 overflow-auto rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-xs leading-relaxed text-zinc-100">{{ stepUpClaimsJson() }}</pre>
                             </div>
                         }
                     </section>
                 }
 
-                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div class="rounded-2xl border border-zinc-200/85 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
                     <div class="flex flex-wrap items-start justify-between gap-4">
                         <div>
-                            <div class="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
+                            <div class="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
                                 SmartAccess Test Callback
                             </div>
-                            <h1 class="mt-3 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
+                            <h1 class="mt-3 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">
                                 {{ errorCode() ? 'Authentication Error' : 'Customer Redirect Callback' }}
                             </h1>
-                            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                            <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
                                 Sandbox and preview landing page for customer SmartAccess projects. Inspects the incoming token without touching Verifik dashboard authentication.
                             </p>
                         </div>
@@ -145,23 +145,23 @@ interface CallbackClaims {
                                     Error
                                 </span>
                             } @else if (rawToken() || oidcCode() || stepUpProof()) {
-                                <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                <span class="rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                                     Authenticated
                                 </span>
                             } @else {
-                                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                <span class="rounded-full border border-zinc-200 bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                                     Ready
                                 </span>
                             }
 
                             @if (claims()?.sandbox || stepUpClaims()?.sandbox) {
-                                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                <span class="rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300">
                                     Sandbox Mode
                                 </span>
                             }
 
                             @if (claims()?.acr === 'aal2' || claims()?.mfaVerified || stepUpClaims()?.acr === 'aal2') {
-                                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300">
+                                <span class="rounded-full border border-blue-200/80 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
                                     AAL2 / MFA Verified
                                 </span>
                             }
@@ -180,18 +180,18 @@ interface CallbackClaims {
                     @if (summaryRows().length > 0) {
                         <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
                             @for (row of summaryRows(); track row.label) {
-                                <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-950/60">
-                                    <div class="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                <div class="rounded-xl border border-zinc-200/85 bg-zinc-50/70 px-3.5 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/60">
+                                    <div class="text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                         {{ row.label }}
                                     </div>
-                                    <div class="mt-0.5 break-all font-mono text-xs text-slate-900 dark:text-slate-100">
+                                    <div class="mt-0.5 break-all font-mono text-xs text-zinc-900 dark:text-zinc-100">
                                         {{ row.value }}
                                     </div>
                                 </div>
                             }
                         </div>
                     } @else if (!errorCode()) {
-                        <div class="mt-6 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300">
+                        <div class="mt-6 rounded-xl border border-zinc-200/85 bg-zinc-50 px-4 py-3 text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-300">
                             No token, OIDC authorization code, or step-up proof was supplied in the callback URL.
                         </div>
                     }
@@ -199,35 +199,35 @@ interface CallbackClaims {
                     @if (claimsJson()) {
                         <div class="mt-6">
                             <div class="mb-2 flex items-center justify-between gap-2">
-                                <span class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                <span class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                     Decoded Claims Payload
                                 </span>
                                 @if (activeBearerToken()) {
                                     <button
                                         type="button"
                                         (click)="copyToken()"
-                                        class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                        class="rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                                     >
                                         {{ copied() ? 'Copied' : 'Copy Token' }}
                                     </button>
                                 }
                             </div>
-                            <pre class="max-h-80 overflow-auto rounded-xl border border-slate-200 bg-slate-900 p-4 text-xs leading-relaxed text-slate-100 dark:border-slate-800">{{ claimsJson() }}</pre>
+                            <pre class="max-h-80 overflow-auto rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-xs leading-relaxed text-zinc-100">{{ claimsJson() }}</pre>
                         </div>
                     }
 
-                    <div class="mt-6 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-5 dark:border-slate-800">
+                    <div class="mt-6 flex flex-wrap items-center gap-3 border-t border-zinc-200/85 pt-5 dark:border-zinc-800">
                         @if (signInAgainUrl()) {
                             <a
                                 [href]="signInAgainUrl()"
-                                class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition-colors"
+                                class="inline-flex items-center justify-center rounded-xl bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                             >
                                 Sign In Again
                             </a>
                         }
                         <a
                             [routerLink]="projectDetailRoute()"
-                            class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                            class="inline-flex items-center justify-center rounded-xl border border-zinc-200/90 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                         >
                             Back to SmartAccess Project
                         </a>

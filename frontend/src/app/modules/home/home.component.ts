@@ -1,4 +1,5 @@
 import { CommonModule, DOCUMENT } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,6 +10,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FuseConfigService } from '@fuse/services/config/config.service';
 import type { FuseConfig } from '@fuse/services/config/config.types';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { StaffPermissionService } from 'app/core/permissions';
+import { environment } from 'environments/environment';
 import { AppNotificationsService } from 'app/core/notifications/app-notifications.service';
 import { Onboarding, OnboardingService } from 'app/core/services/onboarding.service';
 import { ApexOptions, NgApexchartsModule } from 'ng-apexcharts';
@@ -49,7 +52,7 @@ import {
 import { SeasonalThemeService } from 'app/core/appearance/seasonal-theme.service';
 import { VerifikSnowfallComponent } from 'app/shared/components/snowfall/snowfall.component';
 
-type ShortcutAccent = 'blue' | 'sky' | 'green' | 'violet' | 'amber' | 'rose';
+type ShortcutAccent = 'blue' | 'sky' | 'emerald' | 'indigo' | 'zinc' | 'rose';
 type ShortcutTier = 'featured' | 'build' | 'observe' | 'billing';
 
 interface ChartTheme {
@@ -165,6 +168,12 @@ export function resolvePersonalizedGoalAction(
     }
 }
 
+import { HumanIdSpotlightComponent } from 'app/shared/components/humanid-spotlight/humanid-spotlight.component';
+import { SmartAccessPromoComponent } from 'app/modules/subscription-plans/smart-access-promo/smart-access-promo.component';
+
+const HUMANID_SPOTLIGHT_DISMISSED_KEY = 'verifik_home_humanid_spotlight_dismissed_v1';
+const SMART_ACCESS_PROMO_DISMISSED_KEY = 'verifik_home_smart_access_promo_dismissed_v1';
+
 @Component({
     selector: 'app-home',
     standalone: true,
@@ -181,6 +190,8 @@ export function resolvePersonalizedGoalAction(
         OnboardingQuestsComponent,
         UsageGlobeComponent,
         VerifikSnowfallComponent,
+        HumanIdSpotlightComponent,
+        SmartAccessPromoComponent,
     ],
     templateUrl: './home.component.html',
     styleUrls: ['./home.component.scss'],
@@ -213,6 +224,11 @@ export class HomeComponent implements OnInit {
     readonly accountEnv = inject(AccountEnvironmentService);
 
     isAuthenticated = signal(false);
+    pendingManualReviewsCount = signal(0);
+    openTicketsCount = signal(0);
+    lowCreditsBalance = signal<number | null>(null);
+    private readonly _homeHttp = inject(HttpClient);
+    private readonly _staffPerms = inject(StaffPermissionService);
     userFirstName = signal('');
     loading = this._homeService.loading;
     dashboardData = this._homeService.dashboardData;
@@ -223,6 +239,8 @@ export class HomeComponent implements OnInit {
 
     // UX-8: Dismissible "What's New" billing card + onboardingProfile quick-launch strip
     showWhatsNewBillingCard = signal<boolean>(true);
+    showHumanIdSpotlight = signal<boolean>(true);
+    showSmartAccessPromo = signal<boolean>(true);
     onboardingProfile = signal<HomeOnboardingProfileSnapshot | null>(null);
     personalizedGoalAction = computed(() =>
         resolvePersonalizedGoalAction(this.onboardingProfile())
@@ -350,7 +368,7 @@ export class HomeComponent implements OnInit {
             link: '/smart-reports/builder',
             icon: 'description',
             tier: 'featured',
-            accent: 'green',
+            accent: 'emerald',
         },
         {
             id: 'smart-access',
@@ -359,7 +377,7 @@ export class HomeComponent implements OnInit {
             link: '/smart-access/projects',
             icon: 'lock_open',
             tier: 'featured',
-            accent: 'violet',
+            accent: 'indigo',
         },
         {
             id: 'smart-batch',
@@ -386,7 +404,7 @@ export class HomeComponent implements OnInit {
             link: '/smart-tools/smart-reduce',
             icon: 'image',
             tier: 'build',
-            accent: 'green',
+            accent: 'emerald',
         },
         {
             id: 'check-list',
@@ -395,7 +413,7 @@ export class HomeComponent implements OnInit {
             link: '/check-list',
             icon: 'checklist',
             tier: 'build',
-            accent: 'violet',
+            accent: 'zinc',
         },
         {
             id: 'history',
@@ -404,7 +422,7 @@ export class HomeComponent implements OnInit {
             link: '/history',
             icon: 'history',
             tier: 'observe',
-            accent: 'violet',
+            accent: 'zinc',
         },
         {
             id: 'webhooks',
@@ -413,7 +431,7 @@ export class HomeComponent implements OnInit {
             link: '/smart-monitor/webhooks',
             icon: 'link',
             tier: 'observe',
-            accent: 'amber',
+            accent: 'indigo',
         },
         {
             id: 'status-check',
@@ -422,7 +440,7 @@ export class HomeComponent implements OnInit {
             link: '/smart-monitor/status-check',
             icon: 'monitor_heart',
             tier: 'observe',
-            accent: 'green',
+            accent: 'emerald',
         },
         {
             id: 'incidents',
@@ -440,7 +458,7 @@ export class HomeComponent implements OnInit {
             link: '/add-credits',
             icon: 'add_circle',
             tier: 'billing',
-            accent: 'green',
+            accent: 'emerald',
         },
         {
             id: 'subscription-plans',
@@ -503,6 +521,8 @@ export class HomeComponent implements OnInit {
     ngOnInit(): void {
         this.isAuthenticated.set(this._sessionService.hasValidAuthentication());
         this.showWhatsNewBillingCard.set(!this._isWhatsNewDismissed());
+        this.showHumanIdSpotlight.set(!this._isHumanIdSpotlightDismissed());
+        this.showSmartAccessPromo.set(!this._isDismissed(SMART_ACCESS_PROMO_DISMISSED_KEY));
 
         if (this.isAuthenticated()) {
             this._handleOpenNotificationsQueryParam();
@@ -519,11 +539,50 @@ export class HomeComponent implements OnInit {
             });
 
             this._loadUserData();
+            this._loadAttentionSummary();
         }
 
         this._installApexSvgFix();
 
         this._homeService.fetchStats();
+    }
+
+    private _loadAttentionSummary(): void {
+        const token = typeof localStorage !== 'undefined' ? localStorage.getItem('accessToken') : null;
+        if (!token) return;
+        const headers = { Authorization: `Bearer ${token}` };
+        const apiUrl = environment.apiUrl;
+
+        if (this._staffPerms.canAny([['smartEnrollRecords', 'read'], ['smartEnrollProjects', 'read'], ['humanAuthn', 'read']])) {
+            this._homeHttp
+                .get<{ total?: number; data?: unknown[] }>(`${apiUrl}/v2/app-registrations`, {
+                    headers,
+                    params: { where_status: 'NEEDS_MANUAL_VERIFICATION', perPage: '1', page: '1' },
+                })
+                .pipe(catchError(() => of(null)))
+                .subscribe((res) => {
+                    const count = typeof res?.total === 'number' ? res.total : res?.data?.length ?? 0;
+                    this.pendingManualReviewsCount.set(Math.max(0, count));
+                });
+        }
+
+        if (this._staffPerms.can('supportTickets', 'read')) {
+            this._homeHttp
+                .get<{ total?: number; counts?: { open?: number }; data?: unknown[] }>(`${apiUrl}/v2/support-tickets`, {
+                    headers,
+                    params: { in_status: ['pending', 'progress'], limit: '1', page: '1', countByStatus: 'true' },
+                })
+                .pipe(catchError(() => of(null)))
+                .subscribe((res) => {
+                    const count =
+                        typeof res?.counts?.open === 'number'
+                            ? res.counts.open
+                            : typeof res?.total === 'number'
+                              ? res.total
+                              : res?.data?.length ?? 0;
+                    this.openTicketsCount.set(Math.max(0, count));
+                });
+        }
     }
 
     private _loadUserData(): void {
@@ -553,6 +612,10 @@ export class HomeComponent implements OnInit {
                 const rawName = (user?.name || '').trim();
 
                 this.userFirstName.set(rawName ? rawName.split(/\s+/)[0] : '');
+                const totalCredits = typeof user?.credits === 'number' ? user.credits : null;
+                this.lowCreditsBalance.set(
+                    totalCredits !== null && totalCredits < 25 ? totalCredits : null
+                );
 
                 this.canRecharge.set(typeof user?.canRecharge === 'boolean' ? user.canRecharge : undefined);
                 this.approvalRequestStatus.set(user?.approvalRequestStatus);
@@ -586,6 +649,40 @@ export class HomeComponent implements OnInit {
             localStorage.setItem(WHATS_NEW_BILLING_DISMISSED_KEY, '1');
         } catch {
             // ignore storage errors
+        }
+    }
+
+    dismissHumanIdSpotlight(): void {
+        this.showHumanIdSpotlight.set(false);
+        try {
+            localStorage.setItem(HUMANID_SPOTLIGHT_DISMISSED_KEY, '1');
+        } catch {
+            // ignore storage errors
+        }
+    }
+
+    dismissSmartAccessPromo(): void {
+        this.showSmartAccessPromo.set(false);
+        try {
+            localStorage.setItem(SMART_ACCESS_PROMO_DISMISSED_KEY, '1');
+        } catch {
+            // ignore storage errors
+        }
+    }
+
+    private _isDismissed(storageKey: string): boolean {
+        try {
+            return localStorage.getItem(storageKey) === '1';
+        } catch {
+            return false;
+        }
+    }
+
+    private _isHumanIdSpotlightDismissed(): boolean {
+        try {
+            return localStorage.getItem(HUMANID_SPOTLIGHT_DISMISSED_KEY) === '1';
+        } catch {
+            return false;
         }
     }
 
@@ -796,28 +893,28 @@ export class HomeComponent implements OnInit {
             return {
                 isDark: false,
                 tooltipTheme: 'dark',
-                chartForeColor: '#0f172a',
-                axisLabelColor: '#64748b',
-                gridBorderColor: 'rgba(148, 163, 184, 0.22)',
+                chartForeColor: '#18181b',
+                axisLabelColor: '#71717a',
+                gridBorderColor: 'rgba(228, 228, 231, 0.9)',
                 chartBg: 'transparent',
                 surfaceBg: '#ffffff',
                 areaColors: ['#2642FF', '#F43F5E'],
                 barColor: '#2642FF',
-                dataLabelColor: '#334155',
+                dataLabelColor: '#3f3f46',
             };
         }
 
         return {
             isDark: true,
             tooltipTheme: 'dark',
-            chartForeColor: '#f1f5f9',
-            axisLabelColor: '#94a3b8',
-            gridBorderColor: 'rgba(148, 163, 184, 0.14)',
+            chartForeColor: '#fafafa',
+            axisLabelColor: '#a1a1aa',
+            gridBorderColor: 'rgba(63, 63, 70, 0.5)',
             chartBg: 'transparent',
-            surfaceBg: '#1e293b',
+            surfaceBg: '#18181b',
             areaColors: ['#60A5FA', '#FB7185'],
             barColor: '#60A5FA',
-            dataLabelColor: '#e2e8f0',
+            dataLabelColor: '#e4e4e7',
         };
     }
 

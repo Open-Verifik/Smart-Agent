@@ -68,6 +68,7 @@ import {
     postmanEndpointMatchesSearch,
     resolvePostmanEndpointCopy,
 } from '../postman-endpoint-copy.util';
+import { endpointNeedsSubscriptionUpgrade } from '../postman-subscription-access.util';
 
 const DEFAULT_QUICK_DOCK_COUNTRIES = ['world', 'Colombia', 'Mexico', 'Brazil', 'United States'];
 
@@ -348,6 +349,9 @@ function pruneFolderTree(nodes: SidebarFolderNode[]): SidebarFolderNode[] {
                         (click)="onAtlasTriggerClick($event, collapsedAtlasTrigger)"
                         [matTooltip]="formattedSelectedCountry() + ' (⌘K)'"
                         matTooltipPosition="right"
+                        [matTooltipHideDelay]="0"
+                        matTooltipTouchGestures="off"
+                        matTooltipClass="postman-endpoint-tooltip"
                         class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white transition-colors hover:border-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-900"
                     >
                         @let activeUi = countryFlagUi(selectedCountry() || '');
@@ -534,12 +538,26 @@ function pruneFolderTree(nodes: SidebarFolderNode[]): SidebarFolderNode[] {
                             "
                             [matTooltip]="endpointDisplayTitle(endpoint)"
                             matTooltipPosition="right"
+                            [matTooltipShowDelay]="300"
+                            [matTooltipHideDelay]="0"
+                            matTooltipTouchGestures="off"
+                            matTooltipClass="postman-endpoint-tooltip"
                         >
-                            <span
-                                class="postman-method-badge postman-method-badge--compact"
-                                [ngClass]="methodBadgeClass(endpoint.method)"
-                            >
-                                {{ endpoint.method.substring(0, 1) }}
+                            <span class="relative">
+                                <span
+                                    class="postman-method-badge postman-method-badge--compact"
+                                    [ngClass]="methodBadgeClass(endpoint.method)"
+                                >
+                                    {{ endpoint.method.substring(0, 1) }}
+                                </span>
+                                @if (needsSubscriptionUpgrade(endpoint)) {
+                                    <span
+                                        class="absolute -right-1.5 -top-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm"
+                                        aria-hidden="true"
+                                    >
+                                        <mat-icon class="!h-2.5 !w-2.5 !text-[10px] !leading-none">lock</mat-icon>
+                                    </span>
+                                }
                             </span>
                         </a>
                     }
@@ -859,6 +877,17 @@ function pruneFolderTree(nodes: SidebarFolderNode[]): SidebarFolderNode[] {
                         size="sm"
                         [maxLines]="2"
                     />
+                    @if (needsSubscriptionUpgrade(endpoint)) {
+                        <span
+                            class="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-white"
+                            [matTooltip]="'postman.subscriptionLock.badgeTooltip' | transloco"
+                        >
+                            <mat-icon class="!h-2.5 !w-2.5 !text-[10px] !leading-none" aria-hidden="true"
+                                >lock</mat-icon
+                            >
+                            {{ 'postman.subscriptionLock.badge' | transloco }}
+                        </span>
+                    }
                 </a>
                 @if (showActions && endpoint.code) {
                     <postman-endpoint-actions
@@ -1389,6 +1418,8 @@ export class SidebarComponent {
     categoryIcon(categoryName: string): string {
         return resolvePostmanCategoryIcon(categoryName);
     }
+
+    readonly needsSubscriptionUpgrade = endpointNeedsSubscriptionUpgrade;
 
     methodBadgeClass(method: string): string {
         switch (method) {

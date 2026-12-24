@@ -92,13 +92,18 @@ export class AuthService {
     }
 
     /**
-     * Sign in using the access token
+     * Sign in using the access token.
+     * Pass `accessToken` to verify a handoff token that is not stored yet.
      */
-    signInUsingToken(): Observable<boolean> {
-        // Sign in using the token
+    signInUsingToken(accessToken?: string): Observable<boolean> {
+        const token =
+            typeof accessToken === 'string' && accessToken.trim() !== ''
+                ? accessToken.trim()
+                : this.accessToken;
+
         return this._httpClient
             .post(this.resolveUrl('api/auth/sign-in-with-token'), {
-                accessToken: this.accessToken,
+                accessToken: token,
             })
             .pipe(
                 switchMap((response: any) => {
@@ -188,6 +193,7 @@ export class AuthService {
             localStorage.removeItem('x402_encryption_method');
             localStorage.removeItem('x402_encryption_salt');
             localStorage.removeItem('x402_credential_id');
+            localStorage.removeItem('x402_pin_lock');
             localStorage.removeItem('lastWalletAddress');
         }
 

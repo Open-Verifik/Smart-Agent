@@ -54,19 +54,19 @@
 
     .new-list-note {
         background: linear-gradient(
-            105deg,
-            rgba(238, 242, 255, 0.95) 0%,
-            rgba(245, 243, 255, 0.98) 45%,
-            rgba(250, 245, 255, 0.96) 100%
+            90deg,
+            rgba(238, 242, 255, 0.92) 0%,
+            rgba(239, 246, 255, 0.78) 55%,
+            #ffffff 100%
         );
     }
 
     .dark & .new-list-note {
         background: linear-gradient(
-            105deg,
-            rgba(30, 41, 59, 0.92) 0%,
-            rgba(30, 27, 75, 0.55) 50%,
-            rgba(49, 46, 129, 0.35) 100%
+            90deg,
+            rgba(30, 27, 75, 0.5) 0%,
+            rgba(15, 23, 42, 0.9) 55%,
+            #18181b 100%
         );
     }
 
@@ -75,7 +75,7 @@
         border-radius: 50%;
         pointer-events: none;
         filter: blur(48px);
-        opacity: 0.32;
+        opacity: 0.24;
     }
 
     .new-list-note__blob--tr {
@@ -83,7 +83,7 @@
         height: 140px;
         top: -60px;
         right: -30px;
-        background: radial-gradient(circle, #818cf8 0%, #6366f1 55%, transparent 100%);
+        background: radial-gradient(circle, #818cf8 0%, #4f46e5 55%, transparent 100%);
     }
 
     .new-list-note__blob--bl {
@@ -91,7 +91,7 @@
         height: 110px;
         bottom: -40px;
         left: -24px;
-        background: radial-gradient(circle, #c4b5fd 0%, #7c3aed 55%, transparent 100%);
+        background: radial-gradient(circle, #93c5fd 0%, #2563eb 55%, transparent 100%);
     }
 
     @media (prefers-reduced-motion: reduce) {

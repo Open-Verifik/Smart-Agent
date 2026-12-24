@@ -104,17 +104,17 @@ export function assetCoverages(asset: FleetAsset): CoverageChip[] {
     return known.length ? known : [{ checkType: 'soat', tone: 'unknown', days: null }];
 }
 
-/** Semantic Tailwind classes for one coverage chip (emerald / amber / red / stone). */
+/** Semantic Tailwind classes for one coverage chip (emerald / blue / rose / zinc). */
 export function coverageChipClasses(tone: CoverageTone): string {
     switch (tone) {
         case 'expired':
-            return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300';
+            return 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200/80 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-800/60';
         case 'due':
-            return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300';
+            return 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200/80 dark:bg-blue-950/50 dark:text-blue-300 dark:ring-blue-800/60';
         case 'valid':
-            return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300';
+            return 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:ring-emerald-800/60';
         default:
-            return 'bg-stone-100 text-stone-500 dark:bg-gray-800 dark:text-stone-400';
+            return 'bg-zinc-100 text-zinc-600 ring-1 ring-inset ring-zinc-200/70 dark:bg-zinc-800 dark:text-zinc-400 dark:ring-zinc-700/60';
     }
 }
 

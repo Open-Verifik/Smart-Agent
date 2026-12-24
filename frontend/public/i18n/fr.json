@@ -189,7 +189,14 @@
         "smart_links_projects": "Smart Links",
         "smart_links_projects_subtitle": "Liens de vérification unifiés, QR et IA",
         "smart_reports": "SmartReports",
-        "smart_reports_subtitle": "Éditeur PDF, modèles et lots"
+        "smart_reports_subtitle": "Éditeur PDF, modèles et lots",
+        "smart_fleet_live_demo_subtitle": "Studio interactif de vérification 2D/3D",
+        "review_queue": "File de révision",
+        "review_queue_subtitle": "KYC manuels et tickets ouverts",
+        "smart_enroll_section_documents": "Documents et OCR",
+        "smart_enroll_section_developers": "Démos et développeurs",
+        "smart_enroll_section_biometrics": "Annuaire biométrique",
+        "pricing": "Tarifs et comparaison"
     },
     "smartBatchLanding": {
         "authRequiredTitle": "Connexion requise",
@@ -299,7 +306,24 @@
         "importError_createFailed": "The template could not be created. Nothing was left half-done; try again.",
         "exportTemplate": "Export template",
         "exportDone": "Template exported.",
-        "exportFailed": "The template could not be exported."
+        "exportFailed": "The template could not be exported.",
+        "searchPlaceholder": "Rechercher par nom, ID, pays ou endpoint...",
+        "activeStatus": "Active",
+        "filterAllCountries": "Tous les pays",
+        "filterVerifikDefault": "Verifik Default",
+        "filterPdfBuilder": "PDF Builder",
+        "modeVerifikDefault": "Verifik Default",
+        "modePdfBuilder": "PDF Builder",
+        "colConfiguration": "Configuration",
+        "colTemplate": "Modèle",
+        "colMode": "Mode",
+        "colEndpoints": "Endpoints",
+        "openBtn": "Ouvrir",
+        "moreActions": "Plus d’actions",
+        "copyId": "Copier l’ID",
+        "updatedLabel": "Mise à jour",
+        "presetsSectionTitle": "Modèles prêts à l’emploi",
+        "presetsSectionDesc": "Flux préconfigurés que vous pouvez prévisualiser et cloner en un clic."
     },
     "visitaGuide": {
         "brand": "VISITA",
@@ -625,6 +649,19 @@
         "paramFieldSelectPlaceholder": "Sélectionner",
         "inputValuePlaceholder": "Saisissez la valeur",
         "paramFieldVin": "VIN",
+        "paramFieldFirstSurname": "Premier nom de famille",
+        "paramFieldSecondSurname": "Second nom de famille",
+        "paramFieldFirstName": "Prénom",
+        "paramFieldLastName": "Nom de famille",
+        "paramFieldProcessNumber": "Numéro de dossier",
+        "paramFieldCity": "Ville",
+        "paramFieldCountry": "Pays",
+        "paramFieldLanguage": "Langue",
+        "paramFieldIncludeFormer": "Inclure les anciens PEP",
+        "paramFieldDateFormatHint": "Format : {{format}}",
+        "paramFieldUsedBy": "Utilisé par : {{endpoints}}",
+        "paramFieldYes": "Oui",
+        "paramFieldNo": "Non",
         "resultsAllHint": "Affichage de toutes les {{count}} sources : {{ok}} réussies et {{failed}} en échec.",
         "resultStatusOk": "Réussi",
         "resultStatusFailed": "Échoué",
@@ -1154,7 +1191,31 @@
         "templateDeleteDialogMessage": "« {{name}} » sera définitivement supprimé. Les rapports déjà générés seront conservés, mais ce modèle ne pourra pas être restauré.",
         "templateDeleted": "Modèle supprimé.",
         "templateDeleteFailed": "Impossible de supprimer le modèle",
-        "defaultReportTitle": "Modèle de rapport"
+        "defaultReportTitle": "Modèle de rapport",
+        "simpleModeToggleLabel": "Mode de configuration des requêtes",
+        "simpleModeTab": "Mode simple",
+        "advancedModeTab": "Flux avancé",
+        "simpleUseCaseHeading": "1. Objectif de la vérification",
+        "simpleTierHeading": "2. Niveau de rapport",
+        "simpleSourcesCount": "{{count}} sources",
+        "simpleCustomizeBlocks": "Personnaliser les blocs inclus (facultatif)",
+        "simpleCustomizeBlocksHint": "Ajoutez ou retirez des groupes de sources. Les requêtes sont chaînées automatiquement.",
+        "simpleCustomBadge": "Personnalisé",
+        "simpleBlockBase": "Base",
+        "simpleAddIndividual": "Ajouter une requête individuelle",
+        "simpleOpenAdvanced": "Ouvrir l’éditeur visuel de flux (avancé)",
+        "simpleSummaryTitle": "Résumé du rapport",
+        "simpleNoneSelected": "Aucune source",
+        "simpleEstPerConsult": "est. par requête",
+        "simpleInputsTitle": "Données demandées par ce rapport",
+        "simpleOnlyAsksFor": "Demande uniquement : {{fields}}",
+        "simpleExtraInputWarning": "Donnée supplémentaire : {{field}} (par {{endpoint}})",
+        "simpleUseIdOnlyVersion": "Utiliser la version pièce d’identité seule",
+        "simpleRemoveEndpoint": "Retirer",
+        "simpleIncludesTitle": "Ce que ce rapport inclut",
+        "simpleReportLanguage": "Langue du rapport",
+        "simplePreviewSample": "Aperçu avec données d’exemple (gratuit)",
+        "optionalInputFields": "Paramètres optionnels ({{count}})"
     },
     "smartBatchSystemPresets": {
         "cloning": "Clonage du modèle prédéfini...",
@@ -1893,8 +1954,6 @@
             "title": "Explorez et obtenez des crédits",
             "subtitle": "Effectuez ces tâches pour vérifier votre intégration, tester nos API et obtenir des récompenses. Gagnez 1,00 USD pour chaque tâche complétée (jusqu'à 12,00 USD au total). Les récompenses seront créditées sur le solde de votre compte.",
             "progressBar": "Progression : {{completed}} / {{total}} tâches complétées",
-            "pendingApproval": "({{amount}} USD en attente d'approbation)",
-            "activated": "({{amount}} USD actif sur le solde)",
             "verify": "Vérifier",
             "verifying": "Vérification...",
             "completed": "Complété",
@@ -1974,7 +2033,9 @@
                 "completedCount": "Terminées ({{count}})",
                 "milestoneReached": "Palier de {{value}} %",
                 "allDoneTitle": "Toutes les quêtes sont terminées",
-                "allDoneBody": "Vous avez terminé toute la liste. Vos récompenses arrivent."
+                "allDoneBody": "Vous avez terminé toute la liste. Vos récompenses arrivent.",
+                "rewardPending": "En attente d'approbation",
+                "rewardActive": "Actif sur votre solde"
             },
             "statusLabels": {
                 "NOT_STARTED": "Non commencée",
@@ -2189,6 +2250,12 @@
             "failedShare": "{{rate}}% failed",
             "global": "Not a country",
             "globalHint": "Email OTP, SMS, Smart Enroll, and other APIs that are not a lookup in one country."
+        },
+        "attention": {
+            "title": "À traiter",
+            "pendingReviews": "{{count}} révision(s) manuelle(s)",
+            "openTickets": "{{count}} ticket(s) ouvert(s)",
+            "lowCredits": "Solde faible : ${{amount}}"
         }
     },
     "humanAuthnProjects": {
@@ -7073,7 +7140,9 @@
                 "client_exists_email": "Cet e-mail appartient déjà à un compte Verifik. Utilisez un autre e-mail.",
                 "client_exists_phone": "Ce numéro de téléphone appartient déjà à un compte Verifik. Utilisez un autre numéro."
             },
-            "view_plans": "Voir les plans SmartCheck"
+            "view_plans": "Voir les plans SmartCheck",
+            "modal_desc": "Configurez l’identité du membre, les autorisations de rôle et l’accès à l’espace de travail.",
+            "member": "Identité du membre"
         },
         "billing": {
             "title": "Détails de facturation",
@@ -7843,7 +7912,8 @@
             "invalidEmail": "Adresse email invalide",
             "invalidPhone": "Numéro de téléphone invalide",
             "otpRecentlySent": "Un code vient d'être envoyé. Veuillez patienter avant d'en demander un autre.",
-            "otpExpired": "Ce code a expiré. Demandez-en un nouveau."
+            "otpExpired": "Ce code a expiré. Demandez-en un nouveau.",
+            "otpAlreadySentEnterCode": "Un code a déjà été envoyé récemment. Saisissez-le ci-dessous pour continuer."
         },
         "passkey": {
             "cta": "Se connecter avec une passkey",
@@ -8356,7 +8426,65 @@
         "sms": "Messages texte",
         "support": "Support prioritaire",
         "supportVIP": "Support VIP",
-        "whiteLabel": "Marque blanche"
+        "whiteLabel": "Marque blanche",
+        "categories": {
+            "AntiSpoofing": "Anti-usurpation",
+            "OCR": "OCR documentaire",
+            "Search": "Recherche",
+            "aml": "LCB-FT et sanctions",
+            "apiRequest": "Requêtes API",
+            "apiRequestParent": "Requêtes API",
+            "autodata": "Données automobiles",
+            "background_check": "Vérification des antécédents",
+            "biometrics": "Biométrie",
+            "business": "Vérification d’entreprise",
+            "certificates": "Certificats",
+            "communication": "Communication",
+            "company": "Registres des sociétés",
+            "covid": "Santé et vaccination",
+            "credits": "Crédits",
+            "data_sheet": "Fiches techniques",
+            "document": "Vérification de documents",
+            "driver": "Conducteurs",
+            "education_verification": "Vérification académique",
+            "email": "Vérification e-mail",
+            "faceRecognition": "Reconnaissance faciale",
+            "faceVerification": "Vérification faciale",
+            "finance": "Finance et fiscalité",
+            "general": "Général",
+            "health": "Santé et sécurité sociale",
+            "identity": "Vérification d’identité",
+            "identity_verification": "Vérification d’identité",
+            "judicial": "Judiciaire",
+            "kyb": "Vérification KYB",
+            "kyc": "Vérification KYC",
+            "legal": "Juridique et tribunaux",
+            "liveness": "Détection de vivacité",
+            "look_ups": "Recherches et annuaires",
+            "messaging": "Messagerie et OTP",
+            "military": "Service militaire",
+            "other": "Autres services",
+            "passwordlessLogin": "Connexion sans mot de passe",
+            "payments": "Paiements et banque",
+            "pep": "PPE et listes de surveillance",
+            "professional_license": "Licences professionnelles",
+            "projects": "Projets",
+            "sanctions": "Sanctions et listes",
+            "smartAccess": "SmartAccess",
+            "smartBusiness": "SmartBusiness",
+            "smartCheck": "SmartCheck",
+            "smartEnroll": "SmartEnroll",
+            "smartFleet": "SmartFleet",
+            "smartLinks": "SmartLinks",
+            "smartScan": "SmartScan",
+            "solutions": "Solutions",
+            "transit": "Transport et véhicules",
+            "vehicle": "Vérification de véhicules",
+            "verification": "Vérification",
+            "voting": "Registre électoral",
+            "webhooks": "Webhooks",
+            "zelf": "HumanID et preuves biométriques"
+        }
     },
     "subscriptionPlans": {
         "badge": "Plans d'abonnement",
@@ -8887,7 +9015,8 @@
             "liveDemoBadge": "Interactif 2D/3D",
             "liveDemoTitle": "Démo en Direct HumanID · VTC et Logistique",
             "liveDemoSubtitle": "Explorez la vérification biométrique sans stockage en début de service, le blocage d'imposteurs et le ROI KYC adaptatif à Bogotá.",
-            "liveDemoCta": "Lancer la démo"
+            "liveDemoCta": "Lancer la démo",
+            "configureMonitoring": "Configurer la surveillance"
         },
         "countries": {
             "co": "Colombie",
@@ -9090,7 +9219,15 @@
             "statusCompliant": "Prêt",
             "statusExpiring": "Expire <=30j",
             "statusGrounded": "Bloqué",
-            "statusUnchecked": "Non vérifié"
+            "statusUnchecked": "Non vérifié",
+            "emptyAll": "Ajoutez votre premier véhicule ou conducteur pour démarrer la surveillance",
+            "emptyHint": "Suivez en continu l’assurance obligatoire, le contrôle technique, les permis de conduire et les amendes.",
+            "sortLabel": "Trier les actifs",
+            "sortDefault": "Tri : Par défaut",
+            "sortRisk": "Tri : Risque le plus élevé",
+            "sortIdentifier": "Tri : Identifiant (A-Z)",
+            "sortAlerts": "Tri : Plus d’alertes",
+            "sortChecked": "Tri : Dernière vérification"
         },
         "detail": {
             "tab": {
@@ -9120,7 +9257,8 @@
             "pdfsTitle": "Generated PDFs",
             "pdfsSubtitle": "The latest reports for this vehicle, single or bulk.",
             "pdfsEmpty": "No PDFs yet. Generate them from the vehicle list.",
-            "pdfsNoTemplate": "Report"
+            "pdfsNoTemplate": "Report",
+            "assignedDrivers": "Conducteur(s) assigné(s)"
         },
         "rules": {
             "title": "Règles de surveillance",
@@ -9273,7 +9411,18 @@
             "blueprintsLastMileBody": "Surveillance continue des amendes véhicules et conducteurs pour éviter les immobilisations.",
             "blueprintsExecutiveTitle": "Conformité Entreprise & Flotte Exécutive",
             "blueprintsExecutiveBody": "Couverture complète véhicules et conducteurs avec webhooks temps réel et alertes e-mail.",
-            "thresholdDaysDriverLicense": "Alerter lorsque le permis expire sous N jours"
+            "thresholdDaysDriverLicense": "Alerter lorsque le permis expire sous N jours",
+            "configureByTarget": "Configurer par cible",
+            "blueprintsRecommended": "Recommandé",
+            "blueprintsRideHailingDesc": "Contrôles hebdomadaires d’assurance obligatoire (SOAT), contrôle technique (RTM), contraventions et permis de conduire (alerte à 30 jours).",
+            "blueprintsLastMileDesc": "SOAT et RTM hebdomadaires (préavis de 15 jours) plus suivi continu des nouvelles amendes véhicules et conducteurs.",
+            "blueprintsExecutiveDesc": "Conformité complète véhicules et conducteurs couvrant SOAT, RTM, permis, plus audits mensuels de propriété et sinistres.",
+            "scopeAssetOrDriver": "Un véhicule ou conducteur",
+            "scopeGroup": "Groupe de flotte",
+            "scopeFleetAll": "Toute la flotte",
+            "pickAssetOrDriverHint": "Cibler un véhicule ou un conducteur précis",
+            "pickGroupAllHint": "Tous les véhicules et conducteurs du groupe",
+            "pickFleetAllHint": "Tous les véhicules et conducteurs ({{count}})"
         },
         "alerts": {
             "title": "Alertes",
@@ -9324,7 +9473,11 @@
             "type_license_expiring": "Permis bientôt expiré",
             "type_license_expired": "Permis expiré",
             "type_new_driver_fine": "Nouvelle amende conducteur",
-            "type_driver_fine_amount_changed": "Montant d'amende conducteur modifié"
+            "type_driver_fine_amount_changed": "Montant d'amende conducteur modifié",
+            "filterSeverity": "Gravité",
+            "emptyHint": "Les alertes apparaissent automatiquement ici lorsque vos règles détectent des documents expirants, de nouvelles amendes ou des écarts de conformité.",
+            "emptyConfigureRules": "Configurer les règles",
+            "emptyAddAsset": "Ajouter un véhicule ou conducteur"
         },
         "flow": {
             "caption": "Three steps: add vehicles, choose what to watch, then review alerts.",
@@ -9443,6 +9596,58 @@
             "empty": "Aucun conducteur pour le moment. Ajoutez un conducteur pour suivre permis et amendes.",
             "searchPlaceholder": "Nom, numéro de document ou groupe",
             "unlockedHint": "Contrôles continus disponibles pour ce conducteur :"
+        },
+        "drawer": {
+            "vehicleSubtitle": "Enregistrez un véhicule par plaque ou VIN pour une surveillance continue.",
+            "driverSubtitle": "Enregistrez un conducteur pour surveiller la validité du permis et les amendes.",
+            "useVinInstead": "Utiliser le VIN à la place",
+            "usePlateInstead": "Utiliser la plaque à la place",
+            "normalizedPreview": "Normalisé :",
+            "ownerIdDisclosureTitle": "Ajouter l’ID propriétaire pour la couverture complète SOAT, RTM et sinistres",
+            "ownerIdDisclosureHint": "Optionnel pour les amendes. Requis pour l’assurance, le contrôle technique et les sinistres.",
+            "upcomingCountriesHint": "Bientôt disponible : {{countries}}",
+            "driverNameSyncHint": "Vérifié et synchronisé via le registre officiel des permis lors du contrôle.",
+            "assignedVehicle": "Véhicule assigné (optionnel)",
+            "assignedVehiclePlaceholder": "Rechercher une plaque de la flotte ou saisir une plaque",
+            "newGroupInline": "Créer un groupe",
+            "notesPlaceholder": "Notes de dispatch ou détails de service optionnels",
+            "capabilitiesTitle": "Capacités de surveillance débloquées",
+            "officialNetworkLabel": "Réseau Officiel de Transit",
+            "addOwnerIdChip": "Ajouter ID propriétaire",
+            "runInitialCheckLabel": "Lancer la vérification initiale immédiatement",
+            "runInitialCheckHint": "Déclenche les règles de surveillance actives applicables dès l’enregistrement.",
+            "duplicatePlateWarning": "La plaque {{plate}} existe déjà dans votre flotte.",
+            "duplicateDriverWarning": "Un conducteur avec ce document ({{name}}) existe déjà dans votre flotte.",
+            "duplicateExistsError": "Ce véhicule ou conducteur existe déjà dans votre flotte.",
+            "errorPlateMin": "Saisissez une plaque valide d’au moins 4 caractères.",
+            "errorVinMin": "Saisissez un VIN valide d’au moins 5 caractères.",
+            "errorOwnerDocRequired": "Saisissez le numéro de document du propriétaire (au moins 4 caractères).",
+            "errorDocumentTypeRequired": "Sélectionnez un type de document.",
+            "errorDriverNameRequired": "Saisissez le nom complet du conducteur.",
+            "errorDocumentNumberMin": "Saisissez un numéro de document valide (au moins 4 caractères)."
+        },
+        "importModal": {
+            "title": "Importation en masse de la flotte",
+            "subtitle": "Importez un tableur ou un CSV pour ajouter plusieurs véhicules ou conducteurs à la fois.",
+            "entityLabel": "Type d’importation",
+            "downloadVehiclesTemplate": "Modèle CSV véhicules",
+            "downloadDriversTemplate": "Modèle CSV conducteurs",
+            "dropzoneCta": "Cliquez pour parcourir ou glissez-déposez un fichier ici",
+            "dropzoneHintVehicles": "Prend en charge .csv, .xlsx et .jsonl",
+            "dropzoneHintDrivers": "Prend en charge .csv et .jsonl",
+            "driverFormatNotice": "L’importation de conducteurs prend en charge .csv et .jsonl. Téléchargez le modèle CSV conducteurs pour commencer.",
+            "unsupportedFile": "Type de fichier non pris en charge. Choisissez un fichier .csv, .xlsx ou .jsonl.",
+            "previewTitle": "Aperçu (5 premières lignes)",
+            "totalRowsCount": "{{count}} lignes",
+            "validRowsCount": "{{count}} valides",
+            "invalidRowsCount": "{{count}} erreurs",
+            "xlsxServerNote": "Les fichiers Excel (.xlsx) sont validés et analysés côté serveur lors de l’importation.",
+            "rejectionsSummary": "{{count}} ligne(s) n’ont pas pu être importées",
+            "downloadFailedCsv": "Télécharger le CSV des erreurs",
+            "importedToast": "{{imported}} sur {{total}} lignes importées",
+            "submitCta": "Importer les lignes",
+            "errorMissingPlateOrVin": "Plaque ou VIN manquant",
+            "errorInvalidJsonLine": "Ligne JSON invalide"
         }
     },
     "smart_enroll": {
@@ -9854,7 +10059,14 @@
             "zelf-proof-liveness-active-user": "HumanID avec liveness (utilisateur actif)",
             "zelf-proof-encrypt-qr": "Chiffrer HumanID QR",
             "zelf-proof-decrypt": "Déchiffrer HumanID",
-            "zelf-proof-preview": "Aperçu HumanID"
+            "zelf-proof-preview": "Aperçu HumanID",
+            "human-ids": "Chiffrer HumanID",
+            "human-id-encrypt-qr": "Chiffrer HumanID QR",
+            "human-id-active-user": "HumanID avec liveness (utilisateur actif)",
+            "human-id-decrypt": "Déchiffrer HumanID",
+            "human-id-preview": "Aperçu HumanID",
+            "human-id-liveness-active-user": "HumanID avec liveness (utilisateur actif)",
+            "human-id-liveness-one-time": "HumanID avec liveness (unique)"
         },
         "close": "Fermer"
     },
@@ -11689,7 +11901,19 @@
             "startingCamera": "Démarrage…",
             "photoCaptured": "Photo capturée",
             "holdStill": "Ne bougez plus…",
-            "alignFace": "Alignez votre visage dans le cadre"
+            "alignFace": "Alignez votre visage dans le cadre",
+            "noFace": "Placez votre visage dans l'ovale",
+            "centerFace": "Centrez votre visage dans l'ovale",
+            "moveLeft": "Déplacez-vous un peu vers la gauche",
+            "moveRight": "Déplacez-vous un peu vers la droite",
+            "moveUp": "Montez un peu",
+            "moveDown": "Descendez un peu",
+            "moveCloser": "Rapprochez-vous",
+            "moveBack": "Reculez un peu",
+            "cameraBlocked": "La caméra est bloquée",
+            "cameraBlockedHint": "Autorisez l'accès à la caméra dans votre navigateur ou importez une photo.",
+            "detectionUnavailable": "La détection du visage est indisponible",
+            "tryAgain": "Réessayer"
         }
     },
     "createBatch": {
@@ -13235,7 +13459,12 @@
             "sourceLists": "International lists",
             "sourceInsurance": "Mandatory insurance",
             "sourceVehicle": "Vehicle registry",
-            "sourceCompanies": "Company registry"
+            "sourceCompanies": "Company registry",
+            "status": "Statut",
+            "soat": "Assurance obligatoire",
+            "rtm": "Contrôle technique",
+            "fines": "Amendes routières",
+            "valuation": "Évaluation"
         },
         "density": "Densité",
         "densityOptions": {
@@ -13283,7 +13512,8 @@
         "blocksHint": "Cliquez sur un bloc ci-dessous pour l’ajouter à la page active.",
         "selectedBlockTitle": "Bloc sélectionné",
         "blockEyebrowPlaceholder": "Étiquette personnalisée pour ce bloc uniquement...",
-        "globalOffHint": "désactivé globalement ci-dessus"
+        "globalOffHint": "désactivé globalement ci-dessus",
+        "languagePt": "Português"
     },
     "plateReport": {
         "title": "Vehicle report",
@@ -14269,8 +14499,310 @@
             "smartEnrollWebhooks": "Documentation sur les webhooks SmartEnroll",
             "smartEnrollSelfHosted": "Guide d’intégration SmartEnroll",
             "documentLivenessScoring": "Fonctionnement des scores, seuils de calibration et analyse forensique",
-            "webhooks": "Docs webhooks"
+            "webhooks": "Docs webhooks",
+            "smartFleetWebhooks": "Documentation des webhooks de conformité SmartFleet",
+            "plansAndPricing": "Découvrez les forfaits Verifik, les crédits unifiés et les tarifs dégressifs"
         },
         "scoringLabel": "Score & Calibration"
+    },
+    "projectList": {
+        "searchPlaceholder": "Rechercher un projet par nom, ID ou équipe...",
+        "filterAll": "Tous",
+        "filterActive": "Actifs",
+        "filterDraft": "Brouillons",
+        "viewCards": "Cartes",
+        "viewTable": "Tableau",
+        "noMatchesTitle": "Aucun projet ne correspond à vos filtres",
+        "noMatchesSubtitle": "Effacez la recherche ou modifiez les filtres de statut et d’équipe.",
+        "clearFilters": "Réinitialiser les filtres",
+        "colProject": "Projet",
+        "colStatus": "Statut",
+        "colType": "Configuration",
+        "colTeam": "Équipe",
+        "colMembers": "Membres",
+        "colUpdated": "Mis à jour",
+        "colActions": "Actions",
+        "quickJump": "Accès rapide",
+        "openLive": "Lien direct",
+        "totalCount": "Total",
+        "activeCount": "Actifs",
+        "draftCount": "Brouillons"
+    },
+    "systemDossier": {
+        "optionATitle": "Système par défaut Verifik",
+        "optionADesc": "Dossier verrouillé prêt à imprimer. Ajoutez votre logo, nom et couleur sans déplacer de blocs.",
+        "recommendedBadge": "Recommandé",
+        "optionBTitle": "Éditeur PDF personnalisé",
+        "optionBDesc": "Concepteur glisser-déposer avec thèmes, blocs, positions et polices.",
+        "fullControlBadge": "Contrôle total",
+        "modeSystem": "Verifik Défaut",
+        "modeBuilder": "Éditeur PDF",
+        "lockedHint": "La mise en page est verrouillée pour garantir des PDF nets et prêts à imprimer.",
+        "language": "Langue du rapport",
+        "brandingTitle": "Marque blanche",
+        "includedInPlan": "Inclus dans votre forfait",
+        "sandboxFree": "Gratuit en Sandbox",
+        "perReport": "rapport",
+        "hideVerifikLabel": "Masquer le logo Verifik et utiliser ma marque",
+        "whiteLabelAddonNote": "+1,00 $ USD par rapport en direct sur Starter / Pay-As-You-Go.",
+        "logoLabel": "Logo de l'entreprise",
+        "uploadLogo": "Importer un logo (≤ 400 Ko)",
+        "removeLogo": "Supprimer",
+        "logoInvalidType": "Utilisez une image PNG, JPG ou WebP.",
+        "logoTooLarge": "Le logo doit faire 400 Ko ou moins.",
+        "businessName": "Nom commercial",
+        "businessNamePlaceholder": "Acme Conformité",
+        "accentColor": "Couleur d'accent",
+        "contactEmail": "E-mail de contact",
+        "contactWhatsapp": "WhatsApp / téléphone",
+        "includeTrustScore": "Inclure le résumé Trust Score",
+        "insufficientCredits": "Solde insuffisant : {{balance}} $ USD disponibles, {{required}} $ USD requis avec marque blanche.",
+        "addCredits": "Ajouter des crédits",
+        "upgradePlan": "Changer de forfait",
+        "saveTemplate": "Enregistrer",
+        "samplePdf": "PDF exemple",
+        "previewHeader": "Aperçu verrouillé (identique au PDF final)",
+        "sampleBadge": "Données simulées",
+        "previewError": "Impossible de générer l'aperçu du rapport.",
+        "builderBanner": "Éditeur PDF personnalisé — déplacez et stylisez librement chaque bloc.",
+        "switchToSystem": "Utiliser Verifik Défaut",
+        "insufficientCreditsToast": "Crédits insuffisants pour générer ce rapport en marque blanche (+1,00 $ USD). Ajoutez des crédits ou changez de forfait."
+    },
+    "commandPalette": {
+        "open": "Ouvrir la palette de commandes",
+        "trigger": "Rechercher…",
+        "title": "Palette de commandes",
+        "placeholder": "Rechercher projets, dossiers KYC, modèles, endpoints API, flotte, tickets…",
+        "searching": "Recherche…",
+        "empty": "Aucun résultat",
+        "emptyHint": "Essayez un nom de projet, e-mail, téléphone, modèle, plaque, endpoint ou ticket #.",
+        "navigate": "Naviguer",
+        "select": "Ouvrir",
+        "hint": "Recherche en direct dans les modules autorisés",
+        "openReviewQueue": "Ouvrir la file de révision",
+        "toggleTheme": "Basculer thème clair / sombre",
+        "toggleThemeHint": "Changer l’apparence de Smart-Agent",
+        "groups": {
+            "projects": "Projets",
+            "records": "Dossiers KYC",
+            "templates": "Modèles de rapport",
+            "endpoints": "Endpoints API",
+            "fleet": "Flotte",
+            "tickets": "Tickets de support",
+            "pages": "Pages",
+            "actions": "Actions rapides"
+        }
+    },
+    "reviewQueue": {
+        "eyebrow": "Opérations de vérification",
+        "shortcutsHint": "J/K naviguer · Entrée ouvrir · R actualiser",
+        "title": "File de révision",
+        "subtitle": "Toutes les vérifications KYC manuelles en attente et tickets ouverts priorisés par délai SLA.",
+        "refresh": "Actualiser",
+        "searchPlaceholder": "Filtrer par nom, e-mail, téléphone, projet ou statut…",
+        "updated": "Mis à jour",
+        "partialError": "Certaines files n’ont pas pu être chargées : {{sources}}. Affichage des éléments disponibles.",
+        "emptyTitle": "Tout est à jour",
+        "emptySubtitle": "Aucune révision en attente ne correspond aux filtres.",
+        "justNow": "à l’instant",
+        "review": "Examiner",
+        "kpis": {
+            "all": "Total en attente",
+            "slaRisk": "SLA à risque"
+        },
+        "types": {
+            "kyc": "Révision KYC",
+            "ticket": "Ticket"
+        },
+        "columns": {
+            "case": "Dossier",
+            "project": "Projet / Type",
+            "sla": "Attente / SLA",
+            "submitted": "Soumis",
+            "action": "Action"
+        },
+        "bar": {
+            "back": "Retour à la file de révision",
+            "position": "{{current}} sur {{total}}",
+            "prev": "Précédent",
+            "next": "Suivant"
+        }
+    },
+    "pricingPage": {
+        "badge": "Grille publique · Sans appel commercial",
+        "title": "Des tarifs transparents pour chaque contrôle.",
+        "subtitle": "Comparez le paiement à l’usage et les offres Smart côte à côte pour les registres officiels, l’OCR, la biométrie, le KYB et les flottes. Le Sandbox reste à $0.00.",
+        "language": "Langue",
+        "billingInterval": "Cycle de facturation",
+        "managePlan": "Gérer le plan",
+        "openConsole": "Ouvrir la console",
+        "getStarted": "Commencer",
+        "choosePlan": "Choisir ce plan",
+        "startPayg": "Recharger des crédits",
+        "currentPlanLabel": "Votre plan",
+        "current": "Actuel",
+        "active": "Actif",
+        "bestValue": "Meilleur choix",
+        "payg": "À l’usage",
+        "paygHint": "Sans engagement mensuel",
+        "listRate": "Tarifs catalogue",
+        "includedReqs": "requêtes incl./mois",
+        "estAt": "Est. à",
+        "print": "Imprimer / PDF",
+        "otherCategory": "Autres",
+        "plansFallback": "Affichage des tarifs de référence. Rechargez pour actualiser les plans.",
+        "nav": {
+            "plans": "Plans",
+            "productRates": "Tarifs produits",
+            "apiCatalog": "Catalogue API",
+            "faq": "FAQ"
+        },
+        "kpi": {
+            "endpoints": "Endpoints actifs",
+            "countries": "Pays couverts",
+            "sandbox": "Tests Sandbox",
+            "validity": "Validité des crédits"
+        },
+        "estimator": {
+            "title": "Estimez votre budget mensuel",
+            "subtitle": "Ajustez votre volume mensuel pour identifier automatiquement le plan Smart le plus avantageux.",
+            "sliderLabel": "Requêtes mensuelles estimées",
+            "recommended": "Coût total le plus bas"
+        },
+        "catalog": {
+            "title": "Grille tarifaire API en direct",
+            "subtitle": "Tarifs publics actualisés comparés entre tous les plans Smart.",
+            "searchPlaceholder": "Rechercher par endpoint, pays, code ou chemin...",
+            "allCountries": "Tous les pays",
+            "allCategories": "Toutes les catégories",
+            "clear": "Effacer",
+            "endpointsLabel": "endpoints",
+            "endpointCol": "Endpoint",
+            "showAll": "Afficher tous les endpoints",
+            "empty": "Aucun endpoint ne correspond aux filtres.",
+            "error": "Impossible de charger les tarifs en direct pour le moment."
+        },
+        "footer": {
+            "title": "Prêt à vérifier en quelques minutes ?",
+            "subtitle": "Testez gratuitement en Sandbox et changez de plan à tout moment.",
+            "comparePlans": "Gérer mon plan",
+            "cta": "Commencer"
+        },
+        "pillars": {
+            "oneBalanceTitle": "Un solde, tous les produits",
+            "oneBalanceBody": "SmartCheck, SmartEnroll, SmartBusiness, SmartAccess, SmartFleet et HumanID partagent un portefeuille unique.",
+            "payCompletedTitle": "Payez uniquement les contrôles terminés",
+            "payCompletedBody": "Les sessions abandonnées et jusqu’à 3 reprises floues coûtent $0.00. Le Sandbox est toujours gratuit.",
+            "privacyTitle": "Confidentialité par défaut",
+            "privacyBody": "HumanID ne stocke aucun modèle facial sauf activation explicite de l’option 1:N."
+        },
+        "featureParityNote": "Chaque plan débloque tous les endpoints et modules — les offres supérieures réduisent simplement le prix unitaire.",
+        "saveVsPayg": "Économisez",
+        "blendedRate": "Tarif effectif",
+        "copied": "Copié",
+        "copyPath": "Copier le chemin",
+        "copyJsonFeed": "Flux JSON",
+        "jsonFeedCopied": "URL JSON publique copiée",
+        "sortedAnnouncement": "Trié par",
+        "ascending": "croissant",
+        "descending": "décroissant",
+        "mode": {
+            "volume": "Volume mensuel",
+            "stack": "Coût par parcours"
+        },
+        "stack": {
+            "title": "Composez votre parcours KYC",
+            "subtitle": "Activez des modules pour voir la somme exacte par vérification terminée selon chaque offre Smart.",
+            "perCheck": "par contrôle",
+            "modules": {
+                "ocr": "OCR de document (Scan Agent)",
+                "liveness": "HumanID Liveness",
+                "faceCompare": "Comparaison faciale 1:1",
+                "govId": "Registre ID officiel (51+ pays)",
+                "aml": "Filtrage AML & PEP mondial",
+                "emailOtp": "OTP e-mail"
+            }
+        },
+        "faq": {
+            "title": "Questions fréquentes",
+            "subtitle": "Des réponses claires, sans frais cachés.",
+            "items": [
+                {
+                    "q": "Faut-il un appel commercial ou un contrat annuel ?",
+                    "a": "Non. Testez en Sandbox à $0.00, rechargez à l’usage ou choisissez un plan Smart directement dans la console."
+                },
+                {
+                    "q": "Que deviennent les crédits inutilisés ?",
+                    "a": "Les crédits rechargés sont valables 12 mois sur l’ensemble des produits Verifik."
+                },
+                {
+                    "q": "Les échecs ou photos floues sont-ils facturés ?",
+                    "a": "Non. Seuls les contrôles terminés sont facturés, avec jusqu’à 3 reprises gratuites."
+                },
+                {
+                    "q": "Les fonctionnalités sont-elles réservées à Enterprise ?",
+                    "a": "Non. Tous les plans donnent accès aux mêmes modules ; les paliers supérieurs réduisent le coût unitaire."
+                },
+                {
+                    "q": "Les données faciales sont-elles stockées par défaut ?",
+                    "a": "Non. HumanID est sans stockage biométrique par défaut."
+                }
+            ]
+        }
+    },
+    "smartAccessPromo": {
+        "dismiss": "Fermer l'annonce SmartAccess",
+        "eyebrow": "SmartAccess",
+        "title": "personnes se connectent gratuitement chaque mois",
+        "subtitle": "Les passkeys, les liens magiques et l'authentification unique coûtent 0 $ pour vos {{people}} premières personnes chaque mois. Ajoutez HumanID quand vous devez prouver qu'une personne réelle se connecte.",
+        "pointEveryPlan": "Sur tous les forfaits, paiement à l'usage compris",
+        "pointExtra": "Au-delà de {{people}}, chaque personne supplémentaire coûte {{price}} par mois, et moins avec les forfaits Smart",
+        "pointCodes": "Les codes par e-mail, SMS et WhatsApp sont payés avec vos crédits",
+        "cta": {
+            "setup": "Configurer SmartAccess",
+            "plans": "Comparer les forfaits"
+        },
+        "humanId": {
+            "heading": "Deux façons de payer les connexions HumanID",
+            "subheading": "Vous en choisissez une par projet et pouvez en changer à tout moment.",
+            "recommended": "Recommandé",
+            "activeUser": {
+                "name": "Par utilisateur actif",
+                "unit": "par personne / mois",
+                "body": "Un prix par personne chaque mois, avec des vérifications HumanID illimitées."
+            },
+            "perCheck": {
+                "name": "Par vérification",
+                "unit": "par vérification",
+                "body": "Vous payez chaque vérification terminée. Adapté aux personnes qui se connectent une ou deux fois par mois."
+            }
+        },
+        "example": {
+            "title": "Exemple : {{people}} personnes qui se connectent {{signIns}} fois par mois, en paiement à l'usage",
+            "note": "Ici, le tarif par utilisateur actif économise {{amount}} par mois. Les deux coûtent le même prix à {{equalAt}} vérifications par personne et par mois, et le tarif par utilisateur actif est moins cher dès la vérification {{cheaperFrom}}, sur tous les forfaits."
+        },
+        "plans": {
+            "title": "Jusqu'à {{percent}} % de réduction sur HumanID avec les forfaits Smart",
+            "subtitle": "Chaque forfait conserve les {{people}} personnes gratuites, réduit les deux prix HumanID et celui de chaque personne supplémentaire, et vous rend votre abonnement mensuel en crédits utilisables sur tous les produits.",
+            "colPlan": "Forfait",
+            "colHumanIdDiscount": "Réduction HumanID",
+            "colActiveUser": "Par utilisateur actif / mois",
+            "colPerCheck": "Par vérification",
+            "colExtraPeople": "Chaque personne au-delà de {{people}}",
+            "payg": "Paiement à l'usage",
+            "off": "−{{percent}} %",
+            "listPrice": "Prix catalogue",
+            "footnote": "Prix en USD. Smart Starter utilise les prix du paiement à l'usage. Les connexions en sandbox et en démo sont gratuites."
+        },
+        "headline": {
+            "freePeople": "{{people}} personnes par mois gratuites sur SmartAccess, sur tous les forfaits",
+            "feeBack": "Votre abonnement vous revient en crédits"
+        },
+        "card": {
+            "perActiveUser": "par utilisateur actif/mois",
+            "perCheck": "par vérification",
+            "freePeople": "personnes gratuites/mois sur SmartAccess",
+            "extraPeople": "puis {{price}} chacune"
+        }
     }
 }

@@ -51,7 +51,7 @@ const pruneCache = (now) => {
 };
 
 /**
- * Verify a Verifik session token against `${VERIFIK_API_URL}/v2/auth/session`
+ * Verify a Verifik session token against `${VERIFIK_API_URL}/v2/auth/session?origin=app`
  * with a short-lived in-memory cache keyed by SHA-256(token).
  *
  * @param {string | null | undefined} rawToken
@@ -86,7 +86,11 @@ const verifySessionToken = async (rawToken) => {
 
 	const baseUrl = (config.verifik?.apiUrl || "https://api.verifik.co").replace(/\/$/, "");
 	try {
+		// origin=app makes /v2/auth/session echo the presented token and return the
+		// owner (user) payload. Without it the backend signs a new token and omits
+		// the owner, so every signed-in JWT is rejected below.
 		const response = await axios.get(`${baseUrl}/v2/auth/session`, {
+			params: { origin: "app" },
 			headers: {
 				Authorization: `Bearer ${token}`,
 				Accept: "application/json",

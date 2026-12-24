@@ -46,18 +46,20 @@ describe('UnifiedPricingMatrixComponent data & helpers', () => {
         const humanRows = UNIFIED_PRICING_TABLES.human;
         const staticRow = humanRows.find((r) => r.code === 'human-ids');
         const livenessRow = humanRows.find((r) => r.code === 'human-id-liveness-one-time');
-        const activeRow = humanRows.find((r) => r.code === 'human-id-liveness-active-user');
+        const activeRow = humanRows.find((r) => r.code === 'human-id-active-user');
+        const decryptRow = humanRows.find((r) => r.code === 'human-id-decrypt');
 
         expect(staticRow?.payg).toBe('$0.080');
         expect(staticRow?.enterprise).toBe('$0.070');
         expect(livenessRow?.enterprise).toBe('$0.070');
         expect(activeRow?.enterprise).toBe('$0.140/mo');
+        expect(decryptRow?.enterprise).toBe('$0.140');
 
         const ocrRows = UNIFIED_PRICING_TABLES.liveness;
         const scanAgent = ocrRows.find((r) => r.code === 'ocr_scan_agent');
         const scanStudio = ocrRows.find((r) => r.code === 'ocr_scan_studio');
         expect(scanAgent?.badge).toBe('Recommended');
-        expect(scanStudio?.payg).toBe('$0.200');
-        expect(scanStudio?.enterprise).toBe('$0.125');
+        expect(scanStudio?.payg).toBe('$0.100');
+        expect(scanStudio?.enterprise).toBe('$0.070');
     });
 });

@@ -100,6 +100,7 @@ export class SmartAccessSetupService {
                 email: false,
                 emailGateway: 'none',
                 faceLiveness: false,
+                humanIdBilling: 'active_user',
                 magicLink: false,
                 magicLinkSameBrowser: true,
                 magicLinkTtlSeconds: 600,
@@ -130,6 +131,8 @@ export class SmartAccessSetupService {
                 apiUrl: '',
                 apiTestType: 'email',
                 apiTestValue: '',
+                linkedProjects: [],
+                primarySignUpProject: null,
             },
         };
     }

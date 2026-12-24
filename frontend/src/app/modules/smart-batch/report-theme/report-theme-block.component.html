@@ -36,7 +36,7 @@
             [style.color]="tokens().muted"
             [style.background]="tokens().card"
         >
-            {{ 'reportTheme.scoreOff' | transloco }}
+            {{ tReport('reportTheme.scoreOff') }}
         </div>
     }
 </div>
@@ -70,7 +70,7 @@
 
 <ng-template #verified>
     @if (tokens().showVerifiedBadge !== false) {
-        <span class="text-[11px]" [style.color]="tokens().muted">{{ 'reportTheme.sample.verifiedWith' | transloco }}</span>
+        <span class="text-[11px]" [style.color]="tokens().muted">{{ tReport('reportTheme.sample.verifiedWith') }}</span>
     }
 </ng-template>
 
@@ -94,10 +94,10 @@
                 [class.rt-editable]="editable()"
                 [attr.title]="editable() ? 'Doble clic para editar nota legal' : null"
                 (dblclick)="startInlineEdit('legalNote', translateOrCustom(tokens().legalNote, 'reportTheme.sample.bands'), $event)"
-            >{{ tokens().legalNote?.trim() || ('reportTheme.sample.bands' | transloco) }}</p>
+            >{{ tokens().legalNote?.trim() || tReport('reportTheme.sample.bands') }}</p>
         }
         <p class="m-0 text-right">
-            {{ 'reportTheme.sample.code' | transloco }}
+            {{ tReport('reportTheme.sample.code') }}
             <span class="font-semibold" [style.color]="effectiveInk()">{{ score.verificationCode }}</span>
         </p>
     </div>
@@ -114,7 +114,7 @@
                 }
             </div>
             <div class="text-right text-[10px] leading-tight" [style.color]="tokens().muted">
-                <div>{{ 'reportTheme.sample.reportNo' | transloco: { number: score.reportNumber } }}</div>
+                <div>{{ tReport('reportTheme.sample.reportNo', { number: score.reportNumber }) }}</div>
                 <div>{{ score.issuedLabel }}</div>
                 @if (theme() === 'dashboard') {
                     <div class="mt-0.5 font-medium" [style.color]="tokens().ink">
@@ -132,7 +132,7 @@
                 {{ score.subjectName }}
             </h1>
             <p class="mb-0 mt-3 text-[13px]" [style.color]="tokens().muted">
-                {{ score.documentLabel }} {{ score.documentMasked }}@if (score.plate && score.plate !== '—') { · {{ 'reportTheme.sample.fieldPlate' | transloco }} {{ score.plate }} }
+                {{ score.documentLabel }} {{ score.documentMasked }}@if (score.plate && score.plate !== '—') { · {{ tReport('reportTheme.sample.fieldPlate') }} {{ score.plate }} }
             </p>
             <div class="mt-4 h-px w-full" [style.background]="tokens().ink"></div>
         } @else if (theme() === 'dashboard' || theme() === 'premium_dark') {
@@ -298,7 +298,7 @@
                                 <span class="block truncate text-[12px] font-semibold" [style.color]="effectiveInk()">{{ row.value }}</span>
                             </span>
                             <span class="shrink-0 whitespace-nowrap text-[10px] font-semibold" [style.color]="toneColor(row.ok ? 'clear' : 'review')">
-                                {{ (row.ok ? 'reportTheme.sample.statusClear' : 'reportTheme.sample.statusReview') | transloco }}
+                                {{ tReport(row.ok ? 'reportTheme.sample.statusClear' : 'reportTheme.sample.statusReview') }}
                             </span>
                         </div>
                     }
@@ -326,7 +326,7 @@
                     />
                     <text x="60" y="58" text-anchor="middle" [attr.fill]="tokens().ink" font-size="32" font-weight="800">{{ points(score.value) }}</text>
                     @if (format() === 'unit') {
-                        <text x="60" y="76" text-anchor="middle" [attr.fill]="tokens().muted" font-size="8">{{ 'reportTheme.sample.ofScale' | transloco: { max: scaleMax() } }}</text>
+                        <text x="60" y="76" text-anchor="middle" [attr.fill]="tokens().muted" font-size="8">{{ tReport('reportTheme.sample.ofScale', { max: scaleMax() }) }}</text>
                     }
                 </svg>
             </div>
@@ -408,12 +408,12 @@
                         >{{ headlineLabel(score) }}</span>
                     }
                     <p class="m-0 mt-1 text-[10px] leading-snug" [style.color]="tokens().muted">
-                        {{ 'reportTheme.sample.profileRules' | transloco: { profile: score.profile, version: score.rulesVersion } }}
+                        {{ tReport('reportTheme.sample.profileRules', { profile: score.profile, version: score.rulesVersion }) }}
                     </p>
                 </div>
             </div>
             <ng-container [ngTemplateOutlet]="kpi" [ngTemplateOutletContext]="{ label: 'reportTheme.sample.coverage', value: weight(score.coverage), hint: 'reportTheme.sample.documentMatches' }" />
-            <ng-container [ngTemplateOutlet]="kpi" [ngTemplateOutletContext]="{ label: 'reportTheme.sample.confidence', value: ('reportTheme.sample.confidenceHigh' | transloco), hint: 'reportTheme.sample.documentMatches' }" />
+            <ng-container [ngTemplateOutlet]="kpi" [ngTemplateOutletContext]="{ label: 'reportTheme.sample.confidence', value: tReport('reportTheme.sample.confidenceHigh'), hint: 'reportTheme.sample.documentMatches' }" />
             <ng-container [ngTemplateOutlet]="kpi" [ngTemplateOutletContext]="{ label: 'reportTheme.sample.checks', value: '' + score.checkCount, hint: 'reportTheme.sample.checksReview', hintParams: { count: score.reviewCount } }" />
         </div>
     }
@@ -421,18 +421,18 @@
 
 <ng-template #stats let-score="score">
     <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px]" [style.color]="tokens().muted">
-        <span>{{ 'reportTheme.sample.coverage' | transloco }} <strong [style.color]="tokens().ink">{{ weight(score.coverage) }}</strong></span>
-        <span>{{ 'reportTheme.sample.confidence' | transloco }} <strong [style.color]="tokens().ink">{{ 'reportTheme.sample.confidenceHigh' | transloco }}</strong></span>
-        <span>{{ 'reportTheme.sample.checks' | transloco }} <strong [style.color]="tokens().ink">{{ score.checkCount }}</strong></span>
+        <span>{{ tReport('reportTheme.sample.coverage') }} <strong [style.color]="tokens().ink">{{ weight(score.coverage) }}</strong></span>
+        <span>{{ tReport('reportTheme.sample.confidence') }} <strong [style.color]="tokens().ink">{{ tReport('reportTheme.sample.confidenceHigh') }}</strong></span>
+        <span>{{ tReport('reportTheme.sample.checks') }} <strong [style.color]="tokens().ink">{{ score.checkCount }}</strong></span>
     </div>
 </ng-template>
 
 <ng-template #kpi let-label="label" let-value="value" let-hint="hint" let-hintParams="hintParams">
     <div class="flex flex-col justify-center rounded-2xl px-3" [style.background]="effectiveSurface()" [style.border-radius.px]="effectiveRadiusPx()">
-        <div class="text-[9px] font-semibold uppercase tracking-[0.12em]" [style.color]="tokens().muted">{{ label | transloco }}</div>
+        <div class="text-[9px] font-semibold uppercase tracking-[0.12em]" [style.color]="tokens().muted">{{ tReport(label) }}</div>
         <div class="text-[22px] font-extrabold leading-none" [style.font-family]="displayFont()">{{ value }}</div>
         <div class="mt-1 h-1 w-10 rounded-full" [style.background]="tokens().accent"></div>
-        <div class="mt-1 text-[9px] leading-tight" [style.color]="tokens().muted">{{ hint | transloco: hintParams }}</div>
+        <div class="mt-1 text-[9px] leading-tight" [style.color]="tokens().muted">{{ tReport(hint, hintParams) }}</div>
     </div>
 </ng-template>
 
@@ -440,15 +440,15 @@
     @if (theme() === 'editorial') {
         <div class="flex h-full flex-col">
             <p class="m-0 text-[11px] font-semibold uppercase tracking-[0.14em]" [style.color]="tokens().accent">
-                @if (usesCustomEyebrow()) { {{ config().eyebrow }} } @else { {{ 'reportTheme.sample.categoryEyebrow' | transloco }} }
+                @if (usesCustomEyebrow()) { {{ config().eyebrow }} } @else { {{ tReport('reportTheme.sample.categoryEyebrow') }} }
             </p>
             <div class="mt-2 flex min-h-0 flex-1 flex-col justify-between">
                 @for (category of score.categories; track category.id) {
                     <div class="grid grid-cols-[140px_minmax(0,1fr)_auto_auto] items-baseline gap-3 text-[13px]">
-                        <span>{{ category.label || (category.labelKey | transloco) }}</span>
+                        <span>{{ category.label || tReport(category.labelKey) }}</span>
                         <span class="border-b border-dotted" [style.border-color]="tokens().line"></span>
                         @if (config().showWeights && tokens().showWeights !== false) {
-                            <span class="text-[11px]" [style.color]="tokens().muted">{{ 'reportTheme.sample.weight' | transloco }} {{ weight(category.weight) }}</span>
+                            <span class="text-[11px]" [style.color]="tokens().muted">{{ tReport('reportTheme.sample.weight') }} {{ weight(category.weight) }}</span>
                         }
                         <span class="font-semibold tabular-nums">{{ points(category.score) }}</span>
                     </div>
@@ -468,14 +468,14 @@
                     [style.border-radius.px]="effectiveRadiusPx()"
                 >
                     <div class="flex items-center justify-between gap-2">
-                        <span class="truncate text-[12px] font-semibold">{{ category.label || (category.labelKey | transloco) }}</span>
+                        <span class="truncate text-[12px] font-semibold">{{ category.label || tReport(category.labelKey) }}</span>
                         <span class="text-[16px] font-extrabold tabular-nums">{{ points(category.score) }}</span>
                     </div>
                     <div class="mt-2 h-1.5 overflow-hidden rounded-full" [style.background]="tokens().line">
                         <div class="h-full rounded-full" [style.width.%]="category.score * 100" [style.background]="toneColor(category.score >= 0.9 ? 'success' : 'warning')"></div>
                     </div>
                     @if (config().showWeights && tokens().showWeights !== false) {
-                        <div class="mt-1.5 text-[10px]" [style.color]="tokens().muted">{{ 'reportTheme.sample.weight' | transloco }} {{ weight(category.weight) }}</div>
+                        <div class="mt-1.5 text-[10px]" [style.color]="tokens().muted">{{ tReport('reportTheme.sample.weight') }} {{ weight(category.weight) }}</div>
                     }
                 </div>
             }
@@ -484,7 +484,7 @@
         <div class="flex h-full flex-col gap-2">
             <div class="rounded-2xl px-3 py-2" [style.background]="tokens().surface">
                 <p class="m-0 text-[10px] font-semibold uppercase tracking-[0.12em]" [style.color]="tokens().accent">
-                    @if (usesCustomEyebrow()) { {{ config().eyebrow }} } @else { {{ 'reportTheme.sample.howScore' | transloco }} }
+                    @if (usesCustomEyebrow()) { {{ config().eyebrow }} } @else { {{ tReport('reportTheme.sample.howScore') }} }
                 </p>
                 <div class="mt-2 flex h-3 overflow-hidden rounded-full">
                     @for (category of score.categories; track category.id; let index = $index) {
@@ -496,18 +496,18 @@
                     @for (category of score.categories; track category.id; let index = $index) {
                         <span class="inline-flex items-center gap-1">
                             <span class="h-1.5 w-1.5 rounded-full" [style.background]="segmentColor(index)"></span>
-                            {{ category.label || (category.labelKey | transloco) }} {{ sharePercent(category.score, category.weight) }}
+                            {{ category.label || tReport(category.labelKey) }} {{ sharePercent(category.score, category.weight) }}
                         </span>
                     }
-                    <span>{{ 'reportTheme.sample.deductions' | transloco }} {{ points(score.deductions) }}</span>
+                    <span>{{ tReport('reportTheme.sample.deductions') }} {{ points(score.deductions) }}</span>
                 </div>
                 <p class="m-0 mt-1 text-[10px] font-medium" [style.color]="toneColor(score.decision)">
-                    {{ 'reportTheme.sample.weightedNote' | transloco: { average: points(score.weightedAverage), score: points(score.value) } }}
+                    {{ tReport('reportTheme.sample.weightedNote', { average: points(score.weightedAverage), score: points(score.value) }) }}
                 </p>
             </div>
             <div class="grid min-h-0 flex-1 grid-cols-2 gap-2">
                 <div class="flex flex-col rounded-2xl px-3 py-2" [style.background]="tokens().surface">
-                    <p class="m-0 text-[10px] font-semibold uppercase tracking-[0.12em]" [style.color]="tokens().accent">{{ 'reportTheme.sample.categoryEyebrow' | transloco }}</p>
+                    <p class="m-0 text-[10px] font-semibold uppercase tracking-[0.12em]" [style.color]="tokens().accent">{{ tReport('reportTheme.sample.categoryEyebrow') }}</p>
                     <div class="mt-2 flex min-h-0 flex-1 items-end gap-2">
                         @for (category of score.categories; track category.id) {
                             <div class="flex min-w-0 flex-1 flex-col items-center justify-end gap-1">
@@ -517,13 +517,13 @@
                                     [style.height.%]="barHeight(category.score)"
                                     [style.background]="toneColor(category.score >= 0.9 ? 'success' : 'warning')"
                                 ></div>
-                                <span class="line-clamp-2 text-center text-[8px] leading-tight" [style.color]="tokens().muted">{{ category.label || (category.labelKey | transloco) }}</span>
+                                <span class="line-clamp-2 text-center text-[8px] leading-tight" [style.color]="tokens().muted">{{ category.label || tReport(category.labelKey) }}</span>
                             </div>
                         }
                     </div>
                 </div>
                 <div class="rounded-2xl px-2 py-2" [style.background]="tokens().surface">
-                    <p class="m-0 px-1 text-[10px] font-semibold uppercase tracking-[0.12em]" [style.color]="tokens().accent">{{ 'reportTheme.sample.riskProfile' | transloco }}</p>
+                    <p class="m-0 px-1 text-[10px] font-semibold uppercase tracking-[0.12em]" [style.color]="tokens().accent">{{ tReport('reportTheme.sample.riskProfile') }}</p>
                     <svg viewBox="0 0 160 156" class="mx-auto h-[150px] w-full">
                         <polygon [attr.points]="radarRing(1)" fill="none" [attr.stroke]="tokens().line" stroke-width="1" />
                         <polygon [attr.points]="radarRing(0.5)" fill="none" [attr.stroke]="tokens().line" stroke-width="1" />
@@ -536,7 +536,7 @@
                                 text-anchor="middle"
                                 [attr.fill]="tokens().muted"
                                 font-size="7"
-                            >{{ category.label || (category.labelKey | transloco) }}</text>
+                            >{{ category.label || tReport(category.labelKey) }}</text>
                         }
                     </svg>
                 </div>
@@ -564,21 +564,21 @@
                     [style.color]="tokens().accent"
                     (dblclick)="startInlineEdit('blockEyebrow', translateOrCustom(config().eyebrow, 'reportTheme.sample.categoryEyebrow'), $event)"
                 >
-                    @if (usesCustomEyebrow()) { {{ config().eyebrow }} } @else { {{ 'reportTheme.sample.categoryEyebrow' | transloco }} }
+                    @if (usesCustomEyebrow()) { {{ config().eyebrow }} } @else { {{ tReport('reportTheme.sample.categoryEyebrow') }} }
                 </p>
             }
             <div class="mt-2 flex min-h-0 flex-1 flex-col justify-between">
                 @for (category of score.categories; track category.id) {
                     <div>
                         <div class="flex items-baseline justify-between text-[12px]">
-                            <span>{{ category.label || (category.labelKey | transloco) }}</span>
+                            <span>{{ category.label || tReport(category.labelKey) }}</span>
                             <span class="font-bold tabular-nums">{{ points(category.score) }}</span>
                         </div>
                         <div class="mt-1 h-1.5 overflow-hidden rounded-full" [style.background]="tokens().line">
                             <div class="h-full rounded-full" [style.width.%]="category.score * 100" [style.background]="toneColor(category.score >= 0.9 ? 'success' : 'warning')"></div>
                         </div>
                         @if (config().showWeights && tokens().showWeights !== false) {
-                            <div class="text-[9px]" [style.color]="tokens().muted">{{ 'reportTheme.sample.weight' | transloco }} {{ weight(category.weight) }}</div>
+                            <div class="text-[9px]" [style.color]="tokens().muted">{{ tReport('reportTheme.sample.weight') }} {{ weight(category.weight) }}</div>
                         }
                     </div>
                 }
@@ -612,7 +612,7 @@
                 @if (usesCustomEyebrow()) {
                     {{ config().eyebrow }}
                 } @else {
-                    {{ (theme() === 'light_cards' ? 'reportTheme.sample.findingsImportant' : 'reportTheme.sample.findingsKey') | transloco }}
+                    {{ tReport(theme() === 'light_cards' ? 'reportTheme.sample.findingsImportant' : 'reportTheme.sample.findingsKey') }}
                 }
             </p>
         }
@@ -621,8 +621,8 @@
                 <div class="flex items-start gap-2 rounded-xl px-2.5 py-1.5" [style.background]="effectiveSurface()" [style.border-radius.px]="effectiveRadiusPx()">
                     <span class="mt-1 h-2 w-2 shrink-0 rounded-full" [style.background]="toneColor(finding.tone)"></span>
                     <p class="m-0 text-[11px] leading-snug">
-                        <strong>{{ finding.title || (finding.titleKey | transloco) }}</strong>
-                        <span [style.color]="tokens().muted"> — {{ finding.detail || (finding.detailKey | transloco) }}</span>
+                        <strong>{{ finding.title || tReport(finding.titleKey) }}</strong>
+                        <span [style.color]="tokens().muted"> — {{ finding.detail || tReport(finding.detailKey) }}</span>
                     </p>
                 </div>
             }
@@ -654,41 +654,41 @@
                     [style.color]="tokens().accent"
                     (dblclick)="startInlineEdit('blockEyebrow', translateOrCustom(config().eyebrow, 'reportTheme.sample.checksTitle'), $event)"
                 >
-                    @if (usesCustomEyebrow()) { {{ config().eyebrow }} } @else { {{ 'reportTheme.sample.checksTitle' | transloco }} }
+                    @if (usesCustomEyebrow()) { {{ config().eyebrow }} } @else { {{ tReport('reportTheme.sample.checksTitle') }} }
                 </p>
             }
-            <p class="m-0 text-[10px]" [style.color]="tokens().muted">{{ 'reportTheme.sample.checksNote' | transloco: { count: score.checkCount } }}</p>
+            <p class="m-0 text-[10px]" [style.color]="tokens().muted">{{ tReport('reportTheme.sample.checksNote', { count: score.checkCount }) }}</p>
         </div>
         <div class="min-h-0 flex-1 overflow-auto">
         <table class="w-full border-collapse text-left" [class.text-[10px]]="score.checks.length > 8" [class.text-[11px]]="score.checks.length <= 8">
             <thead>
                 <tr [style.color]="tokens().muted">
-                    <th class="px-3 py-1 font-medium">{{ 'reportTheme.sample.colCheck' | transloco }}</th>
-                    <th class="px-2 py-1 font-medium">{{ 'reportTheme.sample.colStatus' | transloco }}</th>
+                    <th class="px-3 py-1 font-medium">{{ tReport('reportTheme.sample.colCheck') }}</th>
+                    <th class="px-2 py-1 font-medium">{{ tReport('reportTheme.sample.colStatus') }}</th>
                     @if (config().showFields && tokens().showFields !== false) {
-                        <th class="px-2 py-1 font-medium">{{ 'reportTheme.sample.colDetails' | transloco }}</th>
+                        <th class="px-2 py-1 font-medium">{{ tReport('reportTheme.sample.colDetails') }}</th>
                     }
-                    <th class="px-2 py-1 text-right font-medium">{{ 'reportTheme.sample.colScore' | transloco }}</th>
+                    <th class="px-2 py-1 text-right font-medium">{{ tReport('reportTheme.sample.colScore') }}</th>
                     @if (config().showDeductions && tokens().showDeductions !== false) {
-                        <th class="px-3 py-1 text-right font-medium">{{ 'reportTheme.sample.colDeduction' | transloco }}</th>
+                        <th class="px-3 py-1 text-right font-medium">{{ tReport('reportTheme.sample.colDeduction') }}</th>
                     }
                 </tr>
             </thead>
             <tbody>
                 @for (check of score.checks; track check.id) {
                     <tr class="align-top" [style.border-top]="'1px solid ' + tokens().line">
-                        <td class="px-3 font-semibold" [class.py-1]="score.checks.length > 8" [class.py-1.5]="score.checks.length <= 8">{{ check.label || (check.labelKey | transloco) }}</td>
+                        <td class="px-3 font-semibold" [class.py-1]="score.checks.length > 8" [class.py-1.5]="score.checks.length <= 8">{{ check.label || tReport(check.labelKey) }}</td>
                         <td class="px-2" [class.py-1]="score.checks.length > 8" [class.py-1.5]="score.checks.length <= 8">
                             <span
                                 class="inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold"
                                 [style.color]="toneColor(check.status)"
                                 [style.background]="tokens().card"
-                            >{{ statusKey(check.status) | transloco }}</span>
+                            >{{ tReport(statusKey(check.status)) }}</span>
                         </td>
                         @if (config().showFields && tokens().showFields !== false) {
                             <td class="px-2" [class.py-1]="score.checks.length > 8" [class.py-1.5]="score.checks.length <= 8" [style.color]="tokens().muted">
                                 @for (field of check.fields; track field.label || field.labelKey) {
-                                    <span class="mr-2 inline-block"><span class="font-medium" [style.color]="tokens().ink">{{ field.label || (field.labelKey | transloco) }}:</span> {{ field.value }}</span>
+                                    <span class="mr-2 inline-block"><span class="font-medium" [style.color]="tokens().ink">{{ field.label || tReport(field.labelKey) }}:</span> {{ field.value }}</span>
                                 }
                             </td>
                         }
@@ -728,7 +728,7 @@
                 [style.color]="tokens().accent"
                 (dblclick)="startInlineEdit('blockEyebrow', translateOrCustom(config().eyebrow, 'reportTheme.sample.sourcesTitle'), $event)"
             >
-                @if (usesCustomEyebrow()) { {{ config().eyebrow }} } @else { {{ 'reportTheme.sample.sourcesTitle' | transloco }} }
+                @if (usesCustomEyebrow()) { {{ config().eyebrow }} } @else { {{ tReport('reportTheme.sample.sourcesTitle') }} }
             </p>
         }
         <div
@@ -748,9 +748,9 @@
                     [class.text-[12px]]="score.sources.length <= 7"
                     [style.border-color]="tokens().line"
                 >
-                    <span class="truncate font-medium">{{ source.name || (source.nameKey | transloco) }}</span>
+                    <span class="truncate font-medium">{{ source.name || tReport(source.nameKey) }}</span>
                     <span class="whitespace-nowrap text-[10px] font-semibold" [style.color]="source.status === 'ok' ? tokens().success : source.status === 'error' ? tokens().danger : tokens().muted">
-                        {{ ('reportTheme.sample.source' + (source.status === 'ok' ? 'Ok' : source.status === 'error' ? 'Error' : 'Empty')) | transloco }}
+                        {{ tReport('reportTheme.sample.source' + (source.status === 'ok' ? 'Ok' : source.status === 'error' ? 'Error' : 'Empty')) }}
                     </span>
                     <span class="tabular-nums text-[10px]" [style.color]="tokens().muted">{{ source.consultedAt }}</span>
                 </div>

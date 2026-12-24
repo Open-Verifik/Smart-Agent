@@ -11,13 +11,14 @@ import {
 import { FuseNavigationService } from '@fuse/components/navigation/navigation.service';
 import { FuseNavigationItem } from '@fuse/components/navigation/navigation.types';
 import { FuseVerticalNavigationComponent } from '@fuse/components/navigation/vertical/vertical.component';
+import { TranslocoModule } from '@jsverse/transloco';
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
     selector: 'fuse-vertical-navigation-divider-item',
     templateUrl: './divider.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [NgClass],
+    imports: [NgClass, TranslocoModule],
 })
 export class FuseVerticalNavigationDividerItemComponent
     implements OnInit, OnDestroy

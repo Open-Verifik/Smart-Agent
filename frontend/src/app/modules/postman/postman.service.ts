@@ -13,7 +13,15 @@ import {
     resolveHumanAuthnDependencies,
     shouldListHumanAuthnParams,
 } from './human-authn-postman.catalog';
-import { attachColombiaCedulaPremiumPricing } from './postman-billing.util';
+import { attachColombiaCedulaPremiumPricing, COLOMBIA_CEDULA_PREMIUM_CODE } from './postman-billing.util';
+import {
+    isUnlistedPostmanFeature,
+    joinPostmanFeatureUrl,
+    staysListedWhenCatalogHidden,
+    resolvePostmanFeatureCategory,
+    resolvePostmanFeatureCountry,
+    resolvePostmanHttpMethod,
+} from './postman-feature-shape.util';
 import {
     CatalogCountryRow,
     DEFAULT_POSTMAN_COUNTRY,
@@ -35,8 +43,8 @@ import {
 } from './postman-explorer-scope.util';
 import {
     canonicalPostmanCountryName,
-    countryNameToIso,
     expandPostmanCountryQueryVariants,
+    inferPostmanCountryFromCodeAndUrl,
 } from './postman-country.util';
 import {
     POSTMAN_INCLUDE_COST_KEY,
@@ -87,9 +95,14 @@ import {
     tap,
     throwError,
 } from 'rxjs';
+import {
+    enrichAppFeatureRecord,
+    inferRegistryBaseCategory,
+} from './postman-catalog-enrichment.util';
 import { mergeParamsFromDocs } from './postman-docs-params.util';
 import postmanEndpointsIo from './postman-endpoints-io.json';
 import { postmanEndpointDetailCache } from './postman-endpoint-detail.cache';
+import { endpointNeedsSubscriptionUpgrade } from './postman-subscription-access.util';
 import { isClientVisibleBatchDependencyField } from '../smart-batch/smart-batch-dependency.constants';
 
 @Injectable({
@@ -194,6 +207,12 @@ export class PostmanService {
     private _featureCache = new Map<string, ApiEndpoint[]>();
     private _loadedScopeKey = '';
     private _requestedScopeKey = '';
+    /** code → access flags from my-list or one batched GET /v2/app-features/by-codes. */
+    private _clientAccessByCode = new Map<
+        string,
+        { requiresClientFeature: boolean; clientHasAccess: boolean }
+    >();
+    private _accessLookupInflight = new Set<string>();
 
     constructor(private _httpClient: HttpClient) {
         this.loadExplorerData();
@@ -260,6 +279,8 @@ export class PostmanService {
         this.layoutLoading.set(true);
         this.layoutError.set(null);
         this._featureCache.clear();
+        this._clientAccessByCode.clear();
+        this._accessLookupInflight.clear();
         const scope = countries?.length ? countries : catalogCountryScope(this.selectedCountry());
         this._requestedScopeKey = countryCacheKey(scope);
 
@@ -312,6 +333,7 @@ export class PostmanService {
      * Opens an endpoint by feature code, loading its country scope when needed.
      */
     openEndpointByCode(code: string): void {
+        if (code === COLOMBIA_CEDULA_PREMIUM_CODE) return;
         const existing = this.endpoints().find((endpoint) => endpoint.code === code);
         if (existing) {
             this.selectEndpoint(existing);
@@ -336,6 +358,7 @@ export class PostmanService {
      * Resolves and hydrates an ApiEndpoint by feature code.
      */
     getOrHydrateEndpointByCode(code: string): Observable<ApiEndpoint | null> {
+        if (code === COLOMBIA_CEDULA_PREMIUM_CODE) return of(null);
         const existing = this.endpoints().find((endpoint) => endpoint.code === code);
         if (existing && !catalogNeedsDetailHydration(existing)) {
             return of(existing);
@@ -440,7 +463,9 @@ export class PostmanService {
                 feature?.isAvailable !== false && feature?.deleted !== true
         );
         const catalogFeatures = allFeatures.filter(
-            (feature: { catalogHidden?: boolean }) => feature?.catalogHidden !== true
+            (feature: { catalogHidden?: boolean; code?: string; url?: string }) =>
+                (feature?.catalogHidden !== true || staysListedWhenCatalogHidden(feature)) &&
+                !isUnlistedPostmanFeature(feature)
         );
         const dynamicEndpoints = catalogFeatures.map((feature: any) =>
             this._createEndpointFromFeature(feature, apiUrl)
@@ -453,16 +478,151 @@ export class PostmanService {
             folders: this.layoutFolders(),
             endpoints: this.layoutEndpointsRaw(),
         });
-        const scoped = withLayout.filter((endpoint) =>
-            countries.some((country) => endpointMatchesCountryFilter(endpoint.country, country))
+        const scoped = this._withRememberedAccess(
+            withLayout.filter((endpoint) =>
+                countries.some((country) => endpointMatchesCountryFilter(endpoint.country, country))
+            )
         );
         const cacheKey = countryCacheKey(countries);
-        this._featureCache.set(cacheKey, scoped);
+        this._rememberAccessFromFeatures(catalogFeatures);
+        const annotated = this._withRememberedAccess(scoped);
+        this._featureCache.set(cacheKey, annotated);
+        this._lookupMissingClientAccess(annotated);
         if (cacheKey !== this._requestedScopeKey) {
             return;
         }
         this._loadedScopeKey = cacheKey;
-        this._setEndpointsFromCatalog(scoped);
+        this._setEndpointsFromCatalog(annotated);
+    }
+
+    /**
+     * Copies requiresClientFeature / clientHasAccess off catalog rows so a later
+     * by-codes call is skipped when my-list already included them.
+     */
+    private _rememberAccessFromFeatures(
+        features: Array<{ code?: string; requiresClientFeature?: boolean; clientHasAccess?: boolean }>
+    ): void {
+        for (const row of features) {
+            if (typeof row?.code !== 'string' || !row.code) continue;
+            if (typeof row.clientHasAccess === 'boolean') {
+                this._clientAccessByCode.set(row.code, {
+                    requiresClientFeature: row.requiresClientFeature === true,
+                    clientHasAccess: row.clientHasAccess,
+                });
+                continue;
+            }
+            // Gated, but this payload did not say whether the client has the grant.
+            // Leave it unknown so one by-codes batch can fill clientHasAccess.
+            if (row.requiresClientFeature === true) continue;
+            if (row.requiresClientFeature === false) {
+                this._clientAccessByCode.set(row.code, {
+                    requiresClientFeature: false,
+                    clientHasAccess: true,
+                });
+            }
+        }
+    }
+
+    private _withRememberedAccess(endpoints: ApiEndpoint[]): ApiEndpoint[] {
+        if (!this._clientAccessByCode.size) return endpoints;
+        return endpoints.map((endpoint) => {
+            if (!endpoint.code) return endpoint;
+            const access = this._clientAccessByCode.get(endpoint.code);
+            if (!access) return endpoint;
+            return { ...endpoint, ...access };
+        });
+    }
+
+    /**
+     * One batched lookup (chunks of 80, the by-codes cap) for codes the catalog
+     * list did not already annotate. Never one request per endpoint.
+     */
+    private _lookupMissingClientAccess(endpoints: ApiEndpoint[]): void {
+        if (!this._canUseWorkspacePostmanApis()) return;
+
+        const missing = [
+            ...new Set(
+                endpoints
+                    .map((endpoint) => endpoint.code)
+                    .filter((code): code is string => !!code && !this._clientAccessByCode.has(code) && !this._accessLookupInflight.has(code))
+            ),
+        ];
+        if (!missing.length) return;
+
+        for (const code of missing) {
+            this._accessLookupInflight.add(code);
+        }
+
+        const chunks: string[][] = [];
+        for (let index = 0; index < missing.length; index += 80) {
+            chunks.push(missing.slice(index, index + 80));
+        }
+
+        forkJoin(
+            chunks.map((chunk) =>
+                this._httpClient
+                    .get<unknown>(`${this._apiUrl()}/v2/app-features/by-codes`, {
+                        headers: this._authHeaders(),
+                        params: { codes: chunk.join(',') },
+                    })
+                    .pipe(
+                        map((payload) => ({ ok: true as const, codes: chunk, rows: extractFeatureRows(payload) })),
+                        catchError((err) => {
+                            console.error('Failed to resolve app-feature access by codes', err);
+                            return of({ ok: false as const, codes: chunk, rows: [] as any[] });
+                        })
+                    )
+            )
+        ).subscribe((results) => {
+            for (const result of results) {
+                for (const code of result.codes) {
+                    this._accessLookupInflight.delete(code);
+                }
+                if (!result.ok) continue;
+
+                const byCode = new Map<string, any>();
+                for (const row of result.rows) {
+                    if (typeof row?.code === 'string' && row.code) {
+                        byCode.set(row.code, row);
+                    }
+                }
+                for (const code of result.codes) {
+                    const row = byCode.get(code);
+                    this._clientAccessByCode.set(code, {
+                        requiresClientFeature: row?.requiresClientFeature === true,
+                        clientHasAccess: row ? row.clientHasAccess === true : true,
+                    });
+                }
+            }
+
+            if (!results.some((result) => result.ok)) return;
+
+            for (const [key, list] of this._featureCache) {
+                this._featureCache.set(key, this._withRememberedAccess(list));
+            }
+            const liveKey = this._loadedScopeKey;
+            const live = liveKey ? this._featureCache.get(liveKey) : undefined;
+            if (live) {
+                this._setEndpointsFromCatalog(live);
+            } else {
+                this.endpoints.update((list) => this._withRememberedAccess(list));
+                this.selectedEndpoint.update((current) =>
+                    current ? this._withRememberedAccess([current])[0] : current
+                );
+            }
+        });
+    }
+
+    private _subscriptionAccessFields(
+        primary: ApiEndpoint,
+        fallback?: ApiEndpoint | null
+    ): Pick<ApiEndpoint, 'requiresClientFeature' | 'clientHasAccess'> {
+        const requires = primary.requiresClientFeature ?? fallback?.requiresClientFeature;
+        const access = primary.clientHasAccess ?? fallback?.clientHasAccess;
+        return {
+            ...(typeof requires === 'boolean' ? { requiresClientFeature: requires } : {}),
+            ...(typeof access === 'boolean' ? { clientHasAccess: access } : {}),
+        };
     }
 
     private _setEndpointsFromCatalog(withLayout: ApiEndpoint[]): void {
@@ -480,6 +640,7 @@ export class PostmanService {
                 dependencies: current.dependencies?.length
                     ? current.dependencies
                     : match.dependencies,
+                ...this._subscriptionAccessFields(match, current),
             };
         });
     }
@@ -637,64 +798,16 @@ export class PostmanService {
         });
     }
 
-    /**
-     * Normalizes API `baseCategory` / `group` to a stable UPPER_SNAKE string for
-     * grouping and `categories.*` i18n keys (avoids keys with spaces or apostrophes).
-     */
-    private _mapCategory(category: string): string {
-        if (!category) {
-            return 'OTHER';
-        }
-        return category
-            .trim()
-            .toUpperCase()
-            .replace(/'/g, '')
-            .replace(/[\s-]+/g, '_')
-            .replace(/_+/g, '_');
-    }
-
     private _inferCountryFromFeature(feature: any): string {
-        const code = typeof feature?.code === 'string' ? feature.code.trim() : '';
-        const url = typeof feature?.url === 'string' ? feature.url.trim() : '';
-
-        // 1. Try from feature.code prefix (e.g. "be_api_pep" -> "be" -> "Belgium", "colombia_api_..." -> "Colombia")
-        if (code) {
-            const parts = code.split('_');
-            if (parts.length > 0) {
-                if (parts.length >= 2) {
-                    const compound = `${parts[0]} ${parts[1]}`.toLowerCase();
-                    const compoundIso = countryNameToIso(compound);
-                    if (compoundIso) {
-                        const canonical = canonicalPostmanCountryName(compoundIso);
-                        if (canonical && canonical.toLowerCase() !== 'undefined') return canonical;
-                    }
-                }
-                const first = parts[0].toLowerCase();
-                const iso = countryNameToIso(first);
-                if (iso) {
-                    const canonical = canonicalPostmanCountryName(iso);
-                    if (canonical && canonical.toLowerCase() !== 'undefined') return canonical;
-                }
-            }
-        }
-
-        // 2. Try from URL segment (e.g. "/v2/be/..." or "v2/be/..." -> "be" -> "Belgium")
-        if (url) {
-            const match = url.match(/(?:^|\/)v\d+\/([a-z]{2})(?:\/|$)/i);
-            if (match && match[1]) {
-                const iso = countryNameToIso(match[1]);
-                if (iso) {
-                    const canonical = canonicalPostmanCountryName(iso);
-                    if (canonical && canonical.toLowerCase() !== 'undefined') return canonical;
-                }
-            }
-        }
-
-        return DEFAULT_POSTMAN_COUNTRY;
+        return (
+            inferPostmanCountryFromCodeAndUrl(feature?.code, feature?.url) ||
+            DEFAULT_POSTMAN_COUNTRY
+        );
     }
 
     private _createEndpointFromFeature(feature: any, apiUrl: string): ApiEndpoint {
-        const method = feature.group === 'apiRequest' ? 'GET' : feature.method || 'POST';
+        feature = enrichAppFeatureRecord(feature);
+        const method = resolvePostmanHttpMethod(feature);
         const rawCatalogDeps = feature.dependencies ?? feature.input?.dependencies ?? [];
         const normalizedDeps = Array.isArray(rawCatalogDeps)
             ? rawCatalogDeps
@@ -723,10 +836,11 @@ export class PostmanService {
         const listParams = method === 'GET' || shouldListHumanAuthnParams(feature.code);
 
         let resolvedCountry =
-            canonicalPostmanCountryName(feature.country) || feature.country;
+            resolvePostmanFeatureCountry(feature.country) || feature.country;
         if (!resolvedCountry || resolvedCountry.trim().toLowerCase() === 'undefined') {
             resolvedCountry = this._inferCountryFromFeature(feature);
         }
+        resolvedCountry = resolvePostmanFeatureCountry(resolvedCountry) || resolvedCountry;
 
         const created: ApiEndpoint = {
             id: feature._id || feature.code,
@@ -735,19 +849,24 @@ export class PostmanService {
                 ? { nameES: feature.nameES.trim() }
                 : {}),
             code: feature.code,
-            category: this._mapCategory(feature.baseCategory || feature.group),
+            category: resolvePostmanFeatureCategory({
+                ...feature,
+                baseCategory: feature.baseCategory || inferRegistryBaseCategory(feature),
+            }),
             country: resolvedCountry,
             ...(Array.isArray(feature.checkListDomains) && feature.checkListDomains.length
                 ? { checkListDomains: feature.checkListDomains }
                 : {}),
             method,
-            url: feature.url
-                ? feature.url.startsWith('http')
-                    ? feature.url
-                    : `${apiUrl}/${feature.url}`
-                : '',
+            url: joinPostmanFeatureUrl(apiUrl, feature.url),
             description: feature.description,
             estimatedCost: feature.price ?? 0,
+            ...(typeof feature.requiresClientFeature === 'boolean'
+                ? { requiresClientFeature: feature.requiresClientFeature }
+                : {}),
+            ...(typeof feature.clientHasAccess === 'boolean'
+                ? { clientHasAccess: feature.clientHasAccess }
+                : {}),
             headers: [
                 { key: 'Content-Type', value: 'application/json' },
                 {
@@ -772,14 +891,34 @@ export class PostmanService {
                 created.docs = staticEntry.docs;
             }
         }
-        if (created.code && (!created.dependencies?.length || !created.params?.length)) {
-            if (staticEntry?.input?.dependencies?.length) {
-                const staticRawDeps = staticEntry.input.dependencies;
-                const staticDeps = this._toPostmanDependencyMeta(staticRawDeps);
+        const bodyIsEmpty =
+            created.body == null ||
+            (typeof created.body === 'object' && !Object.keys(created.body as object).length);
+        const needsBody = method !== 'GET' && method !== 'DELETE' && bodyIsEmpty;
+        if (
+            created.code &&
+            (!created.dependencies?.length || (listParams && !created.params?.length) || needsBody)
+        ) {
+            const staticRawDeps = staticEntry?.input?.dependencies?.length
+                ? staticEntry.input.dependencies
+                : staticEntry?.dependencies;
+            if (Array.isArray(staticRawDeps) && staticRawDeps.length) {
+                const visibleDeps = mergeStaticDateMetadata(
+                    staticRawDeps.filter((dep: { field?: string }) =>
+                        isClientVisibleBatchDependencyField(String(dep?.field || ''))
+                    ),
+                    staticEntry
+                );
+                const staticDeps = this._toPostmanDependencyMeta(visibleDeps);
                 const staticXor = getPostmanXorGroupMetadata(staticDeps);
-                created.dependencies = staticDeps;
-                if (listParams) {
-                    created.params = this._paramsFromDependencies(staticRawDeps, staticXor);
+                if (!created.dependencies?.length) {
+                    created.dependencies = staticDeps;
+                }
+                if (listParams && !created.params?.length) {
+                    created.params = this._paramsFromDependencies(visibleDeps, staticXor);
+                }
+                if (needsBody) {
+                    created.body = this._bodyFromDependencies(visibleDeps);
                 }
             }
         }
@@ -1194,6 +1333,7 @@ export class PostmanService {
                     headers: current.headers?.length ? current.headers : hydrated.headers,
                     params: this._mergeEndpointParams(current.params, hydrated.params),
                     body: current.body ?? hydrated.body,
+                    ...this._subscriptionAccessFields(hydrated, current),
                 });
             });
             if (!hydrated.docs) return;
@@ -1219,6 +1359,9 @@ export class PostmanService {
                       null,
                       2
                   );
+        if (endpointNeedsSubscriptionUpgrade(prepared)) {
+            return;
+        }
         if (getPostmanRequestValidationIssues(prepared, postDraft).length > 0) {
             return;
         }

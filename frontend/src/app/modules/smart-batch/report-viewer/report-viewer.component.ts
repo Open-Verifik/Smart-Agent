@@ -31,10 +31,12 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { fuseAnimations } from '@fuse/animations';
+import { isInsufficientCreditsError } from 'app/core/utils/insufficient-credits.util';
+import { sanitizePreviewHtmlDocument } from 'app/core/security/preview-html-sanitize.util';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { catchError, debounceTime, distinctUntilChanged, firstValueFrom, map, of, Subject, switchMap } from 'rxjs';
 import { AgGridAngular } from 'ag-grid-angular';
-import { ColDef } from 'ag-grid-community';
+import { AllCommunityModule, ColDef, ModuleRegistry } from 'ag-grid-community';
 import * as XLSX from 'xlsx';
 import { hasColombiaVehicleReportSteps } from '../colombia-vehicle-report/colombia-vehicle-report.composer';
 import { SmartReportAgentKitComponent } from '../agent-kit/smart-report-agent-kit.component';
@@ -49,6 +51,8 @@ import {
     SmartBatch,
     SmartBatchService,
 } from '../smart-batch.service';
+
+ModuleRegistry.registerModules([AllCommunityModule]);
 import {
     SampleReportData,
     sanitizeTemplateForApi,
@@ -437,8 +441,14 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
                     this.htmlPreviewError.set(null);
                     const template = this.selectedTemplate()!;
                     const sampleData = this._sampleDataForHtmlPreview();
+                    const lang: 'es' | 'en' | 'pt' =
+                        template.language === 'en' || template.language === 'es' || template.language === 'pt'
+                            ? template.language
+                            : this._transloco.getActiveLang() === 'en'
+                              ? 'en'
+                              : 'es';
                     return this._reportService
-                        .previewHtml(template, sampleData)
+                        .previewHtml(template, sampleData, { language: lang })
                         .pipe(
                             map((html) => ({ loadSeq, html })),
                             catchError(() => of({ loadSeq, html: null as string | null }))
@@ -583,10 +593,7 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
 
     private _setHtmlPreviewDocument(html: string): void {
         this._releaseHtmlPreviewUrl();
-        const safeHtml = html
-            .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-            .replace(/<script\b[^>]*\/?>/gi, '')
-            .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+        const safeHtml = sanitizePreviewHtmlDocument(html);
         this.htmlPreviewDoc.set(this._sanitizer.bypassSecurityTrustHtml(safeHtml));
         this.htmlPreviewError.set(null);
     }
@@ -1150,12 +1157,18 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
                 this._snackCloseLabel(),
                 { duration: 3000 }
             );
-        } catch (err) {
+        } catch (err: unknown) {
             console.error('Failed to generate PDF:', err);
+            const httpErr = err as { status?: number; error?: { message?: string; error?: string; code?: string } };
+            const isCreditsError =
+                httpErr?.status === 402 ||
+                isInsufficientCreditsError(httpErr?.error ?? (err instanceof Error ? err.message : null));
             this._snack.open(
-                this._transloco.translate('smartReport.failedToGenerateReport'),
+                this._transloco.translate(
+                    isCreditsError ? 'systemDossier.insufficientCreditsToast' : 'smartReport.failedToGenerateReport'
+                ),
                 this._snackCloseLabel(),
-                { duration: 3000 }
+                { duration: 4500 }
             );
         } finally {
             this.previewPageIndex.set(savedPreviewPage);
@@ -1245,15 +1258,23 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
     /** Same PDF pipeline as download — backend template render, not iframe preview HTML. */
     private async _pdfBlobForRow(templateId: string, rowIndex?: number): Promise<Blob> {
         const batchId = this.batchId();
+        const tpl = this.selectedTemplate();
+        const lang: 'es' | 'en' | 'pt' =
+            tpl?.language === 'en' || tpl?.language === 'es' || tpl?.language === 'pt'
+                ? tpl.language
+                : this._transloco.getActiveLang() === 'en'
+                  ? 'en'
+                  : 'es';
         if (batchId) {
             const report = await this._ensureReport(templateId, batchId);
             const result = await firstValueFrom(
                 this._reportService.generateReport(report._id!, {
                     engine: this._pdfEngine(),
+                    language: lang,
                     ...(rowIndex != null ? { rowIndex } : {}),
-                    theme: this.selectedTemplate()?.reportTheme,
-                    themeTokens: this.selectedTemplate()?.themeTokens,
-                    scoreSettings: this.selectedTemplate()?.scoreSettings,
+                    theme: tpl?.reportTheme,
+                    themeTokens: tpl?.themeTokens,
+                    scoreSettings: tpl?.scoreSettings,
                 })
             );
             this.report.set(result.data);
@@ -1271,9 +1292,10 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
         const blob = await firstValueFrom(
             this._reportService.downloadTemplateSample(templateId, {
                 sampleData: this._sampleDataForCurrentRow(),
-                theme: this.selectedTemplate()?.reportTheme,
-                themeTokens: this.selectedTemplate()?.themeTokens,
-                scoreSettings: this.selectedTemplate()?.scoreSettings,
+                language: lang,
+                theme: tpl?.reportTheme,
+                themeTokens: tpl?.themeTokens,
+                scoreSettings: tpl?.scoreSettings,
             })
         );
         const pdfBlob = (await this._isPdfBlob(blob)) ? blob : await this._blobFromJsonBytes(blob);

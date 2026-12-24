@@ -22,6 +22,7 @@ import {
     invoiceBillingDetailsComplete,
 } from '../settings/utils/invoice-billing-complete';
 import { BillingRequiredDialogComponent } from '../subscription-plans/billing-required-dialog/billing-required-dialog.component';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import { SubscriptionPlan } from '../subscription-plans/subscription-plan.types';
 import { SubscriptionService } from '../subscription-plans/subscription.service';
 import { AutoRechargeSettingsComponent } from './auto-recharge-settings/auto-recharge-settings.component';
@@ -71,6 +72,7 @@ const BOLD_CONFIRM_RETRY_MS = 3000;
         PaymentCardComponent,
         RouterModule,
         BillingRequiredDialogComponent,
+        VerifikDocsLinkComponent,
     ],
     templateUrl: './add-credits.component.html',
     styleUrls: ['./add-credits.component.scss'],

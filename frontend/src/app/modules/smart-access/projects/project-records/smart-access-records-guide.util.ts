@@ -193,9 +193,9 @@ export const smartAccessRecordStatusClass = (status?: string | null): string => 
         return 'bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300';
     }
     if (normalized === 'EXPIRED') {
-        return 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300';
+        return 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300';
     }
-    return 'bg-stone-100 text-stone-700 dark:bg-gray-800 dark:text-stone-300';
+    return 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300';
 };
 
 export interface EnrichedLoginRecord {
@@ -235,7 +235,7 @@ const _formatRiskBadgeClass = (decision: string, botScore: number | null): strin
         return 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300';
     }
     if (decision === 'challenge' || decision === 'verify' || (botScore !== null && botScore >= 0.4)) {
-        return 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300';
+        return 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300';
     }
     if (decision === 'log') {
         return 'bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300';

@@ -189,7 +189,14 @@
         "smart_links_projects": "Smart Links",
         "smart_links_projects_subtitle": "Unified verification links, QR & AI handoffs",
         "smart_reports": "SmartReports",
-        "smart_reports_subtitle": "PDF Builder, templates & batch reports"
+        "smart_reports_subtitle": "PDF Builder, templates & batch reports",
+        "smart_fleet_live_demo_subtitle": "Interactive 2D/3D verification studio",
+        "review_queue": "Review Queue",
+        "review_queue_subtitle": "Pending manual KYC & open tickets",
+        "smart_enroll_section_documents": "Documents & OCR",
+        "smart_enroll_section_developers": "Demos & Developers",
+        "smart_enroll_section_biometrics": "Biometric Directory",
+        "pricing": "Pricing & Comparison"
     },
     "plateReport": {
         "title": "Vehicle report",
@@ -410,7 +417,24 @@
             "webhooksDesc": "Receive real-time HTTP callbacks when automated batch executions finish processing.",
             "appFeaturesTitle": "App Features Catalog API",
             "appFeaturesDesc": "Inspect available verification endpoints, input parameters, and response schemas."
-        }
+        },
+        "searchPlaceholder": "Search by name, ID, country, or endpoint...",
+        "activeStatus": "Active",
+        "filterAllCountries": "All countries",
+        "filterVerifikDefault": "Verifik Default",
+        "filterPdfBuilder": "PDF Builder",
+        "modeVerifikDefault": "Verifik Default",
+        "modePdfBuilder": "PDF Builder",
+        "colConfiguration": "Configuration",
+        "colTemplate": "Template",
+        "colMode": "Mode",
+        "colEndpoints": "Endpoints",
+        "openBtn": "Open",
+        "moreActions": "More actions",
+        "copyId": "Copy ID",
+        "updatedLabel": "Updated",
+        "presetsSectionTitle": "Ready-to-use templates",
+        "presetsSectionDesc": "Pre-configured flows you can preview and clone with one click."
     },
     "reportRules": {
         "title": "Conditional rules",
@@ -950,6 +974,19 @@
         "paramFieldExpirationDate": "Expiration date",
         "paramFieldFullName": "Full name",
         "paramFieldVin": "VIN",
+        "paramFieldFirstSurname": "First surname",
+        "paramFieldSecondSurname": "Second surname",
+        "paramFieldFirstName": "First name",
+        "paramFieldLastName": "Last name",
+        "paramFieldProcessNumber": "Case number",
+        "paramFieldCity": "City",
+        "paramFieldCountry": "Country",
+        "paramFieldLanguage": "Language",
+        "paramFieldIncludeFormer": "Include former PEPs",
+        "paramFieldDateFormatHint": "Format: {{format}}",
+        "paramFieldUsedBy": "Used by: {{endpoints}}",
+        "paramFieldYes": "Yes",
+        "paramFieldNo": "No",
         "paramFieldOther": "{{field}}",
         "highlightDocumentOnly": "ID only",
         "highlightPlateOnly": "Plate only",
@@ -1471,7 +1508,31 @@
         "templateDeleteDialogMessage": "\"{{name}}\" will be permanently removed. Reports already generated from it will stay intact, but this template cannot be recovered.",
         "templateDeleted": "Template deleted.",
         "templateDeleteFailed": "Could not delete template",
-        "defaultReportTitle": "Report template"
+        "defaultReportTitle": "Report template",
+        "simpleModeToggleLabel": "Lookup builder mode",
+        "simpleModeTab": "Simple mode",
+        "advancedModeTab": "Advanced flow",
+        "simpleUseCaseHeading": "1. Purpose of the check",
+        "simpleTierHeading": "2. Report tier",
+        "simpleSourcesCount": "{{count}} sources",
+        "simpleCustomizeBlocks": "Customize included blocks (optional)",
+        "simpleCustomizeBlocksHint": "Add or remove source bundles. Lookups are chained automatically.",
+        "simpleCustomBadge": "Custom",
+        "simpleBlockBase": "Base",
+        "simpleAddIndividual": "Add individual lookup",
+        "simpleOpenAdvanced": "Open visual flow editor (advanced)",
+        "simpleSummaryTitle": "Report summary",
+        "simpleNoneSelected": "No sources",
+        "simpleEstPerConsult": "est. per lookup",
+        "simpleInputsTitle": "Inputs this report will ask for",
+        "simpleOnlyAsksFor": "Only asks for: {{fields}}",
+        "simpleExtraInputWarning": "Extra input: {{field}} (from {{endpoint}})",
+        "simpleUseIdOnlyVersion": "Use ID-only version",
+        "simpleRemoveEndpoint": "Remove",
+        "simpleIncludesTitle": "What this report includes",
+        "simpleReportLanguage": "Report language",
+        "simplePreviewSample": "Preview with sample data (free)",
+        "optionalInputFields": "Optional parameters ({{count}})"
     },
     "smartBatchSystemPresets": {
         "cloning": "Cloning template preset...",
@@ -2224,8 +2285,6 @@
             "title": "Explore and obtain credits",
             "subtitle": "Complete these tasks to verify your integration, test our APIs, and get rewarded. Earn $1.00 USD for each completed task (up to $12.00 USD total). Rewards will be credited to your account balance.",
             "progressBar": "Checklist Progress: {{completed}} / {{total}} tasks completed",
-            "pendingApproval": "({{amount}} USD pending approval)",
-            "activated": "({{amount}} USD active in balance)",
             "verify": "Verify",
             "verifying": "Checking...",
             "completed": "Completed",
@@ -2305,7 +2364,9 @@
                 "completedCount": "Completed ({{count}})",
                 "milestoneReached": "{{value}}% milestone",
                 "allDoneTitle": "All quests complete",
-                "allDoneBody": "You finished the whole checklist. Your rewards are on the way."
+                "allDoneBody": "You finished the whole checklist. Your rewards are on the way.",
+                "rewardPending": "Pending approval",
+                "rewardActive": "Active in your balance"
             },
             "statusLabels": {
                 "NOT_STARTED": "Not started",
@@ -2492,6 +2553,12 @@
             "step4Desc": "Smart Scan for document extraction, Status Check for API health monitoring, Incidents for service alerts, and Smart Reduce for image optimization.",
             "step5Title": "Credits and billing",
             "step5Desc": "Manage your subscription and add credits. Pay-per-verification with no fixed subscription required."
+        },
+        "attention": {
+            "title": "Needs attention",
+            "pendingReviews": "{{count}} manual review(s)",
+            "openTickets": "{{count}} open ticket(s)",
+            "lowCredits": "Low balance: ${{amount}}"
         }
     },
     "humanAuthnProjects": {
@@ -7522,7 +7589,9 @@
                 "client_exists_email": "This email already belongs to a Verifik account. Use a different email.",
                 "client_exists_phone": "This phone number already belongs to a Verifik account. Use a different number."
             },
-            "view_plans": "View SmartCheck plans"
+            "view_plans": "View SmartCheck plans",
+            "modal_desc": "Configure member identity, role permissions, and workspace access.",
+            "member": "Member Identity"
         },
         "billing": {
             "title": "Billing Details",
@@ -7766,6 +7835,27 @@
             "browseCategories": "Browse categories",
             "noFolderResults": "No matching folders or saved endpoints",
             "folderActions": "Folder actions for {{name}}"
+        },
+        "subscriptionLock": {
+            "badge": "PRO",
+            "badgeTooltip": "Premium endpoint. Requires a subscription and Verifik approval.",
+            "title": "Premium endpoint",
+            "titleSubscribed": "Activation required",
+            "errorTitle": "Subscription required",
+            "body": "This is a premium endpoint. It needs an active subscription — starting with the Basic plan at USD 129/month — and activation approval from Verifik before you can send requests.",
+            "bodySubscribed": "Your subscription is active. Verifik still needs to approve access to this premium endpoint before you can send requests.",
+            "viewPlan": "View Basic plan · USD 129/mo",
+            "viewPlans": "View plans",
+            "requestAccess": "Request access",
+            "lockedSend": "Locked",
+            "alternativeLead": "You can use {{name}} ({{method}} {{path}}) without this subscription.",
+            "alternativeAction": "Open alternative",
+            "ticketTitle": "Request access to {{name}}",
+            "ticketMessage": "Please activate access to the premium endpoint {{name}} ({{code}}, {{method}} {{path}}) for this account.\n\nThis endpoint requires an active subscription (Basic plan from USD 129/month) and approval from Verifik.",
+            "ticketMessageSubscribed": "This account already has an active paid subscription. Please approve access to the premium endpoint {{name}} ({{code}}, {{method}} {{path}}).",
+            "alternatives": {
+                "runtVehicleByPlate": "RUNT Vehicle by Plate + Owner Document"
+            }
         },
         "requestEditor": {
             "title": "Request",
@@ -8133,7 +8223,8 @@
             "invalidEmail": "Invalid email address",
             "invalidPhone": "Invalid phone number",
             "otpRecentlySent": "A code was just sent. Please wait a moment before requesting another.",
-            "otpExpired": "This code has expired. Request a new one."
+            "otpExpired": "This code has expired. Request a new one.",
+            "otpAlreadySentEnterCode": "We already sent a code recently. Enter it below to continue."
         },
         "passkey": {
             "cta": "Sign in with a passkey",
@@ -8646,7 +8737,65 @@
         "sms": "Text messages",
         "support": "Priority support",
         "supportVIP": "VIP support",
-        "whiteLabel": "White label"
+        "whiteLabel": "White label",
+        "categories": {
+            "AntiSpoofing": "Anti-Spoofing",
+            "OCR": "Document OCR",
+            "Search": "Search",
+            "aml": "AML & Sanctions",
+            "apiRequest": "API Requests",
+            "apiRequestParent": "API Requests",
+            "autodata": "Vehicle & Auto Data",
+            "background_check": "Background Checks",
+            "biometrics": "Biometrics",
+            "business": "Business Verification",
+            "certificates": "Certificates",
+            "communication": "Communication",
+            "company": "Company Registries",
+            "covid": "Health & Vaccination",
+            "credits": "Credits",
+            "data_sheet": "Data Sheets",
+            "document": "Document Verification",
+            "driver": "Driver Records",
+            "education_verification": "Education Verification",
+            "email": "Email Verification",
+            "faceRecognition": "Face Recognition",
+            "faceVerification": "Face Verification",
+            "finance": "Financial & Tax",
+            "general": "General",
+            "health": "Health & Social Security",
+            "identity": "Identity Verification",
+            "identity_verification": "Identity Verification",
+            "judicial": "Judicial & Legal",
+            "kyb": "KYB Verification",
+            "kyc": "KYC Verification",
+            "legal": "Legal & Courts",
+            "liveness": "Liveness Detection",
+            "look_ups": "Lookups & Directories",
+            "messaging": "Messaging & OTP",
+            "military": "Military Service",
+            "other": "Other Services",
+            "passwordlessLogin": "Passwordless Login",
+            "payments": "Payments & Banking",
+            "pep": "PEP & Watchlists",
+            "professional_license": "Professional Licenses",
+            "projects": "Projects",
+            "sanctions": "Sanctions & Watchlists",
+            "smartAccess": "SmartAccess",
+            "smartBusiness": "SmartBusiness",
+            "smartCheck": "SmartCheck",
+            "smartEnroll": "SmartEnroll",
+            "smartFleet": "SmartFleet",
+            "smartLinks": "SmartLinks",
+            "smartScan": "SmartScan",
+            "solutions": "Solutions",
+            "transit": "Transit & Vehicles",
+            "vehicle": "Vehicle Verification",
+            "verification": "Verification",
+            "voting": "Electoral & Voting",
+            "webhooks": "Webhooks",
+            "zelf": "HumanID & Biometric Proofs"
+        }
     },
     "subscriptionPlans": {
         "badge": "Subscription Plans",
@@ -9251,7 +9400,8 @@
             "liveDemoBadge": "Interactive 2D/3D",
             "liveDemoTitle": "Ride-Sharing & Logistics HumanID Live Demo",
             "liveDemoSubtitle": "Explore zero-storage biometric shift verification, impostor blocking, and adaptive KYC ROI in Bogotá.",
-            "liveDemoCta": "Launch Live Demo"
+            "liveDemoCta": "Launch Live Demo",
+            "configureMonitoring": "Configure monitoring"
         },
         "countries": {
             "co": "Colombia",
@@ -9454,7 +9604,15 @@
             "statusCompliant": "Clear to dispatch",
             "statusExpiring": "Expiring <=30d",
             "statusGrounded": "Grounded",
-            "statusUnchecked": "Unchecked"
+            "statusUnchecked": "Unchecked",
+            "emptyAll": "Add your first vehicle or driver to start monitoring",
+            "emptyHint": "Track mandatory insurance, technical inspections, driver licenses, and traffic fines continuously.",
+            "sortLabel": "Sort assets",
+            "sortDefault": "Sort: Default",
+            "sortRisk": "Sort: Highest risk",
+            "sortIdentifier": "Sort: Identifier (A-Z)",
+            "sortAlerts": "Sort: Most alerts",
+            "sortChecked": "Sort: Last checked"
         },
         "detail": {
             "pdfsTitle": "Generated PDFs",
@@ -9484,7 +9642,8 @@
             "inspectTitle": "Developer inspect",
             "inspectSubtitle": "Raw latest snapshots, fingerprints, lastKnownState, and rule feature codes",
             "copyInspect": "Copy JSON",
-            "inspectCopied": "Inspect payload copied"
+            "inspectCopied": "Inspect payload copied",
+            "assignedDrivers": "Assigned driver(s)"
         },
         "rules": {
             "title": "Watch rules",
@@ -9637,7 +9796,18 @@
             "blueprintsLastMileBody": "Continuous Traffic Fines and Driver Fines delta monitoring to prevent unexpected vehicle holds.",
             "blueprintsExecutiveTitle": "Executive & Enterprise Compliance",
             "blueprintsExecutiveBody": "Full vehicle and driver coverage with real-time webhook dispatch gating and email alerts.",
-            "thresholdDaysDriverLicense": "Alert when driver license expires within N days"
+            "thresholdDaysDriverLicense": "Alert when driver license expires within N days",
+            "configureByTarget": "Configure by target",
+            "blueprintsRecommended": "Recommended",
+            "blueprintsRideHailingDesc": "Weekly Mandatory Insurance (SOAT), Technical Inspection (RTM), Traffic Fines, and Driver License checks (30-day alert).",
+            "blueprintsLastMileDesc": "Weekly SOAT and RTM (15-day notice) plus Traffic Fines and Driver Fines delta monitoring to prevent delivery holds.",
+            "blueprintsExecutiveDesc": "Full vehicle and driver compliance covering SOAT, RTM, Driver License, plus monthly Ownership and Vehicle Claims audits.",
+            "scopeAssetOrDriver": "Single vehicle or driver",
+            "scopeGroup": "Fleet group",
+            "scopeFleetAll": "Entire fleet",
+            "pickAssetOrDriverHint": "Target one specific vehicle or driver",
+            "pickGroupAllHint": "Every vehicle and driver in the group",
+            "pickFleetAllHint": "All vehicles and drivers ({{count}})"
         },
         "alerts": {
             "title": "Alerts",
@@ -9688,7 +9858,11 @@
             "type_license_expiring": "Driver license expiring soon",
             "type_license_expired": "Driver license expired",
             "type_new_driver_fine": "New driver traffic fine",
-            "type_driver_fine_amount_changed": "Driver fine balance changed"
+            "type_driver_fine_amount_changed": "Driver fine balance changed",
+            "filterSeverity": "Severity",
+            "emptyHint": "Alerts appear here automatically when Watch Rules detect expiring documents, new traffic fines, or compliance changes.",
+            "emptyConfigureRules": "Configure Watch Rules",
+            "emptyAddAsset": "Add Vehicle or Driver"
         },
         "sandbox": {
             "labTitle": "Sandbox Mobility Lab",
@@ -9733,6 +9907,58 @@
             "empty": "No drivers yet. Add a driver to monitor license validity and traffic fines.",
             "searchPlaceholder": "Driver name, document number, or group",
             "unlockedHint": "Continuous checks available for this driver:"
+        },
+        "drawer": {
+            "vehicleSubtitle": "Register a vehicle by plate or VIN for continuous compliance monitoring.",
+            "driverSubtitle": "Register a driver to monitor license validity and traffic fines.",
+            "useVinInstead": "Use VIN instead",
+            "usePlateInstead": "Use Plate instead",
+            "normalizedPreview": "Normalized:",
+            "ownerIdDisclosureTitle": "Add Owner ID for full SOAT, Technical Inspection & Claims coverage",
+            "ownerIdDisclosureHint": "Optional for traffic fines. Required for full insurance, technical inspection, and claims verification.",
+            "upcomingCountriesHint": "Coming soon: {{countries}}",
+            "driverNameSyncHint": "Verified and synced against official driver license lookup when checked.",
+            "assignedVehicle": "Assigned vehicle (optional)",
+            "assignedVehiclePlaceholder": "Search fleet plate or type a custom plate",
+            "newGroupInline": "Create group",
+            "notesPlaceholder": "Optional dispatch notes or shift details",
+            "capabilitiesTitle": "Monitoring capabilities unlocked",
+            "officialNetworkLabel": "Official Transit Network",
+            "addOwnerIdChip": "Add Owner ID",
+            "runInitialCheckLabel": "Run initial compliance check immediately",
+            "runInitialCheckHint": "Triggers applicable active monitoring rules right after saving.",
+            "duplicatePlateWarning": "Plate {{plate}} already exists in your fleet.",
+            "duplicateDriverWarning": "A driver with this document ({{name}}) already exists in your fleet.",
+            "duplicateExistsError": "This vehicle or driver already exists in your fleet.",
+            "errorPlateMin": "Enter a valid plate with at least 4 characters.",
+            "errorVinMin": "Enter a valid VIN with at least 5 characters.",
+            "errorOwnerDocRequired": "Enter the owner document number (at least 4 characters).",
+            "errorDocumentTypeRequired": "Select a document type.",
+            "errorDriverNameRequired": "Enter the driver's full name.",
+            "errorDocumentNumberMin": "Enter a valid document number (at least 4 characters)."
+        },
+        "importModal": {
+            "title": "Bulk import fleet assets",
+            "subtitle": "Upload a spreadsheet or CSV to onboard multiple vehicles or drivers at once.",
+            "entityLabel": "Import type",
+            "downloadVehiclesTemplate": "Vehicles CSV template",
+            "downloadDriversTemplate": "Drivers CSV template",
+            "dropzoneCta": "Click to browse or drag and drop a file here",
+            "dropzoneHintVehicles": "Supports .csv, .xlsx, and .jsonl files",
+            "dropzoneHintDrivers": "Supports .csv and .jsonl files",
+            "driverFormatNotice": "Driver bulk import supports .csv and .jsonl files. Download the Drivers CSV template to get started.",
+            "unsupportedFile": "Unsupported file type. Please choose a .csv, .xlsx, or .jsonl file.",
+            "previewTitle": "Preview (first 5 rows)",
+            "totalRowsCount": "{{count}} rows",
+            "validRowsCount": "{{count}} valid",
+            "invalidRowsCount": "{{count}} issues",
+            "xlsxServerNote": "Excel (.xlsx) files are validated and parsed on the server when you click Import.",
+            "rejectionsSummary": "{{count}} row(s) could not be imported",
+            "downloadFailedCsv": "Download failed rows CSV",
+            "importedToast": "{{imported}} of {{total}} rows imported",
+            "submitCta": "Import rows",
+            "errorMissingPlateOrVin": "Missing plate or VIN",
+            "errorInvalidJsonLine": "Invalid JSON line"
         }
     },
     "smart_enroll": {
@@ -10145,7 +10371,14 @@
             "zelf-proof-liveness-active-user": "HumanID with liveness (active user)",
             "zelf-proof-encrypt-qr": "Encrypt HumanID QR",
             "zelf-proof-decrypt": "Decrypt HumanID",
-            "zelf-proof-preview": "Preview HumanID"
+            "zelf-proof-preview": "Preview HumanID",
+            "human-ids": "Encrypt HumanID",
+            "human-id-encrypt-qr": "Encrypt HumanID QR",
+            "human-id-active-user": "HumanID with liveness (active user)",
+            "human-id-decrypt": "Decrypt HumanID",
+            "human-id-preview": "Preview HumanID",
+            "human-id-liveness-active-user": "HumanID with liveness (active user)",
+            "human-id-liveness-one-time": "HumanID one-time liveness"
         }
     },
     "humanAuthnDemos": {
@@ -11182,7 +11415,19 @@
             "startingCamera": "Starting…",
             "photoCaptured": "Photo captured",
             "holdStill": "Hold still…",
-            "alignFace": "Align your face in the frame"
+            "alignFace": "Align your face in the frame",
+            "noFace": "Put your face inside the oval",
+            "centerFace": "Center your face in the oval",
+            "moveLeft": "Move a little to the left",
+            "moveRight": "Move a little to the right",
+            "moveUp": "Move up a little",
+            "moveDown": "Move down a little",
+            "moveCloser": "Move closer",
+            "moveBack": "Move back a little",
+            "cameraBlocked": "Camera is blocked",
+            "cameraBlockedHint": "Allow camera access in your browser, or upload a photo instead.",
+            "detectionUnavailable": "Face detection is unavailable",
+            "tryAgain": "Try again"
         },
         "faceComparisonLiveness": {
             "headerTitle": "Compare with liveness",
@@ -13491,7 +13736,12 @@
             "sourceLists": "International lists",
             "sourceInsurance": "Mandatory insurance",
             "sourceVehicle": "Vehicle registry",
-            "sourceCompanies": "Company registry"
+            "sourceCompanies": "Company registry",
+            "status": "Status",
+            "soat": "Mandatory Insurance",
+            "rtm": "Technical Inspection",
+            "fines": "Traffic Fines",
+            "valuation": "Valuation"
         },
         "density": "Density",
         "densityOptions": {
@@ -13539,7 +13789,8 @@
         "blocksHint": "Click any block below to insert it onto the current page.",
         "selectedBlockTitle": "Selected block",
         "blockEyebrowPlaceholder": "Optional section label override...",
-        "globalOffHint": "turned off globally above"
+        "globalOffHint": "turned off globally above",
+        "languagePt": "Português"
     },
     "smartLinks": {
         "badge": "Identity Verification Link",
@@ -14208,8 +14459,310 @@
             "smartEnrollWebhooks": "SmartEnroll webhooks & event payloads documentation",
             "smartEnrollSelfHosted": "SmartEnroll integration & deployment guide",
             "documentLivenessScoring": "How Document Liveness scores, calibration thresholds & forensics work",
-            "webhooks": "Webhooks docs"
+            "webhooks": "Webhooks docs",
+            "smartFleetWebhooks": "SmartFleet compliance webhooks documentation",
+            "plansAndPricing": "Explore Verifik plans, unified credits, and volume pricing"
         },
         "scoringLabel": "Scoring & Calibration"
+    },
+    "projectList": {
+        "searchPlaceholder": "Search projects by name, ID, or team...",
+        "filterAll": "All",
+        "filterActive": "Active",
+        "filterDraft": "Draft",
+        "viewCards": "Cards",
+        "viewTable": "Table",
+        "noMatchesTitle": "No projects match your filters",
+        "noMatchesSubtitle": "Try clearing the search query or switching status and team filters.",
+        "clearFilters": "Clear filters",
+        "colProject": "Project",
+        "colStatus": "Status",
+        "colType": "Configuration",
+        "colTeam": "Team",
+        "colMembers": "Members",
+        "colUpdated": "Updated",
+        "colActions": "Actions",
+        "quickJump": "Quick setup",
+        "openLive": "Live link",
+        "totalCount": "Total",
+        "activeCount": "Active",
+        "draftCount": "Draft"
+    },
+    "systemDossier": {
+        "optionATitle": "Verifik Default System",
+        "optionADesc": "Locked, print-ready dossier. Add your logo, business name, and brand color — zero layout work.",
+        "recommendedBadge": "Recommended",
+        "optionBTitle": "Custom PDF Builder",
+        "optionBDesc": "Full drag-and-drop canvas designer with themes, custom blocks, positioning, and fonts.",
+        "fullControlBadge": "Full control",
+        "modeSystem": "Verifik Default",
+        "modeBuilder": "PDF Builder",
+        "lockedHint": "Layout is locked so every PDF stays crisp and print-ready.",
+        "language": "Report language",
+        "brandingTitle": "White-label branding",
+        "includedInPlan": "Included in your plan",
+        "sandboxFree": "Free in Sandbox",
+        "perReport": "report",
+        "hideVerifikLabel": "Remove Verifik logo & use my brand",
+        "whiteLabelAddonNote": "+$1.00 USD per live report on Starter / Pay-As-You-Go. Free in preview & paid plans.",
+        "logoLabel": "Company logo",
+        "uploadLogo": "Upload logo (≤ 400 KB)",
+        "removeLogo": "Remove",
+        "logoInvalidType": "Use a PNG, JPG, or WebP image.",
+        "logoTooLarge": "Logo must be 400 KB or smaller.",
+        "businessName": "Business name",
+        "businessNamePlaceholder": "Acme Compliance S.A.S.",
+        "accentColor": "Accent color",
+        "contactEmail": "Contact email",
+        "contactWhatsapp": "WhatsApp / phone",
+        "includeTrustScore": "Include Trust Score summary",
+        "insufficientCredits": "Insufficient balance: you have ${{balance}} USD and need ${{required}} USD to run this report with white-label branding.",
+        "addCredits": "Add Credits",
+        "upgradePlan": "Upgrade Plan",
+        "saveTemplate": "Save",
+        "samplePdf": "Sample PDF",
+        "previewHeader": "Locked dossier preview (matches PDF output)",
+        "sampleBadge": "Sample data",
+        "previewError": "Could not render dossier preview. Please try again.",
+        "builderBanner": "Custom PDF Builder — drag, resize, and style blocks freely.",
+        "switchToSystem": "Use Verifik Default",
+        "insufficientCreditsToast": "Insufficient credits to generate this report with white-label branding (+$1.00 USD). Add credits or upgrade your plan."
+    },
+    "commandPalette": {
+        "open": "Open command palette",
+        "trigger": "Search…",
+        "title": "Command Palette",
+        "placeholder": "Search projects, KYC records, templates, API endpoints, fleet, tickets…",
+        "searching": "Searching…",
+        "empty": "No matching results",
+        "emptyHint": "Try a project name, email, phone, template, plate, endpoint slug, or ticket #.",
+        "navigate": "Navigate",
+        "select": "Open",
+        "hint": "Live search across authorized workspace modules",
+        "openReviewQueue": "Open Review Queue",
+        "toggleTheme": "Toggle light / dark theme",
+        "toggleThemeHint": "Switch Smart-Agent appearance",
+        "groups": {
+            "projects": "Projects",
+            "records": "KYC Records",
+            "templates": "Report Templates",
+            "endpoints": "API Endpoints",
+            "fleet": "Fleet Assets",
+            "tickets": "Support Tickets",
+            "pages": "Pages",
+            "actions": "Quick Actions"
+        }
+    },
+    "reviewQueue": {
+        "eyebrow": "Verification & Support Ops",
+        "shortcutsHint": "J/K navigate · Enter open · R refresh",
+        "title": "Review Queue",
+        "subtitle": "All pending manual KYC verifications across your projects and open support tickets prioritized by SLA wait time.",
+        "refresh": "Refresh",
+        "searchPlaceholder": "Filter by name, email, phone, project, or status…",
+        "updated": "Updated",
+        "partialError": "Some queues could not be loaded: {{sources}}. Showing available items.",
+        "emptyTitle": "All caught up",
+        "emptySubtitle": "No pending reviews match your current filters.",
+        "justNow": "just now",
+        "review": "Review",
+        "kpis": {
+            "all": "Total pending",
+            "slaRisk": "SLA at risk"
+        },
+        "types": {
+            "kyc": "KYC Review",
+            "ticket": "Support Ticket"
+        },
+        "columns": {
+            "case": "Case",
+            "project": "Project / Type",
+            "sla": "Wait / SLA",
+            "submitted": "Submitted",
+            "action": "Action"
+        },
+        "bar": {
+            "back": "Back to Review Queue",
+            "position": "{{current}} of {{total}}",
+            "prev": "Previous",
+            "next": "Next"
+        }
+    },
+    "pricingPage": {
+        "badge": "Public rate sheet · No sales call required",
+        "title": "Transparent pricing across every check.",
+        "subtitle": "Compare pay-as-you-go and Smart plans side by side across live registries, OCR, biometrics, KYB, and fleet checks. Sandbox is always $0.00.",
+        "language": "Language",
+        "billingInterval": "Billing interval",
+        "managePlan": "Manage plan",
+        "openConsole": "Open console",
+        "getStarted": "Get started",
+        "choosePlan": "Choose plan",
+        "startPayg": "Top up credits",
+        "currentPlanLabel": "Your plan",
+        "current": "Current",
+        "active": "Active",
+        "bestValue": "Best value",
+        "payg": "Pay-as-you-go",
+        "paygHint": "No monthly commitment",
+        "listRate": "Catalog list rates",
+        "includedReqs": "included reqs/mo",
+        "estAt": "Est. at",
+        "print": "Print / PDF",
+        "otherCategory": "Other",
+        "plansFallback": "Showing cached pricing overview. Reload to refresh live subscription tiers.",
+        "nav": {
+            "plans": "Plans",
+            "productRates": "Product rates",
+            "apiCatalog": "API catalog",
+            "faq": "FAQ"
+        },
+        "kpi": {
+            "endpoints": "Live endpoints",
+            "countries": "Countries covered",
+            "sandbox": "Sandbox testing",
+            "validity": "Top-up credit validity"
+        },
+        "estimator": {
+            "title": "Estimate your monthly spend",
+            "subtitle": "Slide your expected monthly volume to highlight the lowest-cost Smart tier.",
+            "sliderLabel": "Estimated monthly requests",
+            "recommended": "Lowest total cost"
+        },
+        "catalog": {
+            "title": "Live API pricing table",
+            "subtitle": "Real-time catalog rates from our public registry feed, compared across every Smart subscription tier.",
+            "searchPlaceholder": "Search by endpoint, country, code, or path...",
+            "allCountries": "All countries",
+            "allCategories": "All categories",
+            "clear": "Clear",
+            "endpointsLabel": "endpoints",
+            "endpointCol": "Endpoint",
+            "showAll": "Show all endpoints",
+            "empty": "No endpoints match your filters.",
+            "error": "Unable to load live endpoint pricing right now. Please try again."
+        },
+        "footer": {
+            "title": "Ready to verify in minutes?",
+            "subtitle": "Test free in Sandbox, keep full control of your biometric privacy, and switch plans anytime.",
+            "comparePlans": "Open plan manager",
+            "cta": "Start building"
+        },
+        "pillars": {
+            "oneBalanceTitle": "One balance, every product",
+            "oneBalanceBody": "SmartCheck, SmartEnroll, SmartBusiness, SmartAccess, SmartFleet, and HumanID draw from a single wallet.",
+            "payCompletedTitle": "Pay only for completed checks",
+            "payCompletedBody": "Abandoned sessions and up to 3 blurry-image retries cost $0.00. Sandbox is always free.",
+            "privacyTitle": "Privacy-first by default",
+            "privacyBody": "HumanID stores zero face templates unless you explicitly opt in to legacy 1:N storage."
+        },
+        "featureParityNote": "Every tier unlocks all endpoints and product modules — higher plans simply lower your unit rate and raise allowances.",
+        "saveVsPayg": "Save",
+        "blendedRate": "Effective rate",
+        "copied": "Copied",
+        "copyPath": "Copy endpoint path",
+        "copyJsonFeed": "JSON feed",
+        "jsonFeedCopied": "Public JSON URL copied",
+        "sortedAnnouncement": "Sorted by",
+        "ascending": "ascending",
+        "descending": "descending",
+        "mode": {
+            "volume": "Monthly volume",
+            "stack": "Per-check stack"
+        },
+        "stack": {
+            "title": "Build your verification flow",
+            "subtitle": "Toggle modules to see the exact sum per completed check across PAYG and every Smart tier.",
+            "perCheck": "per check",
+            "modules": {
+                "ocr": "Document OCR (Scan Agent)",
+                "liveness": "HumanID Liveness",
+                "faceCompare": "Face Compare 1:1",
+                "govId": "Gov ID Lookup (51+ countries)",
+                "aml": "Global AML & PEP Screening",
+                "emailOtp": "Email OTP"
+            }
+        },
+        "faq": {
+            "title": "Pricing FAQ",
+            "subtitle": "Straight answers — no fine print.",
+            "items": [
+                {
+                    "q": "Do I need a sales call or annual contract?",
+                    "a": "No. Start immediately in Sandbox for $0.00, top up credits with Pay-as-you-go, or switch to a monthly or annual Smart plan directly in the console."
+                },
+                {
+                    "q": "What happens to unused credits?",
+                    "a": "Top-up credits remain valid for 12 months. One balance works across every Verifik product, so you never lose funds stranded in a single module."
+                },
+                {
+                    "q": "Are failed, abandoned, or blurry-photo retries billed?",
+                    "a": "No. You are only billed for completed checks. Up to 3 blurry-image quality retries per session are included at $0.00."
+                },
+                {
+                    "q": "Do higher tiers lock features behind Enterprise?",
+                    "a": "No. Every plan gets full access to our public endpoints and product modules. Higher Smart tiers lower per-request pricing and increase included allowances."
+                },
+                {
+                    "q": "Is biometric or face data stored by default?",
+                    "a": "No. HumanID uses stateless encrypted verification with zero face template storage by default. Legacy 1:N storage is strictly opt-in under Settings."
+                }
+            ]
+        }
+    },
+    "smartAccessPromo": {
+        "dismiss": "Dismiss SmartAccess highlight",
+        "eyebrow": "SmartAccess",
+        "title": "people sign in free every month",
+        "subtitle": "Passkeys, magic links and single sign-on cost $0 for your first {{people}} people each month. Add HumanID when you need proof that a real person is signing in.",
+        "pointEveryPlan": "On every plan, pay-as-you-go included",
+        "pointExtra": "Above {{people}}, each extra person costs {{price}} a month, less on Smart plans",
+        "pointCodes": "Email, SMS and WhatsApp codes are paid from your credits",
+        "cta": {
+            "setup": "Set up SmartAccess",
+            "plans": "Compare plans"
+        },
+        "humanId": {
+            "heading": "Two ways to pay for HumanID sign-ins",
+            "subheading": "You choose one per project and can switch at any time.",
+            "recommended": "Recommended",
+            "activeUser": {
+                "name": "Per active user",
+                "unit": "per person / month",
+                "body": "One price per person each month, with unlimited HumanID checks."
+            },
+            "perCheck": {
+                "name": "Per check",
+                "unit": "per check",
+                "body": "Pay for each completed check. Fits people who sign in once or twice a month."
+            }
+        },
+        "example": {
+            "title": "Example: {{people}} people signing in {{signIns}} times a month, pay-as-you-go",
+            "note": "Per active user saves {{amount}} a month here. Both cost the same at {{equalAt}} checks per person a month, and per active user is cheaper from check {{cheaperFrom}}, on every plan."
+        },
+        "plans": {
+            "title": "Up to {{percent}}% off HumanID on Smart plans",
+            "subtitle": "Every plan keeps the {{people}} free people, lowers both HumanID prices and the price of each extra person, and gives your monthly fee back as credits you can spend on any product.",
+            "colPlan": "Plan",
+            "colHumanIdDiscount": "HumanID discount",
+            "colActiveUser": "Per active user / month",
+            "colPerCheck": "Per check",
+            "colExtraPeople": "Each person above {{people}}",
+            "payg": "Pay-as-you-go",
+            "off": "{{percent}}% off",
+            "listPrice": "List price",
+            "footnote": "Prices in USD. Smart Starter uses pay-as-you-go prices. Sandbox and demo sign-ins are free."
+        },
+        "headline": {
+            "freePeople": "{{people}} people a month free on SmartAccess, on every plan",
+            "feeBack": "Your plan fee comes back as credits"
+        },
+        "card": {
+            "perActiveUser": "per active user/mo",
+            "perCheck": "per check",
+            "freePeople": "people free/mo on SmartAccess",
+            "extraPeople": "then {{price}} each"
+        }
     }
 }

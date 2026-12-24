@@ -15,9 +15,22 @@ mkdir -p .angular/cache
 # On some Docker Desktop FS layers (virtiofs), explicit chmod helps avoid transient EACCES on unlink/rename during Vite dep optimization.
 chmod -R 777 .angular 2>/dev/null || true
 
-if [ ! -d node_modules/@angular/cli ]; then
+LOCK_STAMP="node_modules/.package-lock.sha256"
+LOCK_HASH=""
+if [ -f package-lock.json ]; then
+    LOCK_HASH="$(sha256sum package-lock.json | awk '{print $1}')"
+fi
+INSTALLED_HASH=""
+if [ -f "$LOCK_STAMP" ]; then
+    INSTALLED_HASH="$(cat "$LOCK_STAMP" 2>/dev/null || true)"
+fi
+
+if [ ! -d node_modules/@angular/cli ] || { [ -n "$LOCK_HASH" ] && [ "$LOCK_HASH" != "$INSTALLED_HASH" ]; }; then
     echo "Installing frontend dependencies (Linux)..."
-    npm install --force
+    npm ci --no-audit --no-fund
+    if [ -n "$LOCK_HASH" ]; then
+        printf '%s\n' "$LOCK_HASH" > "$LOCK_STAMP"
+    fi
 fi
 
 # How long (seconds) ng serve may take to open port 5555 on a cold start before the

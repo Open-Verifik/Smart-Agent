@@ -189,7 +189,14 @@
         "smart_links_projects": "Smart Links",
         "smart_links_projects_subtitle": "통합 인증 링크, QR 및 AI 핸드오프",
         "smart_reports": "SmartReports",
-        "smart_reports_subtitle": "PDF 빌더, 템플릿 및 일괄 처리"
+        "smart_reports_subtitle": "PDF 빌더, 템플릿 및 일괄 처리",
+        "smart_fleet_live_demo_subtitle": "대화형 2D/3D 검증 스튜디오",
+        "review_queue": "검토 대기열",
+        "review_queue_subtitle": "수동 KYC 및 미해결 티켓",
+        "smart_enroll_section_documents": "문서 및 OCR",
+        "smart_enroll_section_developers": "데모 및 개발자",
+        "smart_enroll_section_biometrics": "생체 디렉터리",
+        "pricing": "요금제 및 비교"
     },
     "smartBatchLanding": {
         "authRequiredTitle": "로그인 필요",
@@ -299,7 +306,24 @@
         "importError_createFailed": "The template could not be created. Nothing was left half-done; try again.",
         "exportTemplate": "Export template",
         "exportDone": "Template exported.",
-        "exportFailed": "The template could not be exported."
+        "exportFailed": "The template could not be exported.",
+        "searchPlaceholder": "이름, ID, 국가 또는 엔드포인트로 검색...",
+        "activeStatus": "활성",
+        "filterAllCountries": "모든 국가",
+        "filterVerifikDefault": "Verifik Default",
+        "filterPdfBuilder": "PDF Builder",
+        "modeVerifikDefault": "Verifik Default",
+        "modePdfBuilder": "PDF Builder",
+        "colConfiguration": "구성",
+        "colTemplate": "템플릿",
+        "colMode": "모드",
+        "colEndpoints": "엔드포인트",
+        "openBtn": "열기",
+        "moreActions": "추가 작업",
+        "copyId": "ID 복사",
+        "updatedLabel": "업데이트",
+        "presetsSectionTitle": "바로 사용 가능한 템플릿",
+        "presetsSectionDesc": "한 번의 클릭으로 미리 보고 복제할 수 있는 사전 구성 흐름."
     },
     "visitaGuide": {
         "brand": "VISITA",
@@ -625,6 +649,19 @@
         "paramFieldSelectPlaceholder": "선택",
         "inputValuePlaceholder": "값을 입력하세요",
         "paramFieldVin": "VIN",
+        "paramFieldFirstSurname": "첫 번째 성",
+        "paramFieldSecondSurname": "두 번째 성",
+        "paramFieldFirstName": "이름",
+        "paramFieldLastName": "성",
+        "paramFieldProcessNumber": "사건 번호",
+        "paramFieldCity": "도시",
+        "paramFieldCountry": "국가",
+        "paramFieldLanguage": "언어",
+        "paramFieldIncludeFormer": "이전 PEP 포함",
+        "paramFieldDateFormatHint": "형식: {{format}}",
+        "paramFieldUsedBy": "사용처: {{endpoints}}",
+        "paramFieldYes": "예",
+        "paramFieldNo": "아니오",
         "resultsAllHint": "출처 {{count}}개를 모두 표시합니다. 성공 {{ok}}개, 실패 {{failed}}개.",
         "resultStatusOk": "성공",
         "resultStatusFailed": "실패",
@@ -1154,7 +1191,31 @@
         "templateDeleteDialogMessage": "\"{{name}}\" 템플릿이 영구적으로 삭제됩니다. 이미 생성된 보고서는 유지되지만 이 템플릿은 복구할 수 없습니다.",
         "templateDeleted": "템플릿이 삭제되었습니다.",
         "templateDeleteFailed": "템플릿을 삭제할 수 없습니다",
-        "defaultReportTitle": "보고서 템플릿"
+        "defaultReportTitle": "보고서 템플릿",
+        "simpleModeToggleLabel": "조회 빌더 모드",
+        "simpleModeTab": "간편 모드",
+        "advancedModeTab": "고급 플로우",
+        "simpleUseCaseHeading": "1. 조회 목적",
+        "simpleTierHeading": "2. 리포트 등급",
+        "simpleSourcesCount": "{{count}}개 소스",
+        "simpleCustomizeBlocks": "포함된 블록 사용자 지정(선택)",
+        "simpleCustomizeBlocksHint": "소스 그룹을 추가하거나 제거하세요. 조회는 자동으로 연결됩니다.",
+        "simpleCustomBadge": "사용자 지정",
+        "simpleBlockBase": "기본",
+        "simpleAddIndividual": "개별 조회 추가",
+        "simpleOpenAdvanced": "시각적 플로우 편집기 열기(고급)",
+        "simpleSummaryTitle": "리포트 요약",
+        "simpleNoneSelected": "선택된 소스 없음",
+        "simpleEstPerConsult": "건당 예상",
+        "simpleInputsTitle": "이 리포트에 필요한 입력 항목",
+        "simpleOnlyAsksFor": "필수 입력만 요청: {{fields}}",
+        "simpleExtraInputWarning": "추가 입력: {{field}} ({{endpoint}})",
+        "simpleUseIdOnlyVersion": "신분증 전용 버전 사용",
+        "simpleRemoveEndpoint": "제거",
+        "simpleIncludesTitle": "리포트 포함 내용",
+        "simpleReportLanguage": "리포트 언어",
+        "simplePreviewSample": "샘플 데이터로 미리보기(무료)",
+        "optionalInputFields": "선택 매개변수 ({{count}})"
     },
     "smartBatchSystemPresets": {
         "cloning": "템플릿 프리셋 복제 중...",
@@ -1921,8 +1982,6 @@
             "title": "살펴보고 크레딧 받기",
             "subtitle": "이러한 작업을 완료하여 연동을 확인하고, API를 테스트하고, 리워드를 받으세요. 완료된 작업당 $1.00 USD가 적립됩니다 (최대 $12.00 USD). 리워드는 계정 잔액으로 지급됩니다.",
             "progressBar": "체크리스트 진행률: {{completed}} / {{total}} 작업 완료",
-            "pendingApproval": "({{amount}} USD 승인 대기 중)",
-            "activated": "({{amount}} USD 잔액 활성화됨)",
             "verify": "인증하기",
             "verifying": "확인 중...",
             "completed": "완료됨",
@@ -2002,7 +2061,9 @@
                 "completedCount": "완료 ({{count}})",
                 "milestoneReached": "{{value}}% 마일스톤",
                 "allDoneTitle": "모든 퀘스트 완료",
-                "allDoneBody": "체크리스트를 모두 완료했습니다. 보상이 곧 지급됩니다."
+                "allDoneBody": "체크리스트를 모두 완료했습니다. 보상이 곧 지급됩니다.",
+                "rewardPending": "승인 대기 중",
+                "rewardActive": "잔액에 반영됨"
             },
             "statusLabels": {
                 "NOT_STARTED": "시작 전",
@@ -2189,6 +2250,12 @@
             "step4Desc": "문서 추출용 Smart Scan, API 상태 모니터링용 상태 확인, 서비스 알림용 사고, 이미지 최적화용 Smart Reduce.",
             "step5Title": "크레딧 및 결제",
             "step5Desc": "구독을 관리하고 크레딧을 추가하세요. 고정 구독 없이 검증당 결제."
+        },
+        "attention": {
+            "title": "조치 필요",
+            "pendingReviews": "수동 검토 {{count}}건",
+            "openTickets": "열린 티켓 {{count}}건",
+            "lowCredits": "잔액 부족: ${{amount}}"
         }
     },
     "humanAuthnProjects": {
@@ -7154,7 +7221,9 @@
                 "client_exists_email": "이 이메일은 이미 Verifik 계정에 등록되어 있습니다. 다른 이메일을 사용하세요.",
                 "client_exists_phone": "이 전화번호는 이미 Verifik 계정에 등록되어 있습니다. 다른 번호를 사용하세요."
             },
-            "view_plans": "SmartCheck 요금제 보기"
+            "view_plans": "SmartCheck 요금제 보기",
+            "modal_desc": "구성원 정보, 역할 권한 및 워크스페이스 접근을 설정합니다.",
+            "member": "구성원 정보"
         },
         "plans": " Plans",
         "notifications": {
@@ -7843,7 +7912,8 @@
             "invalidEmail": "유효하지 않은 이메일 주소",
             "invalidPhone": "유효하지 않은 전화번호",
             "otpRecentlySent": "코드를 방금 보냈습니다. 잠시 후 다시 요청해 주세요.",
-            "otpExpired": "이 코드가 만료되었습니다. 새 코드를 요청하세요."
+            "otpExpired": "이 코드가 만료되었습니다. 새 코드를 요청하세요.",
+            "otpAlreadySentEnterCode": "최근에 이미 코드를 보냈습니다. 계속하려면 아래에 코드를 입력하세요."
         },
         "passkey": {
             "cta": "패스키로 로그인",
@@ -8356,7 +8426,65 @@
         "sms": "문자 메시지",
         "support": "우선 지원",
         "supportVIP": "VIP 지원",
-        "whiteLabel": "화이트 라벨"
+        "whiteLabel": "화이트 라벨",
+        "categories": {
+            "AntiSpoofing": "위변조 방지",
+            "OCR": "문서 OCR",
+            "Search": "검색",
+            "aml": "AML 및 제재",
+            "apiRequest": "API 요청",
+            "apiRequestParent": "API 요청",
+            "autodata": "차량 데이터",
+            "background_check": "신원 및 이력 조회",
+            "biometrics": "생체인증",
+            "business": "기업 인증",
+            "certificates": "증명서",
+            "communication": "커뮤니케이션",
+            "company": "법인 등기",
+            "covid": "보건 및 예방접종",
+            "credits": "크레딧",
+            "data_sheet": "데이터 시트",
+            "document": "문서 검증",
+            "driver": "운전자 기록",
+            "education_verification": "학력 검증",
+            "email": "이메일 인증",
+            "faceRecognition": "얼굴 인식",
+            "faceVerification": "얼굴 대조",
+            "finance": "금융 및 세무",
+            "general": "일반",
+            "health": "보건 및 사회보장",
+            "identity": "신원 확인",
+            "identity_verification": "신원 확인",
+            "judicial": "사법 기록",
+            "kyb": "KYB 검증",
+            "kyc": "KYC 검증",
+            "legal": "법률 및 법원",
+            "liveness": "라이브니스 감지",
+            "look_ups": "조회 및 디렉터리",
+            "messaging": "메시징 및 OTP",
+            "military": "병역 기록",
+            "other": "기타 서비스",
+            "passwordlessLogin": "비밀번호 없는 로그인",
+            "payments": "결제 및 금융",
+            "pep": "PEP 및 관심 목록",
+            "professional_license": "전문 자격증",
+            "projects": "프로젝트",
+            "sanctions": "제재 목록",
+            "smartAccess": "SmartAccess",
+            "smartBusiness": "SmartBusiness",
+            "smartCheck": "SmartCheck",
+            "smartEnroll": "SmartEnroll",
+            "smartFleet": "SmartFleet",
+            "smartLinks": "SmartLinks",
+            "smartScan": "SmartScan",
+            "solutions": "솔루션",
+            "transit": "교통 및 차량",
+            "vehicle": "차량 검증",
+            "verification": "검증",
+            "voting": "선거인 명부",
+            "webhooks": "웹훅",
+            "zelf": "HumanID 및 생체 증명"
+        }
     },
     "subscriptionPlans": {
         "badge": "구독 플랜",
@@ -8887,7 +9015,8 @@
             "liveDemoBadge": "인터랙티브 2D/3D",
             "liveDemoTitle": "라이드셰어링 및 물류 HumanID 라이브 데모",
             "liveDemoSubtitle": "보고타에서 무저장 생체 근무 시작 인증, 사칭 차단 및 적응형 KYC ROI를 체험해 보세요.",
-            "liveDemoCta": "라이브 데모 열기"
+            "liveDemoCta": "라이브 데모 열기",
+            "configureMonitoring": "모니터링 구성"
         },
         "countries": {
             "co": "콜롬비아",
@@ -9090,7 +9219,15 @@
             "statusCompliant": "배차 가능",
             "statusExpiring": "만료 임박 <=30일",
             "statusGrounded": "보류",
-            "statusUnchecked": "미확인"
+            "statusUnchecked": "미확인",
+            "emptyAll": "모니터링을 시작하려면 첫 번째 차량 또는 운전자를 추가하세요",
+            "emptyHint": "의무보험, 정기검사, 운전면허 및 교통범칙금을 지속적으로 추적하세요.",
+            "sortLabel": "자산 정렬",
+            "sortDefault": "정렬: 기본값",
+            "sortRisk": "정렬: 최고 위험순",
+            "sortIdentifier": "정렬: 식별자순 (A-Z)",
+            "sortAlerts": "정렬: 알림 많은순",
+            "sortChecked": "정렬: 최근 확인순"
         },
         "detail": {
             "tab": {
@@ -9120,7 +9257,8 @@
             "pdfsTitle": "Generated PDFs",
             "pdfsSubtitle": "The latest reports for this vehicle, single or bulk.",
             "pdfsEmpty": "No PDFs yet. Generate them from the vehicle list.",
-            "pdfsNoTemplate": "Report"
+            "pdfsNoTemplate": "Report",
+            "assignedDrivers": "배정된 운전자"
         },
         "rules": {
             "title": "모니터링 규칙",
@@ -9273,7 +9411,18 @@
             "blueprintsLastMileBody": "예기치 않은 운행 중단을 막기 위한 차량·운전자 과태료 실시간 변화 감지.",
             "blueprintsExecutiveTitle": "엔터프라이즈 통합 준수",
             "blueprintsExecutiveBody": "차량·운전자 전체 커버리지와 실시간 웹훅 배차 게이트 및 이메일 알림.",
-            "thresholdDaysDriverLicense": "운전면허가 N일 이내 만료 시 알림"
+            "thresholdDaysDriverLicense": "운전면허가 N일 이내 만료 시 알림",
+            "configureByTarget": "대상별 구성",
+            "blueprintsRecommended": "권장",
+            "blueprintsRideHailingDesc": "주간 의무보험(SOAT), 정기검사(RTM), 교통범칙금 및 운전면허 확인(30일 전 알림).",
+            "blueprintsLastMileDesc": "주간 SOAT·RTM(15일 전 알림) 및 차량·운전자 교통범칙금 변동 지속 모니터링.",
+            "blueprintsExecutiveDesc": "SOAT, RTM, 운전면허와 월간 소유권 및 차량 사고 이력 감사를 포함한 통합 컴플라이언스.",
+            "scopeAssetOrDriver": "단일 차량 또는 운전자",
+            "scopeGroup": "차량 그룹",
+            "scopeFleetAll": "전체 차량 및 운전자",
+            "pickAssetOrDriverHint": "특정 차량 또는 운전자 1건에 적용",
+            "pickGroupAllHint": "그룹 내 모든 차량 및 운전자",
+            "pickFleetAllHint": "모든 차량 및 운전자 ({{count}})"
         },
         "alerts": {
             "title": "알림",
@@ -9324,7 +9473,11 @@
             "type_license_expiring": "운전면허 만료 임박",
             "type_license_expired": "운전면허 만료됨",
             "type_new_driver_fine": "새 운전자 과태료",
-            "type_driver_fine_amount_changed": "운전자 과태료 금액 변동"
+            "type_driver_fine_amount_changed": "운전자 과태료 금액 변동",
+            "filterSeverity": "심각도",
+            "emptyHint": "감시 규칙이 만료 예정 서류, 신규 범칙금 또는 컴플라이언스 변경을 감지하면 여기에 알림이 자동으로 표시됩니다.",
+            "emptyConfigureRules": "감시 규칙 설정",
+            "emptyAddAsset": "차량 또는 운전자 추가"
         },
         "flow": {
             "caption": "Three steps: add vehicles, choose what to watch, then review alerts.",
@@ -9443,6 +9596,58 @@
             "empty": "등록된 운전자가 없습니다. 운전자를 추가해 면허와 과태료를 모니터링하세요.",
             "searchPlaceholder": "이름, 문서 번호 또는 그룹",
             "unlockedHint": "이 운전자에게 실행 가능한 지속 검증:"
+        },
+        "drawer": {
+            "vehicleSubtitle": "지속적인 컴플라이언스 모니터링을 위해 번호판 또는 VIN으로 차량을 등록하세요.",
+            "driverSubtitle": "면허 유효성 및 교통범칙금 모니터링을 위해 운전자를 등록하세요.",
+            "useVinInstead": "대신 VIN 사용",
+            "usePlateInstead": "대신 번호판 사용",
+            "normalizedPreview": "정규화됨:",
+            "ownerIdDisclosureTitle": "SOAT·정기검사·사고 이력 전체 조회를 위해 소유자 신분증 추가",
+            "ownerIdDisclosureHint": "교통범칙금은 선택 사항이며 보험·정기검사·사고 이력 조회 시 필요합니다.",
+            "upcomingCountriesHint": "출시 예정: {{countries}}",
+            "driverNameSyncHint": "확인 시 공식 운전면허 조회 결과와 검증 및 동기화됩니다.",
+            "assignedVehicle": "배정 차량 (선택 사항)",
+            "assignedVehiclePlaceholder": "차량 번호판 검색 또는 직접 입력",
+            "newGroupInline": "그룹 만들기",
+            "notesPlaceholder": "배차 메모 또는 근무 세부 정보 (선택 사항)",
+            "capabilitiesTitle": "활성화된 모니터링 기능",
+            "officialNetworkLabel": "공식 교통 조회 네트워크",
+            "addOwnerIdChip": "소유자 ID 추가",
+            "runInitialCheckLabel": "저장 즉시 초기 컴플라이언스 확인 실행",
+            "runInitialCheckHint": "저장 직후 해당하는 활성 모니터링 규칙을 실행합니다.",
+            "duplicatePlateWarning": "번호판 {{plate}}이(가) 이미 등록되어 있습니다.",
+            "duplicateDriverWarning": "이 문서 번호의 운전자({{name}})가 이미 등록되어 있습니다.",
+            "duplicateExistsError": "이 차량 또는 운전자는 이미 등록되어 있습니다.",
+            "errorPlateMin": "4자 이상의 유효한 번호판을 입력하세요.",
+            "errorVinMin": "5자 이상의 유효한 VIN을 입력하세요.",
+            "errorOwnerDocRequired": "소유자 문서 번호를 4자 이상 입력하세요.",
+            "errorDocumentTypeRequired": "문서 유형을 선택하세요.",
+            "errorDriverNameRequired": "운전자의 성명을 입력하세요.",
+            "errorDocumentNumberMin": "4자 이상의 유효한 문서 번호를 입력하세요."
+        },
+        "importModal": {
+            "title": "차량 및 운전자 일괄 가져오기",
+            "subtitle": "스프레드시트 또는 CSV를 업로드하여 여러 차량이나 운전자를 한 번에 등록하세요.",
+            "entityLabel": "가져오기 유형",
+            "downloadVehiclesTemplate": "차량 CSV 템플릿",
+            "downloadDriversTemplate": "운전자 CSV 템플릿",
+            "dropzoneCta": "클릭하여 파일을 선택하거나 여기로 드래그 앤 드롭하세요",
+            "dropzoneHintVehicles": ".csv, .xlsx, .jsonl 파일 지원",
+            "dropzoneHintDrivers": ".csv 및 .jsonl 파일 지원",
+            "driverFormatNotice": "운전자 일괄 가져오기는 .csv 및 .jsonl을 지원합니다. 운전자 CSV 템플릿을 다운로드해 시작하세요.",
+            "unsupportedFile": "지원되지 않는 파일 형식입니다. .csv, .xlsx 또는 .jsonl 파일을 선택하세요.",
+            "previewTitle": "미리보기 (처음 5행)",
+            "totalRowsCount": "{{count}}행",
+            "validRowsCount": "{{count}}건 유효",
+            "invalidRowsCount": "{{count}}건 오류",
+            "xlsxServerNote": "Excel(.xlsx) 파일은 가져오기를 클릭하면 서버에서 검증 및 파싱됩니다.",
+            "rejectionsSummary": "{{count}}개 행을 가져오지 못했습니다",
+            "downloadFailedCsv": "실패한 행 CSV 다운로드",
+            "importedToast": "{{total}}행 중 {{imported}}행 가져옴",
+            "submitCta": "행 가져오기",
+            "errorMissingPlateOrVin": "번호판 또는 VIN 누락",
+            "errorInvalidJsonLine": "잘못된 JSON 줄"
         }
     },
     "smart_enroll": {
@@ -9854,7 +10059,14 @@
             "zelf-proof-liveness-active-user": "HumanID 라이브니스 (활성 사용자)",
             "zelf-proof-encrypt-qr": "HumanID QR 암호화",
             "zelf-proof-decrypt": "HumanID 복호화",
-            "zelf-proof-preview": "HumanID 미리보기"
+            "zelf-proof-preview": "HumanID 미리보기",
+            "human-ids": "HumanID 암호화",
+            "human-id-encrypt-qr": "HumanID QR 암호화",
+            "human-id-active-user": "HumanID 라이브니스 (활성 사용자)",
+            "human-id-decrypt": "HumanID 복호화",
+            "human-id-preview": "HumanID 미리보기",
+            "human-id-liveness-active-user": "HumanID 라이브니스 (활성 사용자)",
+            "human-id-liveness-one-time": "HumanID 원타임 라이브니스"
         },
         "close": "닫기"
     },
@@ -11689,7 +11901,19 @@
             "startingCamera": "시작 중…",
             "photoCaptured": "사진 촬영됨",
             "holdStill": "움직이지 마세요…",
-            "alignFace": "프레임 안에 얼굴을 맞추세요"
+            "alignFace": "프레임 안에 얼굴을 맞추세요",
+            "noFace": "얼굴을 타원 안에 맞춰 주세요",
+            "centerFace": "얼굴을 타원 중앙에 맞춰 주세요",
+            "moveLeft": "왼쪽으로 조금 이동하세요",
+            "moveRight": "오른쪽으로 조금 이동하세요",
+            "moveUp": "위로 조금 이동하세요",
+            "moveDown": "아래로 조금 이동하세요",
+            "moveCloser": "더 가까이 오세요",
+            "moveBack": "조금 뒤로 물러나세요",
+            "cameraBlocked": "카메라가 차단되었습니다",
+            "cameraBlockedHint": "브라우저에서 카메라 접근을 허용하거나 사진을 업로드하세요.",
+            "detectionUnavailable": "얼굴 감지를 사용할 수 없습니다",
+            "tryAgain": "다시 시도"
         }
     },
     "createBatch": {
@@ -13235,7 +13459,12 @@
             "sourceLists": "International lists",
             "sourceInsurance": "Mandatory insurance",
             "sourceVehicle": "Vehicle registry",
-            "sourceCompanies": "Company registry"
+            "sourceCompanies": "Company registry",
+            "status": "상태",
+            "soat": "의무 보험",
+            "rtm": "정기 검사",
+            "fines": "교통 범칙금",
+            "valuation": "평가액"
         },
         "density": "밀도",
         "densityOptions": {
@@ -13283,7 +13512,8 @@
         "blocksHint": "아래 블록을 클릭하여 현재 페이지에 추가하세요.",
         "selectedBlockTitle": "선택된 블록",
         "blockEyebrowPlaceholder": "이 블록에만 적용할 선택적 상단 라벨...",
-        "globalOffHint": "위 전역 설정에서 꺼짐"
+        "globalOffHint": "위 전역 설정에서 꺼짐",
+        "languagePt": "Português"
     },
     "plateReport": {
         "title": "Vehicle report",
@@ -14269,8 +14499,310 @@
             "smartEnrollWebhooks": "SmartEnroll 웹훅 및 이벤트 문서",
             "smartEnrollSelfHosted": "SmartEnroll 연동 및 배포 가이드",
             "documentLivenessScoring": "문서 라이브니스 점수, 보정 임계값 및 포렌식 분석 안내",
-            "webhooks": "웹훅 문서"
+            "webhooks": "웹훅 문서",
+            "smartFleetWebhooks": "SmartFleet 컴플라이언스 웹훅 문서",
+            "plansAndPricing": "Verifik 요금제, 통합 크레딧 및 볼륨 가격 안내"
         },
         "scoringLabel": "점수 및 보정"
+    },
+    "projectList": {
+        "searchPlaceholder": "프로젝트 이름, ID 또는 팀으로 검색...",
+        "filterAll": "전체",
+        "filterActive": "활성",
+        "filterDraft": "초안",
+        "viewCards": "카드",
+        "viewTable": "테이블",
+        "noMatchesTitle": "필터와 일치하는 프로젝트가 없습니다",
+        "noMatchesSubtitle": "검색어를 지우거나 상태 및 팀 필터를 변경해 보세요.",
+        "clearFilters": "필터 초기화",
+        "colProject": "프로젝트",
+        "colStatus": "상태",
+        "colType": "구성",
+        "colTeam": "팀",
+        "colMembers": "구성원",
+        "colUpdated": "업데이트됨",
+        "colActions": "작업",
+        "quickJump": "빠른 설정",
+        "openLive": "라이브 링크",
+        "totalCount": "전체",
+        "activeCount": "활성",
+        "draftCount": "초안"
+    },
+    "systemDossier": {
+        "optionATitle": "Verifik 기본 시스템",
+        "optionADesc": "고정 레이아웃의 인쇄용 리포트. 로고, 회사명, 브랜드 색상만 설정하세요.",
+        "recommendedBadge": "권장",
+        "optionBTitle": "맞춤 PDF 빌더",
+        "optionBDesc": "테마와 블록 배치를 자유롭게 편집하는 드래그 앤 드롭 디자인 에디터.",
+        "fullControlBadge": "자유 편집",
+        "modeSystem": "Verifik 기본",
+        "modeBuilder": "PDF 빌더",
+        "lockedHint": "레이아웃이 고정되어 모든 PDF가 깔끔하게 출력됩니다.",
+        "language": "리포트 언어",
+        "brandingTitle": "화이트라벨 브랜딩",
+        "includedInPlan": "요금제에 포함됨",
+        "sandboxFree": "샌드박스 무료",
+        "perReport": "건",
+        "hideVerifikLabel": "Verifik 로고 숨기기 및 내 브랜드 사용",
+        "whiteLabelAddonNote": "Starter / 종량제에서는 실제 리포트당 +$1.00 USD.",
+        "logoLabel": "회사 로고",
+        "uploadLogo": "로고 업로드 (≤ 400 KB)",
+        "removeLogo": "삭제",
+        "logoInvalidType": "PNG, JPG 또는 WebP 이미지를 사용하세요.",
+        "logoTooLarge": "로고 크기는 400 KB 이하이어야 합니다.",
+        "businessName": "상호명",
+        "businessNamePlaceholder": "Acme Compliance",
+        "accentColor": "강조 색상",
+        "contactEmail": "연락처 이메일",
+        "contactWhatsapp": "WhatsApp / 전화",
+        "includeTrustScore": "Trust Score 요약 포함",
+        "insufficientCredits": "잔액 부족: 현재 ${{balance}} USD (화이트라벨 포함 ${{required}} USD 필요).",
+        "addCredits": "크레딧 추가",
+        "upgradePlan": "요금제 업그레이드",
+        "saveTemplate": "저장",
+        "samplePdf": "샘플 PDF",
+        "previewHeader": "고정 레이아웃 미리보기 (최종 PDF와 동일)",
+        "sampleBadge": "샘플 데이터",
+        "previewError": "미리보기를 렌더링할 수 없습니다.",
+        "builderBanner": "맞춤 PDF 빌더 — 블록을 자유롭게 배치하고 스타일링하세요.",
+        "switchToSystem": "Verifik 기본 사용",
+        "insufficientCreditsToast": "화이트라벨 리포트 생성에 필요한 크레딧이 부족합니다 (+$1.00 USD). 크레딧을 추가하거나 요금제를 업그레이드하세요."
+    },
+    "commandPalette": {
+        "open": "명령 팔레트 열기",
+        "trigger": "검색…",
+        "title": "명령 팔레트",
+        "placeholder": "프로젝트, KYC 기록, 템플릿, API 엔드포인트, 차량, 티켓 검색…",
+        "searching": "검색 중…",
+        "empty": "일치하는 결과 없음",
+        "emptyHint": "프로젝트명, 이메일, 전화번호, 템플릿, 번호판, 티켓 번호로 검색해 보세요.",
+        "navigate": "이동",
+        "select": "열기",
+        "hint": "권한 있는 모듈 실시간 검색",
+        "openReviewQueue": "검토 대기열 열기",
+        "toggleTheme": "라이트 / 다크 테마 전환",
+        "toggleThemeHint": "Smart-Agent 화면 테마 변경",
+        "groups": {
+            "projects": "프로젝트",
+            "records": "KYC 기록",
+            "templates": "리포트 템플릿",
+            "endpoints": "API 엔드포인트",
+            "fleet": "플릿 자산",
+            "tickets": "지원 티켓",
+            "pages": "페이지",
+            "actions": "빠른 작업"
+        }
+    },
+    "reviewQueue": {
+        "eyebrow": "인증 및 지원 운영",
+        "shortcutsHint": "J/K 이동 · Enter 열기 · R 새로고침",
+        "title": "검토 대기열",
+        "subtitle": "모든 프로젝트의 수동 KYC 검토 대기 건과 열린 지원 티켓을 SLA 대기 시간순으로 정렬합니다.",
+        "refresh": "새로고침",
+        "searchPlaceholder": "이름, 이메일, 전화번호, 프로젝트 또는 상태로 필터…",
+        "updated": "업데이트",
+        "partialError": "일부 대기열을 불러오지 못했습니다: {{sources}}. 사용 가능한 항목을 표시합니다.",
+        "emptyTitle": "모두 처리 완료",
+        "emptySubtitle": "현재 필터와 일치하는 대기 항목이 없습니다.",
+        "justNow": "방금",
+        "review": "검토",
+        "kpis": {
+            "all": "전체 대기",
+            "slaRisk": "SLA 위험"
+        },
+        "types": {
+            "kyc": "KYC 검토",
+            "ticket": "지원 티켓"
+        },
+        "columns": {
+            "case": "케이스",
+            "project": "프로젝트 / 유형",
+            "sla": "대기 / SLA",
+            "submitted": "제출일",
+            "action": "작업"
+        },
+        "bar": {
+            "back": "검토 대기열로 돌아가기",
+            "position": "{{current}} / {{total}}",
+            "prev": "이전",
+            "next": "다음"
+        }
+    },
+    "pricingPage": {
+        "badge": "공개 요금표 · 영업 미팅 불필요",
+        "title": "모든 검증에 투명한 요금을.",
+        "subtitle": "종량제와 Smart 요금제를 공식 레지스트리, OCR, 생체인증, KYB, 플릿 기준으로 나란히 비교하세요. Sandbox는 항상 $0.00입니다.",
+        "language": "언어",
+        "billingInterval": "결제 주기",
+        "managePlan": "요금제 관리",
+        "openConsole": "콘솔 열기",
+        "getStarted": "시작하기",
+        "choosePlan": "요금제 선택",
+        "startPayg": "크레딧 충전",
+        "currentPlanLabel": "현재 요금제",
+        "current": "현재",
+        "active": "활성",
+        "bestValue": "최적가",
+        "payg": "종량제",
+        "paygHint": "월 약정 없음",
+        "listRate": "기본 카탈로그 단가",
+        "includedReqs": "건/월 포함",
+        "estAt": "예상:",
+        "print": "인쇄 / PDF",
+        "otherCategory": "기타",
+        "plansFallback": "캐시된 요금 요약을 표시 중입니다. 새로고침하여 최신 요금제를 확인하세요.",
+        "nav": {
+            "plans": "요금제",
+            "productRates": "제품별 단가",
+            "apiCatalog": "API 카탈로그",
+            "faq": "FAQ"
+        },
+        "kpi": {
+            "endpoints": "라이브 엔드포인트",
+            "countries": "지원 국가",
+            "sandbox": "Sandbox 테스트",
+            "validity": "크레딧 유효기간"
+        },
+        "estimator": {
+            "title": "월간 비용 예상",
+            "subtitle": "예상 월간 호출량을 조정하면 가장 저렴한 Smart 요금제가 표시됩니다.",
+            "sliderLabel": "예상 월간 요청 수",
+            "recommended": "최저 총비용"
+        },
+        "catalog": {
+            "title": "실시간 API 요금표",
+            "subtitle": "공개 카탈로그의 실제 단가를 모든 Smart 요금제와 비교하세요.",
+            "searchPlaceholder": "엔드포인트, 국가, 코드, 경로로 검색...",
+            "allCountries": "모든 국가",
+            "allCategories": "모든 카테고리",
+            "clear": "초기화",
+            "endpointsLabel": "개 엔드포인트",
+            "endpointCol": "엔드포인트",
+            "showAll": "전체 보기",
+            "empty": "필터와 일치하는 엔드포인트가 없습니다.",
+            "error": "현재 실시간 요금을 불러올 수 없습니다."
+        },
+        "footer": {
+            "title": "몇 분 만에 검증을 시작하세요",
+            "subtitle": "Sandbox에서 무료 테스트 후 언제든 요금제를 변경할 수 있습니다.",
+            "comparePlans": "요금제 관리 열기",
+            "cta": "지금 시작"
+        },
+        "pillars": {
+            "oneBalanceTitle": "하나의 잔액, 모든 제품",
+            "oneBalanceBody": "SmartCheck, SmartEnroll, SmartBusiness, SmartAccess, SmartFleet, HumanID가 단일 지갑을 공유합니다.",
+            "payCompletedTitle": "완료된 검증만 과금",
+            "payCompletedBody": "중단된 세션과 흐린 사진 재시도 최대 3회는 $0.00이며 Sandbox는 항상 무료입니다.",
+            "privacyTitle": "기본 프라이버시 보호",
+            "privacyBody": "HumanID는 별도 옵트인 없이는 얼굴 템플릿을 저장하지 않습니다."
+        },
+        "featureParityNote": "모든 요금제가 동일한 엔드포인트와 모듈을 제공합니다. 상위 요금제는 단가를 낮추고 허용량을 늘립니다.",
+        "saveVsPayg": "절감",
+        "blendedRate": "실효 단가",
+        "copied": "복사됨",
+        "copyPath": "경로 복사",
+        "copyJsonFeed": "JSON 피드",
+        "jsonFeedCopied": "공개 JSON URL 복사됨",
+        "sortedAnnouncement": "정렬:",
+        "ascending": "오름차순",
+        "descending": "내림차순",
+        "mode": {
+            "volume": "월간 호출량",
+            "stack": "플로우 단가"
+        },
+        "stack": {
+            "title": "검증 플로우 구성",
+            "subtitle": "모듈을 켜고 꺼서 종량제 및 Smart 요금제별 1건당 정확한 합계를 확인하세요.",
+            "perCheck": "/건",
+            "modules": {
+                "ocr": "문서 OCR (Scan Agent)",
+                "liveness": "HumanID Liveness",
+                "faceCompare": "얼굴 비교 1:1",
+                "govId": "공식 신분증 조회 (51+개국)",
+                "aml": "글로벌 AML & PEP",
+                "emailOtp": "이메일 OTP"
+            }
+        },
+        "faq": {
+            "title": "자주 묻는 질문",
+            "subtitle": "숨겨진 조건 없이 투명하게 안내합니다.",
+            "items": [
+                {
+                    "q": "영업 미팅이나 연간 계약이 필요한가요?",
+                    "a": "아니요. Sandbox($0.00)로 바로 시작하고 콘솔에서 종량제 또는 Smart 요금제를 직접 선택할 수 있습니다."
+                },
+                {
+                    "q": "미사용 크레딧은 어떻게 되나요?",
+                    "a": "충전 크레딧은 12개월간 유효하며 모든 Verifik 제품에서 함께 사용할 수 있습니다."
+                },
+                {
+                    "q": "실패·이탈·흐린 사진 재시도도 과금되나요?",
+                    "a": "아니요. 완료된 검증만 과금되며 최대 3회의 품질 재시도가 무료로 포함됩니다."
+                },
+                {
+                    "q": "상위 요금제에만 기능이 열리나요?",
+                    "a": "아니요. 모든 요금제가 전체 모듈에 접근하며 상위 요금제는 단가만 더 낮아집니다."
+                },
+                {
+                    "q": "생체 데이터는 기본 저장되나요?",
+                    "a": "아니요. HumanID는 기본적으로 얼굴 템플릿을 저장하지 않습니다."
+                }
+            ]
+        }
+    },
+    "smartAccessPromo": {
+        "dismiss": "SmartAccess 안내 닫기",
+        "eyebrow": "SmartAccess",
+        "title": "명까지 매달 무료로 로그인",
+        "subtitle": "패스키, 매직 링크, 싱글 사인온은 매달 처음 {{people}}명까지 $0입니다. 실제 사람이 로그인한다는 증명이 필요할 때 HumanID를 추가하세요.",
+        "pointEveryPlan": "종량제를 포함한 모든 플랜에 적용",
+        "pointExtra": "{{people}}명을 넘으면 추가 1명당 월 {{price}}이며, Smart 플랜에서는 더 저렴합니다",
+        "pointCodes": "이메일, SMS, WhatsApp 인증 코드는 크레딧에서 결제됩니다",
+        "cta": {
+            "setup": "SmartAccess 설정",
+            "plans": "플랜 비교"
+        },
+        "humanId": {
+            "heading": "HumanID 로그인 요금을 내는 두 가지 방법",
+            "subheading": "프로젝트마다 하나를 고르고 언제든 바꿀 수 있습니다.",
+            "recommended": "추천",
+            "activeUser": {
+                "name": "활성 사용자당",
+                "unit": "1명 / 월",
+                "body": "한 사람당 매달 한 번만 내고 HumanID 확인은 무제한입니다."
+            },
+            "perCheck": {
+                "name": "확인당",
+                "unit": "확인 1회당",
+                "body": "완료된 확인마다 냅니다. 한 달에 한두 번 로그인하는 경우에 맞습니다."
+            }
+        },
+        "example": {
+            "title": "예: {{people}}명이 한 달에 {{signIns}}번 로그인하는 경우(종량제)",
+            "note": "이 예에서는 활성 사용자당 요금이 월 {{amount}} 더 저렴합니다. 1명당 월 {{equalAt}}회 확인이면 두 요금이 같고, {{cheaperFrom}}번째 확인부터는 모든 플랜에서 활성 사용자당 요금이 더 저렴합니다."
+        },
+        "plans": {
+            "title": "Smart 플랜에서 HumanID 최대 {{percent}}% 할인",
+            "subtitle": "모든 플랜에서 무료 {{people}}명은 그대로이고, HumanID 두 요금과 추가 1명당 요금이 내려가며, 월 요금은 모든 제품에 쓸 수 있는 크레딧으로 돌아옵니다.",
+            "colPlan": "플랜",
+            "colHumanIdDiscount": "HumanID 할인",
+            "colActiveUser": "활성 사용자당 / 월",
+            "colPerCheck": "확인당",
+            "colExtraPeople": "{{people}}명 초과 1명당",
+            "payg": "종량제",
+            "off": "{{percent}}% 할인",
+            "listPrice": "정가",
+            "footnote": "요금은 USD 기준입니다. Smart Starter는 종량제 요금을 사용합니다. 샌드박스와 데모 로그인은 무료입니다."
+        },
+        "headline": {
+            "freePeople": "SmartAccess는 모든 플랜에서 매달 {{people}}명까지 무료",
+            "feeBack": "플랜 요금은 크레딧으로 돌아옵니다"
+        },
+        "card": {
+            "perActiveUser": "/ 활성 사용자·월",
+            "perCheck": "/ 확인",
+            "freePeople": "명까지 SmartAccess 매달 무료",
+            "extraPeople": "이후 1명당 {{price}}"
+        }
     }
 }

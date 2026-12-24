@@ -1,212 +1,771 @@
 <ng-container *transloco="let t">
-    <div class="page">
-        <div class="inner">
-            <header class="hero">
-                <div class="hero-icon">
-                    <mat-icon svgIcon="heroicons_outline:building-office-2"></mat-icon>
-                </div>
-                <div>
-                    <h1 class="title">{{ t('smartBusiness.list.title') }}</h1>
-                    <p class="subtitle">{{ t('smartBusiness.list.subtitle') }}</p>
-                </div>
-            </header>
+    <div class="flex min-h-full min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
+        <!-- Full-bleed Monochrome Enterprise Header -->
+        <header class="border-b border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="mx-auto w-full max-w-[1440px] px-5 pt-5 md:px-8 md:pt-6">
+                <!-- Breadcrumb -->
+                <nav
+                    aria-label="Breadcrumb"
+                    class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400"
+                >
+                    <a
+                        routerLink="/chat"
+                        class="text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-950 hover:underline dark:text-zinc-400 dark:hover:text-zinc-50"
+                    >
+                        Verifik
+                    </a>
+                    <span class="mx-1.5 text-zinc-300 dark:text-zinc-700" aria-hidden="true">›</span>
+                    <span class="text-zinc-600 dark:text-zinc-400">{{ t('nav.smart_business') }}</span>
+                    <span class="mx-1.5 text-zinc-300 dark:text-zinc-700" aria-hidden="true">›</span>
+                    <span class="font-semibold text-zinc-950 dark:text-zinc-50">{{ t('smartBusiness.list.title') }}</span>
+                </nav>
 
-            <div class="crumb">
-                <a routerLink="/chat" class="crumb-link">Verifik</a>
-                <span class="crumb-sep">/</span>
-                <span class="crumb-here">{{ t('nav.smart_business') }}</span>
-                <span class="crumb-sep">/</span>
-                <span class="crumb-here">{{ t('smartBusiness.list.title') }}</span>
+                <!-- Title + Right Actions -->
+                <div class="mt-4 flex flex-wrap items-start justify-between gap-4 pb-5">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h1 class="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+                                {{ t('smartBusiness.list.title') }}
+                            </h1>
+                            @if (!loading()) {
+                                <span
+                                    class="inline-flex items-center rounded-full border border-zinc-200/90 bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                    [attr.aria-label]="t('projectList.totalCount') + ': ' + statusCounts().total"
+                                >
+                                    {{ statusCounts().total }}
+                                </span>
+                            }
+                        </div>
+                        <p class="mt-1 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">
+                            {{ t('smartBusiness.list.subtitle') }}
+                        </p>
+                    </div>
+
+                    <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+                        <verifik-docs-link topic="docsHome" />
+                        <button
+                            *hasStaffPermission="'smartBusinessProjects.create'"
+                            type="button"
+                            (click)="createProject()"
+                            class="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 focus-visible:ring-offset-2 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:ring-white dark:focus-visible:ring-offset-zinc-900"
+                        >
+                            <mat-icon
+                                aria-hidden="true"
+                                class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-950"
+                                svgIcon="heroicons_outline:plus"
+                            ></mat-icon>
+                            <span>{{ t('smartBusiness.list.newProjectBtn') }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Status Underline Tab Bar -->
+                <div
+                    role="tablist"
+                    [attr.aria-label]="t('projectList.colStatus')"
+                    class="bpl-tablist -mx-1 border-t border-zinc-100 px-1 dark:border-zinc-800/80"
+                >
+                    <button
+                        type="button"
+                        role="tab"
+                        class="bpl-tab"
+                        [attr.aria-selected]="statusFilter() === 'all'"
+                        (click)="statusFilter.set('all')"
+                    >
+                        <span>{{ t('projectList.filterAll') }}</span>
+                        <span
+                            class="inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums transition-colors"
+                            [ngClass]="
+                                statusFilter() === 'all'
+                                    ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                                    : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
+                            "
+                        >
+                            {{ statusCounts().total }}
+                        </span>
+                    </button>
+
+                    <button
+                        type="button"
+                        role="tab"
+                        class="bpl-tab"
+                        [attr.aria-selected]="statusFilter() === 'active'"
+                        (click)="statusFilter.set('active')"
+                    >
+                        <span>{{ t('projectList.filterActive') }}</span>
+                        <span
+                            class="inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums transition-colors"
+                            [ngClass]="
+                                statusFilter() === 'active'
+                                    ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                                    : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
+                            "
+                        >
+                            {{ statusCounts().active }}
+                        </span>
+                    </button>
+
+                    <button
+                        type="button"
+                        role="tab"
+                        class="bpl-tab"
+                        [attr.aria-selected]="statusFilter() === 'draft'"
+                        (click)="statusFilter.set('draft')"
+                    >
+                        <span>{{ t('projectList.filterDraft') }}</span>
+                        <span
+                            class="inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums transition-colors"
+                            [ngClass]="
+                                statusFilter() === 'draft'
+                                    ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                                    : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
+                            "
+                        >
+                            {{ statusCounts().draft }}
+                        </span>
+                    </button>
+                </div>
             </div>
+        </header>
 
+        <!-- Main Workspace -->
+        <main class="mx-auto w-full max-w-[1440px] flex-1 px-5 py-6 md:px-8">
             @if (!loading()) {
-                <unified-credit-chip product="smartBusiness"></unified-credit-chip>
+                <div class="mb-5">
+                    <unified-credit-chip product="smartBusiness"></unified-credit-chip>
+                </div>
             }
 
-            <div class="mb-4 flex flex-wrap items-center justify-end gap-3">
-                <app-team-filter-select
-                    [value]="selectedTeam()"
-                    (valueChange)="onTeamFilterChange($event)"
-                    (teamsLoaded)="availableTeams.set($event)"
-                ></app-team-filter-select>
+            <!-- Compact Filter Toolbar (Modern Web Guidance `toolbar`) -->
+            <div
+                role="toolbar"
+                [attr.aria-label]="t('smartBusiness.list.title')"
+                class="mb-5 flex flex-wrap items-center justify-between gap-3"
+            >
+                <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
+                    <!-- Search Input -->
+                    <div class="relative min-w-[220px] flex-1 sm:max-w-sm">
+                        <mat-icon
+                            aria-hidden="true"
+                            class="pointer-events-none absolute left-3 top-1/2 !h-4 !w-4 -translate-y-1/2 !text-[16px] text-zinc-400 dark:text-zinc-500"
+                            svgIcon="heroicons_outline:magnifying-glass"
+                        ></mat-icon>
+                        <input
+                            type="text"
+                            [value]="searchQuery()"
+                            (input)="searchQuery.set($any($event.target).value)"
+                            [placeholder]="t('projectList.searchPlaceholder')"
+                            [attr.aria-label]="t('projectList.searchPlaceholder')"
+                            class="h-9 w-full rounded-xl border border-zinc-200/90 bg-white pl-9 pr-8 text-xs font-medium text-zinc-900 placeholder:text-zinc-400 transition-colors focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400 dark:focus:ring-zinc-100/10"
+                        />
+                        @if (searchQuery()) {
+                            <button
+                                type="button"
+                                (click)="searchQuery.set('')"
+                                [attr.aria-label]="t('projectList.clearFilters')"
+                                [title]="t('projectList.clearFilters')"
+                                class="absolute right-1.5 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 dark:focus-visible:ring-zinc-100"
+                            >
+                                <span aria-hidden="true" class="text-sm leading-none">&times;</span>
+                            </button>
+                        }
+                    </div>
+
+                    <!-- Team Filter -->
+                    <app-team-filter-select
+                        [value]="selectedTeam()"
+                        (valueChange)="onTeamFilterChange($event)"
+                        (teamsLoaded)="availableTeams.set($event)"
+                    ></app-team-filter-select>
+
+                    @if (hasActiveFilters()) {
+                        <button
+                            type="button"
+                            (click)="clearFilters()"
+                            class="inline-flex h-9 items-center gap-1 rounded-xl border border-zinc-200/90 bg-white px-3 text-xs font-medium text-zinc-600 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100"
+                        >
+                            <span>{{ t('projectList.clearFilters') }}</span>
+                        </button>
+                    }
+                </div>
+
+                <!-- Cards / Table Segmented Toggle -->
+                <div
+                    role="group"
+                    [attr.aria-label]="t('projectList.viewCards') + ' / ' + t('projectList.viewTable')"
+                    class="bpl-view-toggle inline-flex items-center rounded-xl border border-zinc-200/90 bg-white p-0.5 dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                    <button
+                        type="button"
+                        class="bpl-view-btn inline-flex min-h-[30px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors"
+                        [attr.aria-pressed]="viewMode() === 'cards'"
+                        (click)="viewMode.set('cards')"
+                    >
+                        <mat-icon
+                            aria-hidden="true"
+                            class="!h-3.5 !w-3.5 !text-[14px]"
+                            svgIcon="heroicons_outline:squares-2x2"
+                        ></mat-icon>
+                        <span>{{ t('projectList.viewCards') }}</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="bpl-view-btn inline-flex min-h-[30px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors"
+                        [attr.aria-pressed]="viewMode() === 'table'"
+                        (click)="viewMode.set('table')"
+                    >
+                        <mat-icon
+                            aria-hidden="true"
+                            class="!h-3.5 !w-3.5 !text-[14px]"
+                            svgIcon="heroicons_outline:table-cells"
+                        ></mat-icon>
+                        <span>{{ t('projectList.viewTable') }}</span>
+                    </button>
+                </div>
             </div>
 
-            <div class="workspace">
-                <div class="workspace__main">
-                    @if (loading()) {
-                        <div class="state-loading">
-                            <mat-progress-spinner diameter="40" mode="indeterminate"></mat-progress-spinner>
-                        </div>
-                    } @else if (error()) {
-                        <div class="banner-error">{{ error()! | transloco }}</div>
-                    } @else if (projects().length === 0) {
-                        <div class="empty-hero-card">
-                            <div class="empty-hero-icon">
-                                <mat-icon svgIcon="heroicons_outline:plus-circle"></mat-icon>
-                            </div>
-                            <h2 class="empty-hero-title">{{ t('smartBusiness.list.emptyTitle') }}</h2>
-                            <p class="empty-hero-text">{{ t('smartBusiness.list.emptySubtitle') }}</p>
-                            <button
-                                *hasStaffPermission="'smartBusinessProjects.create'"
-                                mat-flat-button
-                                color="primary"
-                                type="button"
-                                class="empty-hero-cta"
-                                (click)="createProject()"
-                            >
-                                <mat-icon svgIcon="heroicons_outline:plus-circle"></mat-icon>
-                                {{ t('smartBusiness.list.createFirstBtn') }}
-                            </button>
-                        </div>
-                    } @else {
-                        <div class="grid">
-                            <button
-                                *hasStaffPermission="'smartBusinessProjects.create'"
-                                type="button"
-                                class="card card-create"
-                                (click)="createProject()"
-                                [attr.aria-label]="t('smartBusiness.list.newProjectBtn')"
-                            >
-                                <div class="card-create-icon">
-                                    <mat-icon svgIcon="heroicons_outline:plus-circle"></mat-icon>
+            <!-- Content States -->
+            @if (loading()) {
+                <div class="flex items-center justify-center rounded-2xl border border-zinc-200/80 bg-white py-20 dark:border-zinc-800 dark:bg-zinc-900">
+                    <mat-progress-spinner diameter="36" mode="indeterminate"></mat-progress-spinner>
+                </div>
+            } @else if (error()) {
+                <div
+                    role="alert"
+                    class="flex items-center gap-3 rounded-2xl border border-rose-200/90 bg-rose-50 px-4 py-3.5 text-sm font-medium text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
+                >
+                    <mat-icon aria-hidden="true" class="!h-5 !w-5 shrink-0 !text-[20px]" svgIcon="heroicons_outline:exclamation-circle"></mat-icon>
+                    <span>{{ error()! | transloco }}</span>
+                </div>
+            } @else if (projects().length === 0) {
+                <!-- Empty Workspace State -->
+                <div class="mx-auto max-w-lg rounded-2xl border border-zinc-200/80 bg-white px-6 py-12 text-center dark:border-zinc-800 dark:bg-zinc-900">
+                    <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-zinc-200 bg-zinc-50 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                        <mat-icon aria-hidden="true" class="!h-6 !w-6 !text-[24px]" svgIcon="heroicons_outline:building-office-2"></mat-icon>
+                    </div>
+                    <h2 class="text-lg font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+                        {{ t('smartBusiness.list.emptyTitle') }}
+                    </h2>
+                    <p class="mx-auto mt-2 max-w-md text-sm text-zinc-500 dark:text-zinc-400">
+                        {{ t('smartBusiness.list.emptySubtitle') }}
+                    </p>
+                    <div class="mt-6">
+                        <button
+                            *hasStaffPermission="'smartBusinessProjects.create'"
+                            type="button"
+                            (click)="createProject()"
+                            class="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 focus-visible:ring-offset-2 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:ring-white dark:focus-visible:ring-offset-zinc-900"
+                        >
+                            <mat-icon
+                                aria-hidden="true"
+                                class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-950"
+                                svgIcon="heroicons_outline:plus"
+                            ></mat-icon>
+                            <span>{{ t('smartBusiness.list.createFirstBtn') }}</span>
+                        </button>
+                    </div>
+                </div>
+            } @else if (filteredProjects().length === 0) {
+                <!-- No Filter Matches State -->
+                <div class="mx-auto max-w-lg rounded-2xl border border-zinc-200/80 bg-white px-6 py-12 text-center dark:border-zinc-800 dark:bg-zinc-900">
+                    <div class="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-zinc-200 bg-zinc-50 text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">
+                        <mat-icon aria-hidden="true" class="!h-5 !w-5 !text-[20px]" svgIcon="heroicons_outline:magnifying-glass"></mat-icon>
+                    </div>
+                    <h2 class="text-base font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+                        {{ t('projectList.noMatchesTitle') }}
+                    </h2>
+                    <p class="mx-auto mt-1.5 max-w-sm text-sm text-zinc-500 dark:text-zinc-400">
+                        {{ t('projectList.noMatchesSubtitle') }}
+                    </p>
+                    <div class="mt-5">
+                        <button
+                            type="button"
+                            (click)="clearFilters()"
+                            class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700 dark:focus-visible:ring-zinc-100"
+                        >
+                            <span>{{ t('projectList.clearFilters') }}</span>
+                        </button>
+                    </div>
+                </div>
+            } @else if (viewMode() === 'cards') {
+                <!-- Monochrome Cards Grid -->
+                <div class="vk-stagger grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    @for (project of filteredProjects(); track project._id) {
+                        <article
+                            (click)="openProjectOrResume(project, $event)"
+                            class="group flex cursor-pointer flex-col rounded-2xl border border-zinc-200/80 bg-white p-5 transition-all hover:border-zinc-300 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
+                        >
+                            <!-- Card Header -->
+                            <header class="flex items-start justify-between gap-3">
+                                <div class="flex min-w-0 items-center gap-3">
+                                    @if (project.branding?.logo) {
+                                        <img
+                                            [src]="project.branding!.logo"
+                                            alt=""
+                                            class="h-11 w-11 shrink-0 rounded-xl border border-zinc-200/80 bg-zinc-50 object-contain p-1 dark:border-zinc-700/80 dark:bg-zinc-800"
+                                        />
+                                    } @else {
+                                        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200/80 bg-zinc-50 text-zinc-600 dark:border-zinc-700/80 dark:bg-zinc-800 dark:text-zinc-300">
+                                            <mat-icon
+                                                aria-hidden="true"
+                                                class="!h-5 !w-5 !text-[20px]"
+                                                svgIcon="heroicons_outline:building-office-2"
+                                            ></mat-icon>
+                                        </div>
+                                    }
+                                    <div class="min-w-0">
+                                        <h2 class="truncate text-[15px] font-semibold leading-snug tracking-tight text-zinc-950 dark:text-zinc-50">
+                                            <button
+                                                type="button"
+                                                (click)="openProjectOrResume(project, $event)"
+                                                class="max-w-full truncate text-left underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-zinc-100"
+                                            >
+                                                {{ project.name || project._id }}
+                                            </button>
+                                        </h2>
+                                        <p
+                                            class="mt-0.5 truncate font-mono text-[11px] text-zinc-400 dark:text-zinc-500"
+                                            [attr.title]="project._id"
+                                        >
+                                            {{ shortId(project._id) }}
+                                        </p>
+                                    </div>
                                 </div>
-                                <div class="card-create-copy">
-                                    <h2 class="card-create-title">{{ t('smartBusiness.list.newProjectTitle') }}</h2>
-                                    <p class="card-create-text">{{ t('smartBusiness.list.newProjectSubtitle') }}</p>
-                                </div>
-                                <span class="card-create-cta">
-                                    {{ t('smartBusiness.list.newProjectBtn') }}
-                                    <span aria-hidden="true">›</span>
-                                </span>
-                            </button>
 
-                            @for (project of projects(); track project._id) {
-                                <article class="card" (click)="openProjectOrResume(project, $event)">
-                                    <div class="card-top">
-                                        <div class="card-brand">
+                                <!-- Status + Toggle + Overflow Menu -->
+                                <div class="flex shrink-0 items-center gap-1.5" (click)="$event.stopPropagation()">
+                                    <span
+                                        class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                                        [ngClass]="
+                                            project.status === 'active'
+                                                ? 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/25'
+                                                : 'bg-zinc-100 text-zinc-600 ring-1 ring-inset ring-zinc-300/70 dark:bg-zinc-800 dark:text-zinc-400 dark:ring-zinc-700'
+                                        "
+                                    >
+                                        <span
+                                            class="h-1.5 w-1.5 rounded-full"
+                                            [ngClass]="
+                                                project.status === 'active'
+                                                    ? 'bg-emerald-500 dark:bg-emerald-400'
+                                                    : 'bg-zinc-400 dark:bg-zinc-500'
+                                            "
+                                            aria-hidden="true"
+                                        ></span>
+                                        <span>
+                                            {{
+                                                project.status === 'active'
+                                                    ? t('smartBusiness.common.active')
+                                                    : t('smartBusiness.common.draft')
+                                            }}
+                                        </span>
+                                    </span>
+
+                                    <mat-slide-toggle
+                                        class="bpl-slide-toggle"
+                                        color="primary"
+                                        [checked]="project.status === 'active'"
+                                        [attr.aria-label]="(project.name || project._id) + ' ' + t('projectList.colStatus')"
+                                        (click)="$event.stopPropagation()"
+                                        (change)="onStatusToggle($event, project)"
+                                    ></mat-slide-toggle>
+
+                                    <button
+                                        type="button"
+                                        [matMenuTriggerFor]="cardProjectMenu"
+                                        (click)="$event.stopPropagation()"
+                                        [attr.aria-label]="t('smartBusiness.list.moreActions')"
+                                        [title]="t('smartBusiness.list.moreActions')"
+                                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-zinc-500 transition-colors hover:border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-zinc-100"
+                                    >
+                                        <mat-icon
+                                            aria-hidden="true"
+                                            class="!h-4 !w-4 !text-[16px]"
+                                            svgIcon="heroicons_outline:ellipsis-vertical"
+                                        ></mat-icon>
+                                    </button>
+
+                                    <mat-menu #cardProjectMenu="matMenu">
+                                        <button mat-menu-item type="button" (click)="openLiveVerification(project, $event)">
+                                            <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
+                                            <span>{{ t('smartBusiness.list.openLiveVerification') }}</span>
+                                        </button>
+                                        <button mat-menu-item type="button" (click)="copyLiveUrl(project, $event)">
+                                            <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:link"></mat-icon>
+                                            <span>{{ t('smartBusiness.detail.copyLink') }}</span>
+                                        </button>
+                                        <button mat-menu-item type="button" (click)="openProject(project, $event)">
+                                            <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:pencil-square"></mat-icon>
+                                            <span>{{ t('smartBusiness.list.edit') }}</span>
+                                        </button>
+                                        <button mat-menu-item type="button" (click)="openRecords(project, $event)">
+                                            <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:folder-open"></mat-icon>
+                                            <span>{{ t('smartBusiness.common.viewRecords') }}</span>
+                                        </button>
+                                    </mat-menu>
+                                </div>
+                            </header>
+
+                            <!-- Metadata Badges Row -->
+                            <div class="mt-3.5 flex flex-wrap items-center gap-1.5">
+                                <span
+                                    class="inline-flex items-center gap-1 rounded-md border border-zinc-200/90 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700/80 dark:bg-zinc-800/80 dark:text-zinc-300"
+                                    [attr.title]="getStyleName(project) || 'KYB'"
+                                >
+                                    <span class="font-semibold text-zinc-900 dark:text-zinc-100">KYB</span>
+                                    <span class="text-zinc-400 dark:text-zinc-500" aria-hidden="true">&middot;</span>
+                                    <span class="truncate max-w-[190px]">{{ getStyleName(project) }}</span>
+                                </span>
+
+                                @if (teamBadge(project); as tb) {
+                                    <span class="inline-flex items-center gap-1.5 rounded-md border border-zinc-200/90 bg-white px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-300">
+                                        <span
+                                            class="h-1.5 w-1.5 rounded-full"
+                                            [style.backgroundColor]="tb.color || '#71717a'"
+                                            aria-hidden="true"
+                                        ></span>
+                                        <span class="truncate max-w-[140px]">{{ tb.name }}</span>
+                                    </span>
+                                }
+                            </div>
+
+                            <!-- Compact Quick-Setup Pills -->
+                            <div class="mb-4 mt-4 border-t border-zinc-100 pt-3.5 dark:border-zinc-800/80" (click)="$event.stopPropagation()">
+                                <p class="mb-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                                    {{ t('projectList.quickJump') }}
+                                </p>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button
+                                        type="button"
+                                        (click)="openSetup(project, 1, $event)"
+                                        class="inline-flex items-center gap-1 rounded-lg border border-zinc-200/80 bg-zinc-50/70 px-2.5 py-1 text-[11px] font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100"
+                                    >
+                                        <mat-icon aria-hidden="true" class="!h-3.5 !w-3.5 !text-[14px] text-zinc-400 dark:text-zinc-500" svgIcon="heroicons_outline:building-office"></mat-icon>
+                                        <span>{{ t('smartBusiness.list.companyIntake') }}</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        (click)="openSetup(project, 2, $event)"
+                                        class="inline-flex items-center gap-1 rounded-lg border border-zinc-200/80 bg-zinc-50/70 px-2.5 py-1 text-[11px] font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100"
+                                    >
+                                        <mat-icon aria-hidden="true" class="!h-3.5 !w-3.5 !text-[14px] text-zinc-400 dark:text-zinc-500" svgIcon="heroicons_outline:document-duplicate"></mat-icon>
+                                        <span>{{ t('smartBusiness.list.corporateDocs') }}</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        (click)="openSetup(project, 3, $event)"
+                                        class="inline-flex items-center gap-1 rounded-lg border border-zinc-200/80 bg-zinc-50/70 px-2.5 py-1 text-[11px] font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100"
+                                    >
+                                        <mat-icon aria-hidden="true" class="!h-3.5 !w-3.5 !text-[14px] text-zinc-400 dark:text-zinc-500" svgIcon="heroicons_outline:user-group"></mat-icon>
+                                        <span>{{ t('smartBusiness.list.representativesPolicy') }}</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        (click)="openSection(project, 'api', $event)"
+                                        class="inline-flex items-center gap-1 rounded-lg border border-zinc-200/80 bg-zinc-50/70 px-2.5 py-1 text-[11px] font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100"
+                                    >
+                                        <mat-icon aria-hidden="true" class="!h-3.5 !w-3.5 !text-[14px] text-zinc-400 dark:text-zinc-500" svgIcon="heroicons_outline:code-bracket"></mat-icon>
+                                        <span>{{ t('smartBusiness.list.integrations') }}</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Card Footer -->
+                            <footer
+                                class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-3.5 dark:border-zinc-800/80"
+                                (click)="$event.stopPropagation()"
+                            >
+                                <span class="text-[11px] text-zinc-400 dark:text-zinc-500">
+                                    @if (project.updatedAt) {
+                                        {{ t('smartBusiness.common.updated') }} {{ formatUpdated(project.updatedAt) }}
+                                    }
+                                </span>
+
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <button
+                                        type="button"
+                                        (click)="openLiveVerification(project, $event)"
+                                        [title]="t('smartBusiness.list.openLiveVerification')"
+                                        class="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-zinc-200/90 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100"
+                                    >
+                                        <mat-icon
+                                            aria-hidden="true"
+                                            class="!h-3.5 !w-3.5 !text-[14px]"
+                                            svgIcon="heroicons_outline:arrow-top-right-on-square"
+                                        ></mat-icon>
+                                        <span>{{ t('projectList.openLive') }}</span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        (click)="openRecords(project, $event)"
+                                        class="inline-flex min-h-[32px] items-center rounded-lg border border-zinc-200/90 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100"
+                                    >
+                                        {{ t('smartBusiness.list.dossiersBtn') }}
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        (click)="openProject(project, $event)"
+                                        class="inline-flex min-h-[32px] items-center rounded-lg bg-zinc-950 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 focus-visible:ring-offset-1 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:ring-white"
+                                    >
+                                        {{ t('smartBusiness.list.details') }}
+                                    </button>
+                                </div>
+                            </footer>
+                        </article>
+                    }
+                </div>
+            } @else {
+                <!-- Monochrome Enterprise Table View (Modern Web Guidance `responsive-table`) -->
+                <div
+                    tabindex="0"
+                    role="region"
+                    [attr.aria-label]="t('smartBusiness.list.title')"
+                    class="bpl-table-wrap overflow-x-auto rounded-2xl border border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                    <table class="w-full min-w-[780px] border-separate border-spacing-0 text-left">
+                        <thead>
+                            <tr class="border-b border-zinc-200/80 bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-900/95">
+                                <th
+                                    scope="col"
+                                    class="border-b border-zinc-200/80 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:text-zinc-400"
+                                >
+                                    {{ t('projectList.colProject') }}
+                                </th>
+                                <th
+                                    scope="col"
+                                    class="border-b border-zinc-200/80 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:text-zinc-400"
+                                >
+                                    {{ t('projectList.colStatus') }}
+                                </th>
+                                <th
+                                    scope="col"
+                                    class="border-b border-zinc-200/80 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:text-zinc-400"
+                                >
+                                    {{ t('projectList.colType') }}
+                                </th>
+                                <th
+                                    scope="col"
+                                    class="border-b border-zinc-200/80 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:text-zinc-400"
+                                >
+                                    {{ t('projectList.colTeam') }}
+                                </th>
+                                <th
+                                    scope="col"
+                                    class="border-b border-zinc-200/80 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:text-zinc-400"
+                                >
+                                    {{ t('projectList.colUpdated') }}
+                                </th>
+                                <th
+                                    scope="col"
+                                    class="border-b border-zinc-200/80 px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:text-zinc-400"
+                                >
+                                    {{ t('projectList.colActions') }}
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                            @for (project of filteredProjects(); track project._id) {
+                                <tr
+                                    (click)="openProjectOrResume(project, $event)"
+                                    class="cursor-pointer transition-colors hover:bg-zinc-50/90 dark:hover:bg-zinc-800/40"
+                                >
+                                    <!-- Project -->
+                                    <th scope="row" class="border-b border-zinc-100 px-4 py-3.5 font-normal dark:border-zinc-800/80">
+                                        <div class="flex items-center gap-3">
                                             @if (project.branding?.logo) {
-                                                <img class="logo" [src]="project.branding!.logo" alt="" />
+                                                <img
+                                                    [src]="project.branding!.logo"
+                                                    alt=""
+                                                    class="h-9 w-9 shrink-0 rounded-lg border border-zinc-200/80 bg-zinc-50 object-contain p-0.5 dark:border-zinc-700/80 dark:bg-zinc-800"
+                                                />
                                             } @else {
-                                                <div class="logo-fallback">
-                                                    <mat-icon svgIcon="heroicons_outline:building-office-2"></mat-icon>
+                                                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200/80 bg-zinc-50 text-zinc-600 dark:border-zinc-700/80 dark:bg-zinc-800 dark:text-zinc-300">
+                                                    <mat-icon
+                                                        aria-hidden="true"
+                                                        class="!h-4 !w-4 !text-[16px]"
+                                                        svgIcon="heroicons_outline:building-office-2"
+                                                    ></mat-icon>
                                                 </div>
                                             }
-                                        </div>
-                                        <div class="card-heading">
-                                            <h2 class="card-title">{{ project.name || project._id }}</h2>
-                                            <div class="status-row">
-                                                <span
-                                                    class="pill"
-                                                    [class.pill-on]="project.status === 'active'"
-                                                    [class.pill-off]="project.status !== 'active'"
+                                            <div class="min-w-0">
+                                                <button
+                                                    type="button"
+                                                    (click)="openProjectOrResume(project, $event)"
+                                                    class="block max-w-[240px] truncate text-left text-sm font-semibold text-zinc-950 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:text-zinc-50 dark:focus-visible:ring-zinc-100"
                                                 >
-                                                    <span class="pill-dot"></span>
+                                                    {{ project.name || project._id }}
+                                                </button>
+                                                <div
+                                                    class="truncate font-mono text-[11px] text-zinc-400 dark:text-zinc-500"
+                                                    [attr.title]="project._id"
+                                                >
+                                                    {{ shortId(project._id) }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </th>
+
+                                    <!-- Status -->
+                                    <td
+                                        class="border-b border-zinc-100 px-4 py-3.5 align-middle whitespace-nowrap dark:border-zinc-800/80"
+                                        (click)="$event.stopPropagation()"
+                                    >
+                                        <div class="inline-flex items-center gap-2">
+                                            <span
+                                                class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                                                [ngClass]="
+                                                    project.status === 'active'
+                                                        ? 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/25'
+                                                        : 'bg-zinc-100 text-zinc-600 ring-1 ring-inset ring-zinc-300/70 dark:bg-zinc-800 dark:text-zinc-400 dark:ring-zinc-700'
+                                                "
+                                            >
+                                                <span
+                                                    class="h-1.5 w-1.5 rounded-full"
+                                                    [ngClass]="
+                                                        project.status === 'active'
+                                                            ? 'bg-emerald-500 dark:bg-emerald-400'
+                                                            : 'bg-zinc-400 dark:bg-zinc-500'
+                                                    "
+                                                    aria-hidden="true"
+                                                ></span>
+                                                <span>
                                                     {{
                                                         project.status === 'active'
                                                             ? t('smartBusiness.common.active')
                                                             : t('smartBusiness.common.draft')
                                                     }}
                                                 </span>
-                                                <span class="version-badge version-badge-v2" [attr.title]="getStyleName(project) || 'KYB'">
-                                                    <span class="version-badge-tag">KYB</span>
-                                                    <span class="version-badge-sep">·</span>
-                                                    <span class="version-badge-style">{{ getStyleName(project) }}</span>
-                                                </span>
-                                                <mat-slide-toggle
-                                                    color="primary"
-                                                    [checked]="project.status === 'active'"
-                                                    (click)="$event.stopPropagation()"
-                                                    (change)="onStatusToggle($event, project)"
-                                                ></mat-slide-toggle>
-                                                @if (teamBadge(project); as tb) {
-                                                    <span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700">
-                                                        <span class="h-1.5 w-1.5 rounded-full" [style.backgroundColor]="tb.color || '#6366f1'"></span>
-                                                        {{ tb.name }}
-                                                    </span>
-                                                }
-                                            </div>
+                                            </span>
+                                            <mat-slide-toggle
+                                                class="bpl-slide-toggle"
+                                                color="primary"
+                                                [checked]="project.status === 'active'"
+                                                [attr.aria-label]="(project.name || project._id) + ' ' + t('projectList.colStatus')"
+                                                (click)="$event.stopPropagation()"
+                                                (change)="onStatusToggle($event, project)"
+                                            ></mat-slide-toggle>
                                         </div>
-                                        <button
-                                            type="button"
-                                            mat-icon-button
-                                            class="menu-btn"
-                                            [matMenuTriggerFor]="projectMenu"
-                                            (click)="$event.stopPropagation()"
-                                            [attr.aria-label]="t('smartBusiness.list.moreActions')"
+                                    </td>
+
+                                    <!-- Configuration -->
+                                    <td class="border-b border-zinc-100 px-4 py-3.5 align-middle whitespace-nowrap dark:border-zinc-800/80">
+                                        <span
+                                            class="inline-flex items-center gap-1 rounded-md border border-zinc-200/90 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700/80 dark:bg-zinc-800/80 dark:text-zinc-300"
+                                            [attr.title]="getStyleName(project) || 'KYB'"
                                         >
-                                            <mat-icon svgIcon="heroicons_outline:ellipsis-vertical"></mat-icon>
-                                        </button>
-                                        <mat-menu #projectMenu="matMenu">
-                                            <button mat-menu-item type="button" (click)="openLiveVerification(project, $event)">
-                                                <mat-icon class="menu-item-icon" svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
-                                                <span>{{ t('smartBusiness.list.openLiveVerification') }}</span>
-                                            </button>
-                                            <button mat-menu-item type="button" (click)="copyLiveUrl(project, $event)">
-                                                <mat-icon class="menu-item-icon" svgIcon="heroicons_outline:link"></mat-icon>
-                                                <span>{{ t('smartBusiness.detail.copyLink') }}</span>
-                                            </button>
-                                            <button mat-menu-item type="button" (click)="openProject(project, $event)">
-                                                <mat-icon class="menu-item-icon" svgIcon="heroicons_outline:pencil-square"></mat-icon>
-                                                <span>{{ t('smartBusiness.list.edit') }}</span>
-                                            </button>
-                                            <button mat-menu-item type="button" (click)="openRecords(project, $event)">
-                                                <mat-icon class="menu-item-icon" svgIcon="heroicons_outline:folder-open"></mat-icon>
-                                                <span>{{ t('smartBusiness.common.viewRecords') }}</span>
-                                            </button>
-                                        </mat-menu>
-                                    </div>
+                                            <span class="font-semibold text-zinc-900 dark:text-zinc-100">KYB</span>
+                                            <span class="text-zinc-400 dark:text-zinc-500" aria-hidden="true">&middot;</span>
+                                            <span class="max-w-[180px] truncate">{{ getStyleName(project) }}</span>
+                                        </span>
+                                    </td>
 
-                                    <div class="rows" (click)="$event.stopPropagation()">
-                                        <button type="button" class="row" (click)="openSetup(project, 1, $event)">
-                                            <mat-icon class="row-ic" svgIcon="heroicons_outline:building-office"></mat-icon>
-                                            <span class="row-label">{{ t('smartBusiness.list.companyIntake') }}</span>
-                                            <span class="row-chev" aria-hidden="true">›</span>
-                                        </button>
-                                        <button type="button" class="row" (click)="openSetup(project, 2, $event)">
-                                            <mat-icon class="row-ic" svgIcon="heroicons_outline:document-duplicate"></mat-icon>
-                                            <span class="row-label">{{ t('smartBusiness.list.corporateDocs') }}</span>
-                                            <span class="row-chev" aria-hidden="true">›</span>
-                                        </button>
-                                        <button type="button" class="row" (click)="openSetup(project, 3, $event)">
-                                            <mat-icon class="row-ic" svgIcon="heroicons_outline:user-group"></mat-icon>
-                                            <span class="row-label">{{ t('smartBusiness.list.representativesPolicy') }}</span>
-                                            <span class="row-chev" aria-hidden="true">›</span>
-                                        </button>
-                                        <button type="button" class="row row-last" (click)="openSection(project, 'api', $event)">
-                                            <mat-icon class="row-ic" svgIcon="heroicons_outline:code-bracket"></mat-icon>
-                                            <span class="row-label">{{ t('smartBusiness.list.integrations') }}</span>
-                                            <span class="row-chev" aria-hidden="true">›</span>
-                                        </button>
-                                    </div>
+                                    <!-- Team -->
+                                    <td class="border-b border-zinc-100 px-4 py-3.5 align-middle whitespace-nowrap dark:border-zinc-800/80">
+                                        @if (teamBadge(project); as tb) {
+                                            <span class="inline-flex items-center gap-1.5 rounded-md border border-zinc-200/90 bg-white px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-300">
+                                                <span
+                                                    class="h-1.5 w-1.5 rounded-full"
+                                                    [style.backgroundColor]="tb.color || '#71717a'"
+                                                    aria-hidden="true"
+                                                ></span>
+                                                <span class="max-w-[140px] truncate">{{ tb.name }}</span>
+                                            </span>
+                                        } @else {
+                                            <span class="text-xs text-zinc-400 dark:text-zinc-600">&mdash;</span>
+                                        }
+                                    </td>
 
-                                    @if (project.updatedAt) {
-                                        <div class="meta">{{ t('smartBusiness.common.updated') }}: {{ formatUpdated(project.updatedAt) }}</div>
-                                    }
+                                    <!-- Updated -->
+                                    <td class="border-b border-zinc-100 px-4 py-3.5 align-middle whitespace-nowrap text-xs text-zinc-500 dark:border-zinc-800/80 dark:text-zinc-400">
+                                        {{ formatUpdated(project.updatedAt) || '—' }}
+                                    </td>
 
-                                    <div class="card-actions" (click)="$event.stopPropagation()">
-                                        <button
-                                            type="button"
-                                            class="btn-live"
-                                            (click)="openLiveVerification(project, $event)"
-                                        >
-                                            <mat-icon class="btn-live-icon" svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
-                                            {{ t('smartBusiness.list.openLiveVerification') }}
-                                        </button>
-                                        <div class="card-actions-row">
-                                            <button type="button" class="btn-primary" (click)="openProject(project, $event)">
-                                                {{ t('smartBusiness.list.details') }}
+                                    <!-- Actions -->
+                                    <td
+                                        class="border-b border-zinc-100 px-4 py-3.5 text-right align-middle whitespace-nowrap dark:border-zinc-800/80"
+                                        (click)="$event.stopPropagation()"
+                                    >
+                                        <div class="inline-flex items-center justify-end gap-1.5">
+                                            <button
+                                                type="button"
+                                                (click)="openLiveVerification(project, $event)"
+                                                [title]="t('smartBusiness.list.openLiveVerification')"
+                                                class="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-zinc-200/90 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100"
+                                            >
+                                                <mat-icon
+                                                    aria-hidden="true"
+                                                    class="!h-3.5 !w-3.5 !text-[14px]"
+                                                    svgIcon="heroicons_outline:arrow-top-right-on-square"
+                                                ></mat-icon>
+                                                <span>{{ t('projectList.openLive') }}</span>
                                             </button>
-                                            <button type="button" class="btn-secondary" (click)="openRecords(project, $event)">
+
+                                            <button
+                                                type="button"
+                                                (click)="openRecords(project, $event)"
+                                                class="inline-flex min-h-[30px] items-center rounded-lg border border-zinc-200/90 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100"
+                                            >
                                                 {{ t('smartBusiness.list.dossiersBtn') }}
                                             </button>
+
+                                            <button
+                                                type="button"
+                                                (click)="openProject(project, $event)"
+                                                class="inline-flex min-h-[30px] items-center rounded-lg bg-zinc-950 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 focus-visible:ring-offset-1 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:ring-white"
+                                            >
+                                                {{ t('smartBusiness.list.details') }}
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                [matMenuTriggerFor]="tableProjectMenu"
+                                                (click)="$event.stopPropagation()"
+                                                [attr.aria-label]="t('smartBusiness.list.moreActions')"
+                                                [title]="t('smartBusiness.list.moreActions')"
+                                                class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-zinc-500 transition-colors hover:border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-zinc-100"
+                                            >
+                                                <mat-icon
+                                                    aria-hidden="true"
+                                                    class="!h-4 !w-4 !text-[16px]"
+                                                    svgIcon="heroicons_outline:ellipsis-vertical"
+                                                ></mat-icon>
+                                            </button>
+
+                                            <mat-menu #tableProjectMenu="matMenu">
+                                                <button mat-menu-item type="button" (click)="openLiveVerification(project, $event)">
+                                                    <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
+                                                    <span>{{ t('smartBusiness.list.openLiveVerification') }}</span>
+                                                </button>
+                                                <button mat-menu-item type="button" (click)="copyLiveUrl(project, $event)">
+                                                    <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:link"></mat-icon>
+                                                    <span>{{ t('smartBusiness.detail.copyLink') }}</span>
+                                                </button>
+                                                <button mat-menu-item type="button" (click)="openSetup(project, 1, $event)">
+                                                    <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:building-office"></mat-icon>
+                                                    <span>{{ t('smartBusiness.list.companyIntake') }}</span>
+                                                </button>
+                                                <button mat-menu-item type="button" (click)="openSetup(project, 2, $event)">
+                                                    <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:document-duplicate"></mat-icon>
+                                                    <span>{{ t('smartBusiness.list.corporateDocs') }}</span>
+                                                </button>
+                                                <button mat-menu-item type="button" (click)="openSetup(project, 3, $event)">
+                                                    <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:user-group"></mat-icon>
+                                                    <span>{{ t('smartBusiness.list.representativesPolicy') }}</span>
+                                                </button>
+                                                <button mat-menu-item type="button" (click)="openSection(project, 'api', $event)">
+                                                    <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:code-bracket"></mat-icon>
+                                                    <span>{{ t('smartBusiness.list.integrations') }}</span>
+                                                </button>
+                                            </mat-menu>
                                         </div>
-                                    </div>
-                                </article>
+                                    </td>
+                                </tr>
                             }
-                        </div>
-                    }
+                        </tbody>
+                    </table>
                 </div>
-            </div>
-        </div>
+            }
+        </main>
     </div>
 </ng-container>

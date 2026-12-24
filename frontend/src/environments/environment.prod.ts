@@ -15,7 +15,10 @@ const isSandbox = (): boolean => {
 
 const sameOrigin = (): string => (typeof window === 'undefined' ? '' : window.location.origin);
 
-const STAGING_API_URL = 'https://sandbox-api.verifik.co';
+// Public staging API. ai.verifik.co and app.verifik.co ship this file.
+// Forge staging (`npm run build:staging`) uses environment.staging.ts so the
+// internal sandbox API host is not compiled into the production bundle.
+const STAGING_API_URL = 'https://staging-api.verifik.co';
 const STAGING_APP_URL = 'https://staging.verifik.co';
 const PRODUCTION_API_URL = 'https://api.verifik.co';
 
@@ -71,8 +74,10 @@ export const environment = {
     get documentationBaseUrl(): string {
         return 'https://docs.verifik.co';
     },
-    // Blockchain Config
-    rpcUrl: 'https://wild-bitter-meadow.avalanche-mainnet.quiknode.pro/e2565749ca44c2873fe2a0a747f5ac68ae7eb14f/ext/bc/C/rpc/',
+    // Blockchain Config — browsers use the keyless public C-Chain RPC.
+    // Paid provider URLs stay on the backend (`X402_AVAX_RPC_URL` / `AVALANCHE_C_CHAIN_RPC_URL`).
+    rpcUrl: 'https://api.avax.network/ext/bc/C/rpc',
+    allowLoopbackConnectOrigins: false,
     tokenTicker: 'VKA',
     vkaContractAddress: '0x8fc4b00689812f449723CB473E0A7C060b10eD3f',
     // Mainnet Contracts

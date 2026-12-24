@@ -20,6 +20,8 @@ import {
     isIncompleteSmartAccessWizard,
     resumeStepIndex,
 } from '../setup/smart-access-setup-draft.util';
+import { formatUsd } from 'app/modules/smart-enroll/projects/unified-billing.util';
+import { normalizeHumanIdBilling, readHumanIdUsage, readPeopleUsage } from '../smart-access-billing.util';
 import type {
     AccessProject,
     AuthDeviceRow,
@@ -254,6 +256,18 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
 
     flow = computed(() => smartAccessLoginFlow(this.project()));
 
+    /** People signed in this month against the free amount every plan includes. */
+    peopleUsage = computed(() => readPeopleUsage(this.usageSummary()));
+
+    /** HumanID active users, checks and charges of the period (zeros when not reported). */
+    humanIdUsage = computed(() => readHumanIdUsage(this.usageSummary()));
+
+    humanIdSignInOn = computed(() => this.flow()?.loginSettings?.humanId === true);
+
+    humanIdBilling = computed(() => normalizeHumanIdBilling(this.flow()?.loginSettings?.humanIdBilling));
+
+    readonly formatUsd = formatUsd;
+
     incompleteWizard = computed(() => isIncompleteSmartAccessWizard(this.project()));
 
     loginActive = computed(() => {
@@ -342,7 +356,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
         if (typeof window !== 'undefined' && window.location?.origin) {
             return `${window.location.origin}/smart-access-callback`;
         }
-        return 'https://verifik.app/smart-access-callback';
+        return 'https://ai.verifik.co/smart-access-callback';
     });
 
     isTestCallbackAuthorized = computed(() => {
@@ -372,7 +386,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
     stepUpLaunchUrl = computed(() => {
         const ch = this.stepUpChallenge();
         if (!ch?.challengeId) return '';
-        const base = `${environment.kycBaseUrl ?? 'https://access.app'}`.replace(/\/+$/, '');
+        const base = `${environment.kycBaseUrl ?? 'https://access.verifik.co'}`.replace(/\/+$/, '');
         const rawUrl = ch.challengeUrl || `${base}/step-up/${encodeURIComponent(ch.challengeId)}`;
         try {
             const parsed = new URL(rawUrl);

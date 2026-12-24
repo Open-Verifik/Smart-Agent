@@ -1,5 +1,5 @@
 @if (!hideLauncher()) {
-    <!-- Floating bottom-right launcher pill -->
+    <!-- Floating bottom-right monochrome obsidian launcher pill -->
     <button
         type="button"
         class="support-launcher-fab"
@@ -11,7 +11,7 @@
     >
         <span class="support-launcher-icon" aria-hidden="true">
             <mat-icon
-                class="icon-size-5"
+                class="icon-size-5 !text-white dark:!text-zinc-900"
                 [svgIcon]="opened() ? 'heroicons_outline:x-mark' : 'heroicons_outline:lifebuoy'"
             ></mat-icon>
         </span>
@@ -19,7 +19,7 @@
             {{ (opened() ? 'supportHub.close' : 'supportHub.launcher') | transloco }}
         </span>
         @if (!opened() && openTicketCount() > 0) {
-            <span class="support-launcher-badge">{{ openTicketCount() }}</span>
+            <span class="support-launcher-badge tabular-nums">{{ openTicketCount() }}</span>
         }
     </button>
 }
@@ -40,13 +40,16 @@
         <header class="support-popover-header">
             <div class="flex min-w-0 items-center gap-2.5">
                 <span class="support-brand-orb" aria-hidden="true">
-                    <mat-icon class="icon-size-5 text-white" svgIcon="heroicons_outline:sparkles"></mat-icon>
+                    <mat-icon
+                        class="icon-size-5 !text-white dark:!text-zinc-900"
+                        svgIcon="heroicons_outline:sparkles"
+                    ></mat-icon>
                 </span>
                 <div class="min-w-0">
-                    <h2 id="support-popover-title" class="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <h2 id="support-popover-title" class="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                         {{ 'supportHub.title' | transloco }}
                     </h2>
-                    <p class="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                    <p class="truncate text-[11px] text-zinc-500 dark:text-zinc-400">
                         {{ 'supportHub.subtitle' | transloco }}
                     </p>
                 </div>
@@ -101,7 +104,7 @@
                 <mat-icon class="icon-size-4" svgIcon="heroicons_outline:chat-bubble-left-right"></mat-icon>
                 <span>{{ 'supportHub.tabs.tickets' | transloco }}</span>
                 @if (openTicketCount() > 0) {
-                    <span class="support-tab-pill">{{ openTicketCount() }}</span>
+                    <span class="support-tab-pill tabular-nums">{{ openTicketCount() }}</span>
                 }
             </button>
             <button
@@ -123,11 +126,11 @@
             <div class="support-panel-body">
                 <div #askScroll class="support-scroll-area space-y-3 p-3.5">
                     @if (askMessages().length === 0) {
-                        <div class="support-welcome-card">
-                            <p class="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        <div class="rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white p-3.5 shadow-sm dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900">
+                            <p class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                                 {{ 'supportHub.ask.welcomeTitle' | transloco }}
                             </p>
-                            <p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                            <p class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
                                 {{ 'supportHub.ask.welcomeBody' | transloco }}
                             </p>
                             <div class="mt-3 flex flex-wrap gap-1.5">
@@ -161,7 +164,7 @@
                                 <div class="support-prose" [appSafeHtml]="msg.html"></div>
 
                                 @if (msg.livePlans && msg.livePlans.length > 0) {
-                                    <div class="mt-2.5 space-y-1.5 border-t border-slate-200/80 pt-2 dark:border-slate-700/80">
+                                    <div class="mt-2.5 space-y-1.5 border-t border-zinc-200/80 pt-2 dark:border-zinc-700/80">
                                         @for (plan of msg.livePlans.slice(0, 4); track plan.code) {
                                             <button
                                                 type="button"
@@ -169,16 +172,16 @@
                                                 (click)="navigateToQuickAction(plan.route)"
                                             >
                                                 <div class="min-w-0 flex-1">
-                                                    <div class="truncate text-[11px] font-semibold text-slate-900 dark:text-slate-100">
+                                                    <div class="truncate text-[11px] font-semibold text-zinc-900 dark:text-zinc-100">
                                                         {{ plan.name }}
                                                     </div>
                                                     @if (plan.highlights.length > 0) {
-                                                        <div class="truncate text-[10px] text-slate-500 dark:text-slate-400">
+                                                        <div class="truncate text-[10px] text-zinc-500 dark:text-zinc-400">
                                                             {{ plan.highlights[0] }}
                                                         </div>
                                                     }
                                                 </div>
-                                                <span class="support-price-pill">
+                                                <span class="support-price-pill tabular-nums">
                                                     {{ formatUsd(plan.priceUsd) }}/{{ plan.intervalLabel }}
                                                 </span>
                                             </button>
@@ -187,18 +190,18 @@
                                 }
 
                                 @if (msg.liveEndpoints && msg.liveEndpoints.length > 0) {
-                                    <div class="mt-2.5 space-y-1.5 border-t border-slate-200/80 pt-2 dark:border-slate-700/80">
+                                    <div class="mt-2.5 space-y-1.5 border-t border-zinc-200/80 pt-2 dark:border-zinc-700/80">
                                         @for (ep of msg.liveEndpoints; track ep.code) {
                                             <div class="support-endpoint-row">
                                                 <div class="min-w-0 flex-1">
-                                                    <div class="truncate text-[11px] font-semibold text-slate-900 dark:text-slate-100">
+                                                    <div class="truncate text-[11px] font-semibold text-zinc-900 dark:text-zinc-100">
                                                         {{ ep.name }}
                                                     </div>
-                                                    <div class="truncate font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                                                    <div class="truncate font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
                                                         {{ ep.method }} {{ ep.url || ep.code }}
                                                     </div>
                                                 </div>
-                                                <span class="support-price-pill">
+                                                <span class="support-price-pill tabular-nums">
                                                     ${{ ep.priceUsd.toFixed(2) }}
                                                 </span>
                                             </div>
@@ -226,7 +229,7 @@
                                         @for (cit of msg.citations.slice(0, 2); track cit.id) {
                                             <button
                                                 type="button"
-                                                class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                                                class="inline-flex items-center gap-1 rounded-md border border-zinc-200/90 bg-white px-2 py-0.5 text-[10px] font-semibold text-zinc-700 transition hover:border-indigo-300 hover:text-indigo-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-indigo-700 dark:hover:text-indigo-300"
                                                 (click)="openGuidePage(cit.id)"
                                             >
                                                 <mat-icon class="icon-size-3" svgIcon="heroicons_outline:book-open"></mat-icon>
@@ -241,14 +244,14 @@
                                 <button
                                     type="button"
                                     class="support-handoff-link"
-                                    [class.support-handoff-link--urgent]="msg.suggestUrgent"
+                                    [class.support-handoff-link--urgent]="showUrgentHandoff(msg)"
                                     (click)="handoffChatToTicket(msg)"
                                     data-testid="support-handoff-ticket-btn"
                                 >
                                     <mat-icon class="icon-size-3.5" svgIcon="heroicons_outline:ticket"></mat-icon>
                                     <span>
                                         {{
-                                            (msg.suggestUrgent
+                                            (showUrgentHandoff(msg)
                                                 ? 'supportHub.ask.handoffUrgent'
                                                 : 'supportHub.ask.handoffTicket') | transloco
                                         }}
@@ -259,14 +262,17 @@
                     }
 
                     @if (askBusy()) {
-                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                        <div class="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
                             <mat-progress-spinner diameter="14" mode="indeterminate"></mat-progress-spinner>
                             <span>{{ 'supportHub.ask.thinking' | transloco }}</span>
                         </div>
                     }
 
                     @if (askError()) {
-                        <div class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
+                        <div
+                            role="alert"
+                            class="rounded-xl border border-rose-200/90 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+                        >
                             {{ askError() }}
                         </div>
                     }
@@ -292,7 +298,10 @@
                         [attr.aria-label]="'supportHub.ask.send' | transloco"
                         data-testid="support-ask-send"
                     >
-                        <mat-icon class="icon-size-4" svgIcon="heroicons_outline:paper-airplane"></mat-icon>
+                        <mat-icon
+                            class="icon-size-4 !text-white dark:!text-zinc-900"
+                            svgIcon="heroicons_outline:paper-airplane"
+                        ></mat-icon>
                     </button>
                 </div>
             </div>
@@ -303,11 +312,13 @@
             <div class="support-panel-body">
                 @if (!canUseApi()) {
                     <div class="flex flex-1 flex-col items-center justify-center p-6 text-center">
-                        <mat-icon class="icon-size-10 text-slate-400" svgIcon="heroicons_outline:lock-closed"></mat-icon>
-                        <p class="mt-3 text-sm font-medium text-slate-900 dark:text-slate-100">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-2xl border border-zinc-200/85 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                            <mat-icon class="icon-size-6 text-zinc-400 dark:text-zinc-500" svgIcon="heroicons_outline:lock-closed"></mat-icon>
+                        </div>
+                        <p class="mt-3 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                             {{ 'supportHub.tickets.signInTitle' | transloco }}
                         </p>
-                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                             {{ 'supportHub.tickets.signInBody' | transloco }}
                         </p>
                     </div>
@@ -318,21 +329,21 @@
                             <mat-icon class="icon-size-4" svgIcon="heroicons_outline:arrow-left"></mat-icon>
                             <span>{{ 'supportHub.tickets.back' | transloco }}</span>
                         </button>
-                        <span class="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        <span class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                             {{ 'supportHub.tickets.newTitle' | transloco }}
                         </span>
                         <span class="w-10"></span>
                     </div>
 
                     <div class="support-scroll-area space-y-3 p-3.5">
-                        <div class="support-bubble support-bubble--assistant">
-                            <p class="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+                        <div class="rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-3 py-2.5 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900">
+                            <p class="text-xs leading-relaxed text-zinc-700 dark:text-zinc-200">
                                 {{ 'supportHub.tickets.composerIntro' | transloco }}
                             </p>
                         </div>
 
                         <div>
-                            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                 {{ 'supportHub.tickets.topicLabel' | transloco }}
                             </label>
                             <div class="flex flex-wrap gap-1.5">
@@ -351,7 +362,7 @@
 
                         @if (showNewTicketApiPicker()) {
                             <div data-testid="support-ticket-api-picker-section">
-                                <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                     {{ 'supportTickets.quickChat.createDialog.api.label' | transloco }}
                                     @if (newTicketCategory() === 'smartCheck') {
                                         <span class="text-rose-500">*</span>
@@ -365,14 +376,14 @@
                                     (valueChange)="onNewTicketApiChange($event)"
                                 ></app-support-ticket-api-picker>
                                 @if (newTicketCategory() === 'smartCheck' && !newTicketApi()) {
-                                    <p class="mt-1 text-[11px] text-amber-700 dark:text-amber-300">
+                                    <p class="mt-1 text-[11px] font-medium text-indigo-700 dark:text-indigo-300">
                                         {{ 'supportTickets.quickChat.newTicket.apiRequired' | transloco }}
                                     </p>
                                 }
                             </div>
 
                             <div>
-                                <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                     {{ 'supportTickets.quickChat.newTicket.ticketSubject' | transloco }}
                                 </label>
                                 <input
@@ -387,7 +398,7 @@
                         }
 
                         <div>
-                            <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                            <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                 {{ 'supportHub.tickets.subjectOptional' | transloco }}
                             </label>
                             <input
@@ -400,22 +411,23 @@
                             />
                         </div>
 
-                        <!-- Urgent 1h SLA Toggle -->
-                        <button
-                            type="button"
-                            class="support-urgent-toggle"
-                            [class.support-urgent-toggle--active]="newTicketUrgent()"
-                            (click)="newTicketUrgent.set(!newTicketUrgent())"
-                            data-testid="support-ticket-urgent-toggle"
-                        >
-                            <mat-icon class="icon-size-4" svgIcon="heroicons_outline:bolt"></mat-icon>
-                            <span class="flex-1 text-left text-xs font-medium">
-                                {{ 'supportHub.tickets.urgentToggle' | transloco }}
-                            </span>
-                            <span class="text-[11px] font-semibold">
-                                {{ (newTicketUrgent() ? 'supportHub.on' : 'supportHub.off') | transloco }}
-                            </span>
-                        </button>
+                        @if (canEscalate()) {
+                            <button
+                                type="button"
+                                class="support-urgent-toggle"
+                                [class.support-urgent-toggle--active]="newTicketUrgent()"
+                                (click)="newTicketUrgent.set(!newTicketUrgent())"
+                                data-testid="support-ticket-urgent-toggle"
+                            >
+                                <mat-icon class="icon-size-4" svgIcon="heroicons_outline:bolt"></mat-icon>
+                                <span class="flex-1 text-left text-xs font-medium">
+                                    {{ 'supportHub.tickets.urgentToggle' | transloco }}
+                                </span>
+                                <span class="text-[11px] font-semibold">
+                                    {{ (newTicketUrgent() ? 'supportHub.on' : 'supportHub.off') | transloco }}
+                                </span>
+                            </button>
+                        }
 
                         @if (newTicketAttachments().length > 0) {
                             <div class="flex flex-wrap gap-1.5">
@@ -431,7 +443,10 @@
                         }
 
                         @if (newTicketError()) {
-                            <div class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
+                            <div
+                                role="alert"
+                                class="rounded-xl border border-rose-200/90 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+                            >
                                 {{ newTicketError() }}
                             </div>
                         }
@@ -468,7 +483,10 @@
                             @if (newTicketBusy()) {
                                 <mat-progress-spinner diameter="14" mode="indeterminate"></mat-progress-spinner>
                             } @else {
-                                <mat-icon class="icon-size-4" svgIcon="heroicons_outline:paper-airplane"></mat-icon>
+                                <mat-icon
+                                    class="icon-size-4 !text-white dark:!text-zinc-900"
+                                    svgIcon="heroicons_outline:paper-airplane"
+                                ></mat-icon>
                             }
                         </button>
                     </div>
@@ -476,43 +494,63 @@
                     @let ticket = selectedTicket()!;
                     <!-- LIVE TICKET CHAT THREAD VIEW -->
                     <div class="support-subbar">
-                        <button type="button" class="support-back-btn" (click)="backToTicketList()">
+                        <button type="button" class="support-back-btn tabular-nums" (click)="backToTicketList()">
                             <mat-icon class="icon-size-4" svgIcon="heroicons_outline:arrow-left"></mat-icon>
                             <span>#{{ ticket.number }}</span>
                         </button>
-                        <div class="min-w-0 flex-1 truncate px-2 text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        <div class="min-w-0 flex-1 truncate px-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                             {{ ticket.title }}
                         </div>
                         <span
-                            class="support-status-badge"
-                            [ngClass]="'support-status-badge--' + ticket.status"
+                            class="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+                            [ngClass]="statusBadgeClass(ticket.status)"
                         >
-                            {{ ticket.status }}
+                            <span
+                                class="h-1.5 w-1.5 rounded-full"
+                                [ngClass]="statusDotClass(ticket.status)"
+                                aria-hidden="true"
+                            ></span>
+                            <span>{{ ticket.status }}</span>
                         </span>
                     </div>
 
                     @let activeApiLabel = apiDisplayLabelForTicket(ticket);
                     @let activeSubject = ticketRowSubject(ticket);
                     @if (activeApiLabel || activeSubject) {
-                        <div class="flex flex-wrap items-center gap-1.5 border-b border-slate-200 bg-slate-50/80 px-3 py-1.5 text-[11px] dark:border-slate-800 dark:bg-slate-900/60">
+                        <div class="flex flex-wrap items-center gap-1.5 border-b border-zinc-200/80 bg-zinc-50/80 px-3 py-1.5 text-[11px] dark:border-zinc-800 dark:bg-zinc-900/60">
                             @if (activeApiLabel) {
-                                <span class="inline-flex max-w-full items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 font-medium text-indigo-700 ring-1 ring-inset ring-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:ring-indigo-800/60">
+                                <span class="inline-flex max-w-full items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 font-mono font-medium text-indigo-700 ring-1 ring-inset ring-indigo-200/80 dark:bg-indigo-950/50 dark:text-indigo-300 dark:ring-indigo-800/60">
                                     <mat-icon class="icon-size-3 shrink-0" svgIcon="heroicons_outline:code-bracket"></mat-icon>
                                     <span class="truncate">{{ activeApiLabel }}</span>
                                 </span>
                             }
                             @if (activeSubject) {
-                                <span class="truncate text-slate-600 dark:text-slate-300">{{ activeSubject }}</span>
+                                <span class="truncate text-zinc-600 dark:text-zinc-300">{{ activeSubject }}</span>
                             }
                         </div>
                     }
 
                     <!-- SLA & Urgent Escalation Bar -->
                     @if (isTicketOpen(ticket)) {
-                        <div class="support-sla-bar" [class.support-sla-bar--urgent]="ticket.priority === 'critical'">
-                            <div class="flex min-w-0 items-center gap-1.5 text-[11px]">
-                                <mat-icon class="icon-size-3.5 shrink-0" svgIcon="heroicons_outline:clock"></mat-icon>
-                                <span class="truncate font-medium">
+                        <div
+                            class="flex items-center justify-between gap-2 border-b px-3 py-2 text-[11px]"
+                            [ngClass]="
+                                ticket.priority === 'critical'
+                                    ? 'border-rose-200/90 bg-rose-50/90 text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/35 dark:text-rose-200'
+                                    : 'border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white text-zinc-700 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 dark:text-zinc-200'
+                            "
+                        >
+                            <div class="flex min-w-0 items-center gap-1.5">
+                                <mat-icon
+                                    class="icon-size-3.5 shrink-0"
+                                    [ngClass]="
+                                        ticket.priority === 'critical'
+                                            ? 'text-rose-600 dark:text-rose-400'
+                                            : 'text-indigo-600 dark:text-indigo-400'
+                                    "
+                                    svgIcon="heroicons_outline:clock"
+                                ></mat-icon>
+                                <span class="truncate font-medium tabular-nums">
                                     @if (ticket.priority === 'critical') {
                                         {{ 'supportHub.tickets.urgentSlaActive' | transloco }}
                                     } @else if (ticket.firstResponseDueAt) {
@@ -523,7 +561,7 @@
                                 </span>
                             </div>
 
-                            @if (ticket.priority !== 'critical') {
+                            @if (canEscalate() && ticket.priority !== 'critical') {
                                 <button
                                     type="button"
                                     class="support-escalate-btn"
@@ -548,7 +586,7 @@
                                     class="flex flex-col gap-1"
                                     [ngClass]="isSupportReply(thread) ? 'items-start' : 'items-end'"
                                 >
-                                    <div class="flex items-center gap-1.5 px-1 text-[10px] text-slate-400">
+                                    <div class="flex items-center gap-1.5 px-1 text-[10px] tabular-nums text-zinc-400 dark:text-zinc-500">
                                         <span>
                                             {{
                                                 (isSupportReply(thread)
@@ -591,7 +629,7 @@
 
                     @if (isTicketOpen(ticket)) {
                         @if (replyAttachments().length > 0) {
-                            <div class="flex flex-wrap gap-1.5 border-t border-slate-200 px-3 py-1.5 dark:border-slate-800">
+                            <div class="flex flex-wrap gap-1.5 border-t border-zinc-200/80 px-3 py-1.5 dark:border-zinc-800">
                                 @for (att of replyAttachments(); track att._id) {
                                     <span class="support-att-chip">
                                         <span class="max-w-[140px] truncate">{{ att.name }}</span>
@@ -628,13 +666,16 @@
                                 (click)="sendReply()"
                                 data-testid="support-reply-send"
                             >
-                                <mat-icon class="icon-size-4" svgIcon="heroicons_outline:paper-airplane"></mat-icon>
+                                <mat-icon
+                                    class="icon-size-4 !text-white dark:!text-zinc-900"
+                                    svgIcon="heroicons_outline:paper-airplane"
+                                ></mat-icon>
                             </button>
                         </div>
                     }
                 } @else {
                     <!-- TICKETS LIST VIEW -->
-                    <div class="border-b border-slate-200 p-3 dark:border-slate-800">
+                    <div class="border-b border-zinc-200/80 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-950/60">
                         <div class="flex items-center gap-2">
                             <input
                                 type="search"
@@ -649,7 +690,10 @@
                                 (click)="startInlineTicketComposer()"
                                 data-testid="support-new-ticket-btn"
                             >
-                                <mat-icon class="icon-size-4" svgIcon="heroicons_outline:plus"></mat-icon>
+                                <mat-icon
+                                    class="icon-size-4 !text-white dark:!text-zinc-900"
+                                    svgIcon="heroicons_outline:plus"
+                                ></mat-icon>
                                 <span>{{ 'supportHub.tickets.newShort' | transloco }}</span>
                             </button>
                         </div>
@@ -665,10 +709,13 @@
                                     {{ ('supportHub.tickets.filters.' + f) | transloco }}
                                 </button>
                             }
+                            <span class="ml-auto text-[11px] font-medium tabular-nums text-zinc-400 dark:text-zinc-500">
+                                {{ filteredTickets().length }}
+                            </span>
                         </div>
                     </div>
 
-                    <div class="support-scroll-area divide-y divide-slate-100 dark:divide-slate-800/80">
+                    <div class="support-scroll-area divide-y divide-zinc-100 dark:divide-zinc-800/80">
                         @if (ticketsLoading()) {
                             <div class="flex items-center justify-center py-10">
                                 <mat-progress-spinner diameter="22" mode="indeterminate"></mat-progress-spinner>
@@ -679,11 +726,11 @@
                             </div>
                         } @else if (filteredTickets().length === 0) {
                             <div class="flex flex-col items-center justify-center px-6 py-10 text-center">
-                                <mat-icon class="icon-size-9 text-slate-300 dark:text-slate-600" svgIcon="heroicons_outline:chat-bubble-left-ellipsis"></mat-icon>
-                                <p class="mt-2.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
+                                <mat-icon class="icon-size-9 text-zinc-300 dark:text-zinc-700" svgIcon="heroicons_outline:chat-bubble-left-ellipsis"></mat-icon>
+                                <p class="mt-2.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
                                     {{ 'supportHub.tickets.emptyTitle' | transloco }}
                                 </p>
-                                <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                                <p class="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
                                     {{ 'supportHub.tickets.emptyBody' | transloco }}
                                 </p>
                                 <button
@@ -702,41 +749,56 @@
                                     (click)="openTicket(ticket)"
                                 >
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                                        <span class="font-mono text-[11px] font-semibold tabular-nums text-zinc-500 dark:text-zinc-400">
                                             #{{ ticket.number }}
                                         </span>
                                         <div class="flex items-center gap-1.5">
                                             @if (ticket.priority === 'critical') {
-                                                <span class="support-urgent-badge">1h SLA</span>
+                                                <span
+                                                    class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide tabular-nums"
+                                                    [ngClass]="priorityBadgeClass('critical')"
+                                                >
+                                                    <span
+                                                        class="h-1.5 w-1.5 rounded-full"
+                                                        [ngClass]="priorityDotClass('critical')"
+                                                        aria-hidden="true"
+                                                    ></span>
+                                                    <span>1h SLA</span>
+                                                </span>
                                             }
                                             <span
-                                                class="support-status-badge"
-                                                [ngClass]="'support-status-badge--' + ticket.status"
+                                                class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+                                                [ngClass]="statusBadgeClass(ticket.status)"
                                             >
-                                                {{ ticket.status }}
+                                                <span
+                                                    class="h-1.5 w-1.5 rounded-full"
+                                                    [ngClass]="statusDotClass(ticket.status)"
+                                                    aria-hidden="true"
+                                                ></span>
+                                                <span>{{ ticket.status }}</span>
                                             </span>
                                         </div>
                                     </div>
-                                    <div class="mt-1 truncate text-left text-xs font-semibold text-slate-900 dark:text-slate-100">
+                                    <div class="mt-1 truncate text-left text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                                         {{ ticket.title }}
                                     </div>
                                     @let rowSubject = ticketRowSubject(ticket);
                                     @if (rowSubject) {
-                                        <div class="mt-0.5 truncate text-left text-[11px] text-slate-600 dark:text-slate-300">
+                                        <div class="mt-0.5 truncate text-left text-[11px] text-zinc-600 dark:text-zinc-300">
                                             {{ rowSubject }}
                                         </div>
                                     }
                                     @let rowApi = apiDisplayLabelForTicket(ticket);
-                                    <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                    <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
                                         <div class="flex min-w-0 flex-wrap items-center gap-1.5">
                                             <span>{{ ('supportTickets.quickChat.categories.' + ticket.category) | transloco }}</span>
                                             @if (rowApi) {
-                                                <span class="max-w-[190px] truncate rounded bg-indigo-50 px-1.5 py-px text-[10px] font-medium text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                                                <span class="max-w-[190px] truncate rounded-md bg-indigo-50 px-1.5 py-px font-mono text-[10px] font-medium text-indigo-700 ring-1 ring-inset ring-indigo-200/70 dark:bg-indigo-950/50 dark:text-indigo-300 dark:ring-indigo-800/60">
                                                     {{ rowApi }}
                                                 </span>
                                             }
                                         </div>
-                                        <span class="shrink-0">{{ ticket.updatedAt | date: 'shortDate' }}</span>
+                                        <span class="shrink-0 tabular-nums">{{ ticket.updatedAt | date: 'shortDate' }}</span>
                                     </div>
                                 </button>
                             }
@@ -749,7 +811,7 @@
         <!-- TAB 3: HELP & KNOWLEDGE BASE -->
         @if (activeTab() === 'help') {
             <div class="support-panel-body">
-                <div class="border-b border-slate-200 p-3 dark:border-slate-800">
+                <div class="border-b border-zinc-200/80 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-950/60">
                     <input
                         type="search"
                         class="support-text-input w-full"
@@ -793,24 +855,24 @@
                                     (click)="toggleKbArticle(article.id)"
                                 >
                                     <div class="min-w-0">
-                                        <div class="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                                        <div class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                                             {{ article.title }}
                                         </div>
-                                        <div class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                        <div class="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
                                             {{ article.summary }}
                                         </div>
                                     </div>
                                     <mat-icon
-                                        class="icon-size-4 shrink-0 text-slate-400 transition-transform"
+                                        class="icon-size-4 shrink-0 text-zinc-400 transition-transform"
                                         [class.rotate-180]="expandedKbId() === article.id"
                                         svgIcon="heroicons_outline:chevron-down"
                                     ></mat-icon>
                                 </button>
 
                                 @if (expandedKbId() === article.id) {
-                                    <div class="mt-2.5 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                                    <div class="mt-2.5 border-t border-zinc-100 pt-2.5 dark:border-zinc-800">
                                         <div
-                                            class="support-prose text-xs text-slate-700 dark:text-slate-300"
+                                            class="support-prose text-xs text-zinc-700 dark:text-zinc-300"
                                             [appSafeHtml]="formatArticleBody(article.body)"
                                         ></div>
                                         <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
@@ -845,12 +907,12 @@
                 <footer class="support-help-footer">
                     <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0">
-                            <div class="text-[11px] font-semibold text-slate-900 dark:text-slate-100">
+                            <div class="text-[11px] font-semibold text-zinc-900 dark:text-zinc-100">
                                 {{ 'supportHub.help.directEmail' | transloco }}
                             </div>
                             <a
                                 [href]="'mailto:' + supportEmail"
-                                class="truncate text-xs text-indigo-600 hover:underline dark:text-indigo-400"
+                                class="truncate font-mono text-xs text-indigo-600 hover:underline dark:text-indigo-400"
                             >
                                 {{ supportEmail }}
                             </a>
@@ -861,11 +923,14 @@
                     </div>
                     <button
                         type="button"
-                        class="support-fullpage-link mt-2"
+                        class="support-fullpage-link mt-2.5"
                         (click)="expandToFullSupportPage()"
                     >
                         <span>{{ 'supportHub.help.openFullCenter' | transloco }}</span>
-                        <mat-icon class="icon-size-4" svgIcon="heroicons_outline:arrow-right"></mat-icon>
+                        <mat-icon
+                            class="icon-size-4 !text-white dark:!text-zinc-900"
+                            svgIcon="heroicons_outline:arrow-right"
+                        ></mat-icon>
                     </button>
                 </footer>
             </div>

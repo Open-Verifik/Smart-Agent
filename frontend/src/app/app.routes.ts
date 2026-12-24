@@ -19,9 +19,36 @@ export const appRoutes: Route[] = [
             ),
     },
 
+    // OAuth 2.1 consent handoff for Verifik MCP clients such as Antigravity (no layout wrapper)
+    {
+        path: 'auth/mcp-connect',
+        loadComponent: () =>
+            import('app/modules/auth/mcp-connect/mcp-connect.component').then(
+                (m) => m.McpConnectComponent
+            ),
+    },
+
     {
         path: 'proposal',
         loadChildren: () => import('app/modules/proposal/proposal.routes').then((m) => m.default),
+    },
+
+    // Public transparent pricing & plan comparison table (no auth or shell required)
+    {
+        path: 'pricing',
+        loadComponent: () =>
+            import('app/modules/pricing/pricing-page.component').then(
+                (m) => m.PricingPageComponent
+            ),
+    },
+
+    // Unlisted 3D liveness demo. Runs on the device and is not part of any flow yet.
+    {
+        path: 'liveness-3d',
+        loadComponent: () =>
+            import('app/modules/liveness-3d/liveness-3d-demo-page.component').then(
+                (m) => m.Liveness3dDemoPageComponent
+            ),
     },
 
     {

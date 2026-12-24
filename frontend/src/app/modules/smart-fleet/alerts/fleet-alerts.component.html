@@ -1,60 +1,81 @@
-<div class="fleet-shell flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
-    <header
-        class="fleet-shell__header border-b border-stone-200/90 bg-white/90 px-4 py-4 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/90 sm:px-5 sm:py-6 md:px-8 md:py-8"
-    >
-        <div class="mx-auto flex w-full max-w-7xl flex-col gap-5">
-            <fleet-nav />
+<div class="fleet-shell flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
+    <!-- Unified Monochrome Command Header -->
+    <header class="fleet-shell__header border-b border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+        <div class="mx-auto max-w-[1480px] px-5 pt-5 md:px-7 md:pt-6">
+            <!-- Breadcrumb -->
+            <nav
+                aria-label="Breadcrumb"
+                class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400"
+            >
+                <a
+                    routerLink="/home"
+                    class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
+                >
+                    Verifik
+                </a>
+                <mat-icon class="!mx-1.5 !h-4 !w-4 !text-[16px] text-zinc-400" aria-hidden="true">
+                    chevron_right
+                </mat-icon>
+                <a
+                    routerLink="/smart-fleet"
+                    class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
+                >
+                    SmartFleet
+                </a>
+                <mat-icon class="!mx-1.5 !h-4 !w-4 !text-[16px] text-zinc-400" aria-hidden="true">
+                    chevron_right
+                </mat-icon>
+                <span class="font-semibold text-zinc-900 dark:text-white" aria-current="page">
+                    {{ 'smartFleet.nav.alerts' | transloco }}
+                </span>
+            </nav>
 
-            <div class="fleet-page-head flex flex-wrap items-start justify-between gap-3">
-                <div class="flex min-w-0 items-start gap-3">
-                    <button
-                        mat-icon-button
-                        type="button"
-                        routerLink="/smart-fleet"
-                        [matTooltip]="'smartFleet.back' | transloco"
-                        class="shrink-0 !text-stone-600 dark:!text-stone-300"
-                    >
-                        <mat-icon>arrow_back</mat-icon>
-                    </button>
-                    <div class="min-w-0">
-                        <h1
-                            class="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white md:text-3xl"
-                        >
+            <!-- Title + Actions -->
+            <div class="fleet-page-head mt-4 flex flex-wrap items-center justify-between gap-4 pb-4">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white md:text-2xl">
                             {{ 'smartFleet.alerts.title' | transloco }}
                         </h1>
-                        <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
-                            {{ 'smartFleet.alerts.subtitle' | transloco }}
-                        </p>
+                        <span
+                            *ngIf="openTotalKpi() > 0"
+                            class="inline-flex items-center rounded-full border border-zinc-200/90 bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                        >
+                            {{ openTotalKpi() | number }}
+                        </span>
+                        <verifik-docs-link topic="smartFleetWebhooks" />
                     </div>
+                    <p class="mt-0.5 truncate text-xs text-zinc-500 dark:text-zinc-400 sm:text-sm">
+                        {{ 'smartFleet.alerts.subtitle' | transloco }}
+                    </p>
                 </div>
 
                 <div class="fleet-actions fleet-actions--toolbar flex shrink-0 flex-wrap items-center gap-2">
                     <ng-container *hasStaffPermission="'smartFleetRules.approve'">
                         <button
-                            mat-stroked-button
                             type="button"
                             *ngIf="hasSelection()"
                             [disabled]="isAcknowledging()"
                             (click)="acknowledgeSelected()"
-                            class="rounded-xl !border-amber-500/70 !px-5 !py-2 !text-amber-700 dark:!text-amber-300"
+                            class="fleet-tactile-btn inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                         >
-                            <mat-icon class="mr-2 icon-size-5">done_all</mat-icon>
-                            {{
+                            <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900" aria-hidden="true">done_all</mat-icon>
+                            <span>{{
                                 'smartFleet.alerts.acknowledgeSelected'
                                     | transloco: { count: selectedCount() }
-                            }}
+                            }}</span>
                         </button>
                     </ng-container>
+
                     <button
                         *hasStaffPermission="'smartFleetRules.export'"
-                        mat-stroked-button
                         type="button"
                         [matMenuTriggerFor]="exportMenu"
                         [disabled]="isExporting()"
-                        class="rounded-xl !border-stone-300 !px-5 !py-2 !text-stone-800 dark:!border-gray-700 dark:!text-stone-100"
+                        class="fleet-tactile-btn inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 shadow-xs transition-colors hover:bg-zinc-50 hover:text-zinc-900 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                     >
-                        <mat-icon class="mr-2 icon-size-5">download</mat-icon>
-                        {{ 'smartFleet.alerts.export' | transloco }}
+                        <mat-icon class="!h-4 !w-4 !text-[16px]" aria-hidden="true">download</mat-icon>
+                        <span>{{ 'smartFleet.alerts.export' | transloco }}</span>
                     </button>
                     <mat-menu #exportMenu="matMenu">
                         <button mat-menu-item type="button" (click)="export('csv')">CSV</button>
@@ -64,213 +85,231 @@
                 </div>
             </div>
 
-            <!-- Filters -->
-            <div class="flex flex-wrap items-center gap-4">
-                <div class="flex flex-wrap gap-1.5">
-                    <button
-                        *ngFor="let option of statuses"
-                        type="button"
-                        (click)="setStatus(option)"
-                        class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
-                        [ngClass]="
-                            status() === option
-                                ? 'bg-amber-600 text-white dark:bg-amber-500 dark:text-gray-950'
-                                : 'text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-gray-800'
-                        "
-                    >
-                        <mat-icon class="icon-size-4">{{ statusIcon(option) }}</mat-icon>
-                        {{ 'smartFleet.alerts.status_' + option | transloco }}
-                    </button>
-                </div>
-
-                <div class="flex flex-wrap gap-1.5">
-                    <button
-                        *ngFor="let option of severities"
-                        type="button"
-                        (click)="setSeverity(option)"
-                        class="inline-flex items-center gap-1 rounded-xl px-3 py-1 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
-                        [ngClass]="[
-                            severityClasses(option),
-                            severity() === option
-                                ? 'ring-2 ring-amber-500 ring-offset-1 dark:ring-offset-gray-950'
-                                : ''
-                        ]"
-                    >
-                        <mat-icon class="icon-size-4">{{ severityIcon(option) }}</mat-icon>
-                        {{ 'smartFleet.severity.' + option | transloco }}
-                    </button>
-                </div>
+            <!-- Integrated Tablist -->
+            <div class="border-t border-zinc-100 dark:border-zinc-800/80">
+                <fleet-nav [showCreditsChip]="false" />
             </div>
         </div>
     </header>
 
-    <main class="fleet-shell__main flex flex-auto flex-col px-4 py-6 sm:px-5 sm:py-8 md:px-8 md:py-10">
-        <div class="mx-auto flex w-full max-w-7xl flex-col gap-6">
-            <!-- Incident Severity KPI Strip -->
+    <main class="fleet-shell__main flex flex-auto flex-col px-5 pb-24 pt-6 md:px-7 md:pt-7">
+        <div class="mx-auto flex w-full max-w-[1480px] flex-col gap-5">
+            <!-- Monochrome KPI Strip (No orange active outlines) -->
             <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <button
                     type="button"
                     (click)="showAllOpen()"
-                    class="fleet-card-interactive flex items-center gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 dark:bg-gray-900"
+                    class="fleet-card-interactive flex flex-col justify-between rounded-xl border bg-white p-4 text-left shadow-xs transition-colors dark:bg-zinc-900/90"
                     [ngClass]="
                         status() === 'open' && !severity()
-                            ? 'border-amber-500 ring-1 ring-amber-500/40 dark:border-amber-400'
-                            : 'border-stone-200/90 hover:border-amber-400/70 dark:border-gray-800 dark:hover:border-amber-500/60'
+                            ? 'border-zinc-900 dark:border-zinc-100'
+                            : 'border-zinc-200/85 hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700'
                     "
                 >
-                    <span
-                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
-                    >
-                        <mat-icon class="icon-size-5">notifications_active</mat-icon>
-                    </span>
-                    <span class="min-w-0">
-                        <span class="block text-xs font-medium text-stone-500 dark:text-stone-400">
+                    <div class="flex items-center gap-2">
+                        <span class="h-2 w-2 rounded-full bg-zinc-900 dark:bg-zinc-100" aria-hidden="true"></span>
+                        <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                             {{ 'smartFleet.alerts.kpisOpenTotal' | transloco }}
                         </span>
-                        <span class="block text-xl font-bold tabular-nums text-stone-900 dark:text-white">
-                            {{ openTotalKpi() | number }}
-                        </span>
+                    </div>
+                    <span class="mt-2.5 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">
+                        {{ openTotalKpi() | number }}
                     </span>
                 </button>
 
                 <button
                     type="button"
                     (click)="setSeverity('critical')"
-                    class="fleet-card-interactive flex items-center gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 dark:bg-gray-900"
+                    class="fleet-card-interactive flex flex-col justify-between rounded-xl border bg-white p-4 text-left shadow-xs transition-colors dark:bg-zinc-900/90"
                     [ngClass]="
                         severity() === 'critical'
-                            ? 'border-red-500 ring-2 ring-red-500/35 dark:border-red-400'
-                            : criticalKpi() > 0
-                              ? 'border-red-200 hover:border-red-400 dark:border-red-900/50 dark:hover:border-red-700'
-                              : 'border-stone-200/90 hover:border-stone-300 dark:border-gray-800'
+                            ? 'border-zinc-900 dark:border-zinc-100'
+                            : 'border-zinc-200/85 hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700'
                     "
                 >
-                    <span
-                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-                        [ngClass]="
-                            criticalKpi() > 0
-                                ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300'
-                                : 'bg-stone-100 text-stone-500 dark:bg-gray-800 dark:text-stone-400'
-                        "
-                    >
-                        <mat-icon class="icon-size-5">error</mat-icon>
-                    </span>
-                    <span class="min-w-0">
-                        <span class="block text-xs font-medium text-stone-500 dark:text-stone-400">
+                    <div class="flex items-center gap-2">
+                        <span class="h-2 w-2 rounded-full bg-rose-500" aria-hidden="true"></span>
+                        <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                             {{ 'smartFleet.alerts.kpisCritical' | transloco }}
                         </span>
-                        <span class="block text-xl font-bold tabular-nums text-stone-900 dark:text-white">
-                            {{ criticalKpi() | number }}
-                        </span>
+                    </div>
+                    <span class="mt-2.5 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">
+                        {{ criticalKpi() | number }}
                     </span>
                 </button>
 
                 <button
                     type="button"
                     (click)="setSeverity('warning')"
-                    class="fleet-card-interactive flex items-center gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 dark:bg-gray-900"
+                    class="fleet-card-interactive flex flex-col justify-between rounded-xl border bg-white p-4 text-left shadow-xs transition-colors dark:bg-zinc-900/90"
                     [ngClass]="
                         severity() === 'warning'
-                            ? 'border-amber-500 ring-2 ring-amber-500/35 dark:border-amber-400'
-                            : warningKpi() > 0
-                              ? 'border-amber-200 hover:border-amber-400 dark:border-amber-900/50 dark:hover:border-amber-700'
-                              : 'border-stone-200/90 hover:border-stone-300 dark:border-gray-800'
+                            ? 'border-zinc-900 dark:border-zinc-100'
+                            : 'border-zinc-200/85 hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700'
                     "
                 >
-                    <span
-                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-                        [ngClass]="
-                            warningKpi() > 0
-                                ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
-                                : 'bg-stone-100 text-stone-500 dark:bg-gray-800 dark:text-stone-400'
-                        "
-                    >
-                        <mat-icon class="icon-size-5">warning_amber</mat-icon>
-                    </span>
-                    <span class="min-w-0">
-                        <span class="block text-xs font-medium text-stone-500 dark:text-stone-400">
+                    <div class="flex items-center gap-2">
+                        <span class="h-2 w-2 rounded-full bg-blue-500" aria-hidden="true"></span>
+                        <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                             {{ 'smartFleet.alerts.kpisWarning' | transloco }}
                         </span>
-                        <span class="block text-xl font-bold tabular-nums text-stone-900 dark:text-white">
-                            {{ warningKpi() | number }}
-                        </span>
+                    </div>
+                    <span class="mt-2.5 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">
+                        {{ warningKpi() | number }}
                     </span>
                 </button>
 
                 <div
-                    class="flex items-center gap-3 rounded-2xl border border-stone-200/90 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+                    class="flex flex-col justify-between rounded-xl border border-zinc-200/85 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
                 >
-                    <span
-                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-                        [ngClass]="
-                            webhookDispatchedKpi() > 0
-                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
-                                : 'bg-stone-100 text-stone-500 dark:bg-gray-800 dark:text-stone-400'
-                        "
-                    >
-                        <mat-icon class="icon-size-5">webhook</mat-icon>
-                    </span>
-                    <div class="min-w-0">
-                        <span class="block text-xs font-medium text-stone-500 dark:text-stone-400">
+                    <div class="flex items-center gap-2">
+                        <span class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                        <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                             {{ 'smartFleet.alerts.kpisWebhookDelivered' | transloco }}
                         </span>
-                        <span class="block text-xl font-bold tabular-nums text-stone-900 dark:text-white">
-                            {{ webhookDispatchedKpi() | number }}
-                        </span>
                     </div>
+                    <span class="mt-2.5 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">
+                        {{ webhookDispatchedKpi() | number }}
+                    </span>
                 </div>
             </section>
 
+            <!-- Separated Filter Toolbar: Status Segmented Tabs | Divider | Severity Filter Chips -->
+            <div class="flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200/85 bg-white p-3 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
+                <!-- Status Segmented Pill Group -->
+                <div
+                    role="group"
+                    [attr.aria-label]="'smartFleet.field.status' | transloco"
+                    class="inline-flex flex-wrap items-center gap-1 rounded-lg border border-zinc-200/90 bg-zinc-100/80 p-1 dark:border-zinc-700 dark:bg-zinc-950"
+                >
+                    <button
+                        *ngFor="let option of statuses"
+                        type="button"
+                        (click)="setStatus(option)"
+                        [attr.aria-pressed]="status() === option"
+                        class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-all"
+                        [ngClass]="
+                            status() === option
+                                ? 'bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900'
+                                : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                        "
+                    >
+                        <mat-icon
+                            class="!h-3.5 !w-3.5 !text-[14px]"
+                            [ngClass]="status() === option ? '!text-white dark:!text-zinc-900' : ''"
+                            aria-hidden="true"
+                        >{{ statusIcon(option) }}</mat-icon>
+                        <span>{{ 'smartFleet.alerts.status_' + option | transloco }}</span>
+                    </button>
+                </div>
+
+                <!-- Vertical Divider -->
+                <span class="hidden h-5 w-px bg-zinc-200 dark:bg-zinc-800 sm:inline-block" aria-hidden="true"></span>
+
+                <!-- Severity Filter Chips -->
+                <div
+                    role="group"
+                    [attr.aria-label]="tr('smartFleet.alerts.filterSeverity', 'Severity')"
+                    class="flex flex-wrap items-center gap-1.5"
+                >
+                    <button
+                        *ngFor="let option of severities"
+                        type="button"
+                        (click)="setSeverity(option)"
+                        [attr.aria-pressed]="severity() === option"
+                        class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all"
+                        [ngClass]="
+                            severity() === option
+                                ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
+                                : 'border-zinc-200/90 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800'
+                        "
+                    >
+                        <span
+                            class="h-1.5 w-1.5 rounded-full"
+                            [ngClass]="severityDotClass(option)"
+                            aria-hidden="true"
+                        ></span>
+                        <span>{{ 'smartFleet.severity.' + option | transloco }}</span>
+                    </button>
+                </div>
+            </div>
+
             <!-- Alerts Feed -->
             <div
-                class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900"
+                class="overflow-hidden rounded-xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
             >
-                <div class="flex flex-col divide-y divide-stone-200/90 dark:divide-gray-800" *ngIf="isLoading() && !alerts().length">
+                <div class="flex flex-col divide-y divide-zinc-100 dark:divide-zinc-800" *ngIf="isLoading() && !alerts().length">
                     <div *ngFor="let row of skeletonRows" class="flex items-start gap-4 px-5 py-4">
-                        <div class="fleet-skeleton h-12 w-12 shrink-0 rounded-2xl"></div>
+                        <div class="fleet-skeleton h-10 w-10 shrink-0 rounded-xl"></div>
                         <div class="flex flex-1 flex-col gap-2">
                             <div class="fleet-skeleton h-4 w-48"></div>
-                            <div class="fleet-skeleton h-5 w-72"></div>
+                            <div class="fleet-skeleton h-4 w-72"></div>
                             <div class="fleet-skeleton h-3 w-full max-w-md"></div>
                         </div>
-                        <div class="fleet-skeleton h-9 w-28 shrink-0 rounded-xl"></div>
+                        <div class="fleet-skeleton h-8 w-28 shrink-0 rounded-lg"></div>
                     </div>
                 </div>
 
+                <!-- Actionable Empty State -->
                 <div
-                    class="flex flex-col items-center gap-2 px-5 py-16 text-center"
+                    class="flex flex-col items-center justify-center px-6 py-16 text-center"
                     *ngIf="!isLoading() && !alerts().length"
                 >
                     <span
-                        class="flex h-14 w-14 items-center justify-center rounded-2xl bg-stone-100 text-stone-400 dark:bg-gray-800"
+                        class="flex h-12 w-12 items-center justify-center rounded-xl border border-zinc-200/90 bg-zinc-50 text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                     >
-                        <mat-icon class="icon-size-8">notifications_off</mat-icon>
+                        <mat-icon class="!h-6 !w-6 !text-[24px]">notifications_off</mat-icon>
                     </span>
-                    <p class="text-sm text-stone-500 dark:text-stone-400">
+                    <p class="mt-4 text-sm font-semibold text-zinc-900 dark:text-white">
                         {{ 'smartFleet.alerts.empty' | transloco }}
                     </p>
+                    <p class="mt-1 max-w-md text-xs text-zinc-500 dark:text-zinc-400">
+                        {{
+                            tr(
+                                'smartFleet.alerts.emptyHint',
+                                'Alerts appear here automatically when Watch Rules detect expiring documents, new traffic fines, or compliance changes.'
+                            )
+                        }}
+                    </p>
+                    <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
+                        <a
+                            routerLink="/smart-fleet/watch-rules"
+                            class="fleet-tactile-btn inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                        >
+                            <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900" aria-hidden="true">rule</mat-icon>
+                            <span>{{ tr('smartFleet.alerts.emptyConfigureRules', 'Configure Watch Rules') }}</span>
+                        </a>
+                        <a
+                            routerLink="/smart-fleet/assets"
+                            [queryParams]="{ add: 1 }"
+                            class="fleet-tactile-btn inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                        >
+                            <mat-icon class="!h-4 !w-4 !text-[16px]" aria-hidden="true">add</mat-icon>
+                            <span>{{ tr('smartFleet.alerts.emptyAddAsset', 'Add Vehicle or Driver') }}</span>
+                        </a>
+                    </div>
                 </div>
 
                 <div *ngIf="alerts().length">
                     <div
-                        class="flex items-center gap-3 border-b border-stone-200/90 bg-stone-50 px-5 py-3 dark:border-gray-800 dark:bg-gray-950/50"
+                        class="flex items-center gap-3 border-b border-zinc-200/80 bg-zinc-50/80 px-5 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/50"
                     >
                         <input
                             type="checkbox"
                             [checked]="allSelected()"
                             (change)="toggleSelectAll()"
-                            class="h-4 w-4 rounded border-stone-300 accent-amber-600 text-amber-600 focus:ring-amber-500 dark:border-gray-600 dark:accent-amber-400"
+                            class="h-4 w-4 cursor-pointer rounded border-zinc-300 accent-zinc-900 dark:border-zinc-600 dark:accent-zinc-100"
                             [attr.aria-label]="'smartFleet.alerts.selectAll' | transloco"
                         />
-                        <span class="text-xs font-medium uppercase text-stone-500 dark:text-stone-400">{{
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{{
                             'smartFleet.alerts.selectAll' | transloco
                         }}</span>
                     </div>
 
-                    <div class="divide-y divide-stone-200/90 dark:divide-gray-800">
+                    <div class="divide-y divide-zinc-100 dark:divide-zinc-800/80">
                         <div
                             *ngFor="let alert of alerts()"
-                            class="px-5 py-4 transition-colors hover:bg-stone-50/70 dark:hover:bg-gray-800/40"
+                            class="px-5 py-4 transition-colors hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40"
                             [class.opacity-65]="(alert.acknowledgedAt || alert.resolvedAt) && !isExpanded(alert)"
                         >
                             <div class="flex flex-wrap items-start gap-3">
@@ -278,59 +317,62 @@
                                     type="checkbox"
                                     [checked]="isSelected(alert)"
                                     (change)="toggleSelection(alert)"
-                                    class="mt-1 h-4 w-4 shrink-0 rounded border-stone-300 accent-amber-600 text-amber-600 focus:ring-amber-500 dark:border-gray-600 dark:accent-amber-400"
+                                    class="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-zinc-300 accent-zinc-900 dark:border-zinc-600 dark:accent-zinc-100"
                                     [attr.aria-label]="alertTitle(alert)"
                                 />
 
                                 <span
-                                    class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
-                                    [ngClass]="severityClasses(alert.severity)"
+                                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200/80 bg-zinc-50 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                                 >
-                                    <mat-icon class="icon-size-6">{{ alertIcon(alert.type) }}</mat-icon>
+                                    <mat-icon class="!h-5 !w-5 !text-[20px]">{{ alertIcon(alert.type) }}</mat-icon>
                                 </span>
 
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <span
-                                            class="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-semibold"
+                                            class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold"
                                             [ngClass]="severityClasses(alert.severity)"
                                         >
-                                            <mat-icon class="icon-size-4">{{ severityIcon(alert.severity) }}</mat-icon>
+                                            <span
+                                                class="h-1.5 w-1.5 rounded-full"
+                                                [ngClass]="severityDotClass(alert.severity)"
+                                                aria-hidden="true"
+                                            ></span>
                                             {{ 'smartFleet.severity.' + alert.severity | transloco }}
                                         </span>
-                                        <span class="text-xs font-medium text-stone-500 dark:text-stone-400">{{
+                                        <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">{{
                                             checkLabelKey(alert.type) | transloco
                                         }}</span>
                                         <a
                                             *ngIf="assetId(alert)"
                                             [routerLink]="['/smart-fleet/assets', assetId(alert)]"
-                                            class="inline-flex items-center gap-1 rounded-lg bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-800 hover:bg-stone-200 dark:bg-gray-800 dark:text-stone-200 dark:hover:bg-gray-700"
+                                            class="inline-flex items-center gap-1 rounded-md border border-zinc-200/80 bg-zinc-50 px-2 py-0.5 text-xs font-semibold text-zinc-800 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                                             [class.font-mono]="!isDriverAlert(alert)"
                                         >
-                                            <mat-icon class="icon-size-4">
+                                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">
                                                 {{ isDriverAlert(alert) ? 'badge' : 'directions_car' }}
                                             </mat-icon>
                                             {{ assetLabel(alert) }}
                                         </a>
                                     </div>
-                                    <p class="mt-1.5 text-sm font-semibold text-stone-900 dark:text-white">
+                                    <p class="mt-1.5 text-sm font-semibold text-zinc-900 dark:text-white">
                                         {{ alertTitle(alert) }}
                                     </p>
-                                    <p class="mt-1 text-xs text-stone-600 dark:text-stone-300" *ngIf="alert.message">
+                                    <p class="mt-0.5 text-xs text-zinc-600 dark:text-zinc-300" *ngIf="alert.message">
                                         {{ alert.message }}
                                     </p>
                                     <div class="mt-2 flex flex-wrap items-center gap-2">
-                                        <span class="inline-flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400">
-                                            <mat-icon class="icon-size-4">schedule</mat-icon>
+                                        <span class="inline-flex items-center gap-1 text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">schedule</mat-icon>
                                             {{ formatDate(alert.detectedAt) }}
                                         </span>
                                         <span
                                             *ngFor="let delivery of alert.deliveries"
-                                            class="flex h-8 w-8 items-center justify-center rounded-lg"
+                                            class="flex h-7 w-7 items-center justify-center rounded-md"
                                             [ngClass]="deliveryTone(delivery.status)"
                                             [matTooltip]="deliveryLabel(delivery.channel, delivery.status)"
                                         >
-                                            <fleet-channel-icon [channel]="delivery.channel" />
+                                            <fleet-channel-icon [channel]="delivery.channel" class="scale-90" />
                                         </span>
                                     </div>
                                 </div>
@@ -340,14 +382,17 @@
                                         type="button"
                                         (click)="toggleExpand(alert)"
                                         [attr.aria-expanded]="isExpanded(alert)"
-                                        class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                                        class="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors"
                                         [ngClass]="
                                             isExpanded(alert)
-                                                ? 'border-amber-500 bg-amber-50 text-amber-800 dark:border-amber-400 dark:bg-amber-950/30 dark:text-amber-300'
-                                                : 'border-stone-200 text-stone-700 hover:bg-stone-50 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800'
+                                                ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
+                                                : 'border-zinc-200/90 bg-white text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800'
                                         "
                                     >
-                                        <mat-icon class="icon-size-4">code</mat-icon>
+                                        <mat-icon
+                                            class="!h-3.5 !w-3.5 !text-[14px]"
+                                            [ngClass]="isExpanded(alert) ? '!text-white dark:!text-zinc-900' : ''"
+                                        >code</mat-icon>
                                         {{
                                             (isExpanded(alert)
                                                 ? 'smartFleet.alerts.inspectClose'
@@ -363,17 +408,17 @@
                                             (click)="acknowledge(alert)"
                                             [matTooltip]="'smartFleet.alerts.acknowledge' | transloco"
                                             [attr.aria-label]="'smartFleet.alerts.acknowledge' | transloco"
-                                            class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
+                                            class="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                                         >
-                                            <mat-icon class="icon-size-5">done</mat-icon>
+                                            <mat-icon class="!h-4 !w-4 !text-[16px]">done</mat-icon>
                                             {{ 'smartFleet.alerts.acknowledge' | transloco }}
                                         </button>
                                     </ng-container>
                                     <span
-                                        class="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                                        class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
                                         *ngIf="alert.acknowledgedAt"
                                     >
-                                        <mat-icon class="icon-size-4">check_circle</mat-icon>
+                                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">check_circle</mat-icon>
                                         {{ 'smartFleet.alerts.acknowledged' | transloco }}
                                     </span>
                                 </div>
@@ -382,14 +427,17 @@
                             <!-- Expandable Webhook Event JSON Inspector -->
                             <div
                                 *ngIf="isExpanded(alert)"
-                                class="mt-4 rounded-2xl border border-stone-200 bg-stone-50 p-4 dark:border-gray-800 dark:bg-gray-950/70"
+                                class="mt-4 rounded-xl border border-zinc-200/85 bg-zinc-50/70 p-4 dark:border-zinc-800 dark:bg-zinc-950/70"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <h3 class="text-sm font-semibold text-stone-900 dark:text-white">
-                                            {{ 'smartFleet.alerts.inspectTitle' | transloco }}
-                                        </h3>
-                                        <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">
+                                                {{ 'smartFleet.alerts.inspectTitle' | transloco }}
+                                            </h3>
+                                            <verifik-docs-link topic="smartFleetWebhooks" variant="pill" />
+                                        </div>
+                                        <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                                             {{ 'smartFleet.alerts.inspectSubtitle' | transloco }}
                                         </p>
                                     </div>
@@ -397,9 +445,9 @@
                                         <button
                                             type="button"
                                             (click)="copyAlertJson(alert)"
-                                            class="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 dark:bg-amber-500 dark:text-gray-950 dark:hover:bg-amber-400"
+                                            class="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                                         >
-                                            <mat-icon class="!h-4 !w-4 !text-[16px]">
+                                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px] !text-white dark:!text-zinc-900">
                                                 {{ copiedAlertId() === alert._id ? 'check' : 'content_copy' }}
                                             </mat-icon>
                                             {{
@@ -412,7 +460,7 @@
                                         <button
                                             type="button"
                                             (click)="toggleExpand(alert)"
-                                            class="inline-flex items-center gap-1 rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:bg-gray-800"
+                                            class="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-zinc-200/90 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                                         >
                                             {{ 'smartFleet.alerts.inspectClose' | transloco }}
                                         </button>
@@ -420,26 +468,26 @@
                                 </div>
 
                                 <div class="mt-3 grid gap-2 text-xs sm:grid-cols-2">
-                                    <div class="rounded-xl border border-stone-200/80 bg-white px-3 py-2 dark:border-gray-800 dark:bg-gray-900">
-                                        <span class="block text-[11px] font-medium uppercase text-stone-500 dark:text-stone-400">
+                                    <div class="rounded-lg border border-zinc-200/80 bg-white px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900">
+                                        <span class="block text-[10px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                             {{ 'smartFleet.alerts.inspectSourceValue' | transloco }}
                                         </span>
-                                        <span class="mt-0.5 block break-all font-mono text-stone-900 dark:text-stone-100">
-                                            {{ alert.sourceValue || '-' }}
+                                        <span class="mt-0.5 block break-all font-mono text-zinc-900 dark:text-zinc-100">
+                                            {{ alert.sourceValue || '—' }}
                                         </span>
                                     </div>
-                                    <div class="rounded-xl border border-stone-200/80 bg-white px-3 py-2 dark:border-gray-800 dark:bg-gray-900">
-                                        <span class="block text-[11px] font-medium uppercase text-stone-500 dark:text-stone-400">
+                                    <div class="rounded-lg border border-zinc-200/80 bg-white px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900">
+                                        <span class="block text-[10px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                             {{ 'smartFleet.alerts.inspectRule' | transloco }}
                                         </span>
-                                        <span class="mt-0.5 block text-stone-900 dark:text-stone-100">
+                                        <span class="mt-0.5 block text-zinc-900 dark:text-zinc-100">
                                             {{ ruleLabel(alert) }}
                                         </span>
                                     </div>
                                 </div>
 
                                 <div class="mt-3" *ngIf="alert.deliveries?.length">
-                                    <span class="block text-[11px] font-medium uppercase text-stone-500 dark:text-stone-400">
+                                    <span class="block text-[10px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                         {{ 'smartFleet.alerts.inspectDeliveries' | transloco }}
                                     </span>
                                     <div class="mt-1.5 flex flex-wrap gap-1.5">
@@ -458,7 +506,7 @@
                                 </div>
 
                                 <pre
-                                    class="mt-3 max-h-80 overflow-auto rounded-xl border border-stone-800 bg-gray-950 p-4 font-mono text-xs leading-relaxed text-stone-100"
+                                    class="mt-3 max-h-80 overflow-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-100"
                                 >{{ alertWebhookJson(alert) }}</pre>
                             </div>
                         </div>
@@ -468,7 +516,7 @@
 
             <!-- Pagination -->
             <div class="flex flex-wrap items-center justify-between gap-3" *ngIf="pages() > 1">
-                <span class="text-xs text-stone-500 dark:text-stone-400">
+                <span class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
                     {{
                         'smartFleet.alerts.paginationRange'
                             | transloco: { start: rangeStart(), end: rangeEnd(), total: total() }
@@ -476,25 +524,25 @@
                 </span>
                 <div class="flex items-center gap-2">
                     <button
-                        mat-icon-button
                         type="button"
                         [disabled]="!canGoPrevious()"
                         (click)="previousPage()"
                         [matTooltip]="'smartFleet.previousPage' | transloco"
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200/90 bg-white text-zinc-600 transition-colors hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
                     >
-                        <mat-icon>chevron_left</mat-icon>
+                        <mat-icon class="!h-4 !w-4 !text-[18px]">chevron_left</mat-icon>
                     </button>
-                    <span class="text-xs text-stone-500 dark:text-stone-400">
+                    <span class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
                         {{ 'smartFleet.pageOf' | transloco: { page: page(), pages: pages() } }}
                     </span>
                     <button
-                        mat-icon-button
                         type="button"
                         [disabled]="!canGoNext()"
                         (click)="nextPage()"
                         [matTooltip]="'smartFleet.nextPage' | transloco"
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200/90 bg-white text-zinc-600 transition-colors hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
                     >
-                        <mat-icon>chevron_right</mat-icon>
+                        <mat-icon class="!h-4 !w-4 !text-[18px]">chevron_right</mat-icon>
                     </button>
                 </div>
             </div>

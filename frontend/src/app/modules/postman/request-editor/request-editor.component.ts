@@ -49,6 +49,7 @@ import {
     setMexicoLicenseCurpNumber,
 } from '../postman-mexico-license-input.util';
 import {
+    canDeletePostmanParamRow,
     endpointShowsGroupedRequestGuidance,
     getPostmanDependencyGuidanceKind,
     filterVisibleXorDocumentRows,
@@ -86,6 +87,11 @@ import {
 } from '../sandbox/sandbox-error-profiles';
 import { distinctUntilChanged, filter, map, skip } from 'rxjs';
 import { AboutEndpointComponent } from './about-endpoint.component';
+import { PostmanSubscriptionLockCardComponent } from '../subscription-lock/postman-subscription-lock-card.component';
+import {
+    clientHasActivePaidSubscription,
+    endpointNeedsSubscriptionUpgrade,
+} from '../postman-subscription-access.util';
 import { PostmanEndpointLabelComponent } from '../postman-endpoint-label.component';
 import { formatPostmanCategoryLabel } from '../postman-category.util';
 import {
@@ -96,6 +102,7 @@ import {
 import {
     COLOMBIA_CEDULA_SLA_URL,
     hasDynamicQueryPriceRange,
+    isSanctionsDocumentBilledEndpoint,
 } from '../postman-billing.util';
 
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -175,6 +182,7 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
         TranslocoPipe,
         AboutEndpointComponent,
         PostmanEndpointLabelComponent,
+        PostmanSubscriptionLockCardComponent,
     ],
     styleUrls: ['./request-editor.component.scss'],
     host: {
@@ -243,7 +251,7 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                             class="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs dark:border-slate-700 dark:bg-slate-800/70"
                             [matTooltip]="
                                 pd.type === 'creditsRange'
-                                    ? ('postman.dynamicQuery.preRequestHint' | transloco)
+                                    ? dynamicQueryTooltip(ep)
                                     : ('postman.requestEditor.costPerRequest' | transloco)
                             "
                         >
@@ -368,24 +376,43 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                         >
                         <span class="hidden sm:inline">{{ 'postman.share.button' | transloco }}</span>
                     </button>
-                    <button
-                        type="button"
-                        (click)="sendRequest()"
-                        [disabled]="isLoading()"
-                        class="inline-flex shrink-0 items-center gap-1.5 bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-blue-700 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60 dark:bg-blue-500 dark:hover:bg-blue-600"
-                    >
-                        @if (!isLoading()) {
-                            <span>{{ 'postman.requestEditor.send' | transloco }}</span>
-                            <kbd
-                                class="hidden rounded bg-white/15 px-1 py-0.5 font-mono text-[10px] font-normal sm:inline"
-                                aria-hidden="true"
-                                >⌘↵</kbd
-                            >
-                        } @else {
-                            <span>{{ 'postman.requestEditor.sending' | transloco }}</span>
-                        }
-                    </button>
+                    @if (subscriptionLocked()) {
+                        <span
+                            class="inline-flex shrink-0 items-center gap-1.5 bg-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                            role="group"
+                            [attr.aria-label]="'postman.subscriptionLock.lockedSend' | transloco"
+                        >
+                            <mat-icon class="!h-3.5 !w-3.5 !text-[15px]" aria-hidden="true">lock</mat-icon>
+                            <span>{{ 'postman.subscriptionLock.lockedSend' | transloco }}</span>
+                        </span>
+                    } @else {
+                        <button
+                            type="button"
+                            (click)="sendRequest()"
+                            [disabled]="isLoading()"
+                            class="inline-flex shrink-0 items-center gap-1.5 bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-blue-700 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60 dark:bg-blue-500 dark:hover:bg-blue-600"
+                        >
+                            @if (!isLoading()) {
+                                <span>{{ 'postman.requestEditor.send' | transloco }}</span>
+                                <kbd
+                                    class="hidden rounded bg-white/15 px-1 py-0.5 font-mono text-[10px] font-normal sm:inline"
+                                    aria-hidden="true"
+                                    >⌘↵</kbd
+                                >
+                            } @else {
+                                <span>{{ 'postman.requestEditor.sending' | transloco }}</span>
+                            }
+                        </button>
+                    }
                 </div>
+
+                @if (subscriptionLocked()) {
+                    <postman-subscription-lock-card
+                        class="mt-2.5 block"
+                        [endpoint]="endpoint()"
+                        [paidSubscription]="hasPaidSubscription()"
+                    />
+                }
 
                 <!-- Share with Developer Popover -->
                 <div
@@ -1920,19 +1947,23 @@ function formatPostmanPriceForDisplay(value: number, maxDecimals = 6): string {
                         "
                     />
                 }
-                <button
-                    mat-icon-button
-                    type="button"
-                    (click)="onDeleteParamRow(item, xOrOptionRow, mexicoLicenseMode)"
-                    [matTooltip]="'postman.requestEditor.params.removeParam' | transloco"
-                    [attr.aria-label]="
-                        ('postman.requestEditor.params.removeParam' | transloco) +
-                        (item.param.key ? ' ' + item.param.key : '')
-                    "
-                    class="postman-row-delete-btn flex-shrink-0 !p-0 flex items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-rose-500/10 hover:text-rose-500"
-                >
-                    <mat-icon class="icon-size-4" aria-hidden="true">delete</mat-icon>
-                </button>
+                @if (canDeleteParamRow(isReq, xOrOptionRow, mexicoLicenseMode)) {
+                    <button
+                        mat-icon-button
+                        type="button"
+                        (click)="onDeleteParamRow(item, xOrOptionRow, mexicoLicenseMode)"
+                        [matTooltip]="'postman.requestEditor.params.removeParam' | transloco"
+                        [attr.aria-label]="
+                            ('postman.requestEditor.params.removeParam' | transloco) +
+                            (item.param.key ? ' ' + item.param.key : '')
+                        "
+                        class="postman-row-delete-btn flex-shrink-0 !p-0 flex items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-rose-500/10 hover:text-rose-500"
+                    >
+                        <mat-icon class="icon-size-4" aria-hidden="true">delete</mat-icon>
+                    </button>
+                } @else {
+                    <div class="postman-param-row-spacer w-8 shrink-0" aria-hidden="true"></div>
+                }
             </div>
         </ng-template>
 
@@ -2517,7 +2548,9 @@ export class RequestEditorComponent {
     @HostListener('document:keydown', ['$event'])
     onSendShortcut(event: KeyboardEvent): void {
         if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
-            if (!this.endpoint() || this.isLoading() || this.showPaymentModal()) return;
+            if (!this.endpoint() || this.isLoading() || this.showPaymentModal() || this.subscriptionLocked()) {
+                return;
+            }
             event.preventDefault();
             this.sendRequest();
         }
@@ -3064,6 +3097,19 @@ export class RequestEditorComponent {
 
     readonly dynamicQuerySlaUrl = COLOMBIA_CEDULA_SLA_URL;
 
+    dynamicQueryTooltip(ep?: ApiEndpoint | null): string {
+        if (isSanctionsDocumentBilledEndpoint(ep)) {
+            const lang = String(this.translocoService.getActiveLang() || 'en')
+                .split('-')[0]
+                .toLowerCase();
+            if (lang === 'es') {
+                return 'Consulta por nombre (fullName): tarifa estándar. Consulta por documento (documentType + documentNumber sin fullName): resuelve el nombre oficial primero y aplica la tarifa de documento.';
+            }
+            return 'Name screening (fullName provided): standard rate. Document lookup (documentType + documentNumber without fullName): resolves the official name first and bills the document lookup tier.';
+        }
+        return this.translocoService.translate('postman.dynamicQuery.preRequestHint');
+    }
+
     /** About tab is visible when docs are loading, present, or legacy markdown exists. */
     showAboutTab = computed(() => {
         if (this.detailLoading()) return true;
@@ -3369,6 +3415,14 @@ export class RequestEditorComponent {
         this.onRequestInputsChanged();
     }
 
+    canDeleteParamRow(
+        isRequired: boolean,
+        xOrOptionRow?: boolean,
+        mexicoLicenseMode?: MexicoLicenseInputMode
+    ): boolean {
+        return canDeletePostmanParamRow(isRequired, xOrOptionRow, mexicoLicenseMode);
+    }
+
     onDeleteParamRow(
         item: PostmanParamRowRef,
         xOrOptionRow?: boolean,
@@ -3387,6 +3441,9 @@ export class RequestEditorComponent {
             this.clearXorParamRow(item);
             return;
         }
+        if (isParamRequiredInPostmanUi(this.endpoint(), item.param, null)) {
+            return;
+        }
         this.removeParam(item.index);
     }
 
@@ -3394,6 +3451,10 @@ export class RequestEditorComponent {
         this._postmanService.selectedEndpoint.update((ep) => {
             if (!ep?.params) return ep;
             if (index < 0 || index >= ep.params.length) return ep;
+            const target = ep.params[index];
+            if (target && isParamRequiredInPostmanUi(ep, target, null)) {
+                return ep;
+            }
             const params = ep.params.filter((_, i) => i !== index);
             return { ...ep, params };
         });
@@ -3411,9 +3472,15 @@ export class RequestEditorComponent {
         this.endpoint()!.headers!.splice(index, 1);
     }
 
+    readonly subscriptionLocked = computed(() => endpointNeedsSubscriptionUpgrade(this.endpoint()));
+
+    readonly hasPaidSubscription = computed(() =>
+        clientHasActivePaidSubscription(this.currentSubscription())
+    );
+
     canSendRequest(): boolean {
         const ep = this.endpoint();
-        if (!ep) return false;
+        if (!ep || this.subscriptionLocked()) return false;
         const draft =
             ep.method === 'GET' || ep.method === 'DELETE' ? null : this.bodyDraft();
         return isPostmanRequestValid(ep, draft);
@@ -3422,6 +3489,7 @@ export class RequestEditorComponent {
     sendRequest() {
         // Just send the request. If x402 is selected and no payment provided,
         // the backend will return 402, which we catch in the effect above.
+        if (this.subscriptionLocked()) return;
         if (!this.canSendRequest()) {
             this.validationUiAfterSendAttempt.set(true);
             if (this.activeRequestTab() === 'about' || this.activeRequestTab() === 'headers') {

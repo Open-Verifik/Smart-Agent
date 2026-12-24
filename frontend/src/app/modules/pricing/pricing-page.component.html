@@ -1,0 +1,1235 @@
+<div class="pricing-root min-h-screen bg-[#FAFAFA] text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+    <!-- State-Aware Sticky Top Bar -->
+    <div class="pricing-topbar-shell print:hidden">
+        <header
+            class="pricing-topbar border-b border-zinc-200/85 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
+        >
+            <div
+                class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
+            >
+                <div class="flex min-w-0 items-center gap-6">
+                    <a
+                        routerLink="/home"
+                        class="flex shrink-0 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-zinc-100"
+                        aria-label="Verifik Home"
+                    >
+                        <img
+                            src="/images/logo/logo_verifik_brand.svg"
+                            alt="Verifik"
+                            class="h-7 w-auto dark:hidden"
+                        />
+                        <img
+                            src="/images/logo/logo_verifik_brand_on_dark.svg"
+                            alt="Verifik"
+                            class="hidden h-7 w-auto dark:block"
+                        />
+                    </a>
+                    <nav
+                        aria-label="Pricing sections"
+                        class="hidden items-center gap-5 text-xs font-medium text-zinc-600 md:flex dark:text-zinc-400"
+                    >
+                        <a
+                            href="/pricing#plans"
+                            (click)="scrollTo($event, 'plans')"
+                            class="transition-colors hover:text-zinc-900 dark:hover:text-white"
+                        >
+                            {{ 'pricingPage.nav.plans' | transloco }}
+                        </a>
+                        <a
+                            href="/pricing#product-rates"
+                            (click)="scrollTo($event, 'product-rates')"
+                            class="transition-colors hover:text-zinc-900 dark:hover:text-white"
+                        >
+                            {{ 'pricingPage.nav.productRates' | transloco }}
+                        </a>
+                        <a
+                            href="/pricing#api-catalog"
+                            (click)="scrollTo($event, 'api-catalog')"
+                            class="transition-colors hover:text-zinc-900 dark:hover:text-white"
+                        >
+                            {{ 'pricingPage.nav.apiCatalog' | transloco }}
+                        </a>
+                        <a
+                            href="/pricing#faq"
+                            (click)="scrollTo($event, 'faq')"
+                            class="transition-colors hover:text-zinc-900 dark:hover:text-white"
+                        >
+                            {{ 'pricingPage.nav.faq' | transloco }}
+                        </a>
+                    </nav>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <select
+                        [attr.aria-label]="'pricingPage.language' | transloco"
+                        [ngModel]="activeLang()"
+                        (ngModelChange)="setLanguage($event)"
+                        class="pricing-select h-9 rounded-lg border border-zinc-200/90 bg-white pl-2.5 pr-8 text-xs font-semibold text-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:[color-scheme:dark]"
+                    >
+                        @for (code of supportedLangs; track code) {
+                            <option [value]="code">{{ langLabels[code] }}</option>
+                        }
+                    </select>
+
+                    <button
+                        type="button"
+                        (click)="toggleTheme()"
+                        [attr.aria-label]="'commandPalette.toggleTheme' | transloco"
+                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200/90 bg-white text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                    >
+                        <mat-icon class="!h-4 !w-4 !text-[18px]" aria-hidden="true">{{
+                            isDark() ? 'light_mode' : 'dark_mode'
+                        }}</mat-icon>
+                    </button>
+
+                    @if (isAuthenticated()) {
+                        <a
+                            routerLink="/subscription-plans"
+                            class="hidden h-9 items-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3 text-xs font-semibold text-zinc-800 transition-colors hover:bg-zinc-50 sm:inline-flex dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                        >
+                            {{ 'pricingPage.managePlan' | transloco }}
+                        </a>
+                        <a
+                            routerLink="/home"
+                            class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                        >
+                            {{ 'pricingPage.openConsole' | transloco }}
+                        </a>
+                    } @else {
+                        <a
+                            routerLink="/home"
+                            class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                        >
+                            <span>{{ 'pricingPage.getStarted' | transloco }}</span>
+                            <mat-icon class="!h-3.5 !w-3.5 !text-sm" aria-hidden="true"
+                                >arrow_forward</mat-icon
+                            >
+                        </a>
+                    }
+                </div>
+            </div>
+        </header>
+    </div>
+
+    <main class="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        <!-- Hero Section -->
+        <section class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div class="max-w-2xl space-y-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span
+                        class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                    >
+                        <span
+                            class="h-1.5 w-1.5 rounded-full bg-emerald-500"
+                            aria-hidden="true"
+                        ></span>
+                        {{ 'pricingPage.badge' | transloco }}
+                    </span>
+                    @if (currentSubscription()?.subscriptionPlan?.name) {
+                        <span
+                            class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/60 dark:text-emerald-300"
+                        >
+                            {{ 'pricingPage.currentPlanLabel' | transloco }}:
+                            {{ currentSubscription()?.subscriptionPlan?.name }}
+                        </span>
+                    }
+                </div>
+
+                <h1 class="text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl dark:text-white">
+                    {{ 'pricingPage.title' | transloco }}
+                </h1>
+                <p class="text-sm leading-6 text-zinc-600 sm:text-base dark:text-zinc-400">
+                    {{ 'pricingPage.subtitle' | transloco }}
+                </p>
+            </div>
+
+            <!-- Billing Interval Segmented Control -->
+            <div
+                role="group"
+                [attr.aria-label]="'pricingPage.billingInterval' | transloco"
+                class="inline-flex w-fit items-center rounded-xl border border-zinc-200/90 bg-zinc-100/90 p-1 text-xs font-semibold print:hidden dark:border-zinc-800 dark:bg-zinc-900"
+            >
+                <button
+                    type="button"
+                    [attr.aria-pressed]="selectedInterval() === 'month'"
+                    (click)="setIntervalMode('month')"
+                    class="min-h-[36px] rounded-lg px-4 py-1.5 transition-all"
+                    [ngClass]="
+                        selectedInterval() === 'month'
+                            ? 'bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900'
+                            : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                    "
+                >
+                    {{ 'subscriptionPlans.monthly' | transloco }}
+                </button>
+                <button
+                    type="button"
+                    [attr.aria-pressed]="selectedInterval() === 'year'"
+                    (click)="setIntervalMode('year')"
+                    class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-4 py-1.5 transition-all"
+                    [ngClass]="
+                        selectedInterval() === 'year'
+                            ? 'bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900'
+                            : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                    "
+                >
+                    <span>{{ 'subscriptionPlans.yearly' | transloco }}</span>
+                    <span
+                        class="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white"
+                    >
+                        {{ 'subscriptionPlans.save20' | transloco }}
+                    </span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Zero-Surprise Billing 3-Pillar Strip -->
+        <section
+            aria-label="Billing principles"
+            class="grid gap-3 md:grid-cols-3"
+        >
+            <div
+                class="flex items-start gap-3 rounded-2xl border border-zinc-200/85 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/90"
+            >
+                <span
+                    class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200"
+                    aria-hidden="true"
+                >
+                    <mat-icon class="!h-4 !w-4 !text-[18px]">account_balance_wallet</mat-icon>
+                </span>
+                <div class="min-w-0 space-y-0.5">
+                    <div class="text-xs font-semibold text-zinc-900 dark:text-white">
+                        {{ 'pricingPage.pillars.oneBalanceTitle' | transloco }}
+                    </div>
+                    <p class="text-xs leading-5 text-zinc-500 dark:text-zinc-400">
+                        {{ 'pricingPage.pillars.oneBalanceBody' | transloco }}
+                    </p>
+                </div>
+            </div>
+
+            <div
+                class="flex items-start gap-3 rounded-2xl border border-zinc-200/85 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/90"
+            >
+                <span
+                    class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
+                    aria-hidden="true"
+                >
+                    <mat-icon class="!h-4 !w-4 !text-[18px]">verified</mat-icon>
+                </span>
+                <div class="min-w-0 space-y-0.5">
+                    <div class="text-xs font-semibold text-zinc-900 dark:text-white">
+                        {{ 'pricingPage.pillars.payCompletedTitle' | transloco }}
+                    </div>
+                    <p class="text-xs leading-5 text-zinc-500 dark:text-zinc-400">
+                        {{ 'pricingPage.pillars.payCompletedBody' | transloco }}
+                    </p>
+                </div>
+            </div>
+
+            <div
+                class="flex items-start gap-3 rounded-2xl border border-zinc-200/85 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/90"
+            >
+                <span
+                    class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200"
+                    aria-hidden="true"
+                >
+                    <mat-icon class="!h-4 !w-4 !text-[18px]">shield</mat-icon>
+                </span>
+                <div class="min-w-0 space-y-0.5">
+                    <div class="text-xs font-semibold text-zinc-900 dark:text-white">
+                        {{ 'pricingPage.pillars.privacyTitle' | transloco }}
+                    </div>
+                    <p class="text-xs leading-5 text-zinc-500 dark:text-zinc-400">
+                        {{ 'pricingPage.pillars.privacyBody' | transloco }}
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trust KPI Strip -->
+        <section
+            class="grid grid-cols-2 gap-3 sm:grid-cols-4"
+            aria-label="Pricing highlights"
+        >
+            <div
+                class="rounded-2xl border border-zinc-200/85 bg-white px-4 py-3.5 dark:border-zinc-800 dark:bg-zinc-900/90"
+            >
+                <div class="text-xl font-semibold tabular-nums text-zinc-900 dark:text-white">
+                    {{ appFeatures().length > 0 ? appFeatures().length : '240+' }}
+                </div>
+                <div class="text-xs text-zinc-500 dark:text-zinc-400">
+                    {{ 'pricingPage.kpi.endpoints' | transloco }}
+                </div>
+            </div>
+            <div
+                class="rounded-2xl border border-zinc-200/85 bg-white px-4 py-3.5 dark:border-zinc-800 dark:bg-zinc-900/90"
+            >
+                <div class="text-xl font-semibold tabular-nums text-zinc-900 dark:text-white">
+                    {{ totalCountryCount() > 0 ? totalCountryCount() + '+' : '50+' }}
+                </div>
+                <div class="text-xs text-zinc-500 dark:text-zinc-400">
+                    {{ 'pricingPage.kpi.countries' | transloco }}
+                </div>
+            </div>
+            <div
+                class="rounded-2xl border border-zinc-200/85 bg-white px-4 py-3.5 dark:border-zinc-800 dark:bg-zinc-900/90"
+            >
+                <div class="text-xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+                    $0.00
+                </div>
+                <div class="text-xs text-zinc-500 dark:text-zinc-400">
+                    {{ 'pricingPage.kpi.sandbox' | transloco }}
+                </div>
+            </div>
+            <div
+                class="rounded-2xl border border-zinc-200/85 bg-white px-4 py-3.5 dark:border-zinc-800 dark:bg-zinc-900/90"
+            >
+                <div class="text-xl font-semibold tabular-nums text-zinc-900 dark:text-white">
+                    12 mo
+                </div>
+                <div class="text-xs text-zinc-500 dark:text-zinc-400">
+                    {{ 'pricingPage.kpi.validity' | transloco }}
+                </div>
+            </div>
+        </section>
+
+        <!-- Plans & Dual-Mode Interactive Estimator -->
+        <smart-access-promo></smart-access-promo>
+
+        <humanid-spotlight></humanid-spotlight>
+
+        <section id="plans" class="scroll-mt-24 space-y-5">
+            <!-- Dual-Mode Estimator Bar -->
+            <div
+                class="rounded-2xl border border-zinc-200/85 bg-white p-5 print:hidden dark:border-zinc-800 dark:bg-zinc-900/90"
+            >
+                <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div class="space-y-1">
+                        <div class="text-sm font-semibold text-zinc-900 dark:text-white">
+                            {{
+                                (estimatorMode() === 'volume'
+                                    ? 'pricingPage.estimator.title'
+                                    : 'pricingPage.stack.title'
+                                ) | transloco
+                            }}
+                        </div>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                            {{
+                                (estimatorMode() === 'volume'
+                                    ? 'pricingPage.estimator.subtitle'
+                                    : 'pricingPage.stack.subtitle'
+                                ) | transloco
+                            }}
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div
+                            role="group"
+                            class="inline-flex items-center rounded-lg border border-zinc-200 bg-zinc-100 p-0.5 text-xs font-semibold dark:border-zinc-700 dark:bg-zinc-950"
+                        >
+                            <button
+                                type="button"
+                                [attr.aria-pressed]="estimatorMode() === 'volume'"
+                                (click)="setEstimatorMode('volume')"
+                                class="rounded-md px-3 py-1 transition-colors"
+                                [ngClass]="
+                                    estimatorMode() === 'volume'
+                                        ? 'bg-white text-zinc-900 shadow-xs dark:bg-zinc-800 dark:text-white'
+                                        : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                                "
+                            >
+                                {{ 'pricingPage.mode.volume' | transloco }}
+                            </button>
+                            <button
+                                type="button"
+                                [attr.aria-pressed]="estimatorMode() === 'stack'"
+                                (click)="setEstimatorMode('stack')"
+                                class="rounded-md px-3 py-1 transition-colors"
+                                [ngClass]="
+                                    estimatorMode() === 'stack'
+                                        ? 'bg-white text-zinc-900 shadow-xs dark:bg-zinc-800 dark:text-white'
+                                        : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                                "
+                            >
+                                {{ 'pricingPage.mode.stack' | transloco }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                @if (estimatorMode() === 'volume') {
+                    <div class="mt-4 flex flex-wrap items-center gap-2">
+                        @for (preset of volumePresets; track preset) {
+                            <button
+                                type="button"
+                                (click)="setVolume(preset)"
+                                class="rounded-lg border px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors"
+                                [ngClass]="
+                                    requestsPerMonth() === preset
+                                        ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
+                                        : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                                "
+                            >
+                                {{ formatCount(preset) }}/mo
+                            </button>
+                        }
+                    </div>
+
+                    <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+                        <input
+                            type="range"
+                            min="0"
+                            max="50000"
+                            step="100"
+                            [attr.aria-label]="'pricingPage.estimator.sliderLabel' | transloco"
+                            [ngModel]="requestsPerMonth()"
+                            (ngModelChange)="setVolume($event)"
+                            class="pricing-slider h-2 w-full flex-1 cursor-pointer rounded-lg bg-zinc-200 dark:bg-zinc-800"
+                        />
+                        <div class="flex shrink-0 items-center gap-2">
+                            <input
+                                type="number"
+                                min="0"
+                                max="100000"
+                                step="100"
+                                [ngModel]="requestsPerMonth()"
+                                (ngModelChange)="setVolume($event)"
+                                class="h-9 w-28 rounded-lg border border-zinc-200 bg-white px-2.5 text-right font-mono text-xs font-semibold tabular-nums text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+                            />
+                            <span class="text-xs text-zinc-500 dark:text-zinc-400">req/mo</span>
+                        </div>
+                    </div>
+
+                    @if (bestPlan(); as winner) {
+                        <div
+                            class="mt-3 flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400"
+                        >
+                            <mat-icon class="!h-4 !w-4 !text-base text-emerald-600" aria-hidden="true"
+                                >verified</mat-icon
+                            >
+                            <span>
+                                {{ 'pricingPage.estimator.recommended' | transloco }}:
+                                <strong class="font-semibold text-zinc-900 dark:text-white">{{
+                                    winner.displayName
+                                }}</strong>
+                                —
+                                <strong class="font-mono tabular-nums text-zinc-900 dark:text-white">
+                                    ${{ getEstimatedMonthly(winner) | number: '1.0-0' }}/mo
+                                </strong>
+                                vs
+                                <span class="font-mono tabular-nums line-through">
+                                    ${{ paygEstimatedMonthly() | number: '1.0-0' }}/mo PAYG
+                                </span>
+                                @if (getSavingsVsPayg(winner) > 0) {
+                                    <span
+                                        class="ml-1 inline-flex rounded-full bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                    >
+                                        {{ 'pricingPage.saveVsPayg' | transloco }}
+                                        ${{ getSavingsVsPayg(winner) | number: '1.0-0' }}/mo
+                                    </span>
+                                }
+                            </span>
+                        </div>
+                    }
+                } @else {
+                    <!-- Per-Check Stack Builder -->
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        @for (mod of stackModules; track mod.id) {
+                            <button
+                                type="button"
+                                [attr.aria-pressed]="isStackModuleEnabled(mod.id)"
+                                (click)="toggleStackModule(mod.id)"
+                                class="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition-colors"
+                                [ngClass]="
+                                    isStackModuleEnabled(mod.id)
+                                        ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
+                                        : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                                "
+                            >
+                                <mat-icon class="!h-3.5 !w-3.5 !text-sm" aria-hidden="true">{{
+                                    isStackModuleEnabled(mod.id) ? 'check_box' : 'check_box_outline_blank'
+                                }}</mat-icon>
+                                <span>{{ mod.labelKey | transloco }}</span>
+                                <span
+                                    class="font-mono text-[11px] tabular-nums opacity-75"
+                                    >{{ formatUsd(mod.prices.payg) }}</span
+                                >
+                            </button>
+                        }
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+                        @for (col of stackSummaryColumns(); track col.key; let last = $last) {
+                            <div
+                                class="rounded-xl border px-3.5 py-3"
+                                [ngClass]="
+                                    col.isCurrent
+                                        ? 'border-emerald-500 bg-emerald-50/60 dark:border-emerald-500 dark:bg-emerald-950/30'
+                                        : last
+                                          ? 'border-zinc-900 bg-zinc-50 dark:border-zinc-200 dark:bg-zinc-950'
+                                          : 'border-zinc-200/85 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-950/60'
+                                "
+                            >
+                                <div class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+                                    {{ col.label }}
+                                </div>
+                                <div class="mt-1 font-mono text-lg font-semibold tabular-nums text-zinc-900 dark:text-white">
+                                    {{ formatUsd(col.total) }}
+                                </div>
+                                <div class="text-[11px] text-zinc-500 dark:text-zinc-400">
+                                    {{ 'pricingPage.stack.perCheck' | transloco }}
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- Feature parity note -->
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                {{ 'pricingPage.featureParityNote' | transloco }}
+            </p>
+
+            <!-- Plan Cards Grid -->
+            @if (loadingPlans()) {
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                    @for (n of [1, 2, 3, 4, 5]; track n) {
+                        <div
+                            class="h-64 animate-pulse rounded-2xl border border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-900/60"
+                        ></div>
+                    }
+                </div>
+            } @else {
+                <div
+                    class="grid gap-4 sm:grid-cols-2"
+                    [ngClass]="
+                        activePlans().length >= 5
+                            ? 'lg:grid-cols-3 xl:grid-cols-6'
+                            : activePlans().length === 4
+                              ? 'lg:grid-cols-5'
+                              : activePlans().length === 3
+                                ? 'lg:grid-cols-4'
+                                : 'lg:grid-cols-3'
+                    "
+                >
+                    <!-- Pay-As-You-Go Card -->
+                    <article
+                        class="flex flex-col justify-between rounded-2xl border border-zinc-200/85 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/90"
+                    >
+                        <div class="space-y-4">
+                            <div class="space-y-1.5">
+                                <div class="flex min-h-[20px] items-center">
+                                    @if (!currentPlanCode() && isAuthenticated()) {
+                                        <span
+                                            class="rounded-full border border-zinc-300 bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                        >
+                                            {{ 'pricingPage.active' | transloco }}
+                                        </span>
+                                    }
+                                </div>
+                                <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
+                                    {{ 'pricingPage.payg' | transloco }}
+                                </h2>
+                                <p class="flex h-6 items-center text-xs text-zinc-500 dark:text-zinc-400">
+                                    {{ 'pricingPage.paygHint' | transloco }}
+                                </p>
+                            </div>
+
+                            <div>
+                                <div class="flex items-baseline gap-1">
+                                    <span
+                                        class="font-mono text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white"
+                                    >
+                                        $0
+                                    </span>
+                                    <span class="text-xs text-zinc-500 dark:text-zinc-400">/mo</span>
+                                </div>
+                                <div class="mt-0.5 min-h-[16px] text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
+                                    $0.300/req list
+                                </div>
+                            </div>
+
+                            <ul class="space-y-2 text-xs text-zinc-600 dark:text-zinc-300">
+                                <li class="flex items-start gap-2">
+                                    <mat-icon
+                                        class="mt-0.5 !h-3.5 !w-3.5 shrink-0 !text-sm text-zinc-400"
+                                        aria-hidden="true"
+                                        >check</mat-icon
+                                    >
+                                    <span>{{ 'pricingPage.listRate' | transloco }}</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <mat-icon
+                                        class="mt-0.5 !h-3.5 !w-3.5 shrink-0 !text-sm text-zinc-400"
+                                        aria-hidden="true"
+                                        >check</mat-icon
+                                    >
+                                    <span class="tabular-nums">
+                                        HumanID {{ paygHighlights.humanIdActiveUserPrice }}
+                                        {{ 'smartAccessPromo.card.perActiveUser' | transloco }} ·
+                                        {{ paygHighlights.humanIdPrice }}
+                                        {{ 'smartAccessPromo.card.perCheck' | transloco }}
+                                    </span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <mat-icon
+                                        class="mt-0.5 !h-3.5 !w-3.5 shrink-0 !text-sm text-zinc-400"
+                                        aria-hidden="true"
+                                        >check</mat-icon
+                                    >
+                                    <span class="tabular-nums">Scan Agent $0.070</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <mat-icon
+                                        class="mt-0.5 !h-3.5 !w-3.5 shrink-0 !text-sm text-zinc-400"
+                                        aria-hidden="true"
+                                        >check</mat-icon
+                                    >
+                                    <span class="tabular-nums">
+                                        {{ paygHighlights.freePeoplePerMonth | number: '1.0-0' }}
+                                        {{ 'smartAccessPromo.card.freePeople' | transloco }}
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="mt-5 space-y-2 border-t border-zinc-200/70 pt-4 dark:border-zinc-800">
+                            <div
+                                class="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400"
+                            >
+                                <span>{{ 'pricingPage.estAt' | transloco }} {{ formatCount(requestsPerMonth()) }}/mo</span>
+                                <span class="font-mono font-semibold tabular-nums text-zinc-900 dark:text-white">
+                                    ${{ paygEstimatedMonthly() | number: '1.0-0' }}
+                                </span>
+                            </div>
+                            <a
+                                routerLink="/add-credits"
+                                class="inline-flex h-9 w-full items-center justify-center rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:hover:bg-zinc-800"
+                            >
+                                {{ 'pricingPage.startPayg' | transloco }}
+                            </a>
+                        </div>
+                    </article>
+
+                    <!-- Live Smart Plan Cards -->
+                    @for (plan of activePlans(); track trackByPlan($index, plan)) {
+                        @let highlights = getHighlights(plan);
+                        @let blended = getBlendedRate(plan);
+                        @let savings = getSavingsVsPayg(plan);
+                        <article
+                            class="relative flex flex-col justify-between rounded-2xl border p-5 transition-colors"
+                            [ngClass]="
+                                isCurrentPlan(plan)
+                                    ? 'border-emerald-500 bg-white ring-1 ring-emerald-500/30 dark:border-emerald-500 dark:bg-zinc-900'
+                                    : isBestPlan(plan)
+                                      ? 'border-zinc-900 bg-white shadow-sm ring-1 ring-zinc-900/10 dark:border-zinc-100 dark:bg-zinc-900 dark:ring-zinc-100/20'
+                                      : 'border-zinc-200/85 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
+                            "
+                        >
+                            <div class="space-y-4">
+                                <div class="space-y-1.5">
+                                    <div class="flex min-h-[20px] items-center">
+                                        @if (isCurrentPlan(plan)) {
+                                            <span
+                                                class="whitespace-nowrap rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white"
+                                            >
+                                                {{ 'pricingPage.current' | transloco }}
+                                            </span>
+                                        } @else if (isBestPlan(plan)) {
+                                            <span
+                                                class="whitespace-nowrap rounded-full bg-zinc-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white dark:bg-zinc-100 dark:text-zinc-900"
+                                            >
+                                                {{ 'pricingPage.bestValue' | transloco }}
+                                            </span>
+                                        }
+                                    </div>
+                                    <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
+                                        {{ plan.displayName }}
+                                    </h2>
+                                    <div class="flex h-6 items-center">
+                                        @if (getDiscountLabel(plan); as discountLabel) {
+                                            <span
+                                                class="inline-flex whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                            >
+                                                {{ discountLabel }} SmartCheck
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="flex items-baseline gap-1">
+                                        <span
+                                            class="font-mono text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white"
+                                        >
+                                            ${{ getMonthlyPrice(plan) | number: '1.0-0' }}
+                                        </span>
+                                        <span class="text-xs text-zinc-500 dark:text-zinc-400"
+                                            >/mo</span
+                                        >
+                                    </div>
+                                    <div class="mt-0.5 min-h-[16px] text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
+                                        @if (selectedInterval() === 'year') {
+                                            ${{ plan.amount | number: '1.0-0' }}/yr billed annually
+                                        } @else if (blended !== null) {
+                                            {{ 'pricingPage.blendedRate' | transloco }}:
+                                            <span class="font-mono font-medium text-zinc-700 dark:text-zinc-300">
+                                                {{ formatUsd(blended) }}/req
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+
+                                <ul class="space-y-2 text-xs text-zinc-600 dark:text-zinc-300">
+                                    @if (getIncluded(plan); as included) {
+                                        <li class="flex items-start gap-2">
+                                            <mat-icon
+                                                class="mt-0.5 !h-3.5 !w-3.5 shrink-0 !text-sm text-emerald-600 dark:text-emerald-400"
+                                                aria-hidden="true"
+                                                >check</mat-icon
+                                            >
+                                            <span class="tabular-nums">
+                                                ~{{ included | number }} {{ 'pricingPage.includedReqs' | transloco }}
+                                            </span>
+                                        </li>
+                                    }
+                                    <li class="flex items-start gap-2">
+                                        <mat-icon
+                                            class="mt-0.5 !h-3.5 !w-3.5 shrink-0 !text-sm text-emerald-600 dark:text-emerald-400"
+                                            aria-hidden="true"
+                                            >check</mat-icon
+                                        >
+                                        <span class="tabular-nums">
+                                            HumanID {{ highlights.humanIdActiveUserPrice }}
+                                            {{ 'smartAccessPromo.card.perActiveUser' | transloco }} ·
+                                            {{ highlights.humanIdPrice }}
+                                            {{ 'smartAccessPromo.card.perCheck' | transloco }}
+                                            @if (highlights.humanIdDiscountPercent > 0) {
+                                                <span
+                                                    class="inline-flex whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-1.5 py-px text-[10px] font-bold text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                                    data-testid="pricing-humanid-discount"
+                                                >
+                                                    {{
+                                                        'smartAccessPromo.plans.off'
+                                                            | transloco: { percent: highlights.humanIdDiscountPercent }
+                                                    }}
+                                                </span>
+                                            }
+                                        </span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <mat-icon
+                                            class="mt-0.5 !h-3.5 !w-3.5 shrink-0 !text-sm text-emerald-600 dark:text-emerald-400"
+                                            aria-hidden="true"
+                                            >check</mat-icon
+                                        >
+                                        <span class="tabular-nums">
+                                            Scan Agent {{ highlights.scanAgentPrice }}
+                                        </span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <mat-icon
+                                            class="mt-0.5 !h-3.5 !w-3.5 shrink-0 !text-sm text-emerald-600 dark:text-emerald-400"
+                                            aria-hidden="true"
+                                            >check</mat-icon
+                                        >
+                                        <span class="tabular-nums">
+                                            {{ highlights.freePeoplePerMonth | number: '1.0-0' }}
+                                            {{ 'smartAccessPromo.card.freePeople' | transloco }} ·
+                                            {{
+                                                'smartAccessPromo.card.extraPeople'
+                                                    | transloco: { price: highlights.extraPersonPrice }
+                                            }}
+                                            @if (highlights.extraPersonDiscountPercent > 0) {
+                                                <span
+                                                    class="inline-flex whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-1.5 py-px text-[10px] font-bold text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                                >
+                                                    {{
+                                                        'smartAccessPromo.plans.off'
+                                                            | transloco: { percent: highlights.extraPersonDiscountPercent }
+                                                    }}
+                                                </span>
+                                            }
+                                        </span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div class="mt-5 space-y-2 border-t border-zinc-200/70 pt-4 dark:border-zinc-800">
+                                <div
+                                    class="flex items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400"
+                                >
+                                    <span>{{ 'pricingPage.estAt' | transloco }} {{ formatCount(requestsPerMonth()) }}/mo</span>
+                                    <span class="font-mono font-semibold tabular-nums text-zinc-900 dark:text-white">
+                                        ${{ getEstimatedMonthly(plan) | number: '1.0-0' }}
+                                    </span>
+                                </div>
+                                @if (savings > 0) {
+                                    <div class="text-right font-mono text-[10px] font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+                                        {{ 'pricingPage.saveVsPayg' | transloco }} ${{ savings | number: '1.0-0' }}/mo vs PAYG
+                                    </div>
+                                }
+                                <a
+                                    routerLink="/subscription-plans"
+                                    class="inline-flex h-9 w-full items-center justify-center rounded-lg text-xs font-semibold transition-colors"
+                                    [ngClass]="
+                                        isCurrentPlan(plan)
+                                            ? 'border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                            : isBestPlan(plan)
+                                              ? 'bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white'
+                                              : 'border border-zinc-200 bg-white text-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:hover:bg-zinc-800'
+                                    "
+                                >
+                                    {{
+                                        (isCurrentPlan(plan)
+                                            ? 'pricingPage.managePlan'
+                                            : 'pricingPage.choosePlan'
+                                        ) | transloco
+                                    }}
+                                </a>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+
+            @if (plansError() && !loadingPlans()) {
+                <p class="text-xs text-amber-700 dark:text-amber-400">
+                    {{ 'pricingPage.plansFallback' | transloco }}
+                </p>
+            }
+        </section>
+
+        <!-- Unified Product Rate Matrix -->
+        <section id="product-rates" class="scroll-mt-24">
+            <app-unified-pricing-matrix></app-unified-pricing-matrix>
+        </section>
+
+        <!-- Live Searchable Per-Endpoint Rate Comparison Table -->
+        <section
+            id="api-catalog"
+            class="scroll-mt-24 overflow-hidden rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
+        >
+            <div
+                class="flex flex-col gap-4 border-b border-zinc-200/80 px-5 py-5 dark:border-zinc-800 md:px-6"
+            >
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div class="space-y-1">
+                        <h2
+                            id="public-api-catalog-heading"
+                            class="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white"
+                        >
+                            {{ 'pricingPage.catalog.title' | transloco }}
+                        </h2>
+                        <p class="text-xs leading-5 text-zinc-500 dark:text-zinc-400">
+                            {{ 'pricingPage.catalog.subtitle' | transloco }}
+                        </p>
+                    </div>
+                    <div class="flex shrink-0 flex-wrap items-center gap-2 print:hidden">
+                        <button
+                            type="button"
+                            (click)="copyJsonFeedUrl()"
+                            class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                        >
+                            <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">{{
+                                jsonFeedCopied() ? 'check' : 'data_object'
+                            }}</mat-icon>
+                            <span>{{
+                                (jsonFeedCopied()
+                                    ? 'pricingPage.copied'
+                                    : 'pricingPage.copyJsonFeed'
+                                ) | transloco
+                            }}</span>
+                        </button>
+                        <button
+                            type="button"
+                            (click)="exportCsv()"
+                            [disabled]="!filteredFeatures().length"
+                            class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                        >
+                            <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true"
+                                >download</mat-icon
+                            >
+                            <span>CSV</span>
+                        </button>
+                        <button
+                            type="button"
+                            (click)="printPage()"
+                            class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                        >
+                            <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true"
+                                >print</mat-icon
+                            >
+                            <span>{{ 'pricingPage.print' | transloco }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filters Toolbar -->
+                <div class="flex flex-col gap-2.5 print:hidden md:flex-row md:items-center">
+                    <div class="relative flex-1">
+                        <mat-icon
+                            class="pointer-events-none absolute left-3 top-1/2 !h-4 !w-4 -translate-y-1/2 !text-base text-zinc-400"
+                            aria-hidden="true"
+                            >search</mat-icon
+                        >
+                        <input
+                            type="search"
+                            [ngModel]="searchQuery()"
+                            (ngModelChange)="searchQuery.set($event)"
+                            [placeholder]="'pricingPage.catalog.searchPlaceholder' | transloco"
+                            class="h-10 w-full rounded-xl border border-zinc-200/90 bg-white pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500"
+                        />
+                    </div>
+                    <select
+                        [attr.aria-label]="'pricingPage.catalog.allCountries' | transloco"
+                        [ngModel]="countryFilter()"
+                        (ngModelChange)="countryFilter.set($event)"
+                        class="pricing-select h-10 rounded-xl border border-zinc-200/90 bg-white pl-3 pr-9 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:[color-scheme:dark]"
+                    >
+                        <option value="">{{ 'pricingPage.catalog.allCountries' | transloco }}</option>
+                        @for (c of countries(); track c) {
+                            <option [value]="c">
+                                {{ getCountryFlag(c) }} {{ getCountryLabel(c) }}
+                            </option>
+                        }
+                    </select>
+                    <select
+                        [attr.aria-label]="'pricingPage.catalog.allCategories' | transloco"
+                        [ngModel]="categoryFilter()"
+                        (ngModelChange)="categoryFilter.set($event)"
+                        class="pricing-select h-10 rounded-xl border border-zinc-200/90 bg-white pl-3 pr-9 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:[color-scheme:dark]"
+                    >
+                        <option value="">{{ 'pricingPage.catalog.allCategories' | transloco }}</option>
+                        @for (cat of categories(); track cat) {
+                            <option [value]="cat">{{ getCategoryLabel(cat) }}</option>
+                        }
+                    </select>
+                    @if (hasActiveFilters()) {
+                        <button
+                            type="button"
+                            (click)="resetFilters()"
+                            class="h-10 shrink-0 rounded-xl border border-zinc-200 px-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                        >
+                            {{ 'pricingPage.catalog.clear' | transloco }}
+                        </button>
+                    }
+                </div>
+
+                <div class="flex items-center justify-between gap-2 text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                    <span>
+                        {{ filteredFeatures().length }} / {{ appFeatures().length }}
+                        {{ 'pricingPage.catalog.endpointsLabel' | transloco }}
+                    </span>
+                </div>
+                <div role="status" aria-live="polite" class="sr-only-region">
+                    {{ sortAnnouncement() }}
+                </div>
+            </div>
+
+            @if (loadingFeatures()) {
+                <div class="flex items-center justify-center py-16">
+                    <div
+                        class="h-7 w-7 animate-spin rounded-full border-2 border-zinc-200 border-t-zinc-900 dark:border-zinc-800 dark:border-t-white"
+                    ></div>
+                </div>
+            } @else if (featuresError() && !appFeatures().length) {
+                <div class="px-6 py-12 text-center text-sm text-zinc-500 dark:text-zinc-400">
+                    {{ 'pricingPage.catalog.error' | transloco }}
+                </div>
+            } @else if (!filteredFeatures().length) {
+                <div class="px-6 py-12 text-center text-sm text-zinc-500 dark:text-zinc-400">
+                    {{ 'pricingPage.catalog.empty' | transloco }}
+                </div>
+            } @else {
+                <div
+                    tabindex="0"
+                    role="region"
+                    aria-labelledby="public-api-catalog-heading"
+                    class="pricing-table-wrapper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-900 dark:focus-visible:ring-zinc-100"
+                >
+                    <table class="pricing-table text-left text-xs">
+                        <caption class="sr-only-region">
+                            {{ 'pricingPage.catalog.title' | transloco }}
+                        </caption>
+                        <thead>
+                            <tr
+                                class="border-b border-zinc-200/85 bg-zinc-50 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400"
+                            >
+                                <th
+                                    scope="col"
+                                    [attr.aria-sort]="getAriaSort('name')"
+                                    class="pricing-sticky-col min-w-[260px] border-b border-zinc-200/85 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950"
+                                >
+                                    <button
+                                        type="button"
+                                        aria-description="Sortable"
+                                        (click)="toggleSort('name', 'pricingPage.catalog.endpointCol')"
+                                        class="flex h-full w-full items-center gap-1 px-5 py-3 text-left uppercase hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-900 dark:hover:text-white dark:focus-visible:ring-zinc-100"
+                                    >
+                                        <span>{{ 'pricingPage.catalog.endpointCol' | transloco }}</span>
+                                        @if (sortKey() === 'name') {
+                                            <mat-icon class="!h-3.5 !w-3.5 !text-sm" aria-hidden="true">{{
+                                                sortDir() === 'asc' ? 'arrow_upward' : 'arrow_downward'
+                                            }}</mat-icon>
+                                        }
+                                    </button>
+                                </th>
+                                <th
+                                    scope="col"
+                                    [attr.aria-sort]="getAriaSort('payg')"
+                                    class="whitespace-nowrap border-b border-zinc-200/85 text-right dark:border-zinc-800"
+                                >
+                                    <button
+                                        type="button"
+                                        aria-description="Sortable"
+                                        (click)="toggleSort('payg', 'pricingPage.payg')"
+                                        class="flex h-full w-full items-center justify-end gap-1 px-3 py-3 uppercase hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-900 dark:hover:text-white dark:focus-visible:ring-zinc-100"
+                                    >
+                                        <span>{{ 'pricingPage.payg' | transloco }}</span>
+                                        @if (sortKey() === 'payg') {
+                                            <mat-icon class="!h-3.5 !w-3.5 !text-sm" aria-hidden="true">{{
+                                                sortDir() === 'asc' ? 'arrow_upward' : 'arrow_downward'
+                                            }}</mat-icon>
+                                        }
+                                    </button>
+                                </th>
+                                @for (plan of comparePlans(); track trackByPlan($index, plan); let last = $last) {
+                                    <th
+                                        scope="col"
+                                        [attr.aria-sort]="last ? getAriaSort('enterprise') : null"
+                                        class="whitespace-nowrap border-b border-zinc-200/85 text-right dark:border-zinc-800"
+                                        [ngClass]="
+                                            isCurrentPlan(plan)
+                                                ? 'bg-emerald-50/90 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
+                                                : isBestPlan(plan)
+                                                  ? 'bg-zinc-100 text-zinc-900 dark:bg-zinc-900 dark:text-white'
+                                                  : 'px-3 py-3'
+                                        "
+                                    >
+                                        @if (last) {
+                                            <button
+                                                type="button"
+                                                aria-description="Sortable"
+                                                (click)="toggleSort('enterprise', plan.displayName)"
+                                                class="flex h-full w-full flex-col items-end justify-center px-3 py-3 uppercase hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-900 dark:hover:text-white dark:focus-visible:ring-zinc-100"
+                                            >
+                                                <span class="inline-flex items-center gap-1">
+                                                    <span>{{ plan.displayName }}</span>
+                                                    @if (sortKey() === 'enterprise') {
+                                                        <mat-icon class="!h-3.5 !w-3.5 !text-sm" aria-hidden="true">{{
+                                                            sortDir() === 'asc'
+                                                                ? 'arrow_upward'
+                                                                : 'arrow_downward'
+                                                        }}</mat-icon>
+                                                    }
+                                                </span>
+                                                @if (isCurrentPlan(plan)) {
+                                                    <span class="text-[9px] font-bold tracking-widest text-emerald-700 dark:text-emerald-400">
+                                                        {{ 'pricingPage.current' | transloco }}
+                                                    </span>
+                                                } @else if (isBestPlan(plan)) {
+                                                    <span class="text-[9px] font-bold tracking-widest text-zinc-700 dark:text-zinc-300">
+                                                        {{ 'pricingPage.bestValue' | transloco }}
+                                                    </span>
+                                                }
+                                            </button>
+                                        } @else {
+                                            <div [class.px-3]="isCurrentPlan(plan) || isBestPlan(plan)" [class.pt-3]="isCurrentPlan(plan) || isBestPlan(plan)">
+                                                {{ plan.displayName }}
+                                            </div>
+                                            @if (isCurrentPlan(plan)) {
+                                                <div class="px-3 pb-2 text-[9px] font-bold tracking-widest text-emerald-700 dark:text-emerald-400">
+                                                    {{ 'pricingPage.current' | transloco }}
+                                                </div>
+                                            } @else if (isBestPlan(plan)) {
+                                                <div class="px-3 pb-2 text-[9px] font-bold tracking-widest text-zinc-700 dark:text-zinc-300">
+                                                    {{ 'pricingPage.bestValue' | transloco }}
+                                                </div>
+                                            }
+                                        }
+                                    </th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (group of groupedVisibleFeatures(); track trackByGroup($index, group)) {
+                                @if (group.category) {
+                                    <tr class="pricing-category-row bg-zinc-50/95 dark:bg-zinc-950/95">
+                                        <td
+                                            [attr.colspan]="comparePlans().length + 2"
+                                            class="border-b border-zinc-200/70 px-5 py-2 text-[11px] font-semibold uppercase tracking-widest text-zinc-500 dark:border-zinc-800 dark:text-zinc-400"
+                                        >
+                                            {{ group.label }}
+                                        </td>
+                                    </tr>
+                                }
+                                @for (feature of group.features; track trackByFeature($index, feature)) {
+                                    <tr
+                                        class="pricing-data-row group transition-colors hover:bg-zinc-50/90 dark:hover:bg-zinc-800/40"
+                                    >
+                                        <th
+                                            scope="row"
+                                            class="pricing-sticky-col border-b border-zinc-200/60 bg-white px-5 py-3 text-left font-normal group-hover:bg-zinc-50 dark:border-zinc-800/70 dark:bg-zinc-900 dark:group-hover:bg-zinc-800/60"
+                                        >
+                                            <div class="flex items-start gap-2.5">
+                                                <span class="mt-0.5 text-sm leading-none" aria-hidden="true">{{
+                                                    getCountryFlag(feature.country)
+                                                }}</span>
+                                                <div class="min-w-0">
+                                                    <div class="font-medium text-zinc-900 dark:text-zinc-100">
+                                                        {{ getFeatureDisplayName(feature) }}
+                                                    </div>
+                                                    <div
+                                                        class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-zinc-500 dark:text-zinc-400"
+                                                    >
+                                                        <span>{{ getCountryLabel(feature.country) }}</span>
+                                                        @if (feature.url) {
+                                                            <button
+                                                                type="button"
+                                                                (click)="copyEndpointPath(feature.url)"
+                                                                [attr.title]="'pricingPage.copyPath' | transloco"
+                                                                class="inline-flex items-center gap-1 rounded font-mono text-[10.5px] text-zinc-500 transition-colors hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-900 dark:text-zinc-400 dark:hover:text-white"
+                                                            >
+                                                                <code>{{ feature.url }}</code>
+                                                                <mat-icon
+                                                                    class="!h-3 !w-3 !text-[12px] opacity-0 transition-opacity group-hover:opacity-75"
+                                                                    [class.opacity-100]="copiedPath() === feature.url"
+                                                                    [class.text-emerald-600]="copiedPath() === feature.url"
+                                                                    aria-hidden="true"
+                                                                    >{{
+                                                                        copiedPath() === feature.url
+                                                                            ? 'check'
+                                                                            : 'content_copy'
+                                                                    }}</mat-icon
+                                                                >
+                                                            </button>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </th>
+                                        <td
+                                            [attr.data-plan]="'pricingPage.payg' | transloco"
+                                            class="pricing-price-cell whitespace-nowrap border-b border-zinc-200/60 px-3 py-3 text-right font-mono tabular-nums text-zinc-700 dark:border-zinc-800/70 dark:text-zinc-300"
+                                        >
+                                            {{ getPaygPrice(feature) }}
+                                        </td>
+                                        @for (plan of comparePlans(); track trackByPlan($index, plan); let last = $last) {
+                                            @let pct = getFeatureSavingsPercent(feature, plan);
+                                            <td
+                                                [attr.data-plan]="plan.displayName"
+                                                class="pricing-price-cell whitespace-nowrap border-b border-zinc-200/60 px-3 py-3 text-right font-mono tabular-nums dark:border-zinc-800/70"
+                                                [ngClass]="
+                                                    isCurrentPlan(plan)
+                                                        ? 'bg-emerald-50/50 font-semibold text-emerald-800 dark:bg-emerald-950/25 dark:text-emerald-300'
+                                                        : isBestPlan(plan)
+                                                          ? 'bg-zinc-50 font-semibold text-zinc-900 dark:bg-zinc-800/40 dark:text-white'
+                                                          : hasDiscount(feature, plan)
+                                                            ? 'font-semibold text-zinc-900 dark:text-white'
+                                                            : 'text-zinc-600 dark:text-zinc-300'
+                                                "
+                                            >
+                                                <span>{{ getPlanPrice(feature, plan) }}</span>
+                                                @if (last && pct > 0) {
+                                                    <span
+                                                        class="ml-1.5 inline-flex rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
+                                                    >
+                                                        −{{ pct }}%
+                                                    </span>
+                                                }
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (hiddenCount() > 0) {
+                    <div
+                        class="flex items-center justify-center border-t border-zinc-200/80 px-5 py-4 print:hidden dark:border-zinc-800"
+                    >
+                        <button
+                            type="button"
+                            (click)="showAllRows.set(true)"
+                            class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-800 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                        >
+                            <span>{{ 'pricingPage.catalog.showAll' | transloco }}</span>
+                            <span class="tabular-nums text-zinc-500">(+{{ hiddenCount() }})</span>
+                        </button>
+                    </div>
+                }
+            }
+        </section>
+
+        <!-- Native Accessible Pricing FAQ Accordion -->
+        @if (faqItems().length) {
+            <section
+                id="faq"
+                aria-labelledby="pricing-faq-heading"
+                class="pricing-faq scroll-mt-24 space-y-4 print:hidden"
+            >
+                <div class="space-y-1">
+                    <h2
+                        id="pricing-faq-heading"
+                        class="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white"
+                    >
+                        {{ 'pricingPage.faq.title' | transloco }}
+                    </h2>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                        {{ 'pricingPage.faq.subtitle' | transloco }}
+                    </p>
+                </div>
+
+                <div class="space-y-2.5">
+                    @for (item of faqItems(); track item.q) {
+                        <details
+                            class="border border-zinc-200/85 bg-white transition-colors open:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/90 dark:open:border-zinc-700"
+                        >
+                            <summary
+                                class="px-5 py-4 text-sm font-medium text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-900 dark:text-zinc-100 dark:focus-visible:ring-zinc-100"
+                            >
+                                {{ item.q }}
+                            </summary>
+                            <div class="px-5 pb-4 pl-11 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
+                                {{ item.a }}
+                            </div>
+                        </details>
+                    }
+                </div>
+            </section>
+        }
+
+        <!-- Clean Public Footer CTA -->
+        <footer
+            class="flex flex-col items-start justify-between gap-4 rounded-2xl border border-zinc-200/85 bg-white px-6 py-6 sm:flex-row sm:items-center print:hidden dark:border-zinc-800 dark:bg-zinc-900/90"
+        >
+            <div class="space-y-1">
+                <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
+                    {{ 'pricingPage.footer.title' | transloco }}
+                </h2>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                    {{ 'pricingPage.footer.subtitle' | transloco }}
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a
+                    routerLink="/subscription-plans"
+                    class="inline-flex h-10 items-center justify-center rounded-xl border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:hover:bg-zinc-800"
+                >
+                    {{ 'pricingPage.footer.comparePlans' | transloco }}
+                </a>
+                <a
+                    routerLink="/home"
+                    class="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-4 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                >
+                    <span>{{ 'pricingPage.footer.cta' | transloco }}</span>
+                    <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">arrow_forward</mat-icon>
+                </a>
+            </div>
+        </footer>
+    </main>
+</div>

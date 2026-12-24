@@ -4,8 +4,8 @@ WORKDIR /usr/src/app/frontend
 
 COPY frontend/package*.json ./
 
-RUN npm install -g @angular/cli@19.2.18 \
-    && npm install --force
+RUN npm install -g @angular/cli@19.2.25 \
+    && npm ci --no-audit --no-fund
 
 WORKDIR /usr/src/app
 

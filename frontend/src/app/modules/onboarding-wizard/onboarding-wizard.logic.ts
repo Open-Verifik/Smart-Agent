@@ -31,6 +31,7 @@ const EXCLUDED_ROUTE_PREFIXES = [
     '/sign-up',
     '/auth',
     '/public',
+    '/pricing',
     '/forgot-password',
     '/reset-password',
     '/bridge',
@@ -39,6 +40,7 @@ const EXCLUDED_ROUTE_PREFIXES = [
     '/payment-return',
     '/smart-access-callback',
     '/smart-access-preview',
+    '/liveness-3d',
     '/reporte-placa',
     '/informe-vehicular',
     '/smart-monitor/status-check',
@@ -79,6 +81,7 @@ export function isSuperAdminOrImpersonating(
     if (jwtPayload) {
         if (
             Boolean(jwtPayload['superAdminId']) ||
+            Boolean(jwtPayload['personifyId']) ||
             Boolean(jwtPayload['impersonatedBy']) ||
             Boolean(jwtPayload['impersonatorId']) ||
             jwtPayload['isImpersonating'] === true
@@ -457,7 +460,7 @@ const GLOBAL_TIER_SPECS: readonly TierPricingSpec[] = [
             api: '$0.30',
             kyc: '$0.200',
             human: '$0.100',
-            mau: '500 free MAU',
+            mau: '50,000 free MAU',
         },
         smartCheckRate: 0.3,
         kycRate: 0.2,
@@ -475,7 +478,7 @@ const GLOBAL_TIER_SPECS: readonly TierPricingSpec[] = [
             api: '$0.25',
             kyc: '$0.180',
             human: '$0.095',
-            mau: '1,000 free MAU',
+            mau: '50,000 free MAU',
         },
         smartCheckRate: 0.25,
         kycRate: 0.18,
@@ -493,7 +496,7 @@ const GLOBAL_TIER_SPECS: readonly TierPricingSpec[] = [
             api: '$0.20',
             kyc: '$0.155',
             human: '$0.085',
-            mau: '2,500 free MAU',
+            mau: '50,000 free MAU',
         },
         smartCheckRate: 0.2,
         kycRate: 0.155,
@@ -511,7 +514,7 @@ const GLOBAL_TIER_SPECS: readonly TierPricingSpec[] = [
             api: '$0.15',
             kyc: '$0.130',
             human: '$0.075',
-            mau: '5,000 free MAU',
+            mau: '50,000 free MAU',
         },
         smartCheckRate: 0.15,
         kycRate: 0.13,
@@ -529,7 +532,7 @@ const GLOBAL_TIER_SPECS: readonly TierPricingSpec[] = [
             api: '$0.10',
             kyc: '$0.105',
             human: '$0.070',
-            mau: '10,000 free MAU',
+            mau: '50,000 free MAU',
         },
         smartCheckRate: 0.1,
         kycRate: 0.105,

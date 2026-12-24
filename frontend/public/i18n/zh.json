@@ -189,7 +189,14 @@
         "smart_links_projects": "Smart Links",
         "smart_links_projects_subtitle": "统一认证链接、二维码与 AI 交接",
         "smart_reports": "SmartReports",
-        "smart_reports_subtitle": "PDF 构建器、模板与批量报告"
+        "smart_reports_subtitle": "PDF 构建器、模板与批量报告",
+        "smart_fleet_live_demo_subtitle": "交互式 2D/3D 验证工作室",
+        "review_queue": "审核队列",
+        "review_queue_subtitle": "待人工 KYC 审核与未结工单",
+        "smart_enroll_section_documents": "文档与 OCR",
+        "smart_enroll_section_developers": "演示与开发者",
+        "smart_enroll_section_biometrics": "生物识别目录",
+        "pricing": "定价与方案对比"
     },
     "smartBatchLanding": {
         "authRequiredTitle": "需要登录",
@@ -299,7 +306,24 @@
         "importError_createFailed": "The template could not be created. Nothing was left half-done; try again.",
         "exportTemplate": "Export template",
         "exportDone": "Template exported.",
-        "exportFailed": "The template could not be exported."
+        "exportFailed": "The template could not be exported.",
+        "searchPlaceholder": "按名称、ID、国家或端点搜索...",
+        "activeStatus": "启用",
+        "filterAllCountries": "所有国家",
+        "filterVerifikDefault": "Verifik Default",
+        "filterPdfBuilder": "PDF Builder",
+        "modeVerifikDefault": "Verifik Default",
+        "modePdfBuilder": "PDF Builder",
+        "colConfiguration": "配置",
+        "colTemplate": "模板",
+        "colMode": "模式",
+        "colEndpoints": "端点",
+        "openBtn": "打开",
+        "moreActions": "更多操作",
+        "copyId": "复制 ID",
+        "updatedLabel": "更新于",
+        "presetsSectionTitle": "即用模板",
+        "presetsSectionDesc": "一键预览并克隆的预配置流程。"
     },
     "visitaGuide": {
         "brand": "VISITA",
@@ -625,6 +649,19 @@
         "paramFieldSelectPlaceholder": "请选择",
         "inputValuePlaceholder": "输入值",
         "paramFieldVin": "VIN",
+        "paramFieldFirstSurname": "第一姓氏",
+        "paramFieldSecondSurname": "第二姓氏",
+        "paramFieldFirstName": "名",
+        "paramFieldLastName": "姓",
+        "paramFieldProcessNumber": "案件编号",
+        "paramFieldCity": "城市",
+        "paramFieldCountry": "国家",
+        "paramFieldLanguage": "语言",
+        "paramFieldIncludeFormer": "包含前PEP",
+        "paramFieldDateFormatHint": "格式：{{format}}",
+        "paramFieldUsedBy": "用于：{{endpoints}}",
+        "paramFieldYes": "是",
+        "paramFieldNo": "否",
         "resultsAllHint": "正在显示全部 {{count}} 个数据源：{{ok}} 个成功，{{failed}} 个失败。",
         "resultStatusOk": "成功",
         "resultStatusFailed": "失败",
@@ -1154,7 +1191,31 @@
         "templateDeleteDialogMessage": "“{{name}}”将被永久删除。已生成的报告不会受到影响，但此模板删除后无法恢复。",
         "templateDeleted": "模板已删除。",
         "templateDeleteFailed": "无法删除模板",
-        "defaultReportTitle": "报告模板"
+        "defaultReportTitle": "报告模板",
+        "simpleModeToggleLabel": "查询构建模式",
+        "simpleModeTab": "简易模式",
+        "advancedModeTab": "高级流程",
+        "simpleUseCaseHeading": "1. 查询用途",
+        "simpleTierHeading": "2. 报告级别",
+        "simpleSourcesCount": "{{count}} 个数据源",
+        "simpleCustomizeBlocks": "自定义包含模块（可选）",
+        "simpleCustomizeBlocksHint": "添加或移除数据源分组，查询将自动串联。",
+        "simpleCustomBadge": "自定义",
+        "simpleBlockBase": "基础",
+        "simpleAddIndividual": "添加单个查询",
+        "simpleOpenAdvanced": "打开可视化流程编辑器（高级）",
+        "simpleSummaryTitle": "报告摘要",
+        "simpleNoneSelected": "未选择数据源",
+        "simpleEstPerConsult": "每次查询预估",
+        "simpleInputsTitle": "本报告所需输入字段",
+        "simpleOnlyAsksFor": "仅需输入：{{fields}}",
+        "simpleExtraInputWarning": "额外字段：{{field}}（来自 {{endpoint}}）",
+        "simpleUseIdOnlyVersion": "使用仅证件号版本",
+        "simpleRemoveEndpoint": "移除",
+        "simpleIncludesTitle": "报告包含内容",
+        "simpleReportLanguage": "报告语言",
+        "simplePreviewSample": "使用示例数据预览（免费）",
+        "optionalInputFields": "可选参数（{{count}}）"
     },
     "smartBatchSystemPresets": {
         "cloning": "正在复制模板预设...",
@@ -1921,8 +1982,6 @@
             "title": "探索并获取积分",
             "subtitle": "完成这些任务以验证您的集成、测试我们的 API 并获得奖励。每完成一项任务可赚取 $1.00 USD（总计高达 $12.00 USD）。奖励将记入您的账户余额中。",
             "progressBar": "清单进度：已完成 {{completed}} / {{total}} 项任务",
-            "pendingApproval": "（{{amount}} USD 待批准）",
-            "activated": "（{{amount}} USD 余额已激活）",
             "verify": "验证",
             "verifying": "正在检查...",
             "completed": "已完成",
@@ -2002,7 +2061,9 @@
                 "completedCount": "已完成 ({{count}})",
                 "milestoneReached": "{{value}}% 里程碑",
                 "allDoneTitle": "全部任务已完成",
-                "allDoneBody": "您已完成整个清单，奖励即将发放。"
+                "allDoneBody": "您已完成整个清单，奖励即将发放。",
+                "rewardPending": "待批准",
+                "rewardActive": "已计入余额"
             },
             "statusLabels": {
                 "NOT_STARTED": "未开始",
@@ -2189,6 +2250,12 @@
             "step4Desc": "Smart Scan 用于文档提取，状态检查用于 API 健康监控，事件用于服务警报，Smart Reduce 用于图像优化。",
             "step5Title": "积分和计费",
             "step5Desc": "管理您的订阅并添加积分。按验证付费，无需固定订阅。"
+        },
+        "attention": {
+            "title": "需要关注",
+            "pendingReviews": "{{count}} 条人工审核",
+            "openTickets": "{{count}} 个待处理工单",
+            "lowCredits": "余额偏低: ${{amount}}"
         }
     },
     "humanAuthnProjects": {
@@ -7154,7 +7221,9 @@
                 "client_exists_email": "此邮箱已属于一个 Verifik 账户。请使用其他邮箱。",
                 "client_exists_phone": "此电话号码已属于一个 Verifik 账户。请使用其他号码。"
             },
-            "view_plans": "查看 SmartCheck 方案"
+            "view_plans": "查看 SmartCheck 方案",
+            "modal_desc": "配置成员身份信息、角色权限和工作区访问权限。",
+            "member": "成员信息"
         },
         "plans": " Plans",
         "notifications": {
@@ -7843,7 +7912,8 @@
             "invalidEmail": "无效的电子邮件地址",
             "invalidPhone": "无效的电话号码",
             "otpRecentlySent": "刚刚已发送验证码。请稍候再请求新的验证码。",
-            "otpExpired": "此验证码已过期。请重新获取。"
+            "otpExpired": "此验证码已过期。请重新获取。",
+            "otpAlreadySentEnterCode": "我们刚刚已发送验证码。请在下方输入以继续。"
         },
         "passkey": {
             "cta": "使用通行密钥登录",
@@ -8356,7 +8426,65 @@
         "sms": "短信",
         "support": "优先支持",
         "supportVIP": "VIP支持",
-        "whiteLabel": "白标"
+        "whiteLabel": "白标",
+        "categories": {
+            "AntiSpoofing": "防伪检测",
+            "OCR": "证件 OCR",
+            "Search": "搜索",
+            "aml": "反洗钱与制裁",
+            "apiRequest": "API 请求",
+            "apiRequestParent": "API 请求",
+            "autodata": "车辆数据",
+            "background_check": "背景调查",
+            "biometrics": "生物识别",
+            "business": "企业核验",
+            "certificates": "证明文件",
+            "communication": "通信服务",
+            "company": "企业工商登记",
+            "covid": "健康与疫苗",
+            "credits": "积分余额",
+            "data_sheet": "数据表",
+            "document": "证件核验",
+            "driver": "驾驶员记录",
+            "education_verification": "学历验证",
+            "email": "邮箱验证",
+            "faceRecognition": "人脸识别",
+            "faceVerification": "人脸比对",
+            "finance": "金融与税务",
+            "general": "常规",
+            "health": "健康与社保",
+            "identity": "身份核验",
+            "identity_verification": "身份核验",
+            "judicial": "司法记录",
+            "kyb": "KYB 企业核验",
+            "kyc": "KYC 身份核验",
+            "legal": "法律与法院",
+            "liveness": "活体检测",
+            "look_ups": "查询与目录",
+            "messaging": "消息与验证码",
+            "military": "兵役记录",
+            "other": "其他服务",
+            "passwordlessLogin": "无密码登录",
+            "payments": "支付与银行",
+            "pep": "PEP 与关注名单",
+            "professional_license": "专业执照",
+            "projects": "项目",
+            "sanctions": "制裁名单",
+            "smartAccess": "SmartAccess",
+            "smartBusiness": "SmartBusiness",
+            "smartCheck": "SmartCheck",
+            "smartEnroll": "SmartEnroll",
+            "smartFleet": "SmartFleet",
+            "smartLinks": "SmartLinks",
+            "smartScan": "SmartScan",
+            "solutions": "解决方案",
+            "transit": "交通与车辆",
+            "vehicle": "车辆核验",
+            "verification": "核验",
+            "voting": "选民登记",
+            "webhooks": "Webhooks",
+            "zelf": "HumanID 与生物识别证明"
+        }
     },
     "subscriptionPlans": {
         "badge": "订阅计划",
@@ -8887,7 +9015,8 @@
             "liveDemoBadge": "交互式 2D/3D",
             "liveDemoTitle": "网约车与物流 HumanID 实时演示",
             "liveDemoSubtitle": "探索波哥大零存储生物特征班次核验、冒充拦截与自适应 KYC 投资回报。",
-            "liveDemoCta": "启动实时演示"
+            "liveDemoCta": "启动实时演示",
+            "configureMonitoring": "配置监控"
         },
         "countries": {
             "co": "哥伦比亚",
@@ -9090,7 +9219,15 @@
             "statusCompliant": "可派单",
             "statusExpiring": "30天内到期",
             "statusGrounded": "已拦截",
-            "statusUnchecked": "未核验"
+            "statusUnchecked": "未核验",
+            "emptyAll": "添加您的第一辆车或驾驶员以开始监控",
+            "emptyHint": "持续跟踪强制保险、技术检验、驾驶证和交通罚款。",
+            "sortLabel": "排序",
+            "sortDefault": "排序：默认",
+            "sortRisk": "排序：最高风险",
+            "sortIdentifier": "排序：标识符 (A-Z)",
+            "sortAlerts": "排序：警报最多",
+            "sortChecked": "排序：最近检查"
         },
         "detail": {
             "tab": {
@@ -9120,7 +9257,8 @@
             "pdfsTitle": "Generated PDFs",
             "pdfsSubtitle": "The latest reports for this vehicle, single or bulk.",
             "pdfsEmpty": "No PDFs yet. Generate them from the vehicle list.",
-            "pdfsNoTemplate": "Report"
+            "pdfsNoTemplate": "Report",
+            "assignedDrivers": "已分配驾驶员"
         },
         "rules": {
             "title": "监控规则",
@@ -9273,7 +9411,18 @@
             "blueprintsLastMileBody": "持续监控车辆和驾驶员交通罚款变更，避免运营车辆被扣留。",
             "blueprintsExecutiveTitle": "企业级全量合规",
             "blueprintsExecutiveBody": "覆盖全量车辆与驾驶员，支持实时 Webhook 调度拦截与邮件告警。",
-            "thresholdDaysDriverLicense": "驾驶证在 N 天内到期时提醒"
+            "thresholdDaysDriverLicense": "驾驶证在 N 天内到期时提醒",
+            "configureByTarget": "按目标配置",
+            "blueprintsRecommended": "推荐",
+            "blueprintsRideHailingDesc": "每周自动检查强制保险 (SOAT)、技术检验 (RTM)、交通罚款与驾驶证（提前 30 天提醒）。",
+            "blueprintsLastMileDesc": "每周检查 SOAT 与 RTM（提前 15 天提醒），并持续监控车辆与驾驶员新增罚款以防配送中断。",
+            "blueprintsExecutiveDesc": "涵盖 SOAT、RTM、驾驶证及每月所有权与理赔审计的全面车辆与驾驶员合规监控。",
+            "scopeAssetOrDriver": "单个车辆或驾驶员",
+            "scopeGroup": "车队分组",
+            "scopeFleetAll": "整个车队",
+            "pickAssetOrDriverHint": "针对特定车辆或驾驶员",
+            "pickGroupAllHint": "分组内所有车辆与驾驶员",
+            "pickFleetAllHint": "所有车辆与驾驶员 ({{count}})"
         },
         "alerts": {
             "title": "告警",
@@ -9324,7 +9473,11 @@
             "type_license_expiring": "驾驶证即将到期",
             "type_license_expired": "驾驶证已过期",
             "type_new_driver_fine": "新增驾驶员罚款",
-            "type_driver_fine_amount_changed": "驾驶员罚款金额变化"
+            "type_driver_fine_amount_changed": "驾驶员罚款金额变化",
+            "filterSeverity": "严重级别",
+            "emptyHint": "当监控规则检测到证件即将到期、新增交通罚款或合规状态变化时，警报将自动显示在此处。",
+            "emptyConfigureRules": "配置监控规则",
+            "emptyAddAsset": "添加车辆或驾驶员"
         },
         "flow": {
             "caption": "Three steps: add vehicles, choose what to watch, then review alerts.",
@@ -9443,6 +9596,58 @@
             "empty": "暂无驾驶员。添加一位驾驶员以开始监控驾照与罚款。",
             "searchPlaceholder": "姓名、证件号码或分组",
             "unlockedHint": "该驾驶员可用的持续监控项："
+        },
+        "drawer": {
+            "vehicleSubtitle": "通过车牌号或 VIN 注册车辆以进行持续合规监控。",
+            "driverSubtitle": "注册驾驶员以监控驾驶证有效期和交通罚款。",
+            "useVinInstead": "改用 VIN",
+            "usePlateInstead": "改用车牌号",
+            "normalizedPreview": "标准化结果：",
+            "ownerIdDisclosureTitle": "添加车主证件以解锁完整 SOAT、技术检验与理赔监控",
+            "ownerIdDisclosureHint": "交通罚款查询可选；完整保险、年检与理赔核验必填。",
+            "upcomingCountriesHint": "即将支持：{{countries}}",
+            "driverNameSyncHint": "检查时将与官方驾驶证查询结果核验并同步。",
+            "assignedVehicle": "分配车辆（可选）",
+            "assignedVehiclePlaceholder": "搜索车队车牌或输入自定义车牌",
+            "newGroupInline": "创建分组",
+            "notesPlaceholder": "可选调度备注或班次信息",
+            "capabilitiesTitle": "已解锁的监控能力",
+            "officialNetworkLabel": "官方交通核验网络",
+            "addOwnerIdChip": "添加车主证件",
+            "runInitialCheckLabel": "保存后立即运行首次合规检查",
+            "runInitialCheckHint": "保存后立即触发适用的已启用监控规则。",
+            "duplicatePlateWarning": "车牌 {{plate}} 已存在于您的车队中。",
+            "duplicateDriverWarning": "持有此证件的驾驶员（{{name}}）已存在于您的车队中。",
+            "duplicateExistsError": "该车辆或驾驶员已存在于您的车队中。",
+            "errorPlateMin": "请输入至少 4 个字符的有效车牌号。",
+            "errorVinMin": "请输入至少 5 个字符的有效 VIN。",
+            "errorOwnerDocRequired": "请输入车主证件号码（至少 4 个字符）。",
+            "errorDocumentTypeRequired": "请选择证件类型。",
+            "errorDriverNameRequired": "请输入驾驶员姓名。",
+            "errorDocumentNumberMin": "请输入至少 4 个字符的有效证件号码。"
+        },
+        "importModal": {
+            "title": "批量导入车队资产",
+            "subtitle": "上传电子表格或 CSV，一次性导入多辆车辆或多位驾驶员。",
+            "entityLabel": "导入类型",
+            "downloadVehiclesTemplate": "车辆 CSV 模板",
+            "downloadDriversTemplate": "驾驶员 CSV 模板",
+            "dropzoneCta": "点击选择文件或拖拽文件到此处",
+            "dropzoneHintVehicles": "支持 .csv、.xlsx 和 .jsonl 文件",
+            "dropzoneHintDrivers": "支持 .csv 和 .jsonl 文件",
+            "driverFormatNotice": "驾驶员批量导入支持 .csv 和 .jsonl 文件。请先下载驾驶员 CSV 模板。",
+            "unsupportedFile": "不支持的文件类型。请选择 .csv、.xlsx 或 .jsonl 文件。",
+            "previewTitle": "预览（前 5 行）",
+            "totalRowsCount": "{{count}} 行",
+            "validRowsCount": "{{count}} 条有效",
+            "invalidRowsCount": "{{count}} 条异常",
+            "xlsxServerNote": "点击导入后，Excel (.xlsx) 文件将在服务端进行校验与解析。",
+            "rejectionsSummary": "有 {{count}} 行未能导入",
+            "downloadFailedCsv": "下载失败行 CSV",
+            "importedToast": "已导入 {{imported}} / {{total}} 行",
+            "submitCta": "导入数据",
+            "errorMissingPlateOrVin": "缺少车牌号或 VIN",
+            "errorInvalidJsonLine": "无效的 JSON 行"
         }
     },
     "smart_enroll": {
@@ -9854,7 +10059,14 @@
             "zelf-proof-liveness-active-user": "HumanID 活体检测（活跃用户）",
             "zelf-proof-encrypt-qr": "加密 HumanID QR",
             "zelf-proof-decrypt": "解密 HumanID",
-            "zelf-proof-preview": "预览 HumanID"
+            "zelf-proof-preview": "预览 HumanID",
+            "human-ids": "加密 HumanID",
+            "human-id-encrypt-qr": "加密 HumanID QR",
+            "human-id-active-user": "HumanID 活体检测（活跃用户）",
+            "human-id-decrypt": "解密 HumanID",
+            "human-id-preview": "预览 HumanID",
+            "human-id-liveness-active-user": "HumanID 活体检测（活跃用户）",
+            "human-id-liveness-one-time": "HumanID 单次活体检测"
         },
         "close": "关闭"
     },
@@ -11689,7 +11901,19 @@
             "startingCamera": "正在启动…",
             "photoCaptured": "已拍摄照片",
             "holdStill": "请保持静止…",
-            "alignFace": "请将面部对准取景框"
+            "alignFace": "请将面部对准取景框",
+            "noFace": "请将面部放入椭圆框内",
+            "centerFace": "请将面部对准椭圆框中央",
+            "moveLeft": "请稍微向左移动",
+            "moveRight": "请稍微向右移动",
+            "moveUp": "请稍微向上移动",
+            "moveDown": "请稍微向下移动",
+            "moveCloser": "请靠近一点",
+            "moveBack": "请稍微后退",
+            "cameraBlocked": "摄像头已被阻止",
+            "cameraBlockedHint": "请在浏览器中允许使用摄像头，或上传照片。",
+            "detectionUnavailable": "人脸检测不可用",
+            "tryAgain": "重试"
         }
     },
     "createBatch": {
@@ -13235,7 +13459,12 @@
             "sourceLists": "International lists",
             "sourceInsurance": "Mandatory insurance",
             "sourceVehicle": "Vehicle registry",
-            "sourceCompanies": "Company registry"
+            "sourceCompanies": "Company registry",
+            "status": "状态",
+            "soat": "强制保险",
+            "rtm": "车辆年检",
+            "fines": "交通罚款",
+            "valuation": "估值"
         },
         "density": "排版密度",
         "densityOptions": {
@@ -13283,7 +13512,8 @@
         "blocksHint": "点击下方任意区块即可插入当前页面。",
         "selectedBlockTitle": "已选区块",
         "blockEyebrowPlaceholder": "仅针对此区块的可选顶部标签...",
-        "globalOffHint": "已在上方全局关闭"
+        "globalOffHint": "已在上方全局关闭",
+        "languagePt": "Português"
     },
     "plateReport": {
         "title": "Vehicle report",
@@ -14269,8 +14499,310 @@
             "smartEnrollWebhooks": "SmartEnroll Webhook 与事件文档",
             "smartEnrollSelfHosted": "SmartEnroll 集成与部署指南",
             "documentLivenessScoring": "了解证件活体评分、校准阈值及取证分析原理",
-            "webhooks": "Webhooks 文档"
+            "webhooks": "Webhooks 文档",
+            "smartFleetWebhooks": "SmartFleet 合规 Webhook 文档",
+            "plansAndPricing": "了解 Verifik 方案、统一积分与批量阶梯定价"
         },
         "scoringLabel": "评分与校准"
+    },
+    "projectList": {
+        "searchPlaceholder": "按名称、ID 或团队搜索项目...",
+        "filterAll": "全部",
+        "filterActive": "已启用",
+        "filterDraft": "草稿",
+        "viewCards": "卡片",
+        "viewTable": "表格",
+        "noMatchesTitle": "没有符合筛选条件的项目",
+        "noMatchesSubtitle": "请尝试清空搜索关键词或切换状态与团队筛选。",
+        "clearFilters": "清除筛选",
+        "colProject": "项目",
+        "colStatus": "状态",
+        "colType": "配置",
+        "colTeam": "团队",
+        "colMembers": "成员",
+        "colUpdated": "更新时间",
+        "colActions": "操作",
+        "quickJump": "快速配置",
+        "openLive": "实时链接",
+        "totalCount": "总计",
+        "activeCount": "已启用",
+        "draftCount": "草稿"
+    },
+    "systemDossier": {
+        "optionATitle": "Verifik 默认系统",
+        "optionADesc": "锁定排版、可直接打印的标准报告。只需添加标志、名称与品牌颜色。",
+        "recommendedBadge": "推荐",
+        "optionBTitle": "自定义 PDF 构建器",
+        "optionBDesc": "完整的拖拽画布设计器，支持主题、自定义模块、位置与字体。",
+        "fullControlBadge": "完全控制",
+        "modeSystem": "Verifik 默认",
+        "modeBuilder": "PDF 构建器",
+        "lockedHint": "布局已锁定，确保每份 PDF 排版清晰稳定。",
+        "language": "报告语言",
+        "brandingTitle": "白标品牌",
+        "includedInPlan": "已包含在套餐中",
+        "sandboxFree": "沙盒免费",
+        "perReport": "份报告",
+        "hideVerifikLabel": "隐藏 Verifik 标志并使用我的品牌",
+        "whiteLabelAddonNote": "Starter / 按量付费每份正式报告 +$1.00 USD，预览与付费套餐免费。",
+        "logoLabel": "公司标志",
+        "uploadLogo": "上传标志 (≤ 400 KB)",
+        "removeLogo": "移除",
+        "logoInvalidType": "请使用 PNG、JPG 或 WebP 图片。",
+        "logoTooLarge": "标志大小不得超过 400 KB。",
+        "businessName": "公司名称",
+        "businessNamePlaceholder": "Acme Compliance",
+        "accentColor": "主题色",
+        "contactEmail": "联系邮箱",
+        "contactWhatsapp": "WhatsApp / 电话",
+        "includeTrustScore": "包含 Trust Score 摘要",
+        "insufficientCredits": "余额不足：当前 ${{balance}} USD，使用白标生成此报告需要 ${{required}} USD。",
+        "addCredits": "充值积分",
+        "upgradePlan": "升级套餐",
+        "saveTemplate": "保存",
+        "samplePdf": "示例 PDF",
+        "previewHeader": "锁定报告预览（与最终 PDF 一致）",
+        "sampleBadge": "示例数据",
+        "previewError": "无法生成报告预览，请重试。",
+        "builderBanner": "自定义 PDF 构建器 — 自由拖拽、调整大小并设置样式。",
+        "switchToSystem": "使用 Verifik 默认",
+        "insufficientCreditsToast": "余额不足，无法使用白标品牌生成此报告（+$1.00 USD）。请充值积分或升级套餐。"
+    },
+    "commandPalette": {
+        "open": "打开命令面板",
+        "trigger": "搜索…",
+        "title": "命令面板",
+        "placeholder": "搜索项目、KYC 记录、模板、API 端点、车队、工单…",
+        "searching": "搜索中…",
+        "empty": "无匹配结果",
+        "emptyHint": "尝试输入项目名称、邮箱、电话、模板、车牌或工单编号。",
+        "navigate": "导航",
+        "select": "打开",
+        "hint": "跨已授权模块实时搜索",
+        "openReviewQueue": "打开审核队列",
+        "toggleTheme": "切换浅色 / 深色主题",
+        "toggleThemeHint": "更改 Smart-Agent 外观模式",
+        "groups": {
+            "projects": "项目",
+            "records": "KYC 记录",
+            "templates": "报告模板",
+            "endpoints": "API 端点",
+            "fleet": "车队资产",
+            "tickets": "支持工单",
+            "pages": "页面",
+            "actions": "快捷操作"
+        }
+    },
+    "reviewQueue": {
+        "eyebrow": "核验与支持运营",
+        "shortcutsHint": "J/K 导航 · Enter 打开 · R 刷新",
+        "title": "审核队列",
+        "subtitle": "按 SLA 等待时长排序汇总所有项目的人工 KYC 审核与未结支持工单。",
+        "refresh": "刷新",
+        "searchPlaceholder": "按姓名、邮箱、电话、项目或状态筛选…",
+        "updated": "已更新",
+        "partialError": "部分队列加载失败：{{sources}}。当前显示可用项目。",
+        "emptyTitle": "全部处理完成",
+        "emptySubtitle": "没有符合当前筛选条件的待处理项。",
+        "justNow": "刚刚",
+        "review": "审核",
+        "kpis": {
+            "all": "待处理总数",
+            "slaRisk": "SLA 风险"
+        },
+        "types": {
+            "kyc": "KYC 审核",
+            "ticket": "工单"
+        },
+        "columns": {
+            "case": "案例",
+            "project": "项目 / 类型",
+            "sla": "等待 / SLA",
+            "submitted": "提交时间",
+            "action": "操作"
+        },
+        "bar": {
+            "back": "返回审核队列",
+            "position": "{{current}} / {{total}}",
+            "prev": "上一条",
+            "next": "下一条"
+        }
+    },
+    "pricingPage": {
+        "badge": "公开价目表 · 无需销售沟通",
+        "title": "每一次核验，价格透明公开。",
+        "subtitle": "按量付费与 Smart 方案横向对比，覆盖官方名录、OCR、生物活体、KYB 与车队核验。Sandbox 永久 $0.00。",
+        "language": "语言",
+        "billingInterval": "计费周期",
+        "managePlan": "管理方案",
+        "openConsole": "打开控制台",
+        "getStarted": "立即开始",
+        "choosePlan": "选择方案",
+        "startPayg": "充值额度",
+        "currentPlanLabel": "当前方案",
+        "current": "当前",
+        "active": "生效中",
+        "bestValue": "最划算",
+        "payg": "按量付费",
+        "paygHint": "无月度承诺",
+        "listRate": "目录标准价",
+        "includedReqs": "次/月 额度",
+        "estAt": "预估于",
+        "print": "打印 / PDF",
+        "otherCategory": "其他",
+        "plansFallback": "正在显示缓存概要，请刷新以获取实时方案。",
+        "nav": {
+            "plans": "方案",
+            "productRates": "产品费率",
+            "apiCatalog": "API 目录",
+            "faq": "常见问题"
+        },
+        "kpi": {
+            "endpoints": "在线接口",
+            "countries": "覆盖国家",
+            "sandbox": "Sandbox 测试",
+            "validity": "充值有效期"
+        },
+        "estimator": {
+            "title": "估算月度费用",
+            "subtitle": "拖动月调用量滑块，自动高亮总成本最低的 Smart 方案。",
+            "sliderLabel": "预估月度请求量",
+            "recommended": "总成本最低"
+        },
+        "catalog": {
+            "title": "实时 API 价目表",
+            "subtitle": "来自公开目录的实时单价，横向对比全部 Smart 订阅方案。",
+            "searchPlaceholder": "按接口名称、国家、代码或路径搜索...",
+            "allCountries": "全部国家",
+            "allCategories": "全部分类",
+            "clear": "清除",
+            "endpointsLabel": "个接口",
+            "endpointCol": "接口",
+            "showAll": "显示全部接口",
+            "empty": "没有符合筛选条件的接口。",
+            "error": "暂时无法加载实时价格，请稍后重试。"
+        },
+        "footer": {
+            "title": "几分钟内开始核验",
+            "subtitle": "Sandbox 免费测试，随时切换方案，掌握生物隐私控制权。",
+            "comparePlans": "打开方案管理",
+            "cta": "开始接入"
+        },
+        "pillars": {
+            "oneBalanceTitle": "一个余额，全产品通用",
+            "oneBalanceBody": "SmartCheck、SmartEnroll、SmartBusiness、SmartAccess、SmartFleet 与 HumanID 共用同一钱包。",
+            "payCompletedTitle": "仅按完成核验计费",
+            "payCompletedBody": "放弃会话与最多 3 次模糊重拍均为 $0.00，Sandbox 永久免费。",
+            "privacyTitle": "默认隐私优先",
+            "privacyBody": "HumanID 默认不存储任何人脸模板，仅在您主动开启 1:N 存储时生效。"
+        },
+        "featureParityNote": "全部方案解锁相同接口与模块 — 更高方案仅降低单价并提升包含额度。",
+        "saveVsPayg": "节省",
+        "blendedRate": "折合单价",
+        "copied": "已复制",
+        "copyPath": "复制接口路径",
+        "copyJsonFeed": "JSON 数据源",
+        "jsonFeedCopied": "已复制公开 JSON 地址",
+        "sortedAnnouncement": "已按以下方式排序:",
+        "ascending": "升序",
+        "descending": "降序",
+        "mode": {
+            "volume": "月度调用量",
+            "stack": "单次流程估算"
+        },
+        "stack": {
+            "title": "组合您的核验流程",
+            "subtitle": "勾选模块，实时查看按量付费与各 Smart 方案的单次完成总价。",
+            "perCheck": "/次",
+            "modules": {
+                "ocr": "证件 OCR（Scan Agent）",
+                "liveness": "HumanID 活体检测",
+                "faceCompare": "1:1 人脸比对",
+                "govId": "官方证件查询（51+ 国家）",
+                "aml": "全球 AML 与 PEP 筛查",
+                "emailOtp": "邮箱 OTP"
+            }
+        },
+        "faq": {
+            "title": "定价常见问题",
+            "subtitle": "直接透明，无隐藏条款。",
+            "items": [
+                {
+                    "q": "需要联系销售或签年约吗？",
+                    "a": "不需要。可直接在 Sandbox（$0.00）测试，并在控制台随时按量充值或切换 Smart 方案。"
+                },
+                {
+                    "q": "未用完的额度会怎样？",
+                    "a": "充值额度有效期为 12 个月，且全产品通用，不会锁定在单一模块。"
+                },
+                {
+                    "q": "失败、放弃或模糊重拍会扣费吗？",
+                    "a": "不会。仅对已完成核验计费，每次会话包含最多 3 次免费图像质量重拍。"
+                },
+                {
+                    "q": "高阶方案会锁定功能吗？",
+                    "a": "不会。全部方案均开放完整接口与模块，更高方案仅降低单价。"
+                },
+                {
+                    "q": "默认会存储人脸生物信息吗？",
+                    "a": "不会。HumanID 默认无状态加密核验，不存储人脸模板。"
+                }
+            ]
+        }
+    },
+    "smartAccessPromo": {
+        "dismiss": "关闭 SmartAccess 提示",
+        "eyebrow": "SmartAccess",
+        "title": "人每月免费登录",
+        "subtitle": "每月前 {{people}} 人使用通行密钥、魔法链接和单点登录的费用为 $0。需要证明登录的是真人时，可以加上 HumanID。",
+        "pointEveryPlan": "适用于所有套餐，包括按量付费",
+        "pointExtra": "超过 {{people}} 人后，每多一人每月 {{price}}，Smart 套餐更低",
+        "pointCodes": "邮件、短信和 WhatsApp 验证码从您的额度中扣费",
+        "cta": {
+            "setup": "设置 SmartAccess",
+            "plans": "比较套餐"
+        },
+        "humanId": {
+            "heading": "HumanID 登录的两种付费方式",
+            "subheading": "每个项目选择一种，可随时切换。",
+            "recommended": "推荐",
+            "activeUser": {
+                "name": "按活跃用户",
+                "unit": "每人 / 月",
+                "body": "每人每月一个价格，HumanID 验证次数不限。"
+            },
+            "perCheck": {
+                "name": "按次验证",
+                "unit": "每次验证",
+                "body": "每完成一次验证付费一次。适合每月只登录一两次的用户。"
+            }
+        },
+        "example": {
+            "title": "示例：{{people}} 人每月登录 {{signIns}} 次，按量付费",
+            "note": "在这个例子中，按活跃用户每月节省 {{amount}}。每人每月验证 {{equalAt}} 次时两种方式价格相同，从第 {{cheaperFrom}} 次验证起，所有套餐都是按活跃用户更便宜。"
+        },
+        "plans": {
+            "title": "Smart 套餐 HumanID 最高优惠 {{percent}}%",
+            "subtitle": "所有套餐都保留 {{people}} 人的免费额度，同时降低 HumanID 的两种价格和超出部分的每人价格，月费还会以额度返还，可用于任何产品。",
+            "colPlan": "套餐",
+            "colHumanIdDiscount": "HumanID 折扣",
+            "colActiveUser": "按活跃用户 / 月",
+            "colPerCheck": "按次验证",
+            "colExtraPeople": "超过 {{people}} 人后每人",
+            "payg": "按量付费",
+            "off": "优惠 {{percent}}%",
+            "listPrice": "标准价",
+            "footnote": "价格以美元计。Smart Starter 使用按量付费价格。沙盒和演示登录免费。"
+        },
+        "headline": {
+            "freePeople": "SmartAccess 在所有套餐中每月 {{people}} 人免费",
+            "feeBack": "套餐月费以额度返还"
+        },
+        "card": {
+            "perActiveUser": "/ 活跃用户·月",
+            "perCheck": "/ 次验证",
+            "freePeople": "人每月免费使用 SmartAccess",
+            "extraPeople": "之后每人 {{price}}"
+        }
     }
 }

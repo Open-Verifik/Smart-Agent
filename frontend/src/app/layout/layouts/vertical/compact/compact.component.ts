@@ -22,6 +22,7 @@ import { SandboxNoticeStripComponent } from 'app/layout/common/account-strips/sa
 import { ProductionModeToggleComponent } from 'app/layout/common/account-strips/production-mode-toggle.component';
 import { LayoutFooterComponent } from 'app/layout/common/layout-footer/layout-footer.component';
 import { NotificationBellComponent } from 'app/layout/common/notification-bell/notification-bell.component';
+import { SearchComponent } from 'app/layout/common/search/search.component';
 import { SupportNavButtonComponent } from 'app/layout/common/support-nav-button/support-nav-button.component';
 import { UserComponent } from 'app/layout/common/user/user.component';
 import { VerifikSeasonalLogoComponent } from 'app/layout/common/seasonal-logo/seasonal-logo.component';
@@ -42,6 +43,7 @@ import { Subject, takeUntil } from 'rxjs';
         // MessagesComponent,
         // NotificationsComponent,
         UserComponent,
+        SearchComponent,
         NotificationBellComponent,
         SupportNavButtonComponent,
         RouterOutlet,

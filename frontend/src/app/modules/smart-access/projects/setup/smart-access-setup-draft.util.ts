@@ -1,3 +1,5 @@
+import { normalizeHumanIdBilling } from '../smart-access-billing.util';
+
 export type WizardProgress = {
     currentStep: number;
     lastStep: number;
@@ -100,10 +102,12 @@ export const safeLoginSettings = (raw: unknown): Record<string, unknown> => {
         : 600;
     const settings: Record<string, unknown> = {
         allowDirectHumanIdInput: !!src['allowDirectHumanIdInput'],
+        ...(typeof src['humanId'] === 'boolean' ? { humanId: src['humanId'] } : {}),
         allowPasskeys: !!src['allowPasskeys'],
         email: !!src['email'],
         emailGateway,
         faceLiveness: !!src['faceLiveness'],
+        humanIdBilling: normalizeHumanIdBilling(src['humanIdBilling']),
         magicLink: !!src['magicLink'],
         magicLinkSameBrowser: src['magicLinkSameBrowser'] !== false,
         magicLinkTtlSeconds,
@@ -146,6 +150,7 @@ export const safeSecurity = (raw: unknown): Record<string, unknown> | null => {
         apiUrl: source === 'API' || !apiUrl || isHttpUrl(apiUrl) ? apiUrl : '',
         source,
         strategy: `${src['strategy'] ?? ''}` === 'none' ? 'none' : 'whitelist',
+        ...(Array.isArray(src['linkedProjects']) ? { linkedProjects: src['linkedProjects'] } : {}),
     };
 };
 

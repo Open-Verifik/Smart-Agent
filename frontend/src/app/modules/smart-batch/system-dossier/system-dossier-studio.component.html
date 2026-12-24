@@ -1,0 +1,303 @@
+<div class="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)]" data-testid="system-dossier-studio">
+    <!-- Left compact locked settings panel -->
+    <aside class="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-3.5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <!-- Mode Switch Pill -->
+        <div class="flex flex-col gap-1.5">
+            <div class="grid grid-cols-2 rounded-xl border border-zinc-200 bg-zinc-100 p-1 dark:border-zinc-700 dark:bg-zinc-800" role="tablist">
+                <button
+                    type="button"
+                    role="tab"
+                    [attr.aria-selected]="true"
+                    class="rounded-lg bg-zinc-950 px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm transition dark:bg-white dark:text-zinc-950"
+                    data-testid="mode-pill-system"
+                >
+                    {{ t('systemDossier.modeSystem') }}
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    [attr.aria-selected]="false"
+                    class="cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-zinc-600 transition hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+                    data-testid="mode-pill-builder"
+                    (click)="modeSwitch.emit('builder')"
+                >
+                    {{ t('systemDossier.modeBuilder') }}
+                </button>
+            </div>
+            <p class="text-[11px] leading-snug text-zinc-500 dark:text-zinc-400">
+                {{ t('systemDossier.lockedHint') }}
+            </p>
+        </div>
+
+        <!-- Language -->
+        <div class="flex items-center justify-between border-t border-zinc-100 pt-3 dark:border-zinc-800">
+            <span class="text-xs font-semibold text-zinc-800 dark:text-zinc-200">{{ t('systemDossier.language') }}</span>
+            <div class="inline-flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 dark:border-zinc-700 dark:bg-zinc-800">
+                <button
+                    type="button"
+                    class="rounded-md px-2.5 py-1 text-xs font-semibold transition"
+                    [ngClass]="
+                        language() === 'es'
+                            ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
+                            : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
+                    "
+                    (click)="languageChange.emit('es')"
+                >
+                    ES
+                </button>
+                <button
+                    type="button"
+                    class="rounded-md px-2.5 py-1 text-xs font-semibold transition"
+                    [ngClass]="
+                        language() === 'en'
+                            ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
+                            : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
+                    "
+                    (click)="languageChange.emit('en')"
+                >
+                    EN
+                </button>
+            </div>
+        </div>
+
+        <!-- White-label Branding -->
+        <div class="flex flex-col gap-3 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-zinc-800 dark:text-zinc-200">{{ t('systemDossier.brandingTitle') }}</span>
+                @if (entitlement().included) {
+                    <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
+                        {{ t('systemDossier.includedInPlan') }}
+                    </span>
+                } @else if (entitlement().isSandbox) {
+                    <span class="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
+                        {{ t('systemDossier.sandboxFree') }}
+                    </span>
+                } @else {
+                    <span class="rounded-full border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                        +$1.00 USD / {{ t('systemDossier.perReport') }}
+                    </span>
+                }
+            </div>
+
+            <!-- Hide Verifik Branding toggle -->
+            <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 p-2.5 dark:border-zinc-700 dark:bg-zinc-800/60">
+                <input
+                    type="checkbox"
+                    class="mt-0.5 h-4 w-4 rounded border-zinc-300 text-zinc-950 focus:ring-zinc-900"
+                    [ngModel]="branding().hideVerifikBranding"
+                    (ngModelChange)="patchBranding({ hideVerifikBranding: $event })"
+                    data-testid="toggle-hide-verifik"
+                />
+                <span class="flex-1 text-xs leading-snug text-zinc-800 dark:text-zinc-200">
+                    <span class="font-semibold">{{ t('systemDossier.hideVerifikLabel') }}</span>
+                    @if (showWhiteLabelPriceTag()) {
+                        <span class="mt-0.5 block text-[11px] text-zinc-500 dark:text-zinc-400">
+                            {{ t('systemDossier.whiteLabelAddonNote') }}
+                        </span>
+                    }
+                </span>
+            </label>
+
+            <!-- Logo Upload -->
+            <div class="flex flex-col gap-1.5">
+                <label class="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">{{ t('systemDossier.logoLabel') }}</label>
+                <div class="flex items-center gap-2">
+                    @if (branding().logoUrl) {
+                        <div class="flex h-11 w-24 items-center justify-center overflow-hidden rounded-lg border border-zinc-200 bg-white p-1">
+                            <img [src]="branding().logoUrl" alt="Logo" class="max-h-9 max-w-full object-contain" />
+                        </div>
+                        <button
+                            type="button"
+                            class="inline-flex h-8 items-center rounded-lg border border-zinc-200 px-2.5 text-[11px] font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                            (click)="removeLogo()"
+                        >
+                            {{ t('systemDossier.removeLogo') }}
+                        </button>
+                    } @else {
+                        <label class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-dashed border-zinc-300 bg-zinc-50 px-3 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200">
+                            <mat-icon class="!h-4 !w-4 !text-[16px]">upload</mat-icon>
+                            <span>{{ t('systemDossier.uploadLogo') }}</span>
+                            <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" (change)="onLogoSelected($event)" />
+                        </label>
+                    }
+                </div>
+                @if (logoError()) {
+                    <p class="text-[11px] text-red-600 dark:text-red-400">{{ logoError() }}</p>
+                }
+            </div>
+
+            <!-- Business Name -->
+            <div class="flex flex-col gap-1">
+                <label class="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">{{ t('systemDossier.businessName') }}</label>
+                <input
+                    type="text"
+                    maxlength="120"
+                    class="h-9 rounded-xl border border-zinc-200 bg-white px-3 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                    [ngModel]="branding().businessName"
+                    (ngModelChange)="patchBranding({ businessName: $event })"
+                    [placeholder]="t('systemDossier.businessNamePlaceholder')"
+                />
+            </div>
+
+            <!-- Accent Color -->
+            <div class="flex flex-col gap-1">
+                <label class="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">{{ t('systemDossier.accentColor') }}</label>
+                <div class="flex items-center gap-2">
+                    <input
+                        type="color"
+                        class="h-9 w-11 cursor-pointer rounded-lg border border-zinc-200 bg-white p-0.5 dark:border-zinc-700 dark:bg-zinc-800"
+                        [ngModel]="branding().brandColor"
+                        (ngModelChange)="onBrandColorInput($event)"
+                    />
+                    <input
+                        type="text"
+                        maxlength="7"
+                        class="h-9 flex-1 rounded-xl border border-zinc-200 bg-white px-3 font-mono text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                        [ngModel]="branding().brandColor"
+                        (ngModelChange)="onBrandColorInput($event)"
+                    />
+                </div>
+            </div>
+
+            <!-- Contact Email / WhatsApp -->
+            <div class="grid grid-cols-1 gap-2">
+                <div class="flex flex-col gap-1">
+                    <label class="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">{{ t('systemDossier.contactEmail') }}</label>
+                    <input
+                        type="email"
+                        maxlength="160"
+                        class="h-9 rounded-xl border border-zinc-200 bg-white px-3 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                        [ngModel]="branding().contactEmail"
+                        (ngModelChange)="patchBranding({ contactEmail: $event })"
+                        placeholder="compliance@company.com"
+                    />
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">{{ t('systemDossier.contactWhatsapp') }}</label>
+                    <input
+                        type="text"
+                        maxlength="60"
+                        class="h-9 rounded-xl border border-zinc-200 bg-white px-3 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                        [ngModel]="branding().contactWhatsapp"
+                        (ngModelChange)="patchBranding({ contactWhatsapp: $event })"
+                        placeholder="+57 300 000 0000"
+                    />
+                </div>
+            </div>
+
+            <!-- Trust Score toggle -->
+            <label class="flex cursor-pointer items-center gap-2 border-t border-zinc-100 pt-2.5 text-xs text-zinc-700 dark:border-zinc-800 dark:text-zinc-300">
+                <input
+                    type="checkbox"
+                    class="h-4 w-4 rounded border-zinc-300 text-zinc-950 focus:ring-zinc-900"
+                    [ngModel]="branding().includeTrustScore"
+                    (ngModelChange)="patchBranding({ includeTrustScore: $event })"
+                />
+                <span>{{ t('systemDossier.includeTrustScore') }}</span>
+            </label>
+        </div>
+
+        <!-- Session Balance Pre-Flight Warning -->
+        @if (hasInsufficientCredits()) {
+            <div
+                class="flex flex-col gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+                data-testid="insufficient-credits-banner"
+            >
+                <div class="flex items-start gap-2">
+                    <mat-icon class="!h-4 !w-4 shrink-0 !text-[16px] text-amber-700 dark:text-amber-300">account_balance_wallet</mat-icon>
+                    <span>
+                        {{
+                            t('systemDossier.insufficientCredits', {
+                                balance: sessionCredits().toFixed(2),
+                                required: requiredLiveCreditsUsd().toFixed(2),
+                            })
+                        }}
+                    </span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <a
+                        routerLink="/add-credits"
+                        class="inline-flex h-8 items-center rounded-lg bg-zinc-950 px-3 text-[11px] font-semibold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950"
+                    >
+                        {{ t('systemDossier.addCredits') }}
+                    </a>
+                    <a
+                        routerLink="/add-credits"
+                        class="inline-flex h-8 items-center rounded-lg border border-amber-400 bg-white px-3 text-[11px] font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-transparent dark:text-amber-200"
+                    >
+                        {{ t('systemDossier.upgradePlan') }}
+                    </a>
+                </div>
+            </div>
+        }
+
+        <!-- Actions -->
+        <div class="flex flex-col gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+            <button
+                type="button"
+                class="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-4 text-xs font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                [disabled]="hasInsufficientCredits()"
+                (click)="onContinueClick()"
+                data-testid="system-dossier-continue"
+            >
+                <span>{{ t('visitaGuide.continue') }}</span>
+                <mat-icon class="!h-4 !w-4 !text-[16px]">arrow_forward</mat-icon>
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+                <button
+                    type="button"
+                    class="inline-flex h-9 items-center justify-center gap-1 rounded-xl border border-zinc-200 bg-white px-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                    [disabled]="saving()"
+                    (click)="saveRequested.emit()"
+                >
+                    <mat-icon class="!h-4 !w-4 !text-[15px]">save</mat-icon>
+                    <span>{{ t('systemDossier.saveTemplate') }}</span>
+                </button>
+                <button
+                    type="button"
+                    class="inline-flex h-9 items-center justify-center gap-1 rounded-xl border border-zinc-200 bg-white px-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                    [disabled]="downloadingSample()"
+                    (click)="downloadSampleRequested.emit()"
+                >
+                    <mat-icon class="!h-4 !w-4 !text-[15px]">picture_as_pdf</mat-icon>
+                    <span>{{ t('systemDossier.samplePdf') }}</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Right live read-only dossier preview -->
+    <section class="flex min-h-[70vh] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950">
+        <div class="flex items-center justify-between border-b border-zinc-200 bg-white px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="flex items-center gap-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                <mat-icon class="!h-4 !w-4 !text-[16px] text-zinc-500">lock</mat-icon>
+                <span>{{ t('systemDossier.previewHeader') }}</span>
+                @if (isSimulated()) {
+                    <span class="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                        {{ t('systemDossier.sampleBadge') }}
+                    </span>
+                }
+            </div>
+            @if (previewLoading()) {
+                <mat-spinner diameter="16" />
+            }
+        </div>
+        @if (previewError()) {
+            <div class="flex flex-1 items-center justify-center p-6 text-xs text-red-600 dark:text-red-400">
+                {{ previewError() }}
+            </div>
+        } @else if (trustedPreviewHtml()) {
+            <iframe
+                class="min-h-[68vh] w-full flex-1 border-0 bg-zinc-100"
+                sandbox=""
+                [srcdoc]="trustedPreviewHtml()"
+                title="System Dossier Preview"
+                data-testid="system-dossier-preview-iframe"
+            ></iframe>
+        } @else {
+            <div class="flex flex-1 items-center justify-center p-6 text-xs text-zinc-500">
+                <mat-spinner diameter="22" />
+            </div>
+        }
+    </section>
+</div>

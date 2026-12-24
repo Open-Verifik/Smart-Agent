@@ -153,6 +153,7 @@ export interface ReportTextRoleStyle {
 /** Per-parameter cell inside a keyValueGrid / card / table. */
 export interface ReportKeyOverride {
     label?: string;
+    labels?: { es?: string; en?: string; pt?: string };
     /**
      * @deprecated Text typed over a value by older builds. Ignored by the sheet and
      * the PDF, and dropped on save: values always come from the query.
@@ -196,6 +197,7 @@ export interface ReportSection {
     order: number;
     dataPath?: string;
     label?: string;
+    labels?: { es?: string; en?: string; pt?: string };
     /** Name shown in the layers panel and jump picker. PDF jumps still use `id`. */
     layerName?: string;
     staticContent?: string;
@@ -338,6 +340,35 @@ export interface ReportEmailDelivery {
     errorMessage?: string;
 }
 
+export type ReportRenderMode = 'builder' | 'system_dossier';
+
+export interface SystemReportBranding {
+    logoUrl: string;
+    businessName: string;
+    brandColor: string;
+    contactEmail: string;
+    contactWhatsapp: string;
+    hideVerifikBranding: boolean;
+    includeTrustScore: boolean;
+}
+
+export interface WhiteLabelEntitlement {
+    included: boolean;
+    addonUsd: number;
+    baseAddonUsd?: number;
+    isSandbox: boolean;
+}
+
+export const defaultSystemBranding = (): SystemReportBranding => ({
+    logoUrl: '',
+    businessName: '',
+    brandColor: '#0c0a08',
+    contactEmail: '',
+    contactWhatsapp: '',
+    hideVerifikBranding: false,
+    includeTrustScore: true,
+});
+
 export interface SmartReportTemplate {
     _id?: string;
     name: string;
@@ -374,6 +405,10 @@ export interface SmartReportTemplate {
      */
     /** PR 760 theme id. Omitted or null on templates built from free shapes. */
     reportTheme?: ReportThemeId | ReportThemePayload | null;
+    /** Option A (`system_dossier`) locked layout vs Option B (`builder`) drag-and-drop canvas. */
+    renderMode?: ReportRenderMode;
+    systemBranding?: SystemReportBranding | null;
+    language?: 'es' | 'en' | 'pt';
     themeTokens?: ReportThemeTokens;
     /**
      * `percent` (default) or `unit`. Mirrors `scoreSettings.format` on the wire
@@ -567,6 +602,9 @@ export const TEMPLATE_WRITE_KEYS = [
     'batchConfiguration',
     'logo',
     'reportTheme',
+    'renderMode',
+    'systemBranding',
+    'language',
     'themeTokens',
     'scoreScale',
     'scoreSettings',
@@ -608,6 +646,7 @@ export const SECTION_ALLOWED_KEYS = new Set([
     'order',
     'dataPath',
     'label',
+    'labels',
     'layerName',
     'staticContent',
     'columns',
@@ -1156,10 +1195,40 @@ export class SmartReportService {
      * The template travels in the body so an unsaved draft can be previewed, and
      * the response is raw HTML for an iframe rather than a section view model.
      */
+    getBrandingEntitlement(): Observable<WhiteLabelEntitlement> {
+        return this._httpClient
+            .get<{ data: WhiteLabelEntitlement }>(`${environment.apiUrl}/v2/smart-report-templates/branding-entitlement`)
+            .pipe(map((res) => res.data));
+    }
+
+    /**
+     * Render preview HTML plus optional white-label entitlement metadata in one call.
+     */
+    previewHtmlWithMeta(
+        template: Partial<SmartReportTemplate>,
+        sampleData: SampleReportData,
+        options?: { preview?: boolean; language?: 'en' | 'es' | 'pt' }
+    ): Observable<{ html: string; whiteLabel?: WhiteLabelEntitlement }> {
+        const clean = sanitizeTemplateForApi(template, 'create') as Record<string, unknown>;
+        delete clean['scoreSettings'];
+        const payload: Record<string, unknown> = {
+            ...clean,
+            ...(options?.language ? { language: options.language } : {}),
+            sampleData,
+            ...(options?.preview === false ? { preview: false } : {}),
+        };
+        return this._httpClient
+            .post<{ data: { html: string; whiteLabel?: WhiteLabelEntitlement } }>(
+                `${environment.apiUrl}/v2/smart-report-templates/preview-html`,
+                payload
+            )
+            .pipe(map((res) => res.data));
+    }
+
     previewHtml(
         template: Partial<SmartReportTemplate>,
         sampleData: SampleReportData,
-        options?: { preview?: boolean }
+        options?: { preview?: boolean; language?: 'en' | 'es' | 'pt' }
     ): Observable<string> {
         const scoreSettings = template.scoreSettings
             ? { ...template.scoreSettings, format: template.scoreScale ?? template.scoreSettings.format }
@@ -1168,6 +1237,10 @@ export class SmartReportService {
         // and `scoreScale` (`percent` by default). See report-score-api.adapter.ts.
         const clean = sanitizeTemplateForApi(template, 'create') as Record<string, unknown>;
         delete clean['scoreSettings'];
+        const resolvedLocale =
+            options?.language ??
+            extractReportThemeConfig(template.reportTheme, template.themeTokens, scoreSettings, template.scoreScale)
+                .tokens.locale;
         const payload: Record<string, unknown> = {
             ...clean,
             ...verificationRequestFields({
@@ -1176,12 +1249,8 @@ export class SmartReportService {
                 scoreSettings,
                 structuredTheme: true,
             }),
-            sampleData: ensureVerificationSample(
-                sampleData,
-                scoreSettings,
-                extractReportThemeConfig(template.reportTheme, template.themeTokens, scoreSettings, template.scoreScale).tokens
-                    .locale
-            ),
+            ...(resolvedLocale ? { language: resolvedLocale } : {}),
+            sampleData: ensureVerificationSample(sampleData, scoreSettings, resolvedLocale),
             ...(options?.preview === false ? { preview: false } : {}),
         };
         const execute = (body: Record<string, unknown>) =>
@@ -1300,17 +1369,17 @@ export class SmartReportService {
      */
     downloadTemplateSample(
         id: string,
-        body: { sampleData: SampleReportData; printHtml?: string } & VerificationRequestInput
+        body: { sampleData: SampleReportData; printHtml?: string; language?: 'en' | 'es' | 'pt' } & VerificationRequestInput
     ): Observable<Blob> {
+        const resolvedLocale =
+            body.language ??
+            extractReportThemeConfig(body.theme, body.themeTokens, body.scoreSettings).tokens.locale;
         return this._httpClient.post(
             `${environment.apiUrl}/v2/smart-report-templates/${id}/download-sample`,
             {
                 printHtml: body.printHtml,
-                sampleData: ensureVerificationSample(
-                    body.sampleData,
-                    body.scoreSettings,
-                    extractReportThemeConfig(body.theme, body.themeTokens, body.scoreSettings).tokens.locale
-                ),
+                ...(resolvedLocale ? { language: resolvedLocale } : {}),
+                sampleData: ensureVerificationSample(body.sampleData, body.scoreSettings, resolvedLocale),
                 ...verificationRequestFields(body),
             },
             { responseType: 'blob' }
@@ -1372,12 +1441,18 @@ export class SmartReportService {
 
     generateReport(
         id: string,
-        options?: { engine?: 'pdfkit' | 'puppeteer'; rowIndex?: number; printHtml?: string } & VerificationRequestInput
+        options?: {
+            engine?: 'pdfkit' | 'puppeteer';
+            rowIndex?: number;
+            printHtml?: string;
+            language?: 'en' | 'es' | 'pt';
+        } & VerificationRequestInput
     ): Observable<{ data: SmartReport; pdf: { buffer: string; size: number } }> {
         const body: Record<string, unknown> = { ...verificationRequestFields(options ?? {}) };
         if (options?.engine) body['engine'] = options.engine;
         if (options?.rowIndex != null) body['rowIndex'] = options.rowIndex;
         if (options?.printHtml) body['printHtml'] = options.printHtml;
+        if (options?.language) body['language'] = options.language;
         return this._httpClient.post<{
             data: SmartReport;
             pdf: { buffer: string; size: number };

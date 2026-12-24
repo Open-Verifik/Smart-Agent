@@ -1,6 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, computed, effect, ElementRef, inject, OnInit, signal, ViewChild, ViewEncapsulation } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import {
+    Component,
+    computed,
+    DestroyRef,
+    effect,
+    inject,
+    OnInit,
+    signal,
+    ViewEncapsulation,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -8,40 +17,39 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { firstValueFrom } from 'rxjs';
+import { SmartReportService } from 'app/modules/smart-batch/smart-report.service';
 import {
     FleetCountryChoice,
     getFleetCountryFlag,
-    getFleetCountryPlaceholders,
     mergeFleetCountries,
 } from '../fleet-country.util';
 import { FleetNavComponent } from '../fleet-nav.component';
-import { FleetDialogBackdropTracker, syncModalDialog } from '../fleet-modal-dialog.util';
 import {
     FleetAlert,
     FleetAlertDelivery,
     FleetAsset,
+    FleetAvailableCheck,
     FleetCheckType,
-    FleetSnapshot,
     FleetSavedReport,
+    FleetSnapshot,
     FleetWatchRule,
     savedReportsOf,
     SmartFleetService,
 } from '../smart-fleet.service';
-import { SmartReportService } from 'app/modules/smart-batch/smart-report.service';
-import { firstValueFrom } from 'rxjs';
+import { FleetAssetDrawerComponent, FleetAssetSavedEvent } from './fleet-asset-drawer.component';
+import { findDriversForVehicle, findVehicleForDriver } from './fleet-asset-drawer.util';
 import { fleetReportFileName, pdfBlobFromResponse } from './fleet-vehicle-report.util';
 
 type DetailTab = 'report' | 'pdfs' | 'timeline' | 'alerts' | 'rules' | 'inspect';
 type DispatchStatus = 'compliant' | 'expiring' | 'grounded' | 'unchecked';
 
-/** One rendered row of a snapshot's normalized payload. */
 interface ReportRow {
     labelKey: string;
     value: string;
     variant: 'ok' | 'warning' | 'critical' | 'neutral';
 }
 
-/** A per-check section of the asset report, built from the newest snapshot. */
 interface ReportSection {
     checkType: FleetCheckType | string;
     observedAt?: string;
@@ -58,10 +66,6 @@ interface FieldDef {
 }
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
-
-const DRIVER_DOCUMENT_TYPES = ['CC', 'CE', 'PA', 'PPT'] as const;
-const CO_DOCUMENT_TYPES = ['CC', 'NIT', 'CE', 'TI', 'PA', 'RC'] as const;
-const DRIVER_LICENSE_CATEGORIES = ['A2', 'B1', 'B2', 'C1', 'C2', 'C3'] as const;
 
 const ALERT_TYPE_KEY_OVERRIDES: Record<string, string> = {
     fine_amount_changed: 'smartFleet.alerts.type_comparendo_amount_changed',
@@ -86,10 +90,6 @@ const CRITICAL_STATUS_VALUES = new Set([
 
 const OK_STATUS_VALUES = new Set(['VIGENTE', 'APROBADA', 'ACTIVA', 'ACTIVO']);
 
-/**
- * Fields worth showing per check type, in display order. Supports both flattened fields
- * and `normalized.current.*` structures returned by the backend normalizers.
- */
 const FIELD_MAP: Record<string, FieldDef[]> = {
     soat: [
         { keys: ['policyNumber', 'id'], labelKey: 'smartFleet.field.policyNumber' },
@@ -135,7 +135,6 @@ const FIELD_MAP: Record<string, FieldDef[]> = {
     standalone: true,
     imports: [
         CommonModule,
-        FormsModule,
         TranslocoModule,
         RouterModule,
         MatButtonModule,
@@ -144,39 +143,106 @@ const FIELD_MAP: Record<string, FieldDef[]> = {
         MatProgressSpinnerModule,
         MatSnackBarModule,
         FleetNavComponent,
+        FleetAssetDrawerComponent,
     ],
     templateUrl: './fleet-asset-detail.component.html',
     encapsulation: ViewEncapsulation.None,
+    styles: [
+        `
+            .fleet-detail-tablist {
+                display: flex;
+                flex-wrap: nowrap;
+                align-items: center;
+                gap: 0.25rem;
+                overflow-x: auto;
+                overscroll-behavior-x: contain;
+                scrollbar-width: none;
+            }
+
+            .fleet-detail-tablist::-webkit-scrollbar {
+                display: none;
+            }
+
+            .fleet-detail-tab {
+                position: relative;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.375rem;
+                flex: 0 0 auto;
+                padding: 0.7rem 0.875rem;
+                font-size: 0.8125rem;
+                font-weight: 500;
+                white-space: nowrap;
+                color: rgb(113 113 122);
+                transition: color 150ms ease;
+                cursor: pointer;
+            }
+
+            .fleet-detail-tab::after {
+                content: '';
+                position: absolute;
+                inset-inline: 0.5rem;
+                inset-block-end: 0;
+                block-size: 2px;
+                border-radius: 9999px;
+                background-color: transparent;
+                transition: background-color 150ms ease;
+            }
+
+            .fleet-detail-tab:hover {
+                color: rgb(24 24 27);
+            }
+
+            .fleet-detail-tab[aria-selected='true'] {
+                color: rgb(24 24 27);
+                font-weight: 600;
+            }
+
+            .fleet-detail-tab[aria-selected='true']::after {
+                background-color: #18181b;
+            }
+
+            .dark .fleet-detail-tab {
+                color: rgb(161 161 170);
+            }
+
+            .dark .fleet-detail-tab:hover {
+                color: rgb(250 250 250);
+            }
+
+            .dark .fleet-detail-tab[aria-selected='true'] {
+                color: rgb(255 255 255);
+            }
+
+            .dark .fleet-detail-tab[aria-selected='true']::after {
+                background-color: #fafafa;
+            }
+        `,
+    ],
 })
-export class FleetAssetDetailComponent implements OnInit, AfterViewInit {
+export class FleetAssetDetailComponent implements OnInit {
     private _fleetService = inject(SmartFleetService);
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
     private _transloco = inject(TranslocoService);
     private _snackBar = inject(MatSnackBar);
     private _reports = inject(SmartReportService);
+    private _destroyRef = inject(DestroyRef);
     private _lastSandboxRevision = 0;
-    private _viewReady = signal(false);
-    private _editBackdrop = new FleetDialogBackdropTracker();
-
-    @ViewChild('editAssetDialog') private _editAssetDialog?: ElementRef<HTMLDialogElement>;
 
     assetId = signal<string>('');
     asset = signal<FleetAsset | null>(null);
     snapshots = signal<FleetSnapshot[]>([]);
     alerts = signal<FleetAlert[]>([]);
     rules = signal<FleetWatchRule[]>([]);
+    fleetDirectory = signal<FleetAsset[]>([]);
+    groupNames = signal<string[]>([]);
+    availableChecks = signal<FleetAvailableCheck[]>([]);
+    countryOptions = signal<FleetCountryChoice[]>(mergeFleetCountries([{ code: 'co', available: true }]));
 
     isLoading = signal(false);
     isChecking = signal(false);
-    isSaving = signal(false);
     showEditForm = signal(false);
-    editDraft = signal<FleetAsset>({ country: 'co', type: 'vehicle', ownerDocumentType: 'CC' });
-    countryOptions = signal<FleetCountryChoice[]>(mergeFleetCountries([{ code: 'co', available: true }]));
-
-    readonly coDocumentTypes = CO_DOCUMENT_TYPES;
-    readonly driverDocumentTypes = DRIVER_DOCUMENT_TYPES;
-    readonly driverLicenseCategories = DRIVER_LICENSE_CATEGORIES;
 
     readonly allTabs: DetailTab[] = ['report', 'pdfs', 'timeline', 'alerts', 'rules', 'inspect'];
     activeTab = signal<DetailTab>('report');
@@ -210,6 +276,24 @@ export class FleetAssetDetailComponent implements OnInit, AfterViewInit {
         const raw = this.asset()?.metadata?.['assignedPlate'];
 
         return typeof raw === 'string' && raw.trim() ? raw.trim().toUpperCase() : null;
+    });
+
+    /** Drivers whose `metadata.assignedPlate` matches this vehicle's plate. */
+    linkedDrivers = computed(() => {
+        const current = this.asset();
+
+        if (!current || current.type === 'driver') return [];
+
+        return findDriversForVehicle(current, this.fleetDirectory());
+    });
+
+    /** Fleet vehicle matching this driver's `metadata.assignedPlate` (if in fleet). */
+    linkedVehicle = computed(() => {
+        const current = this.asset();
+
+        if (!current || current.type !== 'driver') return null;
+
+        return findVehicleForDriver(current, this.fleetDirectory());
     });
 
     headerTitle = computed(() => {
@@ -287,27 +371,6 @@ export class FleetAssetDetailComponent implements OnInit, AfterViewInit {
     savedReports = computed(() => savedReportsOf(this.asset()));
     downloadingReport = signal<string | null>(null);
 
-    editPlaceholders = computed(() => getFleetCountryPlaceholders(this.editDraft().country));
-
-    canSaveEdit = computed(() => {
-        const draft = this.editDraft();
-
-        if (draft.type === 'driver') {
-            return Boolean(
-                draft.ownerDocumentType?.trim() &&
-                    draft.ownerDocumentNumber?.trim() &&
-                    draft.nickname?.trim()
-            );
-        }
-
-        return Boolean(draft.plate?.trim() || draft.vin?.trim());
-    });
-
-    /**
-     * Newest snapshot per check type, composed into report sections. Deliberately derived
-     * from the same normalized shape the backend diffs and the PDF renders, so preview and
-     * document cannot drift.
-     */
     report = computed<ReportSection[]>(() => {
         const newest = new Map<string, FleetSnapshot>();
 
@@ -322,7 +385,6 @@ export class FleetAssetDetailComponent implements OnInit, AfterViewInit {
 
     activeRules = computed(() => this.rules().filter((rule) => rule.isActive !== false));
 
-    /** Short human hint for why the next check exists (active rule frequencies). */
     scheduleHint = computed(() => {
         const active = this.activeRules();
 
@@ -408,31 +470,25 @@ export class FleetAssetDetailComponent implements OnInit, AfterViewInit {
                 }
             }
         });
-
-        effect(() => {
-            const ready = this._viewReady();
-            const open = Boolean(this.showEditForm() && this.asset());
-
-            if (!ready) return;
-
-            syncModalDialog(this._editAssetDialog?.nativeElement, open);
-        });
-    }
-
-    ngAfterViewInit(): void {
-        this._viewReady.set(true);
     }
 
     ngOnInit(): void {
-        const id = this._route.snapshot.paramMap.get('id') ?? '';
-
-        this.assetId.set(id);
         this._loadCountries();
-        this._load();
+        this._loadAvailableChecks();
+        this._loadDirectoryAndGroups();
 
-        if (this._route.snapshot.queryParamMap.get('edit') === '1') {
-            this.showEditForm.set(true);
-        }
+        this._route.paramMap
+            .pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe((params) => {
+                const id = params.get('id') ?? '';
+
+                this.assetId.set(id);
+                this.activeTab.set('report');
+                this.showEditForm.set(this._route.snapshot.queryParamMap.get('edit') === '1');
+                if (id) {
+                    this._load();
+                }
+            });
     }
 
     setActiveTab(tab: DetailTab): void {
@@ -469,13 +525,13 @@ export class FleetAssetDetailComponent implements OnInit, AfterViewInit {
     dispatchBadgeClasses(status: DispatchStatus): string {
         switch (status) {
             case 'compliant':
-                return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+                return 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:ring-emerald-800/60';
             case 'expiring':
-                return 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
+                return 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200/80 dark:bg-blue-950/50 dark:text-blue-300 dark:ring-blue-800/60';
             case 'grounded':
-                return 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300';
+                return 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200/80 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-800/60';
             default:
-                return 'bg-stone-100 text-stone-600 dark:bg-gray-800 dark:text-stone-300';
+                return 'bg-zinc-100 text-zinc-600 ring-1 ring-inset ring-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:ring-zinc-700/60';
         }
     }
 
@@ -505,12 +561,6 @@ export class FleetAssetDetailComponent implements OnInit, AfterViewInit {
         }
     }
 
-    driverDocTypeLabel(type: string): string {
-        if (type === 'PPT') return 'PPT';
-
-        return this._transloco.translate(`smartFleet.assets.docType.${type}`);
-    }
-
     alertTitle(alert: FleetAlert): string {
         const key = ALERT_TYPE_KEY_OVERRIDES[alert.type] ?? `smartFleet.alerts.type_${alert.type}`;
         const translated = this._transloco.translate(key);
@@ -526,31 +576,9 @@ export class FleetAssetDetailComponent implements OnInit, AfterViewInit {
         return this._transloco.translate(`smartFleet.countries.${code || 'co'}`);
     }
 
-    countryOptionLabel(option: FleetCountryChoice): string {
-        const base = `${this.getCountryFlag(option.code)} ${this.countryLabel(option.code)}`;
-
-        if (option.available) return base;
-
-        return `${base} - ${this._transloco.translate('smartFleet.assets.comingSoon')}`;
-    }
-
     openEdit(): void {
-        const current = this.asset();
+        if (!this.asset()) return;
 
-        if (!current) return;
-
-        this.editDraft.set({
-            country: current.country || 'co',
-            type: current.type || 'vehicle',
-            plate: current.plate || '',
-            vin: current.vin || '',
-            nickname: current.nickname || '',
-            group: current.group || '',
-            ownerDocumentType: current.ownerDocumentType || (current.type === 'driver' ? 'CC' : ''),
-            ownerDocumentNumber: current.ownerDocumentNumber || '',
-            notes: current.notes || '',
-            metadata: { ...(current.metadata ?? {}) },
-        });
         this.showEditForm.set(true);
     }
 
@@ -558,109 +586,16 @@ export class FleetAssetDetailComponent implements OnInit, AfterViewInit {
         this.showEditForm.set(false);
     }
 
-    onEditDialogNativeClose(): void {
-        if (this.showEditForm()) {
-            this.showEditForm.set(false);
-        }
+    onDrawerSaved(event: FleetAssetSavedEvent): void {
+        this.asset.set(event.asset);
+        this.showEditForm.set(false);
+        this._loadDirectoryAndGroups();
     }
 
-    onEditDialogPointerDown(event: PointerEvent): void {
-        this._editBackdrop.onPointerDown(event, this._editAssetDialog?.nativeElement);
-    }
-
-    onEditDialogPointerUp(event: PointerEvent): void {
-        if (this._editBackdrop.shouldDismissOnPointerUp(event, this._editAssetDialog?.nativeElement)) {
-            this.cancelEdit();
-        }
-    }
-
-    updateEditDraft(field: keyof FleetAsset, value: string): void {
-        this.editDraft.update((draft) => ({ ...draft, [field]: value }));
-    }
-
-    editMetadataString(key: string): string {
-        const val = this.editDraft().metadata?.[key];
-
-        return typeof val === 'string' ? val : '';
-    }
-
-    updateEditMetadata(key: string, value: string): void {
-        this.editDraft.update((draft) => {
-            const nextMeta = { ...(draft.metadata ?? {}) };
-            const trimmed = value.trim();
-
-            if (trimmed) nextMeta[key] = key === 'assignedPlate' ? trimmed.toUpperCase() : trimmed;
-            else delete nextMeta[key];
-
-            return { ...draft, metadata: nextMeta };
-        });
-    }
-
-    setEditCountry(code: string): void {
-        const option = this.countryOptions().find((entry) => entry.code === code);
-
-        if (!option?.available) return;
-
-        this.updateEditDraft('country', code);
-    }
-
-    saveEdit(event?: Event): void {
-        if (event?.currentTarget instanceof HTMLFormElement && !event.currentTarget.checkValidity()) {
-            event.currentTarget.reportValidity();
-            return;
-        }
-
-        if (!this.canSaveEdit() || this.isSaving()) return;
-
-        const draft = this.editDraft();
-        const isDriver = draft.type === 'driver';
-
-        this.isSaving.set(true);
-
-        const payload: Partial<FleetAsset> = isDriver
-            ? {
-                  country: draft.country,
-                  nickname: draft.nickname,
-                  group: draft.group || null,
-                  ownerDocumentType: draft.ownerDocumentType,
-                  ownerDocumentNumber: draft.ownerDocumentNumber,
-                  notes: draft.notes,
-                  metadata: draft.metadata,
-              }
-            : {
-                  country: draft.country,
-                  plate: draft.plate,
-                  vin: draft.vin,
-                  nickname: draft.nickname,
-                  group: draft.group || null,
-                  ownerDocumentType: draft.ownerDocumentType,
-                  ownerDocumentNumber: draft.ownerDocumentNumber,
-                  notes: draft.notes,
-              };
-
-        this._fleetService.updateAsset(this.assetId(), payload).subscribe({
-            next: (response) => {
-                this.isSaving.set(false);
-                this.showEditForm.set(false);
-                this.asset.set(response.data);
-                this._snackBar.open(
-                    this._transloco.translate(
-                        isDriver ? 'smartFleet.drivers.updated' : 'smartFleet.assets.updated'
-                    ),
-                    undefined,
-                    { duration: 3000 }
-                );
-            },
-            error: (err) => {
-                this.isSaving.set(false);
-                console.error('[SmartFleet] updateAsset error', err);
-                this._snackBar.open(
-                    this._transloco.translate('smartFleet.assets.updateFailed'),
-                    undefined,
-                    { duration: 5000 }
-                );
-            },
-        });
+    onGroupCreated(name: string): void {
+        this.groupNames.update((list) =>
+            list.includes(name) ? list : [...list, name].sort((a, b) => a.localeCompare(b))
+        );
     }
 
     private _loadCountries(): void {
@@ -671,6 +606,29 @@ export class FleetAssetDetailComponent implements OnInit, AfterViewInit {
             error: () => {
                 this.countryOptions.set(mergeFleetCountries([{ code: 'co', available: true }]));
             },
+        });
+    }
+
+    private _loadAvailableChecks(): void {
+        this._fleetService.getAvailableChecks('co').subscribe({
+            next: (response) => this.availableChecks.set(response.data?.checks ?? []),
+            error: () => {},
+        });
+    }
+
+    private _loadDirectoryAndGroups(): void {
+        this._fleetService.listAssets(200).subscribe({
+            next: (res) => this.fleetDirectory.set(res.data ?? []),
+            error: () => {},
+        });
+
+        this._fleetService.listGroups().subscribe({
+            next: (res) => {
+                const names = (res.data ?? []).map((g) => g.name).filter(Boolean);
+
+                this.groupNames.set([...new Set(names)].sort((a, b) => a.localeCompare(b)));
+            },
+            error: () => {},
         });
     }
 
@@ -774,24 +732,24 @@ export class FleetAssetDetailComponent implements OnInit, AfterViewInit {
     severityClasses(severity: string): string {
         switch (severity) {
             case 'critical':
-                return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300';
+                return 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200/80 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-800/60';
             case 'warning':
-                return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300';
+                return 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200/80 dark:bg-blue-950/50 dark:text-blue-300 dark:ring-blue-800/60';
             default:
-                return 'bg-stone-100 text-stone-700 dark:bg-gray-800 dark:text-stone-300';
+                return 'bg-zinc-100 text-zinc-700 ring-1 ring-inset ring-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:ring-zinc-700/60';
         }
     }
 
     rowClasses(variant: ReportRow['variant']): string {
         switch (variant) {
             case 'critical':
-                return 'text-red-600 dark:text-red-400';
+                return 'text-rose-600 dark:text-rose-400';
             case 'warning':
-                return 'text-amber-600 dark:text-amber-400';
+                return 'text-blue-600 dark:text-blue-400';
             case 'ok':
                 return 'text-emerald-600 dark:text-emerald-400';
             default:
-                return 'text-stone-900 dark:text-white';
+                return 'text-zinc-900 dark:text-white';
         }
     }
 
@@ -814,13 +772,13 @@ export class FleetAssetDetailComponent implements OnInit, AfterViewInit {
     deliveryClasses(delivery: FleetAlertDelivery): string {
         switch (delivery.status) {
             case 'sent':
-                return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300';
+                return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300';
             case 'failed':
-                return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300';
+                return 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300';
             case 'skipped':
-                return 'bg-stone-100 text-stone-600 dark:bg-gray-800 dark:text-stone-300';
+                return 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300';
             default:
-                return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300';
+                return 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300';
         }
     }
 
@@ -919,10 +877,6 @@ export class FleetAssetDetailComponent implements OnInit, AfterViewInit {
                 if (response.data?.type === 'driver' && this.activeTab() === 'pdfs') {
                     this.activeTab.set('report');
                 }
-
-                if (this.showEditForm() && response.data) {
-                    this.openEdit();
-                }
             },
             error: (err) => {
                 this.isLoading.set(false);
@@ -976,10 +930,6 @@ export class FleetAssetDetailComponent implements OnInit, AfterViewInit {
         });
     }
 
-    /**
-     * Style variants are data-driven: an expired document renders red and a valid one
-     * green, rather than every field looking the same.
-     */
     private _variantForExpiry(value: unknown): ReportRow['variant'] {
         const timestamp = new Date(String(value)).getTime();
 

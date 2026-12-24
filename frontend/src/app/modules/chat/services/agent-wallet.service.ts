@@ -238,6 +238,12 @@ export class AgentWalletService {
             if (encryptionMethod === 'passkey') {
                 privateKey = await this._encryptionService.decryptWithPasskeys();
             } else if (encryptionMethod === 'pin') {
+                const remainingMs = this._encryptionService.getPinLockRemainingMs();
+                if (remainingMs > 0) {
+                    throw new Error(
+                        `Too many PIN attempts. Try again in ${Math.ceil(remainingMs / 1000)} seconds.`,
+                    );
+                }
                 const pin = prompt('Please enter your 6-digit PIN to sign the transaction:');
                 if (pin) privateKey = await this._encryptionService.decryptWithPIN(pin);
             }
@@ -437,7 +443,7 @@ export class AgentWalletService {
                         address,
                         symbol,
                         decimals,
-                        image: 'https://verifik.app/vka-logo.png',
+                        image: 'https://ai.verifik.co/images/logo/logo.svg',
                     },
                 },
             });

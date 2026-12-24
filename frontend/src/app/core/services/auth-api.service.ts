@@ -43,7 +43,7 @@ export interface PhoneValidationResponse {
 
 export interface PhoneValidationValidateRequest {
   otp: string;
-  phoneValidation: string;
+  phoneValidation?: string;
   project: string;
   type: string;
   phone: string;
@@ -105,18 +105,44 @@ export class AuthApiService {
   /**
    * Project Login to get real access token.
    * @param expiresIn Months until expiry (default backend unit). Use 12 for passkey vault JWTs.
+   * @param bearerToken Optional temporary flow token so localStorage is not mutated before exchange succeeds.
    */
-  projectLogin(expiresIn?: number): Observable<AuthTokenResponse> {
+  projectLogin(expiresIn?: number, bearerToken?: string): Observable<AuthTokenResponse> {
     const body = expiresIn && expiresIn > 0 ? { expiresIn } : {};
-    return this._httpWrapper.sendRequest('post', `${this._apiUrl}/v2/auth/project-login`, body);
+    const token = typeof bearerToken === 'string' ? bearerToken.trim() : '';
+    const options =
+      token !== ''
+        ? {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        : {};
+    return this._httpWrapper.sendRequest('post', `${this._apiUrl}/v2/auth/project-login`, body, options);
   }
 
   /**
-   * Get user session data
+   * Get user session data.
+   * Pass `bearerToken` to confirm a handoff before that token is persisted.
    */
-  getSession(): Observable<any> {
-    return this._httpWrapper.sendRequest('post', `${this._apiUrl}/v2/auth/session`, {
-      origin: 'app',
-    });
+  getSession(bearerToken?: string): Observable<any> {
+    const token = typeof bearerToken === 'string' ? bearerToken.trim() : '';
+    const options =
+      token !== ''
+        ? {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        : {};
+
+    return this._httpWrapper.sendRequest(
+      'post',
+      `${this._apiUrl}/v2/auth/session`,
+      {
+        origin: 'app',
+      },
+      options,
+    );
   }
 }

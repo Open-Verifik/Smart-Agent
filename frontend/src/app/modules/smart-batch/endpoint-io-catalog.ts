@@ -512,7 +512,10 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
     },
     "communication_global_email_otp": {
         "inputs": [
-            "email"
+            "project",
+            "validationMethod",
+            "email",
+            "type"
         ],
         "outputs": []
     },
@@ -1872,8 +1875,9 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
     },
     "communication_global_messaging_whatsapp": {
         "inputs": [
+            "phone",
             "countryCode",
-            "phone"
+            "whatsappTemplate"
         ],
         "outputs": []
     },
@@ -2256,8 +2260,8 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
     },
     "communication_messaging_sms": {
         "inputs": [
-            "countryCode",
-            "phone"
+            "phone",
+            "countryCode"
         ],
         "outputs": []
     },
@@ -2544,9 +2548,10 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
     },
     "ocr_scan_gpt": {
         "inputs": [
+            "image",
             "documentType",
-            "country",
-            "image"
+            "backImage",
+            "template"
         ],
         "outputs": []
     },
@@ -4178,6 +4183,166 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
                 "CC"
             ]
         }
+    },
+    "human-ids": {
+        "inputs": [
+            "publicData",
+            "metadata",
+            "faceBase64",
+            "os",
+            "identifier",
+            "requireLiveness",
+            "livenessDetectionPriorCreation",
+            "tolerance",
+            "password",
+            "referenceFaceBase64",
+            "verifierKey"
+        ],
+        "outputs": [
+            "humanID",
+            "ipfs",
+            "storage"
+        ],
+        "inputEnums": {
+            "os": [
+                "DESKTOP",
+                "ANDROID",
+                "IOS"
+            ],
+            "tolerance": [
+                "SOFT",
+                "REGULAR",
+                "HARDENED",
+                "REGULAR_HARD",
+                "REGULAR_SOFT"
+            ]
+        }
+    },
+    "human-id-liveness-one-time": {
+        "inputs": [
+            "publicData",
+            "metadata",
+            "faceBase64",
+            "os",
+            "identifier",
+            "requireLiveness",
+            "livenessDetectionPriorCreation",
+            "tolerance",
+            "password",
+            "referenceFaceBase64",
+            "verifierKey"
+        ],
+        "outputs": [
+            "humanID",
+            "ipfs",
+            "storage"
+        ],
+        "inputEnums": {
+            "os": [
+                "DESKTOP",
+                "ANDROID",
+                "IOS"
+            ],
+            "tolerance": [
+                "SOFT",
+                "REGULAR",
+                "HARDENED",
+                "REGULAR_HARD",
+                "REGULAR_SOFT"
+            ]
+        }
+    },
+    "human-id-active-user": {
+        "inputs": [
+            "publicData",
+            "metadata",
+            "faceBase64",
+            "os",
+            "identifier",
+            "requireLiveness",
+            "livenessDetectionPriorCreation",
+            "tolerance",
+            "password",
+            "referenceFaceBase64",
+            "verifierKey"
+        ],
+        "outputs": [
+            "humanID",
+            "ipfs",
+            "storage"
+        ],
+        "inputEnums": {
+            "os": [
+                "DESKTOP",
+                "ANDROID",
+                "IOS"
+            ],
+            "tolerance": [
+                "SOFT",
+                "REGULAR",
+                "HARDENED",
+                "REGULAR_HARD",
+                "REGULAR_SOFT"
+            ]
+        }
+    },
+    "human-id-encrypt-qr": {
+        "inputs": [
+            "publicData",
+            "metadata",
+            "faceBase64",
+            "os",
+            "identifier",
+            "requireLiveness",
+            "livenessDetectionPriorCreation",
+            "tolerance",
+            "password",
+            "referenceFaceBase64",
+            "verifierKey"
+        ],
+        "outputs": [
+            "humanIDQR",
+            "ipfs",
+            "storage"
+        ],
+        "inputEnums": {
+            "os": [
+                "DESKTOP",
+                "ANDROID",
+                "IOS"
+            ],
+            "tolerance": [
+                "SOFT",
+                "REGULAR",
+                "HARDENED",
+                "REGULAR_HARD",
+                "REGULAR_SOFT"
+            ]
+        }
+    },
+    "human-id-decrypt": {
+        "inputs": [
+            "faceBase64",
+            "os",
+            "humanID",
+            "password",
+            "verifierKey"
+        ],
+        "outputs": [],
+        "inputEnums": {
+            "os": [
+                "DESKTOP",
+                "ANDROID",
+                "IOS"
+            ]
+        }
+    },
+    "human-id-preview": {
+        "inputs": [
+            "humanID",
+            "verifierKey"
+        ],
+        "outputs": []
     },
     "zelf-proofs": {
         "inputs": [
@@ -6150,6 +6315,20 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
                 "CCPA"
             ]
         }
+    },
+    "panama_api_lawyer_idoneidad": {
+        "inputs": [
+            "cedula",
+            "idoneidad",
+            "fullName"
+        ],
+        "outputs": [
+            "cedula",
+            "idoneidad",
+            "fullName",
+            "status",
+            "profession"
+        ]
     },
     "panama_api_pep": {
         "inputs": [

@@ -1,9 +1,9 @@
 <div
-    class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+    class="rounded-xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
 >
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0">
-            <h2 class="text-base font-semibold text-stone-900 dark:text-white">
+            <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
                 <ng-container *ngIf="mode() === 'asset'">{{
                     'smartFleet.rules.boardTitle' | transloco: { plate: plateLabel() }
                 }}</ng-container>
@@ -17,7 +17,7 @@
                     'smartFleet.rules.boardLibraryTitle' | transloco
                 }}</ng-container>
             </h2>
-            <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
+            <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400 sm:text-sm">
                 <ng-container *ngIf="mode() === 'asset'">{{
                     'smartFleet.rules.boardSubtitle' | transloco
                 }}</ng-container>
@@ -36,11 +36,11 @@
                     *ngIf="assetId"
                     routerLink="/smart-fleet/watch-rules"
                     [queryParams]="{ asset: assetId }"
-                    class="rounded-xl px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                    class="rounded-lg px-3 py-1 text-xs font-semibold transition-colors"
                     [ngClass]="
                         mode() === 'asset'
-                            ? 'bg-amber-600 text-white dark:bg-amber-500 dark:text-gray-950'
-                            : 'text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-gray-800'
+                            ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                            : 'border border-zinc-200/90 bg-white text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
                     "
                 >
                     {{ 'smartFleet.rules.scopeAsset' | transloco }}
@@ -49,11 +49,11 @@
                     *ngIf="linkedGroup() as name"
                     routerLink="/smart-fleet/watch-rules"
                     [queryParams]="{ group: name }"
-                    class="rounded-xl px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                    class="rounded-lg px-3 py-1 text-xs font-semibold transition-colors"
                     [ngClass]="
                         mode() === 'group'
-                            ? 'bg-amber-600 text-white dark:bg-amber-500 dark:text-gray-950'
-                            : 'text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-gray-800'
+                            ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                            : 'border border-zinc-200/90 bg-white text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
                     "
                 >
                     {{ 'smartFleet.rules.scopeGroupNamed' | transloco: { name: name } }}
@@ -61,11 +61,11 @@
                 <a
                     routerLink="/smart-fleet/watch-rules"
                     [queryParams]="{ scope: 'fleet' }"
-                    class="rounded-xl px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                    class="rounded-lg px-3 py-1 text-xs font-semibold transition-colors"
                     [ngClass]="
                         mode() === 'fleet'
-                            ? 'bg-amber-600 text-white dark:bg-amber-500 dark:text-gray-950'
-                            : 'text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-gray-800'
+                            ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                            : 'border border-zinc-200/90 bg-white text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
                     "
                 >
                     {{ 'smartFleet.rules.scopeFleet' | transloco }}
@@ -73,34 +73,33 @@
             </div>
         </div>
         <button
-            mat-flat-button
             type="button"
             [disabled]="!canSave()"
             (click)="save()"
-            class="shrink-0 rounded-xl !bg-amber-600 !px-6 !py-2 !text-white hover:!bg-amber-700 disabled:!opacity-50 dark:!bg-amber-500 dark:!text-gray-950 dark:hover:!bg-amber-400"
+            class="fleet-tactile-btn inline-flex min-h-[36px] shrink-0 items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
         >
-            <mat-spinner *ngIf="isSaving()" diameter="18" class="mr-2"></mat-spinner>
-            {{ 'smartFleet.rules.saveBoard' | transloco }}
+            <mat-spinner *ngIf="isSaving()" diameter="14"></mat-spinner>
+            <span>{{ 'smartFleet.rules.saveBoard' | transloco }}</span>
         </button>
     </div>
 
     <div
-        class="mt-4 rounded-xl border border-amber-200/80 bg-amber-50/60 p-3 dark:border-amber-900/50 dark:bg-amber-950/20"
+        class="mt-4 rounded-xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50/80 via-blue-50/50 to-white p-3.5 dark:border-indigo-900/50 dark:from-indigo-950/40 dark:via-slate-900 dark:to-zinc-900"
         *ngIf="!isLoading() && mode() === 'group'"
     >
-        <p class="text-sm font-medium text-stone-900 dark:text-white">
+        <p class="text-xs font-semibold text-zinc-900 dark:text-white">
             {{ 'smartFleet.rules.coversTitle' | transloco: { count: covered().length } }}
         </p>
-        <p class="mt-1 text-xs text-stone-600 dark:text-stone-300" *ngIf="!covered().length">
+        <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-300" *ngIf="!covered().length">
             {{ 'smartFleet.rules.coversEmpty' | transloco }}
         </p>
         <div class="mt-2 flex flex-wrap gap-1.5" *ngIf="covered().length">
             <span
                 *ngFor="let vehicle of covered()"
-                class="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-2 py-1 text-xs font-semibold text-stone-800 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-100"
+                class="inline-flex items-center gap-1 rounded-md border border-zinc-200/90 bg-white px-2 py-0.5 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
                 [class.font-mono]="vehicle.type !== 'driver'"
             >
-                <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-stone-500 dark:text-stone-400">
+                <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-zinc-500 dark:text-zinc-400">
                     {{ vehicle.type === 'driver' ? 'badge' : 'directions_car' }}
                 </mat-icon>
                 {{ assetShortLabel(vehicle) }}
@@ -109,27 +108,27 @@
     </div>
 
     <div
-        class="mt-4 rounded-xl border border-stone-200 bg-stone-50 p-3 dark:border-gray-800 dark:bg-gray-950/40"
+        class="mt-4 rounded-xl border border-zinc-200/85 bg-zinc-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/40"
         *ngIf="!isLoading() && mode() === 'asset' && inherited().length"
     >
-        <p class="text-sm font-medium text-stone-900 dark:text-white">
+        <p class="text-xs font-semibold text-zinc-900 dark:text-white">
             {{ 'smartFleet.rules.inheritedTitle' | transloco: { group: asset()?.group } }}
         </p>
-        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">{{ 'smartFleet.rules.inheritedHint' | transloco }}</p>
+        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{{ 'smartFleet.rules.inheritedHint' | transloco }}</p>
         <ul class="mt-2 flex flex-col gap-1.5">
-            <li *ngFor="let rule of inherited()" class="flex flex-wrap items-center gap-2 text-sm text-stone-700 dark:text-stone-200">
-                <span>{{ 'smartFleet.checkType.' + rule.checkType | transloco }}</span>
+            <li *ngFor="let rule of inherited()" class="flex flex-wrap items-center gap-2 text-xs text-zinc-700 dark:text-zinc-200">
+                <span class="font-medium">{{ 'smartFleet.checkType.' + rule.checkType | transloco }}</span>
                 <span
-                    class="rounded-lg px-2 py-0.5 text-[11px] font-medium"
+                    class="rounded-md px-2 py-0.5 text-[11px] font-medium"
                     [ngClass]="
                         checkAssetTypeForType(rule.checkType) === 'driver'
-                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
-                            : 'bg-stone-200/70 text-stone-700 dark:bg-gray-800 dark:text-stone-300'
+                            ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300'
+                            : 'bg-zinc-200/70 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
                     "
                 >
                     {{ assetTypeLabelKey(checkAssetTypeForType(rule.checkType)) | transloco }}
                 </span>
-                <span class="text-stone-500 dark:text-stone-400">
+                <span class="text-zinc-500 dark:text-zinc-400">
                     · {{ 'smartFleet.frequency.' + (rule.frequency || 'weekly') | transloco }}
                 </span>
             </li>
@@ -137,17 +136,18 @@
     </div>
 
     <div class="mt-5 flex flex-col gap-3" *ngIf="isLoading()">
-        <div class="fleet-skeleton h-28 w-full rounded-2xl"></div>
-        <div class="fleet-skeleton h-40 w-full rounded-2xl"></div>
+        <div class="fleet-skeleton h-28 w-full rounded-xl"></div>
+        <div class="fleet-skeleton h-40 w-full rounded-xl"></div>
     </div>
 
     <div class="mt-5 flex flex-col gap-5" *ngIf="!isLoading()">
-        <section class="rounded-2xl border border-stone-200 bg-stone-50 p-4 dark:border-gray-800 dark:bg-gray-950/40">
-            <h3 class="text-sm font-semibold text-stone-900 dark:text-white">
+        <!-- Available checks -->
+        <section class="rounded-xl border border-zinc-200/85 bg-zinc-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/40">
+            <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">
                 {{ 'smartFleet.rules.availableTitle' | transloco }}
             </h3>
-            <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">{{ 'smartFleet.rules.dragHint' | transloco }}</p>
-            <p class="mt-3 text-sm text-stone-500 dark:text-stone-400" *ngIf="!available().length">
+            <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{{ 'smartFleet.rules.dragHint' | transloco }}</p>
+            <p class="mt-3 text-xs text-zinc-500 dark:text-zinc-400" *ngIf="!available().length">
                 {{ 'smartFleet.rules.allAdded' | transloco }}
             </p>
             <div class="mt-3 grid gap-2 sm:grid-cols-2">
@@ -156,19 +156,19 @@
                     type="button"
                     (click)="addCheck(check)"
                     [disabled]="!isReady(check)"
-                    class="flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white p-3 text-left transition-colors hover:border-amber-400/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-amber-500/60"
+                    class="flex items-center justify-between gap-3 rounded-xl border border-zinc-200/90 bg-white p-3 text-left transition-colors hover:border-zinc-400 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-500"
                 >
                     <span class="min-w-0">
                         <span class="flex flex-wrap items-center gap-2">
-                            <span class="text-sm font-semibold text-stone-900 dark:text-white">{{
+                            <span class="text-sm font-semibold text-zinc-900 dark:text-white">{{
                                 'smartFleet.checkType.' + check.checkType | transloco
                             }}</span>
                             <span
-                                class="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium"
+                                class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium"
                                 [ngClass]="
                                     checkAssetType(check) === 'driver'
-                                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
-                                        : 'bg-stone-100 text-stone-700 dark:bg-gray-800 dark:text-stone-300'
+                                        ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300'
+                                        : 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
                                 "
                             >
                                 <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">
@@ -177,10 +177,10 @@
                                 {{ assetTypeLabelKey(checkAssetType(check)) | transloco }}
                             </span>
                         </span>
-                        <span class="mt-1 block truncate font-mono text-xs text-stone-500 dark:text-stone-400">{{
-                            endpointLabel(check)
-                        }}</span>
-                        <span class="mt-1 block text-xs text-amber-700 dark:text-amber-300" *ngIf="!isReady(check)">{{
+                        <span class="mt-1 block text-xs text-zinc-500 dark:text-zinc-400">
+                            {{ 'smartFleet.rules.kind_' + check.kind | transloco }}
+                        </span>
+                        <span class="mt-1 block text-xs text-blue-700 dark:text-blue-300" *ngIf="!isReady(check)">{{
                             blockedReason(check)
                         }}</span>
                     </span>
@@ -188,8 +188,8 @@
                         class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold"
                         [ngClass]="
                             isReady(check)
-                                ? 'bg-amber-600 text-white dark:bg-amber-500 dark:text-gray-950'
-                                : 'bg-stone-200 text-stone-500 dark:bg-gray-800 dark:text-stone-400'
+                                ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                                : 'bg-zinc-200 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'
                         "
                         >{{ 'smartFleet.rules.addCheck' | transloco }}</span
                     >
@@ -197,28 +197,34 @@
             </div>
         </section>
 
-        <section class="rounded-2xl border border-amber-200/80 bg-amber-50/30 p-4 dark:border-amber-900/40 dark:bg-amber-950/15">
-            <h3 class="text-sm font-semibold text-stone-900 dark:text-white">
+        <!-- Monitored checks (monochrome container, zero yellow dropzone) -->
+        <section class="rounded-xl border border-zinc-200/85 bg-zinc-50/40 p-4 dark:border-zinc-800 dark:bg-zinc-950/30">
+            <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">
                 {{ 'smartFleet.rules.monitoredTitle' | transloco }}
             </h3>
-            <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">{{ 'smartFleet.rules.dropHint' | transloco }}</p>
+            <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{{ 'smartFleet.rules.dropHint' | transloco }}</p>
             <label
-                class="mt-3 flex flex-wrap items-center gap-2 text-xs text-stone-600 dark:text-stone-300"
+                class="mt-3 flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300"
                 *ngIf="mode() !== 'asset' && testPool().length"
             >
                 <span>{{ 'smartFleet.rules.testOn' | transloco }}</span>
-                <select
-                    class="rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white"
-                    [ngModel]="testAssetId()"
-                    (ngModelChange)="testAssetId.set($event)"
-                >
-                    <option *ngFor="let vehicle of testPool()" [value]="vehicle._id">
-                        {{ assetLabel(vehicle) }}
-                    </option>
-                </select>
+                <div class="relative">
+                    <select
+                        class="fleet-select rounded-lg border border-zinc-200/90 bg-white py-1.5 pl-2.5 pr-8 text-xs font-medium text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                        [ngModel]="testAssetId()"
+                        (ngModelChange)="testAssetId.set($event)"
+                    >
+                        <option *ngFor="let vehicle of testPool()" [value]="vehicle._id">
+                            {{ assetLabel(vehicle) }}
+                        </option>
+                    </select>
+                    <mat-icon class="fleet-select-chevron pointer-events-none absolute right-2 top-1/2 !h-4 !w-4 -translate-y-1/2 !text-[16px] text-zinc-400">
+                        expand_more
+                    </mat-icon>
+                </div>
             </label>
             <p
-                class="mt-2 text-xs text-amber-700 dark:text-amber-300"
+                class="mt-2 text-xs text-blue-700 dark:text-blue-300"
                 *ngIf="mode() !== 'asset' && !testPool().length"
             >
                 {{ 'smartFleet.rules.testNeedVehicle' | transloco }}
@@ -226,26 +232,26 @@
             <div class="mt-3 flex flex-col gap-3">
                 <p
                     *ngIf="!monitored().length"
-                    class="rounded-xl border border-dashed border-amber-300/80 px-3 py-8 text-center text-sm text-stone-500 dark:border-amber-800/60 dark:text-stone-400"
+                    class="rounded-xl border border-dashed border-zinc-300 px-3 py-8 text-center text-xs text-zinc-500 dark:border-zinc-700 dark:text-zinc-400"
                 >
                     {{ 'smartFleet.rules.emptyMonitored' | transloco }}
                 </p>
                 <article
                     *ngFor="let card of monitored()"
-                    class="rounded-2xl border border-stone-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900"
+                    class="rounded-xl border border-zinc-200/90 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
                 >
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
-                                <p class="text-sm font-semibold text-stone-900 dark:text-white">
+                                <p class="text-sm font-semibold text-zinc-900 dark:text-white">
                                     {{ 'smartFleet.checkType.' + card.check.checkType | transloco }}
                                 </p>
                                 <span
-                                    class="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium"
+                                    class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium"
                                     [ngClass]="
                                         checkAssetType(card.check) === 'driver'
-                                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
-                                            : 'bg-stone-100 text-stone-700 dark:bg-gray-800 dark:text-stone-300'
+                                            ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300'
+                                            : 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
                                     "
                                 >
                                     <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">
@@ -254,25 +260,25 @@
                                     {{ assetTypeLabelKey(checkAssetType(card.check)) | transloco }}
                                 </span>
                             </div>
-                            <p class="mt-0.5 truncate font-mono text-xs text-stone-500 dark:text-stone-400">
-                                {{ endpointLabel(card.check) }}
+                            <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                                {{ 'smartFleet.rules.kind_' + card.check.kind | transloco }}
                             </p>
                         </div>
                         <button
                             type="button"
                             (click)="removeCard(card)"
                             [matTooltip]="'smartFleet.rules.removeEndpoint' | transloco"
-                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-red-600 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-500 dark:text-red-400 dark:hover:bg-red-950/40"
+                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-rose-600 transition-colors hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
                         >
-                            <mat-icon class="icon-size-5">delete</mat-icon>
+                            <mat-icon class="!h-4 !w-4 !text-[18px]">delete</mat-icon>
                         </button>
                     </div>
                     <label class="mt-3 flex flex-col gap-1" *ngIf="mode() === 'library'">
-                        <span class="text-xs font-medium uppercase text-stone-500 dark:text-stone-400">{{
+                        <span class="text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{{
                             'smartFleet.rules.assignVehicle' | transloco
                         }}</span>
                         <select
-                            class="rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                            class="fleet-select rounded-lg border border-zinc-200/90 bg-white px-2.5 py-1.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                             [ngModel]="card.assignAssetId"
                             (ngModelChange)="setAssignAsset(card, $event)"
                         >
@@ -281,15 +287,15 @@
                                 {{ assetLabel(vehicle) }}
                             </option>
                         </select>
-                        <span class="text-xs text-stone-500 dark:text-stone-400" *ngIf="!vehiclesFor(card.check).length">{{
+                        <span class="text-xs text-zinc-500 dark:text-zinc-400" *ngIf="!vehiclesFor(card.check).length">{{
                             'smartFleet.rules.assignEmpty' | transloco
                         }}</span>
-                        <span class="text-xs text-stone-500 dark:text-stone-400" *ngIf="vehiclesFor(card.check).length">{{
+                        <span class="text-xs text-zinc-500 dark:text-zinc-400" *ngIf="vehiclesFor(card.check).length">{{
                             'smartFleet.rules.assignVehicleHint' | transloco
                         }}</span>
                     </label>
 
-                    <p class="mt-3 text-xs font-medium uppercase text-stone-500 dark:text-stone-400">
+                    <p class="mt-3 text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                         {{ 'smartFleet.rules.period' | transloco }}
                     </p>
                     <div class="mt-2 flex flex-wrap gap-1.5">
@@ -297,18 +303,18 @@
                             *ngFor="let frequency of frequencies"
                             type="button"
                             (click)="setFrequency(card, frequency)"
-                            class="rounded-xl px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                            class="rounded-lg px-3 py-1 text-xs font-semibold transition-colors"
                             [ngClass]="
                                 card.frequency === frequency
-                                    ? 'bg-amber-600 text-white dark:bg-amber-500 dark:text-gray-950'
-                                    : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-300 dark:hover:bg-gray-800'
+                                    ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                                    : 'border border-zinc-200/90 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800'
                             "
                         >
                             {{ 'smartFleet.frequency.' + frequency | transloco }}
                         </button>
                     </div>
                     <label class="mt-2 flex flex-col gap-1" *ngIf="card.frequency === 'custom'">
-                        <span class="text-xs text-stone-500 dark:text-stone-400">{{
+                        <span class="text-xs text-zinc-500 dark:text-zinc-400">{{
                             'smartFleet.rules.intervalDaysLabel' | transloco
                         }}</span>
                         <input
@@ -317,11 +323,11 @@
                             max="90"
                             [ngModel]="card.intervalDays"
                             (ngModelChange)="setIntervalDays(card, $event)"
-                            class="rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                            class="rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                         />
                     </label>
                     <label class="mt-2 flex flex-col gap-1" *ngIf="card.check.kind === 'threshold'">
-                        <span class="text-xs text-stone-500 dark:text-stone-400">{{
+                        <span class="text-xs text-zinc-500 dark:text-zinc-400">{{
                             thresholdLabelKey(card.check.checkType) | transloco
                         }}</span>
                         <input
@@ -330,11 +336,11 @@
                             max="365"
                             [ngModel]="card.thresholdDays"
                             (ngModelChange)="setThresholdDays(card, $event)"
-                            class="rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                            class="rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                         />
                     </label>
 
-                    <p class="mt-3 text-xs font-medium uppercase text-stone-500 dark:text-stone-400">
+                    <p class="mt-3 text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                         {{ 'smartFleet.rules.notifyVia' | transloco }}
                     </p>
                     <div class="mt-2 flex flex-wrap gap-2">
@@ -342,15 +348,15 @@
                             *ngFor="let channel of channelOptions"
                             type="button"
                             (click)="toggleChannel(card, channel)"
-                            class="inline-flex items-center gap-2.5 rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                            class="inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors"
                             [ngClass]="
                                 card.channels.includes(channel)
-                                    ? 'border-amber-600 bg-amber-600 text-white dark:border-amber-500 dark:bg-amber-500 dark:text-gray-950'
-                                    : 'border-stone-200 bg-white text-stone-800 hover:border-stone-300 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-100'
+                                    ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
+                                    : 'border-zinc-200/90 bg-white text-zinc-700 hover:border-zinc-300 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200'
                             "
                         >
                             <span
-                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
+                                class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md"
                                 [ngClass]="channelTone(channel, card.channels.includes(channel))"
                             >
                                 <fleet-channel-icon [channel]="channel" />
@@ -359,7 +365,7 @@
                         </button>
                     </div>
                     <label class="mt-2 flex flex-col gap-1" *ngIf="card.channels.includes('email')">
-                        <span class="text-xs text-stone-500 dark:text-stone-400">{{
+                        <span class="text-xs text-zinc-500 dark:text-zinc-400">{{
                             'smartFleet.rules.emailRecipients' | transloco
                         }}</span>
                         <input
@@ -367,11 +373,11 @@
                             [ngModel]="card.emailRecipients"
                             (ngModelChange)="setEmail(card, $event)"
                             placeholder="ops@company.com"
-                            class="rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                            class="rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                         />
                     </label>
                     <label class="mt-2 flex flex-col gap-1" *ngIf="card.channels.includes('sms')">
-                        <span class="text-xs text-stone-500 dark:text-stone-400">{{
+                        <span class="text-xs text-zinc-500 dark:text-zinc-400">{{
                             'smartFleet.rules.smsRecipients' | transloco
                         }}</span>
                         <input
@@ -379,11 +385,11 @@
                             [ngModel]="card.smsRecipients"
                             (ngModelChange)="setSms(card, $event)"
                             placeholder="+573001112233"
-                            class="rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                            class="rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                         />
                     </label>
                     <label class="mt-2 flex flex-col gap-1" *ngIf="card.channels.includes('whatsapp')">
-                        <span class="text-xs text-stone-500 dark:text-stone-400">{{
+                        <span class="text-xs text-zinc-500 dark:text-zinc-400">{{
                             'smartFleet.rules.whatsappRecipients' | transloco
                         }}</span>
                         <input
@@ -391,19 +397,20 @@
                             [ngModel]="card.whatsappRecipients"
                             (ngModelChange)="setWhatsapp(card, $event)"
                             placeholder="+573001112233"
-                            class="rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                            class="rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                         />
                     </label>
                     <label class="mt-2 flex flex-col gap-1" *ngIf="card.channels.includes('webhook')">
-                        <span class="text-xs text-stone-500 dark:text-stone-400">{{
-                            'smartFleet.rules.webhookUrl' | transloco
-                        }}</span>
+                        <span class="flex items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                            <span>{{ 'smartFleet.rules.webhookUrl' | transloco }}</span>
+                            <verifik-docs-link topic="smartFleetWebhooks" variant="inline" />
+                        </span>
                         <input
                             type="url"
                             [ngModel]="card.webhookUrl"
                             (ngModelChange)="setWebhook(card, $event)"
                             placeholder="https://example.com/hooks/fleet"
-                            class="rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-sm text-stone-900 focus:border-amber-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                            class="rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                         />
                     </label>
 
@@ -413,7 +420,7 @@
                             (click)="test(card)"
                             [disabled]="!canTest(card)"
                             [matTooltip]="'smartFleet.rules.testHint' | transloco"
-                            class="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-800 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-amber-600 disabled:opacity-50 dark:border-gray-600 dark:text-stone-100 dark:hover:bg-gray-800"
+                            class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                         >
                             <mat-spinner
                                 *ngIf="testingCheck() === card.check.checkType"
@@ -424,11 +431,11 @@
                     </div>
                     <div
                         *ngIf="testResult()?.checkType === card.check.checkType"
-                        class="mt-2 rounded-xl px-3 py-2 text-xs"
+                        class="mt-2 rounded-lg border px-3 py-2 text-xs"
                         [ngClass]="{
-                            'bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200': testResult()!.tone === 'ok',
-                            'bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200': testResult()!.tone === 'warn',
-                            'bg-red-50 text-red-900 dark:bg-red-950/40 dark:text-red-200': testResult()!.tone === 'error'
+                            'border-emerald-200/80 bg-emerald-50/70 text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200': testResult()!.tone === 'ok',
+                            'border-blue-200/80 bg-blue-50/70 text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-200': testResult()!.tone === 'warn',
+                            'border-rose-200/80 bg-rose-50/70 text-rose-900 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-200': testResult()!.tone === 'error'
                         }"
                     >
                         <p>{{ testResult()!.message }}</p>

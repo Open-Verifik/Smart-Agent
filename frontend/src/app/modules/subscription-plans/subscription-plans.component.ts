@@ -26,6 +26,7 @@ import {
 import { BillingRequiredDialogComponent } from './billing-required-dialog/billing-required-dialog.component';
 import { PlanChangeDialogComponent } from './plan-change-dialog/plan-change-dialog.component';
 import { UnifiedPricingMatrixComponent } from './unified-pricing-matrix/unified-pricing-matrix.component';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import {
     applyApiRequestDiscountToBasePrice,
     formatBenefitRowsFromChanges,
@@ -39,6 +40,12 @@ import {
     SubscriptionPlan,
 } from './subscription-plan.types';
 import { SubscriptionService } from './subscription.service';
+import {
+    MAX_HUMANID_DISCOUNT_PERCENT,
+    SMART_ACCESS_FREE_PEOPLE_PER_MONTH,
+    SMART_ACCESS_PRICING,
+} from './smart-access-promo/smart-access-pricing.util';
+import { SmartAccessPromoComponent } from './smart-access-promo/smart-access-promo.component';
 
 const APP_FEATURES_CACHE_KEY = 'smartAgent_appFeatures';
 const WHATS_NEW_BILLING_DISMISSED_KEY = 'verifik_whats_new_unified_billing_dismissed_v1';
@@ -47,61 +54,63 @@ const USAGE_BASELINE_MONTHS = 3;
 export interface UnifiedPlanTierHighlights {
     tierKey: 'payg' | 'basic' | 'plus' | 'business' | 'enterprise';
     smartCheckDiscountLabel: string;
+    /** HumanID price per check (one-time liveness). */
     humanIdPrice: string;
+    /** HumanID price per active user per month (unlimited checks). */
+    humanIdActiveUserPrice: string;
+    /** Whole-percent saving on HumanID against pay-as-you-go; 0 on pay-as-you-go and Smart Starter. */
+    humanIdDiscountPercent: number;
     scanAgentPrice: string;
-    freeMauLabel: string;
+    /** People who sign in free each month with SmartAccess (same on every plan). */
+    freePeoplePerMonth: number;
+    /** Price of each person above the free monthly allowance. */
+    extraPersonPrice: string;
+    /** Whole-percent saving on people above the free allowance against pay-as-you-go. */
+    extraPersonDiscountPercent: number;
 }
+
+const TIER_STATIC_HIGHLIGHTS: Record<
+    UnifiedPlanTierHighlights['tierKey'],
+    Pick<UnifiedPlanTierHighlights, 'smartCheckDiscountLabel' | 'scanAgentPrice'>
+> = {
+    payg: { smartCheckDiscountLabel: 'List rate SmartCheck', scanAgentPrice: '$0.070' },
+    basic: { smartCheckDiscountLabel: '−$0.05/req SmartCheck', scanAgentPrice: '$0.060' },
+    plus: { smartCheckDiscountLabel: '−$0.10/req SmartCheck', scanAgentPrice: '$0.050' },
+    business: { smartCheckDiscountLabel: '−$0.15/req SmartCheck', scanAgentPrice: '$0.040' },
+    enterprise: { smartCheckDiscountLabel: '−$0.20/req SmartCheck', scanAgentPrice: '$0.025' },
+};
+
+const usd3 = (value: number): string => `$${value.toFixed(3)}`;
 
 /**
  * Maps a Global Subscription plan (monthly or annual) to its unified v4 per-unit highlights
- * across SmartCheck, HumanID, Scan Agent OCR, and SmartAccess MAU.
+ * across SmartCheck, HumanID, Scan Agent OCR, and SmartAccess. Smart Starter and unknown plans
+ * resolve to pay-as-you-go prices, so they show no discount.
  */
 export function resolveUnifiedPlanTierHighlights(
     plan: Pick<SubscriptionPlan, 'code' | 'name' | 'amount'> | null | undefined
 ): UnifiedPlanTierHighlights {
     const key = `${plan?.code || ''} ${plan?.name || ''}`.toLowerCase();
-    if (key.includes('enterprise')) {
-        return {
-            tierKey: 'enterprise',
-            smartCheckDiscountLabel: '−$0.20/req SmartCheck',
-            humanIdPrice: '$0.070',
-            scanAgentPrice: '$0.025',
-            freeMauLabel: '10k free MAU',
-        };
-    }
-    if (key.includes('business')) {
-        return {
-            tierKey: 'business',
-            smartCheckDiscountLabel: '−$0.15/req SmartCheck',
-            humanIdPrice: '$0.075',
-            scanAgentPrice: '$0.040',
-            freeMauLabel: '5k free MAU',
-        };
-    }
-    if (key.includes('plus')) {
-        return {
-            tierKey: 'plus',
-            smartCheckDiscountLabel: '−$0.10/req SmartCheck',
-            humanIdPrice: '$0.085',
-            scanAgentPrice: '$0.050',
-            freeMauLabel: '2.5k free MAU',
-        };
-    }
-    if (key.includes('basic')) {
-        return {
-            tierKey: 'basic',
-            smartCheckDiscountLabel: '−$0.05/req SmartCheck',
-            humanIdPrice: '$0.095',
-            scanAgentPrice: '$0.060',
-            freeMauLabel: '1k free MAU',
-        };
-    }
+    const tierKey: UnifiedPlanTierHighlights['tierKey'] = key.includes('enterprise')
+        ? 'enterprise'
+        : key.includes('business')
+          ? 'business'
+          : key.includes('plus')
+            ? 'plus'
+            : key.includes('basic')
+              ? 'basic'
+              : 'payg';
+    const access = SMART_ACCESS_PRICING[tierKey];
+
     return {
-        tierKey: 'payg',
-        smartCheckDiscountLabel: 'List rate SmartCheck',
-        humanIdPrice: '$0.100',
-        scanAgentPrice: '$0.070',
-        freeMauLabel: '500 free MAU',
+        tierKey,
+        ...TIER_STATIC_HIGHLIGHTS[tierKey],
+        humanIdPrice: usd3(access.perCheck),
+        humanIdActiveUserPrice: usd3(access.activeUser),
+        humanIdDiscountPercent: access.humanIdDiscountPercent,
+        freePeoplePerMonth: SMART_ACCESS_FREE_PEOPLE_PER_MONTH,
+        extraPersonPrice: usd3(access.extraPerson),
+        extraPersonDiscountPercent: access.extraPersonDiscountPercent,
     };
 }
 
@@ -138,6 +147,8 @@ const PLAN_ZONE_MIN_LABEL_PERCENT = 9;
         PlanChangeDialogComponent,
         BillingRequiredDialogComponent,
         UnifiedPricingMatrixComponent,
+        VerifikDocsLinkComponent,
+        SmartAccessPromoComponent,
     ],
     templateUrl: './subscription-plans.component.html',
     styleUrls: ['./subscription-plans.component.scss'],
@@ -175,6 +186,8 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
     requestsPerMonth = 2000;
     requestsPerYear = 24000;
     readonly BASE_REQUEST_PRICE = 0.3;
+    readonly smartAccessFreePeople = SMART_ACCESS_FREE_PEOPLE_PER_MONTH;
+    readonly maxHumanIdDiscountPercent = MAX_HUMANID_DISCOUNT_PERCENT;
     /** Higher-tier dominates lower when gap exceeds this USD buffer (paired with dominanceMarginFraction). */
     readonly PLAN_VISIBILITY_DOMINANCE_MARGIN_MIN_USD = 100;
     readonly PLAN_VISIBILITY_DOMINANCE_MARGIN_FRACTION = 0.18;
@@ -658,6 +671,15 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
     }
 
     /**
+     * Accessible +/- stepper for the volume input so native browser spinner boxes
+     * are never needed (avoids white browser chrome in Dark Mode).
+     */
+    stepRequests(delta: number): void {
+        const current = Number(this.sliderValue) || 0;
+        this.onRequestsInput(current + delta);
+    }
+
+    /**
      * User typed a target monthly $ amount: pick the plan + R that get closest
      * to that target, then set reference + `requestsPerMonth` (not a static ref plan).
      * Tie-break: same error => higher R (more API volume for the same spend).
@@ -667,6 +689,14 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
         this._volumeTouchedByUser = true;
         this.targetMonthlyBudget = target;
         this._autoPickReferenceAndRequestsForTarget(target);
+    }
+
+    /**
+     * Accessible +/- stepper for the target monthly budget input.
+     */
+    stepBudget(delta: number): void {
+        const current = Number(this.targetMonthlyBudget) || 0;
+        this.onBudgetInput(Math.max(0, current + delta));
     }
 
     onReferencePlanChange(planId: string): void {

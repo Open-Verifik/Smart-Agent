@@ -336,8 +336,8 @@ const executeTool = async (toolName, args, paymentTx, paymentWallet, paymentAmou
         headers["x-wallet-address"] = paymentWallet;
     }
 
-    if (paymentAmount) {
-        headers["x-payment-amount"] = paymentAmount;
+    if (paymentAmount !== undefined && paymentAmount !== null && paymentAmount !== "") {
+        headers["x-payment-amount"] = String(paymentAmount);
     }
 
     if (paymentChainId !== undefined && paymentChainId !== null && paymentChainId !== "") {

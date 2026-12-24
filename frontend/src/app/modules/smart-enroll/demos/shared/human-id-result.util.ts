@@ -22,8 +22,18 @@ export const parseCreditUsage = (result: Record<string, unknown> | null | undefi
     if (!result) return null;
 
     const credits = isPlainObject(result['credits']) ? (result['credits'] as Record<string, unknown>) : null;
-    const charged = result['charged'] === true;
+    const chargedExplicit = typeof result['charged'] === 'boolean' ? result['charged'] : null;
     const featureCode = typeof result['featureCode'] === 'string' ? result['featureCode'] : null;
+
+    if (chargedExplicit === false) {
+        if (!credits && !featureCode && result['creditsCharged'] == null) return null;
+        return {
+            credits,
+            charged: false,
+            creditsCharged: 0,
+            featureCode: featureCode ?? (typeof credits?.['code'] === 'string' ? credits['code'] : null),
+        };
+    }
 
     const amountFromRecord = parseNumeric(credits?.['amount']);
     const creditsChargedExplicit = parseNumeric(result['creditsCharged']);
@@ -34,11 +44,11 @@ export const parseCreditUsage = (result: Record<string, unknown> | null | undefi
               ? Math.abs(amountFromRecord)
               : null;
 
-    if (!credits && creditsCharged == null && !charged) return null;
+    if (!credits && creditsCharged == null && chargedExplicit !== true) return null;
 
     return {
         credits,
-        charged: charged || creditsCharged != null,
+        charged: chargedExplicit === true || creditsCharged != null,
         creditsCharged,
         featureCode: featureCode ?? (typeof credits?.['code'] === 'string' ? credits['code'] : null),
     };
@@ -46,7 +56,10 @@ export const parseCreditUsage = (result: Record<string, unknown> | null | undefi
 
 export const formatCreditsAmount = (amount: number): string => {
     if (Number.isInteger(amount)) return String(amount);
-    return amount.toFixed(2).replace(/\.?0+$/, '');
+    return amount
+        .toFixed(4)
+        .replace(/(\.\d*?[1-9])0+$/, '$1')
+        .replace(/\.0+$/, '');
 };
 
 export const formatDisplayValue = (v: unknown, yes: string, no: string): string => {

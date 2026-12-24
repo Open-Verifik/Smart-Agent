@@ -109,4 +109,13 @@ describe('report paste tables', () => {
         expect(out).not.toContain('javascript:');
         expect(out).toContain('https://verifika.com');
     });
+
+    it('drops vbscript links, event handlers, and nested script tags', () => {
+        const html = `<table><tr><td><a href="vbscript:msgbox(1)">vb</a><img src="x" onerror="alert(1)">cell<scr<script>ipt>alert(1)</scr</script>ipt></td></tr></table>`;
+        const out = sanitizePastedHtml(html);
+        expect(out).toContain('cell');
+        expect(out).not.toContain('vbscript:');
+        expect(out).not.toContain('onerror');
+        expect(out).not.toContain('<script');
+    });
 });

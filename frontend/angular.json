@@ -43,6 +43,11 @@
                             {
                                 "glob": "**/*",
                                 "input": "public"
+                            },
+                            {
+                                "glob": "vision_wasm*_internal.{js,wasm}",
+                                "input": "node_modules/@mediapipe/tasks-vision/wasm",
+                                "output": "liveness-3d/wasm"
                             }
                         ],
                         "stylePreprocessorOptions": {
@@ -88,7 +93,43 @@
                                     "maximumError": "5MB"
                                 }
                             ],
-                            "outputHashing": "all"
+                            "outputHashing": "all",
+                            "optimization": {
+                                "styles": {
+                                    "inlineCritical": false
+                                }
+                            }
+                        },
+                        "staging": {
+                            "fileReplacements": [
+                                {
+                                    "replace": "src/environments/environment.ts",
+                                    "with": "src/environments/environment.staging.ts"
+                                }
+                            ],
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "4MB",
+                                    "maximumError": "6MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "75kB",
+                                    "maximumError": "150kB"
+                                },
+                                {
+                                    "type": "bundle",
+                                    "maximumWarning": "3MB",
+                                    "maximumError": "5MB"
+                                }
+                            ],
+                            "outputHashing": "all",
+                            "optimization": {
+                                "styles": {
+                                    "inlineCritical": false
+                                }
+                            }
                         },
                         "development": {
                             "optimization": false,

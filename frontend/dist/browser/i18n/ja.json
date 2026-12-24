@@ -189,7 +189,14 @@
         "smart_links_projects": "Smart Links",
         "smart_links_projects_subtitle": "統合認証リンク・QR・AIハンドオフ",
         "smart_reports": "SmartReports",
-        "smart_reports_subtitle": "PDFビルダー、テンプレート、バッチ処理"
+        "smart_reports_subtitle": "PDFビルダー、テンプレート、バッチ処理",
+        "smart_fleet_live_demo_subtitle": "インタラクティブ 2D/3D 検証スタジオ",
+        "review_queue": "審査キュー",
+        "review_queue_subtitle": "手動KYC確認と未解決チケット",
+        "smart_enroll_section_documents": "書類・OCR",
+        "smart_enroll_section_developers": "デモ・開発者",
+        "smart_enroll_section_biometrics": "生体ディレクトリ",
+        "pricing": "料金・プラン比較"
     },
     "smartBatchLanding": {
         "authRequiredTitle": "サインインが必要です",
@@ -299,7 +306,24 @@
         "importError_createFailed": "The template could not be created. Nothing was left half-done; try again.",
         "exportTemplate": "Export template",
         "exportDone": "Template exported.",
-        "exportFailed": "The template could not be exported."
+        "exportFailed": "The template could not be exported.",
+        "searchPlaceholder": "名前・ID・国・エンドポイントで検索...",
+        "activeStatus": "有効",
+        "filterAllCountries": "すべての国",
+        "filterVerifikDefault": "Verifik Default",
+        "filterPdfBuilder": "PDF Builder",
+        "modeVerifikDefault": "Verifik Default",
+        "modePdfBuilder": "PDF Builder",
+        "colConfiguration": "設定",
+        "colTemplate": "テンプレート",
+        "colMode": "モード",
+        "colEndpoints": "エンドポイント",
+        "openBtn": "開く",
+        "moreActions": "その他の操作",
+        "copyId": "IDをコピー",
+        "updatedLabel": "更新日",
+        "presetsSectionTitle": "すぐ使えるテンプレート",
+        "presetsSectionDesc": "ワンクリックでプレビュー・複製できる設定済みフロー。"
     },
     "visitaGuide": {
         "brand": "VISITA",
@@ -625,6 +649,19 @@
         "paramFieldSelectPlaceholder": "選択",
         "inputValuePlaceholder": "値を入力",
         "paramFieldVin": "VIN",
+        "paramFieldFirstSurname": "第一姓",
+        "paramFieldSecondSurname": "第二姓",
+        "paramFieldFirstName": "名",
+        "paramFieldLastName": "姓",
+        "paramFieldProcessNumber": "事件番号",
+        "paramFieldCity": "市区町村",
+        "paramFieldCountry": "国",
+        "paramFieldLanguage": "言語",
+        "paramFieldIncludeFormer": "元PEPを含める",
+        "paramFieldDateFormatHint": "形式: {{format}}",
+        "paramFieldUsedBy": "使用元: {{endpoints}}",
+        "paramFieldYes": "はい",
+        "paramFieldNo": "いいえ",
         "resultsAllHint": "ソースを {{count}} 件すべて表示しています。成功は {{ok}} 件、失敗は {{failed}} 件です。",
         "resultStatusOk": "成功",
         "resultStatusFailed": "失敗",
@@ -1154,7 +1191,31 @@
         "templateDeleteDialogMessage": "「{{name}}」は完全に削除されます。すでに生成されたレポートは残りますが、このテンプレートは復元できません。",
         "templateDeleted": "テンプレートを削除しました。",
         "templateDeleteFailed": "テンプレートを削除できませんでした",
-        "defaultReportTitle": "レポートテンプレート"
+        "defaultReportTitle": "レポートテンプレート",
+        "simpleModeToggleLabel": "照会ビルダーモード",
+        "simpleModeTab": "シンプルモード",
+        "advancedModeTab": "詳細フロー",
+        "simpleUseCaseHeading": "1. 照会の目的",
+        "simpleTierHeading": "2. レポートプラン",
+        "simpleSourcesCount": "{{count}}件のソース",
+        "simpleCustomizeBlocks": "含まれるブロックをカスタマイズ（任意）",
+        "simpleCustomizeBlocksHint": "ソースグループを追加または削除します。照会は自動的に連携されます。",
+        "simpleCustomBadge": "カスタム",
+        "simpleBlockBase": "基本",
+        "simpleAddIndividual": "個別の照会を追加",
+        "simpleOpenAdvanced": "ビジュアルフローエディタを開く（詳細）",
+        "simpleSummaryTitle": "レポート概要",
+        "simpleNoneSelected": "ソース未選択",
+        "simpleEstPerConsult": "1件あたり目安",
+        "simpleInputsTitle": "このレポートで必要な入力項目",
+        "simpleOnlyAsksFor": "必要な入力のみ: {{fields}}",
+        "simpleExtraInputWarning": "追加入力: {{field}}（{{endpoint}}）",
+        "simpleUseIdOnlyVersion": "IDのみのバージョンを使用",
+        "simpleRemoveEndpoint": "削除",
+        "simpleIncludesTitle": "このレポートに含まれる内容",
+        "simpleReportLanguage": "レポート言語",
+        "simplePreviewSample": "サンプルデータでプレビュー（無料）",
+        "optionalInputFields": "任意のパラメーター（{{count}}）"
     },
     "smartBatchSystemPresets": {
         "cloning": "テンプレートプリセットを複製中...",
@@ -1921,8 +1982,6 @@
             "title": "探索してクレジットを獲得",
             "subtitle": "これらのタスクを完了して、統合を確認し、APIをテストし、報酬を獲得してください。完了したタスクごとに$1.00 USDがアカウント残高に加算されます（最大$12.00 USD）。",
             "progressBar": "進捗状況: {{completed}} / {{total}} タスク完了",
-            "pendingApproval": "（{{amount}} USD 承認待ち）",
-            "activated": "（{{amount}} USD 残高に反映済み）",
             "verify": "確認する",
             "verifying": "確認中...",
             "completed": "完了",
@@ -2002,7 +2061,9 @@
                 "completedCount": "完了 ({{count}})",
                 "milestoneReached": "{{value}}% のマイルストーン",
                 "allDoneTitle": "すべてのクエストを達成",
-                "allDoneBody": "チェックリストをすべて完了しました。報酬をまもなくお届けします。"
+                "allDoneBody": "チェックリストをすべて完了しました。報酬をまもなくお届けします。",
+                "rewardPending": "承認待ち",
+                "rewardActive": "残高に反映済み"
             },
             "statusLabels": {
                 "NOT_STARTED": "未開始",
@@ -2189,6 +2250,12 @@
             "step4Desc": "ドキュメント抽出用Smart Scan、API健全性監視用ステータスチェック、サービスアラート用インシデント、画像最適化用Smart Reduce。",
             "step5Title": "クレジットと請求",
             "step5Desc": "サブスクリプションを管理し、クレジットを追加。固定サブスクリプション不要の検証ごとの支払い。"
+        },
+        "attention": {
+            "title": "要対応",
+            "pendingReviews": "手動確認 {{count}} 件",
+            "openTickets": "未解決チケット {{count}} 件",
+            "lowCredits": "残高低下: ${{amount}}"
         }
     },
     "humanAuthnProjects": {
@@ -7154,7 +7221,9 @@
                 "client_exists_email": "このメールアドレスはすでにVerifikアカウントに登録されています。別のメールアドレスを使用してください。",
                 "client_exists_phone": "この電話番号はすでにVerifikアカウントに登録されています。別の番号を使用してください。"
             },
-            "view_plans": "SmartCheckのプランを表示"
+            "view_plans": "SmartCheckのプランを表示",
+            "modal_desc": "メンバー情報、ロール権限、ワークスペースへのアクセスを設定します。",
+            "member": "メンバー情報"
         },
         "plans": " Plans",
         "notifications": {
@@ -7843,7 +7912,8 @@
             "invalidEmail": "無効なメールアドレス",
             "invalidPhone": "無効な電話番号",
             "otpRecentlySent": "コードを送信したばかりです。しばらくしてから再リクエストしてください。",
-            "otpExpired": "このコードの有効期限が切れました。新しいコードをリクエストしてください。"
+            "otpExpired": "このコードの有効期限が切れました。新しいコードをリクエストしてください。",
+            "otpAlreadySentEnterCode": "最近すでにコードを送信しました。下にコードを入力して続行してください。"
         },
         "passkey": {
             "cta": "パスキーでサインイン",
@@ -8356,7 +8426,65 @@
         "sms": "SMS",
         "support": "優先サポート",
         "supportVIP": "VIPサポート",
-        "whiteLabel": "ホワイトラベル"
+        "whiteLabel": "ホワイトラベル",
+        "categories": {
+            "AntiSpoofing": "なりすまし防止",
+            "OCR": "書類OCR",
+            "Search": "検索",
+            "aml": "AML・制裁リスト",
+            "apiRequest": "APIリクエスト",
+            "apiRequestParent": "APIリクエスト",
+            "autodata": "車両データ",
+            "background_check": "バックグラウンド確認",
+            "biometrics": "生体認証",
+            "business": "法人確認",
+            "certificates": "証明書",
+            "communication": "コミュニケーション",
+            "company": "法人登記",
+            "covid": "医療・接種履歴",
+            "credits": "クレジット",
+            "data_sheet": "データシート",
+            "document": "書類確認",
+            "driver": "運転者記録",
+            "education_verification": "学歴確認",
+            "email": "メール確認",
+            "faceRecognition": "顔認識",
+            "faceVerification": "顔照合",
+            "finance": "金融・税務",
+            "general": "一般",
+            "health": "医療・社会保障",
+            "identity": "本人確認",
+            "identity_verification": "本人確認",
+            "judicial": "司法・法的記録",
+            "kyb": "KYB確認",
+            "kyc": "KYC確認",
+            "legal": "法務・裁判所",
+            "liveness": "ライブネス検知",
+            "look_ups": "照会・ディレクトリ",
+            "messaging": "メッセージ・OTP",
+            "military": "兵役記録",
+            "other": "その他のサービス",
+            "passwordlessLogin": "パスワードレス認証",
+            "payments": "決済・銀行",
+            "pep": "PEP・監視リスト",
+            "professional_license": "専門資格・免許",
+            "projects": "プロジェクト",
+            "sanctions": "制裁リスト",
+            "smartAccess": "SmartAccess",
+            "smartBusiness": "SmartBusiness",
+            "smartCheck": "SmartCheck",
+            "smartEnroll": "SmartEnroll",
+            "smartFleet": "SmartFleet",
+            "smartLinks": "SmartLinks",
+            "smartScan": "SmartScan",
+            "solutions": "ソリューション",
+            "transit": "交通・車両",
+            "vehicle": "車両確認",
+            "verification": "検証",
+            "voting": "選挙人名簿",
+            "webhooks": "Webhook",
+            "zelf": "HumanID・生体証明"
+        }
     },
     "subscriptionPlans": {
         "badge": "サブスクリプションプラン",
@@ -8887,7 +9015,8 @@
             "liveDemoBadge": "インタラクティブ 2D/3D",
             "liveDemoTitle": "ライドシェア・物流 HumanID ライブデモ",
             "liveDemoSubtitle": "ボゴタでの非保存生体シフト認証、なりすましブロック、適応型KYC ROIを体験。",
-            "liveDemoCta": "ライブデモを開く"
+            "liveDemoCta": "ライブデモを開く",
+            "configureMonitoring": "監視を設定"
         },
         "countries": {
             "co": "コロンビア",
@@ -9090,7 +9219,15 @@
             "statusCompliant": "配車可能",
             "statusExpiring": "30日以内に期限",
             "statusGrounded": "配車停止",
-            "statusUnchecked": "未確認"
+            "statusUnchecked": "未確認",
+            "emptyAll": "監視を開始するには最初の車両または運転者を追加してください",
+            "emptyHint": "強制保険・車検・運転免許・交通違反金を継続的に追跡します。",
+            "sortLabel": "並び替え",
+            "sortDefault": "並び順: デフォルト",
+            "sortRisk": "並び順: リスクが高い順",
+            "sortIdentifier": "並び順: 識別子 (A-Z)",
+            "sortAlerts": "並び順: アラートが多い順",
+            "sortChecked": "並び順: 最終チェック順"
         },
         "detail": {
             "tab": {
@@ -9120,7 +9257,8 @@
             "pdfsTitle": "Generated PDFs",
             "pdfsSubtitle": "The latest reports for this vehicle, single or bulk.",
             "pdfsEmpty": "No PDFs yet. Generate them from the vehicle list.",
-            "pdfsNoTemplate": "Report"
+            "pdfsNoTemplate": "Report",
+            "assignedDrivers": "割り当てられた運転者"
         },
         "rules": {
             "title": "監視ルール",
@@ -9273,7 +9411,18 @@
             "blueprintsLastMileBody": "車両とドライバーの交通違反を継続監視し、運行停止を防止します。",
             "blueprintsExecutiveTitle": "エンタープライズ統合コンプライアンス",
             "blueprintsExecutiveBody": "車両・ドライバーを網羅し、リアルタイムWebhook配車制御とメール通知を実行します。",
-            "thresholdDaysDriverLicense": "運転免許の期限がN日以内のときに通知"
+            "thresholdDaysDriverLicense": "運転免許の期限がN日以内のときに通知",
+            "configureByTarget": "対象別に設定",
+            "blueprintsRecommended": "推奨",
+            "blueprintsRideHailingDesc": "強制保険(SOAT)・車検(RTM)・交通違反金・運転免許の毎週チェック（30日前通知）。",
+            "blueprintsLastMileDesc": "SOAT・RTM の毎週チェック（15日前通知）に加え、車両・運転者の違反金変動を継続監視。",
+            "blueprintsExecutiveDesc": "SOAT・RTM・運転免許に加え、月次の所有者情報・車両事故履歴監査を含む包括コンプライアンス。",
+            "scopeAssetOrDriver": "特定の車両または運転者",
+            "scopeGroup": "フリートグループ",
+            "scopeFleetAll": "フリート全体",
+            "pickAssetOrDriverHint": "特定の車両または運転者1件に適用",
+            "pickGroupAllHint": "グループ内の全車両・運転者",
+            "pickFleetAllHint": "すべての車両・運転者 ({{count}})"
         },
         "alerts": {
             "title": "アラート",
@@ -9324,7 +9473,11 @@
             "type_license_expiring": "運転免許 期限間近",
             "type_license_expired": "運転免許 期限切れ",
             "type_new_driver_fine": "ドライバー新規違反",
-            "type_driver_fine_amount_changed": "ドライバー反則金額の変更"
+            "type_driver_fine_amount_changed": "ドライバー反則金額の変更",
+            "filterSeverity": "重要度",
+            "emptyHint": "監視ルールが期限切れ間近の書類・新規違反金・コンプライアンス変化を検出すると、ここに自動的に表示されます。",
+            "emptyConfigureRules": "監視ルールを設定",
+            "emptyAddAsset": "車両・運転者を追加"
         },
         "flow": {
             "caption": "Three steps: add vehicles, choose what to watch, then review alerts.",
@@ -9443,6 +9596,58 @@
             "empty": "ドライバーがまだいません。追加して免許と違反を監視しましょう。",
             "searchPlaceholder": "氏名、書類番号、グループ",
             "unlockedHint": "このドライバーで利用可能な継続チェック:"
+        },
+        "drawer": {
+            "vehicleSubtitle": "ナンバープレートまたは VIN で車両を登録し、継続的にコンプライアンスを監視します。",
+            "driverSubtitle": "運転者を登録して免許の有効性と交通違反金を監視します。",
+            "useVinInstead": "代わりに VIN を使用",
+            "usePlateInstead": "代わりにナンバープレートを使用",
+            "normalizedPreview": "正規化後:",
+            "ownerIdDisclosureTitle": "SOAT・車検・事故履歴の完全カバレッジのため所有者 ID を追加",
+            "ownerIdDisclosureHint": "交通違反金のみなら任意。保険・車検・事故履歴の完全確認に必要です。",
+            "upcomingCountriesHint": "近日対応予定: {{countries}}",
+            "driverNameSyncHint": "チェック時に公式運転免許照会と照合・同期されます。",
+            "assignedVehicle": "割り当て車両（任意）",
+            "assignedVehiclePlaceholder": "フリート車両のプレートを検索または入力",
+            "newGroupInline": "グループを作成",
+            "notesPlaceholder": "配車メモやシフト詳細（任意）",
+            "capabilitiesTitle": "利用可能な監視機能",
+            "officialNetworkLabel": "公式交通照会ネットワーク",
+            "addOwnerIdChip": "所有者 ID を追加",
+            "runInitialCheckLabel": "保存直後に初回コンプライアンスチェックを実行",
+            "runInitialCheckHint": "保存直後に該当する有効な監視ルールを実行します。",
+            "duplicatePlateWarning": "プレート {{plate}} はすでに登録されています。",
+            "duplicateDriverWarning": "この書類番号の運転者（{{name}}）はすでに登録されています。",
+            "duplicateExistsError": "この車両または運転者はすでに登録されています。",
+            "errorPlateMin": "4文字以上の有効なプレートを入力してください。",
+            "errorVinMin": "5文字以上の有効な VIN を入力してください。",
+            "errorOwnerDocRequired": "所有者の書類番号（4文字以上）を入力してください。",
+            "errorDocumentTypeRequired": "書類種別を選択してください。",
+            "errorDriverNameRequired": "運転者の氏名を入力してください。",
+            "errorDocumentNumberMin": "4文字以上の有効な書類番号を入力してください。"
+        },
+        "importModal": {
+            "title": "フリート資産の一括インポート",
+            "subtitle": "スプレッドシートまたは CSV をアップロードして複数の車両・運転者を一括登録します。",
+            "entityLabel": "インポート種別",
+            "downloadVehiclesTemplate": "車両 CSV テンプレート",
+            "downloadDriversTemplate": "運転者 CSV テンプレート",
+            "dropzoneCta": "クリックして選択するか、ファイルをここにドラッグ＆ドロップ",
+            "dropzoneHintVehicles": ".csv・.xlsx・.jsonl 形式に対応",
+            "dropzoneHintDrivers": ".csv・.jsonl 形式に対応",
+            "driverFormatNotice": "運転者の一括インポートは .csv / .jsonl に対応しています。運転者 CSV テンプレートをご利用ください。",
+            "unsupportedFile": "非対応のファイル形式です。.csv、.xlsx、または .jsonl を選択してください。",
+            "previewTitle": "プレビュー（先頭 5 行）",
+            "totalRowsCount": "{{count}} 行",
+            "validRowsCount": "{{count}} 件有効",
+            "invalidRowsCount": "{{count}} 件のエラー",
+            "xlsxServerNote": "Excel (.xlsx) ファイルはインポート実行時にサーバー側で検証・解析されます。",
+            "rejectionsSummary": "{{count}} 行をインポートできませんでした",
+            "downloadFailedCsv": "失敗行の CSV をダウンロード",
+            "importedToast": "{{total}} 行中 {{imported}} 行をインポートしました",
+            "submitCta": "行をインポート",
+            "errorMissingPlateOrVin": "プレートまたは VIN が不足しています",
+            "errorInvalidJsonLine": "無効な JSON 行"
         }
     },
     "smart_enroll": {
@@ -9854,7 +10059,14 @@
             "zelf-proof-liveness-active-user": "HumanID（ライブネス・アクティブユーザー）",
             "zelf-proof-encrypt-qr": "HumanID QR を暗号化",
             "zelf-proof-decrypt": "HumanID を復号化",
-            "zelf-proof-preview": "HumanID をプレビュー"
+            "zelf-proof-preview": "HumanID をプレビュー",
+            "human-ids": "HumanID を暗号化",
+            "human-id-encrypt-qr": "HumanID QR を暗号化",
+            "human-id-active-user": "HumanID（ライブネス・アクティブユーザー）",
+            "human-id-decrypt": "HumanID を復号化",
+            "human-id-preview": "HumanID をプレビュー",
+            "human-id-liveness-active-user": "HumanID（ライブネス・アクティブユーザー）",
+            "human-id-liveness-one-time": "HumanID（ワンタイムライブネス）"
         },
         "close": "閉じる"
     },
@@ -11689,7 +11901,19 @@
             "startingCamera": "起動中…",
             "photoCaptured": "写真を撮影しました",
             "holdStill": "そのまま動かさないでください…",
-            "alignFace": "枠内に顔を合わせてください"
+            "alignFace": "枠内に顔を合わせてください",
+            "noFace": "顔を枠の中に入れてください",
+            "centerFace": "顔を枠の中央に合わせてください",
+            "moveLeft": "少し左に動いてください",
+            "moveRight": "少し右に動いてください",
+            "moveUp": "少し上に動いてください",
+            "moveDown": "少し下に動いてください",
+            "moveCloser": "もう少し近づいてください",
+            "moveBack": "少し離れてください",
+            "cameraBlocked": "カメラがブロックされています",
+            "cameraBlockedHint": "ブラウザでカメラへのアクセスを許可するか、写真をアップロードしてください。",
+            "detectionUnavailable": "顔検出を利用できません",
+            "tryAgain": "もう一度試す"
         }
     },
     "createBatch": {
@@ -13235,7 +13459,12 @@
             "sourceLists": "International lists",
             "sourceInsurance": "Mandatory insurance",
             "sourceVehicle": "Vehicle registry",
-            "sourceCompanies": "Company registry"
+            "sourceCompanies": "Company registry",
+            "status": "ステータス",
+            "soat": "自賠責保険",
+            "rtm": "車検",
+            "fines": "交通違反罰金",
+            "valuation": "査定額"
         },
         "density": "表示密度",
         "densityOptions": {
@@ -13283,7 +13512,8 @@
         "blocksHint": "下のブロックをクリックすると現在のページに追加されます。",
         "selectedBlockTitle": "選択中のブロック",
         "blockEyebrowPlaceholder": "このブロック専用の上部ラベル（任意）...",
-        "globalOffHint": "上の全体設定でオフ"
+        "globalOffHint": "上の全体設定でオフ",
+        "languagePt": "Português"
     },
     "plateReport": {
         "title": "Vehicle report",
@@ -14269,8 +14499,310 @@
             "smartEnrollWebhooks": "SmartEnroll Webhookとイベントのドキュメント",
             "smartEnrollSelfHosted": "SmartEnroll統合・導入ガイド",
             "documentLivenessScoring": "書類ライブネススコア、キャリブレーション閾値、フォレンジック分析の解説",
-            "webhooks": "Webhook ドキュメント"
+            "webhooks": "Webhook ドキュメント",
+            "smartFleetWebhooks": "SmartFleet コンプライアンス Webhook ドキュメント",
+            "plansAndPricing": "Verifik プラン・統合クレジット・ボリューム価格を確認"
         },
         "scoringLabel": "スコアと閾値"
+    },
+    "projectList": {
+        "searchPlaceholder": "プロジェクト名・ID・チームで検索...",
+        "filterAll": "すべて",
+        "filterActive": "有効",
+        "filterDraft": "下書き",
+        "viewCards": "カード",
+        "viewTable": "テーブル",
+        "noMatchesTitle": "条件に一致するプロジェクトがありません",
+        "noMatchesSubtitle": "検索キーワードをクリアするか、ステータス・チームフィルターを変更してください。",
+        "clearFilters": "フィルターをクリア",
+        "colProject": "プロジェクト",
+        "colStatus": "ステータス",
+        "colType": "構成",
+        "colTeam": "チーム",
+        "colMembers": "メンバー",
+        "colUpdated": "更新日時",
+        "colActions": "操作",
+        "quickJump": "クイック設定",
+        "openLive": "公開リンク",
+        "totalCount": "合計",
+        "activeCount": "有効",
+        "draftCount": "下書き"
+    },
+    "systemDossier": {
+        "optionATitle": "Verifik 標準システム",
+        "optionADesc": "レイアウト固定・印刷対応レポート。ロゴ、会社名、カラーを設定するだけ。",
+        "recommendedBadge": "おすすめ",
+        "optionBTitle": "カスタム PDF ビルダー",
+        "optionBDesc": "テーマやブロック配置を自由に編集できるドラッグ＆ドロップエディタ。",
+        "fullControlBadge": "自由編集",
+        "modeSystem": "Verifik 標準",
+        "modeBuilder": "PDF ビルダー",
+        "lockedHint": "レイアウトが固定されているため、すべての PDF が崩れず出力されます。",
+        "language": "レポート言語",
+        "brandingTitle": "ホワイトラベル",
+        "includedInPlan": "プランに含まれます",
+        "sandboxFree": "Sandbox 無料",
+        "perReport": "件",
+        "hideVerifikLabel": "Verifik ロゴを非表示にして自社ブランドを使用",
+        "whiteLabelAddonNote": "Starter / 従量課金では本番レポート 1 件あたり +$1.00 USD。",
+        "logoLabel": "会社ロゴ",
+        "uploadLogo": "ロゴをアップロード (≤ 400 KB)",
+        "removeLogo": "削除",
+        "logoInvalidType": "PNG / JPG / WebP 画像を使用してください。",
+        "logoTooLarge": "ロゴは 400 KB 以下にしてください。",
+        "businessName": "会社名",
+        "businessNamePlaceholder": "Acme Compliance",
+        "accentColor": "アクセントカラー",
+        "contactEmail": "連絡先メール",
+        "contactWhatsapp": "WhatsApp / 電話",
+        "includeTrustScore": "Trust Score サマリーを含める",
+        "insufficientCredits": "残高不足：現在 ${{balance}} USD（ホワイトラベル適用時 ${{required}} USD 必要）。",
+        "addCredits": "クレジットを追加",
+        "upgradePlan": "プランをアップグレード",
+        "saveTemplate": "保存",
+        "samplePdf": "サンプル PDF",
+        "previewHeader": "固定レイアウトのプレビュー（PDF 出力と同一）",
+        "sampleBadge": "サンプルデータ",
+        "previewError": "プレビューを読み込めませんでした。",
+        "builderBanner": "カスタム PDF ビルダー — ブロックを自由に配置・編集できます。",
+        "switchToSystem": "Verifik 標準を使用",
+        "insufficientCreditsToast": "ホワイトラベル付きレポート生成に必要なクレジットが不足しています（+$1.00 USD）。クレジットを追加するかプランをアップグレードしてください。"
+    },
+    "commandPalette": {
+        "open": "コマンドパレットを開く",
+        "trigger": "検索…",
+        "title": "コマンドパレット",
+        "placeholder": "プロジェクト、KYC記録、テンプレート、APIエンドポイント、車両、チケットを検索…",
+        "searching": "検索中…",
+        "empty": "一致する結果がありません",
+        "emptyHint": "プロジェクト名、メール、電話番号、テンプレート、ナンバー、チケット番号を試してください。",
+        "navigate": "移動",
+        "select": "開く",
+        "hint": "認可済みモジュールのライブ検索",
+        "openReviewQueue": "審査キューを開く",
+        "toggleTheme": "ライト / ダークテーマ切替",
+        "toggleThemeHint": "Smart-Agentの外観を変更",
+        "groups": {
+            "projects": "プロジェクト",
+            "records": "KYC記録",
+            "templates": "レポートテンプレート",
+            "endpoints": "APIエンドポイント",
+            "fleet": "フリート資産",
+            "tickets": "サポートチケット",
+            "pages": "ページ",
+            "actions": "クイック操作"
+        }
+    },
+    "reviewQueue": {
+        "eyebrow": "本人確認・サポート運用",
+        "shortcutsHint": "J/K 移動 · Enter 開く · R 更新",
+        "title": "審査キュー",
+        "subtitle": "全プロジェクトの手動KYC審査待ち案件と未解決チケットをSLA経過時間順に一覧表示します。",
+        "refresh": "更新",
+        "searchPlaceholder": "氏名、メール、電話、プロジェクト、ステータスで絞り込み…",
+        "updated": "更新時刻",
+        "partialError": "一部のキューを読み込めませんでした: {{sources}}。利用可能な項目を表示しています。",
+        "emptyTitle": "すべて完了",
+        "emptySubtitle": "現在のフィルタに一致する未対応案件はありません。",
+        "justNow": "たった今",
+        "review": "確認",
+        "kpis": {
+            "all": "保留合計",
+            "slaRisk": "SLA超過注意"
+        },
+        "types": {
+            "kyc": "KYC審査",
+            "ticket": "チケット"
+        },
+        "columns": {
+            "case": "案件",
+            "project": "プロジェクト / 種別",
+            "sla": "待機 / SLA",
+            "submitted": "提出日時",
+            "action": "操作"
+        },
+        "bar": {
+            "back": "レビューキューに戻る",
+            "position": "{{current}} / {{total}}",
+            "prev": "前へ",
+            "next": "次へ"
+        }
+    },
+    "pricingPage": {
+        "badge": "公開料金表 · 営業電話不要",
+        "title": "すべての検証に透明な料金を。",
+        "subtitle": "従量課金と Smart プランを公的レジストリ、OCR、生体認証、KYB、フリートで横並び比較。Sandbox は常に $0.00 です。",
+        "language": "言語",
+        "billingInterval": "請求サイクル",
+        "managePlan": "プラン管理",
+        "openConsole": "コンソールを開く",
+        "getStarted": "はじめる",
+        "choosePlan": "プランを選択",
+        "startPayg": "クレジット購入",
+        "currentPlanLabel": "現在のプラン",
+        "current": "現在",
+        "active": "有効",
+        "bestValue": "おすすめ",
+        "payg": "従量課金",
+        "paygHint": "月額契約なし",
+        "listRate": "標準カタログ価格",
+        "includedReqs": "件/月 含む",
+        "estAt": "概算:",
+        "print": "印刷 / PDF",
+        "otherCategory": "その他",
+        "plansFallback": "キャッシュされた概要を表示中。再読み込みして最新プランを取得してください。",
+        "nav": {
+            "plans": "プラン",
+            "productRates": "製品別料金",
+            "apiCatalog": "API カタログ",
+            "faq": "FAQ"
+        },
+        "kpi": {
+            "endpoints": "公開エンドポイント",
+            "countries": "対応国数",
+            "sandbox": "Sandbox 検証",
+            "validity": "クレジット有効期限"
+        },
+        "estimator": {
+            "title": "月額コストを試算",
+            "subtitle": "想定月間リクエスト数に合わせて最安の Smart プランを強調表示します。",
+            "sliderLabel": "月間リクエスト数（概算）",
+            "recommended": "最安プラン"
+        },
+        "catalog": {
+            "title": "ライブ API 料金表",
+            "subtitle": "公開カタログの最新料金を Smart 各プランで比較できます。",
+            "searchPlaceholder": "エンドポイント・国・コード・パスで検索...",
+            "allCountries": "すべての国",
+            "allCategories": "すべてのカテゴリ",
+            "clear": "クリア",
+            "endpointsLabel": "件",
+            "endpointCol": "エンドポイント",
+            "showAll": "すべて表示",
+            "empty": "条件に一致するエンドポイントはありません。",
+            "error": "現在ライブ料金を取得できません。"
+        },
+        "footer": {
+            "title": "数分で本人確認を開始",
+            "subtitle": "Sandbox で無料テスト。プラン変更はいつでも可能です。",
+            "comparePlans": "プラン管理を開く",
+            "cta": "今すぐ開始"
+        },
+        "pillars": {
+            "oneBalanceTitle": "1つの残高で全製品を利用",
+            "oneBalanceBody": "SmartCheck、SmartEnroll、SmartBusiness、SmartAccess、SmartFleet、HumanID を単一ウォレットで管理。",
+            "payCompletedTitle": "完了した検証のみ課金",
+            "payCompletedBody": "離脱セッションやピンボケによる最大3回の再撮影は $0.00。Sandbox は常に無料。",
+            "privacyTitle": "プライバシー最優先設計",
+            "privacyBody": "HumanID はデフォルトで顔テンプレートを保存しません（1:N 保存はオプトイン）。"
+        },
+        "featureParityNote": "全プランで全エンドポイントとモジュールを利用可能。上位プランは単価を下げ、枠を広げます。",
+        "saveVsPayg": "節約",
+        "blendedRate": "実質単価",
+        "copied": "コピー済",
+        "copyPath": "パスをコピー",
+        "copyJsonFeed": "JSON フィード",
+        "jsonFeedCopied": "公開 JSON URL をコピーしました",
+        "sortedAnnouncement": "並び替え:",
+        "ascending": "昇順",
+        "descending": "降順",
+        "mode": {
+            "volume": "月間ボリューム",
+            "stack": "フロー別試算"
+        },
+        "stack": {
+            "title": "検証フローを試算",
+            "subtitle": "モジュールを切り替えて、従量課金と各 Smart プランの1件あたり合計を比較できます。",
+            "perCheck": "/件",
+            "modules": {
+                "ocr": "書類 OCR（Scan Agent）",
+                "liveness": "HumanID Liveness",
+                "faceCompare": "顔認証比較 1:1",
+                "govId": "公的 ID 照会（51か国以上）",
+                "aml": "グローバル AML・PEP",
+                "emailOtp": "メール OTP"
+            }
+        },
+        "faq": {
+            "title": "よくある質問",
+            "subtitle": "隠れた費用はありません。",
+            "items": [
+                {
+                    "q": "営業電話や年間契約は必要ですか？",
+                    "a": "不要です。Sandbox（$0.00）ですぐ開始し、コンソールから従量課金や Smart プランを選択できます。"
+                },
+                {
+                    "q": "未使用クレジットはどうなりますか？",
+                    "a": "チャージしたクレジットは12か月有効で、すべての Verifik 製品で共通利用できます。"
+                },
+                {
+                    "q": "失敗やピンボケ再撮影は課金されますか？",
+                    "a": "いいえ。完了した検証のみ課金され、最大3回の再撮影は無料です。"
+                },
+                {
+                    "q": "機能は Enterprise 限定ですか？",
+                    "a": "いいえ。全プランで同じ機能にアクセスでき、上位プランは単価が安くなります。"
+                },
+                {
+                    "q": "顔データはデフォルトで保存されますか？",
+                    "a": "いいえ。HumanID はデフォルトで顔テンプレートを保存しません。"
+                }
+            ]
+        }
+    },
+    "smartAccessPromo": {
+        "dismiss": "SmartAccess のお知らせを閉じる",
+        "eyebrow": "SmartAccess",
+        "title": "人まで毎月無料でサインイン",
+        "subtitle": "パスキー、マジックリンク、シングルサインオンは、毎月最初の {{people}} 人まで $0 です。実在する本人がサインインしていることを証明したいときは HumanID を追加できます。",
+        "pointEveryPlan": "従量課金を含むすべてのプランが対象",
+        "pointExtra": "{{people}} 人を超えた分は 1 人あたり月額 {{price}}。Smart プランならさらに安くなります",
+        "pointCodes": "メール、SMS、WhatsApp の認証コードはクレジットから支払われます",
+        "cta": {
+            "setup": "SmartAccess を設定",
+            "plans": "プランを比較"
+        },
+        "humanId": {
+            "heading": "HumanID サインインの 2 つの支払い方法",
+            "subheading": "プロジェクトごとに選べ、いつでも切り替えられます。",
+            "recommended": "おすすめ",
+            "activeUser": {
+                "name": "アクティブユーザー単位",
+                "unit": "1 人 / 月",
+                "body": "1 人あたり月額固定で、HumanID のチェックは無制限です。"
+            },
+            "perCheck": {
+                "name": "チェック単位",
+                "unit": "1 チェックあたり",
+                "body": "完了したチェックごとに支払います。サインインが月に 1、2 回の場合に向いています。"
+            }
+        },
+        "example": {
+            "title": "例: {{people}} 人が月に {{signIns}} 回サインインする場合(従量課金)",
+            "note": "この例ではアクティブユーザー単位のほうが月 {{amount}} 安くなります。1 人あたり月 {{equalAt}} チェックで同額になり、{{cheaperFrom}} チェック目からはどのプランでもアクティブユーザー単位のほうが安くなります。"
+        },
+        "plans": {
+            "title": "Smart プランなら HumanID が最大 {{percent}}% オフ",
+            "subtitle": "すべてのプランで {{people}} 人の無料枠はそのまま、HumanID の 2 つの料金と超過分の 1 人あたり料金が下がり、月額料金はどの製品にも使えるクレジットとして戻ります。",
+            "colPlan": "プラン",
+            "colHumanIdDiscount": "HumanID の割引",
+            "colActiveUser": "アクティブユーザー単位 / 月",
+            "colPerCheck": "チェック単位",
+            "colExtraPeople": "{{people}} 人を超えた 1 人あたり",
+            "payg": "従量課金",
+            "off": "{{percent}}% オフ",
+            "listPrice": "定価",
+            "footnote": "料金は米ドルです。Smart Starter は従量課金の料金が適用されます。サンドボックスとデモのサインインは無料です。"
+        },
+        "headline": {
+            "freePeople": "SmartAccess はすべてのプランで毎月 {{people}} 人まで無料",
+            "feeBack": "プラン料金はクレジットとして戻ります"
+        },
+        "card": {
+            "perActiveUser": "/ アクティブユーザー・月",
+            "perCheck": "/ チェック",
+            "freePeople": "人まで SmartAccess が毎月無料",
+            "extraPeople": "以降 1 人 {{price}}"
+        }
     }
 }
