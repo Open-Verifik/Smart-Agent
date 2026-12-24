@@ -4418,6 +4418,7 @@
             "partialOcrHint": "スキャンは失敗しましたが、これらの項目は抽出されました。予期しないラベルの下に書類番号があれば、スキャンは復旧できます。",
             "documentFailedReason": {
                 "document_number_is_not_extracted": "スキャンから書類番号を読み取れませんでした。",
+                "document_sides_mismatch": "表面と裏面が別の書類のものです。書類番号が一致していません。",
                 "document_type_not_detected": "書類の種類を判別できませんでした。",
                 "existing_document_validation_with_document_number": "この書類番号は別の記録で既に使われています。",
                 "image_is_required": "スキャナーに画像が届きませんでした。",
@@ -14792,7 +14793,9 @@
             "payg": "従量課金",
             "off": "{{percent}}% オフ",
             "listPrice": "定価",
-            "footnote": "料金は米ドルです。Smart Starter は従量課金の料金が適用されます。サンドボックスとデモのサインインは無料です。"
+            "footnote": "料金は米ドルです。Smart Starter は従量課金の料金が適用されます。サンドボックスとデモのサインインは無料です。",
+            "colMonthlyFee": "月額料金",
+            "viewFullRates": "全料金表を見る"
         },
         "headline": {
             "freePeople": "SmartAccess はすべてのプランで毎月 {{people}} 人まで無料",
@@ -14803,6 +14806,34 @@
             "perCheck": "/ チェック",
             "freePeople": "人まで SmartAccess が毎月無料",
             "extraPeople": "以降 1 人 {{price}}"
+        },
+        "calculator": {
+            "tierLabel": "プランで試算",
+            "peopleLabel": "月間アクティブ人数",
+            "checksLabel": "HumanID 認証回数 / 人",
+            "tieBadge": "同額",
+            "mauWaived": "超過MAU免除（月{{amount}}節約）",
+            "mauAdded": "+{{extra}} 超過MAU（月{{amount}}）",
+            "perCheckSavingsNote": "ここでは1回ごと課金の方が月{{amount}}お得です。1人あたり月{{equalAt}}回で同額になり、{{cheaperFrom}}回目以降はアクティブユーザー課金が最安です。",
+            "tieNote": "無料枠内では1人あたり月{{equalAt}}回で同額です。{{cheaperFrom}}回目以降、または超過MAUが発生する規模ではアクティブユーザー課金がお得です。",
+            "passwordlessLine": "パスキー・マジックリンク・SSOのみ（{{people}}人）: 月{{amount}}"
+        },
+        "explainer": {
+            "heading": "アクティブユーザーの課金方法",
+            "mauTitle": "1. パスワードレス MAU",
+            "mauBody": "パスキー、マジックリンク、OIDC、TOTPでログインするユニークユーザー。全プラン月{{people}}人まで無料、超過分は1人月{{price}}。",
+            "activeUserTitle": "2. HumanID アクティブユーザー",
+            "activeUserBody": "1人あたり月{{price}}でその月のHumanID認証が無制限。対象ユーザーのSmartAccess超過MAU料金も自動で免除されます。",
+            "perCheckTitle": "3. HumanID 都度課金",
+            "perCheckBody": "完了した認証1回につき{{price}}。月1〜2回程度の利用に最適で、{{equalAt}}回でアクティブユーザー課金と同額になります。"
+        },
+        "scenarios": {
+            "title": "月{{people}}人の損益分岐比較（{{plan}}）",
+            "checksHeader": "回数 / 人",
+            "bestHeader": "最適な方式",
+            "winnerActive": "アクティブユーザー",
+            "winnerPerCheck": "都度課金",
+            "winnerTie": "同額"
         }
     }
 }

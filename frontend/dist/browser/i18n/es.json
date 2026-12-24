@@ -4719,6 +4719,7 @@
             "partialOcrHint": "El escaneo falló, pero estos campos se extrajeron. Si el número del documento está aquí con una etiqueta inesperada, el escaneo se puede recuperar.",
             "documentFailedReason": {
                 "document_number_is_not_extracted": "No se pudo leer el número del documento en el escaneo.",
+                "document_sides_mismatch": "El frente y el reverso son de documentos distintos: sus números de documento no coinciden.",
                 "document_type_not_detected": "No se pudo identificar el tipo de documento.",
                 "existing_document_validation_with_document_number": "Otro registro ya usa este número de documento.",
                 "image_is_required": "No llegó ninguna imagen al escáner.",
@@ -14745,7 +14746,9 @@
             "payg": "Pago por uso",
             "off": "{{percent}}% menos",
             "listPrice": "Precio de lista",
-            "footnote": "Precios en USD. Smart Starter usa los precios de pago por uso. Los inicios de sesión en sandbox y en demos son gratis."
+            "footnote": "Precios en USD. Smart Starter usa los precios de pago por uso. Los inicios de sesión en sandbox y en demos son gratis.",
+            "colMonthlyFee": "Cuota mensual",
+            "viewFullRates": "Ver tabla completa de tarifas"
         },
         "headline": {
             "freePeople": "{{people}} personas al mes gratis en SmartAccess, en todos los planes",
@@ -14756,6 +14759,34 @@
             "perCheck": "por verificación",
             "freePeople": "personas gratis/mes en SmartAccess",
             "extraPeople": "luego {{price}} cada una"
+        },
+        "calculator": {
+            "tierLabel": "Estimar con plan",
+            "peopleLabel": "Personas activas / mes",
+            "checksLabel": "Verificaciones HumanID / persona",
+            "tieBadge": "Empate",
+            "mauWaived": "MAU extra exonerado (ahorras {{amount}}/mes)",
+            "mauAdded": "+{{extra}} MAU extra ({{amount}}/mes)",
+            "perCheckSavingsNote": "Aquí, por verificación ahorra {{amount}} al mes. Ambas cuestan lo mismo con {{equalAt}} verificaciones por persona al mes, y por usuario activo es más barato desde la verificación {{cheaperFrom}}, en todos los planes.",
+            "tieNote": "Ambas opciones cuestan lo mismo con {{equalAt}} verificaciones por persona al mes (dentro del cupo gratis). Por usuario activo es más barato desde la verificación {{cheaperFrom}}, o antes si aplica MAU extra.",
+            "passwordlessLine": "Solo passkeys, enlaces mágicos o SSO ({{people}} personas): {{amount}}/mes"
+        },
+        "explainer": {
+            "heading": "Cómo se facturan los usuarios activos",
+            "mauTitle": "1. MAU sin contraseña",
+            "mauBody": "Cada persona única que inicia sesión con passkey, enlace mágico, OIDC o TOTP. Gratis hasta {{people}}/mes en todos los planes; luego {{price}}/persona/mes.",
+            "activeUserTitle": "2. HumanID Usuario Activo",
+            "activeUserBody": "{{price}}/persona/mes con verificaciones HumanID ilimitadas ese mes calendario. Exonera automáticamente el cargo de MAU extra de SmartAccess para esa persona.",
+            "perCheckTitle": "3. HumanID por verificación",
+            "perCheckBody": "{{price}} por verificación completada. Conviene cuando verifican una o dos veces al mes; empata con Usuario Activo en {{equalAt}} verificaciones."
+        },
+        "scenarios": {
+            "title": "Punto de equilibrio con {{people}} personas/mes ({{plan}})",
+            "checksHeader": "Checks / persona",
+            "bestHeader": "Mejor opción",
+            "winnerActive": "Usuario Activo",
+            "winnerPerCheck": "Por verificación",
+            "winnerTie": "Empate"
         }
     }
 }
