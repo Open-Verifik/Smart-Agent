@@ -8,6 +8,7 @@ import {
     isReadyBlock,
     markReadyBlocksForPrint,
     newReadyBlockSection,
+    nextReadyBlockFrame,
     READY_BLOCK_FLAGS,
     READY_BLOCK_KINDS,
     READY_BLOCK_TOOLS,
@@ -60,6 +61,28 @@ describe('ready-made blocks: naming', () => {
         expect(section).toMatchObject({ type: 'readyBlock', order: 3, config: { block: 'sourceTables' } });
         expect(section.id).toMatch(/^[A-Za-z0-9_-]{1,120}$/);
         expect(readyBlockPrintMarker(section.id, null, 4)).not.toBeNull();
+    });
+});
+
+describe('ready-made blocks: where a new one lands', () => {
+    const paper = { width: 794, height: 1123 };
+    const size = { width: 714, height: 170 };
+
+    it('starts at the top of an empty sheet, under the logo if there is one', () => {
+        expect(nextReadyBlockFrame([], size, paper)).toEqual({ page: 0, x: 40, y: 40, ...size });
+        expect(nextReadyBlockFrame([], size, paper, 100).y).toBe(124);
+    });
+
+    it('goes under what is already there, in the order it is added', () => {
+        const first = nextReadyBlockFrame([], size, paper);
+        const second = nextReadyBlockFrame([first], { width: 714, height: 320 }, paper);
+        expect(second).toMatchObject({ page: 0, y: 234 });
+        expect(nextReadyBlockFrame([second, first], size, paper).y).toBe(578);
+    });
+
+    it('opens the next sheet when it does not fit', () => {
+        const full = { page: 1, x: 40, y: 700, width: 714, height: 250 };
+        expect(nextReadyBlockFrame([full], size, paper)).toMatchObject({ page: 2, y: 40 });
     });
 });
 

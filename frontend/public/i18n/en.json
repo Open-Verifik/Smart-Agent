@@ -14946,6 +14946,7 @@
     "readyBlocks": {
         "menu": "Report blocks",
         "menuHint": "Add a ready-made block: summary, score, topics, sources or verification code",
+        "olderSheet": "This template was made with the older editor. Create a new template to use these blocks.",
         "kind": {
             "findings": "Summary and what to review",
             "score": "Score",

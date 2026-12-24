@@ -79,6 +79,7 @@ import {
 import {
     isReadyBlock,
     newReadyBlockSection,
+    nextReadyBlockFrame,
     READY_BLOCK_FLAGS,
     READY_BLOCK_TOOLS,
     readyBlockKind,
@@ -6667,6 +6668,11 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         () => !this._themedLayout() && !this.hasThemeBlocks() && Number(this.previewTemplate()?.layoutVersion) >= 2
     );
 
+    /** A sheet of the older editor says why it has no blocks instead of only leaving the menu out. */
+    needsNewSheetForReadyBlocks = computed(
+        () => !this._themedLayout() && !this.hasThemeBlocks() && !this.canAddReadyBlocks()
+    );
+
     selectedReadyBlockKind = computed((): ReadyBlockKind | null => readyBlockKind(this.selectedLayoutSection()));
 
     selectedReadyBlockFlags = computed((): ReadyBlockFlag[] => {
@@ -6680,13 +6686,27 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this._pushLayoutUndo();
         const section = newReadyBlockSection(
             kind,
-            this._consumePendingContentFrame(tool.height, tool.width),
+            this._readyBlockFrame({ width: tool.width, height: tool.height }),
             this.layoutSections().length
         );
         this._placeLayoutSection(section);
         this.selectedLayoutSectionId.set(section.id);
         this.selectedLayoutSectionIds.set([section.id]);
         this._focusLayoutEditor(section, 'block');
+    }
+
+    /** The point the designer right-clicked, or under the blocks already on the sheet. */
+    private _readyBlockFrame(size: { width: number; height: number }): ReportSectionFrame {
+        if (this._pendingContentPoint) return this._consumePendingContentFrame(size.height, size.width);
+        const paper = this._layoutPaperPx();
+        const hasLogo = Boolean(this.logoDataUrl()) || this.headerLogos().length > 0;
+        const logoBottom = hasLogo && this.logoY() < paper.height / 3 ? this.logoY() + this.logoHeight() : 0;
+        return nextReadyBlockFrame(
+            this.layoutSections().map(({ frame }) => frame),
+            size,
+            paper,
+            logoBottom
+        );
     }
 
     readyBlockOption(name: string): unknown {

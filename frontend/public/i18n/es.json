@@ -14946,6 +14946,7 @@
     "readyBlocks": {
         "menu": "Bloques del informe",
         "menuHint": "Agregar un bloque ya hecho: resumen, puntaje, temas, fuentes o código de verificación",
+        "olderSheet": "Esta plantilla se hizo con el editor anterior. Crea una plantilla nueva para usar estos bloques.",
         "kind": {
             "findings": "Resumen y puntos por revisar",
             "score": "Puntaje",

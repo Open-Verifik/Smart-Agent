@@ -14993,6 +14993,7 @@
     "readyBlocks": {
         "menu": "Blocos do relatório",
         "menuHint": "Adicionar um bloco pronto: resumo, pontuação, temas, fontes ou código de verificação",
+        "olderSheet": "Este modelo foi feito com o editor anterior. Crie um novo modelo para usar estes blocos.",
         "kind": {
             "findings": "Resumo e pontos a revisar",
             "score": "Pontuação",

@@ -69,6 +69,33 @@ export function newReadyBlockSection(kind: ReadyBlockKind, frame: ReportSectionF
     };
 }
 
+const SHEET_MARGIN = 40;
+const BLOCK_GAP = 24;
+const FOOTER_SPACE = 80;
+
+/**
+ * Where a new block goes: under what the last sheet already has, so a report reads in the order its
+ * blocks were added. A block that doesn't fit opens the next sheet.
+ * @param logoBottom lowest point of the logo on the first sheet, or 0
+ */
+export function nextReadyBlockFrame(
+    frames: (ReportSectionFrame | null | undefined)[],
+    size: { width: number; height: number },
+    paper: { width: number; height: number },
+    logoBottom = 0
+): ReportSectionFrame {
+    const placed = frames.filter((frame): frame is ReportSectionFrame => frame != null);
+    const page = placed.reduce((last, frame) => Math.max(last, frame.page ?? 0), 0);
+    const bottoms = placed
+        .filter((frame) => (frame.page ?? 0) === page)
+        .map((frame) => (Number(frame.y) || 0) + (Number(frame.height) || 0));
+    if (page === 0 && logoBottom > 0) bottoms.push(logoBottom);
+    const y = bottoms.length ? Math.round(Math.max(...bottoms)) + BLOCK_GAP : SHEET_MARGIN;
+    const fits = !bottoms.length || y + size.height <= paper.height - FOOTER_SPACE;
+    const x = Math.max(0, Math.min(SHEET_MARGIN, Math.round((paper.width - size.width) / 2)));
+    return { page: fits ? page : page + 1, x, y: fits ? y : SHEET_MARGIN, ...size };
+}
+
 // ---------- asking the server ----------
 
 export interface ReadyBlocksRequest {
