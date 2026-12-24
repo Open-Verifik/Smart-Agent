@@ -2285,8 +2285,6 @@
             "title": "Explore and obtain credits",
             "subtitle": "Complete these tasks to verify your integration, test our APIs, and get rewarded. Earn $1.00 USD for each completed task (up to $12.00 USD total). Rewards will be credited to your account balance.",
             "progressBar": "Checklist Progress: {{completed}} / {{total}} tasks completed",
-            "pendingApproval": "({{amount}} USD pending approval)",
-            "activated": "({{amount}} USD active in balance)",
             "verify": "Verify",
             "verifying": "Checking...",
             "completed": "Completed",
@@ -2366,7 +2364,9 @@
                 "completedCount": "Completed ({{count}})",
                 "milestoneReached": "{{value}}% milestone",
                 "allDoneTitle": "All quests complete",
-                "allDoneBody": "You finished the whole checklist. Your rewards are on the way."
+                "allDoneBody": "You finished the whole checklist. Your rewards are on the way.",
+                "rewardPending": "Pending approval",
+                "rewardActive": "Active in your balance"
             },
             "statusLabels": {
                 "NOT_STARTED": "Not started",
