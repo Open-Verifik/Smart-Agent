@@ -11717,7 +11717,14 @@
                 "title": "The check didn't finish",
                 "failed": "We couldn't check this document. Try again in a moment.",
                 "credits": "You don't have enough credits for this check.",
-                "unreadable": "We couldn't open that file. Use a JPEG, PNG or WebP photo."
+                "unreadable": "We couldn't open that file. Use a JPEG, PNG or WebP photo.",
+                "wrongDocumentTitle": "This isn't the document you chose",
+                "wrongDocument": "You chose {{document}}, but the photo shows a different document, so we couldn't read it. Choose the document you have, or scan the one you chose.",
+                "noNumberTitle": "We couldn't read the document number",
+                "noNumber": "Take the front again with the whole document in the frame, sharp and without reflections.",
+                "chooseDocument": "Choose another document",
+                "scanAgain": "Scan again",
+                "code": "Answer from the service: {{code}}"
             },
             "relatedDocs": {
                 "0": {

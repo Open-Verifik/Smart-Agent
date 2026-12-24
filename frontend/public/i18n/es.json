@@ -11717,7 +11717,14 @@
                 "title": "La revisión no terminó",
                 "failed": "No pudimos revisar este documento. Inténtalo de nuevo en un momento.",
                 "credits": "No tienes créditos suficientes para esta revisión.",
-                "unreadable": "No pudimos abrir ese archivo. Usa una foto JPEG, PNG o WebP."
+                "unreadable": "No pudimos abrir ese archivo. Usa una foto JPEG, PNG o WebP.",
+                "wrongDocumentTitle": "Este no es el documento que elegiste",
+                "wrongDocument": "Elegiste {{document}}, pero la foto muestra otro documento, por eso no pudimos leerlo. Elige el documento que tienes o escanea el que elegiste.",
+                "noNumberTitle": "No pudimos leer el número del documento",
+                "noNumber": "Toma de nuevo el frente con el documento completo dentro del marco, nítido y sin reflejos.",
+                "chooseDocument": "Elegir otro documento",
+                "scanAgain": "Escanear de nuevo",
+                "code": "Respuesta del servicio: {{code}}"
             },
             "relatedDocs": {
                 "0": {
