@@ -1982,8 +1982,6 @@
             "title": "探索并获取积分",
             "subtitle": "完成这些任务以验证您的集成、测试我们的 API 并获得奖励。每完成一项任务可赚取 $1.00 USD（总计高达 $12.00 USD）。奖励将记入您的账户余额中。",
             "progressBar": "清单进度：已完成 {{completed}} / {{total}} 项任务",
-            "pendingApproval": "（{{amount}} USD 待批准）",
-            "activated": "（{{amount}} USD 余额已激活）",
             "verify": "验证",
             "verifying": "正在检查...",
             "completed": "已完成",
@@ -2063,7 +2061,9 @@
                 "completedCount": "已完成 ({{count}})",
                 "milestoneReached": "{{value}}% 里程碑",
                 "allDoneTitle": "全部任务已完成",
-                "allDoneBody": "您已完成整个清单，奖励即将发放。"
+                "allDoneBody": "您已完成整个清单，奖励即将发放。",
+                "rewardPending": "待批准",
+                "rewardActive": "已计入余额"
             },
             "statusLabels": {
                 "NOT_STARTED": "未开始",
