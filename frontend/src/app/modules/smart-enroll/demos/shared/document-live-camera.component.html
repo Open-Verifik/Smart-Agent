@@ -7,7 +7,7 @@
                 <svg class="fgc-overlay" [attr.viewBox]="'0 0 ' + size.width + ' ' + size.height" preserveAspectRatio="none" aria-hidden="true">
                     <path class="fgc-mask" fill-rule="evenodd" [attr.d]="maskPath()" />
                     <path class="fgc-ring" [attr.d]="guidePath()" />
-                    <path class="fgc-progress" pathLength="100" [attr.d]="guidePath()" />
+                    <path class="fgc-progress" pathLength="100" [attr.d]="guidePath()" [style.stroke-dashoffset]="100 - progress()" />
                 </svg>
             }
         }

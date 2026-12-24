@@ -17,6 +17,7 @@ import {
     type DocumentChoice,
     type DocumentKind,
     SidesVerdict,
+    countryLabel,
     documentCountries,
     documentFields,
     documentsOfCountry,
@@ -121,6 +122,7 @@ export class DocumentLivenessDemoComponent implements OnDestroy {
         { id: 'edit', icon: 'auto_fix_high', labelKey: 'smartScan.liveness.pipeline.digitalManipulation' },
     ];
 
+    readonly countryLabel = countryLabel;
     readonly kindIcons: Record<DocumentKind, string> = {
         government_id: 'id_card',
         passport: 'menu_book',

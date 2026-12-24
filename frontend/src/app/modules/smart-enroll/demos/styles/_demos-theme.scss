@@ -717,6 +717,11 @@
             bottom: auto;
             width: max-content;
         }
+
+        /* The line follows the time really added up, so it pauses with the count and never jumps back. */
+        .fgc-progress {
+            transition: stroke-dashoffset 150ms linear;
+        }
     }
 
     .fgc-shutter {
