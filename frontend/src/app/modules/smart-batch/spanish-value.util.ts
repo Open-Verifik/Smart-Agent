@@ -9,6 +9,7 @@ const SPANISH_MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', '
 /** Whole values only, so a name that contains one of these words is left alone. */
 const WHOLE_VALUES: [RegExp, string][] = [
     [/^unknown$/i, 'Sin determinar'],
+    [/^none$/i, 'Ninguno'],
     [/^record not found\.?$/i, 'No se encontraron registros.'],
 ];
 

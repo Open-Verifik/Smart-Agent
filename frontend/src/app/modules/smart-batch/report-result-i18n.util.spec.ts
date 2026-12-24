@@ -24,6 +24,33 @@ describe('report result words', () => {
         expect(translateResultValue('JUAN PEREZ', translator(es))).toBe('JUAN PEREZ');
     });
 
+    it('knows every field name a full person report shows', () => {
+        const labels = `
+            Pdf Base64, First Surname, Admission Status, Identification, Prison, Unique Number,
+            Search Date, Found, Is Fiscally Responsible, Certified Document Type, Certified Document
+            Number, Document Number Matches, Raw Text, Extracted, Declarant, Declaration,
+            Declaration Status, Position Contractor, Publication Date, Publication Type, List,
+            Appeal, Code Room, Cons Office, Corporation, Court, Court Ofepms, Filing Number, Receipt
+            Date, Representative, Debtor Type, Bulletin Number, Cut Off Date, Total Amount,
+            Entities, Debts, Entity Code, Obligation Number, Amount, Payment Agreements, Agreement
+            Number, Start Date, End Date, Query, Lang, Keywords, Risk Score, Risk Level, Total
+            Articles, Articles, Full Link, Program, Citizenship, Place Of Birth, Remarks,
+            Identifications, Addresses, Found In OFAC, Found In ONU, Total Cards, Cards, Arrest
+            Warrants, Issuing Country Id, Charge, Weight, Languages Spoken Ids, Height, Sex Id,
+            Country Of Birth Id, Distinguishing Marks, Eyes Colors Id, Hairs Id, Found In Interpol,
+            Schema, Aliases, Birth Date, Countries, Identifiers, Programs, Sanctions, First Seen,
+            Last Seen, Found In EU Financial Sanctions
+        `
+            .split(',')
+            .map((label) => label.trim().replace(/\s+/g, ' '));
+        // French is left out: "Articles" and "Sanctions" are written the same.
+        for (const tree of [es, pt, ja, ko, zh]) {
+            expect(labels.filter((label) => translateResultLabel(label, translator(tree)) === label)).toEqual([]);
+        }
+        expect(translateResultLabel('Found In OFAC', translator(es))).toBe('Coincidencia en OFAC');
+        expect(translateResultValue('UNKNOWN', translator(es))).toBe('Sin determinar');
+    });
+
     it('translates fixed messages only for display', () => {
         expect(translateResultValue('Record not found.', translator(es))).toBe('No se encontraron registros.');
         expect(translateResultValue('Record not found.', translator(en))).toBe('Record not found.');

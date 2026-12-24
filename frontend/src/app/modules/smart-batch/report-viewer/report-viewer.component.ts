@@ -34,6 +34,7 @@ import { fuseAnimations } from '@fuse/animations';
 import { isInsufficientCreditsError } from 'app/core/utils/insufficient-credits.util';
 import { sanitizePreviewHtmlDocument } from 'app/core/security/preview-html-sanitize.util';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { toSpanishValue } from '../spanish-value.util';
 import { appFeatureLabel } from '../app-feature-label.util';
 import { catchError, debounceTime, distinctUntilChanged, firstValueFrom, map, of, Subject, switchMap } from 'rxjs';
 import { AgGridAngular } from 'ag-grid-angular';
@@ -1029,7 +1030,8 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
     }
 
     resultValue(value: string): string {
-        return translateResultValue(value, (key) => this._transloco.translate(key));
+        const text = translateResultValue(value, (key) => this._transloco.translate(key));
+        return toSpanishValue(text, this._transloco.getActiveLang().slice(0, 2));
     }
 
     /** Format object as pretty-printed JSON for display */
