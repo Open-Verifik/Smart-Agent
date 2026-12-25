@@ -236,6 +236,8 @@ export const flattenStepResultDisplay = (
                 flushTruncationRow();
                 break;
             }
+            // How a certificate was read is ours to know, not the reader's.
+            if (key === 'extractionMethod') continue;
             if (shouldOmitKey(key)) {
                 rows.push({
                     label: joinPathLabel([...segments, key]),

@@ -1515,6 +1515,15 @@
                                     </div>
                                 </details>
                             }
+                            @if (idCheckFields(); as idFields) {
+                                <id-check-panel
+                                    [documentNumber]="fieldValue(idFields.numberKey)"
+                                    [documentType]="idFields.typeKey ? fieldValue(idFields.typeKey) : ''"
+                                    [fullName]="idFields.nameKey ? fieldValue(idFields.nameKey) : ''"
+                                    [answer]="idCheck()"
+                                    (answerChange)="setIdCheck($event)"
+                                />
+                            }
                             <button
                                 type="button"
                                 class="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-stone-950 px-4 text-sm font-medium text-white transition hover:bg-stone-800 active:bg-stone-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200 dark:active:bg-stone-300 dark:disabled:bg-gray-700 dark:disabled:text-gray-400"
@@ -2994,6 +3003,75 @@
                                         </div>
                                     </ng-template>
                                 </div>
+                                @if (canAddReadyBlocks()) {
+                                    <div class="inline-flex shrink-0 items-center">
+                                        <button
+                                            type="button"
+                                            class="layout-tool"
+                                            cdkOverlayOrigin
+                                            #readyBlocksMenuOrigin="cdkOverlayOrigin"
+                                            [class.is-active]="layoutReadyBlocksOpen()"
+                                            [matTooltip]="t('readyBlocks.menuHint')"
+                                            [attr.aria-label]="t('readyBlocks.menu')"
+                                            [attr.aria-expanded]="layoutReadyBlocksOpen()"
+                                            (click)="toggleLayoutReadyBlocksMenu($event)"
+                                        >
+                                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                                <rect x="4" y="4.5" width="16" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6" />
+                                                <rect x="4" y="13" width="7" height="6.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6" />
+                                                <rect x="13" y="13" width="7" height="6.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6" />
+                                            </svg>
+                                            <span class="layout-tool-label">
+                                                {{ t('readyBlocks.menu') }}
+                                                <svg class="layout-tool-caret" viewBox="0 0 12 12" aria-hidden="true">
+                                                    <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                                                </svg>
+                                            </span>
+                                        </button>
+                                        <ng-template
+                                            cdkConnectedOverlay
+                                            [cdkConnectedOverlayOrigin]="readyBlocksMenuOrigin"
+                                            [cdkConnectedOverlayOpen]="layoutReadyBlocksOpen()"
+                                            [cdkConnectedOverlayPositions]="layoutShapesMenuPositions"
+                                            [cdkConnectedOverlayHasBackdrop]="true"
+                                            cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+                                            cdkConnectedOverlayPanelClass="report-design-overlay-pane"
+                                            (backdropClick)="layoutReadyBlocksOpen.set(false)"
+                                            (overlayKeydown)="$event.key === 'Escape' && layoutReadyBlocksOpen.set(false)"
+                                            (detach)="layoutReadyBlocksOpen.set(false)"
+                                        >
+                                            <div
+                                                class="flex w-max min-w-40 flex-col gap-0.5 rounded-xl border border-stone-200 bg-white p-1.5 shadow-lg dark:border-gray-700 dark:bg-gray-900"
+                                            >
+                                                @for (tool of readyBlockTools; track tool.kind) {
+                                                    <button
+                                                        type="button"
+                                                        class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-stone-800 hover:bg-stone-100 dark:text-stone-100 dark:hover:bg-gray-800"
+                                                        (click)="addReadyBlock(tool.kind); layoutReadyBlocksOpen.set(false)"
+                                                    >
+                                                        <mat-icon class="!h-5 !w-5 !text-[20px] text-stone-700 dark:text-stone-200">{{ tool.icon }}</mat-icon>
+                                                        <span class="whitespace-nowrap">{{ t(tool.labelKey) }}</span>
+                                                    </button>
+                                                }
+                                            </div>
+                                        </ng-template>
+                                    </div>
+                                } @else if (needsNewSheetForReadyBlocks()) {
+                                    <button
+                                        type="button"
+                                        class="layout-tool cursor-help opacity-50"
+                                        aria-disabled="true"
+                                        [matTooltip]="t('readyBlocks.olderSheet')"
+                                        [attr.aria-label]="t('readyBlocks.menu') + '. ' + t('readyBlocks.olderSheet')"
+                                    >
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <rect x="4" y="4.5" width="16" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6" />
+                                            <rect x="4" y="13" width="7" height="6.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6" />
+                                            <rect x="13" y="13" width="7" height="6.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6" />
+                                        </svg>
+                                        <span class="layout-tool-label">{{ t('readyBlocks.menu') }}</span>
+                                    </button>
+                                }
                                 <button
                                     type="button"
                                     class="layout-tool"
@@ -3380,7 +3458,7 @@
                                                         type="button"
                                                         class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-400 opacity-0 transition-opacity hover:bg-slate-100 hover:text-slate-700 focus:opacity-100 group-hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:bg-gray-800 dark:hover:text-slate-200"
                                                         [disabled]="isLayoutLayerLocked(layer.id)"
-                                                        title="Renombrar capa"
+                                                        [title]="t('visitaGuide.layoutLayerRename')"
                                                         [attr.aria-label]="t('visitaGuide.layoutLayerRename')"
                                                         (click)="startRenameLayoutLayer(layer, $event)"
                                                     >
@@ -3399,7 +3477,7 @@
                                                     [class.opacity-0]="!isLayoutLayerHidden(layer.id)"
                                                     [class.text-indigo-600]="isLayoutLayerHidden(layer.id)"
                                                     [attr.aria-pressed]="isLayoutLayerHidden(layer.id)"
-                                                    [title]="isLayoutLayerHidden(layer.id) ? 'Mostrar capa' : 'Ocultar capa'"
+                                                    [title]="t(isLayoutLayerHidden(layer.id) ? 'visitaGuide.layoutLayerShow' : 'visitaGuide.layoutLayerHide')"
                                                     (click)="toggleLayoutLayerHidden(layer.id, $event)"
                                                 >
                                                     @if (isLayoutLayerHidden(layer.id)) {
@@ -3421,7 +3499,7 @@
                                                         type="button"
                                                         class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-400 opacity-0 transition-opacity hover:bg-slate-100 hover:text-slate-700 focus:opacity-100 group-hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:bg-gray-800 dark:hover:text-slate-200"
                                                         [disabled]="isLayoutLayerLocked(layer.id)"
-                                                        title="Duplicar bloque"
+                                                        [title]="t('visitaGuide.layoutCopyBlock')"
                                                         [attr.aria-label]="t('visitaGuide.layoutCopyBlock')"
                                                         (click)="copyLayoutLayer(layer, $event)"
                                                     >
@@ -3440,7 +3518,7 @@
                                                     [class.opacity-0]="!isLayoutLayerLocked(layer.id)"
                                                     [class.text-indigo-600]="isLayoutLayerLocked(layer.id)"
                                                     [attr.aria-pressed]="isLayoutLayerLocked(layer.id)"
-                                                    [title]="isLayoutLayerLocked(layer.id) ? 'Desbloquear capa' : 'Bloquear capa'"
+                                                    [title]="t(isLayoutLayerLocked(layer.id) ? 'visitaGuide.layoutLayerUnlock' : 'visitaGuide.layoutLayerLock')"
                                                     (click)="toggleLayoutLayerLocked(layer.id, $event)"
                                                 >
                                                     @if (isLayoutLayerLocked(layer.id)) {
@@ -5947,6 +6025,125 @@
                     }
                 </button>
             } @else if (selectedLayoutSection()?.type === 'spacer') {
+            } @else if (selectedReadyBlockKind()) {
+                <label
+                    class="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg hover:bg-stone-100 dark:hover:bg-gray-800"
+                    [matTooltip]="t('readyBlocks.fill')"
+                    [attr.aria-label]="t('readyBlocks.fill')"
+                >
+                    <mat-icon class="!h-4 !w-4 !text-base text-stone-600 dark:text-stone-300">format_color_fill</mat-icon>
+                    <span
+                        class="absolute bottom-1 h-1 w-4 rounded-full border border-stone-400/60"
+                        [style.background-color]="readyBlockColorHex('backgroundColor', '#ffffff')"
+                    ></span>
+                    <input type="color" class="absolute inset-0 cursor-pointer opacity-0" [value]="readyBlockColorHex('backgroundColor', '#ffffff')" (input)="onReadyBlockColor('backgroundColor', $event)" />
+                </label>
+                <label
+                    class="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg hover:bg-stone-100 dark:hover:bg-gray-800"
+                    [matTooltip]="t('visitaGuide.layoutBlockColor')"
+                    [attr.aria-label]="t('visitaGuide.layoutBlockColor')"
+                >
+                    <span class="flex h-4 w-4 items-center justify-center rounded border border-stone-300 text-[10px] font-bold dark:border-gray-600" [style.color]="readyBlockColorHex('color', '#111827')">A</span>
+                    <input type="color" class="absolute inset-0 cursor-pointer opacity-0" [value]="readyBlockColorHex('color', '#111827')" (input)="onReadyBlockColor('color', $event)" />
+                </label>
+                <label
+                    class="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg hover:bg-stone-100 dark:hover:bg-gray-800"
+                    [matTooltip]="t('readyBlocks.accent')"
+                    [attr.aria-label]="t('readyBlocks.accent')"
+                >
+                    <mat-icon class="!h-4 !w-4 !text-base text-stone-600 dark:text-stone-300">palette</mat-icon>
+                    <span
+                        class="absolute bottom-1 h-1 w-4 rounded-full border border-stone-400/60"
+                        [style.background-color]="readyBlockAccentHex()"
+                    ></span>
+                    <input type="color" class="absolute inset-0 cursor-pointer opacity-0" [value]="readyBlockAccentHex()" (input)="onReadyBlockAccent($event)" />
+                </label>
+                <span class="mx-0.5 h-5 w-px bg-stone-200 dark:bg-gray-700"></span>
+                <select
+                    class="h-8 max-w-[9.5rem] rounded-lg border border-stone-200 bg-white px-1.5 text-xs text-stone-700 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                    [ngModel]="readyBlockFontFamily()"
+                    (ngModelChange)="setReadyBlockFontFamily($event)"
+                    [attr.aria-label]="t('smartReport.fontFamily')"
+                    [matTooltip]="t('smartReport.fontFamily')"
+                >
+                    @for (font of reportFonts; track font.value) {
+                        <option [ngValue]="font.value">{{ t(font.labelKey) }}</option>
+                    }
+                    @for (font of customFontOptions(); track font.value) {
+                        <option [ngValue]="font.value">{{ font.label }}</option>
+                    }
+                </select>
+                <button
+                    type="button"
+                    class="flex h-8 w-7 items-center justify-center rounded-lg text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-gray-800"
+                    [matTooltip]="t('smartReport.fontSize')"
+                    (click)="nudgeReadyBlockFontSize(-1)"
+                >
+                    <mat-icon class="!h-4 !w-4 !text-base">remove</mat-icon>
+                </button>
+                <span class="min-w-[1.5rem] text-center text-xs font-medium tabular-nums text-stone-800 dark:text-stone-100">{{ readyBlockFontSize() }}</span>
+                <button
+                    type="button"
+                    class="flex h-8 w-7 items-center justify-center rounded-lg text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-gray-800"
+                    [matTooltip]="t('smartReport.fontSize')"
+                    (click)="nudgeReadyBlockFontSize(1)"
+                >
+                    <mat-icon class="!h-4 !w-4 !text-base">add</mat-icon>
+                </button>
+                <span class="mx-0.5 h-5 w-px bg-stone-200 dark:bg-gray-700"></span>
+                @for (flag of selectedReadyBlockFlags(); track flag) {
+                    <button
+                        type="button"
+                        class="flex h-8 items-center rounded-lg px-2 text-xs font-medium transition-colors"
+                        [ngClass]="readyBlockFlagOn(flag) ? 'bg-stone-900 text-white dark:bg-indigo-500/25 dark:text-indigo-100 dark:ring-1 dark:ring-indigo-400/50' : 'text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-gray-800'"
+                        [attr.aria-pressed]="readyBlockFlagOn(flag)"
+                        [matTooltip]="t('readyBlocks.flagHint.' + flag)"
+                        (click)="toggleReadyBlockFlag(flag)"
+                    >{{ t('readyBlocks.flag.' + flag) }}</button>
+                }
+                @if (selectedReadyBlockKind() === 'score') {
+                    <button
+                        type="button"
+                        class="flex h-8 items-center rounded-lg px-2 text-xs font-medium transition-colors"
+                        [ngClass]="readyBlockOption('scoreDisplay') !== 'number' ? 'bg-stone-900 text-white dark:bg-indigo-500/25 dark:text-indigo-100 dark:ring-1 dark:ring-indigo-400/50' : 'text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-gray-800'"
+                        [attr.aria-pressed]="readyBlockOption('scoreDisplay') !== 'number'"
+                        [matTooltip]="t('readyBlocks.gaugeHint')"
+                        (click)="toggleReadyBlockGauge()"
+                    >{{ t('readyBlocks.gauge') }}</button>
+                }
+                @if (selectedReadyBlockKind() === 'themeCards') {
+                    <span class="pl-1 text-xs text-stone-600 dark:text-stone-300" [matTooltip]="t('readyBlocks.columnsHint')">{{ t('readyBlocks.columns') }}</span>
+                    <button
+                        type="button"
+                        class="flex h-8 w-7 items-center justify-center rounded-lg text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-gray-800"
+                        [attr.aria-label]="t('readyBlocks.columnsHint')"
+                        (click)="nudgeReadyBlockColumns(-1)"
+                    >
+                        <mat-icon class="!h-4 !w-4 !text-base">remove</mat-icon>
+                    </button>
+                    <span class="min-w-[1rem] text-center text-xs font-medium tabular-nums text-stone-800 dark:text-stone-100">{{ readyBlockColumns() }}</span>
+                    <button
+                        type="button"
+                        class="flex h-8 w-7 items-center justify-center rounded-lg text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-gray-800"
+                        [attr.aria-label]="t('readyBlocks.columnsHint')"
+                        (click)="nudgeReadyBlockColumns(1)"
+                    >
+                        <mat-icon class="!h-4 !w-4 !text-base">add</mat-icon>
+                    </button>
+                }
+                @if (selectedReadyBlockKind() !== 'verification' && readyBlockFlagOn('showTitle')) {
+                    <input
+                        type="text"
+                        maxlength="120"
+                        class="h-8 w-40 rounded-lg border border-stone-200 bg-white px-2 text-xs text-stone-800 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                        [value]="readyBlockOption('title') || ''"
+                        [placeholder]="t('readyBlocks.kind.' + selectedReadyBlockKind())"
+                        [attr.aria-label]="t('readyBlocks.title')"
+                        [matTooltip]="t('readyBlocks.title')"
+                        (change)="onReadyBlockTitle($event)"
+                        (keydown)="$event.stopPropagation()"
+                    />
+                }
             } @else if (selectedLayoutIsThemeBlock()) {
                 <label
                     class="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg hover:bg-stone-100 dark:hover:bg-gray-800"
@@ -7523,6 +7720,18 @@
                     <mat-icon class="!h-4 !w-4 !text-base text-stone-600 dark:text-stone-300">{{ tool.icon }}</mat-icon>
                     {{ t(tool.labelKey) }}
                 </button>
+            }
+            @if (canAddReadyBlocks()) {
+                @for (tool of readyBlockTools; track tool.kind) {
+                    <button
+                        type="button"
+                        class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-stone-700 hover:bg-stone-50 dark:text-stone-200 dark:hover:bg-gray-800"
+                        (click)="insertReadyBlockFromMenu(tool.kind); $event.stopPropagation()"
+                    >
+                        <mat-icon class="!h-4 !w-4 !text-base text-stone-600 dark:text-stone-300">{{ tool.icon }}</mat-icon>
+                        {{ t(tool.labelKey) }}
+                    </button>
+                }
             }
             <button
                 type="button"

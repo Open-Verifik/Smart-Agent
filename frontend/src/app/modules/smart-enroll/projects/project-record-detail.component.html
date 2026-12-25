@@ -2216,6 +2216,64 @@
                                     </div>
                                 </div>
                             }
+
+                            @if (backgroundCheck(); as background) {
+                                <div id="step-background" class="record-detail-panel mt-5">
+                                    <div class="record-detail-panel__header">
+                                        <h2 class="text-lg font-semibold text-stone-900 dark:text-white">
+                                            {{ 'smartEnrollProjects.recordDetail.backgroundCheck.title' | transloco }}
+                                        </h2>
+                                        @if (background.requestedAt) {
+                                            <span class="text-xs font-normal text-stone-500 dark:text-stone-400">{{
+                                                formatDate(background.requestedAt)
+                                            }}</span>
+                                        }
+                                    </div>
+                                    <div class="px-5 pb-4 pt-3 md:px-6">
+                                        <p class="pb-3 text-sm text-stone-600 dark:text-stone-300">
+                                            {{ 'smartEnrollProjects.recordDetail.backgroundCheck.summary.' + background.result | transloco }}
+                                        </p>
+                                        @for (group of background.groups; track group.key) {
+                                            <div
+                                                class="flex items-center justify-between gap-4 border-t border-zinc-100 py-3 dark:border-zinc-800"
+                                            >
+                                                <div class="min-w-0">
+                                                    <p class="text-sm font-medium text-stone-900 dark:text-white">
+                                                        {{ 'smartEnrollProjects.recordDetail.backgroundCheck.group.' + group.key | transloco }}
+                                                    </p>
+                                                    @if (group.total) {
+                                                        <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                                            {{
+                                                                'smartEnrollProjects.recordDetail.backgroundCheck.answered'
+                                                                    | transloco: { answered: group.answered, total: group.total }
+                                                            }}
+                                                        </p>
+                                                    }
+                                                </div>
+                                                <span
+                                                    class="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium"
+                                                    [ngClass]="
+                                                        group.result === 'found' || group.result === 'possibleMatch'
+                                                            ? 'text-rose-600 dark:text-rose-400'
+                                                            : 'text-zinc-700 dark:text-zinc-200'
+                                                    "
+                                                >
+                                                    <span
+                                                        class="h-1.5 w-1.5 rounded-full"
+                                                        [ngClass]="{
+                                                            'bg-emerald-500': group.result === 'clean',
+                                                            'bg-rose-500': group.result === 'found' || group.result === 'possibleMatch',
+                                                            'bg-zinc-400': group.result === 'incomplete' || group.result === 'notRun',
+                                                        }"
+                                                        aria-hidden="true"
+                                                    ></span>
+                                                    {{ 'smartEnrollProjects.recordDetail.backgroundCheck.result.' + group.result | transloco }}
+                                                </span>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
                         </section>
                         }
 
@@ -2371,8 +2429,8 @@
 
                     <!-- RIGHT STICKY VERIFICATION VERDICT & METADATA RAIL -->
                     <aside class="no-print flex flex-col gap-4 self-start pb-16 lg:sticky lg:top-6">
-                        <!-- Card 1: Verification Verdict + Minimal Radial Ring + 5-Stage Checklist + Monochrome Actions -->
-                        @let ring = verdictRing();
+                        <!-- Card 1: Verification Verdict + Checklist + Monochrome Actions -->
+                        @let verdictNow = verdict();
                         <div class="rounded-xl border border-zinc-200/85 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/90" style="box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03)">
                             <div class="flex items-center justify-between">
                                 <h2 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
@@ -2383,53 +2441,31 @@
                                 </span>
                             </div>
 
-                            <!-- Centered Thin Architectural Radial Ring -->
-                            <div class="mt-4 flex flex-col items-center text-center">
-                                <div class="relative flex h-24 w-24 items-center justify-center">
-                                    <svg viewBox="0 0 104 104" class="h-24 w-24 -rotate-90" aria-hidden="true">
-                                        <circle
-                                            cx="52"
-                                            cy="52"
-                                            [attr.r]="verdictRingRadius"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="5.5"
-                                            class="text-zinc-100 dark:text-zinc-800"
-                                        />
-                                        <circle
-                                            cx="52"
-                                            cy="52"
-                                            [attr.r]="verdictRingRadius"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="5.5"
-                                            stroke-linecap="round"
-                                            class="verdict-ring-progress"
-                                            [ngClass]="{
-                                                'text-zinc-900 dark:text-zinc-100': ring.tone === 'ok',
-                                                'text-rose-600 dark:text-rose-400': ring.tone === 'error',
-                                                'text-zinc-600 dark:text-zinc-300': ring.tone === 'review' || ring.tone === 'info',
-                                                'text-zinc-400 dark:text-zinc-500': ring.tone === 'pending',
-                                            }"
-                                            [attr.stroke-dasharray]="verdictRingCircumference"
-                                            [attr.stroke-dashoffset]="verdictRingDashOffset()"
-                                        />
-                                    </svg>
-                                    <div class="absolute inset-0 flex flex-col items-center justify-center">
-                                        <span class="text-xl font-semibold tabular-nums text-zinc-900 dark:text-white">
-                                            {{ ring.percent }}%
-                                        </span>
+                            <!-- Outcome in words -->
+                            <div class="mt-4 flex flex-col">
+                                <div class="flex items-start gap-3">
+                                    <mat-icon
+                                        class="!h-6 !w-6 shrink-0 !text-[24px]"
+                                        [ngClass]="{
+                                            'text-emerald-600 dark:text-emerald-400': verdictNow.tone === 'ok',
+                                            'text-rose-600 dark:text-rose-400': verdictNow.tone === 'error',
+                                            'text-zinc-700 dark:text-zinc-200': verdictNow.tone === 'review',
+                                            'text-zinc-400 dark:text-zinc-500': verdictNow.tone === 'pending',
+                                        }"
+                                        aria-hidden="true"
+                                        >{{ verdictNow.icon }}</mat-icon
+                                    >
+                                    <div class="min-w-0">
+                                        <p class="text-base font-semibold leading-snug text-zinc-900 dark:text-white">
+                                            {{ verdictNow.titleKey | transloco }}
+                                        </p>
+                                        @if (verdictNow.byReviewer) {
+                                            <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                                                {{ 'smartEnrollProjects.recordDetail.verdictRail.byReviewer' | transloco }}
+                                            </p>
+                                        }
                                     </div>
                                 </div>
-                                @if (r.status) {
-                                    @let railTone = recordStatusTone(r.status);
-                                    <span
-                                        class="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-zinc-200/90 bg-zinc-50/90 px-3 py-0.5 text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200"
-                                    >
-                                        <span class="h-1.5 w-1.5 rounded-full" [ngClass]="railTone.dotClass" aria-hidden="true"></span>
-                                        <span>{{ statusLabel(r.status) }}</span>
-                                    </span>
-                                }
 
                                 @if (r.status === 'NEEDS_MANUAL_VERIFICATION' && manualReasons().length) {
                                     <ul class="mt-3 w-full space-y-1 rounded-lg border border-zinc-200/90 bg-zinc-50/80 p-3 text-left text-[11px] text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-300">
@@ -2443,7 +2479,7 @@
                                 }
                             </div>
 
-                            <!-- 5-Stage Calm Monochrome Checklist -->
+                            <!-- Calm Monochrome Checklist -->
                             <div class="mt-5 flex flex-col gap-0.5 border-t border-zinc-100 pt-3.5 dark:border-zinc-800/80">
                                 @for (item of verdictChecklist(); track item.key) {
                                     <button
@@ -2476,7 +2512,7 @@
                                             <span>{{ item.labelKey | transloco }}</span>
                                         </span>
                                         <span
-                                            class="text-[11px] tabular-nums"
+                                            class="ml-3 text-right text-[11px] tabular-nums"
                                             [ngClass]="{
                                                 'font-medium text-zinc-500 dark:text-zinc-400': item.tone === 'ok' || item.tone === 'skipped',
                                                 'font-semibold text-rose-600 dark:text-rose-400': item.tone === 'error',
@@ -2485,8 +2521,8 @@
                                             }"
                                         >
                                             {{
-                                                item.detailText
-                                                    ? item.detailText
+                                                item.detail
+                                                    ? (item.detail.key | transloco: item.detail.params)
                                                     : ('smartEnrollProjects.records.stageState.' + (item.tone === 'ok' ? 'passed' : item.tone === 'error' ? 'failed' : item.tone) | transloco)
                                             }}
                                         </span>
@@ -2684,7 +2720,7 @@
     </ng-template>
 
     @if (record(); as r) {
-        @let printRing = verdictRing();
+        @let printVerdict = verdict();
         @let printZk = humanIdProofDetails(r);
         @let printBc = barcodeValidation();
         @let printDocLive = documentLivenessStatus(r);
@@ -2709,7 +2745,7 @@
                 </div>
             </div>
 
-            <!-- Executive Header + Thin Verdict Ring -->
+            <!-- Executive Header + Verdict -->
             <header class="enrollment-resume__header">
                 <div class="enrollment-resume__identity">
                     <h1 class="enrollment-resume__name">{{ displayName(r) }}</h1>
@@ -2731,40 +2767,23 @@
                     </div>
                 </div>
                 <div class="enrollment-resume__verdict-box">
-                    <div class="enrollment-resume__ring">
-                        <svg viewBox="0 0 104 104" aria-hidden="true">
-                            <circle cx="52" cy="52" [attr.r]="verdictRingRadius" fill="none" stroke="#e4e4e7" stroke-width="6" />
-                            <circle
-                                cx="52"
-                                cy="52"
-                                [attr.r]="verdictRingRadius"
-                                fill="none"
-                                [attr.stroke]="printRing.tone === 'error' ? '#dc2626' : '#18181b'"
-                                stroke-width="6"
-                                stroke-linecap="round"
-                                [attr.stroke-dasharray]="verdictRingCircumference"
-                                [attr.stroke-dashoffset]="verdictRingDashOffset()"
-                            />
-                        </svg>
-                        <span>{{ printRing.percent }}%</span>
-                    </div>
                     <div class="enrollment-resume__meta">
                         <span class="enrollment-resume__meta-label">{{ 'smartEnrollProjects.recordDetail.resume.verdict' | transloco }}</span>
-                        <span class="enrollment-resume__meta-status">{{ r.status ? statusLabel(r.status) : '' }}</span>
+                        <span class="enrollment-resume__meta-status">{{ printVerdict.titleKey | transloco }}</span>
                         <span class="enrollment-resume__date">{{ formatDate(r.updatedAt || r.createdAt) }}</span>
                     </div>
                 </div>
             </header>
 
-            <!-- 5-Stage Executive Checklist Strip -->
+            <!-- Executive Checklist Strip -->
             <div class="enrollment-resume__stages">
                 @for (stage of verdictChecklist(); track stage.key) {
                     <div class="enrollment-resume__stage">
                         <span class="enrollment-resume__stage-label">{{ stage.labelKey | transloco }}</span>
                         <strong class="enrollment-resume__stage-val" [class.is-fail]="stage.tone === 'error'">
                             {{
-                                stage.detailText
-                                    ? stage.detailText
+                                stage.detail
+                                    ? (stage.detail.key | transloco: stage.detail.params)
                                     : ('smartEnrollProjects.records.stageState.' + (stage.tone === 'ok' ? 'passed' : stage.tone === 'error' ? 'failed' : stage.tone) | transloco)
                             }}
                         </strong>
@@ -2913,6 +2932,27 @@
                         }
                     </div>
                 }
+            }
+
+            @if (backgroundCheck(); as background) {
+                <section class="enrollment-resume__box">
+                    <div class="enrollment-resume__box-header">
+                        <h2 class="enrollment-resume__card-title">{{ 'smartEnrollProjects.recordDetail.backgroundCheck.title' | transloco }}</h2>
+                    </div>
+                    <ul class="enrollment-resume__match-list enrollment-resume__box-body">
+                        @for (group of background.groups; track group.key) {
+                            <li>
+                                <span>
+                                    {{ 'smartEnrollProjects.recordDetail.backgroundCheck.group.' + group.key | transloco }}
+                                    @if (group.total) {
+                                        ({{ 'smartEnrollProjects.recordDetail.backgroundCheck.answered' | transloco: { answered: group.answered, total: group.total } }})
+                                    }
+                                </span>
+                                <strong>{{ 'smartEnrollProjects.recordDetail.backgroundCheck.result.' + group.result | transloco }}</strong>
+                            </li>
+                        }
+                    </ul>
+                </section>
             }
 
             <section class="enrollment-resume__box enrollment-resume__box--subtle">

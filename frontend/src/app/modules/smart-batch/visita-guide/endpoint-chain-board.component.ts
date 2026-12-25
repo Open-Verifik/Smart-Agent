@@ -742,10 +742,12 @@ const collectArrayPaths = (
                                                     @for (pitfall of simplePitfalls(); track pitfall.field + '-' + pitfall.nodeId) {
                                                         <div
                                                             data-testid="simple-pitfall-warning"
-                                                            class="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200"
+                                                            class="space-y-2 rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/95 via-blue-50/85 to-violet-50/90 p-3 text-xs text-indigo-950 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-blue-950/40 dark:to-violet-950/45 dark:text-indigo-100"
                                                         >
                                                             <div class="flex items-start gap-2">
-                                                                <mat-icon class="mt-0.5 !h-4 !w-4 shrink-0 !text-[16px] text-amber-600 dark:text-amber-400">warning_amber</mat-icon>
+                                                                <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white">
+                                                                    <mat-icon class="!h-4 !w-4 !text-[16px]">warning_amber</mat-icon>
+                                                                </span>
                                                                 <span class="leading-snug">
                                                                     {{
                                                                         'visitaGuide.simpleExtraInputWarning'
@@ -761,7 +763,7 @@ const collectArrayPaths = (
                                                                     <button
                                                                         type="button"
                                                                         data-testid="simple-pitfall-swap-btn"
-                                                                        class="rounded-lg bg-amber-900 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-amber-800 dark:bg-amber-400 dark:text-zinc-950 dark:hover:bg-amber-300"
+                                                                        class="rounded-lg bg-indigo-900 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-indigo-800 dark:bg-indigo-300 dark:text-zinc-950 dark:hover:bg-indigo-200"
                                                                         (click)="replacePitfallWithSimpler(pitfall)"
                                                                     >
                                                                         {{ 'visitaGuide.simpleUseIdOnlyVersion' | transloco }}
@@ -770,7 +772,7 @@ const collectArrayPaths = (
                                                                 <button
                                                                     type="button"
                                                                     data-testid="simple-pitfall-remove-btn"
-                                                                    class="rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-900 transition hover:bg-amber-100 dark:border-amber-700 dark:bg-zinc-900 dark:text-amber-200 dark:hover:bg-amber-950"
+                                                                    class="rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-indigo-900 transition hover:bg-indigo-50 dark:border-indigo-700 dark:bg-zinc-900 dark:text-indigo-100 dark:hover:bg-indigo-950"
                                                                     (click)="removePitfall(pitfall)"
                                                                 >
                                                                     {{ 'visitaGuide.simpleRemoveEndpoint' | transloco }}

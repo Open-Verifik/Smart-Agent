@@ -21,6 +21,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { toSpanishValue } from '../spanish-value.util';
 import { autolinkHtml } from '../report-autolink.util';
 import {
     hasPastedTable,
@@ -52,9 +53,18 @@ import {
     ReportShapeKind,
     ReportSheetImage,
     ReportTextRole,
+    SmartReportService,
     SmartReportTemplate,
     templateLayerZ,
 } from '../smart-report.service';
+import {
+    hasReadyBlocks,
+    isReadyBlock,
+    markReadyBlocksForPrint,
+    readyBlocksRequest,
+    readyBlockUnitsFor,
+    readyBlockWindow,
+} from '../report-ready-block.util';
 import { HEADER_LOGO_BAND_TOP, HEADER_LOGO_INSET, companyLogoBand, fitHeaderLogoSize, headerLogoAlignAt, headerLogoBandHeight, placeCompanyLogos, PlacedHeaderLogo } from '../header-logos.util';
 import {
     chunkLayoutSheetItems,
@@ -134,6 +144,8 @@ const MM_TO_PX = 3.7795275591;
 const SECTION_GAP_PX = 12;
 /** Where a block starts when it spills onto the next page. */
 const PAGE_INSET_PX = 32;
+/** Wait before asking the server for the ready-made blocks again. */
+const READY_BLOCKS_DELAY_MS = 150;
 
 export type ReportPageSizeName = 'A4' | 'Letter' | 'Legal';
 
@@ -420,6 +432,14 @@ export function reportPaperSizePx(
 })
 export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     private _domSanitizer = inject(DomSanitizer);
+    private readonly _reports = inject(SmartReportService);
+    /** Pieces of each ready-made block as the server draws them, already cleaned. */
+    private readonly _readyUnits = signal<Record<string, string[]>>({});
+    /** `loading` until the server answers, `failed` when it did not. */
+    readonly readyBlocksState = signal<'idle' | 'loading' | 'ready' | 'failed'>('idle');
+    private _readyHtmlCache = new Map<string, { source: string[]; html: SafeHtml }>();
+    /** The sheet changed and the blocks on it are still the ones of before. */
+    private _readyBlocksStale = false;
     private readonly _transloco = inject(TranslocoService);
     private readonly _activeLang = toSignal(this._transloco.langChanges$, {
         initialValue: this._transloco.getActiveLang(),
@@ -884,6 +904,31 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
 
     constructor() {
         effect(() => registerReportFonts(this.template()?.customFonts));
+        effect((onCleanup) => {
+            const request = readyBlocksRequest(this.template(), this.previewData(), {
+                primaryColor: this.primaryColor(),
+                pageBackgroundColor: this.pageBackgroundColor(),
+                locale: this.effectiveReportLocale(),
+            });
+            if (!request) {
+                untracked(() => this._setReadyUnits({}, 'idle'));
+                return;
+            }
+            this._readyBlocksStale = true;
+            untracked(() => this.readyBlocksState.set(Object.keys(this._readyUnits()).length ? 'ready' : 'loading'));
+            // Typing a title or dragging a colour asks once, when the hand stops.
+            let answer: { unsubscribe(): void } | null = null;
+            const timer = setTimeout(() => {
+                answer = this._reports.readyBlocks(request).subscribe({
+                    next: (units) => this._setReadyUnits(units, 'ready'),
+                    error: () => this._setReadyUnits({}, 'failed'),
+                });
+            }, READY_BLOCKS_DELAY_MS);
+            onCleanup(() => {
+                clearTimeout(timer);
+                answer?.unsubscribe();
+            });
+        });
         effect(() => {
             const editing = this.editingText();
             if (!editing || !this.lockedLayerIds().includes(`sec:${editing.sectionId}`)) return;
@@ -2731,23 +2776,30 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     private _flowPages(): ReportSection[][] | null {
         const flow = this._sheetFlow();
         if (!flow?.length) return null;
+        const continuations = flow.filter((slice) => slice.continuation);
+        const moved = this._followsFlow() ? flow.filter((slice) => !slice.continuation && !this.liveFrames()[slice.sectionId]) : [];
+        if (!continuations.length && !moved.length) return null;
         const authored = this.pages();
-        const maxFlow = flow.reduce((max, slice) => Math.max(max, slice.page), 0);
-        const count = Math.max(authored.length, maxFlow + 1, 1);
+        const maxPage = [...continuations, ...moved].reduce((max, slice) => Math.max(max, slice.page), authored.length - 1);
+        const count = Math.max(authored.length, maxPage + 1, 1);
         const byId = new Map((this.template().sections ?? []).map((section) => [section.id, section]));
-        const placed = new Set(flow.map((slice) => slice.sectionId));
-        const pages: ReportSection[][] = Array.from({ length: count }, () => []);
-        const ordered = [...flow].sort((left, right) => left.page - right.page || left.y - right.y);
-        for (const slice of ordered) {
+        const pages: ReportSection[][] = Array.from({ length: count }, (_, index) => [...(authored[index] ?? [])]);
+        // A block pushed past the end of its sheet starts on the next one.
+        for (const slice of moved) {
             const section = byId.get(slice.sectionId);
-            if (section) pages[slice.page].push(section);
+            if (!section || pages[slice.page]?.includes(section)) continue;
+            pages.forEach((page) => {
+                const at = page.indexOf(section);
+                if (at >= 0) page.splice(at, 1);
+            });
+            pages[slice.page]?.push(section);
         }
-        authored.forEach((page, index) => {
-            if (index >= count) return;
-            for (const section of page) {
-                if (!placed.has(section.id)) pages[index].push(section);
-            }
-        });
+        for (const slice of continuations) {
+            const section = byId.get(slice.sectionId);
+            const page = pages[slice.page];
+            if (!section || !page || page.includes(section)) continue;
+            page.push(section);
+        }
         return pages;
     }
 
@@ -3064,9 +3116,60 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         });
     }
 
+    private _setReadyUnits(units: Record<string, string[]>, state: 'idle' | 'ready' | 'failed'): void {
+        this._readyBlocksStale = false;
+        if (state === this.readyBlocksState() && (units === this._readyUnits() || state === 'idle')) return;
+        this._readyHtmlCache.clear();
+        this._readyUnits.set(units);
+        this.readyBlocksState.set(state);
+        this._scheduleContentFit();
+    }
+
+    isReadyBlock(section: ReportSection): boolean {
+        return isReadyBlock(section);
+    }
+
+    /**
+     * A ready-made block is as tall as what it says, which changes with every row. On a sheet that has
+     * one, each block is drawn where the page flow puts it, so nothing is cut and what is under a block
+     * moves down with it. Sheets without one keep the boxes as they were drawn.
+     */
+    private readonly _followsFlow = computed(() => hasReadyBlocks(this.template()?.sections));
+
+    /** Where the flow puts the first part of a block, unless the block is being dragged or resized. */
+    private _placedSlice(section: ReportSection, pageIndex?: number): SheetFlowSlice | null {
+        if (!this._followsFlow() || this.liveFrames()[section.id]) return null;
+        const slice = this._flowSlice(section.id, pageIndex);
+        return slice && !slice.continuation ? slice : null;
+    }
+
+    /** A ready-made block paints its own cards, as a shape paints itself: the host adds nothing. */
+    paintsOwnBox(section: ReportSection): boolean {
+        return section.type === 'shape' || isReadyBlock(section);
+    }
+
+    readyBlockCount(section: ReportSection): number {
+        return readyBlockUnitsFor(this._readyUnits(), section.id)?.length ?? 0;
+    }
+
+    /** The pieces of a block that belong on this sheet, as one trusted fragment. */
+    readyBlockHtml(section: ReportSection, pageIndex?: number): SafeHtml | null {
+        const units = readyBlockUnitsFor(this._readyUnits(), section.id);
+        if (!units?.length) return null;
+        const window = this.flowRowWindow(section.id, pageIndex);
+        const key = `${section.id}:${window?.start ?? 0}:${window?.end ?? -1}`;
+        const cached = this._readyHtmlCache.get(key);
+        if (cached?.source === units) return cached.html;
+        // Cleaned to four tags and their inline styles in `sanitizeReadyBlockUnits`.
+        const html = this._domSanitizer.bypassSecurityTrustHtml(readyBlockWindow(units, window).join(''));
+        this._readyHtmlCache.set(key, { source: units, html });
+        return html;
+    }
+
     /** The drawn box stays put. Extra content stays inside it, without a scrollbar. */
     keepsDrawnFrame(section: ReportSection): boolean {
         return (
+            isReadyBlock(section) ||
             section.type === 'dataTable' ||
             section.type === 'table' ||
             section.type === 'keyValueGrid' ||
@@ -3146,6 +3249,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     /** Lists, tables and repeaters keep the designed box on the sheet. The PDF grows them. */
     sectionFlowsInPrint(section: ReportSection): boolean {
         return (
+            isReadyBlock(section) ||
             section.type === 'dataTable' ||
             section.type === 'keyValueGrid' ||
             section.type === 'card' ||
@@ -3156,14 +3260,14 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
 
     sectionDesignTop(section: ReportSection, pageIndex?: number): number | null {
         const slice = this._flowSlice(section.id, pageIndex);
-        if (slice) return Math.round(slice.y);
+        if (slice?.continuation || this._placedSlice(section, pageIndex)) return Math.round(slice!.y);
         const y = Number(this.displayFrame(section)?.y);
         return Number.isFinite(y) ? Math.round(y) : null;
     }
 
     sectionDesignHeight(section: ReportSection, pageIndex?: number): number | null {
         const slice = this._flowSlice(section.id, pageIndex);
-        if (slice) return Math.round(slice.height);
+        if (slice?.continuation || this._placedSlice(section, pageIndex)) return Math.round(slice!.height);
         const height = Number(this.displayFrame(section)?.height);
         return Number.isFinite(height) && height > 0 ? Math.round(height) : null;
     }
@@ -3177,6 +3281,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     sectionDesignRows(section: ReportSection, pageIndex?: number): number | null {
         const window = this.flowRowWindow(section.id, pageIndex);
         if (window) return Math.max(0, window.end - window.start);
+        if (isReadyBlock(section)) return this.readyBlockCount(section);
         const type = section.type;
         if (
             type !== 'dataTable' &&
@@ -3232,9 +3337,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         const slice = this._flowSlice(section.id, pageIndex);
         const dragging =
             this.draggingSectionId() === section.id || this._groupDragIds().includes(section.id);
-        const sizingThis =
-            this._sectionResize?.id === section.id && /[ns]/.test(this._sectionResize.handle);
-        const useSlice = Boolean(slice && (slice.continuation || (!dragging && !sizingThis)));
+        const useSlice = Boolean(slice?.continuation) || Boolean(this._placedSlice(section, pageIndex));
         const x = Number(frame.x);
         const y = useSlice && slice ? slice.y : Number(frame.y);
         const drawnHeight = useSlice && slice ? slice.height : Number(frame.height);
@@ -4114,6 +4217,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
      * border; the PDF already paints that edge, so the sheet should too.
      */
     flowSliceKeepsEdge(section: ReportSection, pageIndex?: number): boolean {
+        if (isReadyBlock(section)) return true;
         const slice = this._flowSlice(section.id, pageIndex);
         return !!slice && slice.rowEnd > slice.rowStart;
     }
@@ -4146,6 +4250,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
 
     private _splitsAcrossSheets(section: ReportSection | undefined): boolean {
         return (
+            isReadyBlock(section) ||
             section?.type === 'dataTable' ||
             section?.type === 'table' ||
             section?.type === 'repeater' ||
@@ -4232,6 +4337,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     }
 
     private _renderedRowCount(section: ReportSection): number {
+        if (isReadyBlock(section)) return this.readyBlockCount(section);
         if (section.type === 'dataTable' || section.type === 'repeater') {
             const count = this.structuralRecords(section).length;
             return this.fullContent() ? count : Math.min(count, 2);
@@ -5238,8 +5344,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
             current = current[part];
         }
         if (current == null) return '';
-        if (typeof current === 'object') return formatReportCellValue(current);
-        return String(current);
+        return formatReportCellValue(current, this.effectiveParamLang());
     }
 
     resolveTableData(section: ReportSection): { key: string; label: string; value: string }[] {
@@ -5285,7 +5390,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         ) {
             return formatParamDisplayValue(key, fallback, { lang });
         }
-        return String(fallback);
+        return toSpanishValue(String(fallback), lang);
     }
 
     pagePaintTrack(pageIndex: number): string {
@@ -5492,7 +5597,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
 
                     if (value == null) return '—';
 
-                    return typeof value === 'object' ? formatReportCellValue(value) : String(value);
+                    return formatReportCellValue(value, this.effectiveParamLang());
                 })
             );
     }
@@ -6371,13 +6476,14 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     exportPrintHtml(): string | null {
         const papers = this._reportPages?.toArray().map((ref) => ref.nativeElement) ?? [];
         if (!papers.length) return null;
+        // Without the blocks on the sheet there is nothing true to send: the server then draws the whole page.
+        const blocks = this.readyBlocksState();
+        if (this._readyBlocksStale || blocks === 'loading' || blocks === 'failed') return null;
 
         const { width: pageWidthMm, height: pageHeightMm } = this.paperSizeMm();
-        const sheets = papers
-            .map((paper) => this._printSheetMarkup(paper, pageWidthMm, pageHeightMm))
-            .filter(Boolean);
+        const sheets = papers.map((paper) => this._printSheetMarkup(paper, pageWidthMm, pageHeightMm));
 
-        if (!sheets.length) return null;
+        if (!sheets.length || sheets.some((sheet) => !sheet)) return null;
 
         const pageCount = sheets.length;
         const defaultFonts =
@@ -6408,6 +6514,7 @@ html,body{margin:0;padding:0;width:${pageWidthMm}mm;height:${pageCount * pageHei
         this._inlineComputedStyles(paper, clone);
         clone.querySelectorAll('[data-print-hide],[data-overlay-handle]').forEach((node) => node.remove());
         this._stripPrintNoise(clone);
+        if (!markReadyBlocksForPrint(clone)) return '';
         clone.querySelectorAll('[class*="ring-"]').forEach((node) => {
             (node as HTMLElement).style.boxShadow = 'none';
         });
@@ -6525,13 +6632,14 @@ html,body{margin:0;padding:0;width:${pageWidthMm}mm;height:${pageCount * pageHei
             if (!dst) return;
             const section = (this.template()?.sections ?? []).find((item) => item.id === id);
             const isHug = section ? this.hugsText(section) : src.style.width === 'max-content';
+            const pinned = dst.style.left.includes('%') && dst.style.width.includes('%');
             dst.style.margin = '0';
             dst.style.maxHeight = 'none';
             dst.style.overflow = 'visible';
             dst.style.whiteSpace = 'pre-wrap';
             dst.style.overflowWrap = 'break-word';
             dst.style.wordBreak = 'normal';
-            if (isHug) {
+            if (isHug && !pinned) {
                 dst.style.width = 'max-content';
                 dst.style.height = 'auto';
                 if (src.style.maxWidth) {
@@ -6548,7 +6656,7 @@ html,body{margin:0;padding:0;width:${pageWidthMm}mm;height:${pageCount * pageHei
                 el.style.maxWidth = '100%';
                 el.style.overflowWrap = 'break-word';
                 el.style.wordBreak = 'normal';
-                if (isHug && el.tagName === 'DIV') {
+                if (isHug && !pinned && el.tagName === 'DIV') {
                     el.style.width = 'fit-content';
                 }
             });

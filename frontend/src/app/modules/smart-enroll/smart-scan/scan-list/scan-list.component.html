@@ -795,10 +795,10 @@
                                                             <div class="flex flex-wrap items-center gap-1">
                                                                 @for (sig of item.signals.slice(0, 2); track sig.code) {
                                                                     <span
-                                                                        class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold"
+                                                                        class="inline-flex max-w-[215px] items-center gap-1 rounded-md px-1.5 py-0.5 text-left text-[10px] font-semibold"
                                                                         [ngClass]="sig.chipClass"
                                                                     >
-                                                                        <mat-icon class="!h-3 !w-3 !text-[11px]">{{ sig.icon }}</mat-icon>
+                                                                        <mat-icon class="!h-3 !w-3 shrink-0 !text-[11px]">{{ sig.icon }}</mat-icon>
                                                                         <span>{{ sig.labelKey | transloco }}</span>
                                                                     </span>
                                                                 }
@@ -1017,10 +1017,10 @@
                                                 }
                                                 @for (sig of item.signals.slice(0, 2); track sig.code) {
                                                     <span
-                                                        class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold"
+                                                        class="inline-flex max-w-[215px] items-center gap-1 rounded-md px-1.5 py-0.5 text-left text-[10px] font-semibold"
                                                         [ngClass]="sig.chipClass"
                                                     >
-                                                        <mat-icon class="!h-3 !w-3 !text-[11px]">{{ sig.icon }}</mat-icon>
+                                                        <mat-icon class="!h-3 !w-3 shrink-0 !text-[11px]">{{ sig.icon }}</mat-icon>
                                                         <span>{{ sig.labelKey | transloco }}</span>
                                                     </span>
                                                 }

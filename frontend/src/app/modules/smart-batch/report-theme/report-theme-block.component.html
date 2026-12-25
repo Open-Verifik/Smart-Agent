@@ -60,7 +60,7 @@
         <span
             class="text-[22px] font-extrabold leading-none tracking-[-0.04em]"
             [class.rt-editable]="editable()"
-            [attr.title]="editable() ? 'Doble clic para editar marca' : null"
+            [attr.title]="editable() ? editHint('brand') : null"
             [style.color]="tokens().brand"
             [style.font-family]="displayFont()"
             (dblclick)="startInlineEdit('logoText', tokens().logoText || 'verifik', $event)"
@@ -92,7 +92,7 @@
             <p
                 class="m-0 max-w-[70%]"
                 [class.rt-editable]="editable()"
-                [attr.title]="editable() ? 'Doble clic para editar nota legal' : null"
+                [attr.title]="editable() ? editHint('legal') : null"
                 (dblclick)="startInlineEdit('legalNote', translateOrCustom(tokens().legalNote, 'reportTheme.sample.bands'), $event)"
             >{{ tokens().legalNote?.trim() || tReport('reportTheme.sample.bands') }}</p>
         }
@@ -152,7 +152,7 @@
                 <p
                     class="m-0 mt-2 text-[10px] font-semibold uppercase tracking-[0.12em]"
                     [class.rt-editable]="editable()"
-                    [attr.title]="editable() ? 'Doble clic para editar antetítulo' : null"
+                    [attr.title]="editable() ? editHint('eyebrow') : null"
                     [style.color]="tokens().accent"
                     (dblclick)="startInlineEdit('eyebrow', eyebrowLabel(score, 'reportTheme.sample.eyebrowChile'), $event)"
                 >
@@ -175,7 +175,7 @@
                 <h1
                     class="m-0 mt-1 text-[26px] font-extrabold leading-tight tracking-[-0.03em]"
                     [class.rt-editable]="editable()"
-                    [attr.title]="editable() ? 'Doble clic para editar título' : null"
+                    [attr.title]="editable() ? editHint('title') : null"
                     [style.font-family]="displayFont()"
                     [style.color]="effectiveInk()"
                     (dblclick)="startInlineEdit('coverTitle', coverHeadingLabel(score), $event)"
@@ -221,7 +221,7 @@
                     <p
                         class="m-0 text-[11px] font-semibold"
                         [class.rt-editable]="editable()"
-                        [attr.title]="editable() ? 'Doble clic para editar antetítulo' : null"
+                        [attr.title]="editable() ? editHint('eyebrow') : null"
                         [style.color]="tokens().accent"
                         (dblclick)="startInlineEdit('blockEyebrow', translateOrCustom(config().eyebrow, 'reportTheme.sample.completed'), $event)"
                     >
@@ -244,7 +244,7 @@
                     <h2
                         class="m-0 mt-1 text-[28px] font-extrabold leading-tight tracking-[-0.04em]"
                         [class.rt-editable]="editable()"
-                        [attr.title]="editable() ? 'Doble clic para editar titular' : null"
+                        [attr.title]="editable() ? editHint('headline') : null"
                         [style.font-family]="displayFont()"
                         [style.color]="effectiveInk()"
                         (dblclick)="startInlineEdit('headline', headlineLabel(score), $event)"
@@ -379,7 +379,7 @@
                         <p
                             class="m-0 text-[10px] font-semibold uppercase tracking-[0.12em]"
                             [class.rt-editable]="editable()"
-                            [attr.title]="editable() ? 'Doble clic para editar encabezado' : null"
+                            [attr.title]="editable() ? editHint('header') : null"
                             [style.color]="tokens().accent"
                             (dblclick)="startInlineEdit('blockEyebrow', usesCustomEyebrow() ? config().eyebrow : 'VERIFICATION SCORE', $event)"
                         >
@@ -402,7 +402,7 @@
                         <span
                             class="mt-1 inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold text-white"
                             [class.rt-editable]="editable()"
-                            [attr.title]="editable() ? 'Doble clic para editar titular de decisión' : null"
+                            [attr.title]="editable() ? editHint('decision') : null"
                             [style.background]="toneColor(score.decision)"
                             (dblclick)="startInlineEdit('headline', headlineLabel(score), $event)"
                         >{{ headlineLabel(score) }}</span>
@@ -560,7 +560,7 @@
                 <p
                     class="m-0 text-[10px] font-semibold uppercase tracking-[0.12em]"
                     [class.rt-editable]="editable()"
-                    [attr.title]="editable() ? 'Doble clic para editar título' : null"
+                    [attr.title]="editable() ? editHint('title') : null"
                     [style.color]="tokens().accent"
                     (dblclick)="startInlineEdit('blockEyebrow', translateOrCustom(config().eyebrow, 'reportTheme.sample.categoryEyebrow'), $event)"
                 >
@@ -605,7 +605,7 @@
             <p
                 class="m-0 text-[11px] font-semibold"
                 [class.rt-editable]="editable()"
-                [attr.title]="editable() ? 'Doble clic para editar título' : null"
+                [attr.title]="editable() ? editHint('title') : null"
                 [style.color]="tokens().accent"
                 (dblclick)="startInlineEdit('blockEyebrow', translateOrCustom(config().eyebrow, theme() === 'light_cards' ? 'reportTheme.sample.findingsImportant' : 'reportTheme.sample.findingsKey'), $event)"
             >
@@ -650,7 +650,7 @@
                 <p
                     class="m-0 text-[11px] font-semibold uppercase tracking-[0.12em]"
                     [class.rt-editable]="editable()"
-                    [attr.title]="editable() ? 'Doble clic para editar título' : null"
+                    [attr.title]="editable() ? editHint('title') : null"
                     [style.color]="tokens().accent"
                     (dblclick)="startInlineEdit('blockEyebrow', translateOrCustom(config().eyebrow, 'reportTheme.sample.checksTitle'), $event)"
                 >
@@ -724,7 +724,7 @@
             <p
                 class="m-0 text-[11px] font-semibold uppercase tracking-[0.12em]"
                 [class.rt-editable]="editable()"
-                [attr.title]="editable() ? 'Doble clic para editar título' : null"
+                [attr.title]="editable() ? editHint('title') : null"
                 [style.color]="tokens().accent"
                 (dblclick)="startInlineEdit('blockEyebrow', translateOrCustom(config().eyebrow, 'reportTheme.sample.sourcesTitle'), $event)"
             >

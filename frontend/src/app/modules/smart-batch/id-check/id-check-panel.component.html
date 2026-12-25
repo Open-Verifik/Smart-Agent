@@ -1,0 +1,124 @@
+<ng-container *transloco="let t; prefix: 'visitaGuide.idCheck'">
+    <details
+        class="mt-5 rounded-xl border border-stone-200/80 bg-stone-50/70 px-4 py-3 dark:border-gray-800 dark:bg-gray-900/50"
+        data-testid="id-check-panel"
+        [open]="!!answer()"
+        (toggle)="onToggle($event)"
+    >
+        <summary class="cursor-pointer select-none text-xs font-semibold text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white">
+            {{ t('title') }}
+        </summary>
+
+        @if (answer(); as scan) {
+            <div class="mt-3 rounded-2xl border px-4 py-3" [ngClass]="look().box" role="status" data-testid="id-check-result">
+                <div class="flex items-start gap-3">
+                    <mat-icon class="!h-5 !w-5 shrink-0 !text-[20px] !text-current">{{ look().icon }}</mat-icon>
+                    <div class="min-w-0">
+                        <p class="text-sm font-semibold">{{ t('verdict.' + verdict()) }}</p>
+                        <p class="mt-1 text-sm">
+                            {{ scan.document.documentType }} {{ scan.document.documentNumberMasked }}
+                            @if (scan.document.fullName) {
+                                <span> · {{ scan.document.fullName }}</span>
+                            }
+                        </p>
+                        <p class="mt-1 text-xs opacity-80">
+                            {{ scan.isSandbox ? t('sandbox') : t('charged', { cost: credits(scan.totalCredits) }) }}
+                            {{ t('goesInReport') }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <button
+                type="button"
+                class="mt-3 text-sm font-semibold text-indigo-700 underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-indigo-300"
+                (click)="discard()"
+            >
+                {{ t('discard') }}
+            </button>
+        } @else {
+            <p class="mt-3 text-sm text-stone-600 dark:text-stone-300">{{ t('hint') }}</p>
+
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                @for (side of sides; track side) {
+                    <div>
+                        @if (photos()[side]; as photo) {
+                            <div class="relative overflow-hidden rounded-xl border border-stone-200 dark:border-gray-700">
+                                <img class="h-32 w-full bg-stone-100 object-contain dark:bg-gray-950" [src]="photo" [alt]="t('photo.' + side)" />
+                                <button
+                                    type="button"
+                                    class="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-stone-800 shadow hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:bg-gray-900/95 dark:text-white"
+                                    [attr.aria-label]="t('removePhoto')"
+                                    [disabled]="scanning()"
+                                    (click)="removePhoto(side)"
+                                >
+                                    <mat-icon class="!h-4 !w-4 !text-[16px] !text-current">close</mat-icon>
+                                </button>
+                            </div>
+                        } @else {
+                            <label
+                                class="flex h-32 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-stone-300 bg-white px-3 text-center text-sm font-medium text-stone-700 transition focus-within:outline focus-within:outline-2 focus-within:outline-indigo-500 hover:border-stone-500 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-200 dark:hover:border-gray-500"
+                            >
+                                <mat-icon class="!text-stone-500 dark:!text-stone-400">add_a_photo</mat-icon>
+                                {{ t('photo.' + side) }}
+                                <input class="sr-only" type="file" accept="image/*" [attr.data-testid]="'id-check-' + side" (change)="onPhoto(side, $event)" />
+                            </label>
+                        }
+                    </div>
+                }
+            </div>
+
+            <fieldset class="mt-4" [disabled]="scanning()">
+                <legend class="text-sm font-medium text-stone-800 dark:text-stone-100">
+                    {{ t('questionsTitle') }}
+                    @if (price(); as prices) {
+                        <span class="font-normal text-stone-500 dark:text-stone-400">{{ t('perQuestion', { cost: credits(prices.creditsPerQuestion) }) }}</span>
+                    }
+                </legend>
+                @for (question of questions; track question) {
+                    <label class="mt-2 flex cursor-pointer items-start gap-2 text-sm text-stone-700 dark:text-stone-200">
+                        <input
+                            type="checkbox"
+                            class="mt-0.5 h-4 w-4 rounded border-stone-300 text-indigo-600 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-950"
+                            [checked]="asked().includes(question)"
+                            (change)="toggleQuestion(question)"
+                        />
+                        {{ t('question.' + question) }}
+                    </label>
+                }
+            </fieldset>
+
+            @if (error(); as problem) {
+                <p class="mt-3 text-sm text-rose-700 dark:text-rose-300" role="alert">{{ t('error.' + problem) }}</p>
+            }
+
+            @if (priceFailed()) {
+                <p class="mt-3 text-sm text-rose-700 dark:text-rose-300" role="alert">
+                    {{ t('error.price') }}
+                    <button type="button" class="font-semibold underline" (click)="loadPrice()">{{ t('retry') }}</button>
+                </p>
+            }
+
+            @if (price()?.isSandbox) {
+                <p class="mt-3 text-xs text-stone-500 dark:text-stone-400">{{ t('sandbox') }}</p>
+            }
+
+            <button
+                type="button"
+                class="mt-4 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-900 transition hover:bg-stone-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:hover:bg-gray-800"
+                data-testid="id-check-scan"
+                [disabled]="!photos().front || !price() || scanning()"
+                (click)="scan()"
+            >
+                @if (scanning()) {
+                    <span class="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"></span>
+                    {{ t('scanning') }}
+                } @else if (price()?.isSandbox || cost() === null) {
+                    {{ t('scan') }}
+                } @else {
+                    {{ t('scanFor', { cost: credits(cost()!) }) }}
+                }
+            </button>
+            <p class="mt-2 text-xs text-stone-500 dark:text-stone-400">{{ t('privacy') }}</p>
+        }
+    </details>
+</ng-container>

@@ -35,6 +35,22 @@ const PUBLIC_GET_EXACT = new Set([
 	"/v2/public/pricing-tables/display",
 ]);
 
+const OBJECT_ID = "[a-f0-9]{24}";
+
+/**
+ * Guest catalog of the SMART Reports app. The API asks for its own token and a signed request on
+ * every read, so these stay closed there without the app. Each entry is one exact route and method.
+ */
+const CATALOG_ROUTES = [
+	["POST", /^\/v2\/smartcheck\/catalog\/session(\/challenge)?$/],
+	["GET", /^\/v2\/smartcheck\/catalog\/(app-config|templates|presets)$/],
+	["GET", new RegExp(`^/v2/smartcheck/catalog/batch-configurations/${OBJECT_ID}(/input-schema)?$`)],
+	["POST", new RegExp(`^/v2/smartcheck/catalog/templates/${OBJECT_ID}/preview$`)],
+];
+
+/** Same sign-in as `/v2/projects/email-login`, with a phone. */
+const PUBLIC_POST_EXACT = new Set(["/v2/projects/phone-login", "/v2/projects/phone-login/confirm"]);
+
 const normalizePublicPath = (pathname) => {
 	const canonical = canonicalizePath(pathname, { lowercase: true });
 	if (!canonical.ok) return "";
@@ -55,6 +71,16 @@ const normalizePublicPath = (pathname) => {
 	return path;
 };
 
+const matchesCatalogRoute = (path, method) =>
+	typeof method === "string" && CATALOG_ROUTES.some(([verb, route]) => verb === method.toUpperCase() && route.test(path));
+
+/**
+ * @param {string} pathname
+ * @param {string} [method]
+ * @returns {boolean}
+ */
+const isSmartReportsCatalogPath = (pathname, method) => matchesCatalogRoute(normalizePublicPath(pathname), method);
+
 /**
  * @param {string} pathname
  * @param {string} [method]
@@ -71,13 +97,17 @@ const isPublicPassthroughPath = (pathname, method) => {
 	) {
 		return true;
 	}
+	if (PUBLIC_POST_EXACT.has(path) && typeof method === "string" && method.toUpperCase() === "POST") return true;
+	if (matchesCatalogRoute(path, method)) return true;
 	return PUBLIC_PREFIXES.some((prefix) => path === prefix.replace(/\/$/, "") || path.startsWith(prefix.endsWith("/") ? prefix : `${prefix}/`) || path === prefix);
 };
 
 module.exports = {
 	PUBLIC_EXACT,
 	PUBLIC_GET_EXACT,
+	PUBLIC_POST_EXACT,
 	PUBLIC_PREFIXES,
 	isPublicPassthroughPath,
+	isSmartReportsCatalogPath,
 	normalizePublicPath,
 };

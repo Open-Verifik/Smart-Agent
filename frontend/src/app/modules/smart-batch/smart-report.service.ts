@@ -25,6 +25,8 @@ import {
 } from './report-theme/report-theme.model';
 import type { ReportCustomFont, ReportFontWeight } from './report-fonts.util';
 import type { ReportValueRule } from './report-value-rules.util';
+import { withoutBrowserVehicleReport } from './server-composed-sample.util';
+import { readyBlocksLookKey, sanitizeReadyBlockUnits, type ReadyBlocksRequest } from './report-ready-block.util';
 
 export type ReportSectionType =
     | 'header'
@@ -46,7 +48,8 @@ export type ReportSectionType =
     | 'categoryBreakdown'
     | 'checkTable'
     | 'findings'
-    | 'sources';
+    | 'sources'
+    | 'readyBlock';
 
 export const REPORT_SHAPE_KINDS = [
     'rectangle',
@@ -342,6 +345,11 @@ export interface ReportEmailDelivery {
 
 export type ReportRenderMode = 'builder' | 'system_dossier';
 
+/** Looks of a person report. "dossier" is the one simple reports had before the three shared designs. */
+export const SYSTEM_REPORT_DESIGNS = ['classic', 'visual', 'score', 'dossier'] as const;
+export type SystemReportDesign = (typeof SYSTEM_REPORT_DESIGNS)[number];
+export const DEFAULT_SYSTEM_REPORT_DESIGN: SystemReportDesign = 'classic';
+
 export interface SystemReportBranding {
     logoUrl: string;
     businessName: string;
@@ -350,6 +358,8 @@ export interface SystemReportBranding {
     contactWhatsapp: string;
     hideVerifikBranding: boolean;
     includeTrustScore: boolean;
+    /** Left out until one is picked, because older servers refuse the field. */
+    design?: SystemReportDesign;
 }
 
 export interface WhiteLabelEntitlement {
@@ -357,6 +367,13 @@ export interface WhiteLabelEntitlement {
     addonUsd: number;
     baseAddonUsd?: number;
     isSandbox: boolean;
+}
+
+export interface SystemReportPreview {
+    html: string;
+    whiteLabel?: WhiteLabelEntitlement;
+    /** Designs this report can use. Missing when it only has one. */
+    designs?: string[];
 }
 
 export const defaultSystemBranding = (): SystemReportBranding => ({
@@ -962,6 +979,55 @@ export interface DataIntrospection {
     truncated: boolean;
 }
 
+/** What scanning an ID costs this account, in credits. */
+export interface IdCheckPrice {
+    readingCredits: number;
+    creditsPerQuestion: number;
+    totalCredits: number;
+    questions: string[];
+    isSandbox: boolean;
+}
+
+export interface IdCheckRequest {
+    requestId: string;
+    frontImage: string;
+    backImage?: string;
+    documentType?: string;
+    questions: string[];
+    expected: { documentNumber: string; fullName: string };
+}
+
+export type IdCheckVerdict =
+    | 'matches'
+    | 'not_authentic'
+    | 'other_person'
+    | 'other_name'
+    | 'expired'
+    | 'not_verified'
+    | 'not_compared';
+
+type IdCheckComparison = 'match' | 'mismatch' | 'not_compared';
+
+/** Result of a scan. The whole number comes only here, to fill in the form: the server doesn't keep it. */
+export interface IdCheckAnswer {
+    id: string;
+    status: 'done' | 'unreadable';
+    document: {
+        country: string | null;
+        documentType: string | null;
+        documentNumber: string | null;
+        documentNumberMasked: string | null;
+        fullName: string | null;
+        expirationDate: string | null;
+        isExpired: boolean;
+    };
+    authenticity: { result: 'passed' | 'failed' | 'unavailable' | 'not_requested'; questions: string[] };
+    comparison: { number: IdCheckComparison; name: IdCheckComparison };
+    verdict: IdCheckVerdict | null;
+    totalCredits: number;
+    isSandbox: boolean;
+}
+
 export interface SampleReportData {
     batchName?: string;
     rowIndex?: number;
@@ -985,6 +1051,8 @@ export interface SampleReportData {
     processedAt?: string;
     startedAt?: string;
     createdAt?: string;
+    /** Scan of the ID that went with this run, as the server stored it. */
+    idCheck?: Record<string, unknown>;
 }
 
 @Injectable({
@@ -994,6 +1062,7 @@ export class SmartReportService {
     templates = signal<SmartReportTemplate[]>([]);
     private _themeStarters: Observable<ThemeStarterPayload[]> | null = null;
     private _scoreProfiles: Observable<ScoreProfileOption[]> | null = null;
+    private _readyBlocks: { key: string; row: unknown; units: Observable<Record<string, string[]>> } | null = null;
     reports = signal<SmartReport[]>([]);
     isLoading = signal(false);
     /** Drops a template list that started before the latest save. */
@@ -1208,17 +1277,17 @@ export class SmartReportService {
         template: Partial<SmartReportTemplate>,
         sampleData: SampleReportData,
         options?: { preview?: boolean; language?: 'en' | 'es' | 'pt' }
-    ): Observable<{ html: string; whiteLabel?: WhiteLabelEntitlement }> {
+    ): Observable<SystemReportPreview> {
         const clean = sanitizeTemplateForApi(template, 'create') as Record<string, unknown>;
         delete clean['scoreSettings'];
         const payload: Record<string, unknown> = {
             ...clean,
             ...(options?.language ? { language: options.language } : {}),
-            sampleData,
+            sampleData: withoutBrowserVehicleReport(sampleData),
             ...(options?.preview === false ? { preview: false } : {}),
         };
         return this._httpClient
-            .post<{ data: { html: string; whiteLabel?: WhiteLabelEntitlement } }>(
+            .post<{ data: SystemReportPreview }>(
                 `${environment.apiUrl}/v2/smart-report-templates/preview-html`,
                 payload
             )
@@ -1250,7 +1319,7 @@ export class SmartReportService {
                 structuredTheme: true,
             }),
             ...(resolvedLocale ? { language: resolvedLocale } : {}),
-            sampleData: ensureVerificationSample(sampleData, scoreSettings, resolvedLocale),
+            sampleData: ensureVerificationSample(withoutBrowserVehicleReport(sampleData), scoreSettings, resolvedLocale),
             ...(options?.preview === false ? { preview: false } : {}),
         };
         const execute = (body: Record<string, unknown>) =>
@@ -1315,6 +1384,44 @@ export class SmartReportService {
         return this._scoreProfiles;
     }
 
+    quoteIdCheck(): Observable<IdCheckPrice> {
+        return this._httpClient
+            .get<{ data: IdCheckPrice }>(`${environment.apiUrl}/v2/smart-reports/id-checks/price`)
+            .pipe(map((res) => res.data));
+    }
+
+    /** Reads the photo of an ID and charges for it. Repeating a `requestId` never charges twice. */
+    runIdCheck(request: IdCheckRequest): Observable<IdCheckAnswer> {
+        return this._httpClient
+            .post<{ data: IdCheckAnswer }>(`${environment.apiUrl}/v2/smart-reports/id-checks`, request)
+            .pipe(map((res) => res.data));
+    }
+
+    /**
+     * Pieces of the ready-made blocks of a sheet, by section id, as the PDF prints them.
+     * Every preview of the same sheet and row shares one answer, already cleaned.
+     */
+    readyBlocks(request: ReadyBlocksRequest): Observable<Record<string, string[]>> {
+        const key = readyBlocksLookKey(request);
+        const cached = this._readyBlocks;
+        if (cached && cached.key === key && cached.row === request.sampleData) return cached.units;
+        const units = this._httpClient
+            .post<{ data: { blocks: unknown } }>(`${environment.apiUrl}/v2/smart-report-templates/ready-blocks`, {
+                ...request,
+                sampleData: withoutBrowserVehicleReport(request.sampleData),
+            })
+            .pipe(
+                map((res) => sanitizeReadyBlockUnits(res.data?.blocks)),
+                catchError((error) => {
+                    if (this._readyBlocks?.units === units) this._readyBlocks = null;
+                    return throwError(() => error);
+                }),
+                shareReplay(1)
+            );
+        this._readyBlocks = { key, row: request.sampleData, units };
+        return units;
+    }
+
     /**
      * Describe a sample payload so the builder can offer a data palette instead of
      * asking the user to type dot paths.
@@ -1355,7 +1462,7 @@ export class SmartReportService {
             language: options.language,
             printHtml: options.printHtml,
             sampleData: ensureVerificationSample(
-                options.sampleData,
+                withoutBrowserVehicleReport(options.sampleData),
                 options.scoreSettings,
                 extractReportThemeConfig(options.theme, options.themeTokens, options.scoreSettings).tokens.locale
             ),
@@ -1379,7 +1486,7 @@ export class SmartReportService {
             {
                 printHtml: body.printHtml,
                 ...(resolvedLocale ? { language: resolvedLocale } : {}),
-                sampleData: ensureVerificationSample(body.sampleData, body.scoreSettings, resolvedLocale),
+                sampleData: ensureVerificationSample(withoutBrowserVehicleReport(body.sampleData), body.scoreSettings, resolvedLocale),
                 ...verificationRequestFields(body),
             },
             { responseType: 'blob' }

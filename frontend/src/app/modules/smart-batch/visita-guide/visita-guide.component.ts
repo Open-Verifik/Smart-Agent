@@ -13,6 +13,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ConnectedPosition, OverlayModule } from '@angular/cdk/overlay';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { IdCheckPanelComponent } from '../id-check/id-check-panel.component';
+import { idCheckFields, idCheckFill } from '../id-check/id-check.util';
 import { HasStaffPermissionDirective } from 'app/core/permissions';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
 import {
@@ -76,6 +78,16 @@ import {
     type ThemeBlockConfig,
     type ThemeBlockKind,
 } from '../report-theme/report-theme.model';
+import {
+    isReadyBlock,
+    newReadyBlockSection,
+    nextReadyBlockFrame,
+    READY_BLOCK_FLAGS,
+    READY_BLOCK_TOOLS,
+    readyBlockKind,
+    type ReadyBlockFlag,
+    type ReadyBlockKind,
+} from '../report-ready-block.util';
 import { FALLBACK_SCORE_PROFILES, resolveScoreProfileId, type ScoreProfileOption } from '../report-theme/report-score-api.adapter';
 import { ensureVerificationSample } from '../report-theme/report-theme.sample';
 import { frameForAddedBlock, starterSections, themeBlockSection, withStarterFrames } from '../report-theme/report-theme.starters';
@@ -125,7 +137,7 @@ import {
 } from '../report-design-z-index.constants';
 import { AppFeature, BatchConfiguration, SmartBatch, SmartBatchService } from '../smart-batch.service';
 import { EndpointInfoDialogComponent } from './endpoint-info-dialog.component';
-import { defaultSystemBranding, ReportCellPart, ReportHeaderLogo, ReportKeyOverride, ReportRenderMode, ReportRowLineStyle, ReportSection, ReportSectionFrame, ReportShapeKind, ReportSheetImage, ReportTextRole, ReportTextRoleStyle, SampleReportData, SmartReport, SmartReportService, SmartReportTemplate, SystemReportBranding, cloneReportValue, templateLayerZ } from '../smart-report.service';
+import { defaultSystemBranding, ReportCellPart, ReportHeaderLogo, ReportKeyOverride, ReportRenderMode, ReportRowLineStyle, ReportSection, ReportSectionFrame, ReportShapeKind, ReportSheetImage, ReportTextRole, ReportTextRoleStyle, IdCheckAnswer, SampleReportData, SmartReport, SmartReportService, SmartReportTemplate, SystemReportBranding, cloneReportValue, templateLayerZ } from '../smart-report.service';
 import {
     applyVisibleKeyReorder,
     collectLayoutSheetItems,
@@ -202,6 +214,7 @@ import {
 } from './visita-guide-pipeline.service';
 import { getAppFeatureCatalogCopy } from '../../postman/postman-endpoint-copy.util';
 import { visitaEndpointTooltipDetails } from './visita-guide-endpoint-tooltip.util';
+import { curatedPackCodes } from './simple-endpoint-packs.util';
 import { GuideTemplateChoice, VisitaGuideStateService } from './visita-guide-state.service';
 import {
     clearScratchDraft,
@@ -505,6 +518,7 @@ const SMART_DEFAULT_VALUE_RULES: ReportValueRule[] = [
         ReportTemplateThumbComponent,
         ColorHexFieldComponent,
         EndpointChainBoardComponent,
+        IdCheckPanelComponent,
     ],
     templateUrl: './visita-guide.component.html',
     styleUrls: ['./visita-guide.component.scss'],
@@ -739,6 +753,11 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     inputFields = this._state.inputFields;
     requiredInputFields = computed(() => this.inputFields().filter((field) => field.required));
     optionalInputFields = computed(() => this.inputFields().filter((field) => !field.required));
+    /** The scan can fill in these fields. Null when the report is not about a person's document. */
+    readonly idCheckFields = computed(() =>
+        this.mode() === 'single' ? idCheckFields(this.inputFields().map((field) => field.key), this.entities()) : null
+    );
+    readonly idCheck = this._state.idCheck;
     wantsReport = this._state.wantsReport;
     batch = this._state.batch;
     configuration = this._state.configuration;
@@ -906,6 +925,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     layoutFormatExpanded = signal(false);
     layoutShapesOpen = signal(false);
     layoutDatesOpen = signal(false);
+    layoutReadyBlocksOpen = signal(false);
     /** Marquee tool: drag a rectangle to choose several elements, then move them together. */
     layoutMarqueeActive = signal(false);
     /** Below the button, or above it when the viewport has no room underneath. */
@@ -921,13 +941,22 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     toggleLayoutShapesMenu(event: Event): void {
         event.stopPropagation();
         this.layoutDatesOpen.set(false);
+        this.layoutReadyBlocksOpen.set(false);
         this.layoutShapesOpen.update((open) => !open);
     }
 
     toggleLayoutDatesMenu(event: Event): void {
         event.stopPropagation();
         this.layoutShapesOpen.set(false);
+        this.layoutReadyBlocksOpen.set(false);
         this.layoutDatesOpen.update((open) => !open);
+    }
+
+    toggleLayoutReadyBlocksMenu(event: Event): void {
+        event.stopPropagation();
+        this.layoutShapesOpen.set(false);
+        this.layoutDatesOpen.set(false);
+        this.layoutReadyBlocksOpen.update((open) => !open);
     }
 
     readonly layoutFormatAligns: ReportTextAlign[] = ['left', 'center', 'right'];
@@ -956,6 +985,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     selectedLayoutCellPart = signal<ReportCellPart>('cell');
     layoutEditorKind = signal<'page' | 'block' | 'overlay' | null>(null);
     readonly layoutShapeTools = LAYOUT_SHAPE_TOOLS;
+    readonly readyBlockTools = READY_BLOCK_TOOLS;
     layoutEditorFocused = signal(false);
     layoutEditorDrag = signal({ x: 0, y: 0 });
     /**
@@ -1240,9 +1270,11 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         const entities = this.entities();
         const query = this.endpointSearchQuery().trim().toLowerCase();
         const paramFilters = this.requiredParamFilters();
+        const packCodes = curatedPackCodes(this.countryNames(), entities);
         return this.countryFilteredFeatures().filter((feature) => {
             const group = featureGroup(feature);
-            if (entities.length && group !== 'other' && !entities.includes(group as GuideEntity)) return false;
+            const inEntity = !entities.length || group === 'other' || entities.includes(group as GuideEntity);
+            if (!inEntity && !packCodes.has(feature.code)) return false;
             if (!matchesRequiredParamFilters(feature, paramFilters)) return false;
             if (!query) return true;
             const blob = `${this.featureDisplayName(feature)} ${feature.name ?? ''} ${feature.code ?? ''} ${feature.url ?? ''} ${feature.description ?? ''}`.toLowerCase();
@@ -1589,6 +1621,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                     consultStats: buildConsultStats(row, { steps }),
                     consultedAt: row.processedAt || batch?.startedAt || batch?.createdAt,
                     generatedAt: this.reportGeneratedAt(),
+                    idCheck: batch?.idCheck,
                 } as SampleReportData;
                 const merged = mergeConsultSample(kept, live);
                 return this._withConsultStats({
@@ -3805,6 +3838,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         if (themeBlockKindFromType(section.type)) {
             return this._transloco.translate('reportTheme.block.' + section.type);
         }
+        const readyKind = readyBlockKind(section);
+        if (readyKind) return this._transloco.translate('readyBlocks.kind.' + readyKind);
         return section.type;
     }
 
@@ -3823,6 +3858,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         if (section.type === 'shape') return section.shape === 'icon' ? 'emoji_symbols' : 'category';
         if (section.type === 'image') return 'image';
         if (section.type === 'table' || section.type === 'dataTable') return 'table_chart';
+        const readyKind = readyBlockKind(section);
+        if (readyKind) return READY_BLOCK_TOOLS.find((tool) => tool.kind === readyKind)?.icon ?? 'dashboard';
         return 'dashboard';
     }
 
@@ -4506,6 +4543,12 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this._pendingContentPoint = this._pointFromContextMenu();
         this.closeLayoutContextMenu();
         this.addShapeBlock(kind);
+    }
+
+    insertReadyBlockFromMenu(kind: ReadyBlockKind): void {
+        this._pendingContentPoint = this._pointFromContextMenu();
+        this.closeLayoutContextMenu();
+        this.addReadyBlock(kind);
     }
 
     insertLayoutIconFromMenu(): void {
@@ -6626,6 +6669,143 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this.layoutSections().some((section) => themeBlockKindFromType(section.type) != null)
     );
 
+    /**
+     * Ready-made blocks go on a free sheet of the current editor: a themed report draws only its own
+     * blocks, and an older sheet does not continue a long block on the next page.
+     */
+    canAddReadyBlocks = computed(
+        () => !this._themedLayout() && !this.hasThemeBlocks() && Number(this.previewTemplate()?.layoutVersion) >= 2
+    );
+
+    /** A sheet of the older editor says why it has no blocks instead of only leaving the menu out. */
+    needsNewSheetForReadyBlocks = computed(
+        () => !this._themedLayout() && !this.hasThemeBlocks() && !this.canAddReadyBlocks()
+    );
+
+    selectedReadyBlockKind = computed((): ReadyBlockKind | null => readyBlockKind(this.selectedLayoutSection()));
+
+    selectedReadyBlockFlags = computed((): ReadyBlockFlag[] => {
+        const kind = this.selectedReadyBlockKind();
+        return kind ? READY_BLOCK_FLAGS[kind] : [];
+    });
+
+    addReadyBlock(kind: ReadyBlockKind): void {
+        const tool = READY_BLOCK_TOOLS.find((item) => item.kind === kind);
+        if (!tool || !this.canAddReadyBlocks()) return;
+        this._pushLayoutUndo();
+        const section = newReadyBlockSection(
+            kind,
+            this._readyBlockFrame({ width: tool.width, height: tool.height }),
+            this.layoutSections().length
+        );
+        this._placeLayoutSection(section);
+        this.selectedLayoutSectionId.set(section.id);
+        this.selectedLayoutSectionIds.set([section.id]);
+        this._focusLayoutEditor(section, 'block');
+    }
+
+    /** The point the designer right-clicked, or under the blocks already on the sheet. */
+    private _readyBlockFrame(size: { width: number; height: number }): ReportSectionFrame {
+        if (this._pendingContentPoint) return this._consumePendingContentFrame(size.height, size.width);
+        const paper = this._layoutPaperPx();
+        const hasLogo = Boolean(this.logoDataUrl()) || this.headerLogos().length > 0;
+        const logoBottom = hasLogo && this.logoY() < paper.height / 3 ? this.logoY() + this.logoHeight() : 0;
+        return nextReadyBlockFrame(
+            this.layoutSections().map(({ frame }) => frame),
+            size,
+            paper,
+            logoBottom
+        );
+    }
+
+    readyBlockOption(name: string): unknown {
+        return this.selectedLayoutSection()?.config?.[name];
+    }
+
+    /** A switch that was never stored is on. */
+    readyBlockFlagOn(flag: ReadyBlockFlag): boolean {
+        return this.readyBlockOption(flag) !== false;
+    }
+
+    setReadyBlockOptions(patch: Record<string, unknown>): void {
+        const id = this.selectedLayoutSectionId();
+        if (!id || !this.selectedReadyBlockKind() || this._selectionIsLocked()) return;
+        this._pushLayoutUndo();
+        this.layoutSections.update((list) =>
+            list.map((section) =>
+                section.id === id && isReadyBlock(section) ? { ...section, config: { ...section.config, ...patch } } : section
+            )
+        );
+    }
+
+    toggleReadyBlockFlag(flag: ReadyBlockFlag): void {
+        this.setReadyBlockOptions({ [flag]: !this.readyBlockFlagOn(flag) });
+    }
+
+    toggleReadyBlockGauge(): void {
+        this.setReadyBlockOptions({ scoreDisplay: this.readyBlockOption('scoreDisplay') === 'number' ? 'gauge' : 'number' });
+    }
+
+    readyBlockColumns(): number {
+        const columns = Number(this.readyBlockOption('columns'));
+        return columns >= 1 && columns <= 3 ? columns : 2;
+    }
+
+    nudgeReadyBlockColumns(delta: number): void {
+        this.setReadyBlockOptions({ columns: Math.min(3, Math.max(1, this.readyBlockColumns() + delta)) });
+    }
+
+    onReadyBlockTitle(event: Event): void {
+        const title = ((event.target as HTMLInputElement | null)?.value ?? '').trim().slice(0, 120);
+        if (title === (this.readyBlockOption('title') ?? '')) return;
+        this.setReadyBlockOptions({ title });
+    }
+
+    readyBlockColorHex(name: 'backgroundColor' | 'color', fallback: string): string {
+        const value = this.selectedLayoutSection()?.style?.[name];
+        return value && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
+    }
+
+    readyBlockAccentHex(): string {
+        const accent = this.readyBlockOption('accentColor');
+        if (typeof accent === 'string' && /^#[0-9a-f]{6}$/i.test(accent)) return accent;
+        const primary = this.primaryColor();
+        return /^#[0-9a-f]{6}$/i.test(primary) ? primary : '#4f46e5';
+    }
+
+    onReadyBlockColor(name: 'backgroundColor' | 'color', event: Event): void {
+        const value = (event.target as HTMLInputElement | null)?.value;
+        if (!value || !this.selectedReadyBlockKind()) return;
+        this._pushLayoutUndo();
+        this._patchSelectedLayoutStyle({ [name]: value });
+    }
+
+    onReadyBlockAccent(event: Event): void {
+        const value = (event.target as HTMLInputElement | null)?.value;
+        if (value) this.setReadyBlockOptions({ accentColor: value });
+    }
+
+    readyBlockFontFamily(): string {
+        return this.selectedLayoutSection()?.style?.fontFamily || this.reportFonts[0]?.value || '';
+    }
+
+    setReadyBlockFontFamily(fontFamily: string): void {
+        if (!this.selectedReadyBlockKind()) return;
+        this._pushLayoutUndo();
+        this._patchSelectedLayoutStyle({ fontFamily });
+    }
+
+    readyBlockFontSize(): number {
+        const size = Number(this.selectedLayoutSection()?.style?.fontSize);
+        return size >= 8 && size <= 18 ? size : 11;
+    }
+
+    nudgeReadyBlockFontSize(delta: number): void {
+        if (!this.selectedReadyBlockKind()) return;
+        this._pushLayoutUndo();
+        this._patchSelectedLayoutStyle({ fontSize: Math.min(18, Math.max(8, this.readyBlockFontSize() + delta)) });
+    }
+
     selectedLayoutIsThemeBlock = computed(() => {
         const section = this.selectedLayoutSection();
         return section ? themeBlockKindFromType(section.type) != null : false;
@@ -6728,10 +6908,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this.selectedLayoutSectionId.set(nextSections[0]?.id ?? null);
         this.selectedLayoutSectionIds.set(nextSections[0] ? [nextSections[0].id] : []);
         this._preferCompactFormatBar();
-        const msg =
-            this._editorLang() === 'en'
-                ? 'Ungrouped into free-form blocks — every text, card, and table is now independently editable (Ctrl+Z to undo).'
-                : 'Plantilla desagrupada a diseño libre — ahora puedes editar cada texto, tarjeta y tabla por separado (Ctrl+Z para deshacer).';
+        const msg = this._transloco.translate('visitaGuide.layoutUngrouped');
         this._snack.open(msg, undefined, { duration: 4500 });
     }
 
@@ -9516,13 +9693,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
         const section = this.layoutSections().find((s) => s.id === targetId);
         if (!section || (section.type !== 'keyValueGrid' && section.type !== 'dataTable')) {
-            this._snack.open('Selecciona un bloque de datos para formatear', undefined, { duration: 2500 });
+            this._snack.open(this._transloco.translate('visitaGuide.smartFormatSelectBlock'), undefined, { duration: 2500 });
             return;
         }
 
         this._pushLayoutUndo();
         this._applySmartFormatToSection(section.id);
-        this._snack.open('Formato inteligente aplicado al bloque', undefined, { duration: 2500 });
+        this._snack.open(this._transloco.translate('visitaGuide.smartFormatBlockApplied'), undefined, { duration: 2500 });
     }
 
     smartFormatAllSections(): void {
@@ -9530,7 +9707,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             (s) => s.type === 'keyValueGrid' || s.type === 'dataTable'
         );
         if (!dataSections.length) {
-            this._snack.open('No hay bloques de datos para formatear', undefined, { duration: 2500 });
+            this._snack.open(this._transloco.translate('visitaGuide.smartFormatNoBlocks'), undefined, { duration: 2500 });
             return;
         }
 
@@ -9538,7 +9715,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         for (const s of dataSections) {
             this._applySmartFormatToSection(s.id);
         }
-        this._snack.open(`Formato inteligente aplicado a ${dataSections.length} bloques`, undefined, {
+        this._snack.open(this._transloco.translate('visitaGuide.smartFormatBlocksApplied', { count: dataSections.length }), undefined, {
             duration: 2500,
         });
     }
@@ -10676,6 +10853,16 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         return this.inputValues()[key] ?? '';
     }
 
+    setIdCheck(answer: IdCheckAnswer | null): void {
+        this._state.idCheck.set(answer);
+        const fields = this.idCheckFields();
+        if (!answer || !fields) return;
+        const typeOptions = this.inputFields().find((field) => field.key === fields.typeKey)?.options;
+        for (const [key, value] of Object.entries(idCheckFill(answer, fields, this.inputValues(), typeOptions))) {
+            this.setFieldValue(key, value);
+        }
+    }
+
     async generatePdf(_printHtmlOverride?: string | null, listSize?: number | null): Promise<void> {
         this.isGenerating.set(true);
         try {
@@ -11373,6 +11560,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             consultedAt: live.consultedAt || base.consultedAt,
             generatedAt: this.reportGeneratedAt() || live.generatedAt || base.generatedAt,
         };
+        // A template is used again for other people, so the scan of this one doesn't go with it.
+        delete next.idCheck;
         this.retainedConsult.set(next);
         return next;
     }
@@ -12006,6 +12195,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                     batchConfiguration: resolved.configId,
                     name: `${pipelineName(this.entities())} — ${new Date().toISOString().slice(0, 16)}`,
                     rows: [row],
+                    ...(this.idCheckFields() && this.idCheck() ? { idCheckId: this.idCheck()!.id } : {}),
                 })
             );
             const batchId = created.data._id;
