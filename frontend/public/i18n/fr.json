@@ -1216,6 +1216,51 @@
         "simpleReportLanguage": "Langue du rapport",
         "simplePreviewSample": "Aperçu avec données d’exemple (gratuit)",
         "optionalInputFields": "Paramètres optionnels ({{count}})",
+        "idCheck": {
+            "title": "Scanner la pièce d'identité de la personne (facultatif)",
+            "hint": "Sans scan, le rapport utilise seulement le type et le numéro du document. Avec une photo, nous vérifions aussi que la pièce appartient à cette personne.",
+            "photo": {
+                "front": "Photo du recto",
+                "back": "Photo du verso (facultatif)"
+            },
+            "removePhoto": "Retirer la photo",
+            "questionsTitle": "Questions sur la photo",
+            "perQuestion": "({{cost}} crédits chacune)",
+            "question": {
+                "screenReplay": "Est-ce la photo d'un écran ?",
+                "printedCopy": "Est-ce une copie imprimée ?",
+                "portraitSubstitution": "La photo de la personne a-t-elle été remplacée ?",
+                "digitalManipulation": "L'image a-t-elle été modifiée ?"
+            },
+            "scan": "Scanner",
+            "scanFor": "Scanner pour {{cost}} crédits",
+            "scanning": "Scan en cours…",
+            "privacy": "La photo sert seulement à cette vérification et n'est pas conservée.",
+            "sandbox": "Compte de test : la photo n'est pas analysée et rien n'est facturé.",
+            "charged": "{{cost}} crédits ont été facturés.",
+            "goesInReport": "Le résultat figure dans le rapport. Dans l'Éditeur PDF, ajoutez le bloc « Pièce d'identité scannée ».",
+            "discard": "Ne pas utiliser ce scan",
+            "retry": "Réessayer",
+            "verdict": {
+                "matches": "La pièce appartient à la personne du rapport.",
+                "not_authentic": "La photo ne semble pas montrer un vrai document physique. Demandez l'original.",
+                "other_person": "La pièce porte un autre numéro. Vérifiez lequel est correct avant de lancer le rapport.",
+                "other_name": "Le nom sur la pièce n'est pas celui que vous avez saisi.",
+                "expired": "La pièce est expirée.",
+                "not_verified": "Nous avons lu la pièce, mais nous n'avons pas pu vérifier si elle est authentique.",
+                "not_compared": "Nous avons lu la pièce. Saisissez le numéro pour le comparer."
+            },
+            "error": {
+                "credits": "Vous n'avez pas assez de crédits pour ce scan.",
+                "photo": "Nous n'avons pas pu ouvrir la photo. Utilisez une image JPG ou PNG.",
+                "unreadable": "Nous n'avons pas pu lire la pièce, et rien n'a été facturé. Reprenez la photo avec une bonne lumière et sans reflet.",
+                "tooMany": "Trop de photos n'ont pas pu être lues. Attendez une heure et réessayez.",
+                "waiting": "Le scan est encore en cours. Attendez quelques secondes et appuyez de nouveau ; il n'est pas facturé deux fois.",
+                "permission": "Votre utilisateur n'a pas l'autorisation de scanner des pièces d'identité.",
+                "service": "Nous n'avons pas pu terminer le scan. Réessayez ; s'il a déjà été facturé, il ne le sera pas de nouveau.",
+                "price": "Nous n'avons pas pu charger le prix."
+            }
+        },
         "layoutUngrouped": "Modèle dissocié en blocs libres — chaque texte, carte et tableau est désormais modifiable séparément (Ctrl+Z pour annuler).",
         "smartFormatSelectBlock": "Sélectionnez un bloc de données à mettre en forme",
         "smartFormatBlockApplied": "Mise en forme intelligente appliquée au bloc",
@@ -15388,6 +15433,7 @@
             "score": "Score",
             "themeCards": "Résultat par thème",
             "sourceTables": "Résultat de chaque source",
+            "idCheck": "Pièce d'identité scannée",
             "verification": "Code de vérification avec QR"
         },
         "loading": "Chargement du bloc…",

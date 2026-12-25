@@ -45,7 +45,7 @@ const block = (kind: string, extra: Partial<ReportSection> = {}): ReportSection 
 });
 
 describe('ready-made blocks: naming', () => {
-    it('knows the five blocks and nothing else', () => {
+    it('knows the six blocks and nothing else', () => {
         expect(READY_BLOCK_TOOLS.map((tool) => tool.kind)).toEqual([...READY_BLOCK_KINDS]);
         expect(Object.keys(READY_BLOCK_FLAGS).sort()).toEqual([...READY_BLOCK_KINDS].sort());
         expect(readyBlockKind(block('score'))).toBe('score');

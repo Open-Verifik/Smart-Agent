@@ -1216,6 +1216,51 @@
         "simpleReportLanguage": "리포트 언어",
         "simplePreviewSample": "샘플 데이터로 미리보기(무료)",
         "optionalInputFields": "선택 매개변수 ({{count}})",
+        "idCheck": {
+            "title": "본인 신분증 스캔(선택 사항)",
+            "hint": "스캔하지 않으면 보고서는 문서 유형과 번호만 사용합니다. 사진이 있으면 신분증이 본인의 것인지도 확인합니다.",
+            "photo": {
+                "front": "앞면 사진",
+                "back": "뒷면 사진(선택 사항)"
+            },
+            "removePhoto": "사진 삭제",
+            "questionsTitle": "사진에 대한 질문",
+            "perQuestion": "(각 {{cost}} 크레딧)",
+            "question": {
+                "screenReplay": "화면을 찍은 사진인가요?",
+                "printedCopy": "인쇄된 사본인가요?",
+                "portraitSubstitution": "인물 사진이 바뀌었나요?",
+                "digitalManipulation": "이미지가 수정되었나요?"
+            },
+            "scan": "스캔",
+            "scanFor": "{{cost}} 크레딧으로 스캔",
+            "scanning": "스캔 중…",
+            "privacy": "사진은 이 확인에만 사용되며 저장되지 않습니다.",
+            "sandbox": "테스트 계정: 사진을 분석하지 않으며 요금도 청구되지 않습니다.",
+            "charged": "{{cost}} 크레딧이 청구되었습니다.",
+            "goesInReport": "결과는 보고서에 표시됩니다. PDF 빌더에서는 \"스캔한 신분증\" 블록을 추가하세요.",
+            "discard": "이 스캔 사용 안 함",
+            "retry": "다시 시도",
+            "verdict": {
+                "matches": "신분증이 보고서의 본인 것입니다.",
+                "not_authentic": "실제 신분증을 찍은 사진이 아닌 것 같습니다. 원본을 요청하세요.",
+                "other_person": "신분증 번호가 다릅니다. 조회하기 전에 올바른 번호를 확인하세요.",
+                "other_name": "신분증의 이름이 입력한 이름과 다릅니다.",
+                "expired": "신분증이 만료되었습니다.",
+                "not_verified": "신분증은 읽었지만 진짜인지 확인하지 못했습니다.",
+                "not_compared": "신분증을 읽었습니다. 비교하려면 번호를 입력하세요."
+            },
+            "error": {
+                "credits": "이 스캔에 필요한 크레딧이 부족합니다.",
+                "photo": "사진을 열 수 없습니다. JPG 또는 PNG 이미지를 사용하세요.",
+                "unreadable": "신분증을 읽지 못했으며 요금은 청구되지 않았습니다. 밝은 곳에서 반사 없이 다시 찍어 주세요.",
+                "tooMany": "읽을 수 없는 사진이 너무 많습니다. 한 시간 후에 다시 시도하세요.",
+                "waiting": "스캔이 아직 진행 중입니다. 몇 초 기다린 후 다시 누르세요. 두 번 청구되지 않습니다.",
+                "permission": "이 사용자는 신분증을 스캔할 권한이 없습니다.",
+                "service": "스캔을 완료하지 못했습니다. 다시 시도하세요. 이미 청구되었다면 다시 청구되지 않습니다.",
+                "price": "가격을 불러오지 못했습니다."
+            }
+        },
         "layoutUngrouped": "템플릿을 자유 배치 블록으로 해제했습니다. 이제 각 텍스트, 카드, 표를 따로 편집할 수 있습니다(Ctrl+Z로 실행 취소).",
         "smartFormatSelectBlock": "서식을 지정할 데이터 블록을 선택하세요",
         "smartFormatBlockApplied": "블록에 스마트 서식을 적용했습니다",
@@ -15388,6 +15433,7 @@
             "score": "점수",
             "themeCards": "주제별 결과",
             "sourceTables": "출처별 결과",
+            "idCheck": "스캔한 신분증",
             "verification": "확인 코드(QR 포함)"
         },
         "loading": "블록 불러오는 중…",
