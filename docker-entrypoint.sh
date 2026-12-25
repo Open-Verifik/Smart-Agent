@@ -33,4 +33,66 @@ if [ ! -d node_modules/@angular/cli ] || { [ -n "$LOCK_HASH" ] && [ "$LOCK_HASH"
     fi
 fi
 
-exec npm run start:docker
+# How long (seconds) ng serve may take to open port 5555 on a cold start before the
+# container is restarted. Override with e.g. `-e STARTUP_TIMEOUT_SECONDS=600`.
+STARTUP_TIMEOUT_SECONDS="${STARTUP_TIMEOUT_SECONDS:-300}"
+case "$STARTUP_TIMEOUT_SECONDS" in
+    ''|*[!0-9]*)
+        echo "[entrypoint] invalid STARTUP_TIMEOUT_SECONDS='$STARTUP_TIMEOUT_SECONDS', using 300" >&2
+        STARTUP_TIMEOUT_SECONDS=300
+        ;;
+esac
+
+probe_port() {
+    node -e "const s=require('net').connect(5555,'127.0.0.1',()=>process.exit(0));s.on('error',()=>process.exit(1));setTimeout(()=>process.exit(1),2000);"
+}
+
+npm run start:docker &
+APP_PID=$!
+
+trap 'kill -TERM "$APP_PID" 2>/dev/null || true; wait "$APP_PID" 2>/dev/null || true; exit 0' TERM INT
+
+waited=0
+ready=0
+while [ "$waited" -lt "$STARTUP_TIMEOUT_SECONDS" ]; do
+    if ! kill -0 "$APP_PID" 2>/dev/null; then
+        echo "[entrypoint] ng serve exited during startup" >&2
+        exit 1
+    fi
+    if probe_port; then
+        ready=1
+        break
+    fi
+    sleep 5
+    waited=$((waited + 5))
+done
+
+if [ "$ready" -ne 1 ]; then
+    echo "[entrypoint] port 5555 failed to open within ${STARTUP_TIMEOUT_SECONDS}s — restarting smart-agent-frontend" >&2
+    kill -TERM "$APP_PID" 2>/dev/null || true
+    sleep 2
+    kill -KILL "$APP_PID" 2>/dev/null || true
+    exit 1
+fi
+
+fail_count=0
+while true; do
+    sleep 15
+    if ! kill -0 "$APP_PID" 2>/dev/null; then
+        echo "[entrypoint] ng serve exited — restarting container" >&2
+        exit 1
+    fi
+    if probe_port; then
+        fail_count=0
+    else
+        fail_count=$((fail_count + 1))
+        echo "[entrypoint] port 5555 probe failed ($fail_count/3)" >&2
+        if [ "$fail_count" -ge 3 ]; then
+            echo "[entrypoint] port 5555 unresponsive — restarting smart-agent-frontend" >&2
+            kill -TERM "$APP_PID" 2>/dev/null || true
+            sleep 2
+            kill -KILL "$APP_PID" 2>/dev/null || true
+            exit 1
+        fi
+    fi
+done

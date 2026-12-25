@@ -16,7 +16,12 @@ import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { StaffPermissionService } from 'app/core/permissions';
 import { environment } from 'environments/environment';
-import { Observable, Subject, catchError, forkJoin, map, of, takeUntil } from 'rxjs';
+import { Observable, Subject, catchError, forkJoin, map, of, switchMap, takeUntil } from 'rxjs';
+import {
+    REVIEW_QUEUE_POPULATE_SELECTS,
+    buildQueueReasons,
+    type ReviewQueueReason,
+} from './review-queue.util';
 
 export type QueueSourceType = 'all' | 'kyc' | 'ticket';
 export type SlaTier = 'ok' | 'warn' | 'breach';
@@ -41,7 +46,30 @@ export interface SmartAgentReviewItem {
     sla: SlaTier;
     link: string;
     queryParams?: Record<string, string>;
+    /** Why the sign-up waits for a person. Empty for tickets. */
+    reasons: ReviewQueueReason[];
 }
+
+type QueueSource = SmartAgentReviewItem['type'];
+
+interface QueuePage {
+    source: QueueSource;
+    items: SmartAgentReviewItem[];
+    /** Every pending case on the server, loaded or not. */
+    total: number;
+    /** Set by the first page only. */
+    overdue?: number;
+}
+
+interface QueueSourceState {
+    page: number;
+    total: number;
+    overdue: number;
+}
+
+const PAGE_SIZE: Record<QueueSource, number> = { kyc: 50, ticket: 25 };
+const SOURCE_NAME: Record<QueueSource, string> = { kyc: 'SmartEnroll', ticket: 'Support' };
+const SLA_BREACH_MINUTES = 240;
 
 @Component({
     selector: 'app-smart-enroll-review-queue',
@@ -74,13 +102,14 @@ export class SmartEnrollReviewQueueComponent implements OnInit, OnDestroy {
     searchControl = new FormControl('', { nonNullable: true });
     lastUpdatedAt: Date | null = null;
 
+    private readonly _reload$ = new Subject<void>();
+    private _sources: Partial<Record<QueueSource, QueueSourceState>> = {};
+
     ngOnInit(): void {
-        this.searchControl.valueChanges
-            .pipe(takeUntil(this._destroy$))
-            .subscribe(() => {
-                this.selectedIndex = 0;
-                this._cdr.markForCheck();
-            });
+        this.searchControl.valueChanges.pipe(takeUntil(this._destroy$)).subscribe(() => {
+            this.selectedIndex = 0;
+            this._cdr.markForCheck();
+        });
         this.loadQueue();
     }
 
@@ -131,12 +160,44 @@ export class SmartEnrollReviewQueueComponent implements OnInit, OnDestroy {
     }
 
     get counts() {
+        const { kyc, ticket } = this._sources;
         return {
-            all: this.items.length,
-            slaRisk: this.items.filter((i) => i.sla === 'breach').length,
-            kyc: this.items.filter((i) => i.type === 'kyc').length,
-            ticket: this.items.filter((i) => i.type === 'ticket').length,
+            all: (kyc?.total ?? 0) + (ticket?.total ?? 0),
+            slaRisk: (kyc?.overdue ?? 0) + (ticket?.overdue ?? 0),
+            kyc: kyc?.total ?? 0,
+            ticket: ticket?.total ?? 0,
         };
+    }
+
+    /** Cases the current filters could show if everything were loaded. */
+    get visibleTotal(): number {
+        const sources = this._visibleSources.map((source) => this._sources[source]);
+        return sources.reduce(
+            (sum, state) => sum + ((this.onlySlaRisk ? state?.overdue : state?.total) ?? 0),
+            0
+        );
+    }
+
+    get hasMore(): boolean {
+        return this._sourcesWithMore.length > 0;
+    }
+
+    get isSearching(): boolean {
+        return Boolean(this.searchControl.value.trim());
+    }
+
+    private get _visibleSources(): QueueSource[] {
+        const loaded = Object.keys(this._sources) as QueueSource[];
+        return this.activeType === 'all'
+            ? loaded
+            : loaded.filter((source) => source === this.activeType);
+    }
+
+    private get _sourcesWithMore(): QueueSource[] {
+        return this._visibleSources.filter((source) => {
+            const state = this._sources[source];
+            return state ? state.page * PAGE_SIZE[source] < state.total : false;
+        });
     }
 
     get filteredItems(): SmartAgentReviewItem[] {
@@ -196,123 +257,206 @@ export class SmartEnrollReviewQueueComponent implements OnInit, OnDestroy {
     }
 
     loadQueue(): void {
+        const sources: QueueSource[] = [];
+
+        if (
+            this._permissions.canAny([
+                ['smartEnrollRecords', 'read'],
+                ['smartEnrollProjects', 'read'],
+                ['humanAuthn', 'read'],
+            ])
+        ) {
+            sources.push('kyc');
+        }
+        if (this._permissions.can('supportTickets', 'read')) {
+            sources.push('ticket');
+        }
+
+        this._load(
+            sources,
+            (source) => this._fetchFirstPage(source),
+            (pages) => {
+                this._sources = {};
+                for (const { source, total, overdue } of pages) {
+                    this._sources[source] = { page: 1, total, overdue: overdue ?? 0 };
+                }
+                this.items = this._oldestFirst(pages.flatMap((page) => page.items));
+                this.selectedIndex = 0;
+            }
+        );
+    }
+
+    loadMore(): void {
+        if (this.loading) return;
+
+        this._load(
+            this._sourcesWithMore,
+            (source) => this._fetchPage(source, (this._sources[source]?.page ?? 0) + 1),
+            (pages) => {
+                for (const { source, total } of pages) {
+                    const state = this._sources[source];
+                    if (state) this._sources[source] = { ...state, page: state.page + 1, total };
+                }
+                // A case that was resolved meanwhile moves the pages, so one can come back twice.
+                const known = new Set(this.items.map((item) => item.id));
+                const added = pages
+                    .flatMap((page) => page.items)
+                    .filter((item) => !known.has(item.id));
+                this.items = this._oldestFirst([...this.items, ...added]);
+            }
+        );
+    }
+
+    /** Runs the requests together. A source that fails is named on the page and keeps what it had. */
+    private _load(
+        sources: QueueSource[],
+        fetch: (source: QueueSource) => Observable<QueuePage>,
+        apply: (pages: QueuePage[]) => void
+    ): void {
+        this._reload$.next();
         this.loading = true;
         this.failedSources = [];
         this._cdr.markForCheck();
 
-        const token = typeof localStorage !== 'undefined' ? localStorage.getItem('accessToken') : null;
-        const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
-        const apiUrl = environment.apiUrl;
-        const requests: Array<Observable<SmartAgentReviewItem[]>> = [];
+        const requests = sources.map((source) =>
+            fetch(source).pipe(
+                catchError(() => {
+                    this.failedSources = [...this.failedSources, SOURCE_NAME[source]];
+                    return of(null);
+                })
+            )
+        );
+        const settled: Observable<(QueuePage | null)[]> = requests.length
+            ? forkJoin(requests)
+            : of([]);
 
-        if (this._permissions.canAny([['smartEnrollRecords', 'read'], ['smartEnrollProjects', 'read'], ['humanAuthn', 'read']])) {
-            requests.push(
-                this._http
-                    .get<{ data?: any[] }>(`${apiUrl}/v2/app-registrations`, {
-                        headers,
-                        params: {
-                            where_status: 'NEEDS_MANUAL_VERIFICATION',
-                            perPage: '50',
-                            page: '1',
-                            sort: 'createdAt',
-                            populates: ['project', 'informationValidation'],
-                        },
-                    })
-                    .pipe(
-                        map((res) =>
-                            (res?.data || []).map((rec) => {
-                                const createdAt = rec.createdAt || rec.updatedAt || '';
-                                const ageMinutes = this._minutesSince(createdAt);
-                                const projObj = typeof rec.project === 'object' ? rec.project : null;
-                                const projId = projObj?._id || (typeof rec.project === 'string' ? rec.project : '');
-                                const info = typeof rec.informationValidation === 'object' ? rec.informationValidation : null;
-                                const displayName =
-                                    info?.fullName ||
-                                    [info?.firstName, info?.lastName].filter(Boolean).join(' ') ||
-                                    rec.name ||
-                                    rec.email ||
-                                    rec._id;
-                                return {
-                                    id: `kyc-${rec._id}`,
-                                    type: 'kyc' as const,
-                                    title: displayName,
-                                    subtitle: [rec.email || info?.email, rec.phone || info?.phone].filter(Boolean).join(' · '),
-                                    projectOrCategory: projObj?.name || 'SmartEnroll',
-                                    status: rec.status || 'NEEDS_MANUAL_VERIFICATION',
-                                    createdAt,
-                                    ageMinutes,
-                                    sla: this._slaTier(ageMinutes),
-                                    link: projId
-                                        ? `/smart-enroll/projects/${projId}/records/${rec._id}`
-                                        : '/smart-enroll/projects',
-                                    queryParams: projId ? { from: 'review-queue' } : undefined,
-                                };
-                            })
-                        ),
-                        catchError(() => {
-                            this.failedSources.push('SmartEnroll');
-                            return of([] as SmartAgentReviewItem[]);
-                        })
-                    )
-            );
-        }
-
-        if (this._permissions.can('supportTickets', 'read')) {
-            requests.push(
-                this._http
-                    .get<{ data?: any[] }>(`${apiUrl}/v2/support-tickets`, {
-                        headers,
-                        params: {
-                            in_status: ['pending', 'progress'],
-                            limit: '25',
-                            page: '1',
-                            sort: 'createdAt',
-                        },
-                    })
-                    .pipe(
-                        map((res) =>
-                            (res?.data || []).map((t) => {
-                                const createdAt = t.createdAt || t.updatedAt || '';
-                                const ageMinutes = this._minutesSince(createdAt);
-                                return {
-                                    id: `tkt-${t._id}`,
-                                    type: 'ticket' as const,
-                                    title: `#${t.number} ${t.title}`,
-                                    subtitle: t.subject || '',
-                                    projectOrCategory: t.category || 'support',
-                                    status: t.status || 'pending',
-                                    createdAt,
-                                    ageMinutes,
-                                    sla: this._slaTier(ageMinutes),
-                                    link: `/support/${t._id}`,
-                                };
-                            })
-                        ),
-                        catchError(() => {
-                            this.failedSources.push('Support');
-                            return of([] as SmartAgentReviewItem[]);
-                        })
-                    )
-            );
-        }
-
-        if (!requests.length) {
-            this.items = [];
+        settled.pipe(takeUntil(this._reload$), takeUntil(this._destroy$)).subscribe((pages) => {
+            apply(pages.filter((page) => page !== null));
             this.loading = false;
             this.lastUpdatedAt = new Date();
             this._cdr.markForCheck();
-            return;
+        });
+    }
+
+    /** The oldest cases come first, so the overdue ones only need counting when they fill the page. */
+    private _fetchFirstPage(source: QueueSource): Observable<QueuePage> {
+        return this._fetchPage(source, 1).pipe(
+            switchMap((page) => {
+                const overdue = page.items.filter((item) => item.sla === 'breach').length;
+                if (overdue < page.items.length || page.items.length >= page.total)
+                    return of({ ...page, overdue });
+
+                const limit = new Date(Date.now() - SLA_BREACH_MINUTES * 60000).toISOString();
+                return this._request(source, {
+                    whereLTE_createdAt: limit,
+                    perPage: '1',
+                    page: '1',
+                }).pipe(
+                    map((res) => ({ ...page, overdue: res?.total ?? overdue })),
+                    catchError(() => of({ ...page, overdue }))
+                );
+            })
+        );
+    }
+
+    private _fetchPage(source: QueueSource, page: number): Observable<QueuePage> {
+        const params: Record<string, string | string[]> = {
+            perPage: String(PAGE_SIZE[source]),
+            page: String(page),
+            sort: 'createdAt',
+        };
+
+        if (source === 'kyc') {
+            params['populates'] = Object.keys(REVIEW_QUEUE_POPULATE_SELECTS);
+            params['populateSelects'] = JSON.stringify(REVIEW_QUEUE_POPULATE_SELECTS);
         }
 
-        forkJoin(requests)
-            .pipe(takeUntil(this._destroy$))
-            .subscribe((groups) => {
-                this.items = groups.flat().sort((a, b) => b.ageMinutes - a.ageMinutes);
-                this.selectedIndex = 0;
-                this.loading = false;
-                this.lastUpdatedAt = new Date();
-                this._cdr.markForCheck();
-            });
+        return this._request(source, params).pipe(
+            map((res) => {
+                const rows = res?.data ?? [];
+                const items = rows.map((row) =>
+                    source === 'kyc' ? this._toKycItem(row) : this._toTicketItem(row)
+                );
+                return { source, items, total: res?.total ?? items.length };
+            })
+        );
+    }
+
+    private _request(
+        source: QueueSource,
+        params: Record<string, string | string[]>
+    ): Observable<{ data?: any[]; total?: number }> {
+        const token =
+            typeof localStorage !== 'undefined' ? localStorage.getItem('accessToken') : null;
+        const pending: Record<string, string | string[]> =
+            source === 'kyc'
+                ? { where_status: 'NEEDS_MANUAL_VERIFICATION' }
+                : { in_status: ['pending', 'progress'] };
+
+        return this._http.get<{ data?: any[]; total?: number }>(
+            `${environment.apiUrl}/v2/${source === 'kyc' ? 'app-registrations' : 'support-tickets'}`,
+            {
+                headers: token ? { Authorization: `Bearer ${token}` } : {},
+                params: { ...pending, ...params },
+            }
+        );
+    }
+
+    private _toKycItem(rec: any): SmartAgentReviewItem {
+        const createdAt = rec.createdAt || rec.updatedAt || '';
+        const ageMinutes = this._minutesSince(createdAt);
+        const projObj = typeof rec.project === 'object' ? rec.project : null;
+        const projId = projObj?._id || (typeof rec.project === 'string' ? rec.project : '');
+        const info =
+            typeof rec.informationValidation === 'object' ? rec.informationValidation : null;
+        const displayName =
+            info?.fullName ||
+            [info?.firstName, info?.lastName].filter(Boolean).join(' ') ||
+            rec.name ||
+            rec.email ||
+            rec._id;
+
+        return {
+            id: `kyc-${rec._id}`,
+            type: 'kyc',
+            title: displayName,
+            subtitle: [rec.email || info?.email, rec.phone || info?.phone]
+                .filter(Boolean)
+                .join(' · '),
+            projectOrCategory: projObj?.name || 'SmartEnroll',
+            status: rec.status || 'NEEDS_MANUAL_VERIFICATION',
+            createdAt,
+            ageMinutes,
+            sla: this._slaTier(ageMinutes),
+            link: projId
+                ? `/smart-enroll/projects/${projId}/records/${rec._id}`
+                : '/smart-enroll/projects',
+            queryParams: projId ? { from: 'review-queue' } : undefined,
+            reasons: buildQueueReasons(rec),
+        };
+    }
+
+    private _toTicketItem(ticket: any): SmartAgentReviewItem {
+        const createdAt = ticket.createdAt || ticket.updatedAt || '';
+        const ageMinutes = this._minutesSince(createdAt);
+
+        return {
+            id: `tkt-${ticket._id}`,
+            type: 'ticket',
+            title: `#${ticket.number} ${ticket.title}`,
+            subtitle: ticket.subject || '',
+            projectOrCategory: ticket.category || 'support',
+            status: ticket.status || 'pending',
+            createdAt,
+            ageMinutes,
+            sla: this._slaTier(ageMinutes),
+            link: `/support/${ticket._id}`,
+            reasons: [],
+        };
+    }
+
+    private _oldestFirst(items: SmartAgentReviewItem[]): SmartAgentReviewItem[] {
+        return [...items].sort((a, b) => b.ageMinutes - a.ageMinutes);
     }
 
     typeIcon(type: SmartAgentReviewItem['type']): string {
@@ -358,7 +502,7 @@ export class SmartEnrollReviewQueueComponent implements OnInit, OnDestroy {
     }
 
     private _slaTier(minutes: number): SlaTier {
-        if (minutes >= 240) return 'breach';
+        if (minutes >= SLA_BREACH_MINUTES) return 'breach';
         if (minutes >= 60) return 'warn';
         return 'ok';
     }
