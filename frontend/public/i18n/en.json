@@ -5514,6 +5514,26 @@
             "backScan": "Back",
             "documentFace": "Document portrait",
             "documentLiveness": "Document liveness",
+            "barcode": {
+                "title": "Barcode on the back",
+                "attempts": "Read attempts: {{count}}",
+                "unreadableWarning": "The sign-up can still be completed. The barcode on the back could not be read, so this stays as a warning.",
+                "mismatchLead": "The barcode on the back does not match the front. The document may have been altered.",
+                "verdict": {
+                    "confirmed": "Matches the front",
+                    "mismatch": "Possible alteration",
+                    "unreadable": "Back not validated"
+                },
+                "field": {
+                    "fullName": "Name in the barcode",
+                    "documentNumber": "Document number",
+                    "dateOfBirth": "Date of birth",
+                    "gender": "Sex",
+                    "bloodType": "Blood type",
+                    "firstName": "First name",
+                    "lastName": "Last name"
+                }
+            },
             "livenessPassed": "Passed",
             "livenessFailed": "Failed",
             "ocr": "Extracted data",
