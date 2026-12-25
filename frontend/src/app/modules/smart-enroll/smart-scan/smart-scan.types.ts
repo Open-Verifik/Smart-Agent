@@ -223,12 +223,19 @@ export interface DocumentTypeField {
 export interface PromptTemplate {
     _id: string;
     name: string;
-    documentType?: DocumentType | string;
+    description?: string;
+    country?: string;
+    documentCategory?: string;
+    documentType?: DocumentType | string | null;
     documentTypes?: string[];
     fields: DocumentTypeField[];
     prompt?: string;
     requiresBackSide?: boolean;
     format?: string;
+    active?: boolean;
+    /** Present on templates created for a client account. System templates omit it. */
+    client?: string | { _id?: string } | null;
+    system?: boolean;
 }
 
 export interface ScanRequest {
