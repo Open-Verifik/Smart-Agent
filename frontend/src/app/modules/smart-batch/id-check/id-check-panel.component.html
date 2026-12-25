@@ -12,7 +12,7 @@
         @if (answer(); as scan) {
             <div class="mt-3 rounded-2xl border px-4 py-3" [ngClass]="look().box" role="status" data-testid="id-check-result">
                 <div class="flex items-start gap-3">
-                    <mat-icon class="!h-5 !w-5 shrink-0 !text-[20px] !text-current">{{ look().icon }}</mat-icon>
+                    <mat-icon class="icon-size-5 shrink-0 !text-current">{{ look().icon }}</mat-icon>
                     <div class="min-w-0">
                         <p class="text-sm font-semibold">{{ t('verdict.' + verdict()) }}</p>
                         <p class="mt-1 text-sm">
