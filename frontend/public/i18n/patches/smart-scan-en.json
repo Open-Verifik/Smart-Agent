@@ -110,7 +110,14 @@
       "inspectSchema": "Inspect Schema",
       "editBtn": "Edit",
       "testScanBtn": "Test Scan",
-      "actionsCol": "Actions"
+      "actionsCol": "Actions",
+      "unlinkedBadge": "API template",
+      "uncategorized": "Uncategorized",
+      "unlinkedHint": "Created through the API with no document type. Choose whether a scan needs the back side.",
+      "requiresBackSideHelp": "On collects the front and the back. Off keeps the scan to the front side.",
+      "saveSides": "Save",
+      "sidesSaved": "Template updated.",
+      "sidesSaveError": "Could not update this template."
     }
   }
 }

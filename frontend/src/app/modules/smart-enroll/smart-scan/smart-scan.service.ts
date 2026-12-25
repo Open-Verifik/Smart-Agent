@@ -448,6 +448,50 @@ export class SmartScanService {
             );
     }
 
+    /**
+     * Prompt templates the account created through the API without a document type.
+     * Those rows never appear in the document-type catalog.
+     * Does not write `promptTemplates`, so an open scan keeps its selection.
+     */
+    listUnlinkedPromptTemplates() {
+        return this._httpClient
+            .get<{ data: PromptTemplate[] }>(`${this.apiUrl}/v2/prompt-templates`, {
+                params: {
+                    'where-null_documentType': 'true',
+                    limit: '500',
+                    sort: 'name',
+                },
+                headers: this.authHeaders,
+            })
+            .pipe(
+                map((response) => {
+                    const rows = Array.isArray(response.data) ? response.data : [];
+                    return rows.filter(
+                        (row) => !this.promptTemplateDocumentTypeId(row) && this.isClientPromptTemplate(row)
+                    );
+                }),
+                catchError((err) => {
+                    console.error('Error fetching unlinked prompt templates:', err);
+                    return of([] as PromptTemplate[]);
+                })
+            );
+    }
+
+    private promptTemplateDocumentTypeId(template: PromptTemplate): string {
+        const linked = template.documentType;
+        if (!linked) return '';
+        if (typeof linked === 'string') return linked;
+        return linked._id || '';
+    }
+
+    private isClientPromptTemplate(template: PromptTemplate): boolean {
+        if (template.system === true) return false;
+        const client = template.client;
+        if (typeof client === 'string') return Boolean(client.trim());
+        if (client && typeof client === 'object') return Boolean(client._id);
+        return template.system === false;
+    }
+
     getDocumentType(id: string) {
         return this._httpClient.get<{ data: DocumentType | null }>(`${this.apiUrl}/v2/document-types/${id}`, {
             params: this.withFeaturePopulate({}),
