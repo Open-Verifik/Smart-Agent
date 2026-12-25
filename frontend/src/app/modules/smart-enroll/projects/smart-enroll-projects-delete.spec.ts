@@ -16,6 +16,16 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { SmartEnrollProjectsService } from './smart-enroll-projects.service';
 
 beforeAll(() => {
+    if (typeof globalThis.localStorage === 'undefined') {
+        Object.defineProperty(globalThis, 'localStorage', {
+            value: {
+                getItem: () => null,
+                setItem: () => {},
+                removeItem: () => {},
+            },
+            configurable: true,
+        });
+    }
     try {
         TestBed.initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
     } catch {

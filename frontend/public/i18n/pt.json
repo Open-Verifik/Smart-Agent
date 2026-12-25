@@ -3911,7 +3911,18 @@
             "signalSpoof": "Fraude detectada",
             "signalManualReview": "Revisão manual",
             "signalRegistryFailed": "Divergência oficial",
-            "signalScanFailed": "Falha no escaneamento"
+            "signalScanFailed": "Falha no escaneamento",
+            "failedReason": {
+                "document_number_is_not_extracted": "Não foi possível ler o número do documento",
+                "document_sides_mismatch": "A frente e o verso são de documentos diferentes",
+                "document_liveness_failed": "O documento não parecia um original físico",
+                "document_type_not_detected": "O tipo de documento não foi reconhecido",
+                "existing_document_validation_with_document_number": "Outro registro já usa este número de documento",
+                "image_is_required": "Nenhuma imagem chegou ao scanner",
+                "insecure_image_url": "Não foi possível obter a imagem",
+                "prompt_template_not_found": "Este documento não tem modelo de leitura",
+                "reverify_document_mismatch": "O novo documento é de outra pessoa"
+            }
         }
     },
     "export": "Exportar",
@@ -4662,7 +4673,9 @@
                 "insecure_image_url": "A imagem não pôde ser obtida de forma segura.",
                 "prompt_template_not_found": "Não há modelo de leitura configurado para este documento.",
                 "scan_failed": "A leitura falhou.",
-                "unspecified": "A leitura falhou e não registrou nenhum motivo."
+                "unspecified": "A leitura falhou e não registrou nenhum motivo.",
+                "document_liveness_failed": "O documento não parecia um original físico.",
+                "reverify_document_mismatch": "O documento enviado para a reverificação não corresponde ao que está no registro."
             },
             "livenessBand": {
                 "nearMiss": "Pouco abaixo do mínimo: uma pessoa real com uma captura um pouco ruim, vale tentar de novo.",
@@ -4871,7 +4884,12 @@
                 "documentCategoryUnknown": "Categoria do documento desconhecida.",
                 "validationTimeout": "Tempo de validação esgotado.",
                 "manualReviewRequested": "Revisão manual solicitada.",
-                "generic": "Motivo: {{reason}}."
+                "generic": "Motivo: {{reason}}.",
+                "typedNameMismatch": "O nome digitado no formulário é de uma pessoa diferente da do documento.",
+                "backgroundNotRun": "A verificação de antecedentes não tem resultado, por isso o cadastro não pôde ser concluído sozinho.",
+                "backgroundIncomplete": "Apenas {{answered}} de {{total}} fontes de antecedentes responderam, por isso o cadastro não pôde ser concluído sozinho.",
+                "backgroundRecordsFound": "A verificação de antecedentes encontrou registros.",
+                "notRecorded": "Nenhum motivo foi salvo neste registro. Revise cada etapa antes de decidir."
             },
             "overrideStatus": "Alterar status",
             "triage": {
@@ -5027,7 +5045,13 @@
                 "barcodeMismatch": "Divergente"
             },
             "checklist": {
-                "humanId": "HumanID"
+                "humanId": "HumanID",
+                "names": "Nomes",
+                "namesMismatch": "Não coincidem",
+                "faceMatchScore": "Correspondência facial {{score}}%",
+                "livenessScore": "Prova de vida {{score}}%",
+                "humanIdFaceMismatch": "Emitido, o rosto não coincidiu",
+                "background": "Verificação de antecedentes"
             },
             "humanIdCard": {
                 "title": "HumanID de Conhecimento Zero",
@@ -5040,7 +5064,45 @@
                 "metadataTitle": "Metadados da Sessão",
                 "country": "País",
                 "document": "Documento",
-                "dangerZone": "Zona de perigo"
+                "dangerZone": "Zona de perigo",
+                "byReviewer": "Decidido por um revisor",
+                "headline": {
+                    "completed": "Concluído",
+                    "completedFace": "Concluído, mas o rosto não coincidiu",
+                    "completedNames": "Concluído, mas os nomes não coincidem",
+                    "completedFaceAndNames": "Concluído, mas o rosto e os nomes não coincidem",
+                    "completedCheck": "Concluído, mas há uma etapa para revisar",
+                    "completedNoKyc": "Concluído sem verificar a identidade",
+                    "review": "Precisa da sua decisão",
+                    "failed": "Falhou",
+                    "failedFace": "Falhou: o rosto não coincidiu",
+                    "failedDocument": "Falhou no documento",
+                    "failedSelfie": "Falhou na selfie",
+                    "expired": "Expirou antes de terminar",
+                    "inProgress": "Ainda em andamento"
+                }
+            },
+            "backgroundCheck": {
+                "title": "Verificação de antecedentes",
+                "summary": {
+                    "clean": "Nenhum registro encontrado.",
+                    "found": "Registros foram encontrados. Leia-os na Visualização de dev antes de decidir.",
+                    "incomplete": "Pelo menos uma fonte não respondeu, então este resultado não é definitivo.",
+                    "notRun": "A verificação de antecedentes não tem resultado.",
+                    "possibleMatch": "Uma lista internacional tem alguém com este nome. Leia na Visualização de dev antes de decidir."
+                },
+                "group": {
+                    "local": "Registros locais",
+                    "world": "Listas internacionais"
+                },
+                "answered": "{{answered}} de {{total}} fontes responderam",
+                "result": {
+                    "clean": "Nada encontrado",
+                    "found": "Registros encontrados",
+                    "possibleMatch": "Possível correspondência por nome",
+                    "incomplete": "Incompleta",
+                    "notRun": "Sem resultado"
+                }
             }
         },
         "setup": {
@@ -15070,13 +15132,38 @@
             "project": "Projeto / Tipo",
             "sla": "Espera / SLA",
             "submitted": "Enviado",
-            "action": "Ação"
+            "action": "Ação",
+            "reason": "Por que precisa de revisão"
         },
         "bar": {
             "back": "Voltar para a fila de revisão",
             "position": "{{current}} de {{total}}",
             "prev": "Anterior",
             "next": "Próximo"
+        },
+        "showing": "Mostrando {{shown}} de {{total}}, os mais antigos primeiro",
+        "searchScope": "{{shown}} encontrados entre os {{loaded}} casos carregados",
+        "loadMore": "Carregar mais",
+        "loadingMore": "Carregando…",
+        "moreReasons": "+{{count}} mais",
+        "emptyLoadedTitle": "Nada entre os casos carregados até agora",
+        "reason": {
+            "staleThreshold": "Comparação facial com um mínimo antigo",
+            "faceCompareFailed": "Rosto {{score}}%, exige {{threshold}}%",
+            "compareNoDocumentFace": "O documento não tem retrato",
+            "compareNotRun": "A comparação facial não foi executada",
+            "livenessFailed": "Vivacidade {{score}}%, exige {{threshold}}%",
+            "namesMismatch": "Nome coincide só {{score}}%",
+            "documentUnverified": "O documento precisa de verificação",
+            "documentCategoryUnknown": "Tipo de documento desconhecido",
+            "validationTimeout": "A validação expirou",
+            "manualReviewRequested": "Revisão manual solicitada",
+            "generic": "{{reason}}",
+            "typedNameMismatch": "O nome digitado é de outra pessoa",
+            "backgroundNotRun": "Antecedentes sem resultado",
+            "backgroundIncomplete": "Antecedentes: {{answered}} de {{total}} responderam",
+            "backgroundRecordsFound": "Antecedentes com registros",
+            "notRecorded": "Nenhum motivo salvo"
         }
     },
     "pricingPage": {

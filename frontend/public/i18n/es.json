@@ -4214,7 +4214,18 @@
             "signalSpoof": "Posible fraude",
             "signalManualReview": "Revisión manual",
             "signalRegistryFailed": "Sin coincidencia oficial",
-            "signalScanFailed": "Escaneo fallido"
+            "signalScanFailed": "Escaneo fallido",
+            "failedReason": {
+                "document_number_is_not_extracted": "No se pudo leer el número del documento",
+                "document_sides_mismatch": "El frente y el reverso son de documentos distintos",
+                "document_liveness_failed": "El documento no parecía un original físico",
+                "document_type_not_detected": "No se reconoció el tipo de documento",
+                "existing_document_validation_with_document_number": "Otro registro ya usa este número de documento",
+                "image_is_required": "No llegó ninguna imagen al escáner",
+                "insecure_image_url": "No se pudo obtener la imagen",
+                "prompt_template_not_found": "Este documento no tiene plantilla de escaneo",
+                "reverify_document_mismatch": "El nuevo documento es de otra persona"
+            }
         }
     },
     "export": "Exportar",
@@ -4904,6 +4915,26 @@
             "backScan": "Reverso",
             "documentFace": "Retrato del documento",
             "documentLiveness": "Vivacidad del documento",
+            "barcode": {
+                "title": "Código de barras del reverso",
+                "attempts": "Intentos de lectura: {{count}}",
+                "unreadableWarning": "El registro se puede completar. No se pudo leer el código de barras del reverso, así que queda como advertencia.",
+                "mismatchLead": "El código de barras del reverso no coincide con el frente. El documento puede haber sido alterado.",
+                "verdict": {
+                    "confirmed": "Coincide con el frente",
+                    "mismatch": "Posible alteración",
+                    "unreadable": "Reverso no validado"
+                },
+                "field": {
+                    "fullName": "Nombre en el código",
+                    "documentNumber": "Número de documento",
+                    "dateOfBirth": "Fecha de nacimiento",
+                    "gender": "Sexo",
+                    "bloodType": "Tipo de sangre",
+                    "firstName": "Nombre",
+                    "lastName": "Apellido"
+                }
+            },
             "livenessPassed": "Aprobado",
             "livenessFailed": "Rechazado",
             "ocr": "Datos extraídos",
@@ -4963,7 +4994,9 @@
                 "insecure_image_url": "La imagen no se pudo obtener de forma segura.",
                 "prompt_template_not_found": "No hay plantilla de escaneo configurada para este documento.",
                 "scan_failed": "El escaneo falló.",
-                "unspecified": "El escaneo falló y no registró ningún motivo."
+                "unspecified": "El escaneo falló y no registró ningún motivo.",
+                "document_liveness_failed": "El documento no parecía un original físico.",
+                "reverify_document_mismatch": "El documento enviado para la reverificación no coincide con el que está en el registro."
             },
             "livenessBand": {
                 "nearMiss": "Apenas por debajo del mínimo: una persona real con una captura algo defectuosa, vale la pena reintentar.",
@@ -5172,7 +5205,12 @@
                 "documentCategoryUnknown": "No se pudo determinar la categoría del documento.",
                 "validationTimeout": "Tiempo de validación agotado.",
                 "manualReviewRequested": "Se solicitó revisión manual.",
-                "generic": "Motivo: {{reason}}."
+                "generic": "Motivo: {{reason}}.",
+                "typedNameMismatch": "El nombre escrito en el formulario es de una persona distinta a la del documento.",
+                "backgroundNotRun": "La verificación de antecedentes no tiene resultado, por eso el registro no pudo completarse solo.",
+                "backgroundIncomplete": "Solo respondieron {{answered}} de {{total}} fuentes de antecedentes, por eso el registro no pudo completarse solo.",
+                "backgroundRecordsFound": "La verificación de antecedentes encontró registros.",
+                "notRecorded": "Este registro no guardó ningún motivo. Revisa cada paso antes de decidir."
             },
             "overrideStatus": "Cambiar estado",
             "triage": {
@@ -5314,7 +5352,13 @@
                 "barcodeMismatch": "No coincide"
             },
             "checklist": {
-                "humanId": "HumanID"
+                "humanId": "HumanID",
+                "names": "Nombres",
+                "namesMismatch": "No coinciden",
+                "faceMatchScore": "Coincidencia facial {{score}}%",
+                "livenessScore": "Prueba de vida {{score}}%",
+                "humanIdFaceMismatch": "Emitido, el rostro no coincidió",
+                "background": "Verificación de antecedentes"
             },
             "humanIdCard": {
                 "title": "HumanID de Conocimiento Cero",
@@ -5327,7 +5371,45 @@
                 "metadataTitle": "Metadatos de Sesión",
                 "country": "País",
                 "document": "Documento",
-                "dangerZone": "Zona de peligro"
+                "dangerZone": "Zona de peligro",
+                "byReviewer": "Decidido por un revisor",
+                "headline": {
+                    "completed": "Completado",
+                    "completedFace": "Completado, pero el rostro no coincidió",
+                    "completedNames": "Completado, pero los nombres no coinciden",
+                    "completedFaceAndNames": "Completado, pero el rostro y los nombres no coinciden",
+                    "completedCheck": "Completado, pero hay un paso por revisar",
+                    "completedNoKyc": "Completado sin verificar la identidad",
+                    "review": "Necesita tu decisión",
+                    "failed": "Fallido",
+                    "failedFace": "Fallido: el rostro no coincidió",
+                    "failedDocument": "Falló en el documento",
+                    "failedSelfie": "Falló en la selfie",
+                    "expired": "Expiró antes de terminar",
+                    "inProgress": "Aún en curso"
+                }
+            },
+            "backgroundCheck": {
+                "title": "Verificación de antecedentes",
+                "summary": {
+                    "clean": "No se encontraron registros.",
+                    "found": "Se encontraron registros. Léelos en la Vista de desarrollador antes de decidir.",
+                    "incomplete": "Al menos una fuente no respondió, por eso este resultado no es definitivo.",
+                    "notRun": "La verificación de antecedentes no tiene resultado.",
+                    "possibleMatch": "Una lista internacional tiene a alguien con este nombre. Léelo en la Vista de desarrollador antes de decidir."
+                },
+                "group": {
+                    "local": "Registros locales",
+                    "world": "Listas internacionales"
+                },
+                "answered": "Respondieron {{answered}} de {{total}} fuentes",
+                "result": {
+                    "clean": "Sin hallazgos",
+                    "found": "Registros encontrados",
+                    "possibleMatch": "Posible coincidencia por nombre",
+                    "incomplete": "Incompleta",
+                    "notRun": "Sin resultado"
+                }
             }
         },
         "setup": {
@@ -15023,13 +15105,38 @@
             "project": "Proyecto / Tipo",
             "sla": "Espera / SLA",
             "submitted": "Enviado",
-            "action": "Acción"
+            "action": "Acción",
+            "reason": "Por qué necesita revisión"
         },
         "bar": {
             "back": "Volver a la cola de revisión",
             "position": "{{current}} de {{total}}",
             "prev": "Anterior",
             "next": "Siguiente"
+        },
+        "showing": "Mostrando {{shown}} de {{total}}, los más antiguos primero",
+        "searchScope": "{{shown}} encontrados entre los {{loaded}} casos cargados",
+        "loadMore": "Cargar más",
+        "loadingMore": "Cargando…",
+        "moreReasons": "+{{count}} más",
+        "emptyLoadedTitle": "Nada entre los casos cargados hasta ahora",
+        "reason": {
+            "staleThreshold": "Comparación facial con un mínimo antiguo",
+            "faceCompareFailed": "Rostro {{score}}%, requiere {{threshold}}%",
+            "compareNoDocumentFace": "El documento no tiene retrato",
+            "compareNotRun": "La comparación facial no se ejecutó",
+            "livenessFailed": "Vivacidad {{score}}%, requiere {{threshold}}%",
+            "namesMismatch": "Coincidencia de nombre de solo {{score}}%",
+            "documentUnverified": "El documento necesita revisión",
+            "documentCategoryUnknown": "Tipo de documento desconocido",
+            "validationTimeout": "La validación tardó demasiado",
+            "manualReviewRequested": "Se pidió una revisión manual",
+            "generic": "{{reason}}",
+            "typedNameMismatch": "El nombre escrito es de otra persona",
+            "backgroundNotRun": "Antecedentes sin resultado",
+            "backgroundIncomplete": "Antecedentes: respondieron {{answered}} de {{total}}",
+            "backgroundRecordsFound": "Antecedentes con registros",
+            "notRecorded": "Sin motivo guardado"
         }
     },
     "pricingPage": {

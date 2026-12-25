@@ -324,7 +324,8 @@ export function computeVerificationChecks(row: AppRegistrationRow | null | undef
     if (isSkippedKyc) {
         biometricsState = 'skipped';
     } else if (isCompleted) {
-        biometricsState = 'passed';
+        // A completed sign-up can still hold a face that didn't match: a reviewer may have approved it.
+        biometricsState = bioState === 'failed' || comparePassed === false ? 'failed' : 'passed';
     } else if (bioState === 'failed' || comparePassed === false || (isFailed && (step === 'liveness' || hasFailedBio))) {
         biometricsState = 'failed';
     } else if (isNeedsReview && step === 'liveness') {

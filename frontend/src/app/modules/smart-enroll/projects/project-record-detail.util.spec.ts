@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { AppRegistrationDetail } from './smart-enroll-projects.types';
 import {
     buildRecordChecklist,
-    computeRecordVerdictRing,
     humanizeDocumentFieldValue,
+    resolveRecordVerdict,
     resolveTabDotTone,
+    type RecordChecklistInputs,
 } from './project-record-detail.util';
 
 describe('project-record-detail.util', () => {
@@ -18,66 +19,89 @@ describe('project-record-detail.util', () => {
         expect(humanizeDocumentFieldValue('country', 'Colombia')).toBe('Colombia');
     });
 
-    it('builds the 5-stage verification checklist and computes radial verdict rings', () => {
-        const completedRecord: AppRegistrationDetail = { _id: 'rec_1', status: 'COMPLETED' };
-        const completedList = buildRecordChecklist(completedRecord, {
-            consentState: 'ok',
-            emailState: 'ok',
-            phoneState: 'ok',
-            documentState: 'ok',
-            biometricsState: 'ok',
-            compareState: 'ok',
-            livenessPercent: 99,
-            humanIdIssued: true,
-            hasHumanIdFlow: true,
-        });
-        expect(completedList.map((i) => [i.key, i.tone])).toEqual([
+    const passed: RecordChecklistInputs = {
+        consentState: 'ok',
+        emailState: 'ok',
+        phoneState: 'ok',
+        documentState: 'ok',
+        biometricsState: 'ok',
+        compareState: 'ok',
+        nameState: 'ok',
+        backgroundState: null,
+        background: null,
+        livenessPercent: 78,
+        comparePercent: 91,
+        humanIdIssued: true,
+        hasHumanIdFlow: true,
+    };
+    const record = (status: string, extra: Partial<AppRegistrationDetail> = {}) =>
+        ({ _id: 'rec_1', status, ...extra }) as AppRegistrationDetail;
+    const judge = (status: string, inputs: Partial<RecordChecklistInputs> = {}, extra: Partial<AppRegistrationDetail> = {}) => {
+        const all = { ...passed, ...inputs };
+        const checklist = buildRecordChecklist(record(status, extra), all);
+        return {
+            row: (key: string) => checklist.find((item) => item.key === key),
+            verdict: resolveRecordVerdict(record(status, extra), checklist, all.compareState),
+        };
+    };
+    const headline = (name: string) => `smartEnrollProjects.recordDetail.verdictRail.headline.${name}`;
+
+    it('lists every check as passed on a clean record', () => {
+        const checklist = buildRecordChecklist(record('COMPLETED'), passed);
+
+        expect(checklist.map((item) => [item.key, item.tone])).toEqual([
             ['consent', 'ok'],
             ['contact', 'ok'],
             ['document', 'ok'],
+            ['names', 'ok'],
             ['biometrics', 'ok'],
             ['humanId', 'ok'],
         ]);
-        expect(completedList[3].detailText).toBe('99%');
-        expect(computeRecordVerdictRing(completedRecord, completedList)).toMatchObject({
-            percent: 100,
-            tone: 'ok',
-        });
+        expect(judge('COMPLETED').verdict).toMatchObject({ tone: 'ok', titleKey: headline('completed'), byReviewer: false });
+    });
 
-        const failedRecord: AppRegistrationDetail = { _id: 'rec_2', status: 'FAILED' };
-        const failedList = buildRecordChecklist(failedRecord, {
-            consentState: 'ok',
-            emailState: 'ok',
-            phoneState: 'pending',
-            documentState: 'ok',
-            biometricsState: 'ok',
-            compareState: 'error',
-            livenessPercent: 90,
-            humanIdIssued: false,
-            hasHumanIdFlow: true,
-        });
-        expect(failedList.find((i) => i.key === 'biometrics')?.tone).toBe('error');
-        expect(failedList.find((i) => i.key === 'humanId')?.tone).toBe('error');
-        const failedRing = computeRecordVerdictRing(failedRecord, failedList);
-        expect(failedRing.tone).toBe('error');
-        expect(failedRing.percent).toBe(60);
+    it('shows the failed face match, not the liveness score, and does not call the HumanID passed', () => {
+        const { row, verdict } = judge('COMPLETED', { compareState: 'error', comparePercent: 50 });
 
-        const reviewRecord: AppRegistrationDetail = { _id: 'rec_3', status: 'NEEDS_MANUAL_VERIFICATION' };
-        const reviewList = buildRecordChecklist(reviewRecord, {
-            consentState: 'ok',
-            emailState: 'ok',
-            phoneState: 'ok',
-            documentState: 'warn',
-            biometricsState: 'ok',
-            compareState: 'ok',
-            livenessPercent: 93,
-            humanIdIssued: false,
-            hasHumanIdFlow: false,
+        expect(row('biometrics')).toMatchObject({
+            tone: 'error',
+            detail: { key: 'smartEnrollProjects.recordDetail.checklist.faceMatchScore', params: { score: 50 } },
         });
-        expect(reviewList).toHaveLength(4);
-        const reviewRing = computeRecordVerdictRing(reviewRecord, reviewList);
-        expect(reviewRing.tone).toBe('review');
-        expect(reviewRing.percent).toBeGreaterThanOrEqual(55);
+        expect(row('humanId')).toMatchObject({
+            tone: 'review',
+            detail: { key: 'smartEnrollProjects.recordDetail.checklist.humanIdFaceMismatch' },
+        });
+        expect(verdict).toMatchObject({ tone: 'error', titleKey: headline('completedFace') });
+    });
+
+    it('names the check that contradicts a completed record', () => {
+        expect(judge('COMPLETED', { nameState: 'error' }).verdict.titleKey).toBe(headline('completedNames'));
+        expect(judge('COMPLETED', { nameState: 'error', compareState: 'error' }).verdict.titleKey).toBe(
+            headline('completedFaceAndNames')
+        );
+        expect(judge('COMPLETED', { nameState: 'warn' }).verdict).toMatchObject({
+            tone: 'review',
+            titleKey: headline('completedCheck'),
+        });
+    });
+
+    it('says what failed, and leaves the names row out when the flow has no names check', () => {
+        expect(judge('FAILED', { compareState: 'error' }).verdict.titleKey).toBe(headline('failedFace'));
+        expect(judge('FAILED', { documentState: 'error' }).verdict.titleKey).toBe(headline('failedDocument'));
+        expect(judge('FAILED', { biometricsState: 'error', compareState: 'pending' }).verdict.titleKey).toBe(
+            headline('failedSelfie')
+        );
+        expect(judge('NEEDS_MANUAL_VERIFICATION').verdict.titleKey).toBe(headline('review'));
+        expect(judge('COMPLETED', { nameState: null }).row('names')).toBeUndefined();
+    });
+
+    it('credits a reviewer only for the status they set', () => {
+        const byStatus = { manualReviewLog: [{ reviewType: 'status', newStatus: 'COMPLETED' }] } as Partial<AppRegistrationDetail>;
+        const byNames = { manualReviewLog: [{ reviewType: 'names', newStatus: 'COMPLETED' }] } as Partial<AppRegistrationDetail>;
+
+        expect(judge('COMPLETED', {}, byStatus).verdict.byReviewer).toBe(true);
+        expect(judge('FAILED', {}, byStatus).verdict.byReviewer).toBe(false);
+        expect(judge('COMPLETED', {}, byNames).verdict.byReviewer).toBe(false);
     });
 
     it('resolves tab dot indicators cleanly for document, biometrics, and names tabs', () => {

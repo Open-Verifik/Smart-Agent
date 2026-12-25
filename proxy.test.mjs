@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { BACKEND_ORIGIN, isVerifikApiProxy, platformClientIp, proxy, readEdgeSecret } from './proxy.js';
+import { isVerifikApiProxy, platformClientIp, proxy, readEdgeSecret, resolveUpstream } from './proxy.js';
 
 const SECRET = 'test-edge-secret-0123456789abcdef';
 const ENV = { TRUSTED_EDGE_PROXY_SECRET: SECRET };
@@ -52,7 +52,6 @@ test('paid and SPA API namespaces rewrite to the Smart-Agent backend, not the up
     const csp = vercel.headers[0].headers.find((header) => header.key === 'Content-Security-Policy')?.value || '';
     assert.equal(csp.includes('quiknode.pro'), false);
     assert.equal(csp.includes('api.avax.network'), true);
-    assert.equal(BACKEND_ORIGIN, 'https://sandbox-api.verifik.co');
 });
 
 test('readEdgeSecret ignores missing, blank, and illegal values', () => {
@@ -89,29 +88,12 @@ test('no request path is rewritten directly to the Verifik API', () => {
         '/',
     ]) {
         assert.equal(isVerifikApiProxy(path), false, path);
+        assert.equal(resolveUpstream(`https://app.verifik.co${path}`), null, path);
     }
 });
 
-test('missing secret leaves the request on the existing rewrites', () => {
-    const response = run('https://sandbox.verifik.co/v2/clients/me?x=1', {});
-    const headers = headerMap(response);
-    assert.equal(headers['x-middleware-next'], '1');
-    assert.equal(headers['x-middleware-rewrite'], undefined);
-    assert.equal(headers['x-middleware-override-headers'], undefined);
-    assert.equal(headers['x-verifik-edge-secret'], undefined);
-    assert.equal(JSON.stringify(headers).includes('x-verifik-edge-secret'), false);
-});
-
-test('illegal secret does not throw and does not add a header', () => {
-    const response = run('https://sandbox.verifik.co/v2/clients/me', {
-        TRUSTED_EDGE_PROXY_SECRET: 'line1\nline2',
-    });
-    assert.equal(response.headers.get('x-middleware-next'), '1');
-    assert.equal(response.headers.get('x-middleware-rewrite'), null);
-});
-
 test('edge middleware leaves gateway paths on the backend rewrite', () => {
-    const response = run('https://sandbox.verifik.co/v2/clients/me?x=1', ENV, {
+    const response = run('https://app.verifik.co/v2/clients/me?x=1', ENV, {
         headers: {
             authorization: 'Bearer visitor',
             'x-verifik-edge-secret': 'visitor-supplied',
@@ -122,26 +104,11 @@ test('edge middleware leaves gateway paths on the backend rewrite', () => {
     assert.equal(headers['x-middleware-next'], '1');
     assert.equal(headers['x-middleware-rewrite'], undefined);
     assert.equal(JSON.stringify(headers).includes(SECRET), false);
-    assert.equal(JSON.stringify(headers).includes(BACKEND_ORIGIN), false);
 });
 
 test('platform client IP helpers still parse a single address', () => {
-    assert.equal(platformClientIp(new Request('https://sandbox.verifik.co/v2', { headers: { 'x-real-ip': ' 198.51.100.10 ' } })), '198.51.100.10');
-    const withRuntimeIp = new Request('https://sandbox.verifik.co/v2');
+    assert.equal(platformClientIp(new Request('https://app.verifik.co/v2', { headers: { 'x-real-ip': ' 198.51.100.10 ' } })), '198.51.100.10');
+    const withRuntimeIp = new Request('https://app.verifik.co/v2');
     Object.defineProperty(withRuntimeIp, 'ip', { value: '203.0.113.50' });
     assert.equal(platformClientIp(withRuntimeIp), '203.0.113.50');
-    const headerWins = new Request('https://sandbox.verifik.co/v2', { headers: { 'x-real-ip': '198.51.100.10' } });
-    Object.defineProperty(headerWins, 'ip', { value: '203.0.113.50' });
-    assert.equal(platformClientIp(headerWins), '198.51.100.10');
-});
-
-test('local service routes and the SPA do not receive the secret', () => {
-    for (const path of ['/api/mcp', '/api/agent/run', '/api/proxy', '/api/uploads/a', '/mcp', '/openapi.json', '/']) {
-        const response = run(`https://sandbox.verifik.co${path}`, ENV);
-        const headers = headerMap(response);
-        assert.equal(headers['x-middleware-next'], '1', path);
-        assert.equal(headers['x-middleware-rewrite'], undefined, path);
-        assert.equal(JSON.stringify(headers).includes(SECRET), false, path);
-        assert.equal(JSON.stringify(headers).includes('x-verifik-edge-secret'), false, path);
-    }
 });

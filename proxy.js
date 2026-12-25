@@ -1,8 +1,9 @@
 /**
- * Edge middleware for sandbox.verifik.co. `/v2`, `/v3`, and `/api` now rewrite
- * to the Smart-Agent backend, so this middleware must not send those paths to
- * the Verifik API (https://sandbox-api.verifik.co). The backend still calls
- * that sandbox API origin after auth and metering.
+ * Attach `x-verifik-edge-secret` only when a request is proxied to the Verifik
+ * API. The upstream origin comes from the external rewrites already declared
+ * in vercel.json, including host conditions, so the same middleware follows
+ * https://api.verifik.co on production hosts and https://sandbox-api.verifik.co
+ * when that file sends the request there.
  *
  * admin.verifik.co does this with a `routes` request-header transform. That
  * form can sit beside `rewrites` now, but an unset variable is expanded as the
@@ -27,12 +28,15 @@
  * The override headers match `@vercel/functions` rewrite()/next().
  */
 
+import { createRequire } from 'node:module';
 import { isIP } from 'node:net';
+
+const require = createRequire(import.meta.url);
 
 const EDGE_SECRET_HEADER = 'x-verifik-edge-secret';
 const CLIENT_IP_HEADER = 'x-verifik-client-ip';
-export const BACKEND_ORIGIN = 'https://sandbox-api.verifik.co';
 const MAX_SECRET_LENGTH = 4096;
+const VERIFIK_API_HOST = /^(?:[a-z0-9-]+-)?api\.verifik\.co$/;
 
 /** Hop-by-hop headers we must not pin onto the upstream request. */
 const STRIP_BEFORE_UPSTREAM = ['host', 'connection', 'keep-alive', 'proxy-connection', 'transfer-encoding', 'te', 'trailer', 'upgrade'];
@@ -75,6 +79,20 @@ function stripPlatformCookies(headers) {
     else headers.set('cookie', kept.join('; '));
 }
 
+const sourceCache = new Map();
+
+function loadRewrites() {
+    try {
+        const config = require('./vercel.json');
+        return Array.isArray(config.rewrites) ? config.rewrites : [];
+    } catch (error) {
+        console.error(`trusted-edge-proxy: could not read vercel.json rewrites (${error?.message || 'unknown'}); existing rewrites stay unchanged`);
+        return [];
+    }
+}
+
+const REWRITES = loadRewrites();
+
 export function readEdgeSecret(env) {
     const value = env?.TRUSTED_EDGE_PROXY_SECRET;
     if (typeof value !== 'string') return null;
@@ -85,14 +103,130 @@ export function readEdgeSecret(env) {
     return value;
 }
 
+function withoutTrailingSlash(pathname) {
+    if (pathname.length > 1 && pathname.endsWith('/')) return pathname.slice(0, -1);
+    return pathname;
+}
+
+function sourceRegex(source) {
+    const cached = sourceCache.get(source);
+    if (cached) return cached;
+    let pattern = '^';
+    let i = 0;
+    while (i < source.length) {
+        // `/:name*` includes its slash. The `*` makes that whole segment optional,
+        // which is how `/v2/:path*` matches both `/v2` and `/v2/clients/me`.
+        if (source[i] === '/' && source[i + 1] === ':') {
+            const match = /^\/:([A-Za-z0-9_]+)(\*|\+)?/.exec(source.slice(i));
+            if (match) {
+                if (match[2] === '*') pattern += '(?:/(.*))?';
+                else if (match[2] === '+') pattern += '/(.+)';
+                else pattern += '/([^/]+)';
+                i += match[0].length;
+                continue;
+            }
+        }
+        if (source[i] === ':') {
+            const match = /^:([A-Za-z0-9_]+)(\*|\+)?/.exec(source.slice(i));
+            if (match) {
+                if (match[2] === '*') pattern += '(.*)';
+                else if (match[2] === '+') pattern += '(.+)';
+                else pattern += '([^/]+)';
+                i += match[0].length;
+                continue;
+            }
+        }
+        if (source.startsWith('(.*)', i)) {
+            pattern += '(.*)';
+            i += 4;
+            continue;
+        }
+        const ch = source[i];
+        pattern += '\\^$+?.()|[]{}*'.includes(ch) ? `\\${ch}` : ch;
+        i += 1;
+    }
+    pattern += '$';
+    const compiled = new RegExp(pattern);
+    sourceCache.set(source, compiled);
+    return compiled;
+}
+
+function conditionsMatch(rule, url) {
+    const has = rule.has;
+    if (has == null) return true;
+    if (!Array.isArray(has) || has.length === 0) return true;
+    return has.every((cond) => {
+        if (!cond || typeof cond !== 'object' || cond.type !== 'host' || typeof cond.value !== 'string' || cond.value.length === 0) {
+            return false;
+        }
+        return url.hostname.toLowerCase() === cond.value.toLowerCase();
+    });
+}
+
+function verifikOrigin(destination) {
+    if (typeof destination !== 'string') return null;
+    let dest;
+    try {
+        dest = new URL(destination);
+    } catch {
+        return null;
+    }
+    if (dest.protocol !== 'https:' || !VERIFIK_API_HOST.test(dest.hostname)) return null;
+    return dest.origin;
+}
+
+/**
+ * Absolute upstream URL for the first vercel.json rewrite that matches this
+ * request and points at the Verifik API. Local service rewrites win when they
+ * are listed first. Returns null when the request should stay on the existing
+ * rewrites.
+ */
+export function resolveUpstream(requestUrl) {
+    let url;
+    try {
+        url = new URL(requestUrl);
+    } catch {
+        return null;
+    }
+    if (!url.pathname.startsWith('/') || url.pathname.startsWith('//')) return null;
+    const path = withoutTrailingSlash(url.pathname);
+    for (const rule of REWRITES) {
+        if (!rule || typeof rule.source !== 'string') continue;
+        let matched = false;
+        try {
+            matched = sourceRegex(rule.source).test(path);
+        } catch {
+            continue;
+        }
+        if (!matched || !conditionsMatch(rule, url)) continue;
+        const origin = verifikOrigin(rule.destination);
+        if (!origin) return null;
+        try {
+            const destination = new URL(url.pathname + url.search, origin);
+            if (destination.origin !== origin) return null;
+            return destination.href;
+        } catch {
+            return null;
+        }
+    }
+    return null;
+}
+
 /**
  * True when vercel.json's first matching rewrite sends this path to the
- * Verifik API. After `/v2`, `/v3`, and `/api` were moved onto the Smart-Agent
- * backend, no sandbox path is rewritten directly to sandbox-api.verifik.co.
+ * Verifik API. Mirrors path-to-regexp with a case-sensitive, optional
+ * trailing slash (the same rules as these rewrites alongside `headers`).
+ * Earlier service rewrites win for /api/mcp, /api/proxy, /api/agent, and
+ * /api/uploads. `host` selects host-conditioned rewrites; the default is a
+ * production host so unconditional api.verifik.co rules apply.
  */
-export function isVerifikApiProxy(pathname) {
-    void pathname;
-    return false;
+export function isVerifikApiProxy(pathname, host = 'app.verifik.co') {
+    if (typeof pathname !== 'string' || !pathname.startsWith('/') || pathname.startsWith('//')) return false;
+    try {
+        return resolveUpstream(new URL(pathname, `https://${host}`).href) !== null;
+    } catch {
+        return false;
+    }
 }
 
 function singleIp(value) {
@@ -158,22 +292,14 @@ function rewriteUpstream(destination, requestHeaders) {
     return new Response(null, { headers });
 }
 
-function verifikDestination(requestUrl) {
-    const incoming = new URL(requestUrl);
-    const destination = new URL(incoming.pathname + incoming.search, BACKEND_ORIGIN);
-    if (destination.origin !== BACKEND_ORIGIN) return null;
-    return destination.href;
-}
-
 export function proxy(request, env = process.env) {
-    let pathname = '';
+    let destination = null;
     try {
-        pathname = new URL(request.url).pathname;
+        destination = resolveUpstream(request.url);
     } catch {
         return continueUnchanged();
     }
-
-    if (!isVerifikApiProxy(pathname)) return continueUnchanged();
+    if (!destination) return continueUnchanged();
 
     let secret = null;
     try {
@@ -205,14 +331,6 @@ export function proxy(request, env = process.env) {
     } catch {
         return continueUnchanged();
     }
-
-    let destination = null;
-    try {
-        destination = verifikDestination(request.url);
-    } catch {
-        return continueUnchanged();
-    }
-    if (!destination) return continueUnchanged();
 
     return rewriteUpstream(destination, requestHeaders);
 }

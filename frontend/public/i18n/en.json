@@ -4214,7 +4214,18 @@
             "signalSpoof": "Spoof detected",
             "signalManualReview": "Manual review",
             "signalRegistryFailed": "Registry mismatch",
-            "signalScanFailed": "Scan failed"
+            "signalScanFailed": "Scan failed",
+            "failedReason": {
+                "document_number_is_not_extracted": "The document number could not be read",
+                "document_sides_mismatch": "The front and the back are from different documents",
+                "document_liveness_failed": "The document did not look like a physical original",
+                "document_type_not_detected": "The kind of document was not recognized",
+                "existing_document_validation_with_document_number": "Another record already uses this document number",
+                "image_is_required": "No image reached the scanner",
+                "insecure_image_url": "The image could not be fetched",
+                "prompt_template_not_found": "This document has no scan template",
+                "reverify_document_mismatch": "The new document belongs to someone else"
+            }
         }
     },
     "export": "Export",
@@ -5751,6 +5762,26 @@
             "backScan": "Back",
             "documentFace": "Document portrait",
             "documentLiveness": "Document liveness",
+            "barcode": {
+                "title": "Barcode on the back",
+                "attempts": "Read attempts: {{count}}",
+                "unreadableWarning": "The sign-up can still be completed. The barcode on the back could not be read, so this stays as a warning.",
+                "mismatchLead": "The barcode on the back does not match the front. The document may have been altered.",
+                "verdict": {
+                    "confirmed": "Matches the front",
+                    "mismatch": "Possible alteration",
+                    "unreadable": "Back not validated"
+                },
+                "field": {
+                    "fullName": "Name in the barcode",
+                    "documentNumber": "Document number",
+                    "dateOfBirth": "Date of birth",
+                    "gender": "Sex",
+                    "bloodType": "Blood type",
+                    "firstName": "First name",
+                    "lastName": "Last name"
+                }
+            },
             "livenessPassed": "Passed",
             "livenessFailed": "Failed",
             "ocr": "Extracted data",
@@ -5810,7 +5841,9 @@
                 "insecure_image_url": "The image could not be fetched securely.",
                 "prompt_template_not_found": "No scan template is configured for this document.",
                 "scan_failed": "The scan failed.",
-                "unspecified": "The scan failed and recorded no reason."
+                "unspecified": "The scan failed and recorded no reason.",
+                "document_liveness_failed": "The document did not look like a physical original.",
+                "reverify_document_mismatch": "The document sent for re-verification does not match the one on file."
             },
             "livenessBand": {
                 "nearMiss": "Just below the bar — a live person whose capture was slightly off, worth a retry.",
@@ -6019,7 +6052,12 @@
                 "documentCategoryUnknown": "Document category could not be determined.",
                 "validationTimeout": "Validation timed out.",
                 "manualReviewRequested": "Manual review was requested.",
-                "generic": "Reason: {{reason}}."
+                "generic": "Reason: {{reason}}.",
+                "typedNameMismatch": "The name typed on the form belongs to someone other than the person on the document.",
+                "backgroundNotRun": "The background check has no result, so the sign-up could not complete on its own.",
+                "backgroundIncomplete": "Only {{answered}} of {{total}} background sources answered, so the sign-up could not complete on its own.",
+                "backgroundRecordsFound": "The background check found records.",
+                "notRecorded": "No reason was saved with this record. Look through each step before you decide."
             },
             "overrideStatus": "Override status",
             "triage": {
@@ -6161,7 +6199,13 @@
                 "barcodeMismatch": "Mismatch"
             },
             "checklist": {
-                "humanId": "HumanID"
+                "humanId": "HumanID",
+                "names": "Names",
+                "namesMismatch": "Don't match",
+                "faceMatchScore": "Face match {{score}}%",
+                "livenessScore": "Liveness {{score}}%",
+                "humanIdFaceMismatch": "Issued, face didn't match",
+                "background": "Background check"
             },
             "humanIdCard": {
                 "title": "Zero-Knowledge HumanID",
@@ -6174,7 +6218,45 @@
                 "metadataTitle": "Session Metadata",
                 "country": "Country",
                 "document": "Document",
-                "dangerZone": "Danger zone"
+                "dangerZone": "Danger zone",
+                "byReviewer": "Decided by a reviewer",
+                "headline": {
+                    "completed": "Completed",
+                    "completedFace": "Completed, but the face didn't match",
+                    "completedNames": "Completed, but the names don't match",
+                    "completedFaceAndNames": "Completed, but the face and the names don't match",
+                    "completedCheck": "Completed, but one step needs a look",
+                    "completedNoKyc": "Completed without identity checks",
+                    "review": "Needs your decision",
+                    "failed": "Failed",
+                    "failedFace": "Failed: the face didn't match",
+                    "failedDocument": "Failed at the document",
+                    "failedSelfie": "Failed at the selfie",
+                    "expired": "Expired before finishing",
+                    "inProgress": "Still in progress"
+                }
+            },
+            "backgroundCheck": {
+                "title": "Background check",
+                "summary": {
+                    "clean": "No records found.",
+                    "found": "Records were found. Read them in Dev view before you decide.",
+                    "incomplete": "At least one source has not answered, so this result is not final.",
+                    "notRun": "The background check has no result.",
+                    "possibleMatch": "An international list has someone with this name. Read it in Dev view before you decide."
+                },
+                "group": {
+                    "local": "Local records",
+                    "world": "International lists"
+                },
+                "answered": "{{answered}} of {{total}} sources answered",
+                "result": {
+                    "clean": "Nothing found",
+                    "found": "Records found",
+                    "possibleMatch": "Possible match by name",
+                    "incomplete": "Incomplete",
+                    "notRun": "No result"
+                }
             }
         },
         "deleteDialog": {
@@ -15023,13 +15105,38 @@
             "project": "Project / Type",
             "sla": "Wait / SLA",
             "submitted": "Submitted",
-            "action": "Action"
+            "action": "Action",
+            "reason": "Why it needs review"
         },
         "bar": {
             "back": "Back to Review Queue",
             "position": "{{current}} of {{total}}",
             "prev": "Previous",
             "next": "Next"
+        },
+        "showing": "Showing {{shown}} of {{total}}, oldest first",
+        "searchScope": "{{shown}} found in the {{loaded}} cases loaded so far",
+        "loadMore": "Load more",
+        "loadingMore": "Loading…",
+        "moreReasons": "+{{count}} more",
+        "emptyLoadedTitle": "Nothing among the cases loaded so far",
+        "reason": {
+            "staleThreshold": "Face match used an old minimum",
+            "faceCompareFailed": "Face match {{score}}%, needs {{threshold}}%",
+            "compareNoDocumentFace": "No portrait on the document",
+            "compareNotRun": "Face comparison never ran",
+            "livenessFailed": "Liveness {{score}}%, needs {{threshold}}%",
+            "namesMismatch": "Name match only {{score}}%",
+            "documentUnverified": "Document needs a check",
+            "documentCategoryUnknown": "Unknown kind of document",
+            "validationTimeout": "Validation timed out",
+            "manualReviewRequested": "Manual review requested",
+            "generic": "{{reason}}",
+            "typedNameMismatch": "Typed name is someone else's",
+            "backgroundNotRun": "Background check has no result",
+            "backgroundIncomplete": "Background check: {{answered}} of {{total}} answered",
+            "backgroundRecordsFound": "Background check found records",
+            "notRecorded": "No reason saved"
         }
     },
     "pricingPage": {
