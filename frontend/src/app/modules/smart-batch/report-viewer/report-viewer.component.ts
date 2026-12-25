@@ -349,6 +349,7 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
             batchName,
             rowIndex: row.rowIndex,
             ...resolution,
+            idCheck: b?.idCheck,
         };
     });
 
@@ -366,6 +367,7 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
             batchName,
             rowIndex: row.rowIndex,
             ...buildRowDataForResolution(row, this._rowResolutionOptions(row, batchName)),
+            idCheck: b?.idCheck,
         }));
     });
 

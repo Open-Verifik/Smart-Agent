@@ -8,7 +8,7 @@ import type { ReportSection, ReportSectionFrame, SampleReportData, SmartReportTe
  */
 
 export const READY_BLOCK_TYPE = 'readyBlock' as const;
-export const READY_BLOCK_KINDS = ['findings', 'score', 'themeCards', 'sourceTables', 'verification'] as const;
+export const READY_BLOCK_KINDS = ['findings', 'score', 'themeCards', 'sourceTables', 'idCheck', 'verification'] as const;
 export type ReadyBlockKind = (typeof READY_BLOCK_KINDS)[number];
 
 export interface ReadyBlockTool {
@@ -24,6 +24,7 @@ export const READY_BLOCK_TOOLS: ReadyBlockTool[] = [
     { kind: 'score', icon: 'speed', labelKey: 'readyBlocks.kind.score', width: 300, height: 120 },
     { kind: 'themeCards', icon: 'dashboard', labelKey: 'readyBlocks.kind.themeCards', width: 714, height: 140 },
     { kind: 'sourceTables', icon: 'table_rows', labelKey: 'readyBlocks.kind.sourceTables', width: 714, height: 320 },
+    { kind: 'idCheck', icon: 'badge', labelKey: 'readyBlocks.kind.idCheck', width: 714, height: 130 },
     { kind: 'verification', icon: 'qr_code_2', labelKey: 'readyBlocks.kind.verification', width: 400, height: 120 },
 ];
 
@@ -35,6 +36,7 @@ export const READY_BLOCK_FLAGS: Record<ReadyBlockKind, ReadyBlockFlag[]> = {
     score: ['showTitle'],
     themeCards: ['showTitle'],
     sourceTables: ['showTitle', 'showDetails'],
+    idCheck: ['showTitle', 'showDetails'],
     verification: ['showQr'],
 };
 

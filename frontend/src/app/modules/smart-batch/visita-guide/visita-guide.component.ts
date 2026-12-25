@@ -13,6 +13,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ConnectedPosition, OverlayModule } from '@angular/cdk/overlay';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { IdCheckPanelComponent } from '../id-check/id-check-panel.component';
+import { idCheckFields, idCheckFill } from '../id-check/id-check.util';
 import { HasStaffPermissionDirective } from 'app/core/permissions';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
 import {
@@ -135,7 +137,7 @@ import {
 } from '../report-design-z-index.constants';
 import { AppFeature, BatchConfiguration, SmartBatch, SmartBatchService } from '../smart-batch.service';
 import { EndpointInfoDialogComponent } from './endpoint-info-dialog.component';
-import { defaultSystemBranding, ReportCellPart, ReportHeaderLogo, ReportKeyOverride, ReportRenderMode, ReportRowLineStyle, ReportSection, ReportSectionFrame, ReportShapeKind, ReportSheetImage, ReportTextRole, ReportTextRoleStyle, SampleReportData, SmartReport, SmartReportService, SmartReportTemplate, SystemReportBranding, cloneReportValue, templateLayerZ } from '../smart-report.service';
+import { defaultSystemBranding, ReportCellPart, ReportHeaderLogo, ReportKeyOverride, ReportRenderMode, ReportRowLineStyle, ReportSection, ReportSectionFrame, ReportShapeKind, ReportSheetImage, ReportTextRole, ReportTextRoleStyle, IdCheckAnswer, SampleReportData, SmartReport, SmartReportService, SmartReportTemplate, SystemReportBranding, cloneReportValue, templateLayerZ } from '../smart-report.service';
 import {
     applyVisibleKeyReorder,
     collectLayoutSheetItems,
@@ -516,6 +518,7 @@ const SMART_DEFAULT_VALUE_RULES: ReportValueRule[] = [
         ReportTemplateThumbComponent,
         ColorHexFieldComponent,
         EndpointChainBoardComponent,
+        IdCheckPanelComponent,
     ],
     templateUrl: './visita-guide.component.html',
     styleUrls: ['./visita-guide.component.scss'],
@@ -750,6 +753,11 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     inputFields = this._state.inputFields;
     requiredInputFields = computed(() => this.inputFields().filter((field) => field.required));
     optionalInputFields = computed(() => this.inputFields().filter((field) => !field.required));
+    /** The scan can fill in these fields. Null when the report is not about a person's document. */
+    readonly idCheckFields = computed(() =>
+        this.mode() === 'single' ? idCheckFields(this.inputFields().map((field) => field.key), this.entities()) : null
+    );
+    readonly idCheck = this._state.idCheck;
     wantsReport = this._state.wantsReport;
     batch = this._state.batch;
     configuration = this._state.configuration;
@@ -1613,6 +1621,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                     consultStats: buildConsultStats(row, { steps }),
                     consultedAt: row.processedAt || batch?.startedAt || batch?.createdAt,
                     generatedAt: this.reportGeneratedAt(),
+                    idCheck: batch?.idCheck,
                 } as SampleReportData;
                 const merged = mergeConsultSample(kept, live);
                 return this._withConsultStats({
@@ -10844,6 +10853,16 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         return this.inputValues()[key] ?? '';
     }
 
+    setIdCheck(answer: IdCheckAnswer | null): void {
+        this._state.idCheck.set(answer);
+        const fields = this.idCheckFields();
+        if (!answer || !fields) return;
+        const typeOptions = this.inputFields().find((field) => field.key === fields.typeKey)?.options;
+        for (const [key, value] of Object.entries(idCheckFill(answer, fields, this.inputValues(), typeOptions))) {
+            this.setFieldValue(key, value);
+        }
+    }
+
     async generatePdf(_printHtmlOverride?: string | null, listSize?: number | null): Promise<void> {
         this.isGenerating.set(true);
         try {
@@ -11541,6 +11560,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             consultedAt: live.consultedAt || base.consultedAt,
             generatedAt: this.reportGeneratedAt() || live.generatedAt || base.generatedAt,
         };
+        // A template is used again for other people, so the scan of this one doesn't go with it.
+        delete next.idCheck;
         this.retainedConsult.set(next);
         return next;
     }
@@ -12174,6 +12195,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                     batchConfiguration: resolved.configId,
                     name: `${pipelineName(this.entities())} — ${new Date().toISOString().slice(0, 16)}`,
                     rows: [row],
+                    ...(this.idCheckFields() && this.idCheck() ? { idCheckId: this.idCheck()!.id } : {}),
                 })
             );
             const batchId = created.data._id;

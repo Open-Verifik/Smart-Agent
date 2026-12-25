@@ -1533,6 +1533,51 @@
         "simpleReportLanguage": "Report language",
         "simplePreviewSample": "Preview with sample data (free)",
         "optionalInputFields": "Optional parameters ({{count}})",
+        "idCheck": {
+            "title": "Scan the person's ID (optional)",
+            "hint": "Without a scan, the report uses only the document type and number. With a photo we also check that the ID belongs to that person.",
+            "photo": {
+                "front": "Photo of the front",
+                "back": "Photo of the back (optional)"
+            },
+            "removePhoto": "Remove the photo",
+            "questionsTitle": "Questions about the photo",
+            "perQuestion": "({{cost}} credits each)",
+            "question": {
+                "screenReplay": "Is it a photo of a screen?",
+                "printedCopy": "Is it a printed copy?",
+                "portraitSubstitution": "Was the person's picture replaced?",
+                "digitalManipulation": "Was the image altered?"
+            },
+            "scan": "Scan",
+            "scanFor": "Scan for {{cost}} credits",
+            "scanning": "Scanning…",
+            "privacy": "The photo is used only for this check and is not kept.",
+            "sandbox": "Test account: the photo is not analyzed and nothing is charged.",
+            "charged": "{{cost}} credits were charged.",
+            "goesInReport": "The result goes in the report. In the PDF Builder, add the \"Scanned ID\" block.",
+            "discard": "Don't use this scan",
+            "retry": "Try again",
+            "verdict": {
+                "matches": "The ID belongs to the person in the report.",
+                "not_authentic": "The photo does not look like a real physical document. Ask for the original.",
+                "other_person": "The ID has another number. Check which one is right before you run the report.",
+                "other_name": "The name on the ID is not the one you typed.",
+                "expired": "The ID has expired.",
+                "not_verified": "We read the ID, but could not check whether it is real.",
+                "not_compared": "We read the ID. Type the number to compare it."
+            },
+            "error": {
+                "credits": "You don't have enough credits for this scan.",
+                "photo": "We could not open the photo. Use a JPG or PNG image.",
+                "unreadable": "We could not read the ID, and nothing was charged. Take another photo with good light and no glare.",
+                "tooMany": "Too many photos could not be read. Wait an hour and try again.",
+                "waiting": "The scan is still running. Wait a few seconds and press again; it is not charged twice.",
+                "permission": "Your user does not have permission to scan IDs.",
+                "service": "We could not finish the scan. Try again; if it was already charged, it is not charged again.",
+                "price": "We could not load the price."
+            }
+        },
         "layoutUngrouped": "Ungrouped into free-form blocks — every text, card, and table is now independently editable (Ctrl+Z to undo).",
         "smartFormatSelectBlock": "Select a data block to format",
         "smartFormatBlockApplied": "Smart format applied to the block",
@@ -15361,6 +15406,7 @@
             "score": "Score",
             "themeCards": "Result by topic",
             "sourceTables": "Result of each source",
+            "idCheck": "Scanned ID",
             "verification": "Verification code with QR"
         },
         "loading": "Loading block…",

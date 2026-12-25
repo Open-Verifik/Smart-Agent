@@ -1515,6 +1515,15 @@
                                     </div>
                                 </details>
                             }
+                            @if (idCheckFields(); as idFields) {
+                                <id-check-panel
+                                    [documentNumber]="fieldValue(idFields.numberKey)"
+                                    [documentType]="idFields.typeKey ? fieldValue(idFields.typeKey) : ''"
+                                    [fullName]="idFields.nameKey ? fieldValue(idFields.nameKey) : ''"
+                                    [answer]="idCheck()"
+                                    (answerChange)="setIdCheck($event)"
+                                />
+                            }
                             <button
                                 type="button"
                                 class="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-stone-950 px-4 text-sm font-medium text-white transition hover:bg-stone-800 active:bg-stone-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200 dark:active:bg-stone-300 dark:disabled:bg-gray-700 dark:disabled:text-gray-400"
