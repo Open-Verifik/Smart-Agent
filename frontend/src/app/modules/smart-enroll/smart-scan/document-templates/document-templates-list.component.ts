@@ -38,6 +38,8 @@ import {
     type PromptTemplateSidesDialogResult,
 } from './prompt-template-sides-dialog.component';
 
+const KNOWN_SCAN_CATEGORIES = new Set<string>([...PERSONAL_SCAN_CATEGORIES, ...BUSINESS_SCAN_CATEGORIES]);
+
 /** One row in the templates catalog: a document type, or an API prompt template with no document type. */
 interface CatalogCard {
     id: string;
@@ -176,7 +178,8 @@ export class DocumentTemplatesListComponent implements OnInit {
         const unlinked = this.unlinkedTemplates()
             .filter((template) => {
                 const category = this.normalizeCategory(template.documentCategory);
-                return !category || allowed.has(category);
+                // The API takes any category. One that belongs to neither list is shown in both.
+                return !category || allowed.has(category) || !KNOWN_SCAN_CATEGORIES.has(category);
             })
             .map((template) => this.promptTemplateCard(template));
 
