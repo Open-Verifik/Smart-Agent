@@ -294,11 +294,22 @@
         </section>
 
         <!-- Plans & Dual-Mode Interactive Estimator -->
-        <smart-access-promo></smart-access-promo>
+        <smart-access-promo
+            [inPageCompare]="true"
+            [interceptSetupClick]="!isAuthenticated()"
+            [planMonthlyFees]="promoPlanMonthlyFees()"
+            (comparePlans)="focusSmartAccessComparison()"
+            (viewFullRates)="focusProductRates($event)"
+            (setupRequested)="openAuthForAction()"
+        ></smart-access-promo>
 
         <humanid-spotlight></humanid-spotlight>
 
-        <section id="plans" class="scroll-mt-24 space-y-5">
+        <section
+            id="plans"
+            class="scroll-mt-24 space-y-5 rounded-3xl transition-shadow duration-300"
+            [class.pricing-section-highlight]="highlightedSection() === 'plans'"
+        >
             <!-- Dual-Mode Estimator Bar -->
             <div
                 class="rounded-2xl border border-zinc-200/85 bg-white p-5 print:hidden dark:border-zinc-800 dark:bg-zinc-900/90"
@@ -603,12 +614,22 @@
                                     ${{ paygEstimatedMonthly() | number: '1.0-0' }}
                                 </span>
                             </div>
-                            <a
-                                routerLink="/add-credits"
-                                class="inline-flex h-9 w-full items-center justify-center rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:hover:bg-zinc-800"
-                            >
-                                {{ 'pricingPage.startPayg' | transloco }}
-                            </a>
+                            @if (isAuthenticated()) {
+                                <a
+                                    routerLink="/add-credits"
+                                    class="inline-flex h-9 w-full items-center justify-center rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:hover:bg-zinc-800"
+                                >
+                                    {{ 'pricingPage.startPayg' | transloco }}
+                                </a>
+                            } @else {
+                                <button
+                                    type="button"
+                                    (click)="openAuthForAction()"
+                                    class="inline-flex h-9 w-full items-center justify-center rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:hover:bg-zinc-800"
+                                >
+                                    {{ 'pricingPage.startPayg' | transloco }}
+                                </button>
+                            }
                         </div>
                     </article>
 
@@ -770,24 +791,39 @@
                                         {{ 'pricingPage.saveVsPayg' | transloco }} ${{ savings | number: '1.0-0' }}/mo vs PAYG
                                     </div>
                                 }
-                                <a
-                                    routerLink="/subscription-plans"
-                                    class="inline-flex h-9 w-full items-center justify-center rounded-lg text-xs font-semibold transition-colors"
-                                    [ngClass]="
-                                        isCurrentPlan(plan)
-                                            ? 'border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                            : isBestPlan(plan)
-                                              ? 'bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white'
-                                              : 'border border-zinc-200 bg-white text-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:hover:bg-zinc-800'
-                                    "
-                                >
-                                    {{
-                                        (isCurrentPlan(plan)
-                                            ? 'pricingPage.managePlan'
-                                            : 'pricingPage.choosePlan'
-                                        ) | transloco
-                                    }}
-                                </a>
+                                @if (isAuthenticated()) {
+                                    <a
+                                        routerLink="/subscription-plans"
+                                        class="inline-flex h-9 w-full items-center justify-center rounded-lg text-xs font-semibold transition-colors"
+                                        [ngClass]="
+                                            isCurrentPlan(plan)
+                                                ? 'border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                                : isBestPlan(plan)
+                                                  ? 'bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white'
+                                                  : 'border border-zinc-200 bg-white text-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:hover:bg-zinc-800'
+                                        "
+                                    >
+                                        {{
+                                            (isCurrentPlan(plan)
+                                                ? 'pricingPage.managePlan'
+                                                : 'pricingPage.choosePlan'
+                                            ) | transloco
+                                        }}
+                                    </a>
+                                } @else {
+                                    <button
+                                        type="button"
+                                        (click)="openAuthForAction()"
+                                        class="inline-flex h-9 w-full items-center justify-center rounded-lg text-xs font-semibold transition-colors"
+                                        [ngClass]="
+                                            isBestPlan(plan)
+                                                ? 'bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white'
+                                                : 'border border-zinc-200 bg-white text-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:hover:bg-zinc-800'
+                                        "
+                                    >
+                                        {{ 'pricingPage.choosePlan' | transloco }}
+                                    </button>
+                                }
                             </div>
                         </article>
                     }
@@ -802,8 +838,16 @@
         </section>
 
         <!-- Unified Product Rate Matrix -->
-        <section id="product-rates" class="scroll-mt-24">
-            <app-unified-pricing-matrix></app-unified-pricing-matrix>
+        <section
+            id="product-rates"
+            class="scroll-mt-24 rounded-2xl transition-shadow duration-300"
+            [class.pricing-section-highlight]="highlightedSection() === 'product-rates'"
+        >
+            <app-unified-pricing-matrix
+                [focus]="productRatesTab()"
+                [isPublic]="!isAuthenticated()"
+                (tabChange)="productRatesTab.set($event)"
+            ></app-unified-pricing-matrix>
         </section>
 
         <!-- Live Searchable Per-Endpoint Rate Comparison Table -->
@@ -1216,12 +1260,22 @@
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
-                <a
-                    routerLink="/subscription-plans"
-                    class="inline-flex h-10 items-center justify-center rounded-xl border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:hover:bg-zinc-800"
-                >
-                    {{ 'pricingPage.footer.comparePlans' | transloco }}
-                </a>
+                @if (isAuthenticated()) {
+                    <a
+                        routerLink="/subscription-plans"
+                        class="inline-flex h-10 items-center justify-center rounded-xl border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:hover:bg-zinc-800"
+                    >
+                        {{ 'pricingPage.footer.comparePlans' | transloco }}
+                    </a>
+                } @else {
+                    <a
+                        href="/pricing#plans"
+                        (click)="scrollTo($event, 'plans', 'plans')"
+                        class="inline-flex h-10 items-center justify-center rounded-xl border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:hover:bg-zinc-800"
+                    >
+                        {{ 'smartAccessPromo.cta.plans' | transloco }}
+                    </a>
+                }
                 <a
                     routerLink="/home"
                     class="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-4 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"

@@ -19,6 +19,10 @@
         min-width: 240px;
     }
 
+    .col-reason {
+        width: 250px;
+    }
+
     .col-project {
         width: 168px;
     }
@@ -36,8 +40,8 @@
     }
 }
 
-@container (width < 760px) {
+@container (width < 1000px) {
     .rq-table {
-        min-width: 720px;
+        min-width: 960px;
     }
 }

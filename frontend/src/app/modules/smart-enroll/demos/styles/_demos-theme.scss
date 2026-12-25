@@ -704,6 +704,57 @@
         border-radius: 0;
     }
 
+    /* Document camera: a landscape guide, with the hint above it and the shutter below. */
+    .fgc-view--document {
+        max-height: min(70vh, 560px);
+
+        @media (min-width: 640px) {
+            aspect-ratio: 4 / 3;
+        }
+
+        .fgc-status {
+            top: 0.875rem;
+            bottom: auto;
+            width: max-content;
+        }
+
+        /* The line follows the time really added up, so it pauses with the count and never jumps back. */
+        .fgc-progress {
+            transition: stroke-dashoffset 150ms linear;
+        }
+    }
+
+    .fgc-shutter {
+        position: absolute;
+        bottom: 0.875rem;
+        left: 50%;
+        z-index: 3;
+        width: 3.25rem;
+        height: 3.25rem;
+        padding: 0.25rem;
+        transform: translateX(-50%);
+        border: 3px solid rgb(255 255 255);
+        border-radius: 9999px;
+
+        span {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            background: rgb(255 255 255);
+            transition: transform 120ms ease;
+        }
+
+        &:active span {
+            transform: scale(0.88);
+        }
+
+        &:focus-visible {
+            outline: 3px solid rgb(96 165 250);
+            outline-offset: 3px;
+        }
+    }
+
     .fgc-video,
     .fgc-overlay {
         position: absolute;

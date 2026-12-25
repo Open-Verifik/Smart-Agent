@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
 import { environment } from 'environments/environment';
-import { catchError, map, of, tap } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, switchMap, tap, timeout } from 'rxjs';
 import type { SmartReportTemplate } from './smart-report.service';
 
 export interface CloneSystemPresetResult {
@@ -139,7 +139,27 @@ export interface AppFeature {
     requiredParams?: string[];
     dependencies?: { field: string; required?: boolean; enum?: string[] }[];
     smartBatchSuccessWhen?: SmartBatchSuccessWhenRule[];
+    /** Credits. After `withAccountPrices` both hold what this account is charged. */
+    price?: number;
+    smartCheckPrice?: number;
+    /** False when the server says this account can't run the source. */
+    runnable?: boolean;
 }
+
+/** What `POST /v2/smart-reports/quote` answers. It charges nothing. */
+export interface SmartReportQuote {
+    sources: { code: string; credits: number; listCredits: number }[];
+    unavailableCodes: string[];
+    totalCredits: number;
+    availableCredits: number | null;
+    sufficientCredits: boolean;
+    shortfall: number;
+}
+
+/** Most source codes the server prices in one quote. */
+const QUOTE_CODES_LIMIT = 150;
+/** Prices are not worth holding the screen for longer than this. */
+const QUOTE_TIMEOUT_MS = 6000;
 
 @Injectable({
     providedIn: 'root',
@@ -183,7 +203,49 @@ export class SmartBatchService {
         }
         return this._httpClient
             .get<{ data: any[] }>(`${environment.apiUrl}/v2/app-features/my-list`, { params })
-            .pipe(tap((res) => console.log('Features loaded', res)));
+            .pipe(
+                switchMap((response) =>
+                    this.withAccountPrices(response.data ?? []).pipe(map((data) => ({ ...response, data })))
+                )
+            );
+    }
+
+    quoteReport(featureCodes: string[]): Observable<SmartReportQuote> {
+        return this._httpClient
+            .post<{ data: SmartReportQuote }>(`${environment.apiUrl}/v2/smart-reports/quote`, { featureCodes })
+            .pipe(map((response) => response.data));
+    }
+
+    /**
+     * Puts on each source the price this account is charged, plan and own prices included.
+     * If the quote fails, the sources keep their catalog prices.
+     */
+    withAccountPrices<T extends Partial<AppFeature>>(features: T[]): Observable<T[]> {
+        const codes = [...new Set(features.map((feature) => feature?.code).filter((code): code is string => Boolean(code)))];
+        if (!codes.length) return of(features);
+
+        const chunks: string[][] = [];
+        for (let start = 0; start < codes.length; start += QUOTE_CODES_LIMIT) {
+            chunks.push(codes.slice(start, start + QUOTE_CODES_LIMIT));
+        }
+
+        return forkJoin(chunks.map((chunk) => this.quoteReport(chunk))).pipe(
+            timeout(QUOTE_TIMEOUT_MS),
+            map((quotes) => {
+                const credits = new Map(
+                    quotes.flatMap((quote) => quote.sources.map((source) => [source.code, source.credits] as const))
+                );
+                const unavailable = new Set(quotes.flatMap((quote) => quote.unavailableCodes));
+                return features.map((feature) => {
+                    const code = feature?.code;
+                    if (!code) return feature;
+                    if (unavailable.has(code)) return { ...feature, runnable: false };
+                    const price = credits.get(code);
+                    return price === undefined ? feature : { ...feature, price, smartCheckPrice: price };
+                });
+            }),
+            catchError(() => of(features))
+        );
     }
 
     /**
@@ -228,9 +290,27 @@ export class SmartBatchService {
     }
 
     getConfiguration(id: string) {
-        return this._httpClient.get<{ data: BatchConfiguration }>(
-            `${environment.apiUrl}/v2/batch-configurations/${id}`,
-            { params: { populates: 'steps.appFeature' } }
+        return this._httpClient
+            .get<{ data: BatchConfiguration }>(`${environment.apiUrl}/v2/batch-configurations/${id}`, {
+                params: { populates: 'steps.appFeature' },
+            })
+            .pipe(switchMap((response) => this._withStepPrices(response)));
+    }
+
+    private _withStepPrices(response: { data: BatchConfiguration }): Observable<{ data: BatchConfiguration }> {
+        const steps = response.data?.steps ?? [];
+        const features = steps.map((step) => step.appFeature as unknown as Partial<AppFeature>);
+        return this.withAccountPrices(features).pipe(
+            map((priced) => ({
+                ...response,
+                data: {
+                    ...response.data,
+                    steps: steps.map((step, index) => ({
+                        ...step,
+                        appFeature: priced[index] as unknown as (typeof step)['appFeature'],
+                    })),
+                },
+            }))
         );
     }
 
@@ -271,6 +351,8 @@ export class SmartBatchService {
         name: string;
         rows: any[];
         source?: 'smart_batch' | 'smart_fleet';
+        /** Scan of the ID that goes with the report. Only for one row. */
+        idCheckId?: string;
     }) {
         return this._httpClient.post<{ data: SmartBatch }>(
             `${environment.apiUrl}/v2/smart-batches`,
@@ -477,6 +559,8 @@ export interface SmartBatch {
     /** FeatureRunner run id. Absent on batches processed by the legacy browser executor. */
     run?: string;
     creditsSpent?: number;
+    /** Scan of the ID that goes with the report. */
+    idCheck?: Record<string, unknown>;
     startedAt?: string;
     completedAt?: string;
     createdAt?: string;

@@ -1,6 +1,6 @@
 import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, computed, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -77,8 +77,10 @@ import {
     recordFullName,
     recordRetentionNotice,
     requiresDocumentRescan,
+    resolveCaptureState,
     resolveCompareStatus,
     resolveLivenessMinScoreUnit,
+    resolveNameState,
     resolveOtpStepState,
     scoreToPercent,
     showNameVerificationSection,
@@ -92,15 +94,16 @@ import {
     type StepId,
     type StepState,
 } from './app-registration-record.utils';
+import { backgroundStepState, summarizeBackgroundCheck } from './background-check.util';
 import { ImagePreviewDialogComponent } from './image-preview-dialog.component';
 import {
     buildRecordChecklist,
-    computeRecordVerdictRing,
     humanizeDocumentFieldValue,
+    resolveRecordVerdict,
     resolveTabDotTone,
     type RecordChecklistItem,
     type RecordDetailTabId,
-    type RecordVerdictRing,
+    type RecordVerdict,
 } from './project-record-detail.util';
 import { resolveStatusTone, type StatusTone } from './project-records/project-records.util';
 import { APP_REGISTRATION_DETAIL_POPULATES, SmartEnrollProjectsService } from './smart-enroll-projects.service';
@@ -282,8 +285,6 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
         { id: 'names', labelKey: 'smartEnrollProjects.recordDetail.tabs.names' },
         { id: 'events', labelKey: 'smartEnrollProjects.recordDetail.tabs.events' },
     ];
-    readonly verdictRingRadius = 42;
-    readonly verdictRingCircumference = 2 * Math.PI * 42;
 
     activeTab = signal<RecordDetailTabId>('overview');
     evidenceDocSide = signal<'front' | 'back' | 'portrait'>('front');
@@ -1703,6 +1704,9 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
         return this.nameMatchColumnHasData(docCol) || this.nameMatchColumnHasData(formCol);
     }
 
+    /** What the background check answered, or `null` when it doesn't apply. */
+    readonly backgroundCheck = computed(() => summarizeBackgroundCheck(this.record()));
+
     manualReasons(): ManualVerificationReason[] {
         return buildManualVerificationReasons(this.record());
     }
@@ -1730,16 +1734,14 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
                 return resolveOtpStepState(r, 'email');
             case 'phone':
                 return resolveOtpStepState(r, 'phone');
-            case 'documents': {
-                const failed = r.failedDocumentValidations?.length ?? 0;
-                if (failed > 0) return 'error';
-                return r.documentValidation ? 'ok' : 'pending';
-            }
+            case 'documents':
+                return resolveCaptureState(r.documentValidation, r.failedDocumentValidations);
             case 'biometrics': {
-                const failedB = r.failedBiometricValidations?.length ?? 0;
-                if (failedB > 0) return 'error';
-                if (!r.biometricValidation) return 'pending';
-                return this.hasEnrollmentSelfie(r) ? 'ok' : 'warn';
+                const state = resolveCaptureState(r.biometricValidation, r.failedBiometricValidations);
+                if (state !== 'ok') return state;
+                // A project that keeps no selfies has nothing missing.
+                const selfieExpected = !this.isRecordFaceNoStorage(r) && !this.isRecordFacePurged(r);
+                return this.hasEnrollmentSelfie(r) || !selfieExpected ? 'ok' : 'warn';
             }
             case 'compare': {
                 // Only a compare score can turn this green. It used to also accept the name-match
@@ -2132,6 +2134,7 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     verdictChecklist(): RecordChecklistItem[] {
         const r = this.record();
         const livenessPct = this.livenessDisplayPercent();
+        const compareStatus = this.compareStatus();
         return buildRecordChecklist(r, {
             consentState: this.stepState('consent'),
             emailState: this.stepState('email'),
@@ -2139,37 +2142,36 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
             documentState: this.stepState('documents'),
             biometricsState: this.stepState('biometrics'),
             compareState: this.stepState('compare'),
+            nameState: this._nameState(),
+            backgroundState: backgroundStepState(this.backgroundCheck(), r?.status),
+            background: this.backgroundCheck(),
             livenessPercent: livenessPct > 0 ? livenessPct : null,
+            comparePercent: compareStatus === 'passed' || compareStatus === 'failed' ? this.compareScore() : null,
             humanIdIssued: this.isHumanIdIssued(r),
             hasHumanIdFlow: this.hasHumanIdFlow(r),
         });
     }
 
-    verdictRing(): RecordVerdictRing {
-        return computeRecordVerdictRing(this.record(), this.verdictChecklist());
-    }
-
-    verdictRingDashOffset(): number {
-        const pct = Math.max(0, Math.min(100, this.verdictRing().percent));
-        return this.verdictRingCircumference * (1 - pct / 100);
+    verdict(): RecordVerdict {
+        return resolveRecordVerdict(this.record(), this.verdictChecklist(), this.stepState('compare'));
     }
 
     tabDotTone(tab: RecordDetailTabId): 'error' | 'review' | 'ok' | null {
-        const namePending = this.nameVerificationPending();
-        const nameDecision = this.manualNameDecision();
-        let nameState: StepState = 'pending';
-        if (nameDecision === 'match') nameState = 'ok';
-        else if (nameDecision === 'mismatch') nameState = 'error';
-        else if (!namePending && this.showNameMatchCard()) nameState = this.stepState('compare');
-        else if (this.record()?.status === 'NEEDS_MANUAL_VERIFICATION' && this.showNameMatchCard()) nameState = 'warn';
-
         return resolveTabDotTone(tab, {
             documentState: this.stepState('documents'),
             biometricsState: this.stepState('biometrics'),
             compareState: this.stepState('compare'),
-            nameState,
+            nameState: this._nameState() ?? 'pending',
+            backgroundState: backgroundStepState(this.backgroundCheck(), this.record()?.status),
             status: this.record()?.status,
         });
+    }
+
+    /** `null` when this record has no names card. A check that never ran needs a look only during review. */
+    private _nameState(): StepState | null {
+        if (!this.showNameMatchCard()) return null;
+        const state = resolveNameState(this.record());
+        return state === 'pending' && this.record()?.status === 'NEEDS_MANUAL_VERIFICATION' ? 'warn' : state;
     }
 
     openLightbox(src: SafeUrl | string, titleKey: string): void {

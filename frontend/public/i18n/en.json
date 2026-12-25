@@ -1532,7 +1532,57 @@
         "simpleIncludesTitle": "What this report includes",
         "simpleReportLanguage": "Report language",
         "simplePreviewSample": "Preview with sample data (free)",
-        "optionalInputFields": "Optional parameters ({{count}})"
+        "optionalInputFields": "Optional parameters ({{count}})",
+        "idCheck": {
+            "title": "Scan the person's ID (optional)",
+            "hint": "Without a scan, the report uses only the document type and number. With a photo we also check that the ID belongs to that person.",
+            "photo": {
+                "front": "Photo of the front",
+                "back": "Photo of the back (optional)"
+            },
+            "removePhoto": "Remove the photo",
+            "questionsTitle": "Questions about the photo",
+            "perQuestion": "({{cost}} credits each)",
+            "question": {
+                "screenReplay": "Is it a photo of a screen?",
+                "printedCopy": "Is it a printed copy?",
+                "portraitSubstitution": "Was the person's picture replaced?",
+                "digitalManipulation": "Was the image altered?"
+            },
+            "scan": "Scan",
+            "scanFor": "Scan for {{cost}} credits",
+            "scanning": "Scanning…",
+            "privacy": "The photo is used only for this check and is not kept.",
+            "sandbox": "Test account: the photo is not analyzed and nothing is charged.",
+            "charged": "{{cost}} credits were charged.",
+            "goesInReport": "The result goes in the report. In the PDF Builder, add the \"Scanned ID\" block.",
+            "discard": "Don't use this scan",
+            "retry": "Try again",
+            "verdict": {
+                "matches": "The ID belongs to the person in the report.",
+                "not_authentic": "The photo does not look like a real physical document. Ask for the original.",
+                "other_person": "The ID has another number. Check which one is right before you run the report.",
+                "other_name": "The name on the ID is not the one you typed.",
+                "expired": "The ID has expired.",
+                "not_verified": "We read the ID, but could not check whether it is real.",
+                "not_compared": "We read the ID. Type the number to compare it."
+            },
+            "error": {
+                "credits": "You don't have enough credits for this scan.",
+                "photo": "We could not open the photo. Use a JPG or PNG image.",
+                "unreadable": "We could not read the ID, and nothing was charged. Take another photo with good light and no glare.",
+                "tooMany": "Too many photos could not be read. Wait an hour and try again.",
+                "waiting": "The scan is still running. Wait a few seconds and press again; it is not charged twice.",
+                "permission": "Your user does not have permission to scan IDs.",
+                "service": "We could not finish the scan. Try again; if it was already charged, it is not charged again.",
+                "price": "We could not load the price."
+            }
+        },
+        "layoutUngrouped": "Ungrouped into free-form blocks — every text, card, and table is now independently editable (Ctrl+Z to undo).",
+        "smartFormatSelectBlock": "Select a data block to format",
+        "smartFormatBlockApplied": "Smart format applied to the block",
+        "smartFormatNoBlocks": "There are no data blocks to format",
+        "smartFormatBlocksApplied": "Smart format applied to {{count}} blocks"
     },
     "smartBatchSystemPresets": {
         "cloning": "Cloning template preset...",
@@ -1707,7 +1757,10 @@
         "runModeAsyncWarningBody": "This lookup runs in the background. You can close this tab; we keep processing.",
         "runModeSyncWarningTitle": "You are in Sync mode",
         "runModeSyncWarningBody": "This lookup runs in this tab. Stay on this screen until it finishes. If you close it, the lookup stops.",
-        "runModeWarningOk": "Got it"
+        "runModeWarningOk": "Got it",
+        "clearSearch": "Clear search",
+        "wizardSteps": "Wizard steps",
+        "filteredCount": "({{shown}} of {{total}})"
     },
     "batchDashboard": {
         "backToSmartBatch": "Back to Smart Batch",
@@ -1757,7 +1810,11 @@
         "webhookEvents": "Webhook events",
         "webhookEventsHint": "Deliveries to this configuration’s webhook. Open Smart Monitor for the full inbox.",
         "openSmartMonitorWebhooks": "Open Smart Monitor",
-        "webhookEventsEmpty": "Events appear here after the first delivery."
+        "webhookEventsEmpty": "Events appear here after the first delivery.",
+        "copyConfigId": "Copy Config ID",
+        "copyTemplateId": "Copy Template ID",
+        "templateIdLabel": "Template: {{id}}",
+        "unknownStepName": "Unknown"
     },
     "smartReport": {
         "generateReport": "Generate Report",
@@ -2168,7 +2225,232 @@
         "lineStyleSolid": "Solid",
         "lineStyleDashed": "Dashed",
         "lineStyleDotted": "Dotted",
-        "dividerSpacing": "Vertical spacing"
+        "dividerSpacing": "Vertical spacing",
+        "excelSheetName": "Batch Records",
+        "resultField": {
+            "pdfBase64": "PDF Document",
+            "firstSurname": "First Surname",
+            "secondSurname": "Second Surname",
+            "admissionStatus": "Admission Status",
+            "identification": "Identification",
+            "prison": "Prison",
+            "uniqueNumber": "Unique Number",
+            "searchDate": "Search Date",
+            "found": "Found",
+            "isFiscallyResponsible": "Is Fiscally Responsible",
+            "certifiedDocumentType": "Certified Document Type",
+            "certifiedDocumentNumber": "Certified Document Number",
+            "documentNumberMatches": "Document Number Matches",
+            "rawText": "Raw Text",
+            "extracted": "Extracted",
+            "declarant": "Declarant",
+            "declaration": "Declaration",
+            "declarationStatus": "Declaration Status",
+            "positionContractor": "Position Contractor",
+            "publicationDate": "Publication Date",
+            "publicationType": "Publication Type",
+            "list": "List",
+            "appeal": "Appeal",
+            "codeRoom": "Code Room",
+            "consOffice": "Office Consulted",
+            "corporation": "Corporation",
+            "court": "Court",
+            "courtOfepms": "Court Ofepms",
+            "filingNumber": "Filing Number",
+            "receiptDate": "Receipt Date",
+            "representative": "Representative",
+            "debtorType": "Debtor Type",
+            "bulletinNumber": "Bulletin Number",
+            "cutOffDate": "Cut Off Date",
+            "totalAmount": "Total Amount",
+            "entities": "Entities",
+            "debts": "Debts",
+            "entityCode": "Entity Code",
+            "obligationNumber": "Obligation Number",
+            "amount": "Amount",
+            "agreementNumber": "Agreement Number",
+            "startDate": "Start Date",
+            "endDate": "End Date",
+            "query": "Query",
+            "lang": "Lang",
+            "keywords": "Keywords",
+            "riskScore": "Risk Score",
+            "riskLevel": "Risk Level",
+            "totalArticles": "Total Articles",
+            "articles": "Articles",
+            "fullLink": "Full Link",
+            "programs": "Programs",
+            "citizenship": "Citizenship",
+            "placeOfBirth": "Place Of Birth",
+            "remarks": "Remarks",
+            "identifications": "Identifications",
+            "identifiers": "Identifiers",
+            "addresses": "Addresses",
+            "totalCards": "Total Cards",
+            "cards": "Cards",
+            "arrestWarrants": "Arrest Warrants",
+            "issuingCountryId": "Issuing Country Id",
+            "charge": "Charge",
+            "weight": "Weight",
+            "height": "Height",
+            "languagesSpokenIds": "Languages Spoken Ids",
+            "sexId": "Sex Id",
+            "countryOfBirthId": "Country Of Birth Id",
+            "distinguishingMarks": "Distinguishing Marks",
+            "eyesColorsId": "Eyes Colors Id",
+            "hairsId": "Hairs Id",
+            "schema": "Schema",
+            "aliases": "Aliases",
+            "birthDate": "Birth Date",
+            "countries": "Countries",
+            "sanctions": "Sanctions",
+            "firstSeen": "First Seen",
+            "lastSeen": "Last Seen",
+            "foundInEUFinancialSanctions": "Found In EU Financial Sanctions",
+            "foundInList": "Found In",
+            "pages": "Pages",
+            "recordsPerPage": "Records Per Page",
+            "certificateCode": "Certificate Code",
+            "reportingEntity": "Reporting Entity",
+            "legalStatus": "Legal Status",
+            "detail": "Detail",
+            "reportedName": "Reported Name",
+            "foundIn": "Found In",
+            "consultedAt": "Consulted At",
+            "documentStatus": "Document Status",
+            "expeditionPlace": "Place of Issue",
+            "isAlive": "Is Alive",
+            "consultedSubject": "Consulted Subject",
+            "pagination": "Pagination",
+            "page": "Page",
+            "documentNumber": "Document Number",
+            "documentType": "Document Type",
+            "fullName": "Full Name",
+            "firstName": "First Name",
+            "lastName": "Last Name",
+            "arrayName": "Array Name",
+            "name": "Name",
+            "dateOfBirth": "Date Of Birth",
+            "gender": "Gender",
+            "nationality": "Nationality",
+            "address": "Address",
+            "city": "City",
+            "country": "Country",
+            "department": "Department",
+            "municipality": "Municipality",
+            "email": "Email",
+            "phone": "Phone",
+            "status": "Status",
+            "type": "Type",
+            "date": "Date",
+            "code": "Code",
+            "message": "Message",
+            "details": "Details",
+            "description": "Description",
+            "summary": "Summary",
+            "result": "Result",
+            "records": "Records",
+            "total": "Total",
+            "score": "Score",
+            "category": "Category",
+            "entity": "Entity",
+            "valid": "Valid",
+            "expirationDate": "Expiration Date",
+            "issueDate": "Issue Date",
+            "isRequired": "Has Records",
+            "hasRecord": "Has Record",
+            "citizen": "Citizen",
+            "legend": "Legend",
+            "antecedentes": "Antecedentes",
+            "sanciones": "Sanciones",
+            "instancias": "Instancias",
+            "delitos": "Delitos",
+            "inhabilidades": "Inhabilidades",
+            "plate": "Plate",
+            "brand": "Brand",
+            "model": "Model",
+            "year": "Year",
+            "line": "Line",
+            "color": "Color",
+            "vehicle": "Vehicle",
+            "vehicleClass": "Class",
+            "serviceType": "Service",
+            "fuel": "Fuel",
+            "body": "Body Type",
+            "engine": "Engine Number",
+            "chassis": "Chassis Number",
+            "registrationDate": "Registration Date",
+            "vehicleStatus": "Vehicle Status",
+            "trafficAuthority": "Traffic Authority",
+            "liens": "Liens",
+            "encumbrances": "Encumbrances",
+            "armored": "Armored",
+            "dianValidation": "DIAN Validation",
+            "requests": "Requests",
+            "policy": "Policy",
+            "validityStart": "Valid From",
+            "insurer": "Insurer",
+            "certificate": "Certificate",
+            "current": "Current",
+            "totalGeneral": "Grand Total",
+            "finesToPay": "Fines To Pay",
+            "goodStanding": "Good Standing",
+            "suspended": "Suspended",
+            "cancelled": "Cancelled",
+            "finesQueried": "Fines Found",
+            "fines": "Fines",
+            "fine": "Fine",
+            "note": "Note",
+            "resolution": "Resolution",
+            "ticketDate": "Ticket Date",
+            "debtStatus": "Debt Status",
+            "amountDue": "Amount Due",
+            "offender": "Offender",
+            "infraction": "Infraction",
+            "totalAgreements": "Total Agreements",
+            "paymentAgreements": "Payment Agreements",
+            "agreement": "Agreement",
+            "claimsHistory": "Claims History",
+            "totalClaims": "Total Claims",
+            "claim": "Claim",
+            "fasecoldaCode": "Fasecolda Code",
+            "typology": "Typology",
+            "transmission": "Transmission",
+            "brakes": "Brakes",
+            "modelValues": "Values By Model Year",
+            "value": "Value",
+            "program": "Program",
+            "title": "Title",
+            "certificationDate": "Certification Date",
+            "signatureDate": "Signature Date",
+            "sex": "Sex",
+            "make": "Make",
+            "vehicleType": "Vehicle Type",
+            "typeOfService": "Service Type",
+            "expeditionDate": "Expedition Date",
+            "hasRecords": "Has Records",
+            "truncated": "…truncated"
+        },
+        "resultValue": {
+            "unknown": "Unknown",
+            "none": "None",
+            "omitted": "Not shown here",
+            "recordNotFound": "Record not found.",
+            "ownersDontMatch": "The queried document does not match the registered owner for this plate.",
+            "noFines": "No fines on record",
+            "noFinesUnconfirmed": "No fines found by plate; good standing was not confirmed by this query",
+            "noAgreements": "No agreements on record",
+            "noClaimsHistory": "No history on record",
+            "noClaims": "No claims on record",
+            "yes": "Yes",
+            "no": "No",
+            "expiredOrLast": "No (expired or last on record)",
+            "fieldsOmitted": "Additional fields omitted"
+        },
+        "reportPreviewTitle": "Report preview",
+        "generatedPdfTitle": "Generated PDF",
+        "moveBlock": "Move",
+        "unknownStep": "Unknown step"
     },
     "guestFeatureAuth": {
         "title": "Sign in required",
@@ -3984,7 +4266,18 @@
             "signalSpoof": "Spoof detected",
             "signalManualReview": "Manual review",
             "signalRegistryFailed": "Registry mismatch",
-            "signalScanFailed": "Scan failed"
+            "signalScanFailed": "Scan failed",
+            "failedReason": {
+                "document_number_is_not_extracted": "The document number could not be read",
+                "document_sides_mismatch": "The front and the back are from different documents",
+                "document_liveness_failed": "The document did not look like a physical original",
+                "document_type_not_detected": "The kind of document was not recognized",
+                "existing_document_validation_with_document_number": "Another record already uses this document number",
+                "image_is_required": "No image reached the scanner",
+                "insecure_image_url": "The image could not be fetched",
+                "prompt_template_not_found": "This document has no scan template",
+                "reverify_document_mismatch": "The new document belongs to someone else"
+            }
         }
     },
     "export": "Export",
@@ -5521,6 +5814,26 @@
             "backScan": "Back",
             "documentFace": "Document portrait",
             "documentLiveness": "Document liveness",
+            "barcode": {
+                "title": "Barcode on the back",
+                "attempts": "Read attempts: {{count}}",
+                "unreadableWarning": "The sign-up can still be completed. The barcode on the back could not be read, so this stays as a warning.",
+                "mismatchLead": "The barcode on the back does not match the front. The document may have been altered.",
+                "verdict": {
+                    "confirmed": "Matches the front",
+                    "mismatch": "Possible alteration",
+                    "unreadable": "Back not validated"
+                },
+                "field": {
+                    "fullName": "Name in the barcode",
+                    "documentNumber": "Document number",
+                    "dateOfBirth": "Date of birth",
+                    "gender": "Sex",
+                    "bloodType": "Blood type",
+                    "firstName": "First name",
+                    "lastName": "Last name"
+                }
+            },
             "livenessPassed": "Passed",
             "livenessFailed": "Failed",
             "ocr": "Extracted data",
@@ -5573,13 +5886,16 @@
             "partialOcrHint": "The scan failed, but these fields were extracted. If the document number is here under an unexpected label, the scan can be recovered.",
             "documentFailedReason": {
                 "document_number_is_not_extracted": "The document number could not be read from the scan.",
+                "document_sides_mismatch": "The front and the back are from different documents: their document numbers don't match.",
                 "document_type_not_detected": "The kind of document could not be identified.",
                 "existing_document_validation_with_document_number": "Another record already uses this document number.",
                 "image_is_required": "No image reached the scanner.",
                 "insecure_image_url": "The image could not be fetched securely.",
                 "prompt_template_not_found": "No scan template is configured for this document.",
                 "scan_failed": "The scan failed.",
-                "unspecified": "The scan failed and recorded no reason."
+                "unspecified": "The scan failed and recorded no reason.",
+                "document_liveness_failed": "The document did not look like a physical original.",
+                "reverify_document_mismatch": "The document sent for re-verification does not match the one on file."
             },
             "livenessBand": {
                 "nearMiss": "Just below the bar — a live person whose capture was slightly off, worth a retry.",
@@ -5788,7 +6104,12 @@
                 "documentCategoryUnknown": "Document category could not be determined.",
                 "validationTimeout": "Validation timed out.",
                 "manualReviewRequested": "Manual review was requested.",
-                "generic": "Reason: {{reason}}."
+                "generic": "Reason: {{reason}}.",
+                "typedNameMismatch": "The name typed on the form belongs to someone other than the person on the document.",
+                "backgroundNotRun": "The background check has no result, so the sign-up could not complete on its own.",
+                "backgroundIncomplete": "Only {{answered}} of {{total}} background sources answered, so the sign-up could not complete on its own.",
+                "backgroundRecordsFound": "The background check found records.",
+                "notRecorded": "No reason was saved with this record. Look through each step before you decide."
             },
             "overrideStatus": "Override status",
             "triage": {
@@ -5930,7 +6251,13 @@
                 "barcodeMismatch": "Mismatch"
             },
             "checklist": {
-                "humanId": "HumanID"
+                "humanId": "HumanID",
+                "names": "Names",
+                "namesMismatch": "Don't match",
+                "faceMatchScore": "Face match {{score}}%",
+                "livenessScore": "Liveness {{score}}%",
+                "humanIdFaceMismatch": "Issued, face didn't match",
+                "background": "Background check"
             },
             "humanIdCard": {
                 "title": "Zero-Knowledge HumanID",
@@ -5943,7 +6270,45 @@
                 "metadataTitle": "Session Metadata",
                 "country": "Country",
                 "document": "Document",
-                "dangerZone": "Danger zone"
+                "dangerZone": "Danger zone",
+                "byReviewer": "Decided by a reviewer",
+                "headline": {
+                    "completed": "Completed",
+                    "completedFace": "Completed, but the face didn't match",
+                    "completedNames": "Completed, but the names don't match",
+                    "completedFaceAndNames": "Completed, but the face and the names don't match",
+                    "completedCheck": "Completed, but one step needs a look",
+                    "completedNoKyc": "Completed without identity checks",
+                    "review": "Needs your decision",
+                    "failed": "Failed",
+                    "failedFace": "Failed: the face didn't match",
+                    "failedDocument": "Failed at the document",
+                    "failedSelfie": "Failed at the selfie",
+                    "expired": "Expired before finishing",
+                    "inProgress": "Still in progress"
+                }
+            },
+            "backgroundCheck": {
+                "title": "Background check",
+                "summary": {
+                    "clean": "No records found.",
+                    "found": "Records were found. Read them in Dev view before you decide.",
+                    "incomplete": "At least one source has not answered, so this result is not final.",
+                    "notRun": "The background check has no result.",
+                    "possibleMatch": "An international list has someone with this name. Read it in Dev view before you decide."
+                },
+                "group": {
+                    "local": "Local records",
+                    "world": "International lists"
+                },
+                "answered": "{{answered}} of {{total}} sources answered",
+                "result": {
+                    "clean": "Nothing found",
+                    "found": "Records found",
+                    "possibleMatch": "Possible match by name",
+                    "incomplete": "Incomplete",
+                    "notRun": "No result"
+                }
             }
         },
         "deleteDialog": {
@@ -10426,11 +10791,9 @@
             "title": "Demos",
             "metaTitle": "Demo Dashboard",
             "metaDescription": "Authentication anchored to human presence. Run Verifik's live biometric demos for face match, liveness, and HumanID in the browser.",
-            "heroEyebrow": "Biometrics · Live demos",
-            "heroTitle": "Zero-Gallery Biometrics · HumanID & 1:1 Face Match",
-            "heroBody": "Run live 3D liveness checks, encrypted HumanID credentials, and 1:1 face comparisons in the browser without storing centralized face galleries.",
-            "traditionalEyebrow": "Verifik · HumanAuthn & Biometric Engine",
-            "traditionalTitle": "Face Verification & HumanID",
+            "heroEyebrow": "HumanID · Live demos",
+            "heroTitle": "See HumanID in action",
+            "heroBody": "Create a HumanID from a live face, open it with that same face, and check that people and documents are real. No central face database needed.",
             "decentralizedEyebrow": "HumanAuthn · HumanID · v4",
             "decentralizedTitle": "Decentralized Biometrics · HumanAuthn",
             "decentralizedVersion": "v4",
@@ -10442,12 +10805,13 @@
             "pillSoc2": "SOC 2 Ready",
             "demoCta": "Run demo",
             "sections": {
-                "humanAuthn": "HumanID & Liveness",
+                "humanId": "HumanID",
+                "presence": "Liveness and documents",
+                "gallery": "Face collections",
                 "enroll": "Enroll",
-                "manage": "Manage",
                 "search": "Search",
                 "detection": "Detection",
-                "comparison": "1:1 Face Comparison & Detection"
+                "manage": "Manage"
             },
             "demos": {
                 "create-collection": {
@@ -10520,6 +10884,11 @@
                     "title": "Liveness Detection",
                     "description": "Show that a real person is in front of the camera, not a photo, mask, or replay."
                 },
+                "document-liveness": {
+                    "badge": "New",
+                    "title": "Scan a Document",
+                    "description": "Scan an ID with your camera and find out if it is the real thing, a copy, a screen or an edited image."
+                },
                 "humanid": {
                     "badge": "HumanID",
                     "title": "HumanID",
@@ -10545,6 +10914,11 @@
                     "title": "Preview HumanID",
                     "description": "Inspect the public metadata inside a HumanID string without a face image or extra credentials."
                 }
+            },
+            "sectionHelp": {
+                "humanId": "Turn a live face into an encrypted identity, then open it, share it as a QR code or read its public data.",
+                "presence": "Check that the person and the ID in front of the camera are real.",
+                "gallery": "For projects that store enrolled people and search among them. HumanID doesn't need any of this."
             }
         },
         "common": {
@@ -11668,6 +12042,164 @@
                 }
             }
         },
+        "documentLiveness": {
+            "eyebrow": "Document liveness",
+            "title": "Scan a document",
+            "subtitle": "Scan an ID with your camera. Find out if it is a real, physical document, read its data and check that the front and the back belong together.",
+            "stepScan": "Scan",
+            "stepResult": "Result",
+            "scanHelp": "Hold the ID inside the frame. The photo is taken automatically.",
+            "reviewTitle": "Is the photo clear?",
+            "reviewHelp": "Check that the whole document is visible and easy to read.",
+            "methodAria": "How to add the document",
+            "tabCamera": "Camera",
+            "tabUpload": "Upload",
+            "uploadTitle": "Choose a photo of the document",
+            "uploadHint": "JPEG, PNG or WebP",
+            "photoAlt": "Photo of the document",
+            "processing": "Checking the document…",
+            "retake": "Retake",
+            "check": "Check document",
+            "retry": "Try again",
+            "scanAnother": "Scan another",
+            "foolTitle": "Try to fool it",
+            "foolHelp": "Run a real ID first, then try one of these.",
+            "billingNote": "Liveness runs on the front, with all four checks, and is charged once per document. Reading the data and comparing the barcode are separate requests. The scan is kept with your account's scans.",
+            "fool": {
+                "screen": "Scan the ID from a phone or computer screen.",
+                "print": "Scan a photocopy or a color print.",
+                "portrait": "Cover the portrait with another photo.",
+                "edit": "Upload a photo with a name or date edited."
+            },
+            "camera": {
+                "fitDocument": "Fit the document inside the frame",
+                "moreLight": "Find more light",
+                "avoidGlare": "Tilt the document to avoid the reflection",
+                "holdStill": "Hold still…",
+                "focusDocument": "Wait for the camera to focus",
+                "takePhoto": "Take photo",
+                "photoTaken": "Photo taken",
+                "starting": "Starting the camera…",
+                "blocked": "The camera is blocked",
+                "blockedHint": "Allow camera access in your browser, or upload a photo instead.",
+                "tryAgain": "Try again"
+            },
+            "errors": {
+                "title": "The check didn't finish",
+                "failed": "We couldn't check this document. Try again in a moment.",
+                "credits": "You don't have enough credits for this check.",
+                "unreadable": "We couldn't open that file. Use a JPEG, PNG or WebP photo.",
+                "wrongDocumentTitle": "This isn't the document you chose",
+                "wrongDocument": "You chose {{document}}, but the photo shows a different document, so we couldn't read it. Choose the document you have, or scan the one you chose.",
+                "noNumberTitle": "We couldn't read the document number",
+                "noNumber": "Take the front again with the whole document in the frame, sharp and without reflections.",
+                "chooseDocument": "Choose another document",
+                "scanAgain": "Scan again",
+                "code": "Answer from the service: {{code}}"
+            },
+            "relatedDocs": {
+                "0": {
+                    "title": "Document liveness",
+                    "description": "What the four checks look for and when to use them.",
+                    "badge": "Guide"
+                },
+                "1": {
+                    "title": "Scores and forensic report",
+                    "description": "How to read the scores, the sensitivity and the recommendation.",
+                    "badge": "Guide"
+                },
+                "2": {
+                    "title": "Create a document liveness check",
+                    "description": "Send a document photo and get the result from the API.",
+                    "badge": "POST"
+                }
+            },
+            "scanFrontTitle": "Scan the front",
+            "scanBackTitle": "Scan the back",
+            "front": "Front",
+            "back": "Back",
+            "reviewTitleBoth": "Are both photos clear?",
+            "addBack": "Add the back",
+            "skipBack": "Continue without the back",
+            "checkBoth": "Check both sides",
+            "keepPhoto": "Keep the photo I have",
+            "retakeBack": "Retake the back",
+            "sides": {
+                "eyebrow": "Front and back",
+                "field": "Field",
+                "barcode": "Barcode",
+                "differs": "different",
+                "match": {
+                    "title": "Front and back match",
+                    "help": "The barcode on the back carries the same data as the front.",
+                    "helpMrz": "The lines of letters and digits on the back carry the same name and birth date as the front."
+                },
+                "mismatch": {
+                    "title": "Front and back don't match",
+                    "help": "The barcode on the back has different data. These are two documents, or the front was altered.",
+                    "helpMrz": "The lines of letters and digits on the back carry a different name or birth date. These are two documents, or the front was altered."
+                },
+                "unreadable": {
+                    "title": "We couldn't read the barcode",
+                    "help": "Retake the back with the barcode sharp, complete and without reflections.",
+                    "helpMrz": "Retake the back with the three lines of letters and digits at the bottom sharp, complete and without reflections.",
+                    "titleMrz": "We couldn't read the lines on the back"
+                },
+                "unsupported": {
+                    "title": "Not compared for this document",
+                    "help": "Front and back are compared on Colombian cédulas, using the barcode, and on Mexican INE cards, using the lines of letters and digits on the back."
+                },
+                "noBack": {
+                    "title": "The back wasn't added",
+                    "help": "Add the back to compare it with the front."
+                },
+                "failed": {
+                    "title": "The comparison didn't finish",
+                    "help": "We need the data of the front and the barcode to compare them."
+                },
+                "mrz": "Back",
+                "male": "Male",
+                "female": "Female"
+            },
+            "data": {
+                "eyebrow": "Reading",
+                "title": "Data read from the document",
+                "empty": "We couldn't read the data of this document.",
+                "wrongDocument": "This doesn't look like the document you chose ({{document}}). Check the data below."
+            },
+            "fields": {
+                "fullName": "Full name",
+                "firstName": "First names",
+                "lastName": "Last names",
+                "documentNumber": "Document number",
+                "dateOfBirth": "Date of birth",
+                "gender": "Sex",
+                "nationality": "Nationality",
+                "country": "Country",
+                "expirationDate": "Expires",
+                "issueDate": "Issued",
+                "bloodType": "Blood type"
+            },
+            "stepDocument": "Document",
+            "choose": {
+                "title": "Which document are you scanning?",
+                "help": "Choose it so we read it with the right template.",
+                "loading": "Loading the documents…",
+                "country": "Country",
+                "countryPlaceholder": "Choose a country",
+                "documents": "Documents",
+                "other": "My document isn't listed",
+                "otherHelp": "We'll read it without a template.",
+                "otherChosen": "Another document",
+                "change": "Change",
+                "kind": {
+                    "government_id": "Identity card",
+                    "passport": "Passport",
+                    "license": "Driver's license"
+                },
+                "continue": "Continue"
+            }
+        },
         "humanidCreate": {
             "headerTitle": "Create HumanID",
             "apiRefSummary": "API reference: Create HumanID",
@@ -12326,7 +12858,25 @@
         "endpointNoFieldsRequired": "No columns are required for this step.",
         "stepIncompatibleTitle": "Some rows will skip steps at runtime",
         "stepIncompatibleWarning": "Row {{row}}: {{message}}",
-        "stepIncompatibleDetail": "\"{{value}}\" for {{field}} is not supported by {{step}} (allowed: {{allowed}}). That step will be skipped when the batch runs."
+        "stepIncompatibleDetail": "\"{{value}}\" for {{field}} is not supported by {{step}} (allowed: {{allowed}}). That step will be skipped when the batch runs.",
+        "showingFirstRows": "Showing first {{shown}} of {{total}} rows",
+        "emptyCell": "(empty)",
+        "requiredButEmpty": "\"{{field}}\" is required but empty",
+        "errorParseFile": "Failed to parse file.",
+        "errorReadFile": "Failed to read file.",
+        "errorReadExcel": "Failed to read Excel file.",
+        "errorUnsupportedFormat": "Unsupported file format: .{{extension}}",
+        "errorCsvNeedsRows": "CSV must have a header row and at least one data row.",
+        "errorCsvHeader": "CSV header row is empty or invalid.",
+        "errorCsvNoData": "CSV has no data rows. Remove leading or trailing empty rows, or fill in at least one row.",
+        "errorParseCsv": "Failed to parse CSV file.",
+        "errorNoSheets": "The workbook has no sheets.",
+        "errorExcelNeedsRows": "Excel must have a header row and at least one data row.",
+        "errorExcelHeader": "Excel header row is empty or invalid.",
+        "errorExcelNoData": "Excel has no data rows. Remove empty rows or fill in at least one data row.",
+        "errorJsonlEmpty": "JSONL file is empty.",
+        "errorJsonlNoData": "JSONL has no data rows. Remove empty lines or provide at least one object with at least one value.",
+        "errorParseJsonl": "Failed to parse JSONL file. Ensure each line is valid JSON."
     },
     "batchTutorial": {
         "stepOf": "Step {{current}} of {{total}}",
@@ -13790,7 +14340,16 @@
         "selectedBlockTitle": "Selected block",
         "blockEyebrowPlaceholder": "Optional section label override...",
         "globalOffHint": "turned off globally above",
-        "languagePt": "Português"
+        "languagePt": "Português",
+        "editHint": {
+            "brand": "Double-click to edit the brand",
+            "legal": "Double-click to edit the legal note",
+            "eyebrow": "Double-click to edit the eyebrow text",
+            "title": "Double-click to edit the title",
+            "headline": "Double-click to edit the headline",
+            "header": "Double-click to edit the header",
+            "decision": "Double-click to edit the decision headline"
+        }
     },
     "smartLinks": {
         "badge": "Identity Verification Link",
@@ -14515,6 +15074,25 @@
         "accentColor": "Accent color",
         "contactEmail": "Contact email",
         "contactWhatsapp": "WhatsApp / phone",
+        "designTitle": "Report design",
+        "designs": {
+            "classic": {
+                "name": "Classic",
+                "hint": "One table with every source"
+            },
+            "visual": {
+                "name": "Visual",
+                "hint": "Numbers, colours and cards"
+            },
+            "score": {
+                "name": "Score",
+                "hint": "A score first and the data in tables"
+            },
+            "dossier": {
+                "name": "Previous",
+                "hint": "The look you had before"
+            }
+        },
         "includeTrustScore": "Include Trust Score summary",
         "insufficientCredits": "Insufficient balance: you have ${{balance}} USD and need ${{required}} USD to run this report with white-label branding.",
         "addCredits": "Add Credits",
@@ -14579,13 +15157,38 @@
             "project": "Project / Type",
             "sla": "Wait / SLA",
             "submitted": "Submitted",
-            "action": "Action"
+            "action": "Action",
+            "reason": "Why it needs review"
         },
         "bar": {
             "back": "Back to Review Queue",
             "position": "{{current}} of {{total}}",
             "prev": "Previous",
             "next": "Next"
+        },
+        "showing": "Showing {{shown}} of {{total}}, oldest first",
+        "searchScope": "{{shown}} found in the {{loaded}} cases loaded so far",
+        "loadMore": "Load more",
+        "loadingMore": "Loading…",
+        "moreReasons": "+{{count}} more",
+        "emptyLoadedTitle": "Nothing among the cases loaded so far",
+        "reason": {
+            "staleThreshold": "Face match used an old minimum",
+            "faceCompareFailed": "Face match {{score}}%, needs {{threshold}}%",
+            "compareNoDocumentFace": "No portrait on the document",
+            "compareNotRun": "Face comparison never ran",
+            "livenessFailed": "Liveness {{score}}%, needs {{threshold}}%",
+            "namesMismatch": "Name match only {{score}}%",
+            "documentUnverified": "Document needs a check",
+            "documentCategoryUnknown": "Unknown kind of document",
+            "validationTimeout": "Validation timed out",
+            "manualReviewRequested": "Manual review requested",
+            "generic": "{{reason}}",
+            "typedNameMismatch": "Typed name is someone else's",
+            "backgroundNotRun": "Background check has no result",
+            "backgroundIncomplete": "Background check: {{answered}} of {{total}} answered",
+            "backgroundRecordsFound": "Background check found records",
+            "notRecorded": "No reason saved"
         }
     },
     "pricingPage": {
@@ -14752,7 +15355,9 @@
             "payg": "Pay-as-you-go",
             "off": "{{percent}}% off",
             "listPrice": "List price",
-            "footnote": "Prices in USD. Smart Starter uses pay-as-you-go prices. Sandbox and demo sign-ins are free."
+            "footnote": "Prices in USD. Smart Starter uses pay-as-you-go prices. Sandbox and demo sign-ins are free.",
+            "colMonthlyFee": "Monthly fee",
+            "viewFullRates": "View full rate matrix"
         },
         "headline": {
             "freePeople": "{{people}} people a month free on SmartAccess, on every plan",
@@ -14763,6 +15368,107 @@
             "perCheck": "per check",
             "freePeople": "people free/mo on SmartAccess",
             "extraPeople": "then {{price}} each"
+        },
+        "calculator": {
+            "tierLabel": "Estimate with plan",
+            "peopleLabel": "Active people / month",
+            "checksLabel": "HumanID checks / person",
+            "tieBadge": "Tie",
+            "mauWaived": "Extra MAU waived ({{amount}}/mo saved)",
+            "mauAdded": "+{{extra}} extra MAU ({{amount}}/mo)",
+            "perCheckSavingsNote": "Per check saves {{amount}} a month here. Both cost the same at {{equalAt}} checks per person a month, and per active user is cheaper from check {{cheaperFrom}}, on every plan.",
+            "tieNote": "Both options cost the same at {{equalAt}} checks per person a month (below the free allowance). Per active user is cheaper from check {{cheaperFrom}}, or above it when extra MAU applies.",
+            "passwordlessLine": "Passkeys, magic links or SSO only ({{people}} people): {{amount}}/mo",
+            "autoBadge": "Auto",
+            "autoEnable": "Auto-pick best plan",
+            "autoSwitched": "Auto-matched to {{plan}} — lowest monthly total at this volume.",
+            "upgradePrompt": "{{plan}} saves {{amount}}/mo at this volume.",
+            "switchAction": "Switch",
+            "planCommitNote": "Includes {{amount}}/mo in spendable credits."
+        },
+        "explainer": {
+            "heading": "How active users are billed",
+            "mauTitle": "1. Passwordless MAU",
+            "mauBody": "A unique person signing in with passkey, magic link, OIDC or TOTP. Free up to {{people}}/mo on every plan; then {{price}}/person/mo.",
+            "activeUserTitle": "2. HumanID Active User",
+            "activeUserBody": "{{price}}/person/mo for unlimited HumanID checks that calendar month. Automatically waives any extra SmartAccess MAU fee for that person.",
+            "perCheckTitle": "3. HumanID Per-Check",
+            "perCheckBody": "{{price}} per completed check. Best when users verify once or twice a month; breaks even with Active User at {{equalAt}} checks."
+        },
+        "scenarios": {
+            "title": "Break-even at {{people}} people/mo ({{plan}})",
+            "checksHeader": "Checks / person",
+            "bestHeader": "Best option",
+            "winnerActive": "Active User",
+            "winnerPerCheck": "Per Check",
+            "winnerTie": "Tie"
         }
+    },
+    "readyBlocks": {
+        "menu": "Report blocks",
+        "menuHint": "Add a ready-made block: summary, score, topics, sources or verification code",
+        "olderSheet": "This template was made with the older editor. Create a new template to use these blocks.",
+        "kind": {
+            "findings": "Summary and what to review",
+            "score": "Score",
+            "themeCards": "Result by topic",
+            "sourceTables": "Result of each source",
+            "idCheck": "Scanned ID",
+            "verification": "Verification code with QR"
+        },
+        "loading": "Loading block…",
+        "failed": "This block could not be shown.",
+        "fill": "Block background",
+        "accent": "Accent colour",
+        "title": "Block title",
+        "flag": {
+            "showTitle": "Title",
+            "showDetails": "Details",
+            "showMeaning": "What it means",
+            "showQr": "QR"
+        },
+        "flagHint": {
+            "showTitle": "Show the block title",
+            "showDetails": "Show the data each source returned",
+            "showMeaning": "Explain what each point means",
+            "showQr": "Show the QR code next to the code"
+        },
+        "gauge": "Gauge",
+        "gaugeHint": "Show the score with a gauge or as a number only",
+        "columns": "Columns",
+        "columnsHint": "Cards per row"
+    },
+    "quickValidate": {
+        "autoFilled": "Auto-filled automatically",
+        "autoFilledShort": "Auto-filled",
+        "badgeDefault": "Default: {{value}}",
+        "badgeFromStep": "Auto-filled from Step {{step}}",
+        "badgeFromSteps": "Auto-filled from Step {{step}} (fallback Step {{fallback}})",
+        "badgeFromPrior": "Auto-filled from prior step",
+        "selectOption": "Please select an option for {{label}}.",
+        "enterToContinue": "Please enter {{label}} to continue.",
+        "selectPlaceholder": "Select an option...",
+        "example": "e.g. {{value}}",
+        "datePlaceholder": "DD/MM/YYYY",
+        "field": {
+            "documentType": "Document type",
+            "documentNumber": "Document number",
+            "plate": "License plate",
+            "vin": "VIN / Chassis number",
+            "fullName": "Full name",
+            "firstSurname": "First surname",
+            "date": "Expedition date (DD/MM/YYYY)",
+            "dateOfBirth": "Date of birth",
+            "expirationDate": "Expiration date",
+            "city": "City"
+        },
+        "fieldCountOne": "{{count}} field",
+        "fieldCountMany": "{{count}} fields",
+        "summaryAuto": "{{steps}} checks · You enter {{fields}} — {{auto}} downstream parameters are auto-filled automatically.",
+        "summary": "{{steps}} checks · You enter {{fields}}.",
+        "allCompatible": "All {{count}} steps will run with {{documentType}}",
+        "someSkipped": "{{ok}} steps will run and {{skipped}} will be skipped with {{documentType}}",
+        "viewStepDetails": "View per-step details",
+        "defaultBatchName": "Quick validation"
     }
 }

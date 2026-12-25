@@ -10,7 +10,7 @@ import {
     verifiedPostBodyFor,
     VerifiedPostBodyField,
 } from './postman-feature-shape.util';
-import postmanEndpointsIo from './postman-endpoints-io.json';
+import { isPostmanEndpointsIoLoaded, postmanEndpointsIo } from './postman-endpoints-io.store';
 
 const DOC_LOCALES: EndpointDocLocale[] = ['en', 'es', 'fr', 'pt', 'ko', 'ja', 'zh'];
 const STAFF_ONLY_FIELD = 'force';
@@ -64,13 +64,15 @@ let staticCatalog: Map<string, StaticCatalogEntry> | null = null;
 
 const staticCatalogByCode = (): Map<string, StaticCatalogEntry> => {
     if (staticCatalog) return staticCatalog;
-    const endpoints = (postmanEndpointsIo as { endpoints?: StaticCatalogEntry[] }).endpoints ?? [];
-    staticCatalog = new Map(
+    const endpoints = postmanEndpointsIo().endpoints as StaticCatalogEntry[];
+    const byCode = new Map(
         endpoints
             .filter((entry) => typeof entry.code === 'string' && entry.code.trim())
             .map((entry) => [entry.code as string, entry])
     );
-    return staticCatalog;
+    // Keep the index only once the catalog is in memory, so an early call can't pin an empty one.
+    if (isPostmanEndpointsIoLoaded()) staticCatalog = byCode;
+    return byCode;
 };
 
 const dependencyFields = (deps: DependencyRow[]): string =>

@@ -1,0 +1,623 @@
+<app-demo-page-shell
+    sectionLink="/smart-enroll/demos"
+    sectionLabelKey="nav.smart_enroll"
+    demosLink="/smart-enroll/demos"
+>
+    <ng-container *transloco="let t; prefix: 'smartEnrollDemos.documentLiveness'">
+        <app-demo-stage-hero
+            [eyebrow]="t('eyebrow')"
+            [title]="t('title')"
+            [subtitle]="t('subtitle')"
+        />
+
+        <app-demo-step-pills
+            [labels]="stepLabels"
+            [currentStep]="currentStep()"
+            ariaLabel="Progress"
+        />
+
+        @if (step() !== 'result') {
+            <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+                <section
+                    class="flex flex-col gap-5 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 lg:col-span-7 dark:border-gray-800 dark:bg-gray-900"
+                >
+                    @if (step() === 'choose') {
+                        <header>
+                            <h3 class="text-base font-semibold text-stone-900 dark:text-white">
+                                {{ t('choose.title') }}
+                            </h3>
+                            <p class="text-xs text-stone-600 dark:text-stone-400">
+                                {{ t('choose.help') }}
+                            </p>
+                        </header>
+                        @if (choicesState() === 'loading') {
+                            <p
+                                role="status"
+                                class="py-10 text-center text-sm text-stone-600 dark:text-stone-400"
+                            >
+                                {{ t('choose.loading') }}
+                            </p>
+                        } @else {
+                            @if (choicesState() === 'ready') {
+                                <label
+                                    class="flex flex-col gap-1.5 text-sm font-medium text-stone-900 dark:text-white"
+                                >
+                                    {{ t('choose.country') }}
+                                    <select
+                                        id="document-country"
+                                        #countrySelect
+                                        [value]="country()"
+                                        (change)="setCountry(countrySelect.value)"
+                                        class="min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3 text-sm font-normal text-stone-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                                    >
+                                        <option value="" disabled [selected]="!country()">
+                                            {{ t('choose.countryPlaceholder') }}
+                                        </option>
+                                        @for (name of countries(); track name) {
+                                            <option [value]="name" [selected]="name === country()">
+                                                {{ countryLabel(name) }}
+                                            </option>
+                                        }
+                                    </select>
+                                </label>
+                                @if (country()) {
+                                    <ul
+                                        class="grid gap-3 sm:grid-cols-2"
+                                        [attr.aria-label]="t('choose.documents')"
+                                    >
+                                        @for (item of documents(); track item.code) {
+                                            <li>
+                                                <button
+                                                    type="button"
+                                                    [attr.data-document]="item.code"
+                                                    (click)="start(item)"
+                                                    class="flex min-h-[64px] w-full items-center gap-3 rounded-xl border border-stone-200 bg-white p-3 text-left transition-colors hover:border-blue-500 hover:bg-blue-50/60 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-blue-400 dark:hover:bg-blue-950/30"
+                                                >
+                                                    <span
+                                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400"
+                                                    >
+                                                        <span
+                                                            class="material-symbols-outlined text-xl leading-none"
+                                                            aria-hidden="true"
+                                                            >{{ kindIcons[item.category] }}</span
+                                                        >
+                                                    </span>
+                                                    <span class="min-w-0">
+                                                        <span
+                                                            class="block text-sm font-semibold text-stone-900 dark:text-white"
+                                                            >{{ item.name }}</span
+                                                        >
+                                                        <span
+                                                            class="block text-xs text-stone-600 dark:text-stone-400"
+                                                            >{{
+                                                                t('choose.kind.' + item.category)
+                                                            }}</span
+                                                        >
+                                                    </span>
+                                                    <span
+                                                        class="material-symbols-outlined ml-auto shrink-0 text-lg text-stone-400"
+                                                        aria-hidden="true"
+                                                        >chevron_right</span
+                                                    >
+                                                </button>
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                            }
+                            <button
+                                type="button"
+                                data-document=""
+                                (click)="start(null)"
+                                class="demo-btn-secondary demo-btn-inline self-start"
+                            >
+                                {{
+                                    t(
+                                        choicesState() === 'ready'
+                                            ? 'choose.other'
+                                            : 'choose.continue'
+                                    )
+                                }}
+                            </button>
+                            <p class="-mt-2 text-xs text-stone-600 dark:text-stone-400">
+                                {{ t('choose.otherHelp') }}
+                            </p>
+                        }
+                    } @else {
+                        <p
+                            class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-600 dark:text-stone-400"
+                        >
+                            <span
+                                class="inline-flex items-center gap-1.5 font-semibold text-stone-900 dark:text-white"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-lg leading-none text-blue-600 dark:text-blue-400"
+                                    aria-hidden="true"
+                                    >{{
+                                        choice() ? kindIcons[choice()!.category] : 'id_card'
+                                    }}</span
+                                >
+                                {{
+                                    choice()
+                                        ? countryLabel(choice()!.country) + ' · ' + choice()!.name
+                                        : t('choose.otherChosen')
+                                }}
+                            </span>
+                            @if (step() !== 'processing') {
+                                <button
+                                    type="button"
+                                    (click)="changeDocument()"
+                                    class="min-h-[32px] font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                                >
+                                    {{ t('choose.change') }}
+                                </button>
+                            }
+                        </p>
+                        <header
+                            class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+                        >
+                            <div>
+                                <h3 class="text-base font-semibold text-stone-900 dark:text-white">
+                                    {{
+                                        step() !== 'capture'
+                                            ? t(
+                                                  sides().length > 1
+                                                      ? 'reviewTitleBoth'
+                                                      : 'reviewTitle'
+                                              )
+                                            : t(
+                                                  side() === 'back'
+                                                      ? 'scanBackTitle'
+                                                      : 'scanFrontTitle'
+                                              )
+                                    }}
+                                </h3>
+                                <p class="text-xs text-stone-600 dark:text-stone-400">
+                                    {{ step() === 'capture' ? t('scanHelp') : t('reviewHelp') }}
+                                </p>
+                            </div>
+                            @if (step() === 'capture') {
+                                <div
+                                    role="group"
+                                    [attr.aria-label]="t('methodAria')"
+                                    class="inline-flex shrink-0 self-start rounded-xl border border-stone-200 bg-stone-100 p-1 dark:border-gray-700 dark:bg-gray-800"
+                                >
+                                    @for (
+                                        mode of [
+                                            {
+                                                id: 'camera',
+                                                icon: 'photo_camera',
+                                                label: t('tabCamera'),
+                                            },
+                                            {
+                                                id: 'upload',
+                                                icon: 'upload_file',
+                                                label: t('tabUpload'),
+                                            },
+                                        ];
+                                        track mode.id
+                                    ) {
+                                        <button
+                                            type="button"
+                                            [attr.aria-pressed]="captureMode() === mode.id"
+                                            (click)="setMode($any(mode.id))"
+                                            class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+                                            [class]="
+                                                captureMode() === mode.id
+                                                    ? 'bg-white text-stone-900 dark:bg-gray-900 dark:text-white'
+                                                    : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white'
+                                            "
+                                        >
+                                            <span
+                                                class="material-symbols-outlined text-base leading-none"
+                                                aria-hidden="true"
+                                                >{{ mode.icon }}</span
+                                            >
+                                            {{ mode.label }}
+                                        </button>
+                                    }
+                                </div>
+                            }
+                        </header>
+
+                        @if (step() === 'capture') {
+                            @if (captureMode() === 'camera') {
+                                @for (current of [side()]; track current) {
+                                    <app-document-live-camera
+                                        (captured)="onPhoto($event.dataUrl)"
+                                    />
+                                }
+                            } @else {
+                                <label
+                                    for="document-liveness-file"
+                                    class="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-stone-300 bg-stone-50/70 px-6 py-14 text-center transition-colors focus-within:border-blue-500 hover:border-blue-500 dark:border-gray-700 dark:bg-gray-800/40"
+                                    (dragover)="$event.preventDefault()"
+                                    (drop)="
+                                        $event.preventDefault(); onFiles($event.dataTransfer?.files)
+                                    "
+                                >
+                                    <span
+                                        class="material-symbols-outlined mb-2 text-4xl text-blue-600 dark:text-blue-400"
+                                        aria-hidden="true"
+                                        >id_card</span
+                                    >
+                                    <span
+                                        class="text-sm font-semibold text-stone-900 dark:text-white"
+                                        >{{ t('uploadTitle') }}</span
+                                    >
+                                    <span class="text-xs text-stone-600 dark:text-stone-400">{{
+                                        t('uploadHint')
+                                    }}</span>
+                                    <input
+                                        #file
+                                        id="document-liveness-file"
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        class="sr-only"
+                                        (change)="onFiles(file.files); file.value = ''"
+                                    />
+                                </label>
+                                @if (uploadError()) {
+                                    <p role="alert" class="text-sm text-red-700 dark:text-red-300">
+                                        {{ t('errors.unreadable') }}
+                                    </p>
+                                }
+                            }
+                            @if (front()) {
+                                <button
+                                    type="button"
+                                    (click)="cancelCapture()"
+                                    class="demo-btn-secondary demo-btn-inline self-start"
+                                >
+                                    {{ t(side() === 'back' && !back() ? 'skipBack' : 'keepPhoto') }}
+                                </button>
+                            }
+                        } @else {
+                            <div class="relative">
+                                <div
+                                    class="grid gap-4"
+                                    [class.sm:grid-cols-2]="sides().length > 1"
+                                    [class.opacity-40]="step() === 'processing'"
+                                >
+                                    @for (item of sides(); track item.id) {
+                                        <figure [attr.data-side]="item.id">
+                                            <img
+                                                [src]="item.photo"
+                                                [alt]="t('photoAlt') + ': ' + t(item.id)"
+                                                class="block max-h-[440px] w-full rounded-xl bg-stone-100 object-contain dark:bg-gray-800"
+                                            />
+                                            <figcaption
+                                                class="mt-2 flex items-center justify-between gap-3 text-sm"
+                                            >
+                                                <span
+                                                    class="font-semibold text-stone-900 dark:text-white"
+                                                    >{{ t(item.id) }}</span
+                                                >
+                                                <button
+                                                    type="button"
+                                                    [disabled]="step() === 'processing'"
+                                                    (click)="capture(item.id)"
+                                                    class="min-h-[44px] px-2 font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                                                >
+                                                    {{ t('retake') }}
+                                                </button>
+                                            </figcaption>
+                                        </figure>
+                                    }
+                                </div>
+                                @if (step() === 'processing') {
+                                    <div
+                                        class="absolute inset-0 flex flex-col items-center justify-center text-center"
+                                        role="status"
+                                    >
+                                        <div
+                                            class="demo-processing-orb !mb-3 !bg-white dark:!bg-gray-900"
+                                        >
+                                            <span
+                                                class="material-symbols-outlined"
+                                                aria-hidden="true"
+                                                >id_card</span
+                                            >
+                                        </div>
+                                        <p
+                                            class="rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-stone-900 dark:bg-gray-900 dark:text-white"
+                                        >
+                                            {{ t('processing') }}
+                                        </p>
+                                    </div>
+                                }
+                            </div>
+                            @if (step() === 'review') {
+                                <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                                    @if (!back()) {
+                                        <button
+                                            type="button"
+                                            (click)="capture('back')"
+                                            class="demo-btn-secondary demo-btn-inline"
+                                        >
+                                            <span
+                                                class="material-symbols-outlined text-lg"
+                                                aria-hidden="true"
+                                                >flip</span
+                                            >
+                                            {{ t('addBack') }}
+                                        </button>
+                                    }
+                                    <button
+                                        type="button"
+                                        (click)="check()"
+                                        class="demo-btn-primary demo-btn-inline"
+                                    >
+                                        {{ t(back() ? 'checkBoth' : 'check') }}
+                                    </button>
+                                </div>
+                            }
+                        }
+                    }
+                </section>
+
+                <section
+                    class="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 lg:col-span-5 dark:border-gray-800 dark:bg-gray-900"
+                >
+                    <h3 class="text-base font-semibold text-stone-900 dark:text-white">
+                        {{ t('foolTitle') }}
+                    </h3>
+                    <p class="mt-0.5 text-sm text-stone-600 dark:text-stone-400">
+                        {{ t('foolHelp') }}
+                    </p>
+                    <ul class="mt-5 space-y-4">
+                        @for (item of checks; track item.id) {
+                            <li class="flex gap-3">
+                                <span
+                                    class="material-symbols-outlined shrink-0 text-xl leading-6 text-blue-600 dark:text-blue-400"
+                                    aria-hidden="true"
+                                    >{{ item.icon }}</span
+                                >
+                                <div>
+                                    <p class="text-sm font-semibold text-stone-900 dark:text-white">
+                                        {{ item.labelKey | transloco }}
+                                    </p>
+                                    <p class="text-sm text-stone-600 dark:text-stone-400">
+                                        {{ t('fool.' + item.id) }}
+                                    </p>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                    <p
+                        class="mt-5 border-t border-stone-200 pt-4 text-xs leading-relaxed text-stone-600 dark:border-gray-800 dark:text-stone-400"
+                    >
+                        {{ t('billingNote') }}
+                    </p>
+                </section>
+            </div>
+        } @else {
+            <div>
+                @if (liveness()?.result; as res) {
+                    <app-demo-sandbox-result-banner />
+                    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+                        <img
+                            [src]="front()"
+                            [alt]="t('photoAlt') + ': ' + t('front')"
+                            class="w-full rounded-2xl border border-stone-200 bg-stone-100 object-contain lg:col-span-4 dark:border-gray-800 dark:bg-gray-800"
+                        />
+                        <document-liveness-forensics-panel
+                            class="lg:col-span-8"
+                            [liveness]="res"
+                            [canRun]="false"
+                            [compact]="true"
+                        />
+                    </div>
+                }
+                @if (error(); as failure) {
+                    <div
+                        role="alert"
+                        class="mx-auto mt-6 max-w-2xl rounded-2xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 p-8 text-center text-rose-950 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-gray-900/90 dark:to-indigo-950/40 dark:text-rose-100"
+                    >
+                        <h3 class="text-lg font-bold">{{ failure.title }}</h3>
+                        <p class="mt-1 text-sm">{{ failure.message }}</p>
+                        @if (failure.code) {
+                            <p class="mt-2 text-xs opacity-75">
+                                {{ t('errors.code', { code: failure.code }) }}
+                            </p>
+                        }
+                        @switch (failure.kind) {
+                            @case ('credits') {
+                                <a
+                                    routerLink="/add-credits"
+                                    class="demo-btn-primary demo-btn-inline mt-5"
+                                >
+                                    {{ 'smartEnrollDemos.common.addCredits' | transloco }}
+                                </a>
+                            }
+                            @case ('wrongDocument') {
+                                <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+                                    <button
+                                        type="button"
+                                        (click)="changeDocument()"
+                                        class="demo-btn-primary demo-btn-inline"
+                                    >
+                                        {{ t('errors.chooseDocument') }}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        (click)="reset()"
+                                        class="min-h-[44px] px-3 text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                                    >
+                                        {{ t('errors.scanAgain') }}
+                                    </button>
+                                </div>
+                            }
+                            @case ('noNumber') {
+                                <button
+                                    type="button"
+                                    (click)="reset()"
+                                    class="demo-btn-primary demo-btn-inline mt-5"
+                                >
+                                    {{ t('errors.scanAgain') }}
+                                </button>
+                            }
+                            @default {
+                                <button
+                                    type="button"
+                                    (click)="check()"
+                                    class="demo-btn-primary demo-btn-inline mt-5"
+                                >
+                                    {{ t('retry') }}
+                                </button>
+                            }
+                        }
+                    </div>
+                }
+                <div class="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+                    <section
+                        id="document-sides"
+                        [attr.data-sides]="sidesState()"
+                        class="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900"
+                    >
+                        <p
+                            class="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400"
+                        >
+                            {{ t('sides.eyebrow') }}
+                        </p>
+                        <h3
+                            class="mt-1 flex items-center gap-2 text-lg font-bold text-stone-900 dark:text-white"
+                        >
+                            <span
+                                class="material-symbols-outlined text-2xl leading-none"
+                                [class]="sidesLook().tone"
+                                aria-hidden="true"
+                                >{{ sidesLook().icon }}</span
+                            >
+                            {{ t('sides.' + sidesState() + (mrz() && sidesState() === 'unreadable' ? '.titleMrz' : '.title')) }}
+                        </h3>
+                        <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">
+                            {{ t('sides.' + sidesState() + (mrz() ? '.helpMrz' : '.help')) }}
+                        </p>
+                        @if (comparison().length) {
+                            <table class="mt-4 w-full text-left text-sm">
+                                <thead class="text-xs text-stone-500 dark:text-stone-400">
+                                    <tr>
+                                        <th scope="col" class="pb-2 font-medium">
+                                            <span class="sr-only">{{ t('sides.field') }}</span>
+                                        </th>
+                                        <th scope="col" class="pb-2 font-medium">
+                                            {{ t('front') }}
+                                        </th>
+                                        <th scope="col" class="pb-2 font-medium">
+                                            {{ t(mrz() ? 'sides.mrz' : 'sides.barcode') }}
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (row of comparison(); track row.key) {
+                                        <tr
+                                            class="border-t border-stone-200 align-top dark:border-gray-800"
+                                        >
+                                            <th
+                                                scope="row"
+                                                class="py-2 pr-3 font-medium text-stone-600 dark:text-stone-400"
+                                            >
+                                                {{ row.label }}
+                                            </th>
+                                            <td
+                                                class="break-words py-2 pr-3 text-stone-900 dark:text-white"
+                                            >
+                                                {{ row.front || '—' }}
+                                            </td>
+                                            <td
+                                                class="break-words py-2 font-semibold"
+                                                [class]="
+                                                    row.differs
+                                                        ? 'text-rose-700 dark:text-rose-300'
+                                                        : 'text-stone-900 dark:text-white'
+                                                "
+                                            >
+                                                {{ row.back || '—' }}
+                                                @if (row.differs) {
+                                                    <span class="sr-only"
+                                                        >({{ t('sides.differs') }})</span
+                                                    >
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        @if (sidesState() === 'noBack' || sidesState() === 'unreadable') {
+                            <button
+                                type="button"
+                                (click)="capture('back')"
+                                class="demo-btn-secondary demo-btn-inline mt-4"
+                            >
+                                <span class="material-symbols-outlined text-lg" aria-hidden="true"
+                                    >flip</span
+                                >
+                                {{ t(back() ? 'retakeBack' : 'addBack') }}
+                            </button>
+                        }
+                    </section>
+                    <section
+                        id="document-data"
+                        class="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900"
+                    >
+                        <p
+                            class="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400"
+                        >
+                            {{ t('data.eyebrow') }}
+                        </p>
+                        <h3 class="mt-1 text-lg font-bold text-stone-900 dark:text-white">
+                            {{ t('data.title') }}
+                        </h3>
+                        @if (wrongDocument()) {
+                            <p
+                                id="document-wrong"
+                                class="mt-2 flex items-start gap-2 rounded-xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 px-3 py-2 text-sm text-rose-950 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-gray-900/90 dark:to-indigo-950/40 dark:text-rose-100"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-lg leading-5"
+                                    aria-hidden="true"
+                                    >error</span
+                                >
+                                {{ t('data.wrongDocument', { document: choice()?.name }) }}
+                            </p>
+                        }
+                        @if (fields().length) {
+                            <dl class="mt-3 text-sm">
+                                @for (field of fields(); track field.key) {
+                                    <div
+                                        class="flex justify-between gap-4 border-t border-stone-200 py-2 first:border-t-0 dark:border-gray-800"
+                                    >
+                                        <dt class="shrink-0 text-stone-600 dark:text-stone-400">
+                                            {{ field.label }}
+                                        </dt>
+                                        <dd
+                                            class="break-words text-right font-medium text-stone-900 dark:text-white"
+                                        >
+                                            {{ field.value }}
+                                        </dd>
+                                    </div>
+                                }
+                            </dl>
+                        } @else {
+                            <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">
+                                {{ t('data.empty') }}
+                            </p>
+                        }
+                    </section>
+                </div>
+                <div class="mt-6 flex justify-center">
+                    <app-demo-result-actions
+                        [secondaryLabel]="t('scanAnother')"
+                        [primaryLabel]="'smartEnrollDemos.common.backToDemos' | transloco"
+                        primaryRouterLink="/smart-enroll/demos"
+                        (secondary)="reset()"
+                    />
+                </div>
+            </div>
+        }
+
+        <app-demo-related-docs-section [items]="relatedDocs" />
+    </ng-container>
+</app-demo-page-shell>

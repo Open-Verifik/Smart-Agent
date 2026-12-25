@@ -9,6 +9,15 @@ export const formatCop = (value: unknown): string => {
     }).format(n);
 };
 
+/** No vehicle in the guide costs this many thousands, so a value this high is already in pesos. */
+const MAX_FASECOLDA_THOUSANDS = 5_000_000;
+
+/** Fasecolda gives its values in thousands of pesos. */
+export const formatFasecoldaCop = (value: unknown): string => {
+    const n = value == null || value === '' ? NaN : Number(value);
+    return formatCop(!Number.isNaN(n) && n < MAX_FASECOLDA_THOUSANDS ? n * 1000 : value);
+};
+
 export const formatYesNo = (value: unknown): string => {
     if (value == null || value === '') return '—';
     if (typeof value === 'boolean') return value ? 'Sí' : 'No';

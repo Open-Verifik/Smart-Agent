@@ -28,6 +28,7 @@ import { CountryDialCode, CountryService } from 'app/core/services/country.servi
 import { PasskeyZelfService } from 'app/core/services/passkey-zelf.service';
 import { SessionService } from 'app/core/services/session.service';
 import { WalletEncryptionService } from 'app/core/services/wallet-encryption.service';
+import { buildSmartEnrollSignupUrl } from 'app/modules/onboarding-wizard/onboarding-wizard.logic';
 import { environment } from 'environments/environment';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -152,6 +153,8 @@ export class AuthModalComponent implements OnDestroy {
 
   projectId = environment.projectId;
   projectFlowId = environment.loginProjectFlowId;
+  /** The access app of this environment, so that sandbox and local never open production. */
+  readonly signUpUrl = buildSmartEnrollSignupUrl(environment.kycBaseUrl, environment.projectId);
 
   get countryDialCodes(): CountryDialCode[] {
     return this._countryService.countryDialCodes;

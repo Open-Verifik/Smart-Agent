@@ -64,6 +64,27 @@ export const discountedOveragePrice = (listPrice: unknown, percent?: unknown): n
     return parseFloat((price * (1 - safePercent / 100)).toFixed(6));
 };
 
+/** What a name check or background source costs inside a SmartEnroll sign-up. */
+export const ENROLL_LOOKUP_PRICE = 0.05;
+
+/** Sources with a higher list price keep the 50% discount instead of the flat price. */
+const MAX_LIST_PRICE_FOR_ENROLL_PRICE = 0.3;
+
+/** List price of sources whose own catalogue row is retired. */
+const LIST_PRICE_OVERRIDES: Record<string, number> = { colombia_api_inpec: 0.3 };
+
+export const enrollLookupListPrice = (code: string, listPrice: number): number => LIST_PRICE_OVERRIDES[code] ?? listPrice;
+
+/**
+ * Price of one lookup inside a sign-up. Mirrors `enroll-lookup-billing.util.js` in verifik-backend.
+ */
+export const enrollLookupPrice = (code: string, listPrice: number): number => {
+    const list = enrollLookupListPrice(code, listPrice);
+    const discounted = discountedOveragePrice(list, DEFAULT_ENROLL_LOOKUP_DISCOUNT_PERCENT);
+
+    return list <= MAX_LIST_PRICE_FOR_ENROLL_PRICE ? Math.min(discounted, ENROLL_LOOKUP_PRICE) : discounted;
+};
+
 export const resolveDiscountPercent = (percent?: unknown): number => {
     const raw = Number(percent);
 

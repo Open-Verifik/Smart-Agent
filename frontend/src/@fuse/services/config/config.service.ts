@@ -84,7 +84,9 @@ export class FuseConfigService {
                 prefs.scheme = parsed.scheme as Scheme;
             }
 
-            if (typeof parsed.theme === 'string') {
+            // Only restore a theme that still ships; a removed one would leave the page unstyled.
+            const available = (this._defaults?.themes ?? []).map((theme) => theme.id);
+            if (typeof parsed.theme === 'string' && available.includes(parsed.theme)) {
                 prefs.theme = parsed.theme as FuseConfig['theme'];
             }
 

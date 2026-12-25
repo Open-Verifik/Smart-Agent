@@ -1,4 +1,5 @@
 import { computed, Injectable, signal } from '@angular/core';
+import type { IdCheckAnswer } from '../smart-report.service';
 import { AppFeature, BatchConfiguration, SmartBatch, SmartBatchExecutor } from '../smart-batch.service';
 import {
     defaultSystemBranding,
@@ -58,6 +59,8 @@ export class VisitaGuideStateService {
     batchId = signal<string | null>(null);
     configuration = signal<BatchConfiguration | null>(null);
     batch = signal<SmartBatch | null>(null);
+    /** Optional scan of the owner's or signer's ID. It goes with the next run. */
+    idCheck = signal<IdCheckAnswer | null>(null);
     clonedTemplate = signal<SmartReportTemplate | null>(null);
     selectedTemplate = signal<SmartReportTemplate | null>(null);
     templateChoice = signal<GuideTemplateChoice | null>(null);
@@ -233,6 +236,7 @@ export class VisitaGuideStateService {
         this.batchId.set(null);
         this.configuration.set(null);
         this.batch.set(null);
+        this.idCheck.set(null);
         this.clonedTemplate.set(null);
         this.selectedTemplate.set(null);
         this.templateChoice.set(null);

@@ -1,3 +1,4 @@
+import { documentFailureReasonKey } from '../../projects/app-registration-record.utils';
 import {
     normalizeLivenessPercent,
     resolveDocumentLivenessObject,
@@ -329,14 +330,32 @@ export function computeScanChecks(scan: DocumentValidation): ScanChecksSummary {
     };
 }
 
+/** Reason keys that say nothing more than "it failed". */
+const UNEXPLAINED_FAILURES = new Set(['scan_failed', 'unspecified']);
+
 export function extractScanSignals(
     scan: DocumentValidation,
     checks: ScanChecksSummary = computeScanChecks(scan)
 ): ScanSignalChip[] {
     const signals: ScanSignalChip[] = [];
     const statusUpper = (scan.status ?? '').toUpperCase();
+    const failed = statusUpper === 'FAILED' || statusUpper === 'NOT_FOUND';
+    const reasonKey = documentFailureReasonKey(scan.failedReason);
+    const hasKnownReason = !UNEXPLAINED_FAILURES.has(reasonKey);
+    const isSpoof = Boolean(checks.liveness && !checks.liveness.isLive);
 
-    if (checks.liveness && !checks.liveness.isLive) {
+    // The spoof chip below already says that the document failed its liveness check.
+    if (failed && hasKnownReason && !(isSpoof && reasonKey === 'document_liveness_failed')) {
+        signals.push({
+            code: 'scan_failed',
+            labelKey: `smartScan.list.failedReason.${reasonKey}`,
+            severity: 'danger',
+            chipClass: DANGER_SIGNAL_CLASS,
+            icon: 'error_outline',
+        });
+    }
+
+    if (isSpoof) {
         signals.push({
             code: 'spoof_detected',
             labelKey: 'smartScan.list.signalSpoof',
@@ -364,7 +383,7 @@ export function extractScanSignals(
             chipClass: DANGER_SIGNAL_CLASS,
             icon: 'fact_check',
         });
-    } else if ((statusUpper === 'FAILED' || statusUpper === 'NOT_FOUND') && signals.length === 0) {
+    } else if (failed && signals.length === 0) {
         signals.push({
             code: 'scan_failed',
             labelKey: 'smartScan.list.signalScanFailed',

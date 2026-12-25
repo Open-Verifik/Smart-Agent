@@ -1532,7 +1532,57 @@
         "simpleIncludesTitle": "Qué incluye este reporte",
         "simpleReportLanguage": "Idioma del reporte",
         "simplePreviewSample": "Vista previa con datos de muestra (gratis)",
-        "optionalInputFields": "Parámetros opcionales ({{count}})"
+        "optionalInputFields": "Parámetros opcionales ({{count}})",
+        "idCheck": {
+            "title": "Escanear el documento de la persona (opcional)",
+            "hint": "Sin escaneo, el informe usa solo el tipo y el número de documento. Con una foto también se comprueba que el documento sea de esa persona.",
+            "photo": {
+                "front": "Foto del frente",
+                "back": "Foto del reverso (opcional)"
+            },
+            "removePhoto": "Quitar la foto",
+            "questionsTitle": "Preguntas sobre la foto",
+            "perQuestion": "({{cost}} créditos cada una)",
+            "question": {
+                "screenReplay": "¿Es una foto de una pantalla?",
+                "printedCopy": "¿Es una copia impresa?",
+                "portraitSubstitution": "¿Cambiaron la foto de la persona?",
+                "digitalManipulation": "¿Es una imagen alterada?"
+            },
+            "scan": "Escanear",
+            "scanFor": "Escanear por {{cost}} créditos",
+            "scanning": "Escaneando…",
+            "privacy": "La foto se usa solo para esta revisión y no se guarda.",
+            "sandbox": "Cuenta en modo de prueba: la foto no se analiza y no se cobra.",
+            "charged": "Se cobraron {{cost}} créditos.",
+            "goesInReport": "El resultado sale en el informe. En el Constructor PDF, agrega el bloque \"Documento escaneado\".",
+            "discard": "No usar este escaneo",
+            "retry": "Reintentar",
+            "verdict": {
+                "matches": "El documento es el de la persona del informe.",
+                "not_authentic": "La foto no parece ser de un documento físico real. Pide el documento original.",
+                "other_person": "El documento tiene otro número. Revisa cuál es el correcto antes de consultar.",
+                "other_name": "El nombre del documento no es el que escribiste.",
+                "expired": "El documento está vencido.",
+                "not_verified": "Leímos el documento, pero no pudimos comprobar si es real.",
+                "not_compared": "Leímos el documento. Escribe el número para compararlo."
+            },
+            "error": {
+                "credits": "No tienes créditos suficientes para este escaneo.",
+                "photo": "No pudimos abrir la foto. Usa una imagen JPG o PNG.",
+                "unreadable": "No pudimos leer el documento, y no se cobró. Toma otra foto con buena luz y sin reflejos.",
+                "tooMany": "Hay demasiadas fotos que no se pudieron leer. Espera una hora e intenta de nuevo.",
+                "waiting": "El escaneo sigue en curso. Espera unos segundos y pulsa de nuevo; no se cobra dos veces.",
+                "permission": "Tu usuario no tiene permiso para escanear documentos.",
+                "service": "No pudimos completar el escaneo. Intenta de nuevo; si ya se cobró, no se cobra otra vez.",
+                "price": "No pudimos cargar el precio."
+            }
+        },
+        "layoutUngrouped": "Plantilla desagrupada a diseño libre — ahora puedes editar cada texto, tarjeta y tabla por separado (Ctrl+Z para deshacer).",
+        "smartFormatSelectBlock": "Selecciona un bloque de datos para formatear",
+        "smartFormatBlockApplied": "Formato inteligente aplicado al bloque",
+        "smartFormatNoBlocks": "No hay bloques de datos para formatear",
+        "smartFormatBlocksApplied": "Formato inteligente aplicado a {{count}} bloques"
     },
     "smartBatchSystemPresets": {
         "cloning": "Clonando plantilla predefinida...",
@@ -1707,7 +1757,10 @@
         "runModeAsyncWarningBody": "La consulta corre en segundo plano. Puedes cerrar esta pestaña; seguimos procesando.",
         "runModeSyncWarningTitle": "Estás en modo Sync",
         "runModeSyncWarningBody": "Esta consulta corre en esta pestaña. No la cierres ni salgas de la pantalla hasta que termine. Si la cierras, la consulta se detiene.",
-        "runModeWarningOk": "Entendido"
+        "runModeWarningOk": "Entendido",
+        "clearSearch": "Borrar búsqueda",
+        "wizardSteps": "Pasos del asistente",
+        "filteredCount": "({{shown}} de {{total}})"
     },
     "batchDashboard": {
         "backToSmartBatch": "Volver a Smart Batch",
@@ -1757,7 +1810,11 @@
         "webhookEvents": "Eventos del webhook",
         "webhookEventsHint": "Entregas al webhook de esta configuración. Abre Smart Monitor para ver la bandeja completa.",
         "openSmartMonitorWebhooks": "Abrir Smart Monitor",
-        "webhookEventsEmpty": "Los eventos aparecen aquí después de la primera entrega."
+        "webhookEventsEmpty": "Los eventos aparecen aquí después de la primera entrega.",
+        "copyConfigId": "Copiar ID de configuración",
+        "copyTemplateId": "Copiar ID de plantilla",
+        "templateIdLabel": "Plantilla: {{id}}",
+        "unknownStepName": "Desconocido"
     },
     "smartReport": {
         "generateReport": "Generar Reporte",
@@ -2168,7 +2225,232 @@
         "lineStyleSolid": "Sólida",
         "lineStyleDashed": "Guiones",
         "lineStyleDotted": "Punteada",
-        "dividerSpacing": "Espaciado vertical"
+        "dividerSpacing": "Espaciado vertical",
+        "excelSheetName": "Resultados",
+        "resultField": {
+            "pdfBase64": "Documento PDF",
+            "firstSurname": "Primer apellido",
+            "secondSurname": "Segundo apellido",
+            "admissionStatus": "Estado de ingreso",
+            "identification": "Identificación",
+            "prison": "Centro penitenciario",
+            "uniqueNumber": "Número único",
+            "searchDate": "Fecha de consulta",
+            "found": "Encontrado",
+            "isFiscallyResponsible": "Responsable fiscal",
+            "certifiedDocumentType": "Tipo de documento certificado",
+            "certifiedDocumentNumber": "Número certificado",
+            "documentNumberMatches": "El número coincide",
+            "rawText": "Texto del certificado",
+            "extracted": "Datos leídos",
+            "declarant": "Declarante",
+            "declaration": "Declaración",
+            "declarationStatus": "Estado de la declaración",
+            "positionContractor": "Cargo o contrato",
+            "publicationDate": "Fecha de publicación",
+            "publicationType": "Tipo de publicación",
+            "list": "Lista",
+            "appeal": "Apelación",
+            "codeRoom": "Código de despacho",
+            "consOffice": "Despacho consultado",
+            "corporation": "Corporación",
+            "court": "Despacho",
+            "courtOfepms": "Despacho de ejecución de penas",
+            "filingNumber": "Radicado",
+            "receiptDate": "Fecha de radicación",
+            "representative": "Representante",
+            "debtorType": "Tipo de deudor",
+            "bulletinNumber": "Número de boletín",
+            "cutOffDate": "Fecha de corte",
+            "totalAmount": "Valor total",
+            "entities": "Entidades",
+            "debts": "Deudas",
+            "entityCode": "Código de la entidad",
+            "obligationNumber": "Número de la obligación",
+            "amount": "Valor",
+            "agreementNumber": "Número del acuerdo",
+            "startDate": "Fecha de inicio",
+            "endDate": "Fecha de fin",
+            "query": "Consulta",
+            "lang": "Idioma",
+            "keywords": "Palabras clave",
+            "riskScore": "Puntaje de riesgo",
+            "riskLevel": "Nivel de riesgo",
+            "totalArticles": "Total de artículos",
+            "articles": "Artículos",
+            "fullLink": "Enlace",
+            "programs": "Programas",
+            "citizenship": "Ciudadanía",
+            "placeOfBirth": "Lugar de nacimiento",
+            "remarks": "Observaciones",
+            "identifications": "Identificaciones",
+            "identifiers": "Identificadores",
+            "addresses": "Direcciones",
+            "totalCards": "Total de fichas",
+            "cards": "Fichas",
+            "arrestWarrants": "Órdenes de captura",
+            "issuingCountryId": "País que la emite",
+            "charge": "Cargo",
+            "weight": "Peso",
+            "height": "Estatura",
+            "languagesSpokenIds": "Idiomas que habla",
+            "sexId": "Sexo",
+            "countryOfBirthId": "País de nacimiento",
+            "distinguishingMarks": "Señas particulares",
+            "eyesColorsId": "Color de ojos",
+            "hairsId": "Color de pelo",
+            "schema": "Tipo de registro",
+            "aliases": "Alias",
+            "birthDate": "Fecha de nacimiento",
+            "countries": "Países",
+            "sanctions": "Sanciones",
+            "firstSeen": "Visto por primera vez",
+            "lastSeen": "Visto por última vez",
+            "foundInEUFinancialSanctions": "Coincidencia en sanciones UE",
+            "foundInList": "Coincidencia en",
+            "pages": "Páginas",
+            "recordsPerPage": "Registros por página",
+            "certificateCode": "Código de certificado",
+            "reportingEntity": "Entidad que reporta",
+            "legalStatus": "Estado jurídico",
+            "detail": "Detalle",
+            "reportedName": "Nombre reportado",
+            "foundIn": "Aparece en",
+            "consultedAt": "Fecha de consulta",
+            "documentStatus": "Estado del documento",
+            "expeditionPlace": "Lugar de expedición",
+            "isAlive": "Está vivo",
+            "consultedSubject": "Sujeto consultado",
+            "pagination": "Paginación",
+            "page": "Página",
+            "documentNumber": "Número de documento",
+            "documentType": "Tipo de documento",
+            "fullName": "Nombre completo",
+            "firstName": "Nombres",
+            "lastName": "Apellidos",
+            "arrayName": "Nombres desglosados",
+            "name": "Nombre",
+            "dateOfBirth": "Fecha de nacimiento",
+            "gender": "Género",
+            "nationality": "Nacionalidad",
+            "address": "Dirección",
+            "city": "Ciudad",
+            "country": "País",
+            "department": "Departamento",
+            "municipality": "Municipio",
+            "email": "Correo electrónico",
+            "phone": "Teléfono",
+            "status": "Estado",
+            "type": "Tipo",
+            "date": "Fecha",
+            "code": "Código",
+            "message": "Mensaje",
+            "details": "Detalle",
+            "description": "Descripción",
+            "summary": "Resumen",
+            "result": "Resultado",
+            "records": "Registros",
+            "total": "Total",
+            "score": "Puntaje",
+            "category": "Categoría",
+            "entity": "Entidad",
+            "valid": "Válido",
+            "expirationDate": "Fecha de vencimiento",
+            "issueDate": "Fecha de expedición",
+            "isRequired": "Tiene registros",
+            "hasRecord": "Tiene registros",
+            "citizen": "Ciudadano",
+            "legend": "Nota legal",
+            "antecedentes": "Antecedentes",
+            "sanciones": "Sanciones",
+            "instancias": "Instancias",
+            "delitos": "Delitos",
+            "inhabilidades": "Inhabilidades",
+            "plate": "Placa",
+            "brand": "Marca",
+            "model": "Modelo",
+            "year": "Año",
+            "line": "Línea",
+            "color": "Color",
+            "vehicle": "Vehículo",
+            "vehicleClass": "Clase de vehículo",
+            "serviceType": "Servicio",
+            "fuel": "Combustible",
+            "body": "Carrocería",
+            "engine": "Motor",
+            "chassis": "Chasis",
+            "registrationDate": "Fecha de matrícula",
+            "vehicleStatus": "Estado del vehículo",
+            "trafficAuthority": "Organismo de tránsito",
+            "liens": "Prendas y garantías",
+            "encumbrances": "Gravámenes",
+            "armored": "Blindado",
+            "dianValidation": "Validación DIAN",
+            "requests": "Solicitudes",
+            "policy": "Póliza",
+            "validityStart": "Vigencia desde",
+            "insurer": "Aseguradora",
+            "certificate": "Certificado",
+            "current": "Vigente",
+            "totalGeneral": "Total general",
+            "finesToPay": "Multas a pagar",
+            "goodStanding": "Paz y salvo",
+            "suspended": "Suspendida",
+            "cancelled": "Cancelada",
+            "finesQueried": "Multas en consulta",
+            "fines": "Multas",
+            "fine": "Multa",
+            "note": "Nota",
+            "resolution": "Resolución",
+            "ticketDate": "Fecha del comparendo",
+            "debtStatus": "Estado de cartera",
+            "amountDue": "Valor a pagar",
+            "offender": "Infractor",
+            "infraction": "Infracción",
+            "totalAgreements": "Total de acuerdos",
+            "paymentAgreements": "Acuerdos de pago",
+            "agreement": "Acuerdo",
+            "claimsHistory": "Historial de siniestros",
+            "totalClaims": "Total de siniestros",
+            "claim": "Siniestro",
+            "fasecoldaCode": "Código Fasecolda",
+            "typology": "Tipología",
+            "transmission": "Transmisión",
+            "brakes": "Frenos",
+            "modelValues": "Valores por modelo",
+            "value": "Valor",
+            "program": "Programa",
+            "title": "Título",
+            "certificationDate": "Fecha de certificación",
+            "signatureDate": "Fecha de firma",
+            "sex": "Sexo",
+            "make": "Marca",
+            "vehicleType": "Tipo de vehículo",
+            "typeOfService": "Tipo de servicio",
+            "expeditionDate": "Fecha de expedición",
+            "hasRecords": "Tiene registros",
+            "truncated": "…recortado"
+        },
+        "resultValue": {
+            "unknown": "Sin determinar",
+            "none": "Ninguno",
+            "omitted": "No se muestra aquí",
+            "recordNotFound": "No se encontraron registros.",
+            "ownersDontMatch": "El documento consultado no coincide con el propietario registrado de esta placa.",
+            "noFines": "Sin multas registradas",
+            "noFinesUnconfirmed": "Sin multas en consulta por placa; paz y salvo no confirmado en esta consulta",
+            "noAgreements": "Sin acuerdos registrados",
+            "noClaimsHistory": "Sin historial registrado",
+            "noClaims": "Sin siniestros registrados",
+            "yes": "Sí",
+            "no": "No",
+            "expiredOrLast": "No (vencida o última registrada)",
+            "fieldsOmitted": "Se omitieron campos adicionales"
+        },
+        "reportPreviewTitle": "Vista previa del informe",
+        "generatedPdfTitle": "PDF generado",
+        "moveBlock": "Mover",
+        "unknownStep": "Paso desconocido"
     },
     "guestFeatureAuth": {
         "title": "Inicio de sesión obligatorio",
@@ -3984,7 +4266,18 @@
             "signalSpoof": "Posible fraude",
             "signalManualReview": "Revisión manual",
             "signalRegistryFailed": "Sin coincidencia oficial",
-            "signalScanFailed": "Escaneo fallido"
+            "signalScanFailed": "Escaneo fallido",
+            "failedReason": {
+                "document_number_is_not_extracted": "No se pudo leer el número del documento",
+                "document_sides_mismatch": "El frente y el reverso son de documentos distintos",
+                "document_liveness_failed": "El documento no parecía un original físico",
+                "document_type_not_detected": "No se reconoció el tipo de documento",
+                "existing_document_validation_with_document_number": "Otro registro ya usa este número de documento",
+                "image_is_required": "No llegó ninguna imagen al escáner",
+                "insecure_image_url": "No se pudo obtener la imagen",
+                "prompt_template_not_found": "Este documento no tiene plantilla de escaneo",
+                "reverify_document_mismatch": "El nuevo documento es de otra persona"
+            }
         }
     },
     "export": "Exportar",
@@ -4674,6 +4967,26 @@
             "backScan": "Reverso",
             "documentFace": "Retrato del documento",
             "documentLiveness": "Vivacidad del documento",
+            "barcode": {
+                "title": "Código de barras del reverso",
+                "attempts": "Intentos de lectura: {{count}}",
+                "unreadableWarning": "El registro se puede completar. No se pudo leer el código de barras del reverso, así que queda como advertencia.",
+                "mismatchLead": "El código de barras del reverso no coincide con el frente. El documento puede haber sido alterado.",
+                "verdict": {
+                    "confirmed": "Coincide con el frente",
+                    "mismatch": "Posible alteración",
+                    "unreadable": "Reverso no validado"
+                },
+                "field": {
+                    "fullName": "Nombre en el código",
+                    "documentNumber": "Número de documento",
+                    "dateOfBirth": "Fecha de nacimiento",
+                    "gender": "Sexo",
+                    "bloodType": "Tipo de sangre",
+                    "firstName": "Nombre",
+                    "lastName": "Apellido"
+                }
+            },
             "livenessPassed": "Aprobado",
             "livenessFailed": "Rechazado",
             "ocr": "Datos extraídos",
@@ -4726,13 +5039,16 @@
             "partialOcrHint": "El escaneo falló, pero estos campos se extrajeron. Si el número del documento está aquí con una etiqueta inesperada, el escaneo se puede recuperar.",
             "documentFailedReason": {
                 "document_number_is_not_extracted": "No se pudo leer el número del documento en el escaneo.",
+                "document_sides_mismatch": "El frente y el reverso son de documentos distintos: sus números de documento no coinciden.",
                 "document_type_not_detected": "No se pudo identificar el tipo de documento.",
                 "existing_document_validation_with_document_number": "Otro registro ya usa este número de documento.",
                 "image_is_required": "No llegó ninguna imagen al escáner.",
                 "insecure_image_url": "La imagen no se pudo obtener de forma segura.",
                 "prompt_template_not_found": "No hay plantilla de escaneo configurada para este documento.",
                 "scan_failed": "El escaneo falló.",
-                "unspecified": "El escaneo falló y no registró ningún motivo."
+                "unspecified": "El escaneo falló y no registró ningún motivo.",
+                "document_liveness_failed": "El documento no parecía un original físico.",
+                "reverify_document_mismatch": "El documento enviado para la reverificación no coincide con el que está en el registro."
             },
             "livenessBand": {
                 "nearMiss": "Apenas por debajo del mínimo: una persona real con una captura algo defectuosa, vale la pena reintentar.",
@@ -4941,7 +5257,12 @@
                 "documentCategoryUnknown": "No se pudo determinar la categoría del documento.",
                 "validationTimeout": "Tiempo de validación agotado.",
                 "manualReviewRequested": "Se solicitó revisión manual.",
-                "generic": "Motivo: {{reason}}."
+                "generic": "Motivo: {{reason}}.",
+                "typedNameMismatch": "El nombre escrito en el formulario es de una persona distinta a la del documento.",
+                "backgroundNotRun": "La verificación de antecedentes no tiene resultado, por eso el registro no pudo completarse solo.",
+                "backgroundIncomplete": "Solo respondieron {{answered}} de {{total}} fuentes de antecedentes, por eso el registro no pudo completarse solo.",
+                "backgroundRecordsFound": "La verificación de antecedentes encontró registros.",
+                "notRecorded": "Este registro no guardó ningún motivo. Revisa cada paso antes de decidir."
             },
             "overrideStatus": "Cambiar estado",
             "triage": {
@@ -5083,7 +5404,13 @@
                 "barcodeMismatch": "No coincide"
             },
             "checklist": {
-                "humanId": "HumanID"
+                "humanId": "HumanID",
+                "names": "Nombres",
+                "namesMismatch": "No coinciden",
+                "faceMatchScore": "Coincidencia facial {{score}}%",
+                "livenessScore": "Prueba de vida {{score}}%",
+                "humanIdFaceMismatch": "Emitido, el rostro no coincidió",
+                "background": "Verificación de antecedentes"
             },
             "humanIdCard": {
                 "title": "HumanID de Conocimiento Cero",
@@ -5096,7 +5423,45 @@
                 "metadataTitle": "Metadatos de Sesión",
                 "country": "País",
                 "document": "Documento",
-                "dangerZone": "Zona de peligro"
+                "dangerZone": "Zona de peligro",
+                "byReviewer": "Decidido por un revisor",
+                "headline": {
+                    "completed": "Completado",
+                    "completedFace": "Completado, pero el rostro no coincidió",
+                    "completedNames": "Completado, pero los nombres no coinciden",
+                    "completedFaceAndNames": "Completado, pero el rostro y los nombres no coinciden",
+                    "completedCheck": "Completado, pero hay un paso por revisar",
+                    "completedNoKyc": "Completado sin verificar la identidad",
+                    "review": "Necesita tu decisión",
+                    "failed": "Fallido",
+                    "failedFace": "Fallido: el rostro no coincidió",
+                    "failedDocument": "Falló en el documento",
+                    "failedSelfie": "Falló en la selfie",
+                    "expired": "Expiró antes de terminar",
+                    "inProgress": "Aún en curso"
+                }
+            },
+            "backgroundCheck": {
+                "title": "Verificación de antecedentes",
+                "summary": {
+                    "clean": "No se encontraron registros.",
+                    "found": "Se encontraron registros. Léelos en la Vista de desarrollador antes de decidir.",
+                    "incomplete": "Al menos una fuente no respondió, por eso este resultado no es definitivo.",
+                    "notRun": "La verificación de antecedentes no tiene resultado.",
+                    "possibleMatch": "Una lista internacional tiene a alguien con este nombre. Léelo en la Vista de desarrollador antes de decidir."
+                },
+                "group": {
+                    "local": "Registros locales",
+                    "world": "Listas internacionales"
+                },
+                "answered": "Respondieron {{answered}} de {{total}} fuentes",
+                "result": {
+                    "clean": "Sin hallazgos",
+                    "found": "Registros encontrados",
+                    "possibleMatch": "Posible coincidencia por nombre",
+                    "incomplete": "Incompleta",
+                    "notRun": "Sin resultado"
+                }
             }
         },
         "setup": {
@@ -10426,11 +10791,9 @@
             "title": "Demostraciones",
             "metaTitle": "Panel de demos",
             "metaDescription": "Autenticación anclada a la presencia humana. Ejecuta en el navegador las demos en vivo de Verifik para coincidencia facial, vida y HumanID.",
-            "heroEyebrow": "Biometría · Demos en vivo",
-            "heroTitle": "Biometría sin galerías · HumanID y Comparación 1:1",
-            "heroBody": "Ejecuta pruebas de vida 3D, credenciales HumanID cifradas y comparación facial 1:1 en el navegador sin almacenar galerías centrales de rostros.",
-            "traditionalEyebrow": "Verifik · HumanAuthn y Motor Biométrico",
-            "traditionalTitle": "Verificación facial y HumanID",
+            "heroEyebrow": "HumanID · Demos en vivo",
+            "heroTitle": "Mira HumanID en acción",
+            "heroBody": "Crea un HumanID con un rostro en vivo, ábrelo con ese mismo rostro y comprueba que las personas y los documentos son reales. Sin una base central de rostros.",
             "decentralizedEyebrow": "HumanAuthn · HumanID · v4",
             "decentralizedTitle": "Biometría descentralizada · HumanAuthn",
             "decentralizedVersion": "v4",
@@ -10442,12 +10805,13 @@
             "pillSoc2": "Listo para SOC 2",
             "demoCta": "Ejecutar demo",
             "sections": {
-                "humanAuthn": "HumanID y Prueba de vida",
+                "humanId": "HumanID",
+                "presence": "Prueba de vida y documentos",
+                "gallery": "Colecciones de rostros",
                 "enroll": "Registro",
-                "manage": "Gestión",
                 "search": "Búsqueda",
                 "detection": "Detección",
-                "comparison": "Comparación facial 1:1 y Detección"
+                "manage": "Gestión"
             },
             "demos": {
                 "create-collection": {
@@ -10520,6 +10884,11 @@
                     "title": "Detección de vida",
                     "description": "Demuestra que hay una persona real frente a la cámara, no una foto, máscara o reproducción."
                 },
+                "document-liveness": {
+                    "badge": "Nuevo",
+                    "title": "Escanear un documento",
+                    "description": "Escanea un documento con la cámara y descubre si es auténtico, una copia, una pantalla o una imagen editada."
+                },
                 "humanid-create": {
                     "badge": "Cifrar",
                     "title": "Crear HumanID",
@@ -10545,6 +10914,11 @@
                     "title": "HumanID",
                     "description": "Captura un rostro en vivo y autentícate con una prueba HumanID descentralizada. No se requiere base de datos facial central."
                 }
+            },
+            "sectionHelp": {
+                "humanId": "Convierte un rostro en vivo en una identidad cifrada. Luego ábrela, compártela como código QR o lee sus datos públicos.",
+                "presence": "Comprueba que la persona y el documento frente a la cámara son reales.",
+                "gallery": "Para proyectos que guardan personas registradas y buscan entre ellas. HumanID no necesita nada de esto."
             }
         },
         "common": {
@@ -11668,6 +12042,164 @@
                 }
             }
         },
+        "documentLiveness": {
+            "eyebrow": "Prueba de vida de documentos",
+            "title": "Escanear un documento",
+            "subtitle": "Escanea una identificación con tu cámara. Comprueba si es un documento físico real, lee sus datos y verifica que el frente y el reverso sean del mismo documento.",
+            "stepScan": "Escaneo",
+            "stepResult": "Resultado",
+            "scanHelp": "Mantén el documento dentro del marco. La foto se toma automáticamente.",
+            "reviewTitle": "¿La foto es clara?",
+            "reviewHelp": "Revisa que el documento se vea completo y se lea bien.",
+            "methodAria": "Cómo agregar el documento",
+            "tabCamera": "Cámara",
+            "tabUpload": "Subir",
+            "uploadTitle": "Elige una foto del documento",
+            "uploadHint": "JPEG, PNG o WebP",
+            "photoAlt": "Foto del documento",
+            "processing": "Revisando el documento…",
+            "retake": "Repetir foto",
+            "check": "Revisar documento",
+            "retry": "Intentar de nuevo",
+            "scanAnother": "Escanear otro",
+            "foolTitle": "Intenta engañarlo",
+            "foolHelp": "Prueba primero con un documento real y luego con uno de estos.",
+            "billingNote": "La prueba de vida se hace sobre el frente, con las cuatro comprobaciones, y se cobra una vez por documento. Leer los datos y comparar el código de barras son solicitudes aparte. El escaneo se guarda con los escaneos de tu cuenta.",
+            "fool": {
+                "screen": "Escanea el documento desde la pantalla de un teléfono o computador.",
+                "print": "Escanea una fotocopia o una impresión a color.",
+                "portrait": "Cubre el retrato con otra foto.",
+                "edit": "Sube una foto con un nombre o una fecha editados."
+            },
+            "camera": {
+                "fitDocument": "Ajusta el documento dentro del marco",
+                "moreLight": "Busca más luz",
+                "avoidGlare": "Inclina el documento para evitar el reflejo",
+                "holdStill": "No te muevas…",
+                "focusDocument": "Espera a que la cámara enfoque",
+                "takePhoto": "Tomar foto",
+                "photoTaken": "Foto tomada",
+                "starting": "Iniciando la cámara…",
+                "blocked": "La cámara está bloqueada",
+                "blockedHint": "Permite el acceso a la cámara en tu navegador o sube una foto.",
+                "tryAgain": "Intentar de nuevo"
+            },
+            "errors": {
+                "title": "La revisión no terminó",
+                "failed": "No pudimos revisar este documento. Inténtalo de nuevo en un momento.",
+                "credits": "No tienes créditos suficientes para esta revisión.",
+                "unreadable": "No pudimos abrir ese archivo. Usa una foto JPEG, PNG o WebP.",
+                "wrongDocumentTitle": "Este no es el documento que elegiste",
+                "wrongDocument": "Elegiste {{document}}, pero la foto muestra otro documento, por eso no pudimos leerlo. Elige el documento que tienes o escanea el que elegiste.",
+                "noNumberTitle": "No pudimos leer el número del documento",
+                "noNumber": "Toma de nuevo el frente con el documento completo dentro del marco, nítido y sin reflejos.",
+                "chooseDocument": "Elegir otro documento",
+                "scanAgain": "Escanear de nuevo",
+                "code": "Respuesta del servicio: {{code}}"
+            },
+            "relatedDocs": {
+                "0": {
+                    "title": "Prueba de vida de documentos",
+                    "description": "Qué buscan las cuatro revisiones y cuándo usarlas.",
+                    "badge": "Guía"
+                },
+                "1": {
+                    "title": "Puntajes y análisis forense",
+                    "description": "Cómo leer los puntajes, la sensibilidad y la recomendación.",
+                    "badge": "Guía"
+                },
+                "2": {
+                    "title": "Crear una prueba de vida de documento",
+                    "description": "Envía la foto de un documento y recibe el resultado desde la API.",
+                    "badge": "POST"
+                }
+            },
+            "scanFrontTitle": "Escanea el frente",
+            "scanBackTitle": "Escanea el reverso",
+            "front": "Frente",
+            "back": "Reverso",
+            "reviewTitleBoth": "¿Las dos fotos son claras?",
+            "addBack": "Agregar el reverso",
+            "skipBack": "Continuar sin el reverso",
+            "checkBoth": "Revisar ambos lados",
+            "keepPhoto": "Conservar la foto que tengo",
+            "retakeBack": "Repetir el reverso",
+            "sides": {
+                "eyebrow": "Frente y reverso",
+                "field": "Campo",
+                "barcode": "Código de barras",
+                "differs": "diferente",
+                "match": {
+                    "title": "El frente y el reverso coinciden",
+                    "help": "El código de barras del reverso tiene los mismos datos que el frente.",
+                    "helpMrz": "Las líneas de letras y números del reverso tienen el mismo nombre y fecha de nacimiento que el frente."
+                },
+                "mismatch": {
+                    "title": "El frente y el reverso no coinciden",
+                    "help": "El código de barras del reverso tiene otros datos. Son dos documentos, o el frente fue alterado.",
+                    "helpMrz": "Las líneas de letras y números del reverso tienen otro nombre u otra fecha de nacimiento. Son dos documentos, o el frente fue alterado."
+                },
+                "unreadable": {
+                    "title": "No pudimos leer el código de barras",
+                    "help": "Repite el reverso con el código de barras nítido, completo y sin reflejos.",
+                    "helpMrz": "Repite la foto del reverso con las tres líneas de letras y números de la parte inferior nítidas, completas y sin reflejos.",
+                    "titleMrz": "No pudimos leer las líneas del reverso"
+                },
+                "unsupported": {
+                    "title": "No se compara en este documento",
+                    "help": "El frente y el reverso se comparan en cédulas colombianas, con el código de barras, y en credenciales INE de México, con las líneas de letras y números del reverso."
+                },
+                "noBack": {
+                    "title": "No se agregó el reverso",
+                    "help": "Agrega el reverso para compararlo con el frente."
+                },
+                "failed": {
+                    "title": "La comparación no terminó",
+                    "help": "Necesitamos los datos del frente y el código de barras para compararlos."
+                },
+                "mrz": "Reverso",
+                "male": "Hombre",
+                "female": "Mujer"
+            },
+            "data": {
+                "eyebrow": "Lectura",
+                "title": "Datos leídos del documento",
+                "empty": "No pudimos leer los datos de este documento.",
+                "wrongDocument": "Este no parece el documento que elegiste ({{document}}). Revisa los datos de abajo."
+            },
+            "fields": {
+                "fullName": "Nombre completo",
+                "firstName": "Nombres",
+                "lastName": "Apellidos",
+                "documentNumber": "Número de documento",
+                "dateOfBirth": "Fecha de nacimiento",
+                "gender": "Sexo",
+                "nationality": "Nacionalidad",
+                "country": "País",
+                "expirationDate": "Vence",
+                "issueDate": "Expedido",
+                "bloodType": "Tipo de sangre"
+            },
+            "stepDocument": "Documento",
+            "choose": {
+                "title": "¿Qué documento vas a escanear?",
+                "help": "Elígelo para leerlo con la plantilla correcta.",
+                "loading": "Cargando los documentos…",
+                "country": "País",
+                "countryPlaceholder": "Elige un país",
+                "documents": "Documentos",
+                "other": "Mi documento no está en la lista",
+                "otherHelp": "Lo leeremos sin plantilla.",
+                "otherChosen": "Otro documento",
+                "change": "Cambiar",
+                "kind": {
+                    "government_id": "Documento de identidad",
+                    "passport": "Pasaporte",
+                    "license": "Licencia de conducción"
+                },
+                "continue": "Continuar"
+            }
+        },
         "humanidCreate": {
             "headerTitle": "Crear HumanID",
             "apiRefSummary": "Referencia API: Crear HumanID",
@@ -12326,7 +12858,25 @@
         "endpointNoFieldsRequired": "Este paso no requiere columnas.",
         "stepIncompatibleTitle": "Algunas filas omitirán pasos al ejecutarse",
         "stepIncompatibleWarning": "Fila {{row}}: {{message}}",
-        "stepIncompatibleDetail": "\"{{value}}\" para {{field}} no es compatible con {{step}} (permitidos: {{allowed}}). Ese paso se omitirá al ejecutar el lote."
+        "stepIncompatibleDetail": "\"{{value}}\" para {{field}} no es compatible con {{step}} (permitidos: {{allowed}}). Ese paso se omitirá al ejecutar el lote.",
+        "showingFirstRows": "Mostrando las primeras {{shown}} de {{total}} filas",
+        "emptyCell": "(vacío)",
+        "requiredButEmpty": "\"{{field}}\" es obligatorio y está vacío",
+        "errorParseFile": "No se pudo procesar el archivo.",
+        "errorReadFile": "No se pudo leer el archivo.",
+        "errorReadExcel": "No se pudo leer el archivo de Excel.",
+        "errorUnsupportedFormat": "Formato de archivo no admitido: .{{extension}}",
+        "errorCsvNeedsRows": "El CSV debe tener una fila de encabezados y al menos una fila de datos.",
+        "errorCsvHeader": "La fila de encabezados del CSV está vacía o no es válida.",
+        "errorCsvNoData": "El CSV no tiene filas de datos. Quita las filas vacías al inicio o al final, o completa al menos una fila.",
+        "errorParseCsv": "No se pudo procesar el archivo CSV.",
+        "errorNoSheets": "El libro no tiene hojas.",
+        "errorExcelNeedsRows": "El Excel debe tener una fila de encabezados y al menos una fila de datos.",
+        "errorExcelHeader": "La fila de encabezados del Excel está vacía o no es válida.",
+        "errorExcelNoData": "El Excel no tiene filas de datos. Quita las filas vacías o completa al menos una fila de datos.",
+        "errorJsonlEmpty": "El archivo JSONL está vacío.",
+        "errorJsonlNoData": "El JSONL no tiene filas de datos. Quita las líneas vacías o incluye al menos un objeto con al menos un valor.",
+        "errorParseJsonl": "No se pudo procesar el archivo JSONL. Verifica que cada línea sea un JSON válido."
     },
     "batchTutorial": {
         "stepOf": "Paso {{current}} de {{total}}",
@@ -13790,7 +14340,16 @@
         "selectedBlockTitle": "Bloque seleccionado",
         "blockEyebrowPlaceholder": "Etiqueta opcional solo para este bloque...",
         "globalOffHint": "desactivado globalmente arriba",
-        "languagePt": "Português"
+        "languagePt": "Português",
+        "editHint": {
+            "brand": "Doble clic para editar marca",
+            "legal": "Doble clic para editar nota legal",
+            "eyebrow": "Doble clic para editar antetítulo",
+            "title": "Doble clic para editar título",
+            "headline": "Doble clic para editar titular",
+            "header": "Doble clic para editar encabezado",
+            "decision": "Doble clic para editar titular de decisión"
+        }
     },
     "smartLinks": {
         "badge": "Enlace de Verificación",
@@ -14515,6 +15074,25 @@
         "accentColor": "Color de acento",
         "contactEmail": "Correo de contacto",
         "contactWhatsapp": "WhatsApp / teléfono",
+        "designTitle": "Diseño del reporte",
+        "designs": {
+            "classic": {
+                "name": "Clásico",
+                "hint": "Una tabla con todas las fuentes"
+            },
+            "visual": {
+                "name": "Visual",
+                "hint": "Cifras, colores y tarjetas"
+            },
+            "score": {
+                "name": "Puntaje",
+                "hint": "Un puntaje primero y los datos en tablas"
+            },
+            "dossier": {
+                "name": "Anterior",
+                "hint": "El diseño que tenías antes"
+            }
+        },
         "includeTrustScore": "Incluir resumen de Trust Score",
         "insufficientCredits": "Saldo insuficiente: tienes ${{balance}} USD y necesitas ${{required}} USD para generar este informe con marca blanca.",
         "addCredits": "Agregar créditos",
@@ -14579,13 +15157,38 @@
             "project": "Proyecto / Tipo",
             "sla": "Espera / SLA",
             "submitted": "Enviado",
-            "action": "Acción"
+            "action": "Acción",
+            "reason": "Por qué necesita revisión"
         },
         "bar": {
             "back": "Volver a la cola de revisión",
             "position": "{{current}} de {{total}}",
             "prev": "Anterior",
             "next": "Siguiente"
+        },
+        "showing": "Mostrando {{shown}} de {{total}}, los más antiguos primero",
+        "searchScope": "{{shown}} encontrados entre los {{loaded}} casos cargados",
+        "loadMore": "Cargar más",
+        "loadingMore": "Cargando…",
+        "moreReasons": "+{{count}} más",
+        "emptyLoadedTitle": "Nada entre los casos cargados hasta ahora",
+        "reason": {
+            "staleThreshold": "Comparación facial con un mínimo antiguo",
+            "faceCompareFailed": "Rostro {{score}}%, requiere {{threshold}}%",
+            "compareNoDocumentFace": "El documento no tiene retrato",
+            "compareNotRun": "La comparación facial no se ejecutó",
+            "livenessFailed": "Vivacidad {{score}}%, requiere {{threshold}}%",
+            "namesMismatch": "Coincidencia de nombre de solo {{score}}%",
+            "documentUnverified": "El documento necesita revisión",
+            "documentCategoryUnknown": "Tipo de documento desconocido",
+            "validationTimeout": "La validación tardó demasiado",
+            "manualReviewRequested": "Se pidió una revisión manual",
+            "generic": "{{reason}}",
+            "typedNameMismatch": "El nombre escrito es de otra persona",
+            "backgroundNotRun": "Antecedentes sin resultado",
+            "backgroundIncomplete": "Antecedentes: respondieron {{answered}} de {{total}}",
+            "backgroundRecordsFound": "Antecedentes con registros",
+            "notRecorded": "Sin motivo guardado"
         }
     },
     "pricingPage": {
@@ -14752,7 +15355,9 @@
             "payg": "Pago por uso",
             "off": "{{percent}}% menos",
             "listPrice": "Precio de lista",
-            "footnote": "Precios en USD. Smart Starter usa los precios de pago por uso. Los inicios de sesión en sandbox y en demos son gratis."
+            "footnote": "Precios en USD. Smart Starter usa los precios de pago por uso. Los inicios de sesión en sandbox y en demos son gratis.",
+            "colMonthlyFee": "Cuota mensual",
+            "viewFullRates": "Ver tabla completa de tarifas"
         },
         "headline": {
             "freePeople": "{{people}} personas al mes gratis en SmartAccess, en todos los planes",
@@ -14763,6 +15368,107 @@
             "perCheck": "por verificación",
             "freePeople": "personas gratis/mes en SmartAccess",
             "extraPeople": "luego {{price}} cada una"
+        },
+        "calculator": {
+            "tierLabel": "Estimar con plan",
+            "peopleLabel": "Personas activas / mes",
+            "checksLabel": "Verificaciones HumanID / persona",
+            "tieBadge": "Empate",
+            "mauWaived": "MAU extra exonerado (ahorras {{amount}}/mes)",
+            "mauAdded": "+{{extra}} MAU extra ({{amount}}/mes)",
+            "perCheckSavingsNote": "Aquí, por verificación ahorra {{amount}} al mes. Ambas cuestan lo mismo con {{equalAt}} verificaciones por persona al mes, y por usuario activo es más barato desde la verificación {{cheaperFrom}}, en todos los planes.",
+            "tieNote": "Ambas opciones cuestan lo mismo con {{equalAt}} verificaciones por persona al mes (dentro del cupo gratis). Por usuario activo es más barato desde la verificación {{cheaperFrom}}, o antes si aplica MAU extra.",
+            "passwordlessLine": "Solo passkeys, enlaces mágicos o SSO ({{people}} personas): {{amount}}/mes",
+            "autoBadge": "Auto",
+            "autoEnable": "Elegir mejor plan",
+            "autoSwitched": "Ajustado automáticamente a {{plan}}: el menor total mensual para este volumen.",
+            "upgradePrompt": "{{plan}} ahorra {{amount}}/mes con este volumen.",
+            "switchAction": "Cambiar",
+            "planCommitNote": "Incluye {{amount}}/mes en créditos utilizables."
+        },
+        "explainer": {
+            "heading": "Cómo se facturan los usuarios activos",
+            "mauTitle": "1. MAU sin contraseña",
+            "mauBody": "Cada persona única que inicia sesión con passkey, enlace mágico, OIDC o TOTP. Gratis hasta {{people}}/mes en todos los planes; luego {{price}}/persona/mes.",
+            "activeUserTitle": "2. HumanID Usuario Activo",
+            "activeUserBody": "{{price}}/persona/mes con verificaciones HumanID ilimitadas ese mes calendario. Exonera automáticamente el cargo de MAU extra de SmartAccess para esa persona.",
+            "perCheckTitle": "3. HumanID por verificación",
+            "perCheckBody": "{{price}} por verificación completada. Conviene cuando verifican una o dos veces al mes; empata con Usuario Activo en {{equalAt}} verificaciones."
+        },
+        "scenarios": {
+            "title": "Punto de equilibrio con {{people}} personas/mes ({{plan}})",
+            "checksHeader": "Checks / persona",
+            "bestHeader": "Mejor opción",
+            "winnerActive": "Usuario Activo",
+            "winnerPerCheck": "Por verificación",
+            "winnerTie": "Empate"
         }
+    },
+    "readyBlocks": {
+        "menu": "Bloques del informe",
+        "menuHint": "Agregar un bloque ya hecho: resumen, puntaje, temas, fuentes o código de verificación",
+        "olderSheet": "Esta plantilla se hizo con el editor anterior. Crea una plantilla nueva para usar estos bloques.",
+        "kind": {
+            "findings": "Resumen y puntos por revisar",
+            "score": "Puntaje",
+            "themeCards": "Resultado por tema",
+            "sourceTables": "Resultado de cada fuente",
+            "idCheck": "Documento escaneado",
+            "verification": "Código de verificación con QR"
+        },
+        "loading": "Cargando bloque…",
+        "failed": "No se pudo mostrar este bloque.",
+        "fill": "Fondo del bloque",
+        "accent": "Color de acento",
+        "title": "Título del bloque",
+        "flag": {
+            "showTitle": "Título",
+            "showDetails": "Detalles",
+            "showMeaning": "Qué significa",
+            "showQr": "QR"
+        },
+        "flagHint": {
+            "showTitle": "Mostrar el título del bloque",
+            "showDetails": "Mostrar los datos que entregó cada fuente",
+            "showMeaning": "Explicar qué significa cada punto",
+            "showQr": "Mostrar el código QR junto al código"
+        },
+        "gauge": "Medidor",
+        "gaugeHint": "Mostrar el puntaje con medidor o solo con el número",
+        "columns": "Columnas",
+        "columnsHint": "Tarjetas por fila"
+    },
+    "quickValidate": {
+        "autoFilled": "Completado automáticamente",
+        "autoFilledShort": "Automático",
+        "badgeDefault": "Predeterminado: {{value}}",
+        "badgeFromStep": "Automático desde Paso {{step}}",
+        "badgeFromSteps": "Automático desde Paso {{step}} (respaldo Paso {{fallback}})",
+        "badgeFromPrior": "Automático desde paso anterior",
+        "selectOption": "Selecciona una opción para {{label}}.",
+        "enterToContinue": "Ingresa {{label}} para continuar.",
+        "selectPlaceholder": "Selecciona una opción...",
+        "example": "Ej. {{value}}",
+        "datePlaceholder": "DD/MM/AAAA",
+        "field": {
+            "documentType": "Tipo de documento",
+            "documentNumber": "Número de documento",
+            "plate": "Placa del vehículo",
+            "vin": "VIN / Número de chasis",
+            "fullName": "Nombre completo",
+            "firstSurname": "Primer apellido",
+            "date": "Fecha de expedición (DD/MM/AAAA)",
+            "dateOfBirth": "Fecha de nacimiento",
+            "expirationDate": "Fecha de expiración",
+            "city": "Ciudad"
+        },
+        "fieldCountOne": "{{count}} campo",
+        "fieldCountMany": "{{count}} campos",
+        "summaryAuto": "{{steps}} consultas · Solo ingresas {{fields}} — {{auto}} parámetros se completan automáticamente desde pasos previos.",
+        "summary": "{{steps}} consultas · Ingresas {{fields}}.",
+        "allCompatible": "Los {{count}} pasos son compatibles con {{documentType}}",
+        "someSkipped": "{{ok}} pasos se ejecutarán y {{skipped}} se omitirán con {{documentType}}",
+        "viewStepDetails": "Ver detalle por paso",
+        "defaultBatchName": "Validación rápida"
     }
 }

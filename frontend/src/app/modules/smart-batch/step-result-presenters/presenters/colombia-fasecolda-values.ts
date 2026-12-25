@@ -5,7 +5,7 @@ import {
 import type { ReportTableModel } from '../../colombia-vehicle-report/colombia-vehicle-report.types';
 import {
     filterValueModelByYear,
-    formatCop,
+    formatFasecoldaCop,
 } from '../../colombia-vehicle-report/colombia-vehicle-report.utils';
 import type { StepResultPresenter } from '../registry';
 
@@ -30,7 +30,7 @@ export const presentColombiaFasecoldaValues: StepResultPresenter = (data) => {
         row('Línea 1', o.line1),
         row('Línea 2', o.line2),
         row('Línea 3', o.line3),
-        row('BCPP', formatCop(o.bcpp)),
+        row('BCPP', formatFasecoldaCop(o.bcpp)),
         row('Transmisión', o.transmission),
         row('Frenos', o.brakes),
     ];
@@ -45,7 +45,7 @@ export const presentColombiaFasecoldaValues: StepResultPresenter = (data) => {
         const v = vm as Record<string, unknown>;
         rows.push({
             label: stepDisplayLabelFromSegments(['Valor', String(i + 1)]),
-            value: `${v.estado} ${v.modelo}: ${formatCop(v.valor)}`,
+            value: `${v.estado} ${v.modelo}: ${formatFasecoldaCop(v.valor)}`,
         });
     });
 
@@ -72,7 +72,7 @@ export const extractColombiaFasecoldaValuesTables = (data: unknown): ReportTable
                 return {
                     modelo: String(v.modelo ?? '—'),
                     estado: String(v.estado ?? '—'),
-                    valor: formatCop(v.valor),
+                    valor: formatFasecoldaCop(v.valor),
                 };
             }),
         },

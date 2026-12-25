@@ -13,10 +13,14 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import {
+    isPostmanEndpointsIoLoaded,
+    loadPostmanEndpointsIo,
+} from '../../../../../../postman/postman-endpoints-io.store';
 import { FuseHighlightService } from '../../../../../../../../@fuse/components/highlight/highlight.service';
 import {
-    DEFAULT_ENROLL_LOOKUP_DISCOUNT_PERCENT,
-    discountedOveragePrice,
+    enrollLookupListPrice,
+    enrollLookupPrice,
 } from '../../../../legacy-quota/smart-enroll-usage.util';
 import {
     CriminalCheckCodeExample,
@@ -67,9 +71,21 @@ export class CriminalCheckDetailDialogComponent {
     readonly copiedKey = signal<string | null>(null);
     readonly isSelected = signal<boolean>(this.data?.isSelected ?? false);
 
-    readonly detail = signal<CriminalCheckDetail | null>(
-        getCriminalCheckEndpointDetail(this.data.check.value, this._transloco.getActiveLang())
-    );
+    readonly detail = signal<CriminalCheckDetail | null>(this._readDetail());
+
+    constructor() {
+        // The endpoint catalog downloads on demand; fill the dialog in once it arrives.
+        if (!isPostmanEndpointsIoLoaded()) {
+            void loadPostmanEndpointsIo().then(() => this.detail.set(this._readDetail()));
+        }
+    }
+
+    private _readDetail(): CriminalCheckDetail | null {
+        return getCriminalCheckEndpointDetail(
+            this.data.check.value,
+            this._transloco.getActiveLang()
+        );
+    }
 
     readonly localizedOverview = computed(() => {
         const d = this.detail();
@@ -81,17 +97,20 @@ export class CriminalCheckDetailDialogComponent {
     });
 
     readonly listPrice = computed<number | null>(() => {
-        return this.detail()?.price ?? null;
-    });
-
-    readonly discountPercent = computed<number>(() => {
-        return DEFAULT_ENROLL_LOOKUP_DISCOUNT_PERCENT;
+        const price = this.detail()?.price;
+        return price == null ? null : enrollLookupListPrice(this.data.check.value, price);
     });
 
     readonly smartEnrollPrice = computed<number | null>(() => {
         const list = this.listPrice();
         if (list == null) return null;
-        return discountedOveragePrice(list, this.discountPercent());
+        return enrollLookupPrice(this.data.check.value, list);
+    });
+
+    readonly discountPercent = computed<number>(() => {
+        const list = this.listPrice();
+        const price = this.smartEnrollPrice();
+        return list && price != null ? Math.round((1 - price / list) * 100) : 0;
     });
 
     readonly paramsList = computed<CriminalCheckParam[]>(() => {
