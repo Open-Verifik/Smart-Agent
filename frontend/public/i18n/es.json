@@ -4667,6 +4667,26 @@
             "backScan": "Reverso",
             "documentFace": "Retrato del documento",
             "documentLiveness": "Vivacidad del documento",
+            "barcode": {
+                "title": "Código de barras del reverso",
+                "attempts": "Intentos de lectura: {{count}}",
+                "unreadableWarning": "El registro se puede completar. No se pudo leer el código de barras del reverso, así que queda como advertencia.",
+                "mismatchLead": "El código de barras del reverso no coincide con el frente. El documento puede haber sido alterado.",
+                "verdict": {
+                    "confirmed": "Coincide con el frente",
+                    "mismatch": "Posible alteración",
+                    "unreadable": "Reverso no validado"
+                },
+                "field": {
+                    "fullName": "Nombre en el código",
+                    "documentNumber": "Número de documento",
+                    "dateOfBirth": "Fecha de nacimiento",
+                    "gender": "Sexo",
+                    "bloodType": "Tipo de sangre",
+                    "firstName": "Nombre",
+                    "lastName": "Apellido"
+                }
+            },
             "livenessPassed": "Aprobado",
             "livenessFailed": "Rechazado",
             "ocr": "Datos extraídos",
