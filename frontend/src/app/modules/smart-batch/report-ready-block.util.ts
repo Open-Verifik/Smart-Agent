@@ -54,6 +54,7 @@ export function hasReadyBlocks(sections: ReportSection[] | null | undefined): bo
 
 /** Ids travel inside a comment in the sheet sent to print, so they keep to letters, digits, `_` and `-`. */
 const SAFE_ID = /^[A-Za-z0-9_-]{1,120}$/;
+const UNSAFE_OBJECT_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 export function newReadyBlockId(kind: ReadyBlockKind, seed: number = Date.now()): string {
     return `bloque-${kind}-${seed}-${Math.random().toString(36).slice(2, 7)}`;
@@ -197,10 +198,17 @@ export function sanitizeReadyBlockUnits(blocks: unknown): Record<string, string[
     if (!blocks || typeof blocks !== 'object') return {};
     const units: Record<string, string[]> = {};
     for (const [id, pieces] of Object.entries(blocks as Record<string, unknown>)) {
-        if (!SAFE_ID.test(id) || !Array.isArray(pieces)) continue;
+        if (!SAFE_ID.test(id) || UNSAFE_OBJECT_KEYS.has(id) || !Array.isArray(pieces)) continue;
         units[id] = pieces.filter((piece): piece is string => typeof piece === 'string').map(sanitizeReadyBlockHtml).filter(Boolean);
     }
     return units;
+}
+
+/** Own-property lookup so ids like `toString` or `constructor` never resolve to Object.prototype members. */
+export function readyBlockUnitsFor(blocks: Record<string, string[]> | null | undefined, id: string): string[] | undefined {
+    if (!blocks || !Object.prototype.hasOwnProperty.call(blocks, id)) return undefined;
+    const units = blocks[id];
+    return Array.isArray(units) ? units : undefined;
 }
 
 /** The pieces of a block that one sheet shows. */

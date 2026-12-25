@@ -57,7 +57,14 @@ import {
     SmartReportTemplate,
     templateLayerZ,
 } from '../smart-report.service';
-import { hasReadyBlocks, isReadyBlock, markReadyBlocksForPrint, readyBlocksRequest, readyBlockWindow } from '../report-ready-block.util';
+import {
+    hasReadyBlocks,
+    isReadyBlock,
+    markReadyBlocksForPrint,
+    readyBlocksRequest,
+    readyBlockUnitsFor,
+    readyBlockWindow,
+} from '../report-ready-block.util';
 import { HEADER_LOGO_BAND_TOP, HEADER_LOGO_INSET, companyLogoBand, fitHeaderLogoSize, headerLogoAlignAt, headerLogoBandHeight, placeCompanyLogos, PlacedHeaderLogo } from '../header-logos.util';
 import {
     chunkLayoutSheetItems,
@@ -3142,12 +3149,12 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
     }
 
     readyBlockCount(section: ReportSection): number {
-        return this._readyUnits()[section.id]?.length ?? 0;
+        return readyBlockUnitsFor(this._readyUnits(), section.id)?.length ?? 0;
     }
 
     /** The pieces of a block that belong on this sheet, as one trusted fragment. */
     readyBlockHtml(section: ReportSection, pageIndex?: number): SafeHtml | null {
-        const units = this._readyUnits()[section.id];
+        const units = readyBlockUnitsFor(this._readyUnits(), section.id);
         if (!units?.length) return null;
         const window = this.flowRowWindow(section.id, pageIndex);
         const key = `${section.id}:${window?.start ?? 0}:${window?.end ?? -1}`;
@@ -6474,11 +6481,9 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         if (this._readyBlocksStale || blocks === 'loading' || blocks === 'failed') return null;
 
         const { width: pageWidthMm, height: pageHeightMm } = this.paperSizeMm();
-        const sheets = papers
-            .map((paper) => this._printSheetMarkup(paper, pageWidthMm, pageHeightMm))
-            .filter(Boolean);
+        const sheets = papers.map((paper) => this._printSheetMarkup(paper, pageWidthMm, pageHeightMm));
 
-        if (!sheets.length) return null;
+        if (!sheets.length || sheets.some((sheet) => !sheet)) return null;
 
         const pageCount = sheets.length;
         const defaultFonts =
@@ -6509,7 +6514,7 @@ html,body{margin:0;padding:0;width:${pageWidthMm}mm;height:${pageCount * pageHei
         this._inlineComputedStyles(paper, clone);
         clone.querySelectorAll('[data-print-hide],[data-overlay-handle]').forEach((node) => node.remove());
         this._stripPrintNoise(clone);
-        markReadyBlocksForPrint(clone);
+        if (!markReadyBlocksForPrint(clone)) return '';
         clone.querySelectorAll('[class*="ring-"]').forEach((node) => {
             (node as HTMLElement).style.boxShadow = 'none';
         });
