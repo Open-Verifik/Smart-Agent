@@ -25,6 +25,7 @@ import {
 } from './report-theme/report-theme.model';
 import type { ReportCustomFont, ReportFontWeight } from './report-fonts.util';
 import type { ReportValueRule } from './report-value-rules.util';
+import { withoutBrowserVehicleReport } from './server-composed-sample.util';
 import { readyBlocksLookKey, sanitizeReadyBlockUnits, type ReadyBlocksRequest } from './report-ready-block.util';
 
 export type ReportSectionType =
@@ -1232,7 +1233,7 @@ export class SmartReportService {
         const payload: Record<string, unknown> = {
             ...clean,
             ...(options?.language ? { language: options.language } : {}),
-            sampleData,
+            sampleData: withoutBrowserVehicleReport(sampleData),
             ...(options?.preview === false ? { preview: false } : {}),
         };
         return this._httpClient
@@ -1268,7 +1269,7 @@ export class SmartReportService {
                 structuredTheme: true,
             }),
             ...(resolvedLocale ? { language: resolvedLocale } : {}),
-            sampleData: ensureVerificationSample(sampleData, scoreSettings, resolvedLocale),
+            sampleData: ensureVerificationSample(withoutBrowserVehicleReport(sampleData), scoreSettings, resolvedLocale),
             ...(options?.preview === false ? { preview: false } : {}),
         };
         const execute = (body: Record<string, unknown>) =>
@@ -1342,7 +1343,10 @@ export class SmartReportService {
         const cached = this._readyBlocks;
         if (cached && cached.key === key && cached.row === request.sampleData) return cached.units;
         const units = this._httpClient
-            .post<{ data: { blocks: unknown } }>(`${environment.apiUrl}/v2/smart-report-templates/ready-blocks`, request)
+            .post<{ data: { blocks: unknown } }>(`${environment.apiUrl}/v2/smart-report-templates/ready-blocks`, {
+                ...request,
+                sampleData: withoutBrowserVehicleReport(request.sampleData),
+            })
             .pipe(
                 map((res) => sanitizeReadyBlockUnits(res.data?.blocks)),
                 catchError((error) => {
@@ -1395,7 +1399,7 @@ export class SmartReportService {
             language: options.language,
             printHtml: options.printHtml,
             sampleData: ensureVerificationSample(
-                options.sampleData,
+                withoutBrowserVehicleReport(options.sampleData),
                 options.scoreSettings,
                 extractReportThemeConfig(options.theme, options.themeTokens, options.scoreSettings).tokens.locale
             ),
@@ -1419,7 +1423,7 @@ export class SmartReportService {
             {
                 printHtml: body.printHtml,
                 ...(resolvedLocale ? { language: resolvedLocale } : {}),
-                sampleData: ensureVerificationSample(body.sampleData, body.scoreSettings, resolvedLocale),
+                sampleData: ensureVerificationSample(withoutBrowserVehicleReport(body.sampleData), body.scoreSettings, resolvedLocale),
                 ...verificationRequestFields(body),
             },
             { responseType: 'blob' }
