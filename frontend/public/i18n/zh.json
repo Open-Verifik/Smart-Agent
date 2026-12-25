@@ -15027,5 +15027,38 @@
             "winnerPerCheck": "按次计费",
             "winnerTie": "持平"
         }
+    },
+    "readyBlocks": {
+        "menu": "报告区块",
+        "menuHint": "添加现成区块：摘要、评分、主题、来源或验证码",
+        "olderSheet": "此模板由旧版编辑器创建。请新建模板以使用这些内容块。",
+        "kind": {
+            "findings": "摘要与需复核事项",
+            "score": "评分",
+            "themeCards": "按主题的结果",
+            "sourceTables": "各来源的结果",
+            "verification": "验证码（含二维码）"
+        },
+        "loading": "正在加载区块…",
+        "failed": "无法显示此区块。",
+        "fill": "区块背景",
+        "accent": "强调色",
+        "title": "区块标题",
+        "flag": {
+            "showTitle": "标题",
+            "showDetails": "详情",
+            "showMeaning": "含义",
+            "showQr": "二维码"
+        },
+        "flagHint": {
+            "showTitle": "显示区块标题",
+            "showDetails": "显示各来源返回的数据",
+            "showMeaning": "说明每一项的含义",
+            "showQr": "在验证码旁显示二维码"
+        },
+        "gauge": "仪表",
+        "gaugeHint": "以仪表显示评分，或仅显示数字",
+        "columns": "列数",
+        "columnsHint": "每行卡片数"
     }
 }

@@ -496,10 +496,10 @@
                         [class.opacity-90]="draggingSectionId() === section.id"
                         [class.selection-outline]="showsSectionOutline(section) && !flowContinuation(section, pageIndex)"
                         [class.selection-outline-tight]="hugsText(section)"
-                        [style.background-color]="isShapeSection(section) ? null : sectionFrameBackground(section)"
-                        [style.border]="isShapeSection(section) ? 'none' : sectionFrameBorder(section)"
-                        [style.border-radius.px]="isShapeSection(section) ? 0 : sectionFrameRadius(section)"
-                        [style.padding]="isShapeSection(section) ? '0' : sectionFramePadding(section)"
+                        [style.background-color]="paintsOwnBox(section) ? null : sectionFrameBackground(section)"
+                        [style.border]="paintsOwnBox(section) ? 'none' : sectionFrameBorder(section)"
+                        [style.border-radius.px]="paintsOwnBox(section) ? 0 : sectionFrameRadius(section)"
+                        [style.padding]="paintsOwnBox(section) ? '0' : sectionFramePadding(section)"
                         [style.--report-table-border]="richTableChrome(section).borderColor"
                         [style.--report-table-border-width]="richTableChrome(section).borderWidth + 'px'"
                         [style.--report-table-header-bg]="richTableChrome(section).headerBackground"
@@ -887,6 +887,25 @@
             [editable]="clickable() && !printCapture() && !thumbnailMode()"
             (inlineEdit)="themeInlineEdit.emit($event)"
         />
+    }
+    <!-- Ready-made block: the pieces the server draws, the same ones the PDF prints. -->
+    @if (isReadyBlock(section)) {
+        @if (readyBlockHtml(section, pageIndex); as blockHtml) {
+            <div
+                [attr.data-ready-block]="measure ? null : section.id"
+                [attr.data-ready-from]="flowRowWindow(section.id, pageIndex)?.start ?? 0"
+                [attr.data-ready-to]="flowRowWindow(section.id, pageIndex)?.end ?? -1"
+                [attr.data-ready-count]="readyBlockCount(section)"
+                [innerHTML]="blockHtml"
+            ></div>
+        } @else if (!flowContinuation(section, pageIndex)) {
+            <div
+                data-print-hide
+                class="flex h-full min-h-10 items-center justify-center rounded-lg border border-dashed border-gray-300 px-3 py-2 text-center text-xs text-gray-400"
+            >
+                {{ (readyBlocksState() === 'failed' ? 'readyBlocks.failed' : 'readyBlocks.loading') | transloco }}
+            </div>
+        }
     }
     @if (section.type === 'header') {
         <div
