@@ -5934,7 +5934,8 @@
                 "namesMismatch": "Don't match",
                 "faceMatchScore": "Face match {{score}}%",
                 "livenessScore": "Liveness {{score}}%",
-                "humanIdFaceMismatch": "Issued, face didn't match"
+                "humanIdFaceMismatch": "Issued, face didn't match",
+                "background": "Background check"
             },
             "humanIdCard": {
                 "title": "Zero-Knowledge HumanID",
@@ -5963,6 +5964,28 @@
                     "failedSelfie": "Failed at the selfie",
                     "expired": "Expired before finishing",
                     "inProgress": "Still in progress"
+                }
+            },
+            "backgroundCheck": {
+                "title": "Background check",
+                "summary": {
+                    "clean": "No records found.",
+                    "found": "Records were found. Read them in Dev view before you decide.",
+                    "incomplete": "At least one source has not answered, so this result is not final.",
+                    "notRun": "The background check has no result.",
+                    "possibleMatch": "An international list has someone with this name. Read it in Dev view before you decide."
+                },
+                "group": {
+                    "local": "Local records",
+                    "world": "International lists"
+                },
+                "answered": "{{answered}} of {{total}} sources answered",
+                "result": {
+                    "clean": "Nothing found",
+                    "found": "Records found",
+                    "possibleMatch": "Possible match by name",
+                    "incomplete": "Incomplete",
+                    "notRun": "No result"
                 }
             }
         },

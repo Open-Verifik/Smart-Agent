@@ -4800,7 +4800,8 @@
                 "namesMismatch": "不一致",
                 "faceMatchScore": "顔の一致 {{score}}%",
                 "livenessScore": "生体検知 {{score}}%",
-                "humanIdFaceMismatch": "発行済み、顔は不一致"
+                "humanIdFaceMismatch": "発行済み、顔は不一致",
+                "background": "バックグラウンドチェック"
             },
             "humanIdCard": {
                 "title": "ゼロ知識 HumanID",
@@ -4829,6 +4830,28 @@
                     "failedSelfie": "セルフィーのステップで失敗",
                     "expired": "完了前に期限切れ",
                     "inProgress": "進行中"
+                }
+            },
+            "backgroundCheck": {
+                "title": "バックグラウンドチェック",
+                "summary": {
+                    "clean": "記録は見つかりませんでした。",
+                    "found": "記録が見つかりました。判断する前に開発者ビューで確認してください。",
+                    "incomplete": "応答していない情報源があるため、この結果は確定ではありません。",
+                    "notRun": "バックグラウンドチェックの結果がありません。",
+                    "possibleMatch": "国際リストに同じ氏名の人物が載っています。判断する前に開発者ビューで確認してください。"
+                },
+                "group": {
+                    "local": "国内の記録",
+                    "world": "国際リスト"
+                },
+                "answered": "{{total}}件中{{answered}}件の情報源が応答",
+                "result": {
+                    "clean": "該当なし",
+                    "found": "記録あり",
+                    "possibleMatch": "氏名が一致する可能性あり",
+                    "incomplete": "未完了",
+                    "notRun": "結果なし"
                 }
             }
         },

@@ -4800,7 +4800,8 @@
                 "namesMismatch": "Não coincidem",
                 "faceMatchScore": "Correspondência facial {{score}}%",
                 "livenessScore": "Prova de vida {{score}}%",
-                "humanIdFaceMismatch": "Emitido, o rosto não coincidiu"
+                "humanIdFaceMismatch": "Emitido, o rosto não coincidiu",
+                "background": "Verificação de antecedentes"
             },
             "humanIdCard": {
                 "title": "HumanID de Conhecimento Zero",
@@ -4829,6 +4830,28 @@
                     "failedSelfie": "Falhou na selfie",
                     "expired": "Expirou antes de terminar",
                     "inProgress": "Ainda em andamento"
+                }
+            },
+            "backgroundCheck": {
+                "title": "Verificação de antecedentes",
+                "summary": {
+                    "clean": "Nenhum registro encontrado.",
+                    "found": "Registros foram encontrados. Leia-os na Visualização de dev antes de decidir.",
+                    "incomplete": "Pelo menos uma fonte não respondeu, então este resultado não é definitivo.",
+                    "notRun": "A verificação de antecedentes não tem resultado.",
+                    "possibleMatch": "Uma lista internacional tem alguém com este nome. Leia na Visualização de dev antes de decidir."
+                },
+                "group": {
+                    "local": "Registros locais",
+                    "world": "Listas internacionais"
+                },
+                "answered": "{{answered}} de {{total}} fontes responderam",
+                "result": {
+                    "clean": "Nada encontrado",
+                    "found": "Registros encontrados",
+                    "possibleMatch": "Possível correspondência por nome",
+                    "incomplete": "Incompleta",
+                    "notRun": "Sem resultado"
                 }
             }
         },

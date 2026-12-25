@@ -1,3 +1,4 @@
+import type { BackgroundCheckSummary } from './background-check.util';
 import type { StepState } from './app-registration-record.utils';
 import type { AppRegistrationDetail } from './smart-enroll-projects.types';
 
@@ -6,7 +7,7 @@ export type RecordDetailTabId = 'overview' | 'document' | 'biometrics' | 'names'
 export type ChecklistTone = 'ok' | 'error' | 'review' | 'pending' | 'skipped';
 
 export interface RecordChecklistItem {
-    key: 'consent' | 'contact' | 'document' | 'names' | 'biometrics' | 'humanId';
+    key: 'consent' | 'contact' | 'document' | 'names' | 'background' | 'biometrics' | 'humanId';
     labelKey: string;
     /** Says more than passed or failed, for example which score failed. */
     detail?: { key: string; params?: Record<string, unknown> };
@@ -115,6 +116,9 @@ export interface RecordChecklistInputs {
     compareState: StepState;
     /** `null` when the flow has no names check. */
     nameState: StepState | null;
+    /** `null` when the background check doesn't apply. */
+    backgroundState: StepState | null;
+    background: BackgroundCheckSummary | null;
     livenessPercent: number | null;
     comparePercent: number | null;
     humanIdIssued: boolean;
@@ -182,6 +186,19 @@ export function buildRecordChecklist(
             labelKey: `${CHECKLIST_KEY}.names`,
             tone: mapStepStateToChecklistTone(inputs.nameState),
             detail: inputs.nameState === 'error' ? { key: `${CHECKLIST_KEY}.namesMismatch` } : undefined,
+            targetTab: 'names',
+        });
+    }
+
+    if (inputs.backgroundState && inputs.background && !skippedKyc) {
+        items.push({
+            key: 'background',
+            labelKey: `${CHECKLIST_KEY}.background`,
+            tone: mapStepStateToChecklistTone(inputs.backgroundState),
+            detail:
+                inputs.background.result === 'clean'
+                    ? undefined
+                    : { key: `smartEnrollProjects.recordDetail.backgroundCheck.result.${inputs.background.result}` },
             targetTab: 'names',
         });
     }
@@ -263,6 +280,7 @@ export function resolveTabDotTone(
         biometricsState: StepState;
         compareState: StepState;
         nameState: StepState;
+        backgroundState?: StepState | null;
         status?: string;
     }
 ): 'error' | 'review' | 'ok' | null {
@@ -278,8 +296,8 @@ export function resolveTabDotTone(
             if (states.biometricsState === 'ok') return 'ok';
             return null;
         case 'names':
-            if (states.nameState === 'error') return 'error';
-            if (states.nameState === 'warn') return 'review';
+            if (states.nameState === 'error' || states.backgroundState === 'error') return 'error';
+            if (states.nameState === 'warn' || states.backgroundState === 'warn') return 'review';
             if (states.nameState === 'ok') return 'ok';
             return null;
         default:

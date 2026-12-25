@@ -2216,6 +2216,64 @@
                                     </div>
                                 </div>
                             }
+
+                            @if (backgroundCheck(); as background) {
+                                <div id="step-background" class="record-detail-panel mt-5">
+                                    <div class="record-detail-panel__header">
+                                        <h2 class="text-lg font-semibold text-stone-900 dark:text-white">
+                                            {{ 'smartEnrollProjects.recordDetail.backgroundCheck.title' | transloco }}
+                                        </h2>
+                                        @if (background.requestedAt) {
+                                            <span class="text-xs font-normal text-stone-500 dark:text-stone-400">{{
+                                                formatDate(background.requestedAt)
+                                            }}</span>
+                                        }
+                                    </div>
+                                    <div class="px-5 pb-4 pt-3 md:px-6">
+                                        <p class="pb-3 text-sm text-stone-600 dark:text-stone-300">
+                                            {{ 'smartEnrollProjects.recordDetail.backgroundCheck.summary.' + background.result | transloco }}
+                                        </p>
+                                        @for (group of background.groups; track group.key) {
+                                            <div
+                                                class="flex items-center justify-between gap-4 border-t border-zinc-100 py-3 dark:border-zinc-800"
+                                            >
+                                                <div class="min-w-0">
+                                                    <p class="text-sm font-medium text-stone-900 dark:text-white">
+                                                        {{ 'smartEnrollProjects.recordDetail.backgroundCheck.group.' + group.key | transloco }}
+                                                    </p>
+                                                    @if (group.total) {
+                                                        <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                                            {{
+                                                                'smartEnrollProjects.recordDetail.backgroundCheck.answered'
+                                                                    | transloco: { answered: group.answered, total: group.total }
+                                                            }}
+                                                        </p>
+                                                    }
+                                                </div>
+                                                <span
+                                                    class="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium"
+                                                    [ngClass]="
+                                                        group.result === 'found' || group.result === 'possibleMatch'
+                                                            ? 'text-rose-600 dark:text-rose-400'
+                                                            : 'text-zinc-700 dark:text-zinc-200'
+                                                    "
+                                                >
+                                                    <span
+                                                        class="h-1.5 w-1.5 rounded-full"
+                                                        [ngClass]="{
+                                                            'bg-emerald-500': group.result === 'clean',
+                                                            'bg-rose-500': group.result === 'found' || group.result === 'possibleMatch',
+                                                            'bg-zinc-400': group.result === 'incomplete' || group.result === 'notRun',
+                                                        }"
+                                                        aria-hidden="true"
+                                                    ></span>
+                                                    {{ 'smartEnrollProjects.recordDetail.backgroundCheck.result.' + group.result | transloco }}
+                                                </span>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
                         </section>
                         }
 
@@ -2874,6 +2932,27 @@
                         }
                     </div>
                 }
+            }
+
+            @if (backgroundCheck(); as background) {
+                <section class="enrollment-resume__box">
+                    <div class="enrollment-resume__box-header">
+                        <h2 class="enrollment-resume__card-title">{{ 'smartEnrollProjects.recordDetail.backgroundCheck.title' | transloco }}</h2>
+                    </div>
+                    <ul class="enrollment-resume__match-list enrollment-resume__box-body">
+                        @for (group of background.groups; track group.key) {
+                            <li>
+                                <span>
+                                    {{ 'smartEnrollProjects.recordDetail.backgroundCheck.group.' + group.key | transloco }}
+                                    @if (group.total) {
+                                        ({{ 'smartEnrollProjects.recordDetail.backgroundCheck.answered' | transloco: { answered: group.answered, total: group.total } }})
+                                    }
+                                </span>
+                                <strong>{{ 'smartEnrollProjects.recordDetail.backgroundCheck.result.' + group.result | transloco }}</strong>
+                            </li>
+                        }
+                    </ul>
+                </section>
             }
 
             <section class="enrollment-resume__box enrollment-resume__box--subtle">
