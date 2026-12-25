@@ -607,6 +607,17 @@ describe('Onboarding Wizard — Guest SmartEnroll Handoff, Draft Persistence & P
         ).toBe('https://access.app/sign-up/6266193db77ccc8111730c90');
     });
 
+    it('takes the sign-up link of the log in box from the environment, not from a fixed production address', () => {
+        const authModal = path.resolve(__dirname, '../../layout/common/auth-modal/auth-modal.component');
+        const html = readFileSync(`${authModal}.html`, 'utf8');
+
+        expect(html).toContain('[href]="signUpUrl"');
+        expect(html).not.toContain('https://access.verifik.co');
+        expect(readFileSync(`${authModal}.ts`, 'utf8')).toContain(
+            'buildSmartEnrollSignupUrl(environment.kycBaseUrl, environment.projectId)'
+        );
+    });
+
     it('renders guest header Sign in button, language switcher, and dedicated Create Account with SmartEnroll step in template', () => {
         const html = readFileSync(
             path.resolve(__dirname, 'onboarding-wizard.component.html'),
