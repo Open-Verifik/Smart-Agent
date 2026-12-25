@@ -6,6 +6,13 @@ export type SidesVerdict = 'match' | 'mismatch' | 'unreadable' | 'unsupported';
 
 export type DocumentField = { key: string; value: string };
 
+/** The front compared with the lines of letters and digits (MRZ) on the back, as the reading returns it. */
+export type MrzValidation = {
+    decoded?: boolean;
+    verdict?: 'confirmed' | 'mismatch' | 'unreadable';
+    compared?: { field: string; front?: string; back?: string; agrees?: boolean }[];
+};
+
 /** The kinds of document a person carries, in the order they are offered. */
 export const DOCUMENT_KINDS = ['government_id', 'passport', 'license'] as const;
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
@@ -30,7 +37,7 @@ const FIELD_ORDER = [
     'bloodType',
 ];
 
-const HIDDEN_FIELDS = new Set(['documentClassification', 'barcodeValidation', 'documentType', 'details', 'url', 'backUrl']);
+const HIDDEN_FIELDS = new Set(['documentClassification', 'barcodeValidation', 'mrzValidation', 'documentType', 'details', 'url', 'backUrl']);
 
 const text = (value: unknown): string =>
     typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
@@ -101,6 +108,17 @@ export const sidesVerdict = (isCedula: boolean, barcode: CedulaBarcodeValidation
 
     return 'unreadable';
 };
+
+/** The comparison with the back's MRZ, on documents the reading compares that way. */
+export const mrzValidationOf = (scan: ScanResult | null): MrzValidation | null => {
+    const validation = scan?.OCRExtraction?.['mrzValidation'];
+
+    return validation && typeof validation === 'object' ? (validation as MrzValidation) : null;
+};
+
+/** The same verdicts as the barcode gives, from the comparison with the MRZ. */
+export const mrzSidesVerdict = (validation: MrzValidation): SidesVerdict =>
+    validation.verdict === 'confirmed' ? 'match' : validation.verdict === 'mismatch' ? 'mismatch' : 'unreadable';
 
 /** The data read from the document, as short lines of text. */
 export const documentFields = (scan: ScanResult | null): DocumentField[] => {

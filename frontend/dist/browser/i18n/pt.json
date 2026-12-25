@@ -11355,7 +11355,14 @@
                 "title": "A verificação não foi concluída",
                 "failed": "Não conseguimos verificar este documento. Tente de novo em instantes.",
                 "credits": "Você não tem créditos suficientes para esta verificação.",
-                "unreadable": "Não conseguimos abrir esse arquivo. Use uma foto JPEG, PNG ou WebP."
+                "unreadable": "Não conseguimos abrir esse arquivo. Use uma foto JPEG, PNG ou WebP.",
+                "wrongDocumentTitle": "Este não é o documento que você escolheu",
+                "wrongDocument": "Você escolheu {{document}}, mas a foto mostra outro documento, por isso não conseguimos lê-lo. Escolha o documento que você tem ou escaneie o que escolheu.",
+                "noNumberTitle": "Não conseguimos ler o número do documento",
+                "noNumber": "Tire a frente de novo com o documento inteiro dentro da moldura, nítido e sem reflexos.",
+                "chooseDocument": "Escolher outro documento",
+                "scanAgain": "Escanear de novo",
+                "code": "Resposta do serviço: {{code}}"
             },
             "relatedDocs": {
                 "0": {
@@ -11391,19 +11398,23 @@
                 "differs": "diferente",
                 "match": {
                     "title": "A frente e o verso coincidem",
-                    "help": "O código de barras do verso tem os mesmos dados da frente."
+                    "help": "O código de barras do verso tem os mesmos dados da frente.",
+                    "helpMrz": "As linhas de letras e números do verso têm o mesmo nome e a mesma data de nascimento da frente."
                 },
                 "mismatch": {
                     "title": "A frente e o verso não coincidem",
-                    "help": "O código de barras do verso tem outros dados. São dois documentos, ou a frente foi alterada."
+                    "help": "O código de barras do verso tem outros dados. São dois documentos, ou a frente foi alterada.",
+                    "helpMrz": "As linhas de letras e números do verso têm outro nome ou outra data de nascimento. São dois documentos, ou a frente foi alterada."
                 },
                 "unreadable": {
                     "title": "Não conseguimos ler o código de barras",
-                    "help": "Refaça o verso com o código de barras nítido, completo e sem reflexos."
+                    "help": "Refaça o verso com o código de barras nítido, completo e sem reflexos.",
+                    "helpMrz": "Refaça a foto do verso com as três linhas de letras e números da parte inferior nítidas, completas e sem reflexos.",
+                    "titleMrz": "Não conseguimos ler as linhas do verso"
                 },
                 "unsupported": {
                     "title": "Sem comparação para este documento",
-                    "help": "A frente e o verso são comparados em cédulas colombianas, pelo código de barras do verso."
+                    "help": "A frente e o verso são comparados em cédulas colombianas, pelo código de barras, e em credenciais INE do México, pelas linhas de letras e números do verso."
                 },
                 "noBack": {
                     "title": "O verso não foi adicionado",
@@ -11412,7 +11423,10 @@
                 "failed": {
                     "title": "A comparação não terminou",
                     "help": "Precisamos dos dados da frente e do código de barras para compará-los."
-                }
+                },
+                "mrz": "Verso",
+                "male": "Homem",
+                "female": "Mulher"
             },
             "data": {
                 "eyebrow": "Leitura",

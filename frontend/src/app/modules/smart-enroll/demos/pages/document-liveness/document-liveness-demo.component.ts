@@ -25,6 +25,8 @@ import {
     fieldLabel,
     frontDataForBarcode,
     isColombianCedula,
+    mrzSidesVerdict,
+    mrzValidationOf,
     sidesVerdict,
 } from '../../services/document-sides.util';
 import type { CaptureMethod } from '../../shared/demo-capture-panel.component';
@@ -39,7 +41,20 @@ import { DocumentLiveCameraComponent } from '../../shared/document-live-camera.c
 
 type Step = 'choose' | 'capture' | 'review' | 'processing' | 'result';
 type Side = 'front' | 'back';
-type StepError = { message: string; insufficientCredits: boolean };
+type ErrorKind = 'credits' | 'wrongDocument' | 'noNumber' | 'failed';
+type StepError = { kind: ErrorKind; title: string; message: string; code: string; insufficientCredits: boolean };
+
+/** Answers of the reading that say what is wrong with the document. */
+const ERROR_KINDS: Record<string, ErrorKind> = {
+    document_type_mismatch: 'wrongDocument',
+    document_number_is_not_extracted: 'noNumber',
+};
+const ERROR_TEXTS: Record<ErrorKind, { title: string; message: string }> = {
+    credits: { title: 'title', message: 'credits' },
+    wrongDocument: { title: 'wrongDocumentTitle', message: 'wrongDocument' },
+    noNumber: { title: 'noNumberTitle', message: 'noNumber' },
+    failed: { title: 'title', message: 'failed' },
+};
 /** One request of the check: it has a result, or the reason it has none. */
 type Outcome<T> = { result: T | null; error: StepError | null };
 type SidesState = SidesVerdict | 'noBack' | 'failed';
@@ -168,16 +183,30 @@ export class DocumentLivenessDemoComponent implements OnDestroy {
     readonly fields = computed(() =>
         documentFields(this.reading()?.result ?? null).map((field) => ({ ...field, label: this._label(field.key) }))
     );
+    /** Set when the reading compared the front with the lines of letters and digits on the back. */
+    readonly mrz = computed(() => (this.back() ? mrzValidationOf(this.reading()?.result ?? null) : null));
     readonly sidesState = computed<SidesState>(() => {
         if (!this.back()) return 'noBack';
         const scan = this.reading()?.result ?? null;
         if (!scan || this.barcode()?.error) return 'failed';
+        const mrz = this.mrz();
+        if (mrz) return mrzSidesVerdict(mrz);
 
         return sidesVerdict(this.isCedula(), this.barcode()?.result ?? null);
     });
     readonly sidesLook = computed(() => SIDES_LOOK[this.sidesState()]);
     /** Front against barcode, field by field, when the barcode was read. */
     readonly comparison = computed(() => {
+        const mrz = this.mrz();
+        if (mrz) {
+            return (mrz.compared ?? []).map((row) => ({
+                key: row.field,
+                front: this._sideValue(row.field, row.front),
+                back: this._sideValue(row.field, row.back),
+                label: this._label(row.field),
+                differs: row.agrees === false,
+            }));
+        }
         const code = this.barcode()?.result;
         if (!code?.barcode) return [];
         const front = frontDataForBarcode(this.reading()?.result ?? null);
@@ -297,7 +326,8 @@ export class DocumentLivenessDemoComponent implements OnDestroy {
                 switchMap(([liveness, reading]) => {
                     this.liveness.set(liveness);
                     this.reading.set(reading);
-                    if (!back || !this.isCedula()) return of(null);
+                    // Without the data of the front there is nothing to compare the barcode with.
+                    if (!back || !reading.result || !this.isCedula()) return of(null);
 
                     return this._once(this.barcode(), () =>
                         this._api.compareCedulaBarcode(back, frontDataForBarcode(reading.result))
@@ -334,6 +364,13 @@ export class DocumentLivenessDemoComponent implements OnDestroy {
         );
     }
 
+    /** A compared value as it is shown: the sex comes as a word of the API. */
+    private _sideValue(field: string, value?: string): string {
+        if (field !== 'sex' || (value !== 'male' && value !== 'female')) return value ?? '';
+
+        return this._transloco.translate(`smartEnrollDemos.documentLiveness.sides.${value}`);
+    }
+
     /** A translated name for a field, or its key in plain words. */
     private _label(key: string): string {
         const path = `smartEnrollDemos.documentLiveness.fields.${key}`;
@@ -344,11 +381,19 @@ export class DocumentLivenessDemoComponent implements OnDestroy {
 
     private _describe(err: ApiErrorResponse | null): StepError {
         const insufficientCredits = isInsufficientCreditsError(err);
+        const code = String(err?.message ?? err?.error ?? '').replace(/^\d{3}:/, '').trim();
+        const kind: ErrorKind = insufficientCredits ? 'credits' : (ERROR_KINDS[code] ?? 'failed');
+        const texts = ERROR_TEXTS[kind];
+        const base = 'smartEnrollDemos.documentLiveness';
+        const document = this.choice()?.name ?? this._transloco.translate(`${base}.choose.otherChosen`);
+
         return {
+            kind,
             insufficientCredits,
-            message: this._transloco.translate(
-                `smartEnrollDemos.documentLiveness.errors.${insufficientCredits ? 'credits' : 'failed'}`
-            ),
+            // Only a short code is shown as it came. Anything longer could be a raw server message.
+            code: kind === 'failed' && /^[a-z0-9_]{3,60}$/.test(code) ? code : '',
+            title: this._transloco.translate(`${base}.errors.${texts.title}`),
+            message: this._transloco.translate(`${base}.errors.${texts.message}`, { document }),
         };
     }
 }
