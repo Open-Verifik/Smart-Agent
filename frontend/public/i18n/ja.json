@@ -4634,7 +4634,12 @@
                 "documentCategoryUnknown": "書類カテゴリを判定できませんでした。",
                 "validationTimeout": "検証がタイムアウトしました。",
                 "manualReviewRequested": "手動レビューが要求されました。",
-                "generic": "理由: {{reason}}。"
+                "generic": "理由: {{reason}}。",
+                "typedNameMismatch": "フォームに入力された氏名は、書類の人物とは別人のものです。",
+                "backgroundNotRun": "バックグラウンドチェックの結果がないため、登録は自動で完了しませんでした。",
+                "backgroundIncomplete": "バックグラウンドチェックの情報源は{{total}}件中{{answered}}件しか応答しなかったため、登録は自動で完了しませんでした。",
+                "backgroundRecordsFound": "バックグラウンドチェックで記録が見つかりました。",
+                "notRecorded": "この記録には理由が保存されていません。各ステップを確認してから判断してください。"
             },
             "overrideStatus": "ステータスを変更",
             "triage": {
@@ -4790,7 +4795,12 @@
                 "barcodeMismatch": "不一致"
             },
             "checklist": {
-                "humanId": "HumanID"
+                "humanId": "HumanID",
+                "names": "氏名",
+                "namesMismatch": "不一致",
+                "faceMatchScore": "顔の一致 {{score}}%",
+                "livenessScore": "生体検知 {{score}}%",
+                "humanIdFaceMismatch": "発行済み、顔は不一致"
             },
             "humanIdCard": {
                 "title": "ゼロ知識 HumanID",
@@ -4803,7 +4813,23 @@
                 "metadataTitle": "セッション情報",
                 "country": "国",
                 "document": "書類",
-                "dangerZone": "危険な操作"
+                "dangerZone": "危険な操作",
+                "byReviewer": "審査担当者が決定",
+                "headline": {
+                    "completed": "完了",
+                    "completedFace": "完了しましたが、顔が一致しませんでした",
+                    "completedNames": "完了しましたが、氏名が一致しません",
+                    "completedFaceAndNames": "完了しましたが、顔と氏名が一致しません",
+                    "completedCheck": "完了しましたが、確認が必要なステップがあります",
+                    "completedNoKyc": "本人確認なしで完了",
+                    "review": "あなたの判断が必要です",
+                    "failed": "失敗",
+                    "failedFace": "失敗：顔が一致しませんでした",
+                    "failedDocument": "書類のステップで失敗",
+                    "failedSelfie": "セルフィーのステップで失敗",
+                    "expired": "完了前に期限切れ",
+                    "inProgress": "進行中"
+                }
             }
         },
         "setup": {

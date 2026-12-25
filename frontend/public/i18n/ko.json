@@ -4634,7 +4634,12 @@
                 "documentCategoryUnknown": "문서 범주를 확인할 수 없습니다.",
                 "validationTimeout": "검증 시간이 초과되었습니다.",
                 "manualReviewRequested": "수동 검토가 요청되었습니다.",
-                "generic": "사유: {{reason}}."
+                "generic": "사유: {{reason}}.",
+                "typedNameMismatch": "양식에 입력된 이름이 신분증의 인물과 다른 사람의 이름입니다.",
+                "backgroundNotRun": "신원 조회 결과가 없어 가입이 자동으로 완료되지 않았습니다.",
+                "backgroundIncomplete": "신원 조회 출처 {{total}}곳 중 {{answered}}곳만 응답하여 가입이 자동으로 완료되지 않았습니다.",
+                "backgroundRecordsFound": "신원 조회에서 기록이 발견되었습니다.",
+                "notRecorded": "이 기록에는 저장된 사유가 없습니다. 각 단계를 확인한 후 결정하세요."
             },
             "overrideStatus": "상태 변경",
             "triage": {
@@ -4790,7 +4795,12 @@
                 "barcodeMismatch": "불일치"
             },
             "checklist": {
-                "humanId": "HumanID"
+                "humanId": "HumanID",
+                "names": "이름",
+                "namesMismatch": "불일치",
+                "faceMatchScore": "얼굴 일치 {{score}}%",
+                "livenessScore": "라이브니스 {{score}}%",
+                "humanIdFaceMismatch": "발급됨, 얼굴 불일치"
             },
             "humanIdCard": {
                 "title": "영지식 HumanID",
@@ -4803,7 +4813,23 @@
                 "metadataTitle": "세션 메타데이터",
                 "country": "국가",
                 "document": "신분증",
-                "dangerZone": "위험 구역"
+                "dangerZone": "위험 구역",
+                "byReviewer": "검토자가 결정함",
+                "headline": {
+                    "completed": "완료",
+                    "completedFace": "완료되었지만 얼굴이 일치하지 않음",
+                    "completedNames": "완료되었지만 이름이 일치하지 않음",
+                    "completedFaceAndNames": "완료되었지만 얼굴과 이름이 일치하지 않음",
+                    "completedCheck": "완료되었지만 확인할 단계가 있음",
+                    "completedNoKyc": "신원 확인 없이 완료",
+                    "review": "결정이 필요합니다",
+                    "failed": "실패",
+                    "failedFace": "실패: 얼굴이 일치하지 않음",
+                    "failedDocument": "신분증 단계에서 실패",
+                    "failedSelfie": "셀피 단계에서 실패",
+                    "expired": "완료 전에 만료됨",
+                    "inProgress": "진행 중"
+                }
             }
         },
         "setup": {
