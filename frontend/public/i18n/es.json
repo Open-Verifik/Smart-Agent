@@ -4214,7 +4214,18 @@
             "signalSpoof": "Posible fraude",
             "signalManualReview": "Revisión manual",
             "signalRegistryFailed": "Sin coincidencia oficial",
-            "signalScanFailed": "Escaneo fallido"
+            "signalScanFailed": "Escaneo fallido",
+            "failedReason": {
+                "document_number_is_not_extracted": "No se pudo leer el número del documento",
+                "document_sides_mismatch": "El frente y el reverso son de documentos distintos",
+                "document_liveness_failed": "El documento no parecía un original físico",
+                "document_type_not_detected": "No se reconoció el tipo de documento",
+                "existing_document_validation_with_document_number": "Otro registro ya usa este número de documento",
+                "image_is_required": "No llegó ninguna imagen al escáner",
+                "insecure_image_url": "No se pudo obtener la imagen",
+                "prompt_template_not_found": "Este documento no tiene plantilla de escaneo",
+                "reverify_document_mismatch": "El nuevo documento es de otra persona"
+            }
         }
     },
     "export": "Exportar",
@@ -4983,7 +4994,9 @@
                 "insecure_image_url": "La imagen no se pudo obtener de forma segura.",
                 "prompt_template_not_found": "No hay plantilla de escaneo configurada para este documento.",
                 "scan_failed": "El escaneo falló.",
-                "unspecified": "El escaneo falló y no registró ningún motivo."
+                "unspecified": "El escaneo falló y no registró ningún motivo.",
+                "document_liveness_failed": "El documento no parecía un original físico.",
+                "reverify_document_mismatch": "El documento enviado para la reverificación no coincide con el que está en el registro."
             },
             "livenessBand": {
                 "nearMiss": "Apenas por debajo del mínimo: una persona real con una captura algo defectuosa, vale la pena reintentar.",
@@ -15092,13 +15105,38 @@
             "project": "Proyecto / Tipo",
             "sla": "Espera / SLA",
             "submitted": "Enviado",
-            "action": "Acción"
+            "action": "Acción",
+            "reason": "Por qué necesita revisión"
         },
         "bar": {
             "back": "Volver a la cola de revisión",
             "position": "{{current}} de {{total}}",
             "prev": "Anterior",
             "next": "Siguiente"
+        },
+        "showing": "Mostrando {{shown}} de {{total}}, los más antiguos primero",
+        "searchScope": "{{shown}} encontrados entre los {{loaded}} casos cargados",
+        "loadMore": "Cargar más",
+        "loadingMore": "Cargando…",
+        "moreReasons": "+{{count}} más",
+        "emptyLoadedTitle": "Nada entre los casos cargados hasta ahora",
+        "reason": {
+            "staleThreshold": "Comparación facial con un mínimo antiguo",
+            "faceCompareFailed": "Rostro {{score}}%, requiere {{threshold}}%",
+            "compareNoDocumentFace": "El documento no tiene retrato",
+            "compareNotRun": "La comparación facial no se ejecutó",
+            "livenessFailed": "Vivacidad {{score}}%, requiere {{threshold}}%",
+            "namesMismatch": "Coincidencia de nombre de solo {{score}}%",
+            "documentUnverified": "El documento necesita revisión",
+            "documentCategoryUnknown": "Tipo de documento desconocido",
+            "validationTimeout": "La validación tardó demasiado",
+            "manualReviewRequested": "Se pidió una revisión manual",
+            "generic": "{{reason}}",
+            "typedNameMismatch": "El nombre escrito es de otra persona",
+            "backgroundNotRun": "Antecedentes sin resultado",
+            "backgroundIncomplete": "Antecedentes: respondieron {{answered}} de {{total}}",
+            "backgroundRecordsFound": "Antecedentes con registros",
+            "notRecorded": "Sin motivo guardado"
         }
     },
     "pricingPage": {

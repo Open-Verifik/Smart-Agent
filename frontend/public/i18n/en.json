@@ -4214,7 +4214,18 @@
             "signalSpoof": "Spoof detected",
             "signalManualReview": "Manual review",
             "signalRegistryFailed": "Registry mismatch",
-            "signalScanFailed": "Scan failed"
+            "signalScanFailed": "Scan failed",
+            "failedReason": {
+                "document_number_is_not_extracted": "The document number could not be read",
+                "document_sides_mismatch": "The front and the back are from different documents",
+                "document_liveness_failed": "The document did not look like a physical original",
+                "document_type_not_detected": "The kind of document was not recognized",
+                "existing_document_validation_with_document_number": "Another record already uses this document number",
+                "image_is_required": "No image reached the scanner",
+                "insecure_image_url": "The image could not be fetched",
+                "prompt_template_not_found": "This document has no scan template",
+                "reverify_document_mismatch": "The new document belongs to someone else"
+            }
         }
     },
     "export": "Export",
@@ -5830,7 +5841,9 @@
                 "insecure_image_url": "The image could not be fetched securely.",
                 "prompt_template_not_found": "No scan template is configured for this document.",
                 "scan_failed": "The scan failed.",
-                "unspecified": "The scan failed and recorded no reason."
+                "unspecified": "The scan failed and recorded no reason.",
+                "document_liveness_failed": "The document did not look like a physical original.",
+                "reverify_document_mismatch": "The document sent for re-verification does not match the one on file."
             },
             "livenessBand": {
                 "nearMiss": "Just below the bar — a live person whose capture was slightly off, worth a retry.",
@@ -15092,13 +15105,38 @@
             "project": "Project / Type",
             "sla": "Wait / SLA",
             "submitted": "Submitted",
-            "action": "Action"
+            "action": "Action",
+            "reason": "Why it needs review"
         },
         "bar": {
             "back": "Back to Review Queue",
             "position": "{{current}} of {{total}}",
             "prev": "Previous",
             "next": "Next"
+        },
+        "showing": "Showing {{shown}} of {{total}}, oldest first",
+        "searchScope": "{{shown}} found in the {{loaded}} cases loaded so far",
+        "loadMore": "Load more",
+        "loadingMore": "Loading…",
+        "moreReasons": "+{{count}} more",
+        "emptyLoadedTitle": "Nothing among the cases loaded so far",
+        "reason": {
+            "staleThreshold": "Face match used an old minimum",
+            "faceCompareFailed": "Face match {{score}}%, needs {{threshold}}%",
+            "compareNoDocumentFace": "No portrait on the document",
+            "compareNotRun": "Face comparison never ran",
+            "livenessFailed": "Liveness {{score}}%, needs {{threshold}}%",
+            "namesMismatch": "Name match only {{score}}%",
+            "documentUnverified": "Document needs a check",
+            "documentCategoryUnknown": "Unknown kind of document",
+            "validationTimeout": "Validation timed out",
+            "manualReviewRequested": "Manual review requested",
+            "generic": "{{reason}}",
+            "typedNameMismatch": "Typed name is someone else's",
+            "backgroundNotRun": "Background check has no result",
+            "backgroundIncomplete": "Background check: {{answered}} of {{total}} answered",
+            "backgroundRecordsFound": "Background check found records",
+            "notRecorded": "No reason saved"
         }
     },
     "pricingPage": {
