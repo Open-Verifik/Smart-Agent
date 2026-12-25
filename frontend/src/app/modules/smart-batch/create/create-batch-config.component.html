@@ -79,7 +79,7 @@
             </div>
             <nav
                 class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
-                aria-label="Wizard steps"
+                [attr.aria-label]="'createBatchConfig.wizardSteps' | transloco"
             >
                 <ng-container *ngFor="let label of wizardLabels; let i = index">
                     <span
@@ -463,8 +463,14 @@
                                 <h3 class="text-sm font-medium uppercase text-stone-500 dark:text-stone-400">
                                     {{ 'createBatchConfig.availableFeatures' | transloco }}
                                     <span *ngIf="endpointSearchQuery()"
-                                        >({{ filteredAvailableFeatures().length }} of
-                                        {{ availableFeaturesForCountry().length }})</span
+                                        >{{
+                                            'createBatchConfig.filteredCount'
+                                                | transloco
+                                                    : {
+                                                          shown: filteredAvailableFeatures().length,
+                                                          total: availableFeaturesForCountry().length,
+                                                      }
+                                        }}</span
                                     >
                                     <span *ngIf="!endpointSearchQuery()"
                                         >({{ availableFeaturesForCountry().length }})</span
@@ -507,7 +513,7 @@
                                                 *ngIf="endpointSearchQuery()"
                                                 (click)="endpointSearchQuery.set('')"
                                                 type="button"
-                                                aria-label="Clear search"
+                                                [attr.aria-label]="'createBatchConfig.clearSearch' | transloco"
                                             >
                                                 <mat-icon class="icon-size-5">close</mat-icon>
                                             </button>
@@ -531,7 +537,7 @@
                                                     <div class="flex min-w-0 flex-1 flex-col">
                                                         <span
                                                             class="text-sm font-medium text-stone-900 dark:text-white"
-                                                            >{{ feature.name }}</span
+                                                            >{{ featureLabel(feature) }}</span
                                                         >
                                                         <span
                                                             *ngIf="isParamHighlighted(feature)"
@@ -632,7 +638,7 @@
                                                 <div class="flex min-w-0 flex-1 flex-col">
                                                     <span
                                                         class="text-sm font-medium text-stone-900 dark:text-white"
-                                                        >{{ feature.name }}</span
+                                                        >{{ featureLabel(feature) }}</span
                                                     >
                                                     <span class="truncate text-xs text-stone-500">{{
                                                         featureGroupLabel(featureGroup(feature))
@@ -730,7 +736,7 @@
                                             >
                                             <span
                                                 class="min-w-0 break-words font-medium text-stone-900 dark:text-white"
-                                                >{{ feature.name }}</span
+                                                >{{ featureLabel(feature) }}</span
                                             >
                                         </div>
                                         <span
@@ -887,7 +893,7 @@
                                             class="flex justify-between text-sm"
                                         >
                                             <span class="text-stone-600 dark:text-stone-400">{{
-                                                feature.name
+                                                featureLabel(feature)
                                             }}</span>
                                             <span class="font-medium text-stone-900 dark:text-white"
                                                 >${{

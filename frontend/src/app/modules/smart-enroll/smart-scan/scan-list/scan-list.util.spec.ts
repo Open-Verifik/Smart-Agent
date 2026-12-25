@@ -60,6 +60,30 @@ describe('scan-list.util', () => {
         expect(signals.map((s) => s.code)).toEqual(['spoof_detected', 'registry_failed']);
     });
 
+    it('says why a scan failed when the reason is known', () => {
+        const failed = (extra: Partial<DocumentValidation>) =>
+            extractScanSignals({ _id: '1', documentType: 'CC', status: 'FAILED', ...extra } as DocumentValidation).map((s) => s.labelKey);
+
+        expect(failed({ failedReason: '409:document_sides_mismatch' })).toEqual([
+            'smartScan.list.failedReason.document_sides_mismatch',
+        ]);
+        expect(failed({ failedReason: 'connect ECONNREFUSED 10.0.0.1' })).toEqual(['smartScan.list.signalScanFailed']);
+        expect(failed({})).toEqual(['smartScan.list.signalScanFailed']);
+        expect(failed({ status: 'ACTIVE', failedReason: 'document_sides_mismatch' })).toEqual([]);
+    });
+
+    it('does not repeat a failed document liveness check', () => {
+        const signals = extractScanSignals({
+            _id: '1',
+            documentType: 'CC',
+            status: 'FAILED',
+            failedReason: 'document_liveness_failed',
+            documentLiveness: { _id: 'l1', isLive: false },
+        } as unknown as DocumentValidation);
+
+        expect(signals.map((s) => s.code)).toEqual(['spoof_detected']);
+    });
+
     it('handles masked names and missing OCR gracefully in resolveScanHeadline', () => {
         const masked: DocumentValidation = {
             _id: '6af3b69271f829ef75cc579a',

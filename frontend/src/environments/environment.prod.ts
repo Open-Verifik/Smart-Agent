@@ -69,7 +69,7 @@ export const environment = {
         return 'Verifik';
     },
     get kycBaseUrl(): string {
-        return isStaging() || isSandbox() ? 'https://staging-access.verifik.co' : 'https://access.verifik.co';
+        return isStaging() || isSandbox() ? 'https://sandbox-access.verifik.co' : 'https://access.verifik.co';
     },
     get documentationBaseUrl(): string {
         return 'https://docs.verifik.co';

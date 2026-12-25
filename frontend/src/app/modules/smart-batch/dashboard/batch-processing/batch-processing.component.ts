@@ -17,6 +17,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { fuseAnimations } from '@fuse/animations';
 import { FuseConfirmationService } from '@fuse/services/confirmation';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { appFeatureLabel } from '../../app-feature-label.util';
 import { isSafePdfDataUrl } from 'app/core/security/safe-url.util';
 import { firstValueFrom, Subject } from 'rxjs';
 import * as XLSX from 'xlsx';
@@ -34,6 +35,7 @@ import {
     SmartBatchService,
 } from '../../smart-batch.service';
 import { getStepDisplayFields } from '../../step-result-presenters/registry';
+import { translateResultLabel, translateResultValue } from '../../report-result-i18n.util';
 import { inferBatchCategory, SmartBatchInputModeService } from '../../smart-batch-input-mode.service';
 import { BatchExecutorControlComponent } from '../../batch-executor-control.component';
 import { endpointsNotInAccountCodes } from '../../account-endpoint-access.util';
@@ -976,7 +978,16 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
         if (codes || error.code === 'endpoints_not_in_account') {
             return this._transloco.translate('batchProcessing.endpointsNotInAccount', { codes: codes || '' });
         }
-        return error.message || '';
+        return this.resultValue(error.message || '');
+    }
+
+    /** Result rows keep their original strings; these only change what is drawn. */
+    resultLabel(label: string): string {
+        return translateResultLabel(label, (key) => this._transloco.translate(key));
+    }
+
+    resultValue(value: string): string {
+        return translateResultValue(value, (key) => this._transloco.translate(key));
     }
 
     private _reportFailure(key: string, error: unknown): void {
@@ -1289,7 +1300,7 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
 
     getStepName(step: BatchStep): string {
         const feature = step.appFeature as AppFeature;
-        return feature?.name || feature?.code || `Step ${step.sequence}`;
+        return appFeatureLabel(this._transloco, feature) || `${this._transloco.translate('smartReport.step')} ${step.sequence}`;
     }
 
     getStepUrl(step: BatchStep): string {

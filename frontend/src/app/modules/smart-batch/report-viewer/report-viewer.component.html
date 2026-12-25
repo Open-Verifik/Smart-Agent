@@ -474,7 +474,7 @@
                                                     </div>
                                                     <iframe
                                                         [src]="pdfSafeUrl()"
-                                                        [attr.title]="selectedTemplate()?.name || 'Generated PDF'"
+                                                        [attr.title]="selectedTemplate()?.name || ('smartReport.generatedPdfTitle' | transloco)"
                                                         class="block h-[76vh] min-h-[640px] w-full border-0 bg-stone-100"
                                                     ></iframe>
                                                 } @else if (htmlPreviewError()) {
@@ -495,7 +495,7 @@
                                                     <iframe
                                                         [srcdoc]="htmlPreviewDoc()"
                                                         sandbox=""
-                                                        title="Report preview"
+                                                        [attr.title]="'smartReport.reportPreviewTitle' | transloco"
                                                         class="block h-[76vh] min-h-[640px] w-full border-0 bg-stone-100"
                                                     ></iframe>
                                                 } @else {
@@ -700,16 +700,12 @@
                                                                                                     min-width: 140px;
                                                                                                 "
                                                                                             >
-                                                                                                {{
-                                                                                                    field.label
-                                                                                                }}
+                                                                                                {{ resultLabel(field.label) }}
                                                                                             </td>
                                                                                             <td
                                                                                                 class="break-words py-2 text-stone-950 dark:text-stone-100"
                                                                                             >
-                                                                                                {{
-                                                                                                    field.value
-                                                                                                }}
+                                                                                                {{ resultValue(field.value) }}
                                                                                             </td>
                                                                                         </tr>
                                                                                     }

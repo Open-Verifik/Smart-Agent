@@ -24,6 +24,8 @@ export interface DocumentValidation {
     documentCategory?: string;
     country?: string;
     status: string;
+    /** Why a failed scan failed. Can be a raw message: show it through `documentFailureReasonKey`. */
+    failedReason?: string | null;
     validationMethod: string;
     url?: string;
     backUrl?: string;

@@ -154,7 +154,7 @@
                     <mat-icon class="!h-6 !w-6 !text-[24px]">task_alt</mat-icon>
                 </div>
                 <h3 class="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                    {{ 'reviewQueue.emptyTitle' | transloco }}
+                    {{ (hasMore ? 'reviewQueue.emptyLoadedTitle' : 'reviewQueue.emptyTitle') | transloco }}
                 </h3>
                 <p class="mt-1 max-w-sm text-xs text-zinc-500 dark:text-zinc-400">
                     {{ 'reviewQueue.emptySubtitle' | transloco }}
@@ -169,6 +169,7 @@
                             class="border-b border-zinc-200/80 bg-zinc-50/75 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:bg-zinc-800/40 dark:text-zinc-400"
                         >
                             <th scope="col" class="col-case px-5 py-3">{{ 'reviewQueue.columns.case' | transloco }}</th>
+                            <th scope="col" class="col-reason px-3 py-3">{{ 'reviewQueue.columns.reason' | transloco }}</th>
                             <th scope="col" class="col-project px-3 py-3">{{ 'reviewQueue.columns.project' | transloco }}</th>
                             <th scope="col" class="col-sla px-3 py-3">{{ 'reviewQueue.columns.sla' | transloco }}</th>
                             <th scope="col" class="col-date px-3 py-3">{{ 'reviewQueue.columns.submitted' | transloco }}</th>
@@ -205,6 +206,18 @@
                                             }
                                         </div>
                                     </div>
+                                </td>
+                                <td class="col-reason px-3 py-3.5 align-middle">
+                                    @for (reason of item.reasons.slice(0, 2); track reason.key) {
+                                        <div class="text-xs leading-snug text-zinc-800 dark:text-zinc-200">
+                                            {{ reason.key | transloco: reason.params }}
+                                        </div>
+                                    }
+                                    @if (item.reasons.length > 2) {
+                                        <div class="text-[11px] text-zinc-500 dark:text-zinc-400">
+                                            {{ 'reviewQueue.moreReasons' | transloco: { count: item.reasons.length - 2 } }}
+                                        </div>
+                                    }
                                 </td>
                                 <td class="col-project px-3 py-3.5 align-middle">
                                     <div class="flex flex-col items-start gap-1">
@@ -249,6 +262,30 @@
                         }
                     </tbody>
                 </table>
+            </div>
+        }
+
+        @if (items.length) {
+            <div
+                class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200/70 px-5 py-3.5 text-xs text-zinc-500 dark:border-zinc-800/80 dark:text-zinc-400"
+            >
+                <span aria-live="polite">
+                    @if (isSearching) {
+                        {{ 'reviewQueue.searchScope' | transloco: { shown: filteredItems.length, loaded: items.length } }}
+                    } @else {
+                        {{ 'reviewQueue.showing' | transloco: { shown: filteredItems.length, total: visibleTotal } }}
+                    }
+                </span>
+                @if (hasMore) {
+                    <button
+                        type="button"
+                        (click)="loadMore()"
+                        [disabled]="loading"
+                        class="inline-flex h-8 items-center rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                    >
+                        {{ (loading ? 'reviewQueue.loadingMore' : 'reviewQueue.loadMore') | transloco }}
+                    </button>
+                }
             </div>
         }
     </section>

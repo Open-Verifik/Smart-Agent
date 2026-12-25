@@ -244,6 +244,8 @@ export interface AppRegistrationDetail extends AppRegistrationRow {
     failedDocumentValidations?: Record<string, unknown>[] | null;
     failedBiometricValidations?: Record<string, unknown>[] | null;
     zelfKey?: Record<string, unknown> | null;
+    /** Why the server sent a finished sign-up to manual review, for example `typed_name_mismatch`. */
+    manualReviewReason?: string | null;
     /** Audit trail of manual status overrides (backend `AppRegistrationModule.sync` "adminOverride" step) */
     manualReviewLog?: ManualReviewLogEntry[] | null;
 }
@@ -261,6 +263,8 @@ export type AppRegistrationStatus =
 export type ResolvableAppRegistrationStatus = 'COMPLETED' | 'COMPLETED_WITHOUT_KYC' | 'FAILED';
 
 export interface ManualReviewLogEntry {
+    /** `names` entries record a names decision and leave the status alone. */
+    reviewType?: 'status' | 'names';
     previousStatus?: string;
     newStatus: string;
     note?: string;
