@@ -815,9 +815,14 @@
                             </span>
                         </div>
                         <span class="text-sm text-stone-500 dark:text-stone-400">
-                            Showing first
-                            {{ parsedRows().length > 10 ? 10 : parsedRows().length }} of
-                            {{ parsedRows().length }} rows
+                            {{
+                                'createBatch.showingFirstRows'
+                                    | transloco
+                                        : {
+                                              shown: parsedRows().length > 10 ? 10 : parsedRows().length,
+                                              total: parsedRows().length,
+                                          }
+                            }}
                         </span>
                     </div>
 
@@ -937,7 +942,7 @@
                                             <span>{{
                                                 row[col] ||
                                                     (getCellError(i, col)?.type === 'missing'
-                                                        ? '(empty)'
+                                                        ? ('createBatch.emptyCell' | transloco)
                                                         : '-')
                                             }}</span>
                                             <mat-icon

@@ -534,7 +534,7 @@
                                 class="absolute z-30 flex h-5 w-5 items-center justify-center rounded-full border border-indigo-200 bg-white text-indigo-500 shadow-sm"
                                 [style.left.px]="moveBadgeOffset(section.frame?.x)"
                                 [style.top.px]="moveBadgeOffset(section.frame?.y)"
-                                title="Mover"
+                                [attr.title]="'smartReport.moveBlock' | transloco"
                             >
                                 <mat-icon class="!h-3 !w-3 !text-[12px]" style="pointer-events: none">open_with</mat-icon>
                             </div>
