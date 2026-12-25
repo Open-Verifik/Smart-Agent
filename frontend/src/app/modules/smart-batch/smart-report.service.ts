@@ -978,6 +978,55 @@ export interface DataIntrospection {
     truncated: boolean;
 }
 
+/** What scanning an ID costs this account, in credits. */
+export interface IdCheckPrice {
+    readingCredits: number;
+    creditsPerQuestion: number;
+    totalCredits: number;
+    questions: string[];
+    isSandbox: boolean;
+}
+
+export interface IdCheckRequest {
+    requestId: string;
+    frontImage: string;
+    backImage?: string;
+    documentType?: string;
+    questions: string[];
+    expected: { documentNumber: string; fullName: string };
+}
+
+export type IdCheckVerdict =
+    | 'matches'
+    | 'not_authentic'
+    | 'other_person'
+    | 'other_name'
+    | 'expired'
+    | 'not_verified'
+    | 'not_compared';
+
+type IdCheckComparison = 'match' | 'mismatch' | 'not_compared';
+
+/** Result of a scan. The whole number comes only here, to fill in the form: the server doesn't keep it. */
+export interface IdCheckAnswer {
+    id: string;
+    status: 'done' | 'unreadable';
+    document: {
+        country: string | null;
+        documentType: string | null;
+        documentNumber: string | null;
+        documentNumberMasked: string | null;
+        fullName: string | null;
+        expirationDate: string | null;
+        isExpired: boolean;
+    };
+    authenticity: { result: 'passed' | 'failed' | 'unavailable' | 'not_requested'; questions: string[] };
+    comparison: { number: IdCheckComparison; name: IdCheckComparison };
+    verdict: IdCheckVerdict | null;
+    totalCredits: number;
+    isSandbox: boolean;
+}
+
 export interface SampleReportData {
     batchName?: string;
     rowIndex?: number;
@@ -1001,6 +1050,8 @@ export interface SampleReportData {
     processedAt?: string;
     startedAt?: string;
     createdAt?: string;
+    /** Scan of the ID that went with this run, as the server stored it. */
+    idCheck?: Record<string, unknown>;
 }
 
 @Injectable({
@@ -1330,6 +1381,19 @@ export class SmartReportService {
             );
         }
         return this._scoreProfiles;
+    }
+
+    quoteIdCheck(): Observable<IdCheckPrice> {
+        return this._httpClient
+            .get<{ data: IdCheckPrice }>(`${environment.apiUrl}/v2/smart-reports/id-checks/price`)
+            .pipe(map((res) => res.data));
+    }
+
+    /** Reads the photo of an ID and charges for it. Repeating a `requestId` never charges twice. */
+    runIdCheck(request: IdCheckRequest): Observable<IdCheckAnswer> {
+        return this._httpClient
+            .post<{ data: IdCheckAnswer }>(`${environment.apiUrl}/v2/smart-reports/id-checks`, request)
+            .pipe(map((res) => res.data));
     }
 
     /**

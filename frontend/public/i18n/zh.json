@@ -1216,6 +1216,51 @@
         "simpleReportLanguage": "报告语言",
         "simplePreviewSample": "使用示例数据预览（免费）",
         "optionalInputFields": "可选参数（{{count}}）",
+        "idCheck": {
+            "title": "扫描本人证件（可选）",
+            "hint": "不扫描时，报告只使用证件类型和号码。提供照片后，还会核对证件是否属于本人。",
+            "photo": {
+                "front": "正面照片",
+                "back": "背面照片（可选）"
+            },
+            "removePhoto": "移除照片",
+            "questionsTitle": "关于照片的问题",
+            "perQuestion": "（每项 {{cost}} 积分）",
+            "question": {
+                "screenReplay": "是否翻拍自屏幕？",
+                "printedCopy": "是否为打印件？",
+                "portraitSubstitution": "人像是否被替换？",
+                "digitalManipulation": "图像是否被修改？"
+            },
+            "scan": "扫描",
+            "scanFor": "扫描，{{cost}} 积分",
+            "scanning": "正在扫描…",
+            "privacy": "照片仅用于本次核对，不会保存。",
+            "sandbox": "测试账户：不分析照片，也不收费。",
+            "charged": "已扣除 {{cost}} 积分。",
+            "goesInReport": "结果会显示在报告中。在 PDF 构建器中，请添加“已扫描证件”区块。",
+            "discard": "不使用此次扫描",
+            "retry": "重试",
+            "verdict": {
+                "matches": "证件属于报告中的本人。",
+                "not_authentic": "照片似乎不是真实的实体证件。请索要原件。",
+                "other_person": "证件号码不一致。查询前请确认哪个号码正确。",
+                "other_name": "证件上的姓名与您输入的不同。",
+                "expired": "证件已过期。",
+                "not_verified": "已读取证件，但无法核实其真伪。",
+                "not_compared": "已读取证件。请输入号码以进行比对。"
+            },
+            "error": {
+                "credits": "您的积分不足以进行此次扫描。",
+                "photo": "无法打开照片。请使用 JPG 或 PNG 图片。",
+                "unreadable": "无法读取证件，未收取费用。请在光线充足、无反光的情况下重新拍照。",
+                "tooMany": "无法读取的照片过多。请一小时后再试。",
+                "waiting": "扫描仍在进行。请等待几秒后再次点击，不会重复收费。",
+                "permission": "您的用户没有扫描证件的权限。",
+                "service": "无法完成扫描。请重试；如已收费，不会再次收费。",
+                "price": "无法加载价格。"
+            }
+        },
         "layoutUngrouped": "已将模板拆分为自由布局区块，现在可以单独编辑每段文字、卡片和表格（Ctrl+Z 撤销）。",
         "smartFormatSelectBlock": "请选择要格式化的数据区块",
         "smartFormatBlockApplied": "已对该区块应用智能格式",
@@ -15301,6 +15346,7 @@
             "score": "评分",
             "themeCards": "按主题的结果",
             "sourceTables": "各来源的结果",
+            "idCheck": "已扫描证件",
             "verification": "验证码（含二维码）"
         },
         "loading": "正在加载区块…",

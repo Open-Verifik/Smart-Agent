@@ -351,6 +351,8 @@ export class SmartBatchService {
         name: string;
         rows: any[];
         source?: 'smart_batch' | 'smart_fleet';
+        /** Scan of the ID that goes with the report. Only for one row. */
+        idCheckId?: string;
     }) {
         return this._httpClient.post<{ data: SmartBatch }>(
             `${environment.apiUrl}/v2/smart-batches`,
@@ -557,6 +559,8 @@ export interface SmartBatch {
     /** FeatureRunner run id. Absent on batches processed by the legacy browser executor. */
     run?: string;
     creditsSpent?: number;
+    /** Scan of the ID that goes with the report. */
+    idCheck?: Record<string, unknown>;
     startedAt?: string;
     completedAt?: string;
     createdAt?: string;

@@ -1216,6 +1216,51 @@
         "simpleReportLanguage": "Idioma do relatório",
         "simplePreviewSample": "Pré-visualizar com dados de amostra (grátis)",
         "optionalInputFields": "Parâmetros opcionais ({{count}})",
+        "idCheck": {
+            "title": "Escanear o documento da pessoa (opcional)",
+            "hint": "Sem o escaneamento, o relatório usa só o tipo e o número do documento. Com uma foto também verificamos se o documento é dessa pessoa.",
+            "photo": {
+                "front": "Foto da frente",
+                "back": "Foto do verso (opcional)"
+            },
+            "removePhoto": "Remover a foto",
+            "questionsTitle": "Perguntas sobre a foto",
+            "perQuestion": "({{cost}} créditos cada uma)",
+            "question": {
+                "screenReplay": "É a foto de uma tela?",
+                "printedCopy": "É uma cópia impressa?",
+                "portraitSubstitution": "A foto da pessoa foi trocada?",
+                "digitalManipulation": "A imagem foi alterada?"
+            },
+            "scan": "Escanear",
+            "scanFor": "Escanear por {{cost}} créditos",
+            "scanning": "Escaneando…",
+            "privacy": "A foto é usada só nesta verificação e não é guardada.",
+            "sandbox": "Conta em modo de teste: a foto não é analisada e nada é cobrado.",
+            "charged": "Foram cobrados {{cost}} créditos.",
+            "goesInReport": "O resultado sai no relatório. No Construtor PDF, adicione o bloco \"Documento escaneado\".",
+            "discard": "Não usar este escaneamento",
+            "retry": "Tentar de novo",
+            "verdict": {
+                "matches": "O documento é da pessoa do relatório.",
+                "not_authentic": "A foto não parece ser de um documento físico real. Peça o original.",
+                "other_person": "O documento tem outro número. Verifique qual é o correto antes de consultar.",
+                "other_name": "O nome no documento não é o que você digitou.",
+                "expired": "O documento está vencido.",
+                "not_verified": "Lemos o documento, mas não conseguimos verificar se é real.",
+                "not_compared": "Lemos o documento. Digite o número para comparar."
+            },
+            "error": {
+                "credits": "Você não tem créditos suficientes para este escaneamento.",
+                "photo": "Não conseguimos abrir a foto. Use uma imagem JPG ou PNG.",
+                "unreadable": "Não conseguimos ler o documento, e nada foi cobrado. Tire outra foto com boa luz e sem reflexos.",
+                "tooMany": "Muitas fotos não puderam ser lidas. Espere uma hora e tente de novo.",
+                "waiting": "O escaneamento ainda está em andamento. Espere alguns segundos e clique de novo; não é cobrado duas vezes.",
+                "permission": "Seu usuário não tem permissão para escanear documentos.",
+                "service": "Não conseguimos concluir o escaneamento. Tente de novo; se já foi cobrado, não será cobrado outra vez.",
+                "price": "Não conseguimos carregar o preço."
+            }
+        },
         "layoutUngrouped": "Modelo desagrupado em blocos livres — agora você pode editar cada texto, cartão e tabela separadamente (Ctrl+Z para desfazer).",
         "smartFormatSelectBlock": "Selecione um bloco de dados para formatar",
         "smartFormatBlockApplied": "Formatação inteligente aplicada ao bloco",
@@ -15301,6 +15346,7 @@
             "score": "Pontuação",
             "themeCards": "Resultado por tema",
             "sourceTables": "Resultado de cada fonte",
+            "idCheck": "Documento escaneado",
             "verification": "Código de verificação com QR"
         },
         "loading": "Carregando bloco…",
