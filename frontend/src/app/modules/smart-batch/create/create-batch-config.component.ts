@@ -17,6 +17,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSelect } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { appFeatureLabel } from '../app-feature-label.util';
 import { StaffPermissionService, StaffRbacApiService, type TeamDto } from 'app/core/permissions';
 import { WebhooksService } from '../../smart-monitor/webhooks/webhooks.service';
 import { isClientVisibleBatchDependencyField } from '../smart-batch-dependency.constants';
@@ -167,6 +168,10 @@ export class CreateBatchConfigComponent {
         return filterFeaturesForCountry(this.availableFeatures(), this.selectedCountryForEndpoints());
     });
 
+    featureLabel(feature: AppFeature): string {
+        return appFeatureLabel(this._transloco, feature);
+    }
+
     // Filtered by search (title / URL) within country-filtered list
     filteredAvailableFeatures = computed(() => {
         const query = this.endpointSearchQuery().trim().toLowerCase();
@@ -177,7 +182,8 @@ export class CreateBatchConfigComponent {
             const name = (feature.name ?? '').toLowerCase();
             const url = this.getEndpointDisplay(feature).toLowerCase();
             const code = (feature.code ?? '').toLowerCase();
-            return name.includes(query) || url.includes(query) || code.includes(query);
+            const label = this.featureLabel(feature).toLowerCase();
+            return [name, label, url, code].some((text) => text.includes(query));
         });
         return features;
     });

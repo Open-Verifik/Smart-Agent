@@ -108,6 +108,11 @@ export class ReportThemeBlockComponent {
         });
     }
 
+    /** Editor tooltips follow the app language, not the report's. */
+    editHint(name: string): string {
+        return this._transloco.translate(`reportTheme.editHint.${name}`);
+    }
+
     tReport(key: string, params?: Record<string, unknown>): string {
         this._loadedLocaleRev();
         const lang = this.reportLocale();

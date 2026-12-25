@@ -211,11 +211,13 @@
         <!-- Session Balance Pre-Flight Warning -->
         @if (hasInsufficientCredits()) {
             <div
-                class="flex flex-col gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+                class="flex flex-col gap-2 rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/95 via-blue-50/85 to-violet-50/90 p-3 text-xs text-indigo-950 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-blue-950/40 dark:to-violet-950/45 dark:text-indigo-100"
                 data-testid="insufficient-credits-banner"
             >
                 <div class="flex items-start gap-2">
-                    <mat-icon class="!h-4 !w-4 shrink-0 !text-[16px] text-amber-700 dark:text-amber-300">account_balance_wallet</mat-icon>
+                    <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white">
+                        <mat-icon class="!h-4 !w-4 !text-[16px]">account_balance_wallet</mat-icon>
+                    </span>
                     <span>
                         {{
                             t('systemDossier.insufficientCredits', {
@@ -234,7 +236,7 @@
                     </a>
                     <a
                         routerLink="/add-credits"
-                        class="inline-flex h-8 items-center rounded-lg border border-amber-400 bg-white px-3 text-[11px] font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-transparent dark:text-amber-200"
+                        class="inline-flex h-8 items-center rounded-lg border border-indigo-300 bg-white px-3 text-[11px] font-semibold text-indigo-900 hover:bg-indigo-50 dark:border-indigo-700 dark:bg-transparent dark:text-indigo-100"
                     >
                         {{ t('systemDossier.upgradePlan') }}
                     </a>
