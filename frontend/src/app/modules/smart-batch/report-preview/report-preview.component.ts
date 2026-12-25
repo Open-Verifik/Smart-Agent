@@ -21,6 +21,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { toSpanishValue } from '../spanish-value.util';
 import { autolinkHtml } from '../report-autolink.util';
 import {
     hasPastedTable,
@@ -5343,8 +5344,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
             current = current[part];
         }
         if (current == null) return '';
-        if (typeof current === 'object') return formatReportCellValue(current);
-        return String(current);
+        return formatReportCellValue(current, this.effectiveParamLang());
     }
 
     resolveTableData(section: ReportSection): { key: string; label: string; value: string }[] {
@@ -5390,7 +5390,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
         ) {
             return formatParamDisplayValue(key, fallback, { lang });
         }
-        return String(fallback);
+        return toSpanishValue(String(fallback), lang);
     }
 
     pagePaintTrack(pageIndex: number): string {
@@ -5597,7 +5597,7 @@ export class ReportPreviewComponent implements AfterViewInit, OnDestroy {
 
                     if (value == null) return '—';
 
-                    return typeof value === 'object' ? formatReportCellValue(value) : String(value);
+                    return formatReportCellValue(value, this.effectiveParamLang());
                 })
             );
     }

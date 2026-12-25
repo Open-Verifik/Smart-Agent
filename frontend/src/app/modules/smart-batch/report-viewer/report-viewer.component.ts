@@ -34,6 +34,8 @@ import { fuseAnimations } from '@fuse/animations';
 import { isInsufficientCreditsError } from 'app/core/utils/insufficient-credits.util';
 import { sanitizePreviewHtmlDocument } from 'app/core/security/preview-html-sanitize.util';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { toSpanishValue } from '../spanish-value.util';
+import { appFeatureLabel } from '../app-feature-label.util';
 import { catchError, debounceTime, distinctUntilChanged, firstValueFrom, map, of, Subject, switchMap } from 'rxjs';
 import { AgGridAngular } from 'ag-grid-angular';
 import { AllCommunityModule, ColDef, ModuleRegistry } from 'ag-grid-community';
@@ -43,6 +45,7 @@ import { SmartReportAgentKitComponent } from '../agent-kit/smart-report-agent-ki
 import { SmartReportKitContext } from '../agent-kit/smart-report-kit-builders.util';
 import { extractRequiredFieldsFromConfig } from '../batch-required-fields.util';
 import { ReportBuilderPreviewDataService } from '../report-builder-preview-data.service';
+import { translateResultLabel, translateResultValue } from '../report-result-i18n.util';
 import { SendSampleModalComponent } from '../report-builder/send-sample-modal/send-sample-modal.component';
 import { applyTextCase, isReportTextCase } from '../report-text-case.util';
 import {
@@ -798,7 +801,13 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
             },
         ];
         fieldLabels.forEach((label) => {
-            colDefs.push({ field: label, headerName: label, minWidth: 130, flex: 1 });
+            colDefs.push({
+                field: label,
+                headerName: this.resultLabel(label),
+                valueFormatter: (cell) => this.resultValue(cell.value),
+                minWidth: 130,
+                flex: 1,
+            });
         });
         return colDefs;
     }
@@ -994,8 +1003,8 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
     }
 
     private _getStepLabel(step: BatchStep): string {
-        const feature = step.appFeature as { name?: string; code?: string };
-        return feature?.name || feature?.code || `Step ${step.sequence}`;
+        const feature = step.appFeature as { name?: string; nameES?: string; code?: string };
+        return appFeatureLabel(this._transloco, feature) || `${this._transloco.translate('smartReport.step')} ${step.sequence}`;
     }
 
     onStepBlocksDrop(event: CdkDragDrop<StepBlockDescriptor[]>): void {
@@ -1013,6 +1022,16 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
         featureCode?: string | null
     ): { label: string; value: string }[] {
         return getStepDisplayFields({ featureCode: featureCode ?? undefined }, data);
+    }
+
+    /** Rows and CSV files keep their original strings; these change what is drawn and the Excel file. */
+    resultLabel(label: string): string {
+        return translateResultLabel(label, (key) => this._transloco.translate(key));
+    }
+
+    resultValue(value: string): string {
+        const text = translateResultValue(value, (key) => this._transloco.translate(key));
+        return toSpanishValue(text, this._transloco.getActiveLang().slice(0, 2));
     }
 
     /** Format object as pretty-printed JSON for display */
@@ -1639,7 +1658,7 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
         sheetData.push([
             this._transloco.translate('smartReport.step'),
             this._transloco.translate('smartReport.rowNum'),
-            ...fieldLabels,
+            ...fieldLabels.map((label) => this.resultLabel(label)),
         ]);
         for (const block of blocks) {
             for (const rowResult of block.rowResults) {
@@ -1658,13 +1677,13 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
                     fieldsMap.set('Document Type', String(rowResult.inputData.documentType));
                 }
 
-                const values = fieldLabels.map((label) => fieldsMap.get(label) ?? '');
+                const values = fieldLabels.map((label) => this.resultValue(fieldsMap.get(label) ?? ''));
                 sheetData.push([block.label, rowResult.rowIndex + 1, ...values]);
             }
         }
         const wb = XLSX.utils.book_new();
         const ws = XLSX.utils.aoa_to_sheet(sheetData);
-        XLSX.utils.book_append_sheet(wb, ws, 'Batch Records');
+        XLSX.utils.book_append_sheet(wb, ws, this._transloco.translate('smartReport.excelSheetName'));
         const filename = `batch-records_${this.batch()?.name || 'export'}.xlsx`.replace(
             /[^a-z0-9_.-]/gi,
             '_'
