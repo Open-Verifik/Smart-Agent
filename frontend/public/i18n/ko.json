@@ -3674,7 +3674,18 @@
             "signalSpoof": "위변조 감지",
             "signalManualReview": "수동 검토",
             "signalRegistryFailed": "기관 불일치",
-            "signalScanFailed": "스캔 실패"
+            "signalScanFailed": "스캔 실패",
+            "failedReason": {
+                "document_number_is_not_extracted": "문서 번호를 읽을 수 없습니다",
+                "document_sides_mismatch": "앞면과 뒷면이 서로 다른 문서입니다",
+                "document_liveness_failed": "문서가 실물 원본으로 보이지 않았습니다",
+                "document_type_not_detected": "문서 종류를 인식하지 못했습니다",
+                "existing_document_validation_with_document_number": "다른 기록에서 이미 사용 중인 문서 번호입니다",
+                "image_is_required": "스캐너에 이미지가 도착하지 않았습니다",
+                "insecure_image_url": "이미지를 가져올 수 없습니다",
+                "prompt_template_not_found": "이 문서의 스캔 템플릿이 없습니다",
+                "reverify_document_mismatch": "새 문서가 다른 사람의 것입니다"
+            }
         }
     },
     "export": "내보내기",
@@ -4425,7 +4436,9 @@
                 "insecure_image_url": "이미지를 안전하게 가져올 수 없었습니다.",
                 "prompt_template_not_found": "이 신분증에 대한 스캔 템플릿이 설정되지 않았습니다.",
                 "scan_failed": "스캔이 실패했습니다.",
-                "unspecified": "스캔이 실패했고 사유가 기록되지 않았습니다."
+                "unspecified": "스캔이 실패했고 사유가 기록되지 않았습니다.",
+                "document_liveness_failed": "문서가 실물 원본으로 보이지 않았습니다.",
+                "reverify_document_mismatch": "재확인을 위해 보낸 문서가 등록된 문서와 일치하지 않습니다."
             },
             "livenessBand": {
                 "nearMiss": "기준을 살짝 밑돌았습니다. 실제 사람이지만 촬영 상태가 조금 나빴을 가능성이 높아 재촬영할 만합니다.",
@@ -14855,13 +14868,38 @@
             "project": "프로젝트 / 유형",
             "sla": "대기 / SLA",
             "submitted": "제출일",
-            "action": "작업"
+            "action": "작업",
+            "reason": "검토가 필요한 이유"
         },
         "bar": {
             "back": "검토 대기열로 돌아가기",
             "position": "{{current}} / {{total}}",
             "prev": "이전",
             "next": "다음"
+        },
+        "showing": "{{total}}건 중 {{shown}}건 표시, 오래된 순",
+        "searchScope": "불러온 {{loaded}}건 중 {{shown}}건 일치",
+        "loadMore": "더 불러오기",
+        "loadingMore": "불러오는 중…",
+        "moreReasons": "외 {{count}}건",
+        "emptyLoadedTitle": "지금까지 불러온 항목에는 없습니다",
+        "reason": {
+            "staleThreshold": "얼굴 비교에 이전 기준값 사용",
+            "faceCompareFailed": "얼굴 일치 {{score}}%, 필요 {{threshold}}%",
+            "compareNoDocumentFace": "문서에 사진 없음",
+            "compareNotRun": "얼굴 비교가 실행되지 않음",
+            "livenessFailed": "라이브니스 {{score}}%, 필요 {{threshold}}%",
+            "namesMismatch": "이름 일치 {{score}}%에 그침",
+            "documentUnverified": "문서 확인 필요",
+            "documentCategoryUnknown": "알 수 없는 문서 종류",
+            "validationTimeout": "검증 시간 초과",
+            "manualReviewRequested": "수동 검토 요청됨",
+            "generic": "{{reason}}",
+            "typedNameMismatch": "입력한 이름이 다른 사람의 것",
+            "backgroundNotRun": "신원 조회 결과 없음",
+            "backgroundIncomplete": "신원 조회: {{total}}곳 중 {{answered}}곳 응답",
+            "backgroundRecordsFound": "신원 조회에서 기록 발견",
+            "notRecorded": "저장된 사유 없음"
         }
     },
     "pricingPage": {

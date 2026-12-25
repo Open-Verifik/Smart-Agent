@@ -3674,7 +3674,18 @@
             "signalSpoof": "偽造の疑い",
             "signalManualReview": "手動確認",
             "signalRegistryFailed": "照合不一致",
-            "signalScanFailed": "スキャン失敗"
+            "signalScanFailed": "スキャン失敗",
+            "failedReason": {
+                "document_number_is_not_extracted": "書類番号を読み取れませんでした",
+                "document_sides_mismatch": "表面と裏面が別の書類です",
+                "document_liveness_failed": "書類が実物の原本に見えませんでした",
+                "document_type_not_detected": "書類の種類を認識できませんでした",
+                "existing_document_validation_with_document_number": "この書類番号は別の記録で使用されています",
+                "image_is_required": "スキャナーに画像が届きませんでした",
+                "insecure_image_url": "画像を取得できませんでした",
+                "prompt_template_not_found": "この書類のスキャンテンプレートがありません",
+                "reverify_document_mismatch": "新しい書類は別人のものです"
+            }
         }
     },
     "export": "エクスポート",
@@ -4425,7 +4436,9 @@
                 "insecure_image_url": "画像を安全に取得できませんでした。",
                 "prompt_template_not_found": "この書類のスキャンテンプレートが設定されていません。",
                 "scan_failed": "スキャンが失敗しました。",
-                "unspecified": "スキャンが失敗し、理由が記録されていません。"
+                "unspecified": "スキャンが失敗し、理由が記録されていません。",
+                "document_liveness_failed": "書類が実物の原本に見えませんでした。",
+                "reverify_document_mismatch": "再確認のために送られた書類が、登録済みの書類と一致しません。"
             },
             "livenessBand": {
                 "nearMiss": "基準をわずかに下回っています。実在の人物で撮影条件が少し悪かった可能性が高く、再撮影の価値があります。",
@@ -14855,13 +14868,38 @@
             "project": "プロジェクト / 種別",
             "sla": "待機 / SLA",
             "submitted": "提出日時",
-            "action": "操作"
+            "action": "操作",
+            "reason": "確認が必要な理由"
         },
         "bar": {
             "back": "レビューキューに戻る",
             "position": "{{current}} / {{total}}",
             "prev": "前へ",
             "next": "次へ"
+        },
+        "showing": "{{total}}件中{{shown}}件を古い順に表示",
+        "searchScope": "読み込み済みの{{loaded}}件中{{shown}}件が該当",
+        "loadMore": "さらに読み込む",
+        "loadingMore": "読み込み中…",
+        "moreReasons": "他{{count}}件",
+        "emptyLoadedTitle": "読み込み済みの中に該当なし",
+        "reason": {
+            "staleThreshold": "顔照合が古い基準値を使用",
+            "faceCompareFailed": "顔照合 {{score}}%（必要 {{threshold}}%）",
+            "compareNoDocumentFace": "書類に顔写真がありません",
+            "compareNotRun": "顔照合が実行されていません",
+            "livenessFailed": "生体検知 {{score}}%（必要 {{threshold}}%）",
+            "namesMismatch": "氏名の一致は {{score}}% のみ",
+            "documentUnverified": "書類の確認が必要",
+            "documentCategoryUnknown": "書類の種類が不明",
+            "validationTimeout": "検証がタイムアウト",
+            "manualReviewRequested": "手動確認の依頼あり",
+            "generic": "{{reason}}",
+            "typedNameMismatch": "入力された氏名が別人のもの",
+            "backgroundNotRun": "バックグラウンドチェックの結果なし",
+            "backgroundIncomplete": "バックグラウンドチェック：{{total}}件中{{answered}}件が応答",
+            "backgroundRecordsFound": "バックグラウンドチェックで記録あり",
+            "notRecorded": "理由の記録なし"
         }
     },
     "pricingPage": {

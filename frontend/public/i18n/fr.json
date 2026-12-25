@@ -3674,7 +3674,18 @@
             "signalSpoof": "Fraude détectée",
             "signalManualReview": "Révision manuelle",
             "signalRegistryFailed": "Écart registre",
-            "signalScanFailed": "Scan échoué"
+            "signalScanFailed": "Scan échoué",
+            "failedReason": {
+                "document_number_is_not_extracted": "Le numéro du document n'a pas pu être lu",
+                "document_sides_mismatch": "Le recto et le verso proviennent de documents différents",
+                "document_liveness_failed": "Le document ne semblait pas être un original physique",
+                "document_type_not_detected": "Le type de document n'a pas été reconnu",
+                "existing_document_validation_with_document_number": "Un autre dossier utilise déjà ce numéro de document",
+                "image_is_required": "Aucune image n'est parvenue au scanner",
+                "insecure_image_url": "L'image n'a pas pu être récupérée",
+                "prompt_template_not_found": "Ce document n'a pas de modèle de scan",
+                "reverify_document_mismatch": "Le nouveau document appartient à une autre personne"
+            }
         }
     },
     "export": "Exporter",
@@ -4425,7 +4436,9 @@
                 "insecure_image_url": "L'image n'a pas pu être récupérée de manière sécurisée.",
                 "prompt_template_not_found": "Aucun modèle de scan n'est configuré pour ce document.",
                 "scan_failed": "Le scan a échoué.",
-                "unspecified": "Le scan a échoué sans enregistrer de motif."
+                "unspecified": "Le scan a échoué sans enregistrer de motif.",
+                "document_liveness_failed": "Le document ne semblait pas être un original physique.",
+                "reverify_document_mismatch": "Le document envoyé pour la revérification ne correspond pas à celui du dossier."
             },
             "livenessBand": {
                 "nearMiss": "Juste sous le seuil : une personne réelle dont la capture était légèrement mauvaise, un nouvel essai vaut la peine.",
@@ -14855,13 +14868,38 @@
             "project": "Projet / Type",
             "sla": "Attente / SLA",
             "submitted": "Soumis",
-            "action": "Action"
+            "action": "Action",
+            "reason": "Pourquoi une vérification"
         },
         "bar": {
             "back": "Retour à la file de révision",
             "position": "{{current}} sur {{total}}",
             "prev": "Précédent",
             "next": "Suivant"
+        },
+        "showing": "{{shown}} sur {{total}} affichés, les plus anciens d'abord",
+        "searchScope": "{{shown}} trouvés parmi les {{loaded}} dossiers chargés",
+        "loadMore": "Charger plus",
+        "loadingMore": "Chargement…",
+        "moreReasons": "+{{count}} autres",
+        "emptyLoadedTitle": "Rien parmi les dossiers chargés",
+        "reason": {
+            "staleThreshold": "Comparaison faciale avec un ancien minimum",
+            "faceCompareFailed": "Visage {{score}}%, minimum {{threshold}}%",
+            "compareNoDocumentFace": "Aucun portrait sur le document",
+            "compareNotRun": "La comparaison faciale n'a pas eu lieu",
+            "livenessFailed": "Vivacité {{score}}%, minimum {{threshold}}%",
+            "namesMismatch": "Nom concordant à {{score}}% seulement",
+            "documentUnverified": "Le document doit être vérifié",
+            "documentCategoryUnknown": "Type de document inconnu",
+            "validationTimeout": "La validation a expiré",
+            "manualReviewRequested": "Vérification manuelle demandée",
+            "generic": "{{reason}}",
+            "typedNameMismatch": "Le nom saisi est celui d'une autre personne",
+            "backgroundNotRun": "Antécédents sans résultat",
+            "backgroundIncomplete": "Antécédents : {{answered}} réponses sur {{total}}",
+            "backgroundRecordsFound": "Antécédents avec résultats",
+            "notRecorded": "Aucun motif enregistré"
         }
     },
     "pricingPage": {

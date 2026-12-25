@@ -3674,7 +3674,18 @@
             "signalSpoof": "疑似伪造",
             "signalManualReview": "人工审核",
             "signalRegistryFailed": "官方不匹配",
-            "signalScanFailed": "扫描失败"
+            "signalScanFailed": "扫描失败",
+            "failedReason": {
+                "document_number_is_not_extracted": "无法读取证件号码",
+                "document_sides_mismatch": "正面和背面来自不同的证件",
+                "document_liveness_failed": "该证件看起来不是实体原件",
+                "document_type_not_detected": "无法识别证件类型",
+                "existing_document_validation_with_document_number": "另一条记录已使用此证件号码",
+                "image_is_required": "扫描器未收到图像",
+                "insecure_image_url": "无法获取图像",
+                "prompt_template_not_found": "此证件没有扫描模板",
+                "reverify_document_mismatch": "新证件属于他人"
+            }
         }
     },
     "export": "导出",
@@ -4425,7 +4436,9 @@
                 "insecure_image_url": "无法以安全方式获取该图像。",
                 "prompt_template_not_found": "该证件未配置扫描模板。",
                 "scan_failed": "扫描失败。",
-                "unspecified": "扫描失败且未记录原因。"
+                "unspecified": "扫描失败且未记录原因。",
+                "document_liveness_failed": "该证件看起来不是实体原件。",
+                "reverify_document_mismatch": "用于重新验证的证件与已存档的证件不一致。"
             },
             "livenessBand": {
                 "nearMiss": "略低于阈值：更像是真人但采集条件稍差，值得重拍一次。",
@@ -14855,13 +14868,38 @@
             "project": "项目 / 类型",
             "sla": "等待 / SLA",
             "submitted": "提交时间",
-            "action": "操作"
+            "action": "操作",
+            "reason": "需要审核的原因"
         },
         "bar": {
             "back": "返回审核队列",
             "position": "{{current}} / {{total}}",
             "prev": "上一条",
             "next": "下一条"
+        },
+        "showing": "显示 {{shown}} / {{total}}，最早的在前",
+        "searchScope": "在已加载的 {{loaded}} 条中找到 {{shown}} 条",
+        "loadMore": "加载更多",
+        "loadingMore": "加载中…",
+        "moreReasons": "另有 {{count}} 条",
+        "emptyLoadedTitle": "已加载的内容中没有匹配项",
+        "reason": {
+            "staleThreshold": "人脸比对使用了旧的最低值",
+            "faceCompareFailed": "人脸匹配 {{score}}%，需要 {{threshold}}%",
+            "compareNoDocumentFace": "证件上没有头像",
+            "compareNotRun": "未执行人脸比对",
+            "livenessFailed": "活体检测 {{score}}%，需要 {{threshold}}%",
+            "namesMismatch": "姓名匹配仅 {{score}}%",
+            "documentUnverified": "证件需要核查",
+            "documentCategoryUnknown": "未知的证件类型",
+            "validationTimeout": "验证超时",
+            "manualReviewRequested": "已请求人工审核",
+            "generic": "{{reason}}",
+            "typedNameMismatch": "填写的姓名属于他人",
+            "backgroundNotRun": "背景核查没有结果",
+            "backgroundIncomplete": "背景核查：{{total}} 个来源中有 {{answered}} 个响应",
+            "backgroundRecordsFound": "背景核查发现记录",
+            "notRecorded": "未保存原因"
         }
     },
     "pricingPage": {

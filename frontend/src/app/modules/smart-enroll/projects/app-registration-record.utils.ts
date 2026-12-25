@@ -416,11 +416,13 @@ export const buildFailedBiometricAttempts = (record: AppRegistrationDetail | nul
 const DOCUMENT_FAILURE_REASONS = new Set([
     'document_number_is_not_extracted',
     'document_sides_mismatch',
+    'document_liveness_failed',
     'document_type_not_detected',
     'existing_document_validation_with_document_number',
     'image_is_required',
     'insecure_image_url',
     'prompt_template_not_found',
+    'reverify_document_mismatch',
     // What the funnel aggregation labels a failure that recorded no reason at all.
     'unspecified',
 ]);
