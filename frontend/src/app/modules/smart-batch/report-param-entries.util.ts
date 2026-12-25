@@ -1,4 +1,5 @@
 import type { ReportSection, SampleReportData } from './smart-report.service';
+import { toSpanishValue } from './spanish-value.util';
 
 export type ScalarParamEntry = { key: string; label: string; value: string };
 
@@ -137,6 +138,89 @@ const ROOT_TABLE_KEY = '__list';
 
 export const PARAM_LABELS_BY_LANG: Record<'es' | 'en', Record<string, string>> = {
     es: {
+        pdfBase64: 'Documento PDF',
+        admissionStatus: 'Estado de ingreso',
+        identification: 'Identificación',
+        prison: 'Centro penitenciario',
+        uniqueNumber: 'Número único',
+        searchDate: 'Fecha de consulta',
+        found: 'Encontrado',
+        isFiscallyResponsible: 'Responsable fiscal',
+        certifiedDocumentType: 'Tipo de documento certificado',
+        certifiedDocumentNumber: 'Número certificado',
+        documentNumberMatches: 'El número coincide',
+        rawText: 'Texto del certificado',
+        extracted: 'Datos leídos',
+        declarant: 'Declarante',
+        declaration: 'Declaración',
+        declarationStatus: 'Estado de la declaración',
+        positionContractor: 'Cargo o contrato',
+        publicationDate: 'Fecha de publicación',
+        publicationType: 'Tipo de publicación',
+        list: 'Lista',
+        appeal: 'Apelación',
+        codeRoom: 'Código de despacho',
+        consOffice: 'Despacho consultado',
+        corporation: 'Corporación',
+        courtOfepms: 'Despacho de ejecución de penas',
+        filingNumber: 'Radicado',
+        receiptDate: 'Fecha de radicación',
+        representative: 'Representante',
+        debtorType: 'Tipo de deudor',
+        bulletinNumber: 'Número de boletín',
+        cutOffDate: 'Fecha de corte',
+        totalAmount: 'Valor total',
+        entities: 'Entidades',
+        debts: 'Deudas',
+        entityCode: 'Código de la entidad',
+        obligationNumber: 'Número de la obligación',
+        amount: 'Valor',
+        agreementNumber: 'Número del acuerdo',
+        startDate: 'Fecha de inicio',
+        endDate: 'Fecha de fin',
+        query: 'Consulta',
+        lang: 'Idioma',
+        keywords: 'Palabras clave',
+        fullLink: 'Enlace',
+        program: 'Programa',
+        programs: 'Programas',
+        citizenship: 'Ciudadanía',
+        placeOfBirth: 'Lugar de nacimiento',
+        remarks: 'Observaciones',
+        identifications: 'Identificaciones',
+        identifiers: 'Identificadores',
+        addresses: 'Direcciones',
+        totalCards: 'Total de fichas',
+        cards: 'Fichas',
+        arrestWarrants: 'Órdenes de captura',
+        issuingCountryId: 'País que la emite',
+        charge: 'Cargo',
+        weight: 'Peso',
+        height: 'Estatura',
+        languagesSpokenIds: 'Idiomas que habla',
+        sexId: 'Sexo',
+        countryOfBirthId: 'País de nacimiento',
+        distinguishingMarks: 'Señas particulares',
+        eyesColorsId: 'Color de ojos',
+        hairsId: 'Color de pelo',
+        schema: 'Tipo de registro',
+        birthDate: 'Fecha de nacimiento',
+        countries: 'Países',
+        sanctions: 'Sanciones',
+        firstSeen: 'Visto por primera vez',
+        lastSeen: 'Visto por última vez',
+        foundInEUFinancialSanctions: 'Coincidencia en sanciones UE',
+        certificateCode: 'Código de certificado',
+        isRequired: 'Tiene registros',
+        reportedName: 'Nombre reportado',
+        foundIn: 'Aparece en',
+        reportingEntity: 'Entidad que reporta',
+        legalStatus: 'Estado jurídico',
+        detail: 'Detalle',
+        expeditionPlace: 'Lugar de expedición',
+        isAlive: 'Está vivo',
+        pages: 'Páginas',
+        recordsPerPage: 'Registros por página',
         // Stats & generic
         consultStats: 'Estadísticas de consultas',
         successPercent: 'Porcentaje de éxito',
@@ -202,7 +286,7 @@ export const PARAM_LABELS_BY_LANG: Record<'es' | 'en', Record<string, string>> =
         processNumber: 'Número de proceso',
         numeroProceso: 'Número de proceso',
         radicado: 'Número de radicado',
-        court: 'Despacho judicial',
+        court: 'Despacho',
         despacho: 'Despacho judicial',
         juzgado: 'Juzgado',
         offense: 'Delito',
@@ -276,6 +360,7 @@ export const PARAM_LABELS_BY_LANG: Record<'es' | 'en', Record<string, string>> =
         tiempoPropiedad: 'Tiempo de propiedad',
     },
     en: {
+        isRequired: 'Has records',
         // Stats & generic
         consultStats: 'Query statistics',
         successPercent: 'Success rate',
@@ -514,7 +599,7 @@ export const formatParamDisplayValue = (
     }
 
     if (value == null) return '—';
-    return String(value);
+    return toSpanishValue(String(value), lang);
 };
 
 export const isNotFoundPayload = (node: unknown): boolean => {
@@ -821,7 +906,8 @@ const paramKeyLeaf = (key: string): string =>
     key.split('.').filter((part) => part && part !== ROOT_TABLE_KEY).pop() || key;
 
 /** Live RUNT extras that previews used to invent; they are not part of the sheet design. */
-const AUTO_OMITTED_PARAM_LEAVES = new Set(['tipoTarifa']);
+/** `extractionMethod` says how we read a certificate: ours to know, not the reader's. */
+const AUTO_OMITTED_PARAM_LEAVES = new Set(['tipoTarifa', 'extractionMethod']);
 
 export const isAutoOmittedParamKey = (key: string): boolean =>
     AUTO_OMITTED_PARAM_LEAVES.has(paramKeyLeaf(key));
@@ -1061,7 +1147,7 @@ const isObjectRecordArray = (value: unknown): value is Record<string, unknown>[]
 /** Display string for a table cell or bound field (mirrors backend `_sheetCellText`). */
 export const formatReportCellValue = (value: unknown, lang: 'es' | 'en' = 'es'): string => {
     if (value == null) return '—';
-    if (isScalar(value)) return String(value);
+    if (isScalar(value)) return toSpanishValue(String(value), lang);
     if (isCodeDescriptionObject(value)) return formatCodeDescriptionLine(value);
     if (isPeriodObject(value)) return formatPeriodObject(value, lang);
     const nested = collectScalarParams(value, { maxItems: 12, maxDepth: 4, skipObjectArrays: false, lang });
