@@ -14,7 +14,7 @@ const WHOLE_VALUES: [RegExp, string][] = [
 ];
 
 export const toSpanishValue = (value: string, lang: string): string => {
-    if (lang !== 'es') return value;
+    if (lang !== 'es' || typeof value !== 'string') return value;
     const text = value.trim();
     const known = WHOLE_VALUES.find(([pattern]) => pattern.test(text));
     if (known) return known[1];

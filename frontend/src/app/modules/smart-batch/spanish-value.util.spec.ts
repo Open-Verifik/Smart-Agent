@@ -14,6 +14,12 @@ describe('English answers inside a Spanish report', () => {
         expect(toSpanishValue('Unknown', 'en')).toBe('Unknown');
     });
 
+    it('leaves non-string values untouched in Spanish mode', () => {
+        expect(toSpanishValue(null as unknown as string, 'es')).toBeNull();
+        expect(toSpanishValue(undefined as unknown as string, 'es')).toBeUndefined();
+        expect(toSpanishValue(42 as unknown as string, 'es')).toBe(42);
+    });
+
     it('reaches the cells and the tables of the sheet, and never says how a certificate was read', () => {
         const answer = { dateOfBirth: '11 Apr 1958', isRequired: false, extractionMethod: 'regex' };
         const cells = collectScalarParams(answer, { lang: 'es' });
