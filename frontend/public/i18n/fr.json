@@ -15027,5 +15027,38 @@
             "winnerPerCheck": "Par vérification",
             "winnerTie": "Égalité"
         }
+    },
+    "readyBlocks": {
+        "menu": "Blocs du rapport",
+        "menuHint": "Ajouter un bloc prêt à l'emploi : résumé, score, thèmes, sources ou code de vérification",
+        "olderSheet": "Ce modèle a été créé avec l'ancien éditeur. Créez un nouveau modèle pour utiliser ces blocs.",
+        "kind": {
+            "findings": "Résumé et points à vérifier",
+            "score": "Score",
+            "themeCards": "Résultat par thème",
+            "sourceTables": "Résultat de chaque source",
+            "verification": "Code de vérification avec QR"
+        },
+        "loading": "Chargement du bloc…",
+        "failed": "Ce bloc n'a pas pu être affiché.",
+        "fill": "Fond du bloc",
+        "accent": "Couleur d'accent",
+        "title": "Titre du bloc",
+        "flag": {
+            "showTitle": "Titre",
+            "showDetails": "Détails",
+            "showMeaning": "Ce que cela signifie",
+            "showQr": "QR"
+        },
+        "flagHint": {
+            "showTitle": "Afficher le titre du bloc",
+            "showDetails": "Afficher les données renvoyées par chaque source",
+            "showMeaning": "Expliquer ce que signifie chaque point",
+            "showQr": "Afficher le code QR à côté du code"
+        },
+        "gauge": "Jauge",
+        "gaugeHint": "Afficher le score avec une jauge ou seulement le nombre",
+        "columns": "Colonnes",
+        "columnsHint": "Cartes par ligne"
     }
 }
