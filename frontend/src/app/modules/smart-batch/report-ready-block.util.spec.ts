@@ -16,6 +16,7 @@ import {
     readyBlockPrintMarker,
     readyBlocksLookKey,
     readyBlocksRequest,
+    readyBlockUnitsFor,
     readyBlockWindow,
     sanitizeReadyBlockHtml,
     sanitizeReadyBlockUnits,
@@ -208,10 +209,18 @@ describe('ready-made blocks: nothing else gets on the sheet', () => {
         const units = sanitizeReadyBlockUnits({
             b_ok: ['<div style="color:#111">a</div>', 7, null, '<script>1</script>'],
             'bad id"><script>': ['<div>b</div>'],
-            b_text: '<div>c</div>',
+            constructor: ['<div>c</div>'],
+            prototype: ['<div>d</div>'],
+            ['__proto__']: ['<div>e</div>'],
+            b_text: '<div>f</div>',
         });
 
         expect(units).toEqual({ b_ok: ['<div style="color:#111">a</div>'] });
+        expect(readyBlockUnitsFor(units, 'b_ok')).toEqual(['<div style="color:#111">a</div>']);
+        expect(readyBlockUnitsFor(units, 'toString')).toBeUndefined();
+        expect(readyBlockUnitsFor(units, 'constructor')).toBeUndefined();
+        expect(readyBlockUnitsFor(units, '__proto__')).toBeUndefined();
+        expect(readyBlockUnitsFor(units, 'valueOf')).toBeUndefined();
         expect(sanitizeReadyBlockUnits(null)).toEqual({});
         expect(sanitizeReadyBlockUnits('x')).toEqual({});
     });
