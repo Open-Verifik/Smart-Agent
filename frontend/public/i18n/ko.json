@@ -5037,7 +5037,8 @@
                 "namesMismatch": "불일치",
                 "faceMatchScore": "얼굴 일치 {{score}}%",
                 "livenessScore": "라이브니스 {{score}}%",
-                "humanIdFaceMismatch": "발급됨, 얼굴 불일치"
+                "humanIdFaceMismatch": "발급됨, 얼굴 불일치",
+                "background": "신원 조회"
             },
             "humanIdCard": {
                 "title": "영지식 HumanID",
@@ -5066,6 +5067,28 @@
                     "failedSelfie": "셀피 단계에서 실패",
                     "expired": "완료 전에 만료됨",
                     "inProgress": "진행 중"
+                }
+            },
+            "backgroundCheck": {
+                "title": "신원 조회",
+                "summary": {
+                    "clean": "기록이 발견되지 않았습니다.",
+                    "found": "기록이 발견되었습니다. 결정하기 전에 개발자 보기에서 확인하세요.",
+                    "incomplete": "응답하지 않은 출처가 있어 이 결과는 확정이 아닙니다.",
+                    "notRun": "신원 조회 결과가 없습니다.",
+                    "possibleMatch": "국제 명단에 같은 이름의 인물이 있습니다. 결정하기 전에 개발자 보기에서 확인하세요."
+                },
+                "group": {
+                    "local": "국내 기록",
+                    "world": "국제 명단"
+                },
+                "answered": "출처 {{total}}곳 중 {{answered}}곳 응답",
+                "result": {
+                    "clean": "발견된 기록 없음",
+                    "found": "기록 발견",
+                    "possibleMatch": "이름 일치 가능성",
+                    "incomplete": "미완료",
+                    "notRun": "결과 없음"
                 }
             }
         },

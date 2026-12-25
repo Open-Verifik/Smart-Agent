@@ -5037,7 +5037,8 @@
                 "namesMismatch": "不一致",
                 "faceMatchScore": "人脸匹配 {{score}}%",
                 "livenessScore": "活体检测 {{score}}%",
-                "humanIdFaceMismatch": "已签发，人脸不匹配"
+                "humanIdFaceMismatch": "已签发，人脸不匹配",
+                "background": "背景核查"
             },
             "humanIdCard": {
                 "title": "零知识 HumanID",
@@ -5066,6 +5067,28 @@
                     "failedSelfie": "在自拍步骤失败",
                     "expired": "完成前已过期",
                     "inProgress": "仍在进行中"
+                }
+            },
+            "backgroundCheck": {
+                "title": "背景核查",
+                "summary": {
+                    "clean": "未发现记录。",
+                    "found": "发现了记录。请先在开发者视图中查看，再做决定。",
+                    "incomplete": "至少有一个来源没有响应，因此该结果不是最终结果。",
+                    "notRun": "背景核查没有结果。",
+                    "possibleMatch": "国际名单中有同名人员。请先在开发者视图中查看，再做决定。"
+                },
+                "group": {
+                    "local": "本地记录",
+                    "world": "国际名单"
+                },
+                "answered": "{{total}} 个来源中有 {{answered}} 个已响应",
+                "result": {
+                    "clean": "未发现",
+                    "found": "发现记录",
+                    "possibleMatch": "姓名可能匹配",
+                    "incomplete": "未完成",
+                    "notRun": "无结果"
                 }
             }
         },

@@ -27,6 +27,8 @@ describe('project-record-detail.util', () => {
         biometricsState: 'ok',
         compareState: 'ok',
         nameState: 'ok',
+        backgroundState: null,
+        background: null,
         livenessPercent: 78,
         comparePercent: 91,
         humanIdIssued: true,

@@ -1,6 +1,6 @@
 import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, computed, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -94,6 +94,7 @@ import {
     type StepId,
     type StepState,
 } from './app-registration-record.utils';
+import { backgroundStepState, summarizeBackgroundCheck } from './background-check.util';
 import { ImagePreviewDialogComponent } from './image-preview-dialog.component';
 import {
     buildRecordChecklist,
@@ -1703,6 +1704,9 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
         return this.nameMatchColumnHasData(docCol) || this.nameMatchColumnHasData(formCol);
     }
 
+    /** What the background check answered, or `null` when it doesn't apply. */
+    readonly backgroundCheck = computed(() => summarizeBackgroundCheck(this.record()));
+
     manualReasons(): ManualVerificationReason[] {
         return buildManualVerificationReasons(this.record());
     }
@@ -2139,6 +2143,8 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
             biometricsState: this.stepState('biometrics'),
             compareState: this.stepState('compare'),
             nameState: this._nameState(),
+            backgroundState: backgroundStepState(this.backgroundCheck(), r?.status),
+            background: this.backgroundCheck(),
             livenessPercent: livenessPct > 0 ? livenessPct : null,
             comparePercent: compareStatus === 'passed' || compareStatus === 'failed' ? this.compareScore() : null,
             humanIdIssued: this.isHumanIdIssued(r),
@@ -2156,6 +2162,7 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
             biometricsState: this.stepState('biometrics'),
             compareState: this.stepState('compare'),
             nameState: this._nameState() ?? 'pending',
+            backgroundState: backgroundStepState(this.backgroundCheck(), this.record()?.status),
             status: this.record()?.status,
         });
     }
