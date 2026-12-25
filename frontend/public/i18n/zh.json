@@ -4871,7 +4871,12 @@
                 "documentCategoryUnknown": "无法确定证件类别。",
                 "validationTimeout": "验证超时。",
                 "manualReviewRequested": "已请求人工审核。",
-                "generic": "原因：{{reason}}。"
+                "generic": "原因：{{reason}}。",
+                "typedNameMismatch": "表单中填写的姓名与证件上的人不是同一人。",
+                "backgroundNotRun": "背景调查没有结果，因此注册无法自动完成。",
+                "backgroundIncomplete": "{{total}} 个背景调查来源中只有 {{answered}} 个作出回应，因此注册无法自动完成。",
+                "backgroundRecordsFound": "背景调查发现了记录。",
+                "notRecorded": "此记录未保存原因。请先查看每个步骤再做决定。"
             },
             "overrideStatus": "更改状态",
             "triage": {
@@ -5027,7 +5032,12 @@
                 "barcodeMismatch": "不匹配"
             },
             "checklist": {
-                "humanId": "HumanID"
+                "humanId": "HumanID",
+                "names": "姓名",
+                "namesMismatch": "不一致",
+                "faceMatchScore": "人脸匹配 {{score}}%",
+                "livenessScore": "活体检测 {{score}}%",
+                "humanIdFaceMismatch": "已签发，人脸不匹配"
             },
             "humanIdCard": {
                 "title": "零知识 HumanID",
@@ -5040,7 +5050,23 @@
                 "metadataTitle": "会话元数据",
                 "country": "国家",
                 "document": "证件",
-                "dangerZone": "危险操作"
+                "dangerZone": "危险操作",
+                "byReviewer": "由审核人员决定",
+                "headline": {
+                    "completed": "已完成",
+                    "completedFace": "已完成，但人脸不匹配",
+                    "completedNames": "已完成，但姓名不一致",
+                    "completedFaceAndNames": "已完成，但人脸和姓名均不一致",
+                    "completedCheck": "已完成，但有步骤需要查看",
+                    "completedNoKyc": "已完成，未核验身份",
+                    "review": "需要您作出决定",
+                    "failed": "失败",
+                    "failedFace": "失败：人脸不匹配",
+                    "failedDocument": "在证件步骤失败",
+                    "failedSelfie": "在自拍步骤失败",
+                    "expired": "完成前已过期",
+                    "inProgress": "仍在进行中"
+                }
             }
         },
         "setup": {

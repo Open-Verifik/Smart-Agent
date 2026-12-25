@@ -6039,7 +6039,12 @@
                 "documentCategoryUnknown": "Document category could not be determined.",
                 "validationTimeout": "Validation timed out.",
                 "manualReviewRequested": "Manual review was requested.",
-                "generic": "Reason: {{reason}}."
+                "generic": "Reason: {{reason}}.",
+                "typedNameMismatch": "The name typed on the form belongs to someone other than the person on the document.",
+                "backgroundNotRun": "The background check has no result, so the sign-up could not complete on its own.",
+                "backgroundIncomplete": "Only {{answered}} of {{total}} background sources answered, so the sign-up could not complete on its own.",
+                "backgroundRecordsFound": "The background check found records.",
+                "notRecorded": "No reason was saved with this record. Look through each step before you decide."
             },
             "overrideStatus": "Override status",
             "triage": {
@@ -6181,7 +6186,12 @@
                 "barcodeMismatch": "Mismatch"
             },
             "checklist": {
-                "humanId": "HumanID"
+                "humanId": "HumanID",
+                "names": "Names",
+                "namesMismatch": "Don't match",
+                "faceMatchScore": "Face match {{score}}%",
+                "livenessScore": "Liveness {{score}}%",
+                "humanIdFaceMismatch": "Issued, face didn't match"
             },
             "humanIdCard": {
                 "title": "Zero-Knowledge HumanID",
@@ -6194,7 +6204,23 @@
                 "metadataTitle": "Session Metadata",
                 "country": "Country",
                 "document": "Document",
-                "dangerZone": "Danger zone"
+                "dangerZone": "Danger zone",
+                "byReviewer": "Decided by a reviewer",
+                "headline": {
+                    "completed": "Completed",
+                    "completedFace": "Completed, but the face didn't match",
+                    "completedNames": "Completed, but the names don't match",
+                    "completedFaceAndNames": "Completed, but the face and the names don't match",
+                    "completedCheck": "Completed, but one step needs a look",
+                    "completedNoKyc": "Completed without identity checks",
+                    "review": "Needs your decision",
+                    "failed": "Failed",
+                    "failedFace": "Failed: the face didn't match",
+                    "failedDocument": "Failed at the document",
+                    "failedSelfie": "Failed at the selfie",
+                    "expired": "Expired before finishing",
+                    "inProgress": "Still in progress"
+                }
             }
         },
         "deleteDialog": {

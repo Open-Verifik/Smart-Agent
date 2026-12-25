@@ -6,18 +6,20 @@ export type RecordDetailTabId = 'overview' | 'document' | 'biometrics' | 'names'
 export type ChecklistTone = 'ok' | 'error' | 'review' | 'pending' | 'skipped';
 
 export interface RecordChecklistItem {
-    key: 'consent' | 'contact' | 'document' | 'biometrics' | 'humanId';
+    key: 'consent' | 'contact' | 'document' | 'names' | 'biometrics' | 'humanId';
     labelKey: string;
-    detailText?: string;
+    /** Says more than passed or failed, for example which score failed. */
+    detail?: { key: string; params?: Record<string, unknown> };
     tone: ChecklistTone;
     targetTab: RecordDetailTabId;
 }
 
-export interface RecordVerdictRing {
-    percent: number;
-    tone: 'ok' | 'error' | 'review' | 'info' | 'pending';
-    strokeStart: string;
-    strokeEnd: string;
+export interface RecordVerdict {
+    tone: 'ok' | 'error' | 'review' | 'pending';
+    icon: string;
+    titleKey: string;
+    /** A reviewer set the current status by hand. */
+    byReviewer: boolean;
 }
 
 const DOC_CATEGORY_LABELS: Record<string, string> = {
@@ -102,6 +104,8 @@ function mapStepStateToChecklistTone(state: StepState): ChecklistTone {
     }
 }
 
+const CHECKLIST_KEY = 'smartEnrollProjects.recordDetail.checklist';
+
 export interface RecordChecklistInputs {
     consentState: StepState;
     emailState: StepState;
@@ -109,7 +113,10 @@ export interface RecordChecklistInputs {
     documentState: StepState;
     biometricsState: StepState;
     compareState: StepState;
+    /** `null` when the flow has no names check. */
+    nameState: StepState | null;
     livenessPercent: number | null;
+    comparePercent: number | null;
     humanIdIssued: boolean;
     hasHumanIdFlow: boolean;
 }
@@ -132,11 +139,20 @@ export function buildRecordChecklist(
 
     const docTone: ChecklistTone = skippedKyc ? 'skipped' : mapStepStateToChecklistTone(inputs.documentState);
 
+    const compareFailed = !skippedKyc && inputs.compareState === 'error';
     let bioTone: ChecklistTone = skippedKyc ? 'skipped' : mapStepStateToChecklistTone(inputs.biometricsState);
-    if (!skippedKyc && inputs.compareState === 'error' && bioTone !== 'error') {
+    if (compareFailed) {
         bioTone = 'error';
     } else if (!skippedKyc && inputs.compareState === 'warn' && bioTone === 'ok') {
         bioTone = 'review';
+    }
+
+    // The score next to the row has to be the one that decided it.
+    let bioDetail: RecordChecklistItem['detail'];
+    if (compareFailed && inputs.comparePercent !== null) {
+        bioDetail = { key: `${CHECKLIST_KEY}.faceMatchScore`, params: { score: inputs.comparePercent } };
+    } else if (inputs.livenessPercent !== null && inputs.livenessPercent > 0 && inputs.compareState !== 'warn') {
+        bioDetail = { key: `${CHECKLIST_KEY}.livenessScore`, params: { score: inputs.livenessPercent } };
     }
 
     const items: RecordChecklistItem[] = [
@@ -158,20 +174,34 @@ export function buildRecordChecklist(
             tone: docTone,
             targetTab: 'document',
         },
-        {
-            key: 'biometrics',
-            labelKey: 'smartEnrollProjects.records.stageBiometrics',
-            detailText: inputs.livenessPercent !== null && inputs.livenessPercent > 0 ? `${inputs.livenessPercent}%` : undefined,
-            tone: bioTone,
-            targetTab: 'biometrics',
-        },
     ];
+
+    if (inputs.nameState && !skippedKyc) {
+        items.push({
+            key: 'names',
+            labelKey: `${CHECKLIST_KEY}.names`,
+            tone: mapStepStateToChecklistTone(inputs.nameState),
+            detail: inputs.nameState === 'error' ? { key: `${CHECKLIST_KEY}.namesMismatch` } : undefined,
+            targetTab: 'names',
+        });
+    }
+
+    items.push({
+        key: 'biometrics',
+        labelKey: 'smartEnrollProjects.records.stageBiometrics',
+        detail: bioDetail,
+        tone: bioTone,
+        targetTab: 'biometrics',
+    });
 
     if (inputs.humanIdIssued || inputs.hasHumanIdFlow) {
         items.push({
             key: 'humanId',
             labelKey: 'smartEnrollProjects.recordDetail.checklist.humanId',
-            tone: inputs.humanIdIssued ? 'ok' : statusUpper === 'FAILED' ? 'error' : 'pending',
+            // It is made from the selfie before the face match, so it does not prove who the person is.
+            detail:
+                inputs.humanIdIssued && compareFailed ? { key: `${CHECKLIST_KEY}.humanIdFaceMismatch` } : undefined,
+            tone: inputs.humanIdIssued ? (compareFailed ? 'review' : 'ok') : statusUpper === 'FAILED' ? 'error' : 'pending',
             targetTab: 'biometrics',
         });
     }
@@ -179,60 +209,51 @@ export function buildRecordChecklist(
     return items;
 }
 
-export function computeRecordVerdictRing(
+const VERDICT_KEY = 'smartEnrollProjects.recordDetail.verdictRail.headline';
+
+/** The outcome in words: the status, and the check that contradicts or explains it. */
+export function resolveRecordVerdict(
     record: AppRegistrationDetail | null | undefined,
-    checklist: RecordChecklistItem[]
-): RecordVerdictRing {
-    const statusUpper = (record?.status ?? '').toUpperCase();
+    checklist: RecordChecklistItem[],
+    compareState: StepState
+): RecordVerdict {
+    const status = (record?.status ?? '').toUpperCase();
+    const lastReview = (record?.manualReviewLog ?? []).filter((entry) => entry.reviewType !== 'names').at(-1);
+    const byReviewer = !!lastReview && lastReview.newStatus?.toUpperCase() === status;
+    const failed = (key: RecordChecklistItem['key']) => checklist.some((item) => item.key === key && item.tone === 'error');
+    const verdict = (tone: RecordVerdict['tone'], icon: string, title: string): RecordVerdict => ({
+        tone,
+        icon,
+        titleKey: `${VERDICT_KEY}.${title}`,
+        byReviewer,
+    });
 
-    if (statusUpper === 'COMPLETED' || statusUpper === 'COMPLETED_WITHOUT_KYC') {
-        return {
-            percent: 100,
-            tone: 'ok',
-            strokeStart: '#10B981',
-            strokeEnd: '#059669',
-        };
+    switch (status) {
+        case 'COMPLETED': {
+            const face = compareState === 'error';
+            const names = failed('names');
+            if (face && names) return verdict('error', 'warning', 'completedFaceAndNames');
+            if (face) return verdict('error', 'warning', 'completedFace');
+            if (names) return verdict('error', 'warning', 'completedNames');
+            if (checklist.some((item) => item.tone === 'error' || item.tone === 'review')) {
+                return verdict('review', 'warning', 'completedCheck');
+            }
+            return verdict('ok', 'check_circle', 'completed');
+        }
+        case 'COMPLETED_WITHOUT_KYC':
+            return verdict('ok', 'check_circle', 'completedNoKyc');
+        case 'NEEDS_MANUAL_VERIFICATION':
+            return verdict('review', 'pending_actions', 'review');
+        case 'FAILED':
+            if (compareState === 'error') return verdict('error', 'cancel', 'failedFace');
+            if (failed('document')) return verdict('error', 'cancel', 'failedDocument');
+            if (failed('biometrics')) return verdict('error', 'cancel', 'failedSelfie');
+            return verdict('error', 'cancel', 'failed');
+        case 'EXPIRED':
+            return verdict('pending', 'timer_off', 'expired');
+        default:
+            return verdict('pending', 'schedule', 'inProgress');
     }
-
-    const total = Math.max(1, checklist.length);
-    const passed = checklist.filter((i) => i.tone === 'ok' || i.tone === 'skipped').length;
-    const reviewCount = checklist.filter((i) => i.tone === 'review').length;
-    const rawPercent = Math.round(((passed + reviewCount * 0.45) / total) * 100);
-    const percent = Math.max(0, Math.min(95, rawPercent));
-
-    if (statusUpper === 'FAILED') {
-        return {
-            percent,
-            tone: 'error',
-            strokeStart: '#F43F5E',
-            strokeEnd: '#E11D48',
-        };
-    }
-
-    if (statusUpper === 'NEEDS_MANUAL_VERIFICATION') {
-        return {
-            percent: Math.max(percent, 55),
-            tone: 'review',
-            strokeStart: '#4F63F6',
-            strokeEnd: '#6366F1',
-        };
-    }
-
-    if (statusUpper === 'ONGOING') {
-        return {
-            percent,
-            tone: 'info',
-            strokeStart: '#3B82F6',
-            strokeEnd: '#4F63F6',
-        };
-    }
-
-    return {
-        percent,
-        tone: 'pending',
-        strokeStart: '#94A3B8',
-        strokeEnd: '#64748B',
-    };
 }
 
 export function resolveTabDotTone(

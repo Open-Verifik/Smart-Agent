@@ -738,6 +738,106 @@ export const manualNameReviewDecision = (record: AppRegistrationDetail | null): 
     return decision === 'match' || decision === 'mismatch' ? decision : null;
 };
 
+/** Value the server saves when the typed name belongs to somebody other than the person on the document. */
+const TYPED_NAME_MISMATCH = 'typed_name_mismatch';
+
+/** Below this the typed name shares little with the registry. 50 to 79% is mostly a missing second name. */
+const TYPED_NAME_REVIEW_PERCENT = 50;
+
+const hasTypedNameMismatch = (record: AppRegistrationDetail | null): boolean =>
+    record?.manualReviewReason === TYPED_NAME_MISMATCH && manualNameReviewDecision(record) !== 'match';
+
+/**
+ * Outcome of the names check alone. A reviewer's decision comes first, then the server's own
+ * verdict on the typed name, then the registry percentages.
+ */
+export const resolveNameState = (record: AppRegistrationDetail | null): StepState => {
+    if (!record) return 'pending';
+
+    const decision = manualNameReviewDecision(record);
+    if (decision) return decision === 'match' ? 'ok' : 'error';
+    if (hasTypedNameMismatch(record)) return 'error';
+    if (!isNameVerificationPerformed(record)) return 'pending';
+
+    const docVal = record.documentValidation as { fullNameMatchPercentage?: number; namesMatch?: boolean };
+    if (docVal.namesMatch === false || (docVal.fullNameMatchPercentage ?? 100) < 80) return 'error';
+
+    const typedPercent = (record.informationValidation as { fullNameMatchPercentage?: number } | null | undefined)
+        ?.fullNameMatchPercentage;
+    const typedLow = typedPercent != null && typedPercent < TYPED_NAME_REVIEW_PERCENT;
+
+    return typedLow && recordFullName(record, 'form') ? 'warn' : 'ok';
+};
+
+/**
+ * State of the document or selfie step, read from the attempt the record kept. Earlier failed
+ * attempts only count while no attempt was accepted: a retry that passed is a pass.
+ */
+export const resolveCaptureState = (
+    validation: { status?: unknown } | null | undefined,
+    failedAttempts: unknown[] | null | undefined
+): StepState => {
+    if (!validation) return failedAttempts?.length ? 'error' : 'pending';
+
+    const status = String(validation.status ?? '').toUpperCase();
+    if (status === 'FAILED') return 'error';
+
+    return status === 'NEEDS_MANUAL_VERIFICATION' ? 'warn' : 'ok';
+};
+
+const WORLD_HIT_FLAGS = ['foundInInterpol', 'foundInFBI', 'foundInDEA', 'foundInEuropol', 'foundInONU', 'foundInOFAC'];
+
+export type BackgroundCheckState =
+    | { state: 'notRequired' | 'notRun' | 'recordsFound' | 'clean' }
+    | { state: 'incomplete'; answered: number; total: number };
+
+/**
+ * Whether the background check lets the sign-up complete.
+ *
+ * Mirrors `validateEnrollmentComplete` in verifik-backend
+ * Repositories/AppRegistration/modules/app-registration-completeness.util.js: only a Colombian
+ * cédula on a flow with the check turned on has to wait for it, and every source must answer.
+ */
+export const resolveBackgroundCheck = (record: AppRegistrationDetail | null): BackgroundCheckState => {
+    const flow = record?.projectFlow;
+    const documents = flow?.documents as { criminalHistoryVerification?: boolean } | undefined;
+    const onboarding = flow?.onboardingSettings as { document?: { verifyCriminalHistory?: boolean } } | undefined;
+    const docVal = record?.documentValidation as
+        | { documentType?: string | { code?: string }; criminalData?: Record<string, unknown> | null }
+        | null
+        | undefined;
+    const documentType = typeof docVal?.documentType === 'object' ? docVal.documentType?.code : docVal?.documentType;
+    const enabled = documents?.criminalHistoryVerification || onboarding?.document?.verifyCriminalHistory;
+
+    // Purged data looks the same as a check that never ran.
+    if (!enabled || documentType !== 'CC' || isDocPurged(record)) return { state: 'notRequired' };
+
+    const criminalData = docVal?.criminalData ?? {};
+    const local = criminalData['local'] as
+        | {
+              supported?: boolean;
+              foundRecords?: boolean;
+              sources?: Record<string, { success?: boolean; foundRecords?: boolean } | null>;
+          }
+        | null
+        | undefined;
+    const sources = Object.values(local?.sources ?? {});
+    const worldHit = Object.entries(criminalData).some(
+        ([key, value]) =>
+            key !== 'local' &&
+            !!value &&
+            typeof value === 'object' &&
+            WORLD_HIT_FLAGS.some((flag) => (value as Record<string, unknown>)[flag] === true)
+    );
+
+    if (worldHit || local?.foundRecords || sources.some((source) => source?.foundRecords)) return { state: 'recordsFound' };
+    if (!local || local.supported === false || !sources.length) return { state: 'notRun' };
+
+    const answered = sources.filter((source) => source?.success === true).length;
+
+    return answered < sources.length ? { state: 'incomplete', answered, total: sources.length } : { state: 'clean' };
+};
+
 export const buildManualVerificationReasons = (record: AppRegistrationDetail | null): ManualVerificationReason[] => {
     if (!record || record.status !== 'NEEDS_MANUAL_VERIFICATION') return [];
 
@@ -827,6 +927,25 @@ export const buildManualVerificationReasons = (record: AppRegistrationDetail | n
             params: { reason: mvReason },
         });
     }
+
+    if (hasTypedNameMismatch(record)) {
+        reasons.push({ key: 'smartEnrollProjects.recordDetail.manualReason.typedNameMismatch' });
+    }
+
+    const background = resolveBackgroundCheck(record);
+    if (background.state === 'notRun') {
+        reasons.push({ key: 'smartEnrollProjects.recordDetail.manualReason.backgroundNotRun' });
+    } else if (background.state === 'incomplete') {
+        reasons.push({
+            key: 'smartEnrollProjects.recordDetail.manualReason.backgroundIncomplete',
+            params: { answered: background.answered, total: background.total },
+        });
+    } else if (background.state === 'recordsFound') {
+        reasons.push({ key: 'smartEnrollProjects.recordDetail.manualReason.backgroundRecordsFound' });
+    }
+
+    // Better to say that nothing was saved than to leave the reviewer looking for a reason.
+    if (!reasons.length) reasons.push({ key: 'smartEnrollProjects.recordDetail.manualReason.notRecorded' });
 
     return reasons;
 };

@@ -4871,7 +4871,12 @@
                 "documentCategoryUnknown": "Categoria do documento desconhecida.",
                 "validationTimeout": "Tempo de validação esgotado.",
                 "manualReviewRequested": "Revisão manual solicitada.",
-                "generic": "Motivo: {{reason}}."
+                "generic": "Motivo: {{reason}}.",
+                "typedNameMismatch": "O nome digitado no formulário é de uma pessoa diferente da do documento.",
+                "backgroundNotRun": "A verificação de antecedentes não tem resultado, por isso o cadastro não pôde ser concluído sozinho.",
+                "backgroundIncomplete": "Apenas {{answered}} de {{total}} fontes de antecedentes responderam, por isso o cadastro não pôde ser concluído sozinho.",
+                "backgroundRecordsFound": "A verificação de antecedentes encontrou registros.",
+                "notRecorded": "Nenhum motivo foi salvo neste registro. Revise cada etapa antes de decidir."
             },
             "overrideStatus": "Alterar status",
             "triage": {
@@ -5027,7 +5032,12 @@
                 "barcodeMismatch": "Divergente"
             },
             "checklist": {
-                "humanId": "HumanID"
+                "humanId": "HumanID",
+                "names": "Nomes",
+                "namesMismatch": "Não coincidem",
+                "faceMatchScore": "Correspondência facial {{score}}%",
+                "livenessScore": "Prova de vida {{score}}%",
+                "humanIdFaceMismatch": "Emitido, o rosto não coincidiu"
             },
             "humanIdCard": {
                 "title": "HumanID de Conhecimento Zero",
@@ -5040,7 +5050,23 @@
                 "metadataTitle": "Metadados da Sessão",
                 "country": "País",
                 "document": "Documento",
-                "dangerZone": "Zona de perigo"
+                "dangerZone": "Zona de perigo",
+                "byReviewer": "Decidido por um revisor",
+                "headline": {
+                    "completed": "Concluído",
+                    "completedFace": "Concluído, mas o rosto não coincidiu",
+                    "completedNames": "Concluído, mas os nomes não coincidem",
+                    "completedFaceAndNames": "Concluído, mas o rosto e os nomes não coincidem",
+                    "completedCheck": "Concluído, mas há uma etapa para revisar",
+                    "completedNoKyc": "Concluído sem verificar a identidade",
+                    "review": "Precisa da sua decisão",
+                    "failed": "Falhou",
+                    "failedFace": "Falhou: o rosto não coincidiu",
+                    "failedDocument": "Falhou no documento",
+                    "failedSelfie": "Falhou na selfie",
+                    "expired": "Expirou antes de terminar",
+                    "inProgress": "Ainda em andamento"
+                }
             }
         },
         "setup": {

@@ -117,10 +117,6 @@ dialog.record-lightbox {
     }
 }
 
-.verdict-ring-progress {
-    transition: stroke-dashoffset 450ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 /* Collapsible Danger Zone <details> chevron */
 details.record-danger-zone summary::-webkit-details-marker {
     display: none;
@@ -441,6 +437,7 @@ details.record-danger-zone[open] .record-danger-chevron {
 
     &__verdict-box {
         display: flex;
+        max-width: 170pt;
         align-items: center;
         gap: 8pt;
         padding: 6pt 9pt;
@@ -448,27 +445,6 @@ details.record-danger-zone[open] .record-danger-chevron {
         border-radius: 7pt;
         background: var(--resume-surface);
         flex-shrink: 0;
-    }
-
-    &__ring {
-        position: relative;
-        width: 36pt;
-        height: 36pt;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        svg {
-            width: 36pt;
-            height: 36pt;
-            transform: rotate(-90deg);
-        }
-
-        span {
-            position: absolute;
-            font-size: 8.5pt;
-            font-weight: 600;
-        }
     }
 
     &__meta {

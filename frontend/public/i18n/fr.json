@@ -4871,7 +4871,12 @@
                 "documentCategoryUnknown": "Catégorie de document inconnue.",
                 "validationTimeout": "Délai de validation dépassé.",
                 "manualReviewRequested": "Revue manuelle demandée.",
-                "generic": "Motif : {{reason}}."
+                "generic": "Motif : {{reason}}.",
+                "typedNameMismatch": "Le nom saisi dans le formulaire est celui d'une autre personne que celle du document.",
+                "backgroundNotRun": "La vérification des antécédents n'a aucun résultat, l'inscription n'a donc pas pu se terminer seule.",
+                "backgroundIncomplete": "Seules {{answered}} sources d'antécédents sur {{total}} ont répondu, l'inscription n'a donc pas pu se terminer seule.",
+                "backgroundRecordsFound": "La vérification des antécédents a trouvé des résultats.",
+                "notRecorded": "Aucun motif n'a été enregistré. Vérifiez chaque étape avant de décider."
             },
             "overrideStatus": "Modifier le statut",
             "triage": {
@@ -5027,7 +5032,12 @@
                 "barcodeMismatch": "Écart détecté"
             },
             "checklist": {
-                "humanId": "HumanID"
+                "humanId": "HumanID",
+                "names": "Noms",
+                "namesMismatch": "Ne correspondent pas",
+                "faceMatchScore": "Visage {{score}} %",
+                "livenessScore": "Preuve de vie {{score}} %",
+                "humanIdFaceMismatch": "Émis, visage non concordant"
             },
             "humanIdCard": {
                 "title": "HumanID à Divulgation Nulle",
@@ -5040,7 +5050,23 @@
                 "metadataTitle": "Métadonnées de Session",
                 "country": "Pays",
                 "document": "Document",
-                "dangerZone": "Zone de danger"
+                "dangerZone": "Zone de danger",
+                "byReviewer": "Décidé par un vérificateur",
+                "headline": {
+                    "completed": "Terminé",
+                    "completedFace": "Terminé, mais le visage ne correspond pas",
+                    "completedNames": "Terminé, mais les noms ne correspondent pas",
+                    "completedFaceAndNames": "Terminé, mais le visage et les noms ne correspondent pas",
+                    "completedCheck": "Terminé, mais une étape est à vérifier",
+                    "completedNoKyc": "Terminé sans vérification d'identité",
+                    "review": "Votre décision est nécessaire",
+                    "failed": "Échec",
+                    "failedFace": "Échec : le visage ne correspond pas",
+                    "failedDocument": "Échec au document",
+                    "failedSelfie": "Échec au selfie",
+                    "expired": "Expiré avant la fin",
+                    "inProgress": "Toujours en cours"
+                }
             }
         },
         "setup": {

@@ -140,6 +140,26 @@ describe('project-records.util', () => {
         expect(computeVerificationChecks(ongoingSignupRow).progressPercent).toBe(25);
     });
 
+    it('shows a failed face match on a completed record instead of four passed steps', () => {
+        const row: AppRegistrationRow = {
+            _id: '7',
+            status: 'COMPLETED',
+            currentStep: 'end',
+            biometricValidation: { status: 'validated', livenessScore: 0.78 },
+            compareFaceVerification: { result: { score: 0.5, passed: false } },
+            failedBiometricValidations: ['bio_1'],
+        };
+        const states = (r: AppRegistrationRow) => computeVerificationChecks(r).stages.map((s) => s.state);
+
+        expect(states(row)).toEqual(['passed', 'passed', 'failed', 'passed']);
+        expect(states({ ...row, compareFaceVerification: { result: { score: 0.9, passed: true } } })).toEqual([
+            'passed',
+            'passed',
+            'passed',
+            'passed',
+        ]);
+    });
+
     it('never uses flat yellowish/amber alert tokens for status tones', () => {
         const statuses = [
             'STARTED',
