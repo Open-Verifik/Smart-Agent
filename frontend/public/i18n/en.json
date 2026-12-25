@@ -14980,5 +14980,38 @@
             "winnerPerCheck": "Per Check",
             "winnerTie": "Tie"
         }
+    },
+    "readyBlocks": {
+        "menu": "Report blocks",
+        "menuHint": "Add a ready-made block: summary, score, topics, sources or verification code",
+        "olderSheet": "This template was made with the older editor. Create a new template to use these blocks.",
+        "kind": {
+            "findings": "Summary and what to review",
+            "score": "Score",
+            "themeCards": "Result by topic",
+            "sourceTables": "Result of each source",
+            "verification": "Verification code with QR"
+        },
+        "loading": "Loading block…",
+        "failed": "This block could not be shown.",
+        "fill": "Block background",
+        "accent": "Accent colour",
+        "title": "Block title",
+        "flag": {
+            "showTitle": "Title",
+            "showDetails": "Details",
+            "showMeaning": "What it means",
+            "showQr": "QR"
+        },
+        "flagHint": {
+            "showTitle": "Show the block title",
+            "showDetails": "Show the data each source returned",
+            "showMeaning": "Explain what each point means",
+            "showQr": "Show the QR code next to the code"
+        },
+        "gauge": "Gauge",
+        "gaugeHint": "Show the score with a gauge or as a number only",
+        "columns": "Columns",
+        "columnsHint": "Cards per row"
     }
 }

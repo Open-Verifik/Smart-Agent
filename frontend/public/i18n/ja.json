@@ -15027,5 +15027,38 @@
             "winnerPerCheck": "都度課金",
             "winnerTie": "同額"
         }
+    },
+    "readyBlocks": {
+        "menu": "レポートブロック",
+        "menuHint": "既製のブロックを追加：概要、スコア、テーマ、情報源、検証コード",
+        "olderSheet": "このテンプレートは以前のエディターで作成されています。これらのブロックを使うには新しいテンプレートを作成してください。",
+        "kind": {
+            "findings": "概要と確認が必要な項目",
+            "score": "スコア",
+            "themeCards": "テーマ別の結果",
+            "sourceTables": "情報源ごとの結果",
+            "verification": "検証コード（QR付き）"
+        },
+        "loading": "ブロックを読み込み中…",
+        "failed": "このブロックを表示できませんでした。",
+        "fill": "ブロックの背景",
+        "accent": "アクセントカラー",
+        "title": "ブロックのタイトル",
+        "flag": {
+            "showTitle": "タイトル",
+            "showDetails": "詳細",
+            "showMeaning": "意味",
+            "showQr": "QR"
+        },
+        "flagHint": {
+            "showTitle": "ブロックのタイトルを表示",
+            "showDetails": "各情報源が返したデータを表示",
+            "showMeaning": "各項目の意味を説明",
+            "showQr": "コードの横にQRコードを表示"
+        },
+        "gauge": "ゲージ",
+        "gaugeHint": "スコアをゲージ付きで表示するか、数値のみで表示",
+        "columns": "列数",
+        "columnsHint": "1行あたりのカード数"
     }
 }

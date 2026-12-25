@@ -25,6 +25,7 @@ import {
 } from './report-theme/report-theme.model';
 import type { ReportCustomFont, ReportFontWeight } from './report-fonts.util';
 import type { ReportValueRule } from './report-value-rules.util';
+import { readyBlocksLookKey, sanitizeReadyBlockUnits, type ReadyBlocksRequest } from './report-ready-block.util';
 
 export type ReportSectionType =
     | 'header'
@@ -46,7 +47,8 @@ export type ReportSectionType =
     | 'categoryBreakdown'
     | 'checkTable'
     | 'findings'
-    | 'sources';
+    | 'sources'
+    | 'readyBlock';
 
 export const REPORT_SHAPE_KINDS = [
     'rectangle',
@@ -1009,6 +1011,7 @@ export class SmartReportService {
     templates = signal<SmartReportTemplate[]>([]);
     private _themeStarters: Observable<ThemeStarterPayload[]> | null = null;
     private _scoreProfiles: Observable<ScoreProfileOption[]> | null = null;
+    private _readyBlocks: { key: string; row: unknown; units: Observable<Record<string, string[]>> } | null = null;
     reports = signal<SmartReport[]>([]);
     isLoading = signal(false);
     /** Drops a template list that started before the latest save. */
@@ -1328,6 +1331,28 @@ export class SmartReportService {
             );
         }
         return this._scoreProfiles;
+    }
+
+    /**
+     * Pieces of the ready-made blocks of a sheet, by section id, as the PDF prints them.
+     * Every preview of the same sheet and row shares one answer, already cleaned.
+     */
+    readyBlocks(request: ReadyBlocksRequest): Observable<Record<string, string[]>> {
+        const key = readyBlocksLookKey(request);
+        const cached = this._readyBlocks;
+        if (cached && cached.key === key && cached.row === request.sampleData) return cached.units;
+        const units = this._httpClient
+            .post<{ data: { blocks: unknown } }>(`${environment.apiUrl}/v2/smart-report-templates/ready-blocks`, request)
+            .pipe(
+                map((res) => sanitizeReadyBlockUnits(res.data?.blocks)),
+                catchError((error) => {
+                    if (this._readyBlocks?.units === units) this._readyBlocks = null;
+                    return throwError(() => error);
+                }),
+                shareReplay(1)
+            );
+        this._readyBlocks = { key, row: request.sampleData, units };
+        return units;
     }
 
     /**
