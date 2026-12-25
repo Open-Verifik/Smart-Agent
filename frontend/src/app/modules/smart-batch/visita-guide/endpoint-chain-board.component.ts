@@ -727,7 +727,7 @@ const collectArrayPaths = (
                                                         data-testid="simple-clean-inputs-chip"
                                                         class="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-medium text-emerald-900 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200"
                                                     >
-                                                        <mat-icon class="mt-0.5 !h-4 !w-4 shrink-0 !text-[16px] text-emerald-600 dark:text-emerald-400">check_circle</mat-icon>
+                                                        <mat-icon class="icon-size-4 shrink-0 text-emerald-600 dark:text-emerald-400">check_circle</mat-icon>
                                                         <span>
                                                             {{ 'visitaGuide.simpleOnlyAsksFor' | transloco: { fields: simpleSeedFieldLabels().join(' · ') } }}
                                                         </span>
@@ -748,7 +748,7 @@ const collectArrayPaths = (
                                                                 <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white">
                                                                     <mat-icon class="!h-4 !w-4 !text-[16px]">warning_amber</mat-icon>
                                                                 </span>
-                                                                <span class="leading-snug">
+                                                                <span class="pt-1 leading-snug">
                                                                     {{
                                                                         'visitaGuide.simpleExtraInputWarning'
                                                                             | transloco: {
@@ -793,17 +793,17 @@ const collectArrayPaths = (
                                                         @for (item of simpleIncludedItems(); track item.id) {
                                                             <li class="flex items-start justify-between gap-2">
                                                                 <span class="flex min-w-0 items-start gap-2">
-                                                                    <mat-icon class="mt-0.5 !h-3.5 !w-3.5 shrink-0 !text-[15px] text-emerald-600 dark:text-emerald-400">check</mat-icon>
+                                                                    <mat-icon class="icon-size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400">check</mat-icon>
                                                                     <span class="min-w-0 leading-snug">{{ item.label }}</span>
                                                                 </span>
                                                                 @if (item.removeNodeId; as nodeId) {
                                                                     <button
                                                                         type="button"
-                                                                        class="shrink-0 rounded p-0.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                                                                        class="inline-flex shrink-0 rounded p-0.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
                                                                         [attr.aria-label]="'visitaGuide.flowRemoveEndpoint' | transloco"
                                                                         (click)="removeSimpleNode(nodeId)"
                                                                     >
-                                                                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">close</mat-icon>
+                                                                        <mat-icon class="icon-size-3.5">close</mat-icon>
                                                                     </button>
                                                                 }
                                                             </li>
