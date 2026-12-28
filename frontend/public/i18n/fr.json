@@ -5854,7 +5854,8 @@
                         "c": "Papier",
                         "d": "Coffre",
                         "e": "Porcelaine",
-                        "f": "Carnet"
+                        "f": "Carnet",
+                        "v4": "Badge"
                     },
                     "descriptions": {
                         "a": "Esthétique sauge éco-minimaliste avec typographie Inter serrée et boutons pilule vert chartreuse.",
@@ -5862,8 +5863,10 @@
                         "c": "Esthétique tactile papier chaleureuse avec typographie moderne Outfit et accents fusain profonds.",
                         "d": "Mode sombre coffre-fort numérique avec typographie technique Space Grotesk et bleu électrique.",
                         "e": "Esthétique porcelaine raffinée avec typographie délicate Inter Tight et boutons indigo épurés.",
-                        "f": "Style carnet néo-brutaliste avec grands titres en Roboto Condensed et touches vert néon."
-                    }
+                        "f": "Style carnet néo-brutaliste avec grands titres en Roboto Condensed et touches vert néon.",
+                        "v4": "La personne reçoit un badge avec votre logo et votre couleur. Il se remplit et gagne un sceau à chaque étape."
+                    },
+                    "new": "Nouveau"
                 },
                 "redirect": {
                     "title": "URL de redirection",
@@ -5952,7 +5955,8 @@
                     "text": "Texte",
                     "button": "Bouton",
                     "buttonText": "Texte du bouton",
-                    "imageBackground": "Arrière-plan de l’image"
+                    "imageBackground": "Arrière-plan de l’image",
+                    "subtitleV4": "La couleur du bouton remplit aussi le panneau derrière le badge. Les autres couleurs en découlent."
                 },
                 "images": {
                     "title": "Images",
@@ -5975,7 +5979,10 @@
                     "notAccepted": "Type de fichier non pris en charge.",
                     "uploadedSuccessfully": "Enregistré {{name}}.",
                     "uploadFailed": "Impossible de téléverser le fichier.",
-                    "logoRequiredHint": "Un logo est requis pour terminer la configuration."
+                    "logoRequiredHint": "Un logo est requis pour terminer la configuration.",
+                    "logoOnWhite": "Logo pour fond blanc",
+                    "logoOnWhiteSubtitle": "Ce design affiche votre logo sur du blanc, dans le coin et sur le badge. Si le vôtre est blanc ou très clair, importez ici une version plus foncée. PNG ou JPG, 512 Ko maximum.",
+                    "optional": "Facultatif"
                 }
             },
             "signUp": {
@@ -10242,6 +10249,57 @@
             "humanIdPublicData": "Data shared with this key",
             "humanIdNote": "Only this key is saved ({{provider}}). No face or biometric data is stored.",
             "humanIdNoStorage": "returned to you only"
+        },
+        "v4": {
+            "step": "Étape {{step}} sur {{total}}",
+            "passName": "Votre nom",
+            "seal": {
+                "contact": "Contact",
+                "email": "E-mail",
+                "phone": "Téléphone",
+                "document": "Pièce",
+                "selfie": "Visage"
+            },
+            "asideStart": "Rejoignez {{project}}",
+            "asideStartSub": "Votre badge se remplit à chaque étape.",
+            "asideHi": "Bonjour {{name}}",
+            "asideHiSub": "Chaque vérification ajoute un sceau à votre badge.",
+            "asideDone": "Il est à vous, {{name}}",
+            "asideDoneSub": "Tous les sceaux sont en place.",
+            "signupTitle": "D'abord, qui êtes-vous ?",
+            "signupHint": "Écrivez votre nom comme sur votre pièce d'identité.",
+            "codeEmailTitle": "Consultez vos e-mails",
+            "codePhoneTitle": "Consultez votre téléphone",
+            "codeBody": "Nous avons envoyé un code à 6 chiffres à",
+            "consentTitle": "Montrez que c'est bien vous",
+            "consentLead": "{{project}} demande :",
+            "consentDocTitle": "Une photo de votre pièce d'identité",
+            "consentDocLink": "Voir les pièces acceptées",
+            "consentFaceTitle": "Votre visage, en direct",
+            "consentFaceBody": "Tournez lentement la tête",
+            "pickTitle": "Quelle pièce d'identité avez-vous ?",
+            "pickIssued": "Délivrée en",
+            "pickBoth": "Recto et verso",
+            "pickOne": "Page photo uniquement",
+            "camFront": "Recto",
+            "camBack": "Verso",
+            "camShutter": "Prendre la photo",
+            "selfieTitle": "Votre visage, maintenant",
+            "selfieBody": "Regardez la caméra et tournez lentement la tête. Cela prend quelques secondes.",
+            "selfieStart": "Ouvrir la caméra",
+            "doneTitle": "C'est fini, {{name}}",
+            "doneBody": "{{project}} a tout ce qu'il faut.",
+            "steady": "Ne bouge pas…",
+            "securedBy": "Sécurisé par Verifik",
+            "screens": {
+                "contact": "Inscription",
+                "otp": "Code",
+                "consent": "Consentement",
+                "ready": "Choix de la pièce",
+                "front": "Photo de la pièce",
+                "selfie": "Visage",
+                "submitted": "Fin"
+            }
         }
     },
     "supportTickets": {

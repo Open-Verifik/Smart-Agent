@@ -17,6 +17,7 @@ const localDefaults = {
     /** Hero kicker on the standalone plate report (white-label domains can override in prod). */
     plateReportBrandTitle: 'Verifik',
     kycBaseUrl: 'https://access.app',
+    smartEnrollV4Available: true,
     rpcUrl: 'https://api.avax.network/ext/bc/C/rpc',
     allowLoopbackConnectOrigins: true,
     vkaContractAddress: '0x8fc4b00689812f449723CB473E0A7C060b10eD3f',

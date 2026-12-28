@@ -25,7 +25,14 @@ import {
     VERIFY_STYLE_COLOR_DEFAULTS,
     VerifyStyleColorDefaults,
 } from '../../preview/preview-verify-shell/verify-style';
+import { canChooseV4 } from '../../../enrollment-client.util';
+import { V4_DEFAULT_FIELD } from '../../preview/preview-v4/v4-palette';
 import { VerifyStylePickerComponent } from '../../../verify-style-picker.component';
+
+type BrandImage = 'logo' | 'logoOnWhite' | 'image';
+
+/** The button color of a project that never chose one. */
+const UNSET_BUTTON_COLOR = '#3f3f46';
 
 const HALF_MEGABYTE = 0.5 * 1024 * 1024;
 const TWO_MEGABYTES = 2 * 1024 * 1024;
@@ -117,6 +124,26 @@ export class SetupUserInterfaceComponent implements OnInit, OnChanges, OnDestroy
         }
     }
 
+    /** A color the project never picked gives way to v4's blue. A color of its own stays. */
+    private _applyV4Defaults(): void {
+        const button = this.brandingFormGroup?.get('buttonColor');
+        const text = this.brandingFormGroup?.get('buttonTextColor');
+        const style = parseVerifyStyle(this.verifyStyleControl?.value);
+        const untouched = [UNSET_BUTTON_COLOR, style ? VERIFY_STYLE_COLOR_DEFAULTS[style].buttonColor : ''];
+
+        if (!button || !text || !untouched.includes(String(button.value || '').toLowerCase())) return;
+
+        this._isApplyingDefaults = true;
+        try {
+            button.setValue(V4_DEFAULT_FIELD);
+            button.markAsDirty();
+            text.setValue('#ffffff');
+            text.markAsDirty();
+        } finally {
+            this._isApplyingDefaults = false;
+        }
+    }
+
     private _destroySubscriptions(): void {
         this._subscriptions.forEach((sub) => sub.unsubscribe());
         this._subscriptions = [];
@@ -146,10 +173,18 @@ export class SetupUserInterfaceComponent implements OnInit, OnChanges, OnDestroy
             }
         });
 
+        if (this.enrollmentClientControl) {
+            const sub = this.enrollmentClientControl.valueChanges.subscribe((client) => {
+                if (client === 'v4') this._applyV4Defaults();
+                this._cdr.markForCheck();
+            });
+            this._subscriptions.push(sub);
+        }
+
         if (this.verifyStyleControl) {
             const sub = this.verifyStyleControl.valueChanges.subscribe((styleId) => {
                 if (parseVerifyStyle(styleId)) {
-                    const clientCtrl = this.form?.get('projectFlow.onboardingSettings.enrollmentClient');
+                    const clientCtrl = this.enrollmentClientControl;
                     if (clientCtrl && clientCtrl.value !== 'v2') {
                         clientCtrl.setValue('v2');
                         clientCtrl.markAsDirty();
@@ -184,6 +219,8 @@ export class SetupUserInterfaceComponent implements OnInit, OnChanges, OnDestroy
         '#2563eb', '#1d4ed8', '#4f46e5', '#6d28d9', '#9333ea', '#db2777',
         '#e11d48', '#dc2626', '#ea580c', '#16a34a', '#0d9488', '#0f172a',
     ];
+    /** Where v4 can be chosen, its own blue is one of the swatches. */
+    readonly buttonColorsWithV4 = [...this.buttonColors, V4_DEFAULT_FIELD];
     readonly buttonTextColors = [
         '#ffffff', '#f8fafc', '#f1f5f9', '#e0e7ff', '#dbeafe', '#cffafe',
         '#dcfce7', '#fef3c7', '#ffedd5', '#ffe4e6', '#fae8ff', '#f5f5f4',
@@ -209,6 +246,21 @@ export class SetupUserInterfaceComponent implements OnInit, OnChanges, OnDestroy
         return (this.form?.get('projectFlow.onboardingSettings.verifyStyle') as FormControl) || null;
     }
 
+    get enrollmentClientControl(): FormControl | null {
+        return (this.form?.get('projectFlow.onboardingSettings.enrollmentClient') as FormControl) || null;
+    }
+
+    get offersV4(): boolean {
+        const target = this.form?.get('target')?.value ?? this.form?.get('projectFlow.target')?.value;
+
+        return canChooseV4(this.form?.get('projectFlow.type')?.value, target);
+    }
+
+    /** v4 has no banner and works out every color from the button's, so the rest isn't asked. */
+    get isV4(): boolean {
+        return this.offersV4 && this.enrollmentClientControl?.value === 'v4';
+    }
+
     get flowOrderControl(): FormControl | null {
         return (this.form?.get('projectFlow.onboardingSettings.flowOrder') as FormControl) || null;
     }
@@ -226,12 +278,12 @@ export class SetupUserInterfaceComponent implements OnInit, OnChanges, OnDestroy
         this.flowOrderControl?.markAsDirty();
     }
 
-    imageValue(forControl: 'logo' | 'image'): string | null {
+    imageValue(forControl: BrandImage): string | null {
         const v = this.brandingFormGroup?.get(forControl)?.value as string | null | undefined;
         return v || null;
     }
 
-    onAttachmentUploaded(forControl: 'logo' | 'image', payload: { attachment: Attachment }): void {
+    onAttachmentUploaded(forControl: BrandImage, payload: { attachment: Attachment }): void {
         if (!this.brandingFormGroup) return;
         const ctrl = this.brandingFormGroup.get(forControl);
         ctrl?.setValue(payload?.attachment?.url || '');
@@ -252,7 +304,7 @@ export class SetupUserInterfaceComponent implements OnInit, OnChanges, OnDestroy
         this._cdr.markForCheck();
     }
 
-    onUploadError(forControl: 'logo' | 'image', payload: { error: string }): void {
+    onUploadError(forControl: BrandImage, payload: { error: string }): void {
         if (!this.brandingFormGroup) return;
         const ctrl = this.brandingFormGroup.get(forControl);
         const message = payload?.error || this._transloco.translate('smartEnrollProjects.setup.ui.images.uploadFailed');
@@ -261,12 +313,12 @@ export class SetupUserInterfaceComponent implements OnInit, OnChanges, OnDestroy
         this._cdr.markForCheck();
     }
 
-    onFileError(forControl: 'logo' | 'image', payload: { file: File; error: string }): void {
+    onFileError(forControl: BrandImage, payload: { file: File; error: string }): void {
         // Inline error already rendered inside the drop zone; mirror as snack for visibility.
         this._snack.open(payload?.error || '', this._transloco.translate('close'), { duration: 3000 });
     }
 
-    clearImage(forControl: 'logo' | 'image'): void {
+    clearImage(forControl: BrandImage): void {
         if (!this.brandingFormGroup) return;
         const ctrl = this.brandingFormGroup.get(forControl);
         ctrl?.setValue('');

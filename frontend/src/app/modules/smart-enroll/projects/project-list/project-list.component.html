@@ -620,12 +620,12 @@
                                             </span>
                                         }
 
-                                        @if (isV2Project(project)) {
+                                        @if (enrollmentClient(project) !== 'legacy') {
                                             <span
                                                 class="inline-flex items-center gap-1 rounded-full border border-zinc-200/90 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700/80 dark:bg-zinc-800/70 dark:text-zinc-300"
-                                                [attr.title]="projectStyleLabel(project) || 'V2'"
+                                                [attr.title]="projectStyleLabel(project) || enrollmentClient(project).toUpperCase()"
                                             >
-                                                <span class="font-semibold text-zinc-900 dark:text-zinc-100">V2</span>
+                                                <span class="font-semibold text-zinc-900 dark:text-zinc-100">{{ enrollmentClient(project).toUpperCase() }}</span>
                                                 @if (projectStyleLabel(project); as style) {
                                                     <span class="opacity-50" aria-hidden="true">·</span>
                                                     <span class="max-w-[110px] truncate">{{ style }}</span>
@@ -931,12 +931,12 @@
                                                         </span>
                                                     }
 
-                                                    @if (isV2Project(project)) {
+                                                    @if (enrollmentClient(project) !== 'legacy') {
                                                         <span
                                                             class="inline-flex items-center gap-1 rounded-full border border-zinc-200/90 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700/80 dark:bg-zinc-800/70 dark:text-zinc-300"
-                                                            [attr.title]="projectStyleLabel(project) || 'V2'"
+                                                            [attr.title]="projectStyleLabel(project) || enrollmentClient(project).toUpperCase()"
                                                         >
-                                                            <span class="font-semibold text-zinc-900 dark:text-zinc-100">V2</span>
+                                                            <span class="font-semibold text-zinc-900 dark:text-zinc-100">{{ enrollmentClient(project).toUpperCase() }}</span>
                                                             @if (projectStyleLabel(project); as style) {
                                                                 <span class="opacity-50" aria-hidden="true">·</span>
                                                                 <span class="max-w-[90px] truncate">{{ style }}</span>

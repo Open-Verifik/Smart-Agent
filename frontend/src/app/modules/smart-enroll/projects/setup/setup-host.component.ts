@@ -34,7 +34,7 @@ import { draftProjectName, type WizardProgress } from 'app/modules/smart-access/
 
 import { environment } from 'environments/environment';
 import { calibrateSliderCompareThreshold } from '../app-registration-record.utils';
-import { enrollmentBlockers, enrollmentSegment, readEnrollmentClient, savedVerifyStyle } from '../enrollment-client.util';
+import { canChooseV4, enrollmentBlockers, enrollmentSegment, flowEnrollmentClient, savedVerifyStyle } from '../enrollment-client.util';
 import {
     ADDRESS_PATTERN,
     CITY_NAME_PATTERN,
@@ -395,6 +395,7 @@ export class SetupHostComponent implements OnInit, OnDestroy {
                 image: [project?.branding?.image || defaultBranding.image],
                 imageBackgroundColor: [project?.branding?.imageBackgroundColor || defaultBranding.imageBackgroundColor, [Validators.required]],
                 logo: [project?.branding?.logo || defaultBranding.logo, [Validators.required]],
+                logoOnWhite: [project?.branding?.logoOnWhite || null],
                 textColor: [project?.branding?.textColor || defaultBranding.textColor, [Validators.required]],
                 titleColor: [project?.branding?.titleColor || defaultBranding.titleColor],
             }),
@@ -441,8 +442,9 @@ export class SetupHostComponent implements OnInit, OnDestroy {
         const initialVerifyStyle =
             savedVerifyStyle(currentData?.onboardingSettings?.verifyStyle || currentData?.verifyStyle) ||
             (isNewPersonal ? 'a' : '');
-        const initialEnrollmentClient =
-            currentData?.onboardingSettings?.enrollmentClient === 'v2' || Boolean(initialVerifyStyle) ? 'v2' : '';
+        const savedClient = currentData?.onboardingSettings?.enrollmentClient;
+        const styledClient = savedClient === 'v2' || Boolean(initialVerifyStyle) ? 'v2' : '';
+        const initialEnrollmentClient = savedClient === 'v4' && canChooseV4(flowType, target) ? 'v4' : styledClient;
         this._savedEnrollmentClient = initialEnrollmentClient;
         this._savedFlowOrder = currentData?.onboardingSettings?.flowOrder === 'consent_first' ? 'consent_first' : '';
         const rawBizStyle = currentData?.signUpForm?.businessBasicInfoStyle;
@@ -621,15 +623,17 @@ export class SetupHostComponent implements OnInit, OnDestroy {
         if (!projectFlowData) return projectFlowData;
 
         const style = savedVerifyStyle(projectFlowData.onboardingSettings?.verifyStyle);
-        const selected = projectFlowData.onboardingSettings?.enrollmentClient === 'v2' || Boolean(style) ? 'v2' : '';
+        const client = projectFlowData.onboardingSettings?.enrollmentClient;
+        const isV4 = client === 'v4' && canChooseV4(projectFlowData.type, projectFlowData.target);
+        const selected = isV4 ? 'v4' : client === 'v2' || Boolean(style) ? 'v2' : '';
         const rest = { ...projectFlowData };
 
         delete rest.onboardingSettings;
 
         const settings: Record<string, string> = {};
 
-        if (selected === 'v2') settings.enrollmentClient = 'v2';
-        else if (this._savedEnrollmentClient === 'v2') settings.enrollmentClient = 'legacy';
+        if (selected) settings.enrollmentClient = selected;
+        else if (this._savedEnrollmentClient) settings.enrollmentClient = 'legacy';
         if (style) settings.verifyStyle = style;
         if (projectFlowData.onboardingSettings?.flowOrder === 'consent_first') settings.flowOrder = 'consent_first';
         else if (projectFlowData.onboardingSettings?.flowOrder === '' && this._savedFlowOrder === 'consent_first') settings.flowOrder = 'contact_first';
@@ -1198,10 +1202,7 @@ export class SetupHostComponent implements OnInit, OnDestroy {
                 ? (environment as any).kycBaseUrl
                 : (environment as any).sandBoxKYCBaseUrl || (environment as any).kycBaseUrl || `${origin}`;
         const rawFlow = this.form.get('projectFlow')?.getRawValue?.() || this.form.get('projectFlow')?.value;
-        const client = readEnrollmentClient(rawFlow);
-        const isHumanIdFlow = rawFlow?.type === 'humanAuthn' || Boolean(rawFlow?.humanAuthn?.enabled);
-        const segment = isHumanIdFlow ? 'verify' : enrollmentSegment(client);
-        const url = `${baseUrl}/${segment}/${this.projectId}`;
+        const url = `${baseUrl}/${enrollmentSegment(flowEnrollmentClient(rawFlow))}/${this.projectId}`;
         window.open(url, '_blank', 'noopener,noreferrer');
     }
 

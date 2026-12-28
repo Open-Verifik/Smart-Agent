@@ -5570,7 +5570,8 @@
                         "c": "Paper",
                         "d": "Vault",
                         "e": "Porcelain",
-                        "f": "Notebook"
+                        "f": "Notebook",
+                        "v4": "Pass"
                     },
                     "descriptions": {
                         "a": "Eco-minimalist sage aesthetic with tight Inter typography and vibrant chartreuse pill buttons.",
@@ -5578,8 +5579,10 @@
                         "c": "Warm tactile paper aesthetic with modern Outfit typography and deep charcoal accents.",
                         "d": "Cyber-vault dark mode with technical Space Grotesk type and electric blue accents.",
                         "e": "Refined porcelain aesthetic with delicate Inter Tight typography and indigo bordered buttons.",
-                        "f": "Neo-brutalist notebook theme with punchy Roboto Condensed headlines and neon lime accents."
-                    }
+                        "f": "Neo-brutalist notebook theme with punchy Roboto Condensed headlines and neon lime accents.",
+                        "v4": "The person gets a pass with your logo and color. It fills in and earns a seal with every step."
+                    },
+                    "new": "New"
                 },
                 "redirect": {
                     "title": "Redirect URL",
@@ -5668,7 +5671,8 @@
                     "text": "Body text",
                     "button": "Button",
                     "buttonText": "Button text",
-                    "imageBackground": "Image background"
+                    "imageBackground": "Image background",
+                    "subtitleV4": "Your button color also fills the panel behind the pass. The other colors are worked out from it."
                 },
                 "images": {
                     "title": "Images",
@@ -5691,7 +5695,10 @@
                     "notAccepted": "Unsupported file type.",
                     "uploadedSuccessfully": "Saved {{name}}.",
                     "uploadFailed": "Could not upload the file.",
-                    "logoRequiredHint": "A logo is required to finish setup."
+                    "logoRequiredHint": "A logo is required to finish setup.",
+                    "logoOnWhite": "Logo for white backgrounds",
+                    "logoOnWhiteSubtitle": "This design shows your logo on white, in the corner and on the pass. If yours is white or very light, upload a darker version here. PNG or JPG, up to 512KB.",
+                    "optional": "Optional"
                 }
             },
             "signUp": {
@@ -10573,6 +10580,57 @@
             "humanIdPublicData": "Data shared with this key",
             "humanIdNote": "Only this key is saved ({{provider}}). No face or biometric data is stored.",
             "humanIdNoStorage": "returned to you only"
+        },
+        "v4": {
+            "step": "Step {{step}} of {{total}}",
+            "passName": "Your name",
+            "seal": {
+                "contact": "Contact",
+                "email": "Email",
+                "phone": "Phone",
+                "document": "ID",
+                "selfie": "Face"
+            },
+            "asideStart": "Join {{project}}",
+            "asideStartSub": "Your pass fills in with every step.",
+            "asideHi": "Hi, {{name}}",
+            "asideHiSub": "Every check adds a seal to your pass.",
+            "asideDone": "It's yours, {{name}}",
+            "asideDoneSub": "Every seal is in place.",
+            "signupTitle": "First, who are you?",
+            "signupHint": "Write your name as it appears on your ID.",
+            "codeEmailTitle": "Check your email",
+            "codePhoneTitle": "Check your phone",
+            "codeBody": "We sent a 6-digit code to",
+            "consentTitle": "Now show it's you",
+            "consentLead": "{{project}} asks for:",
+            "consentDocTitle": "A photo of your ID",
+            "consentDocLink": "See which IDs work",
+            "consentFaceTitle": "Your face, live",
+            "consentFaceBody": "A slow turn of your head",
+            "pickTitle": "Which ID do you have with you?",
+            "pickIssued": "Issued in",
+            "pickBoth": "Front and back",
+            "pickOne": "Photo page only",
+            "camFront": "Front",
+            "camBack": "Back",
+            "camShutter": "Take the photo",
+            "selfieTitle": "Now your face",
+            "selfieBody": "Look at the camera and slowly turn your head. It takes a few seconds.",
+            "selfieStart": "Open the camera",
+            "doneTitle": "All done, {{name}}",
+            "doneBody": "{{project}} has what it needs.",
+            "steady": "Hold steady…",
+            "securedBy": "Secured by Verifik",
+            "screens": {
+                "contact": "Sign-up",
+                "otp": "Code",
+                "consent": "Consent",
+                "ready": "Choose ID",
+                "front": "ID photo",
+                "selfie": "Face",
+                "submitted": "Done"
+            }
         }
     },
     "supportTickets": {

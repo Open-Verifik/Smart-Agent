@@ -30,6 +30,7 @@ import { PreviewDocumentResultComponent } from './preview-document-result/previe
 import { PreviewLivenessComponent } from './preview-liveness/preview-liveness.component';
 import { PreviewLivenessResultComponent } from './preview-liveness-result/preview-liveness-result.component';
 import { PreviewVerifyShellComponent } from './preview-verify-shell/preview-verify-shell.component';
+import { PreviewV4Component } from './preview-v4/preview-v4.component';
 import { parseVerifyStyle, VerifyStyleId } from './preview-verify-shell/verify-style';
 
 type DeviceType = 'desktop' | 'tablet' | 'mobile';
@@ -60,6 +61,7 @@ type PreviewVariant = 'auto' | 'verify' | 'legacy';
         PreviewLivenessComponent,
         PreviewLivenessResultComponent,
         PreviewVerifyShellComponent,
+        PreviewV4Component,
     ],
     templateUrl: './smart-enroll-preview.component.html',
     styleUrl: './smart-enroll-preview.component.scss',
@@ -156,6 +158,11 @@ export class SmartEnrollPreviewComponent implements OnInit, OnChanges, OnDestroy
         if (this.previewVariant === 'verify') return true;
         if (this.formType === 'personal') return true;
         return this.activeVerifyStyle !== null;
+    }
+
+    /** v4 draws its own pages: one for a phone and one for a computer. */
+    get showV4Preview(): boolean {
+        return this.formType === 'personal' && this.form?.get('projectFlow.onboardingSettings.enrollmentClient')?.value === 'v4';
     }
 
     /** Order A (contact first) is the default; B opens on the consent screen like Stripe Identity. */
