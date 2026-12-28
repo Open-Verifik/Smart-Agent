@@ -1,0 +1,235 @@
+<ng-container *transloco="let t">
+    <nav class="tabs" [attr.aria-label]="t('smart_enroll.preview.title')">
+        @for (item of screens; track item) {
+            <button type="button" [class.is-on]="activeScreen === item" [attr.aria-current]="activeScreen === item ? 'step' : null" (click)="selectScreen(item)">
+                {{ t('smart_enroll.v4.screens.' + item) }}
+            </button>
+        }
+    </nav>
+
+    <div class="stage" #stage>
+        <div class="fit" [style.width.px]="frame.width * scale" [style.height.px]="frame.height * scale">
+            <div
+                class="v4"
+                [attr.data-device]="device"
+                [attr.data-layout]="layout"
+                [ngStyle]="palette"
+                [style.width.px]="frame.width"
+                [style.height.px]="frame.height"
+                [style.transform]="'scale(' + scale + ')'"
+            >
+                <!-- The person's pass -->
+                <aside class="v4-side">
+                    <div class="v4-brand">
+                        @if (logo) {
+                            <span class="v4-logo" [attr.data-shape]="logoShape">
+                                <img [src]="logo" [alt]="projectName" (load)="onLogoLoad($event)" />
+                            </span>
+                        }
+                        @if (showBrandName) {
+                            <span>{{ projectName }}</span>
+                        }
+                    </div>
+                    <div class="v4-pass">
+                        <v4-pass
+                            [project]="projectName"
+                            [logo]="logo"
+                            [isLogoWide]="!showBrandName"
+                            [name]="passName"
+                            [photo]="passPhoto"
+                            [lines]="passLines"
+                            [seals]="seals"
+                        ></v4-pass>
+                    </div>
+                    <div class="v4-headline">
+                        <p class="v4-headline__title">{{ t('smart_enroll.v4.' + headline.title, words) }}</p>
+                        <p>{{ t('smart_enroll.v4.' + headline.sub, words) }}</p>
+                    </div>
+                </aside>
+
+                <!-- One step at a time -->
+                <div class="v4-main">
+                    <div class="v4-bar">
+                        @if (activeScreen !== screens[0] && activeScreen !== 'submitted') {
+                            <button type="button" class="v4-square" [attr.aria-label]="t('smart_enroll.verify.back')" (click)="move(-1)">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5" /></svg>
+                            </button>
+                        }
+                        <p class="v4-step">
+                            @if (activeScreen === 'front') {
+                                {{ t(categoryLabels[categories[0]]) }}
+                            } @else if (activeScreen !== 'submitted' && step) {
+                                {{ t('smart_enroll.v4.step', step) }}
+                            }
+                        </p>
+                    </div>
+
+                    <div class="v4-body">
+                        @switch (activeScreen) {
+                            @case ('contact') {
+                                <section>
+                                    <h3>{{ t('smart_enroll.v4.signupTitle') }}</h3>
+                                    @if (asksDocument) {
+                                        <p>{{ t('smart_enroll.v4.signupHint') }}</p>
+                                    }
+                                    @if (asksSplitName) {
+                                        <div class="v4-pair">
+                                            <div class="v4-field">{{ t('smart_enroll.verify.firstName') }}<span class="v4-input"></span></div>
+                                            <div class="v4-field">{{ t('smart_enroll.verify.lastName') }}<span class="v4-input"></span></div>
+                                        </div>
+                                    } @else {
+                                        <div class="v4-field">{{ t('smart_enroll.verify.fullName') }}<span class="v4-input"></span></div>
+                                    }
+                                    @if (asksEmail) {
+                                        <div class="v4-field">{{ t('smart_enroll.verify.emailLabel') }}<span class="v4-input"></span></div>
+                                    }
+                                    @if (asksPhone) {
+                                        <div class="v4-field">
+                                            {{ t('smart_enroll.verify.phoneLabel') }}
+                                            <span class="v4-input v4-phone"><span>{{ countryCode }}</span></span>
+                                        </div>
+                                    }
+                                    @if (canPickGateway) {
+                                        <div class="v4-choices">
+                                            <span class="is-on">{{ t('smart_enroll.verify.sms') }}</span>
+                                            <span>{{ t('smart_enroll.verify.whatsapp') }}</span>
+                                        </div>
+                                    }
+                                    @if (showAgreements) {
+                                        <p class="v4-check"><span></span>{{ t('smart_enroll.verify.agreeTerms') }}</p>
+                                    }
+                                    <div class="v4-actions">
+                                        <button type="button" class="v4-button" (click)="move(1)">{{ t('smart_enroll.verify.continue') }}</button>
+                                    </div>
+                                </section>
+                            }
+                            @case ('otp') {
+                                <section>
+                                    <h3>{{ t(asksEmail ? 'smart_enroll.v4.codeEmailTitle' : 'smart_enroll.v4.codePhoneTitle') }}</h3>
+                                    <p>{{ t('smart_enroll.v4.codeBody') }} <strong>{{ codeTarget }}</strong></p>
+                                    <div class="v4-otp">
+                                        @for (digit of otpSample; track $index) {
+                                            <span>{{ digit }}</span>
+                                        }
+                                    </div>
+                                    <div class="v4-actions">
+                                        <button type="button" class="v4-button" (click)="move(1)">{{ t('smart_enroll.verify.continue') }}</button>
+                                    </div>
+                                </section>
+                            }
+                            @case ('consent') {
+                                <section>
+                                    <h3>{{ t('smart_enroll.v4.consentTitle') }}</h3>
+                                    <p>{{ t('smart_enroll.v4.consentLead', words) }}</p>
+                                    <ul class="v4-asks">
+                                        @if (asksDocument) {
+                                            <li>
+                                                <span aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="icons.document" /></svg></span>
+                                                <div>
+                                                    <strong>{{ t('smart_enroll.v4.consentDocTitle') }}</strong>
+                                                    <p class="is-link">{{ t('smart_enroll.v4.consentDocLink') }}</p>
+                                                </div>
+                                            </li>
+                                        }
+                                        @if (asksFace) {
+                                            <li>
+                                                <span aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="icons.selfie" /></svg></span>
+                                                <div>
+                                                    <strong>{{ t('smart_enroll.v4.consentFaceTitle') }}</strong>
+                                                    <p>{{ t('smart_enroll.v4.consentFaceBody') }}</p>
+                                                </div>
+                                            </li>
+                                        }
+                                    </ul>
+                                    <p class="v4-legal">{{ t('smart_enroll.verify.consentRow2', words) }} {{ t('smart_enroll.verify.consentRow3') }}</p>
+                                    <div class="v4-actions">
+                                        <button type="button" class="v4-button" (click)="move(1)">{{ t('smart_enroll.verify.agree') }}</button>
+                                        <span class="v4-link">{{ t('smart_enroll.verify.decline') }}</span>
+                                    </div>
+                                </section>
+                            }
+                            @case ('ready') {
+                                <section>
+                                    <h3>{{ t('smart_enroll.v4.pickTitle') }}</h3>
+                                    @if (country) {
+                                        <div class="v4-issued">
+                                            {{ t('smart_enroll.v4.pickIssued') }}
+                                            <span>{{ country }}</span>
+                                        </div>
+                                    }
+                                    <div class="v4-ids">
+                                        @for (category of categories; track category) {
+                                            <button type="button" class="v4-id" [attr.data-kind]="category" (click)="move(1)">
+                                                <span>
+                                                    <strong>{{ t(categoryLabels[category]) }}</strong>
+                                                    <small>{{ t(category === 'passport' ? 'smart_enroll.v4.pickOne' : 'smart_enroll.v4.pickBoth') }}</small>
+                                                </span>
+                                                <v4-art [kind]="category === 'passport' ? 'passport' : 'front'" [category]="category" [country]="country"></v4-art>
+                                            </button>
+                                        }
+                                    </div>
+                                </section>
+                            }
+                            @case ('front') {
+                                <section class="v4-shoot">
+                                    <div class="v4-pretend">
+                                        <div class="v4-guide"></div>
+                                        <v4-art [kind]="categories[0] === 'passport' ? 'passport' : 'front'" [category]="categories[0]" [country]="country"></v4-art>
+                                        <p class="v4-hint">{{ t('smart_enroll.v4.steady') }}</p>
+                                    </div>
+                                    <div class="v4-deck">
+                                        @if (categories[0] !== 'passport') {
+                                            <div class="v4-sides">
+                                                <span class="is-now">{{ t('smart_enroll.v4.camFront') }}</span>
+                                                <span>{{ t('smart_enroll.v4.camBack') }}</span>
+                                            </div>
+                                        }
+                                        <button type="button" class="v4-shutter" [attr.aria-label]="t('smart_enroll.v4.camShutter')" (click)="move(1)"></button>
+                                    </div>
+                                </section>
+                            }
+                            @case ('selfie') {
+                                <section class="v4-face">
+                                    <div class="v4-ring" aria-hidden="true"><v4-art kind="face"></v4-art></div>
+                                    <h3>{{ t('smart_enroll.v4.selfieTitle') }}</h3>
+                                    <p>{{ t('smart_enroll.v4.selfieBody') }}</p>
+                                    <div class="v4-actions">
+                                        <button type="button" class="v4-button" (click)="move(1)">{{ t('smart_enroll.v4.selfieStart') }}</button>
+                                    </div>
+                                </section>
+                            }
+                            @case ('submitted') {
+                                <section class="v4-end">
+                                    <h3>{{ t('smart_enroll.v4.doneTitle', words) }}</h3>
+                                    <p>{{ t('smart_enroll.v4.doneBody', words) }}</p>
+                                    <ul class="v4-results">
+                                        @for (seal of seals; track seal.key) {
+                                            <li>
+                                                <span aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="icons[seal.key]" /></svg></span>
+                                                <strong>{{ t('smart_enroll.v4.seal.' + seal.key) }}</strong>
+                                                <span class="v4-verified">
+                                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.3 4.3 8.7-9.3" /></svg>
+                                                    {{ t('smart_enroll.verify.submittedStatusVerified') }}
+                                                </span>
+                                            </li>
+                                        }
+                                    </ul>
+                                    <div class="v4-actions">
+                                        <button type="button" class="v4-button" (click)="move(1)">{{ t('smart_enroll.verify.submittedContinueBtn', words) }}</button>
+                                    </div>
+                                </section>
+                            }
+                        }
+                    </div>
+
+                    @if (layout !== 'camera') {
+                        <p class="v4-trust">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 10.5h13v9h-13ZM8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></svg>
+                            {{ t('smart_enroll.v4.securedBy') }}
+                        </p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-container>

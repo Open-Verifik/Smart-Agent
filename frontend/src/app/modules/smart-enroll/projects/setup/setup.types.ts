@@ -28,6 +28,8 @@ export interface Branding {
     image?: string | null;
     imageBackgroundColor?: string;
     logo?: string | null;
+    /** For the white places of v4, when the main logo is too light for them. */
+    logoOnWhite?: string | null;
     textColor?: string;
     titleColor?: string;
 }

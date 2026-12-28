@@ -59,7 +59,11 @@
                                         </span>
                                     }
                                 }
-                                @if (isV2()) {
+                                @if (enrollmentClient() === 'v4') {
+                                    <span class="inline-flex items-center rounded-full border border-indigo-500/30 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-indigo-500/40 dark:bg-indigo-950/40 dark:text-indigo-300">
+                                        V4 · {{ t('smartEnrollProjects.setup.integrations.verifyStyle.names.v4') }}
+                                    </span>
+                                } @else if (enrollmentClient() === 'v2') {
                                     <span class="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-950/40 dark:text-emerald-300">
                                         V2@if (verifyStyleLabel(); as style) { · {{ style }} }
                                     </span>

@@ -29,7 +29,8 @@ import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.se
 import { environment } from 'environments/environment';
 import {
     enrollmentSegment,
-    readEnrollmentClient,
+    EnrollmentClient,
+    flowEnrollmentClient,
     readVerifyStyle,
     VERIFY_STYLE_LABELS,
 } from '../enrollment-client.util';
@@ -391,15 +392,12 @@ export class ProjectListComponent implements OnInit {
     }
 
     /**
-     * Public Smart Enroll entry on the KYC / access host (`/verify/:projectId` or `/sign-up/:projectId`).
+     * Public Smart Enroll entry on the KYC / access host (`/v4/:projectId`, `/verify/:projectId` or `/sign-up/:projectId`).
      */
     liveEnrollmentUrl(project: EnrollProject): string {
         const base = (environment.kycBaseUrl ?? '').replace(/\/+$/, '');
-        const flow = this.currentFlow(project);
-        const isHumanIdFlow = flow?.type === 'humanAuthn' || Boolean(flow?.humanAuthn?.enabled);
-        const segment = isHumanIdFlow ? 'verify' : enrollmentSegment(readEnrollmentClient(flow));
 
-        return `${base}/${segment}/${project._id}`;
+        return `${base}/${enrollmentSegment(this.enrollmentClient(project))}/${project._id}`;
     }
 
     openLiveEnrollment(project: EnrollProject, event?: Event): void {
@@ -482,14 +480,16 @@ export class ProjectListComponent implements OnInit {
         return pickPrimaryEnrollFlow(project);
     }
 
-    isV2Project(project: EnrollProject): boolean {
-        const flow = this.currentFlow(project);
-        return flow?.type === 'humanAuthn' || Boolean(flow?.humanAuthn?.enabled) || readEnrollmentClient(flow) === 'v2';
+    enrollmentClient(project: EnrollProject): EnrollmentClient {
+        return flowEnrollmentClient(this.currentFlow(project));
     }
 
     projectStyleLabel(project: EnrollProject): string | null {
-        const flow = this.currentFlow(project);
-        const style = readVerifyStyle(flow);
+        if (this.enrollmentClient(project) === 'v4') {
+            return this._transloco.translate('smartEnrollProjects.setup.integrations.verifyStyle.names.v4');
+        }
+
+        const style = readVerifyStyle(this.currentFlow(project));
         if (!style) return null;
         const labels = VERIFY_STYLE_LABELS[style];
         if (!labels) return style.toUpperCase();

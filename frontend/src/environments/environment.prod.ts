@@ -71,6 +71,7 @@ export const environment = {
     get kycBaseUrl(): string {
         return isStaging() || isSandbox() ? 'https://sandbox-access.verifik.co' : 'https://access.verifik.co';
     },
+    smartEnrollV4Available: true,
     get documentationBaseUrl(): string {
         return 'https://docs.verifik.co';
     },
