@@ -100,9 +100,9 @@ describe('SmartEnroll v4: links and where it is offered', () => {
         expect(flowEnrollmentClient(saved({ enrollmentClient: 'v4' }))).toBe('v2');
     });
 
-    it('is closed in the production build outside our own staging and sandbox addresses', () => {
-        expect(production.smartEnrollV4Available).toBe(false);
-        expect(staging.smartEnrollV4Available).toBe(false);
+    it('is offered in the production and staging builds', () => {
+        expect(production.smartEnrollV4Available).toBe(true);
+        expect(staging.smartEnrollV4Available).toBe(true);
     });
 
     it('is only for people who sign up, not companies, logins or HumanID projects', () => {
