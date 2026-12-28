@@ -13594,7 +13594,9 @@
             "required": "Obligatorio",
             "optional": "Opcional",
             "updated": "Actualizado",
-            "continueSetup": "Continuar Configuración"
+            "continueSetup": "Continuar Configuración",
+            "demo": "Demo",
+            "demoNote": "Empresas de ejemplo para explorar. Apruébalas o recházalas con libertad: nada aquí es real, se envía ni se cobra."
         },
         "list": {
             "title": "Proyectos SmartBusiness (KYB)",

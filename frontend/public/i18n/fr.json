@@ -13277,7 +13277,9 @@
             "required": "Requis",
             "optional": "Optionnel",
             "updated": "Mis à jour",
-            "continueSetup": "Continuer la Configuration"
+            "continueSetup": "Continuer la Configuration",
+            "demo": "Démo",
+            "demoNote": "Entreprises fictives à explorer. Approuvez-les ou rejetez-les librement : rien ici n'est réel, envoyé ni facturé."
         },
         "list": {
             "badge": "SmartBusiness • KYB Entreprise",

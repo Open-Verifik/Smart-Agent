@@ -13594,7 +13594,9 @@
             "required": "Required",
             "optional": "Optional",
             "updated": "Updated",
-            "continueSetup": "Continue Setup"
+            "continueSetup": "Continue Setup",
+            "demo": "Demo",
+            "demoNote": "Sample companies to explore. Approve or reject them freely: nothing here is real, sent or charged."
         },
         "list": {
             "title": "SmartBusiness Projects (KYB)",

@@ -13277,7 +13277,9 @@
             "required": "必填",
             "optional": "选填",
             "updated": "更新时间",
-            "continueSetup": "继续设置"
+            "continueSetup": "继续设置",
+            "demo": "演示",
+            "demoNote": "供您体验的虚构示例公司。可随意批准或拒绝：这里的数据均非真实，也不会发送消息或产生费用。"
         },
         "list": {
             "badge": "SmartBusiness • 企业认证 (KYB)",

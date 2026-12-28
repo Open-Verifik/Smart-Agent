@@ -13,6 +13,14 @@
                         <p class="text-xs text-stone-500 dark:text-stone-400">
                             {{ t('smartBusiness.records.subtitle') }}
                         </p>
+                        @if (isDemoProject()) {
+                            <p class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-stone-600 dark:text-stone-300">
+                                <span class="inline-flex shrink-0 items-center rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-400/25">
+                                    {{ t('smartBusiness.common.demo') }}
+                                </span>
+                                <span>{{ t('smartBusiness.common.demoNote') }}</span>
+                            </p>
+                        }
                     </div>
                 </div>
             </div>
@@ -88,6 +96,11 @@
                                             <td class="py-3.5 px-4">
                                                 <p class="font-semibold text-stone-900 dark:text-white">
                                                     {{ rec.company?.legalName || t('smartBusiness.common.inProgress') }}
+                                                    @if (rec.isDemo) {
+                                                        <span class="ml-1.5 inline-flex shrink-0 items-center rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-400/25">
+                                                            {{ t('smartBusiness.common.demo') }}
+                                                        </span>
+                                                    }
                                                 </p>
                                                 <span class="text-[10px] text-stone-400">{{ rec.company?.email || ('ID: ' + rec._id.slice(-8)) }}</span>
                                             </td>

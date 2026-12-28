@@ -13277,7 +13277,9 @@
             "required": "Obrigatório",
             "optional": "Opcional",
             "updated": "Atualizado",
-            "continueSetup": "Continuar Configuração"
+            "continueSetup": "Continuar Configuração",
+            "demo": "Demo",
+            "demoNote": "Empresas de exemplo para explorar. Aprove ou rejeite à vontade: nada aqui é real, enviado ou cobrado."
         },
         "list": {
             "badge": "SmartBusiness • KYB Corporativo",

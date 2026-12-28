@@ -13277,7 +13277,9 @@
             "required": "必須",
             "optional": "任意",
             "updated": "更新日時",
-            "continueSetup": "セットアップを続行"
+            "continueSetup": "セットアップを続行",
+            "demo": "デモ",
+            "demoNote": "お試し用の架空の会社です。自由に承認・却下できます。実在するデータはなく、送信や課金も発生しません。"
         },
         "list": {
             "badge": "SmartBusiness • 法人確認 (KYB)",

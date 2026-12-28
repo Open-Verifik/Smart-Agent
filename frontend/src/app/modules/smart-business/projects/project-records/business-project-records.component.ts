@@ -35,6 +35,7 @@ export class BusinessProjectRecordsComponent implements OnInit {
     projectId = '';
     records = signal<BusinessRegistrationDossier[]>([]);
     loading = signal(true);
+    isDemoProject = computed(() => this.records().some((record) => record.isDemo));
 
     sortColumn = signal<DossierSortColumn>('updatedAt');
     sortDirection = signal<SortDirection>('descending');

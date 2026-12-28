@@ -13277,7 +13277,9 @@
             "required": "필수",
             "optional": "선택",
             "updated": "업데이트",
-            "continueSetup": "설정 계속하기"
+            "continueSetup": "설정 계속하기",
+            "demo": "데모",
+            "demoNote": "살펴볼 수 있는 가상의 샘플 회사입니다. 자유롭게 승인하거나 거절해 보세요. 실제 데이터가 아니며 전송되거나 청구되지 않습니다."
         },
         "list": {
             "badge": "SmartBusiness • 기업 인증 (KYB)",
