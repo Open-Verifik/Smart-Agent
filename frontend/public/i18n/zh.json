@@ -5889,7 +5889,8 @@
                         "c": "Paper",
                         "d": "Vault",
                         "e": "Porcelain",
-                        "f": "Notebook"
+                        "f": "Notebook",
+                        "v4": "通行证"
                     },
                     "descriptions": {
                         "a": "Eco-minimalist sage aesthetic with tight Inter typography and vibrant chartreuse pill buttons.",
@@ -5897,8 +5898,10 @@
                         "c": "Warm tactile paper aesthetic with modern Outfit typography and deep charcoal accents.",
                         "d": "Cyber-vault dark mode with technical Space Grotesk type and electric blue accents.",
                         "e": "Refined porcelain aesthetic with delicate Inter Tight typography and indigo bordered buttons.",
-                        "f": "Neo-brutalist notebook theme with punchy Roboto Condensed headlines and neon lime accents."
-                    }
+                        "f": "Neo-brutalist notebook theme with punchy Roboto Condensed headlines and neon lime accents.",
+                        "v4": "用户会得到一张带有您的标志和颜色的通行证，每完成一步就更完整，并多一枚印章。"
+                    },
+                    "new": "新"
                 },
                 "journey": {
                     "title": "设计集成流程",
@@ -5919,7 +5922,8 @@
                     "text": "正文文本",
                     "button": "按钮",
                     "buttonText": "按钮文本",
-                    "imageBackground": "图片背景"
+                    "imageBackground": "图片背景",
+                    "subtitleV4": "按钮颜色也会用于通行证后面的面板，其他颜色会据此自动确定。"
                 },
                 "images": {
                     "title": "图片",
@@ -5942,7 +5946,10 @@
                     "notAccepted": "不支持的文件类型。",
                     "uploadedSuccessfully": "已保存 {{name}}。",
                     "uploadFailed": "无法上传文件。",
-                    "logoRequiredHint": "需要上传徽标才能完成设置。"
+                    "logoRequiredHint": "需要上传徽标才能完成设置。",
+                    "logoOnWhite": "白色背景用标志",
+                    "logoOnWhiteSubtitle": "此设计会在角落和通行证的白色区域显示您的标志。如果您的标志是白色或很浅，请在此上传较深的版本。PNG 或 JPG，最大 512KB。",
+                    "optional": "可选"
                 },
                 "flowOrder": {
                     "title": "Enrollment order",
@@ -10242,6 +10249,57 @@
             "humanIdPublicData": "Data shared with this key",
             "humanIdNote": "Only this key is saved ({{provider}}). No face or biometric data is stored.",
             "humanIdNoStorage": "returned to you only"
+        },
+        "v4": {
+            "step": "第 {{step}} 步，共 {{total}} 步",
+            "passName": "您的姓名",
+            "seal": {
+                "contact": "联系方式",
+                "email": "邮箱",
+                "phone": "手机",
+                "document": "证件",
+                "selfie": "面部"
+            },
+            "asideStart": "加入 {{project}}",
+            "asideStartSub": "每完成一步，您的通行证就更完整。",
+            "asideHi": "您好，{{name}}",
+            "asideHiSub": "每通过一项验证，通行证就会多一枚印章。",
+            "asideDone": "{{name}}，这是您的通行证",
+            "asideDoneSub": "所有印章均已盖好。",
+            "signupTitle": "首先，您是谁？",
+            "signupHint": "请按证件上的写法填写姓名。",
+            "codeEmailTitle": "查看您的邮箱",
+            "codePhoneTitle": "查看您的手机",
+            "codeBody": "我们已将 6 位验证码发送至",
+            "consentTitle": "现在证明是您本人",
+            "consentLead": "{{project}} 需要：",
+            "consentDocTitle": "证件照片",
+            "consentDocLink": "查看可用的证件",
+            "consentFaceTitle": "实时面部验证",
+            "consentFaceBody": "慢慢转动头部",
+            "pickTitle": "您手边有哪种证件？",
+            "pickIssued": "签发国家",
+            "pickBoth": "正面和背面",
+            "pickOne": "仅照片页",
+            "camFront": "正面",
+            "camBack": "背面",
+            "camShutter": "拍照",
+            "selfieTitle": "现在拍摄面部",
+            "selfieBody": "看着摄像头，慢慢转动头部。只需几秒钟。",
+            "selfieStart": "打开摄像头",
+            "doneTitle": "完成了，{{name}}",
+            "doneBody": "{{project}} 已收到所需信息。",
+            "steady": "请保持静止…",
+            "securedBy": "由 Verifik 保护",
+            "screens": {
+                "contact": "注册",
+                "otp": "验证码",
+                "consent": "同意",
+                "ready": "选择证件",
+                "front": "证件照片",
+                "selfie": "面部",
+                "submitted": "完成"
+            }
         }
     },
     "supportTickets": {

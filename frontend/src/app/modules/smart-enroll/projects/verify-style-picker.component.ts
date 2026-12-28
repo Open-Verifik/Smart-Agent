@@ -4,6 +4,8 @@ import { FormControl } from '@angular/forms';
 import { TranslocoModule } from '@jsverse/transloco';
 import { Subject, takeUntil } from 'rxjs';
 
+import { v4Palette } from './setup/preview/preview-v4/v4-palette';
+
 interface StylePreview {
     id: 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
     page: string;
@@ -119,6 +121,12 @@ const FONT_HREF =
 })
 export class VerifyStylePickerComponent implements OnInit, OnDestroy {
     @Input() control: FormControl | null = null;
+    /** Holds 'v4' when the project uses the pass design. The style stays saved behind it. */
+    @Input() clientControl: FormControl | null = null;
+    /** Only SmartEnroll can use v4, and only where it is already hosted. */
+    @Input() offersV4 = false;
+    /** The project's button color, so the drawn pass looks like theirs. */
+    @Input() brandColor = '';
 
     readonly styles = STYLES;
 
@@ -128,6 +136,7 @@ export class VerifyStylePickerComponent implements OnInit, OnDestroy {
     ngOnInit(): void {
         this._loadFonts();
         this.control?.valueChanges.pipe(takeUntil(this._destroy$)).subscribe(() => this._cdr.markForCheck());
+        this.clientControl?.valueChanges.pipe(takeUntil(this._destroy$)).subscribe(() => this._cdr.markForCheck());
     }
 
     ngOnDestroy(): void {
@@ -135,8 +144,24 @@ export class VerifyStylePickerComponent implements OnInit, OnDestroy {
         this._destroy$.complete();
     }
 
+    get isV4(): boolean {
+        return this.offersV4 && this.clientControl?.value === 'v4';
+    }
+
+    get v4Color(): string {
+        return v4Palette(this.brandColor)['--field'];
+    }
+
     selected(): string {
-        return String(this.control?.value || '');
+        return this.isV4 ? 'v4' : String(this.control?.value || '');
+    }
+
+    chooseV4(): void {
+        if (!this.clientControl || this.isV4) return;
+
+        this.clientControl.setValue('v4');
+        this.clientControl.markAsDirty();
+        this.clientControl.markAsTouched();
     }
 
     choose(id: StylePreview['id']): void {

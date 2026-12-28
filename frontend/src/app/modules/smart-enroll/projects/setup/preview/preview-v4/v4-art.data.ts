@@ -1,0 +1,32 @@
+/** Drawn IDs, shared with SmartSign. They belong to nobody: bars stand for the text of a real ID. */
+export const WAVES =
+    'M0 60C60 30 110 90 170 60S280 30 340 60M0 77C60 47 110 107 170 77S280 47 340 77M0 94C60 64 110 124 170 94S280 64 340 94M0 111C60 81 110 141 170 111S280 81 340 111M0 128C60 98 110 158 170 128S280 98 340 128M0 145C60 115 110 175 170 145S280 115 340 145M0 162C60 132 110 192 170 162S280 132 340 162M0 179C60 149 110 209 170 179S280 149 340 179M0 196C60 166 110 226 170 196S280 166 340 196';
+export const BARCODE =
+    'M24 120h2v54h-2zM29 120h1.5v54h-1.5zM34.5 120h4v54h-4zM41.5 120h2v54h-2zM45.5 120h1.5v54h-1.5zM49 120h4v54h-4zM57 120h3v54h-3zM62 120h2v54h-2zM68 120h3v54h-3zM74 120h2v54h-2zM78 120h3v54h-3zM83 120h1.5v54h-1.5zM88.5 120h3v54h-3zM94.5 120h2v54h-2zM98.5 120h3v54h-3zM104.5 120h3v54h-3zM109.5 120h3v54h-3zM116.5 120h4v54h-4zM124.5 120h2v54h-2zM128.5 120h2v54h-2zM133.5 120h3v54h-3zM138.5 120h3v54h-3zM143.5 120h3v54h-3zM150.5 120h3v54h-3zM157.5 120h2v54h-2zM162.5 120h4v54h-4zM170.5 120h3v54h-3zM176.5 120h4v54h-4zM182.5 120h2v54h-2zM187.5 120h3v54h-3zM192.5 120h1.5v54h-1.5zM196 120h4v54h-4zM204 120h3v54h-3zM211 120h4v54h-4zM219 120h3v54h-3z';
+export const TEXT_BARS = 'M126 68h44M126 104h34M126 140h52M216 140h40M126 170h38';
+export const TEXT_LINES = 'M126 82h118M126 118h84M126 154h70M216 154h70M126 184h104';
+
+/** The face of nobody in particular, in a box of 240 by 288. */
+export const PORTRAIT = `<path d="M58 130C50 60 84 28 122 28C168 28 194 62 186 132C184 168 190 190 198 210L160 222L78 222L42 210C54 186 60 164 58 130Z" fill="#221a1f"/>
+    <path d="M97 158L97 208C97 232 143 232 143 208L143 158Z" fill="#b87657"/>
+    <path d="M8 290C12 238 56 224 95 209C104 232 136 232 145 209C184 224 228 238 232 290Z" fill="#f2f4fa"/>
+    <path d="M145 209C184 224 228 238 232 290L150 290C160 262 158 236 145 209Z" fill="#d5dbea"/>
+    <path d="M74 112C72 70 92 52 120 52C148 52 168 70 166 112C165 150 146 185 120 185C94 185 75 150 74 112Z" fill="#dd9f7d"/>
+    <path d="M136 54C172 62 170 112 164 134C156 162 140 185 120 185C139 170 149 146 149 116C149 92 146 70 136 54Z" fill="#c78865"/>
+    <path d="M112 38C82 42 58 74 70 134C74 104 84 74 108 58C132 74 158 84 168 134C186 84 172 32 118 34Z" fill="#221a1f"/>
+    <path d="M104 50C88 58 76 78 73 104C68 78 82 50 112 42Z" fill="#4a3940"/>
+    <path d="M85 105Q96 98 107 103M133 103Q144 98 155 105" fill="none" stroke="#3a2522" stroke-width="4" stroke-linecap="round"/>
+    <path d="M86 118Q97 107 109 118Q97 125 86 118ZM131 118Q143 107 154 118Q143 125 131 118Z" fill="#fff"/>
+    <circle cx="98" cy="117" r="6" fill="#3b2416"/>
+    <circle cx="142" cy="117" r="6" fill="#3b2416"/>
+    <circle cx="96.5" cy="115" r="1.6" fill="#fff"/>
+    <circle cx="140.5" cy="115" r="1.6" fill="#fff"/>
+    <path d="M86 118Q97 106 109 118M131 118Q143 106 154 118" fill="none" stroke="#2a1a18" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M122 120C123 131 128 138 127 143C124 148 117 148 113 145" fill="none" stroke="#b26d4e" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M101 157Q112 155 120 158Q128 155 139 157Q120 166 101 157Z" fill="#a5484a"/>
+    <path d="M101 157Q120 180 139 157Q120 167 101 157Z" fill="#c4635f"/>`;
+
+/** The same face as a photo, for the pass. */
+export const PORTRAIT_PHOTO = `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 288"><rect width="240" height="288" fill="#cfd9e6"/>${PORTRAIT}</svg>`
+)}`;

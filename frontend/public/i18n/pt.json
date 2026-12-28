@@ -5889,7 +5889,8 @@
                         "c": "Paper",
                         "d": "Vault",
                         "e": "Porcelain",
-                        "f": "Notebook"
+                        "f": "Notebook",
+                        "v4": "Passe"
                     },
                     "descriptions": {
                         "a": "Eco-minimalist sage aesthetic with tight Inter typography and vibrant chartreuse pill buttons.",
@@ -5897,8 +5898,10 @@
                         "c": "Warm tactile paper aesthetic with modern Outfit typography and deep charcoal accents.",
                         "d": "Cyber-vault dark mode with technical Space Grotesk type and electric blue accents.",
                         "e": "Refined porcelain aesthetic with delicate Inter Tight typography and indigo bordered buttons.",
-                        "f": "Neo-brutalist notebook theme with punchy Roboto Condensed headlines and neon lime accents."
-                    }
+                        "f": "Neo-brutalist notebook theme with punchy Roboto Condensed headlines and neon lime accents.",
+                        "v4": "A pessoa recebe um passe com seu logo e sua cor. Ele se completa e ganha um selo a cada etapa."
+                    },
+                    "new": "Novo"
                 },
                 "journey": {
                     "title": "Desenhe o fluxo de integração",
@@ -5919,7 +5922,8 @@
                     "text": "Texto",
                     "button": "Botão",
                     "buttonText": "Texto do botão",
-                    "imageBackground": "Fundo da imagem"
+                    "imageBackground": "Fundo da imagem",
+                    "subtitleV4": "A cor do botão também preenche o painel atrás do passe. As outras cores saem dela."
                 },
                 "images": {
                     "title": "Imagens",
@@ -5942,7 +5946,10 @@
                     "notAccepted": "Tipo de arquivo não suportado.",
                     "uploadedSuccessfully": "{{name}} salvo.",
                     "uploadFailed": "Não foi possível enviar o arquivo.",
-                    "logoRequiredHint": "Um logotipo é obrigatório para concluir a configuração."
+                    "logoRequiredHint": "Um logotipo é obrigatório para concluir a configuração.",
+                    "logoOnWhite": "Logo para fundo branco",
+                    "logoOnWhiteSubtitle": "Este design mostra seu logo sobre branco, no canto e no passe. Se o seu é branco ou muito claro, envie aqui uma versão mais escura. PNG ou JPG, até 512KB.",
+                    "optional": "Opcional"
                 },
                 "flowOrder": {
                     "title": "Enrollment order",
@@ -10242,6 +10249,57 @@
             "humanIdPublicData": "Data shared with this key",
             "humanIdNote": "Only this key is saved ({{provider}}). No face or biometric data is stored.",
             "humanIdNoStorage": "returned to you only"
+        },
+        "v4": {
+            "step": "Etapa {{step}} de {{total}}",
+            "passName": "Seu nome",
+            "seal": {
+                "contact": "Contato",
+                "email": "E-mail",
+                "phone": "Telefone",
+                "document": "Documento",
+                "selfie": "Rosto"
+            },
+            "asideStart": "Entre na {{project}}",
+            "asideStartSub": "Seu passe se completa a cada etapa.",
+            "asideHi": "Olá, {{name}}",
+            "asideHiSub": "Cada verificação adiciona um selo ao seu passe.",
+            "asideDone": "É seu, {{name}}",
+            "asideDoneSub": "Todos os selos estão no lugar.",
+            "signupTitle": "Primeiro, quem é você?",
+            "signupHint": "Escreva seu nome como aparece no documento.",
+            "codeEmailTitle": "Confira seu e-mail",
+            "codePhoneTitle": "Confira seu telefone",
+            "codeBody": "Enviamos um código de 6 dígitos para",
+            "consentTitle": "Agora mostre que é você",
+            "consentLead": "{{project}} pede:",
+            "consentDocTitle": "Uma foto do seu documento",
+            "consentDocLink": "Ver quais documentos servem",
+            "consentFaceTitle": "Seu rosto, ao vivo",
+            "consentFaceBody": "Um giro lento da cabeça",
+            "pickTitle": "Qual documento você tem em mãos?",
+            "pickIssued": "Emitido em",
+            "pickBoth": "Frente e verso",
+            "pickOne": "Só a página da foto",
+            "camFront": "Frente",
+            "camBack": "Verso",
+            "camShutter": "Tirar a foto",
+            "selfieTitle": "Agora seu rosto",
+            "selfieBody": "Olhe para a câmera e vire a cabeça devagar. Leva alguns segundos.",
+            "selfieStart": "Abrir a câmera",
+            "doneTitle": "Tudo pronto, {{name}}",
+            "doneBody": "{{project}} tem o que precisa.",
+            "steady": "Mantenha firme…",
+            "securedBy": "Protegido pela Verifik",
+            "screens": {
+                "contact": "Cadastro",
+                "otp": "Código",
+                "consent": "Consentimento",
+                "ready": "Escolher documento",
+                "front": "Foto do documento",
+                "selfie": "Rosto",
+                "submitted": "Fim"
+            }
         }
     },
     "supportTickets": {

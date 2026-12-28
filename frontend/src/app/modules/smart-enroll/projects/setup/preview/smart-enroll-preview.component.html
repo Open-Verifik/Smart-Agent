@@ -21,7 +21,13 @@
                             <p class="m-0 text-sm font-semibold text-stone-900 dark:text-white">
                                 {{ t('smart_enroll.preview.title') }}
                             </p>
-                            @if (showVerifyPreview) {
+                            @if (showV4Preview) {
+                                <span
+                                    class="inline-flex items-center gap-1 rounded-full bg-indigo-600 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white"
+                                >
+                                    V4 · {{ t('smartEnrollProjects.setup.integrations.verifyStyle.names.v4') }}
+                                </span>
+                            } @else if (showVerifyPreview) {
                                 <span
                                     class="inline-flex items-center gap-1 rounded-full bg-stone-900 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white dark:bg-stone-100 dark:text-stone-900"
                                 >
@@ -48,23 +54,25 @@
                     >
                         {{ t('smart_enroll.preview.desktop') }}
                     </button>
+                    @if (!showV4Preview) {
+                        <button
+                            type="button"
+                            class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
+                            [ngClass]="
+                                deviceType === 'tablet'
+                                    ? 'bg-stone-100 text-stone-900 dark:bg-gray-800 dark:text-white'
+                                    : 'text-stone-500 dark:text-stone-400'
+                            "
+                            (click)="setDeviceType('tablet')"
+                        >
+                            {{ t('smart_enroll.preview.tablet') }}
+                        </button>
+                    }
                     <button
                         type="button"
                         class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
                         [ngClass]="
-                            deviceType === 'tablet'
-                                ? 'bg-stone-100 text-stone-900 dark:bg-gray-800 dark:text-white'
-                                : 'text-stone-500 dark:text-stone-400'
-                        "
-                        (click)="setDeviceType('tablet')"
-                    >
-                        {{ t('smart_enroll.preview.tablet') }}
-                    </button>
-                    <button
-                        type="button"
-                        class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
-                        [ngClass]="
-                            deviceType === 'mobile'
+                            deviceType === 'mobile' || (showV4Preview && deviceType !== 'desktop')
                                 ? 'bg-stone-100 text-stone-900 dark:bg-gray-800 dark:text-white'
                                 : 'text-stone-500 dark:text-stone-400'
                         "
@@ -99,10 +107,10 @@
             <div
                 class="relative flex flex-1 flex-col items-stretch overflow-auto border-t border-stone-200 dark:border-gray-700"
                 *ngIf="view.length"
-                [style.background-color]="showVerifyPreview ? null : effectiveBranding.backgroundColor"
+                [style.background-color]="showV4Preview || showVerifyPreview ? null : effectiveBranding.backgroundColor"
             >
                 <!-- Side chevrons -->
-                <ng-container *ngIf="view.length > 1 && !showVerifyPreview">
+                <ng-container *ngIf="view.length > 1 && !showVerifyPreview && !showV4Preview">
                     <button
                         type="button"
                         class="absolute left-0 top-0 bottom-0 z-10 flex items-center justify-center px-2 text-stone-700 opacity-40 transition-opacity hover:bg-stone-900/5 hover:opacity-100"
@@ -121,7 +129,16 @@
                     </button>
                 </ng-container>
 
-                @if (showVerifyPreview) {
+                @if (showV4Preview) {
+                    <preview-v4
+                        [branding]="effectiveBranding"
+                        [device]="deviceType === 'desktop' ? 'computer' : 'phone'"
+                        [form]="form"
+                        [flowOrder]="effectiveFlowOrder"
+                        [view]="currentView"
+                        [humanAuthn]="flavor === 'humanAuthn'"
+                    ></preview-v4>
+                } @else if (showVerifyPreview) {
                     <preview-verify-shell
                         [branding]="effectiveBranding"
                         [deviceType]="deviceType"
