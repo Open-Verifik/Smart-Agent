@@ -5889,7 +5889,8 @@
                         "c": "Paper",
                         "d": "Vault",
                         "e": "Porcelain",
-                        "f": "Notebook"
+                        "f": "Notebook",
+                        "v4": "패스"
                     },
                     "descriptions": {
                         "a": "Eco-minimalist sage aesthetic with tight Inter typography and vibrant chartreuse pill buttons.",
@@ -5897,8 +5898,10 @@
                         "c": "Warm tactile paper aesthetic with modern Outfit typography and deep charcoal accents.",
                         "d": "Cyber-vault dark mode with technical Space Grotesk type and electric blue accents.",
                         "e": "Refined porcelain aesthetic with delicate Inter Tight typography and indigo bordered buttons.",
-                        "f": "Neo-brutalist notebook theme with punchy Roboto Condensed headlines and neon lime accents."
-                    }
+                        "f": "Neo-brutalist notebook theme with punchy Roboto Condensed headlines and neon lime accents.",
+                        "v4": "로고와 색상이 담긴 패스를 제공합니다. 단계마다 채워지고 도장이 찍힙니다."
+                    },
+                    "new": "신규"
                 },
                 "journey": {
                     "title": "연동 플로우 설계",
@@ -5919,7 +5922,8 @@
                     "text": "본문 텍스트",
                     "button": "버튼",
                     "buttonText": "버튼 텍스트",
-                    "imageBackground": "이미지 배경"
+                    "imageBackground": "이미지 배경",
+                    "subtitleV4": "버튼 색상은 패스 뒤 패널에도 쓰입니다. 나머지 색상은 자동으로 정해집니다."
                 },
                 "images": {
                     "title": "이미지",
@@ -5942,7 +5946,10 @@
                     "notAccepted": "지원하지 않는 파일 형식입니다.",
                     "uploadedSuccessfully": "{{name}}을 저장했습니다.",
                     "uploadFailed": "파일을 업로드할 수 없습니다.",
-                    "logoRequiredHint": "설정을 완료하려면 로고가 필요합니다."
+                    "logoRequiredHint": "설정을 완료하려면 로고가 필요합니다.",
+                    "logoOnWhite": "흰색 배경용 로고",
+                    "logoOnWhiteSubtitle": "이 디자인은 모서리와 패스의 흰 부분에 로고를 표시합니다. 로고가 흰색이거나 아주 밝다면 더 어두운 버전을 여기에 업로드하세요. PNG 또는 JPG, 최대 512KB.",
+                    "optional": "선택 사항"
                 },
                 "flowOrder": {
                     "title": "Enrollment order",
@@ -10242,6 +10249,57 @@
             "humanIdPublicData": "Data shared with this key",
             "humanIdNote": "Only this key is saved ({{provider}}). No face or biometric data is stored.",
             "humanIdNoStorage": "returned to you only"
+        },
+        "v4": {
+            "step": "{{total}}단계 중 {{step}}단계",
+            "passName": "이름",
+            "seal": {
+                "contact": "연락처",
+                "email": "이메일",
+                "phone": "전화",
+                "document": "신분증",
+                "selfie": "얼굴"
+            },
+            "asideStart": "{{project}} 가입",
+            "asideStartSub": "단계마다 패스가 채워집니다.",
+            "asideHi": "안녕하세요, {{name}}님",
+            "asideHiSub": "확인할 때마다 패스에 도장이 찍힙니다.",
+            "asideDone": "{{name}}님의 패스입니다",
+            "asideDoneSub": "모든 도장이 찍혔습니다.",
+            "signupTitle": "먼저, 누구신가요?",
+            "signupHint": "신분증에 적힌 대로 이름을 입력하세요.",
+            "codeEmailTitle": "이메일을 확인하세요",
+            "codePhoneTitle": "휴대폰을 확인하세요",
+            "codeBody": "6자리 코드를 보낸 곳:",
+            "consentTitle": "이제 본인임을 보여주세요",
+            "consentLead": "{{project}}에서 요청하는 항목:",
+            "consentDocTitle": "신분증 사진",
+            "consentDocLink": "사용 가능한 신분증 보기",
+            "consentFaceTitle": "실시간 얼굴 확인",
+            "consentFaceBody": "고개를 천천히 돌리기",
+            "pickTitle": "어떤 신분증을 가지고 있나요?",
+            "pickIssued": "발급 국가",
+            "pickBoth": "앞면과 뒷면",
+            "pickOne": "사진 페이지만",
+            "camFront": "앞면",
+            "camBack": "뒷면",
+            "camShutter": "사진 찍기",
+            "selfieTitle": "이제 얼굴 차례입니다",
+            "selfieBody": "카메라를 보고 고개를 천천히 돌려 주세요. 몇 초면 됩니다.",
+            "selfieStart": "카메라 열기",
+            "doneTitle": "완료되었습니다, {{name}}님",
+            "doneBody": "{{project}}에 필요한 정보가 모두 전달되었습니다.",
+            "steady": "잠시 움직이지 마세요…",
+            "securedBy": "Verifik 보안 적용",
+            "screens": {
+                "contact": "가입",
+                "otp": "코드",
+                "consent": "동의",
+                "ready": "신분증 선택",
+                "front": "신분증 사진",
+                "selfie": "얼굴",
+                "submitted": "완료"
+            }
         }
     },
     "supportTickets": {

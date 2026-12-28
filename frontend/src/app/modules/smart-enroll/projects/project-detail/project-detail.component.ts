@@ -48,7 +48,7 @@ import {
 } from '../onboarding-flow.util';
 import {
     enrollmentSegment,
-    readEnrollmentClient,
+    flowEnrollmentClient,
     readVerifyStyle,
     VERIFY_STYLE_LABELS,
 } from '../enrollment-client.util';
@@ -238,12 +238,7 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
         };
     });
 
-    isV2 = computed(
-        () =>
-            this.flow()?.type === 'humanAuthn' ||
-            Boolean(this.flow()?.humanAuthn?.enabled) ||
-            readEnrollmentClient(this.flow()) === 'v2'
-    );
+    enrollmentClient = computed(() => flowEnrollmentClient(this.flow()));
 
     verifyStyleLabel = computed(() => {
         const style = readVerifyStyle(this.flow());
@@ -258,10 +253,7 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
         const p = this.project();
         if (!p?._id) return '';
         const base = (environment.kycBaseUrl ?? '').replace(/\/+$/, '');
-        const f = this.flow();
-        const isHumanIdFlow = f?.type === 'humanAuthn' || Boolean(f?.humanAuthn?.enabled);
-        const segment = isHumanIdFlow ? 'verify' : enrollmentSegment(readEnrollmentClient(f));
-        return `${base}/${segment}/${p._id}`;
+        return `${base}/${enrollmentSegment(this.enrollmentClient())}/${p._id}`;
     });
 
     target = computed<'personal' | 'business'>(() => {

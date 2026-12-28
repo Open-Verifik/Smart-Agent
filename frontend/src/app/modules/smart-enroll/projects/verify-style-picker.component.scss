@@ -198,3 +198,52 @@ p {
 :host-context(.dark) .unset {
     color: #9ca3af;
 }
+
+.choice--pass {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+}
+
+.pass-art {
+    flex: none;
+    width: 132px;
+    height: 132px;
+    overflow: hidden;
+    border-radius: 12px;
+
+    svg {
+        display: block;
+        width: 100%;
+    }
+}
+
+.pass-text {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+
+    .desc {
+        max-width: 46ch;
+        font-size: 12px;
+    }
+}
+
+.letter--pass {
+    text-transform: none;
+}
+
+.new {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e0e7ff;
+    color: #3730a3;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+:host-context(.dark) .new {
+    background: rgba(99, 102, 241, 0.25);
+    color: #c7d2fe;
+}
