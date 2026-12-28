@@ -29,6 +29,7 @@ import type {
     BusinessMemberKYCRecord,
     BusinessRegistrationDossier,
     CorporateDocumentRecord,
+    RegistryCheckStatus,
 } from '../../smart-business.types';
 
 export interface PreviewModalItem {
@@ -63,6 +64,7 @@ export type KybStepId = 'profile' | 'registries' | 'documents' | 'representative
 })
 export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDestroy {
     @ViewChild('docPreviewDialog') private _docPreviewDialogRef?: ElementRef<HTMLDialogElement>;
+    @ViewChild('approveDialog') private _approveDialogRef?: ElementRef<HTMLDialogElement>;
 
     private _route: ActivatedRoute;
     private _router: Router;
@@ -118,6 +120,10 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
     recordId = '';
 
     loading = signal(true);
+    loadFailed = signal(false);
+    saving = signal(false);
+    approvalReason = signal('');
+    approvalReasonMissing = signal(false);
     dossier = signal<BusinessRegistrationDossier | null>(null);
 
     selectedDocument = signal<CorporateDocumentRecord | null>(null);
@@ -217,7 +223,7 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
                 return d.company?.legalName && d.company?.taxId ? 'ok' : 'warn';
             case 'registries':
                 if (d.officialRegistryChecks?.sanctionsScreening?.status === 'FLAGGED') return 'error';
-                return d.officialRegistryChecks?.dianStatus === 'ACTIVE' ? 'ok' : 'info';
+                return this.checksPassed() ? 'ok' : 'warn';
             case 'documents':
                 return d.documents?.length ? 'ok' : 'pending';
             case 'representatives': {
@@ -233,6 +239,32 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
                 if (d.status === 'NEEDS_MANUAL_REVIEW') return 'warn';
                 return 'info';
         }
+    }
+
+    /** True only when the registry and sanctions checks both ran and passed. */
+    checksPassed(): boolean {
+        const checks = this.dossier()?.officialRegistryChecks;
+        return checks?.dianStatus === 'ACTIVE' && checks?.sanctionsScreening?.status === 'CLEAN';
+    }
+
+    registryStatusKey(status: RegistryCheckStatus | undefined): string {
+        const keys: Record<RegistryCheckStatus, string> = {
+            ACTIVE: 'smartBusiness.dossier.registryActive',
+            MISMATCH: 'smartBusiness.dossier.registryMismatch',
+            FAILED: 'smartBusiness.dossier.registryFailed',
+            NOT_CHECKED: 'smartBusiness.dossier.notChecked',
+        };
+        return keys[status || 'NOT_CHECKED'] || keys.NOT_CHECKED;
+    }
+
+    checkClass(status: string | null | undefined): string {
+        if (status === 'ACTIVE' || status === 'CLEAN') return 'text-emerald-600 dark:text-emerald-400';
+        if (status === 'FLAGGED' || status === 'MISMATCH' || status === 'FAILED') return 'text-red-600 dark:text-red-400';
+        return 'text-stone-600 dark:text-stone-300';
+    }
+
+    riskKey(score: string | null | undefined): string {
+        return score ? `smartBusiness.common.${score.toLowerCase()}` : 'smartBusiness.dossier.notAssessed';
     }
 
     kybStepIcon(step: KybStepId): string {
@@ -273,8 +305,14 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
         return this._transloco?.translate(key, params) || fallback;
     }
 
+    reload(): void {
+        this._loadDossier(this.recordId);
+    }
+
     private _loadDossier(id: string): void {
         this.loading.set(true);
+        this.loadFailed.set(false);
+        this.dossier.set(null);
         this._businessService.getCompanyRecord(id).subscribe({
             next: (data) => {
                 this.dossier.set(data);
@@ -292,11 +330,7 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
             },
             error: () => {
                 this.loading.set(false);
-                this._snack.open(
-                    this._t('smartBusiness.dossier.loadError', undefined, 'Failed to load company dossier'),
-                    'OK',
-                    { duration: 3000 }
-                );
+                this.loadFailed.set(true);
                 this._cdr.markForCheck();
             },
         });
@@ -605,22 +639,17 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
                 );
             },
             error: () => {
-                this._snack.open(
-                    this._t(
-                        'smartBusiness.dossier.inviteSentFallback',
-                        { email: member.email },
-                        `Link sent to ${member.email} via WhatsApp / Email`
-                    ),
-                    'OK',
-                    { duration: 3500 }
-                );
+                this._notify('inviteFailed', "We couldn't send the link. Try again in a moment.");
             },
         });
     }
 
     copyInviteUrl(member: BusinessMemberKYCRecord): void {
-        const url = member.inviteUrl || `https://access.verifik.co/verify/${this.projectId}?rep=${member._id}`;
-        this._clipboard.copy(url);
+        if (!member.inviteUrl) {
+            this._notify('inviteLinkUnavailable', 'There is no link to copy yet. Resend the invitation first.');
+            return;
+        }
+        this._clipboard.copy(member.inviteUrl);
         this._snack.open(
             this._t('smartBusiness.dossier.inviteLinkCopied', undefined, 'Direct KYC verification link copied to clipboard'),
             'OK',
@@ -628,57 +657,67 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
         );
     }
 
+    /** A company whose checks did not run or did not pass can only be approved by hand, with a written reason. */
     approveDossier(): void {
-        const d = this.dossier();
-        if (!d) return;
+        if (!this.dossier() || this.saving()) return;
+        if (this.checksPassed()) {
+            this._saveStatus('COMPLETED', 'Approved by compliance officer.', 'approvedSuccess', 'KYB dossier approved successfully');
+            return;
+        }
+        this.approvalReason.set('');
+        this.approvalReasonMissing.set(false);
+        this._approveDialogRef?.nativeElement?.showModal?.();
+    }
 
-        this._businessService.updateCompanyRecordStatus(d._id, 'COMPLETED', 'Approved by compliance officer.').subscribe({
-            next: () => {
-                this.dossier.update((cur) => (cur ? { ...cur, status: 'COMPLETED' } : cur));
-                this._snack.open(
-                    this._t('smartBusiness.dossier.approvedSuccess', undefined, 'KYB dossier approved successfully'),
-                    'OK',
-                    { duration: 3000 }
-                );
-                this._cdr.markForCheck();
-            },
-        });
+    confirmApproval(): void {
+        const reason = this.approvalReason().trim();
+        if (!reason) {
+            this.approvalReasonMissing.set(true);
+            return;
+        }
+        this._saveStatus('COMPLETED', reason, 'approvedSuccess', 'KYB dossier approved successfully');
+    }
+
+    closeApproveDialog(): void {
+        this._approveDialogRef?.nativeElement?.close?.();
     }
 
     rejectDossier(): void {
-        const d = this.dossier();
-        if (!d) return;
+        this._saveStatus('REJECTED', 'Rejected due to document discrepancy.', 'rejectedSuccess', 'Dossier marked as Rejected');
+    }
 
-        this._businessService.updateCompanyRecordStatus(d._id, 'REJECTED', 'Rejected due to document discrepancy.').subscribe({
+    requestResubmission(): void {
+        this._saveStatus(
+            'NEEDS_MANUAL_REVIEW',
+            'Resubmission of corporate certificate requested.',
+            'resubmissionSuccess',
+            'Resubmission request sent to company'
+        );
+    }
+
+    private _saveStatus(status: BusinessRegistrationDossier['status'], notes: string, successKey: string, fallback: string): void {
+        const d = this.dossier();
+        if (!d || this.saving()) return;
+
+        this.saving.set(true);
+        this._businessService.updateCompanyRecordStatus(d._id, status, notes).subscribe({
             next: () => {
-                this.dossier.update((cur) => (cur ? { ...cur, status: 'REJECTED' } : cur));
-                this._snack.open(
-                    this._t('smartBusiness.dossier.rejectedSuccess', undefined, 'Dossier marked as Rejected'),
-                    'OK',
-                    { duration: 3000 }
-                );
-                this._cdr.markForCheck();
+                this.saving.set(false);
+                this.closeApproveDialog();
+                this.dossier.update((cur) => (cur ? { ...cur, status } : cur));
+                this._notify(successKey, fallback);
+            },
+            error: () => {
+                this.saving.set(false);
+                this.closeApproveDialog();
+                this._notify('actionFailed', "We couldn't save your decision, so nothing changed. Try again.");
             },
         });
     }
 
-    requestResubmission(): void {
-        const d = this.dossier();
-        if (!d) return;
-
-        this._businessService
-            .updateCompanyRecordStatus(d._id, 'NEEDS_MANUAL_REVIEW', 'Resubmission of corporate certificate requested.')
-            .subscribe({
-                next: () => {
-                    this.dossier.update((cur) => (cur ? { ...cur, status: 'NEEDS_MANUAL_REVIEW' } : cur));
-                    this._snack.open(
-                        this._t('smartBusiness.dossier.resubmissionSuccess', undefined, 'Resubmission request sent to company'),
-                        'OK',
-                        { duration: 3000 }
-                    );
-                    this._cdr.markForCheck();
-                },
-            });
+    private _notify(key: string, fallback: string): void {
+        this._snack.open(this._t(`smartBusiness.dossier.${key}`, undefined, fallback), 'OK', { duration: 5000 });
+        this._cdr.markForCheck();
     }
 
     returnToRecords(): void {

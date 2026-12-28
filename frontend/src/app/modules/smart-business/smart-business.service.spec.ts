@@ -1,6 +1,6 @@
 import '@angular/compiler';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { firstValueFrom, of } from 'rxjs';
+import { firstValueFrom, of, throwError } from 'rxjs';
 import { SmartBusinessService } from './smart-business.service';
 import type { BusinessProject } from './smart-business.types';
 
@@ -144,5 +144,61 @@ describe('SmartBusinessService', () => {
         expect(records[0].documents[0].filename).toBe('camara.pdf');
         expect(records[0].representatives[0].firstName).toBe('Juan');
         expect(records[0].representatives[0].lastName).toBe('Perez');
+    });
+
+    const load = (raw: Record<string, unknown>) => {
+        httpClientMock.get.mockReturnValue(of({ data: { _id: 'real_1', project: 'p1', status: 'COMPLETED', ...raw } }));
+        return firstValueFrom(service.getCompanyRecord('real_1'));
+    };
+
+    it('never shows a check that did not run as passed', async () => {
+        const record = await load({
+            officialRegistryVerification: { status: 'MANUAL_CHECK_REQUIRED' },
+            screening: { status: 'MANUAL_CHECK_REQUIRED', redFlags: 0 },
+        });
+        expect(record.officialRegistryChecks.dianStatus).toBe('NOT_CHECKED');
+        expect(record.officialRegistryChecks.sanctionsScreening?.status).toBe('NOT_CHECKED');
+        expect(record.officialRegistryChecks.sanctionsScreening?.pepMatches).toBeNull();
+        expect(record.officialRegistryChecks.checkedAt).toBeNull();
+        expect(record.riskAssessment?.score).toBeNull();
+    });
+
+    it('shows the real result of the checks that ran', async () => {
+        const clean = await load({ officialRegistryVerification: { status: 'VERIFIED' }, screening: { status: 'CLEAN' } });
+        expect(clean.officialRegistryChecks.dianStatus).toBe('ACTIVE');
+        expect(clean.riskAssessment?.score).toBe('LOW');
+
+        const hit = await load({
+            officialRegistryVerification: { status: 'VERIFIED' },
+            screening: { status: 'HIT', redFlags: 2, redFlagsDetails: [{ reason: 'On a list' }] },
+        });
+        expect(hit.officialRegistryChecks.sanctionsScreening?.status).toBe('FLAGGED');
+        expect(hit.riskAssessment).toMatchObject({ score: 'HIGH', reasons: ['On a list'] });
+    });
+
+    it('puts an application with missing documents in manual review', async () => {
+        expect((await load({ status: 'SUBMITTED_PARTIAL' })).status).toBe('NEEDS_MANUAL_REVIEW');
+    });
+
+    it('reports failures instead of a sample company or a false success', async () => {
+        const down = throwError(() => new Error('down'));
+        httpClientMock.get.mockReturnValue(down);
+        httpClientMock.patch.mockReturnValue(down);
+        httpClientMock.post.mockReturnValue(down);
+
+        await expect(firstValueFrom(service.getCompanyRecord('real_1'))).rejects.toThrow('down');
+        await expect(firstValueFrom(service.updateCompanyRecordStatus('real_1', 'COMPLETED'))).rejects.toThrow('down');
+        await expect(firstValueFrom(service.resendRepresentativeInvite('real_1', 'rep'))).rejects.toThrow('down');
+    });
+
+    it('still opens the sample companies', async () => {
+        httpClientMock.get.mockReturnValue(throwError(() => new Error('404')));
+        expect((await firstValueFrom(service.getCompanyRecord('biz_reg_02'))).company.legalName).toBe('BioTech Solutions S.A.');
+    });
+
+    it('only offers a representative link when the server sent one', async () => {
+        const member = { _id: 'm1', fullName: 'Ana Ruiz' };
+        expect((await load({ companyMembers: [member] })).representatives[0].inviteUrl).toBeUndefined();
+        expect((await load({ companyMembers: [{ ...member, kycToken: 'tok' }] })).representatives[0].inviteUrl).toContain('token=tok');
     });
 });

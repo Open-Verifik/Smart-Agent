@@ -152,7 +152,7 @@
                                                         'text-red-600 dark:text-red-400': rec.riskAssessment?.score === 'HIGH'
                                                     }"
                                                 >
-                                                    {{ rec.riskAssessment?.score || t('smartBusiness.common.low') }}
+                                                    {{ t(rec.riskAssessment?.score ? 'smartBusiness.common.' + rec.riskAssessment!.score!.toLowerCase() : 'smartBusiness.dossier.notAssessed') }}
                                                 </span>
                                             </td>
                                             <td class="py-3.5 px-4 text-stone-500 dark:text-stone-400">

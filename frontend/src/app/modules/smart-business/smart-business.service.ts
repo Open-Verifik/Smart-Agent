@@ -6,6 +6,8 @@ import type {
     BusinessProject,
     BusinessProjectFlow,
     BusinessRegistrationDossier,
+    OfficialRegistryScreeningResult,
+    RegistryCheckStatus,
 } from './smart-business.types';
 
 @Injectable({ providedIn: 'root' })
@@ -122,9 +124,9 @@ export class SmartBusinessService {
             })
             .pipe(
                 map((res) => this._normalizeDossier(res?.data ?? res)),
-                catchError(() => {
-                    const mock = this._getMockCompanyRecords('sample').find((r) => r._id === id) || this._getMockCompanyRecords('sample')[0];
-                    return of(mock);
+                catchError((err) => {
+                    const sample = this._findSampleRecord(id);
+                    return sample ? of(sample) : throwError(() => err);
                 })
             );
     }
@@ -135,9 +137,6 @@ export class SmartBusinessService {
                 `${this.v2Url}/business-registrations/${registrationId}/representatives/${repId}/dispatch-invite`,
                 {},
                 { headers: this.authHeaders }
-            )
-            .pipe(
-                catchError(() => of({ success: true, message: 'Invite link dispatched successfully via WhatsApp/Email' }))
             );
     }
 
@@ -146,6 +145,9 @@ export class SmartBusinessService {
         status: BusinessRegistrationDossier['status'],
         notes?: string
     ): Observable<{ data: BusinessRegistrationDossier }> {
+        const sample = this._findSampleRecord(registrationId);
+        if (sample) return of({ data: { ...sample, status, notes } });
+
         return this._http
             .patch<{ data: any }>(
                 `${this.v2Url}/business-registrations/${registrationId}/status`,
@@ -155,11 +157,7 @@ export class SmartBusinessService {
             .pipe(
                 map((res) => ({
                     data: this._normalizeDossier(res?.data ?? { _id: registrationId, status, notes }),
-                })),
-                catchError(() => {
-                    const mock = this._getMockCompanyRecords('sample')[0];
-                    return of({ data: { ...mock, status, notes } });
-                })
+                }))
             );
     }
 
@@ -181,7 +179,7 @@ export class SmartBusinessService {
         let status: BusinessRegistrationDossier['status'] = 'IN_PROGRESS';
         if (rawStatus === 'COMPLETED' || rawStatus === 'COMPLETED_WITHOUT_REPRESENTATIVES') {
             status = 'COMPLETED';
-        } else if (rawStatus === 'NEEDS_MANUAL_REVIEW' || rawStatus === 'NEEDS_MANUAL_VERIFICATION') {
+        } else if (rawStatus === 'NEEDS_MANUAL_REVIEW' || rawStatus === 'NEEDS_MANUAL_VERIFICATION' || rawStatus === 'SUBMITTED_PARTIAL') {
             status = 'NEEDS_MANUAL_REVIEW';
         } else if (rawStatus === 'REJECTED' || rawStatus === 'FAILED') {
             status = 'REJECTED';
@@ -194,43 +192,28 @@ export class SmartBusinessService {
 
         const regVerif = src?.officialRegistryVerification;
         const screening = src?.screening;
-        const officialRegistryChecks = src?.officialRegistryChecks ?? {
-            dianStatus:
-                regVerif?.taxIdStatus === 'ACTIVE' || regVerif?.status === 'VERIFIED'
-                    ? 'ACTIVE'
-                    : regVerif?.status === 'MISMATCH' || regVerif?.status === 'FAILED'
-                      ? 'INACTIVE'
-                      : 'PENDING',
-            ruesStatus:
-                regVerif?.status === 'VERIFIED'
-                    ? 'ACTIVE'
-                    : regVerif?.status === 'MISMATCH' || regVerif?.status === 'FAILED'
-                      ? 'EXPIRED'
-                      : 'PENDING',
+        const registryStatus: RegistryCheckStatus =
+            regVerif?.status === 'VERIFIED'
+                ? 'ACTIVE'
+                : regVerif?.status === 'MISMATCH' || regVerif?.status === 'FAILED'
+                  ? regVerif.status
+                  : 'NOT_CHECKED';
+        const sanctionsStatus =
+            screening?.status === 'HIT' ? 'FLAGGED' : screening?.status === 'CLEAN' ? 'CLEAN' : 'NOT_CHECKED';
+        const officialRegistryChecks: OfficialRegistryScreeningResult = src?.officialRegistryChecks ?? {
+            dianStatus: registryStatus,
+            ruesStatus: registryStatus,
             satStatus: null,
             sanctionsScreening: {
                 ofacMatches: Number(screening?.redFlags) || 0,
-                pepMatches: 0,
+                pepMatches: null,
                 interpolMatches: 0,
-                status: screening?.status === 'HIT' ? 'FLAGGED' : 'CLEAN',
+                status: sanctionsStatus,
             },
-            checkedAt: regVerif?.verifiedAt || src?.updatedAt || new Date().toISOString(),
+            checkedAt: regVerif?.verifiedAt || screening?.screenedAt || null,
         };
 
-        const riskAssessment = src?.riskAssessment ?? {
-            score:
-                screening?.status === 'HIT'
-                    ? 'HIGH'
-                    : status === 'NEEDS_MANUAL_REVIEW' || rawStatus === 'PENDING_REPRESENTATIVES'
-                      ? 'MEDIUM'
-                      : 'LOW',
-            reasons:
-                Array.isArray(screening?.redFlagsDetails) && screening.redFlagsDetails.length
-                    ? screening.redFlagsDetails.map((r: any) => (typeof r === 'string' ? r : r?.reason || 'Watchlist alert'))
-                    : status === 'COMPLETED'
-                      ? ['Official registry validated', '0 Watchlist matches']
-                      : ['Onboarding session in progress'],
-        };
+        const riskAssessment = src?.riskAssessment ?? this._assessRisk(registryStatus, sanctionsStatus, screening?.redFlagsDetails);
 
         const basePortalUrl = (environment.kycBaseUrl || 'https://access.verifik.co').replace(/\/+$/, '');
         const resolvedProjectId =
@@ -352,8 +335,8 @@ export class SmartBusinessService {
                     verifiedAt: kd.verifiedAt || m?.verifiedAt || m?.completedAt,
                     inviteUrl:
                         m?.inviteUrl ||
-                        ((m?.kycToken || kycAppRegistrationId || m?.invitationToken || m?._id) && resolvedProjectId
-                            ? `${basePortalUrl}/verify/${resolvedProjectId}?token=${encodeURIComponent(String(m?.kycToken || kycAppRegistrationId || m?.invitationToken || m?._id))}&rep=1&handoff=1`
+                        ((m?.kycToken || m?.invitationToken) && resolvedProjectId
+                            ? `${basePortalUrl}/verify/${resolvedProjectId}?token=${encodeURIComponent(String(m?.kycToken || m?.invitationToken))}&rep=1&handoff=1`
                             : undefined),
                 };
             }),
@@ -363,6 +346,38 @@ export class SmartBusinessService {
             createdAt: src?.createdAt || new Date().toISOString(),
             updatedAt: src?.updatedAt || new Date().toISOString(),
         };
+    }
+
+    private _assessRisk(
+        registry: RegistryCheckStatus,
+        sanctions: 'CLEAN' | 'FLAGGED' | 'NOT_CHECKED',
+        redFlagsDetails: unknown
+    ): BusinessRegistrationDossier['riskAssessment'] {
+        const reasonKeys: string[] = [];
+        if (sanctions === 'FLAGGED') reasonKeys.push('smartBusiness.dossier.reasonWatchlist');
+        if (registry === 'MISMATCH' || registry === 'FAILED') reasonKeys.push('smartBusiness.dossier.reasonRegistry');
+        if (registry === 'NOT_CHECKED') reasonKeys.push('smartBusiness.dossier.reasonRegistryNotChecked');
+        if (sanctions === 'NOT_CHECKED') reasonKeys.push('smartBusiness.dossier.reasonSanctionsNotChecked');
+        if (!reasonKeys.length) reasonKeys.push('smartBusiness.dossier.reasonChecksPassed');
+
+        return {
+            score:
+                sanctions === 'FLAGGED'
+                    ? 'HIGH'
+                    : registry === 'MISMATCH' || registry === 'FAILED'
+                      ? 'MEDIUM'
+                      : registry === 'ACTIVE' && sanctions === 'CLEAN'
+                        ? 'LOW'
+                        : null,
+            reasonKeys,
+            reasons: Array.isArray(redFlagsDetails)
+                ? redFlagsDetails.map((d: any) => (typeof d === 'string' ? d : d?.reason)).filter(Boolean)
+                : [],
+        };
+    }
+
+    private _findSampleRecord(id: string): BusinessRegistrationDossier | undefined {
+        return this._getMockCompanyRecords('sample').find((record) => record._id === id);
     }
 
     private _getMockCompanyRecords(projectId: string): BusinessRegistrationDossier[] {

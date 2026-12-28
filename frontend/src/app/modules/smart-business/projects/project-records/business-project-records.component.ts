@@ -69,8 +69,8 @@ export class BusinessProjectRecordsComponent implements OnInit {
             }
             if (col === 'risk') {
                 const rank = { LOW: 1, MEDIUM: 2, HIGH: 3 };
-                const ra = rank[a.riskAssessment?.score || 'LOW'] || 1;
-                const rb = rank[b.riskAssessment?.score || 'LOW'] || 1;
+                const ra = rank[a.riskAssessment?.score as keyof typeof rank] || 0;
+                const rb = rank[b.riskAssessment?.score as keyof typeof rank] || 0;
                 return factor * (ra - rb);
             }
             return 0;
