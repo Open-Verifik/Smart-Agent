@@ -6,6 +6,37 @@
         </header>
         <div class="grid" role="radiogroup" [attr.aria-label]="t('smartEnrollProjects.setup.integrations.verifyStyle.title')">
             <button
+                *ngIf="offersV4"
+                type="button"
+                role="radio"
+                class="choice choice--pass"
+                [class.on]="isV4"
+                [attr.aria-checked]="isV4"
+                (click)="chooseV4()"
+            >
+                <span class="pass-art" aria-hidden="true" [style.background]="v4Color">
+                    <svg viewBox="0 0 120 120">
+                        <path d="M44 0h9l7 27h-6ZM76 0h-9l-7 27h6Z" fill="#000" fill-opacity=".28" />
+                        <rect x="30" y="24" width="60" height="82" rx="7" fill="#fff" />
+                        <rect x="52" y="29" width="16" height="4" rx="2" [attr.fill]="v4Color" />
+                        <rect x="37" y="41" width="20" height="25" rx="3" fill="#e3e6f0" />
+                        <circle cx="47" cy="51" r="5" fill="#a3abc4" />
+                        <path d="M38.5 66c.8-6 4.4-8.5 8.5-8.5s7.7 2.5 8.5 8.5Z" fill="#a3abc4" />
+                        <path d="M62 54h20M62 61h13M37 75h34" stroke="#0c0a08" stroke-linecap="round" stroke-width="3" />
+                        <circle *ngFor="let x of [43, 60, 77]" [attr.cx]="x" cy="92" r="6.5" fill="#297a3a" />
+                        <path *ngFor="let x of [43, 60, 77]" [attr.d]="'M' + (x - 2.7) + ' 92.2l1.9 1.9 3.5-3.9'" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" />
+                    </svg>
+                </span>
+                <span class="pass-text">
+                    <span class="caption">
+                        <span class="letter letter--pass">v4</span>
+                        {{ t('smartEnrollProjects.setup.integrations.verifyStyle.names.v4') }}
+                        <span class="new">{{ t('smartEnrollProjects.setup.integrations.verifyStyle.new') }}</span>
+                    </span>
+                    <span class="desc">{{ t('smartEnrollProjects.setup.integrations.verifyStyle.descriptions.v4') }}</span>
+                </span>
+            </button>
+            <button
                 *ngFor="let style of styles"
                 type="button"
                 role="radio"

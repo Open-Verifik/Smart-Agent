@@ -5889,7 +5889,8 @@
                         "c": "Paper",
                         "d": "Vault",
                         "e": "Porcelain",
-                        "f": "Notebook"
+                        "f": "Notebook",
+                        "v4": "パス"
                     },
                     "descriptions": {
                         "a": "Eco-minimalist sage aesthetic with tight Inter typography and vibrant chartreuse pill buttons.",
@@ -5897,8 +5898,10 @@
                         "c": "Warm tactile paper aesthetic with modern Outfit typography and deep charcoal accents.",
                         "d": "Cyber-vault dark mode with technical Space Grotesk type and electric blue accents.",
                         "e": "Refined porcelain aesthetic with delicate Inter Tight typography and indigo bordered buttons.",
-                        "f": "Neo-brutalist notebook theme with punchy Roboto Condensed headlines and neon lime accents."
-                    }
+                        "f": "Neo-brutalist notebook theme with punchy Roboto Condensed headlines and neon lime accents.",
+                        "v4": "あなたのロゴと色が入ったパスをお渡しします。ステップごとに完成し、印が付きます。"
+                    },
+                    "new": "新着"
                 },
                 "journey": {
                     "title": "連携フローの設計",
@@ -5919,7 +5922,8 @@
                     "text": "本文",
                     "button": "ボタン",
                     "buttonText": "ボタンの文字",
-                    "imageBackground": "画像の背景"
+                    "imageBackground": "画像の背景",
+                    "subtitleV4": "ボタンの色は、パスの背景にも使われます。ほかの色は自動で決まります。"
                 },
                 "images": {
                     "title": "画像",
@@ -5942,7 +5946,10 @@
                     "notAccepted": "対応していないファイル形式です。",
                     "uploadedSuccessfully": "{{name}} を保存しました。",
                     "uploadFailed": "ファイルをアップロードできませんでした。",
-                    "logoRequiredHint": "セットアップを完了するにはロゴが必要です。"
+                    "logoRequiredHint": "セットアップを完了するにはロゴが必要です。",
+                    "logoOnWhite": "白い背景用のロゴ",
+                    "logoOnWhiteSubtitle": "このデザインでは、隅とパスの白い部分にロゴが表示されます。ロゴが白や淡い色の場合は、濃い色の版をここにアップロードしてください。PNG または JPG、512KB まで。",
+                    "optional": "任意"
                 },
                 "flowOrder": {
                     "title": "Enrollment order",
@@ -10242,6 +10249,57 @@
             "humanIdPublicData": "Data shared with this key",
             "humanIdNote": "Only this key is saved ({{provider}}). No face or biometric data is stored.",
             "humanIdNoStorage": "returned to you only"
+        },
+        "v4": {
+            "step": "ステップ {{step}} / {{total}}",
+            "passName": "お名前",
+            "seal": {
+                "contact": "連絡先",
+                "email": "メール",
+                "phone": "電話",
+                "document": "身分証",
+                "selfie": "顔"
+            },
+            "asideStart": "{{project}} に参加",
+            "asideStartSub": "ステップごとにパスが完成していきます。",
+            "asideHi": "こんにちは、{{name}}さん",
+            "asideHiSub": "確認が済むたびに、パスに印が付きます。",
+            "asideDone": "{{name}}さんのパスです",
+            "asideDoneSub": "すべての印がそろいました。",
+            "signupTitle": "まず、あなたについて",
+            "signupHint": "身分証に記載のとおりにお名前を入力してください。",
+            "codeEmailTitle": "メールをご確認ください",
+            "codePhoneTitle": "電話をご確認ください",
+            "codeBody": "6桁のコードの送信先:",
+            "consentTitle": "次に、ご本人の確認です",
+            "consentLead": "{{project}} が求める項目:",
+            "consentDocTitle": "身分証の写真",
+            "consentDocLink": "使える身分証を見る",
+            "consentFaceTitle": "ライブでの顔確認",
+            "consentFaceBody": "頭をゆっくり回します",
+            "pickTitle": "お手元にある身分証はどれですか？",
+            "pickIssued": "発行国",
+            "pickBoth": "表と裏",
+            "pickOne": "写真のページのみ",
+            "camFront": "表",
+            "camBack": "裏",
+            "camShutter": "写真を撮る",
+            "selfieTitle": "次は顔の確認です",
+            "selfieBody": "カメラを見て、頭をゆっくり回してください。数秒で終わります。",
+            "selfieStart": "カメラを開く",
+            "doneTitle": "完了しました、{{name}}さん",
+            "doneBody": "{{project}} に必要な情報がそろいました。",
+            "steady": "そのまま動かさないでください…",
+            "securedBy": "Verifik で保護",
+            "screens": {
+                "contact": "登録",
+                "otp": "コード",
+                "consent": "同意",
+                "ready": "身分証の選択",
+                "front": "身分証の写真",
+                "selfie": "顔",
+                "submitted": "完了"
+            }
         }
     },
     "supportTickets": {

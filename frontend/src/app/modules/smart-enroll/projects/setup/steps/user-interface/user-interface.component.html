@@ -1,6 +1,11 @@
 <ng-container *transloco="let t">
     <div *ngIf="isFormReady" class="flex w-full flex-col gap-6">
-        <verify-style-picker [control]="verifyStyleControl"></verify-style-picker>
+        <verify-style-picker
+            [control]="verifyStyleControl"
+            [clientControl]="enrollmentClientControl"
+            [offersV4]="offersV4"
+            [brandColor]="isV4 ? brandingFormGroup?.get('buttonColor')?.value : ''"
+        ></verify-style-picker>
 
         @if (isFlowOrderVisible) {
             <section class="flex flex-col gap-4 rounded-2xl border border-stone-200 bg-white px-6 py-6 dark:border-gray-700 dark:bg-gray-900/40">
@@ -96,52 +101,97 @@
             }
         </section>
 
-        <!-- 2. Image / banner -->
-        <section
-            class="flex flex-col gap-4 rounded-2xl border bg-white px-6 py-6 dark:bg-gray-900/40"
-            [ngClass]="imageCtrl?.errors ? 'border-red-500' : 'border-stone-200 dark:border-gray-700'"
-        >
-            <header>
-                <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
-                    {{ t('smartEnrollProjects.setup.ui.images.banner') }}
-                </h2>
-                <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                    {{ t('smartEnrollProjects.setup.ui.images.bannerSubtitle') }}
-                </p>
-            </header>
+        @if (isV4) {
+            <!-- 2. Logo for the white places of v4 -->
+            <section
+                class="flex flex-col gap-4 rounded-2xl border bg-white px-6 py-6 dark:bg-gray-900/40"
+                [ngClass]="brandingFormGroup?.get('logoOnWhite')?.errors ? 'border-red-500' : 'border-stone-200 dark:border-gray-700'"
+            >
+                <header>
+                    <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                        {{ t('smartEnrollProjects.setup.ui.images.logoOnWhite') }}
+                        <span class="ml-1 text-xs font-normal text-stone-500 dark:text-stone-400">{{ t('smartEnrollProjects.setup.ui.images.optional') }}</span>
+                    </h2>
+                    <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                        {{ t('smartEnrollProjects.setup.ui.images.logoOnWhiteSubtitle') }}
+                    </p>
+                </header>
 
-            @if (imageValue('image'); as src) {
-                <div class="flex flex-wrap items-center gap-4 rounded-2xl border border-dashed border-stone-300 bg-stone-50 p-4 dark:border-gray-700 dark:bg-gray-900/40">
-                    <img [src]="src" alt="" class="h-16 w-16 rounded-lg border border-stone-200 object-contain dark:border-gray-700" />
-                    <div class="flex-1 min-w-[10rem]">
-                        <p class="m-0 text-sm font-semibold text-stone-800 dark:text-stone-100">
-                            {{ t('smartEnrollProjects.setup.ui.images.currentImage') }}
-                        </p>
+                @if (imageValue('logoOnWhite'); as src) {
+                    <div class="flex flex-wrap items-center gap-4 rounded-2xl border border-dashed border-stone-300 bg-stone-50 p-4 dark:border-gray-700 dark:bg-gray-900/40">
+                        <div class="flex h-16 min-w-[4rem] max-w-[12rem] items-center justify-center rounded-xl border border-stone-200 bg-white px-3 py-2">
+                            <img [src]="src" alt="" class="max-h-12 max-w-[10.5rem] h-auto w-auto object-contain" />
+                        </div>
+                        <div class="flex-1 min-w-[10rem]">
+                            <p class="m-0 text-sm font-semibold text-stone-800 dark:text-stone-100">
+                                {{ t('smartEnrollProjects.setup.ui.images.currentLogo') }}
+                            </p>
+                        </div>
+                        <button mat-stroked-button type="button" color="warn" class="rounded-full" (click)="clearImage('logoOnWhite')">
+                            <mat-icon class="icon-size-4">delete</mat-icon>
+                            {{ t('smartEnrollProjects.setup.ui.images.removeLogo') }}
+                        </button>
                     </div>
-                    <button
-                        mat-stroked-button
-                        type="button"
-                        color="warn"
-                        class="rounded-full"
-                        (click)="clearImage('image')"
-                        [attr.aria-label]="t('smartEnrollProjects.setup.ui.images.removeImage')"
-                    >
-                        <mat-icon class="!h-4 !w-4">delete</mat-icon>
-                        {{ t('smartEnrollProjects.setup.ui.images.removeImage') }}
-                    </button>
-                </div>
-            } @else {
-                <file-drop-zone
-                    [accept]="imageAccept"
-                    [maxFileSize]="imageMaxSize"
-                    [expirationDays]="0"
-                    source="project"
-                    (attachmentUploaded)="onAttachmentUploaded('image', $event)"
-                    (uploadError)="onUploadError('image', $event)"
-                    (fileError)="onFileError('image', $event)"
-                ></file-drop-zone>
-            }
-        </section>
+                } @else {
+                    <file-drop-zone
+                        [accept]="imageAccept"
+                        [maxFileSize]="logoMaxSize"
+                        [expirationDays]="0"
+                        source="project"
+                        (attachmentUploaded)="onAttachmentUploaded('logoOnWhite', $event)"
+                        (uploadError)="onUploadError('logoOnWhite', $event)"
+                        (fileError)="onFileError('logoOnWhite', $event)"
+                    ></file-drop-zone>
+                }
+            </section>
+        } @else {
+            <!-- 2. Image / banner -->
+            <section
+                class="flex flex-col gap-4 rounded-2xl border bg-white px-6 py-6 dark:bg-gray-900/40"
+                [ngClass]="imageCtrl?.errors ? 'border-red-500' : 'border-stone-200 dark:border-gray-700'"
+            >
+                <header>
+                    <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                        {{ t('smartEnrollProjects.setup.ui.images.banner') }}
+                    </h2>
+                    <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                        {{ t('smartEnrollProjects.setup.ui.images.bannerSubtitle') }}
+                    </p>
+                </header>
+
+                @if (imageValue('image'); as src) {
+                    <div class="flex flex-wrap items-center gap-4 rounded-2xl border border-dashed border-stone-300 bg-stone-50 p-4 dark:border-gray-700 dark:bg-gray-900/40">
+                        <img [src]="src" alt="" class="h-16 w-16 rounded-lg border border-stone-200 object-contain dark:border-gray-700" />
+                        <div class="flex-1 min-w-[10rem]">
+                            <p class="m-0 text-sm font-semibold text-stone-800 dark:text-stone-100">
+                                {{ t('smartEnrollProjects.setup.ui.images.currentImage') }}
+                            </p>
+                        </div>
+                        <button
+                            mat-stroked-button
+                            type="button"
+                            color="warn"
+                            class="rounded-full"
+                            (click)="clearImage('image')"
+                            [attr.aria-label]="t('smartEnrollProjects.setup.ui.images.removeImage')"
+                        >
+                            <mat-icon class="!h-4 !w-4">delete</mat-icon>
+                            {{ t('smartEnrollProjects.setup.ui.images.removeImage') }}
+                        </button>
+                    </div>
+                } @else {
+                    <file-drop-zone
+                        [accept]="imageAccept"
+                        [maxFileSize]="imageMaxSize"
+                        [expirationDays]="0"
+                        source="project"
+                        (attachmentUploaded)="onAttachmentUploaded('image', $event)"
+                        (uploadError)="onUploadError('image', $event)"
+                        (fileError)="onFileError('image', $event)"
+                    ></file-drop-zone>
+                }
+            </section>
+        }
 
         <!-- 3. Colors -->
         <section
@@ -153,28 +203,30 @@
                     {{ t('smartEnrollProjects.setup.ui.colors.heading') }}
                 </h2>
                 <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                    {{ t('smartEnrollProjects.setup.ui.colors.subtitle') }}
+                    {{ t(isV4 ? 'smartEnrollProjects.setup.ui.colors.subtitleV4' : 'smartEnrollProjects.setup.ui.colors.subtitle') }}
                 </p>
             </header>
 
             <div class="grid grid-cols-1 gap-3">
-                <swatch-picker
-                    formControlName="titleColor"
-                    [colors]="titleColors"
-                    [label]="t('smartEnrollProjects.setup.ui.colors.title')"
-                    [required]="true"
-                    (colorChange)="markCustomOverride('titleColor')"
-                ></swatch-picker>
-                <swatch-picker
-                    formControlName="textColor"
-                    [colors]="textColors"
-                    [label]="t('smartEnrollProjects.setup.ui.colors.text')"
-                    [required]="true"
-                    (colorChange)="markCustomOverride('textColor')"
-                ></swatch-picker>
+                @if (!isV4) {
+                    <swatch-picker
+                        formControlName="titleColor"
+                        [colors]="titleColors"
+                        [label]="t('smartEnrollProjects.setup.ui.colors.title')"
+                        [required]="true"
+                        (colorChange)="markCustomOverride('titleColor')"
+                    ></swatch-picker>
+                    <swatch-picker
+                        formControlName="textColor"
+                        [colors]="textColors"
+                        [label]="t('smartEnrollProjects.setup.ui.colors.text')"
+                        [required]="true"
+                        (colorChange)="markCustomOverride('textColor')"
+                    ></swatch-picker>
+                }
                 <swatch-picker
                     formControlName="buttonColor"
-                    [colors]="buttonColors"
+                    [colors]="offersV4 ? buttonColorsWithV4 : buttonColors"
                     [label]="t('smartEnrollProjects.setup.ui.colors.button')"
                     [required]="true"
                     (colorChange)="markCustomOverride('buttonColor')"
@@ -186,20 +238,22 @@
                     [required]="true"
                     (colorChange)="markCustomOverride('buttonTextColor')"
                 ></swatch-picker>
-                <swatch-picker
-                    formControlName="backgroundColor"
-                    [colors]="backgroundColors"
-                    [label]="t('smartEnrollProjects.setup.ui.colors.background')"
-                    [required]="true"
-                    (colorChange)="markCustomOverride('backgroundColor')"
-                ></swatch-picker>
-                <swatch-picker
-                    formControlName="imageBackgroundColor"
-                    [colors]="imageBackgroundColors"
-                    [label]="t('smartEnrollProjects.setup.ui.colors.imageBackground')"
-                    [required]="true"
-                    (colorChange)="markCustomOverride('imageBackgroundColor')"
-                ></swatch-picker>
+                @if (!isV4) {
+                    <swatch-picker
+                        formControlName="backgroundColor"
+                        [colors]="backgroundColors"
+                        [label]="t('smartEnrollProjects.setup.ui.colors.background')"
+                        [required]="true"
+                        (colorChange)="markCustomOverride('backgroundColor')"
+                    ></swatch-picker>
+                    <swatch-picker
+                        formControlName="imageBackgroundColor"
+                        [colors]="imageBackgroundColors"
+                        [label]="t('smartEnrollProjects.setup.ui.colors.imageBackground')"
+                        [required]="true"
+                        (colorChange)="markCustomOverride('imageBackgroundColor')"
+                    ></swatch-picker>
+                }
             </div>
         </section>
     </div>

@@ -6168,7 +6168,8 @@
                         "c": "Papel",
                         "d": "Bóveda",
                         "e": "Porcelana",
-                        "f": "Cuaderno"
+                        "f": "Cuaderno",
+                        "v4": "Pase"
                     },
                     "descriptions": {
                         "a": "Estética salvia eco-minimalista con tipografía Inter condensada y botones redondeados en tono lima.",
@@ -6176,8 +6177,10 @@
                         "c": "Estética cálida de papel táctil con tipografía moderna Outfit y acentos en carbón profundo.",
                         "d": "Modo oscuro estilo bóveda cibernética con tipografía Space Grotesk y controles en azul eléctrico.",
                         "e": "Estética refinada de porcelana con tipografía delicada Inter Tight y botones contorneados en índigo.",
-                        "f": "Tema de libreta neo-brutalista con titulares en Roboto Condensed y acentos en lima brillante."
-                    }
+                        "f": "Tema de libreta neo-brutalista con titulares en Roboto Condensed y acentos en lima brillante.",
+                        "v4": "La persona recibe un pase con tu logo y tu color. Se completa y gana un sello con cada paso."
+                    },
+                    "new": "Nuevo"
                 },
                 "redirect": {
                     "title": "URL de redirección",
@@ -6266,7 +6269,8 @@
                     "text": "Texto",
                     "button": "Botón",
                     "buttonText": "Texto del botón",
-                    "imageBackground": "Fondo de la imagen"
+                    "imageBackground": "Fondo de la imagen",
+                    "subtitleV4": "El color del botón también llena el panel detrás del pase. Los demás colores salen de él."
                 },
                 "images": {
                     "title": "Imágenes",
@@ -6289,7 +6293,10 @@
                     "notAccepted": "Tipo de archivo no admitido.",
                     "uploadedSuccessfully": "Guardado {{name}}.",
                     "uploadFailed": "No se pudo subir el archivo.",
-                    "logoRequiredHint": "Se requiere un logotipo para finalizar la configuración."
+                    "logoRequiredHint": "Se requiere un logotipo para finalizar la configuración.",
+                    "logoOnWhite": "Logo para fondo blanco",
+                    "logoOnWhiteSubtitle": "Este diseño muestra tu logo sobre blanco, en la esquina y en el pase. Si el tuyo es blanco o muy claro, sube aquí una versión más oscura. PNG o JPG, hasta 512KB.",
+                    "optional": "Opcional"
                 }
             },
             "signUp": {
@@ -10573,6 +10580,57 @@
             "humanIdPublicData": "Datos compartidos con esta llave",
             "humanIdNote": "Solo se guarda esta llave ({{provider}}). No se almacenan datos faciales ni biométricos.",
             "humanIdNoStorage": "solo se te entrega a ti"
+        },
+        "v4": {
+            "step": "Paso {{step}} de {{total}}",
+            "passName": "Tu nombre",
+            "seal": {
+                "contact": "Contacto",
+                "email": "Correo",
+                "phone": "Teléfono",
+                "document": "Documento",
+                "selfie": "Rostro"
+            },
+            "asideStart": "Únete a {{project}}",
+            "asideStartSub": "Tu pase se completa con cada paso.",
+            "asideHi": "Hola, {{name}}",
+            "asideHiSub": "Cada verificación agrega un sello a tu pase.",
+            "asideDone": "Es tuyo, {{name}}",
+            "asideDoneSub": "Todos los sellos están en su lugar.",
+            "signupTitle": "Primero, ¿quién eres?",
+            "signupHint": "Escribe tu nombre como aparece en tu documento.",
+            "codeEmailTitle": "Revisa tu correo",
+            "codePhoneTitle": "Revisa tu teléfono",
+            "codeBody": "Enviamos un código de 6 dígitos a",
+            "consentTitle": "Ahora muestra que eres tú",
+            "consentLead": "{{project}} te pide:",
+            "consentDocTitle": "Una foto de tu documento",
+            "consentDocLink": "Ver qué documentos sirven",
+            "consentFaceTitle": "Tu rostro, en vivo",
+            "consentFaceBody": "Un giro lento de tu cabeza",
+            "pickTitle": "¿Qué documento tienes a la mano?",
+            "pickIssued": "Emitido en",
+            "pickBoth": "Frente y reverso",
+            "pickOne": "Solo la página de la foto",
+            "camFront": "Frente",
+            "camBack": "Reverso",
+            "camShutter": "Tomar la foto",
+            "selfieTitle": "Ahora tu rostro",
+            "selfieBody": "Mira a la cámara y gira la cabeza despacio. Toma unos segundos.",
+            "selfieStart": "Abrir la cámara",
+            "doneTitle": "Todo listo, {{name}}",
+            "doneBody": "{{project}} tiene lo que necesita.",
+            "steady": "Mantenlo quieto…",
+            "securedBy": "Protegido por Verifik",
+            "screens": {
+                "contact": "Registro",
+                "otp": "Código",
+                "consent": "Consentimiento",
+                "ready": "Elegir documento",
+                "front": "Foto del documento",
+                "selfie": "Rostro",
+                "submitted": "Final"
+            }
         }
     },
     "supportTickets": {

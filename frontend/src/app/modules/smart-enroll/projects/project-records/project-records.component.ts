@@ -30,7 +30,7 @@ import { from } from 'rxjs';
 import { catchError, concatMap, finalize } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { isFaceNoStorage, isFacePurged, pickEnrollmentFaceMedia } from '../app-registration-record.utils';
-import { enrollmentSegment, readEnrollmentClient } from '../enrollment-client.util';
+import { enrollmentSegment, flowEnrollmentClient } from '../enrollment-client.util';
 import { SmartEnrollProjectsService } from '../smart-enroll-projects.service';
 import type {
     AppRegistrationFunnel,
@@ -244,10 +244,7 @@ export class ProjectRecordsComponent implements OnInit, OnDestroy {
         if (!p?._id) return null;
         const base = (environment.kycBaseUrl ?? '').replace(/\/+$/, '');
         if (!base) return null;
-        const flow = this._currentProjectFlow(p);
-        const isHumanIdFlow = flow?.type === 'humanAuthn' || Boolean(flow?.humanAuthn?.enabled);
-        const segment = isHumanIdFlow ? 'verify' : enrollmentSegment(readEnrollmentClient(flow));
-        return `${base}/${segment}/${p._id}`;
+        return `${base}/${enrollmentSegment(flowEnrollmentClient(this._currentProjectFlow(p)))}/${p._id}`;
     });
 
     enrichedRows = computed<EnrichedRecordRow[]>(() => {

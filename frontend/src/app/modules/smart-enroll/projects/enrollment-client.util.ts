@@ -1,6 +1,7 @@
+import { environment } from '../../../../environments/environment';
 import { EnrollProject, EnrollProjectFlow } from './smart-enroll-projects.types';
 
-export type EnrollmentClient = 'legacy' | 'v2';
+export type EnrollmentClient = 'legacy' | 'v2' | 'v4';
 
 export type EnrollmentBlocker =
     | 'business'
@@ -72,16 +73,34 @@ export const readEnrollmentClient = (
 
     const style = savedVerifyStyle(settings?.verifyStyle || (flow as any)?.verifyStyle);
 
+    // The style stays saved behind v4, so v4 is read first.
+    if (settings?.enrollmentClient === 'v4') return environment.smartEnrollV4Available ? 'v4' : 'v2';
     if (settings?.enrollmentClient === 'v2' || Boolean(style)) return 'v2';
 
     return 'legacy';
 };
 
-export const enrollmentSegment = (client: EnrollmentClient): 'verify' | 'sign-up' => (client === 'v2' ? 'verify' : 'sign-up');
+const SEGMENTS = { legacy: 'sign-up', v2: 'verify', v4: 'v4' } as const;
+
+export const enrollmentSegment = (client: EnrollmentClient): 'sign-up' | 'verify' | 'v4' => SEGMENTS[client];
+
+type LinkedFlow = { humanAuthn?: { enabled?: boolean } | null; onboardingSettings?: unknown; type?: string; verifyStyle?: string };
+
+/** The design a project's visitors see. HumanID projects never had the legacy pages. */
+export const flowEnrollmentClient = (flow: LinkedFlow | null | undefined): EnrollmentClient => {
+    const client = readEnrollmentClient(flow);
+    const isHumanId = flow?.type === 'humanAuthn' || Boolean(flow?.humanAuthn?.enabled);
+
+    return client === 'legacy' && isHumanId ? 'v2' : client;
+};
 
 export const liveEnrollmentPath = (project: EnrollProject, flow: EnrollProjectFlow | null): string => {
     return `/${enrollmentSegment(readEnrollmentClient(flow))}/${project._id}`;
 };
+
+/** v4 is for people, not companies, and stays hidden where it isn't hosted yet. */
+export const canChooseV4 = (flowType: unknown, target: unknown): boolean =>
+    environment.smartEnrollV4Available && flowType === 'onboarding' && target !== 'business';
 
 export const enrollmentBlockers = (flow: FlowShape | null | undefined): EnrollmentBlocker[] => {
     if (!flow) return [];
