@@ -149,6 +149,7 @@
                                 <mat-icon>arrow_back</mat-icon>
                             </button>
                             <div>
+                                @if (dossier()) {
                                 <div class="flex items-center gap-2">
                                     <h1
                                         id="company-dossier-heading"
@@ -178,15 +179,18 @@
                                 <p class="text-xs text-stone-500 dark:text-stone-400">
                                     {{ t('smartBusiness.dossier.taxIdLabel') }}: {{ dossier()?.company?.taxId }}{{ dossier()?.company?.checkDigit ? '-' + dossier()?.company?.checkDigit : '' }} • {{ t('smartBusiness.dossier.typeLabel') }}: {{ dossier()?.company?.entityType }} • {{ t('smartBusiness.dossier.registeredAt') }}: {{ (dossier()?.updatedAt || dossier()?.createdAt) | date:'medium' }}
                                 </p>
+                                }
                             </div>
                         </div>
 
                         <!-- Compliance Actions Bar -->
+                        @if (dossier()) {
                         <div *hasStaffPermission="'smartBusinessRecords.approve'" class="flex items-center gap-2">
                             <button
                                 mat-stroked-button
                                 type="button"
                                 (click)="requestResubmission()"
+                                [disabled]="saving()"
                                 class="rounded-xl border-amber-300 text-amber-800 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-300"
                             >
                                 <mat-icon class="icon-size-4 mr-1">history_edu</mat-icon>
@@ -197,6 +201,7 @@
                                 mat-stroked-button
                                 type="button"
                                 (click)="rejectDossier()"
+                                [disabled]="saving()"
                                 class="rounded-xl border-red-300 text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-400"
                             >
                                 <mat-icon class="icon-size-4 mr-1">block</mat-icon>
@@ -207,12 +212,14 @@
                                 mat-flat-button
                                 type="button"
                                 (click)="approveDossier()"
+                                [disabled]="saving()"
                                 class="rounded-xl bg-emerald-600 text-white hover:bg-emerald-700"
                             >
                                 <mat-icon class="icon-size-4 mr-1">check_circle</mat-icon>
                                 <span class="text-xs">{{ t('smartBusiness.dossier.approveDossier') }}</span>
                             </button>
                         </div>
+                        }
                     </div>
                 }
             </div>
@@ -224,6 +231,16 @@
                 @if (loading()) {
                     <div class="flex flex-1 items-center justify-center py-24">
                         <mat-spinner diameter="40"></mat-spinner>
+                    </div>
+                } @else if (loadFailed()) {
+                    <div
+                        role="alert"
+                        class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 px-5 py-4 text-sm text-rose-950 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-gray-900/90 dark:to-indigo-950/40 dark:text-rose-100"
+                    >
+                        <span>{{ t('smartBusiness.dossier.loadErrorBody') }}</span>
+                        <button mat-flat-button type="button" (click)="reload()" class="rounded-xl bg-stone-900 text-white dark:bg-white dark:text-stone-900">
+                            {{ t('smartBusiness.dossier.retry') }}
+                        </button>
                     </div>
                 } @else {
                     @if (selectedMember(); as member) {
@@ -594,26 +611,39 @@
                                             <mat-icon class="text-blue-600 dark:text-blue-400">verified</mat-icon>
                                             <h3 class="text-sm font-semibold text-stone-900 dark:text-white">{{ t('smartBusiness.dossier.officialChecksTitle') }}</h3>
                                         </div>
-                                        <span class="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">{{ t('smartBusiness.dossier.onlineBadge') }}</span>
                                     </header>
 
                                     <div class="flex flex-col divide-y divide-stone-100 text-xs dark:divide-gray-800">
                                         <div class="flex items-center justify-between py-2">
                                             <span class="text-stone-500 dark:text-stone-400">{{ t('smartBusiness.dossier.taxRegistry') }}</span>
-                                            <span class="font-semibold text-emerald-600 dark:text-emerald-400">{{ dossier()?.officialRegistryChecks?.dianStatus || 'ACTIVO' }}</span>
+                                            <span class="font-semibold" [ngClass]="checkClass(dossier()?.officialRegistryChecks?.dianStatus)">{{ t(registryStatusKey(dossier()?.officialRegistryChecks?.dianStatus)) }}</span>
                                         </div>
                                         <div class="flex items-center justify-between py-2">
                                             <span class="text-stone-500 dark:text-stone-400">{{ t('smartBusiness.dossier.mercantileRegistry') }}</span>
-                                            <span class="font-semibold text-emerald-600 dark:text-emerald-400">{{ dossier()?.officialRegistryChecks?.ruesStatus || 'ACTIVO / RENOVADO' }}</span>
+                                            <span class="font-semibold" [ngClass]="checkClass(dossier()?.officialRegistryChecks?.ruesStatus)">{{ t(registryStatusKey(dossier()?.officialRegistryChecks?.ruesStatus)) }}</span>
                                         </div>
                                         <div class="flex items-center justify-between py-2">
                                             <span class="text-stone-500 dark:text-stone-400">{{ t('smartBusiness.dossier.sanctionsLists') }}</span>
-                                            <span class="font-semibold text-emerald-600 dark:text-emerald-400">{{ t('smartBusiness.dossier.cleanZeroMatches') }}</span>
+                                            @let sanctions = dossier()?.officialRegistryChecks?.sanctionsScreening;
+                                            <span class="font-semibold" [ngClass]="checkClass(sanctions?.status)">
+                                                @if (sanctions?.status === 'FLAGGED') {
+                                                    {{ t('smartBusiness.dossier.matchesFound', { count: sanctions?.ofacMatches || 1 }) }}
+                                                } @else if (sanctions?.status === 'CLEAN') {
+                                                    {{ t('smartBusiness.dossier.cleanZeroMatches') }}
+                                                } @else {
+                                                    {{ t('smartBusiness.dossier.notChecked') }}
+                                                }
+                                            </span>
                                         </div>
                                         <div class="flex items-center justify-between py-2">
                                             <span class="text-stone-500 dark:text-stone-400">{{ t('smartBusiness.dossier.pepLabel') }}</span>
                                             <span class="font-semibold text-stone-700 dark:text-stone-300">
-                                                {{ dossier()?.officialRegistryChecks?.sanctionsScreening?.pepMatches ? t('smartBusiness.dossier.oneAlert') : t('smartBusiness.dossier.zeroMatches') }}
+                                                @let pepMatches = dossier()?.officialRegistryChecks?.sanctionsScreening?.pepMatches;
+                                                @if (pepMatches === null || pepMatches === undefined) {
+                                                    {{ t('smartBusiness.dossier.notChecked') }}
+                                                } @else {
+                                                    {{ pepMatches ? t('smartBusiness.dossier.matchesFound', { count: pepMatches }) : t('smartBusiness.dossier.zeroMatches') }}
+                                                }
                                             </span>
                                         </div>
                                     </div>
@@ -631,17 +661,28 @@
                                                 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300':
                                                     dossier()?.riskAssessment?.score === 'MEDIUM',
                                                 'bg-red-100 text-red-800 dark:bg-red-950/70 dark:text-red-300':
-                                                    dossier()?.riskAssessment?.score === 'HIGH'
+                                                    dossier()?.riskAssessment?.score === 'HIGH',
+                                                'bg-stone-100 text-stone-700 dark:bg-gray-800 dark:text-stone-300': !dossier()?.riskAssessment?.score
                                             }"
                                         >
-                                            {{ t('smartBusiness.dossier.riskPrefix') }} {{ dossier()?.riskAssessment?.score || t('smartBusiness.common.low') }}
+                                            @if (dossier()?.riskAssessment?.score; as score) {
+                                                {{ t('smartBusiness.dossier.riskPrefix') }} {{ t(riskKey(score)) }}
+                                            } @else {
+                                                {{ t('smartBusiness.dossier.notAssessed') }}
+                                            }
                                         </span>
                                     </div>
 
                                     <ul class="mt-3 flex flex-col gap-1 text-xs text-stone-600 dark:text-stone-300">
+                                        @for (key of dossier()?.riskAssessment?.reasonKeys || []; track key) {
+                                            <li class="flex items-center gap-1.5">
+                                                <mat-icon class="icon-size-3.5 text-stone-400">{{ checksPassed() ? 'check' : 'info' }}</mat-icon>
+                                                <span>{{ t(key) }}</span>
+                                            </li>
+                                        }
                                         @for (reason of dossier()?.riskAssessment?.reasons || []; track reason) {
                                             <li class="flex items-center gap-1.5">
-                                                <mat-icon class="icon-size-3.5 text-emerald-500">check</mat-icon>
+                                                <mat-icon class="icon-size-3.5 text-stone-400">{{ checksPassed() ? 'check' : 'info' }}</mat-icon>
                                                 <span>{{ reason }}</span>
                                             </li>
                                         }
@@ -838,9 +879,11 @@
                                             <div class="flex flex-col gap-3 rounded-xl border border-stone-200/80 bg-white p-3.5 text-xs dark:border-gray-700 dark:bg-gray-900/70">
                                                 <div class="flex items-center justify-between border-b border-stone-100 pb-2 dark:border-gray-800">
                                                     <span class="font-bold text-stone-800 dark:text-stone-200">{{ t('smartBusiness.dossier.ocrExtractedTitle') }}</span>
+                                                    @if (ocr.confidenceScore) {
                                                     <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
-                                                        {{ t('smartBusiness.dossier.confidenceLabel') }}: {{ (ocr.confidenceScore || 0.96) * 100 | number:'1.1-1' }}%
+                                                        {{ t('smartBusiness.dossier.confidenceLabel') }}: {{ ocr.confidenceScore * 100 | number:'1.1-1' }}%
                                                     </span>
+                                                    }
                                                 </div>
 
                                                 <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -1146,4 +1189,40 @@
             }
         </dialog>
     </div>
+
+    <!-- A company whose checks did not pass needs a written reason to be approved -->
+    <dialog
+        #approveDialog
+        aria-labelledby="approve-dialog-title"
+        class="w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-6 text-stone-900 shadow-xl backdrop:bg-black/50 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+    >
+        <form class="flex flex-col gap-3" (submit)="$event.preventDefault(); confirmApproval()">
+            <h2 id="approve-dialog-title" class="text-lg font-bold">{{ t('smartBusiness.dossier.approveByHandTitle') }}</h2>
+            <p class="text-sm text-stone-600 dark:text-stone-300">{{ t('smartBusiness.dossier.approveByHandBody') }}</p>
+            <label for="approval-reason" class="text-sm font-semibold">{{ t('smartBusiness.dossier.approveReasonLabel') }}</label>
+            <textarea
+                #reasonInput
+                id="approval-reason"
+                rows="4"
+                [value]="approvalReason()"
+                (input)="approvalReason.set(reasonInput.value); approvalReasonMissing.set(false)"
+                [attr.aria-invalid]="approvalReasonMissing()"
+                [attr.aria-describedby]="approvalReasonMissing() ? 'approval-reason-error' : null"
+                class="w-full rounded-xl border border-stone-300 bg-white p-3 text-sm dark:border-gray-600 dark:bg-gray-800"
+            ></textarea>
+            @if (approvalReasonMissing()) {
+                <p id="approval-reason-error" role="alert" class="text-sm font-medium text-red-700 dark:text-red-400">
+                    {{ t('smartBusiness.dossier.approveReasonRequired') }}
+                </p>
+            }
+            <div class="mt-2 flex justify-end gap-2">
+                <button mat-stroked-button type="button" (click)="closeApproveDialog()" class="rounded-xl">
+                    {{ t('smartBusiness.common.cancel') }}
+                </button>
+                <button mat-flat-button type="submit" [disabled]="saving()" class="rounded-xl bg-emerald-600 text-white">
+                    {{ t('smartBusiness.dossier.approveDossier') }}
+                </button>
+            </div>
+        </form>
+    </dialog>
 </ng-container>

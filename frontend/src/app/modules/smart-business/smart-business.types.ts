@@ -274,17 +274,22 @@ export interface BusinessMemberKYCRecord {
     inviteUrl?: string;
 }
 
+/** A check that did not run is NOT_CHECKED, never ACTIVE. */
+export type RegistryCheckStatus = 'ACTIVE' | 'MISMATCH' | 'FAILED' | 'NOT_CHECKED';
+
 export interface OfficialRegistryScreeningResult {
-    dianStatus?: 'ACTIVE' | 'INACTIVE' | 'NOT_FOUND' | null;
-    ruesStatus?: 'ACTIVE' | 'CANCELLED' | 'NOT_FOUND' | null;
+    dianStatus?: RegistryCheckStatus;
+    ruesStatus?: RegistryCheckStatus;
     satStatus?: 'ACTIVE' | 'INACTIVE' | 'NOT_FOUND' | null;
     sanctionsScreening?: {
         ofacMatches: number;
-        pepMatches: number;
+        /** null when no PEP check ran. */
+        pepMatches: number | null;
         interpolMatches: number;
-        status: 'CLEAN' | 'FLAGGED';
+        status: 'CLEAN' | 'FLAGGED' | 'NOT_CHECKED';
     };
-    checkedAt: string;
+    /** null when no check ran. */
+    checkedAt: string | null;
 }
 
 export interface BusinessRegistrationDossier {
@@ -309,8 +314,11 @@ export interface BusinessRegistrationDossier {
     representatives: BusinessMemberKYCRecord[];
     officialRegistryChecks: OfficialRegistryScreeningResult;
     riskAssessment?: {
-        score: 'LOW' | 'MEDIUM' | 'HIGH';
+        /** null when there is not enough checked to judge the risk. */
+        score: 'LOW' | 'MEDIUM' | 'HIGH' | null;
         reasons?: string[];
+        /** Translation keys, shown before `reasons`. */
+        reasonKeys?: string[];
     };
     notes?: string;
     createdAt: string;

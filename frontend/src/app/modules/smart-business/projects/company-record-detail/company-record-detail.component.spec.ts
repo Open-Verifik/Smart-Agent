@@ -1,6 +1,6 @@
 import '@angular/compiler';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { SmartBusinessCompanyRecordDetailComponent } from './company-record-detail.component';
 import { SmartBusinessService } from '../../smart-business.service';
@@ -127,6 +127,44 @@ describe('SmartBusinessCompanyRecordDetailComponent', () => {
         expect(snackMock.open).toHaveBeenCalledWith('KYB dossier approved successfully', 'OK', expect.any(Object));
     });
 
+    it('needs a written reason to approve a company whose checks did not run', () => {
+        component.ngOnInit();
+        component.dossier.update((d) => ({ ...d!, officialRegistryChecks: { dianStatus: 'NOT_CHECKED', checkedAt: null } }));
+
+        component.approveDossier();
+        component.approvalReason.set('   ');
+        component.confirmApproval();
+        expect(component.approvalReasonMissing()).toBe(true);
+        expect(businessServiceMock.updateCompanyRecordStatus).not.toHaveBeenCalled();
+
+        component.approvalReason.set('Called the registry');
+        component.confirmApproval();
+        expect(businessServiceMock.updateCompanyRecordStatus).toHaveBeenCalledWith('biz_01', 'COMPLETED', 'Called the registry');
+        expect(component.dossier()?.status).toBe('COMPLETED');
+    });
+
+    it('keeps the status and says so when a decision could not be saved', () => {
+        businessServiceMock.updateCompanyRecordStatus.mockReturnValue(throwError(() => new Error('down')));
+        component.ngOnInit();
+        component.approveDossier();
+        expect(component.dossier()?.status).toBe('NEEDS_MANUAL_REVIEW');
+        expect(component.saving()).toBe(false);
+        expect(snackMock.open).toHaveBeenCalledWith(expect.stringContaining('nothing changed'), 'OK', expect.any(Object));
+    });
+
+    it('shows an error instead of a company when the dossier does not load, and can retry', () => {
+        const loaded = businessServiceMock.getCompanyRecord();
+        businessServiceMock.getCompanyRecord.mockReturnValue(throwError(() => new Error('down')));
+        component.ngOnInit();
+        expect(component.dossier()).toBeNull();
+        expect(component.loadFailed()).toBe(true);
+
+        businessServiceMock.getCompanyRecord.mockReturnValue(loaded);
+        component.reload();
+        expect(component.loadFailed()).toBe(false);
+        expect(component.dossier()?._id).toBe('biz_01');
+    });
+
     it('rejects dossier and updates local status to REJECTED', () => {
         component.ngOnInit();
         component.rejectDossier();
@@ -148,7 +186,10 @@ describe('SmartBusinessCompanyRecordDetailComponent', () => {
         expect(businessServiceMock.resendRepresentativeInvite).toHaveBeenCalledWith('biz_01', 'rep_01');
 
         component.copyInviteUrl(rep);
-        expect(clipboardMock.copy).toHaveBeenCalled();
+        expect(clipboardMock.copy).not.toHaveBeenCalled();
+
+        component.copyInviteUrl({ ...rep, inviteUrl: 'https://access.verifik.co/verify/p?token=t' });
+        expect(clipboardMock.copy).toHaveBeenCalledWith('https://access.verifik.co/verify/p?token=t');
         expect(snackMock.open).toHaveBeenCalledWith(
             'Direct KYC verification link copied to clipboard',
             'OK',
