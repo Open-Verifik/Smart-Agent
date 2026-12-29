@@ -6270,7 +6270,8 @@
                 "faceMatchScore": "Face match {{score}}%",
                 "livenessScore": "Liveness {{score}}%",
                 "humanIdFaceMismatch": "Issued, face didn't match",
-                "background": "Background check"
+                "background": "Background check",
+                "humanIdNotIssued": "Not issued"
             },
             "humanIdCard": {
                 "title": "Zero-Knowledge HumanID",
@@ -6386,7 +6387,8 @@
                 "failed": "Failed",
                 "review": "Review",
                 "pending": "Pending",
-                "skipped": "Skipped"
+                "skipped": "Skipped",
+                "notChecked": "Not checked"
             },
             "showingRange": "Showing {{start}}–{{end}} of {{total}}",
             "rowsPerPage": "Rows",

@@ -5102,7 +5102,8 @@
                 "faceMatchScore": "Correspondência facial {{score}}%",
                 "livenessScore": "Prova de vida {{score}}%",
                 "humanIdFaceMismatch": "Emitido, o rosto não coincidiu",
-                "background": "Verificação de antecedentes"
+                "background": "Verificação de antecedentes",
+                "humanIdNotIssued": "Não emitido"
             },
             "humanIdCard": {
                 "title": "HumanID de Conhecimento Zero",
@@ -6076,7 +6077,8 @@
                 "failed": "Falhou",
                 "review": "Revisão",
                 "pending": "Pendente",
-                "skipped": "Ignorado"
+                "skipped": "Ignorado",
+                "notChecked": "Não verificado"
             },
             "showingRange": "Exibindo {{start}}–{{end}} de {{total}}",
             "rowsPerPage": "Linhas",

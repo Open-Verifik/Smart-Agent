@@ -5102,7 +5102,8 @@
                 "faceMatchScore": "顔の一致 {{score}}%",
                 "livenessScore": "生体検知 {{score}}%",
                 "humanIdFaceMismatch": "発行済み、顔は不一致",
-                "background": "バックグラウンドチェック"
+                "background": "バックグラウンドチェック",
+                "humanIdNotIssued": "未発行"
             },
             "humanIdCard": {
                 "title": "ゼロ知識 HumanID",
@@ -6076,7 +6077,8 @@
                 "failed": "失敗",
                 "review": "要確認",
                 "pending": "待機中",
-                "skipped": "スキップ"
+                "skipped": "スキップ",
+                "notChecked": "未確認"
             },
             "showingRange": "{{total}} 件中 {{start}}–{{end}} 件を表示",
             "rowsPerPage": "表示件数",

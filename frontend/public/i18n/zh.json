@@ -5102,7 +5102,8 @@
                 "faceMatchScore": "人脸匹配 {{score}}%",
                 "livenessScore": "活体检测 {{score}}%",
                 "humanIdFaceMismatch": "已签发，人脸不匹配",
-                "background": "背景核查"
+                "background": "背景核查",
+                "humanIdNotIssued": "未签发"
             },
             "humanIdCard": {
                 "title": "零知识 HumanID",
@@ -6076,7 +6077,8 @@
                 "failed": "失败",
                 "review": "待审核",
                 "pending": "待完成",
-                "skipped": "已跳过"
+                "skipped": "已跳过",
+                "notChecked": "未核查"
             },
             "showingRange": "显示第 {{start}}–{{end}} 条，共 {{total}} 条",
             "rowsPerPage": "每页",
