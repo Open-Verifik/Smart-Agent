@@ -14633,6 +14633,10 @@
                 "paperAnother": {
                     "title": "{{paper}}: es de otra empresa",
                     "text": "Esto es lo que leímos: {{said}}."
+                },
+                "paperUnread": {
+                    "title": "No pudimos leer: {{paper}}",
+                    "text": "Ábrelo y comprueba que sea de esta empresa."
                 }
             },
             "passed": {

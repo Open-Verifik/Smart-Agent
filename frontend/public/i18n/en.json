@@ -14633,6 +14633,10 @@
                 "paperAnother": {
                     "title": "{{paper}} is about another company",
                     "text": "We read this on it: {{said}}."
+                },
+                "paperUnread": {
+                    "title": "We couldn't read: {{paper}}",
+                    "text": "Open it and check that it belongs to this company."
                 }
             },
             "passed": {

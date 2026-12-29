@@ -271,6 +271,9 @@ const isAboutAnother = ({ company }: BusinessRegistrationDossier, { ocrData }: C
     Boolean(ocrData?.legalName && company.legalName && !isWithin(plainName(ocrData.legalName), plainName(company.legalName))) ||
     Boolean(ocrData?.taxId && company.taxId && !sameNumber(company.taxId, ocrData.taxId));
 
+/** The reader is off, failed, or couldn't make out the file. */
+const isUnread = ({ ocrData }: CorporateDocumentRecord): boolean => !ocrData?.fields?.length && !ocrData?.legalName && !ocrData?.taxId;
+
 /** Everything that keeps the reviewer from saying yes at a glance, the gravest first. */
 export const findingsOf = (dossier: BusinessRegistrationDossier): Finding[] => {
     const registry = registryFinding(dossier);
@@ -300,6 +303,9 @@ export const findingsOf = (dossier: BusinessRegistrationDossier): Finding[] => {
                     section: 'papers',
                 })
             ),
+        ...papers
+            .filter((paper) => paper.status === 'PENDING' && isUnread(paper))
+            .map((paper): Finding => ({ id: 'paperUnread', params: { paper: paperName(paper) }, section: 'papers' })),
         ...(signs ? [{ id: 'signer', params: { name: signs.company }, section: 'compare' as const }] : []),
         ...(address
             ? [{ id: 'address', params: { company: address.company, other: address.registry || address.paper }, section: 'compare' as const }]
@@ -309,7 +315,7 @@ export const findingsOf = (dossier: BusinessRegistrationDossier): Finding[] => {
             .filter(({ status }) => status === 'REJECTED')
             .map((paper): Finding => ({ id: 'paperRejected', params: { paper: paperName(paper) }, section: 'papers' })),
         ...(dossier.review?.missingPapers || []).map(
-            ({ documentType, reason }): Finding => ({ id: reason ? 'paperWithoutReason' : 'paperWithout', params: { paper: readable(documentType), reason }, section: 'papers' })
+            ({ documentType, reason }): Finding => ({ id: reason ? 'paperWithout' : 'paperWithoutReason', params: { paper: readable(documentType), reason }, section: 'papers' })
         ),
         ...(papers.length ? [] : [{ id: 'noPapers', params: {}, section: 'papers' as const }]),
     ];
