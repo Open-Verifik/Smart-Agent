@@ -14161,14 +14161,28 @@
                 "live": {
                     "title": "自动核验公司",
                     "description": "查询下方所选的官方登记和名单，并消耗您的积分。全部通过的公司无需审核员即可获批。",
-                    "costTitle": "一家有 {{people}} 名人员的公司的最高费用（标价）",
-                    "registry": "登记：{{amount}}",
                     "noRegistry": "无法按税号查询登记：由审核员核对",
-                    "companyLists": "公司名单查询（{{count}} 个）：{{amount}}",
-                    "personLists": "每人名单查询（{{count}} 个）：{{amount}}",
                     "total": "{{amount}} 积分",
                     "note": "您的套餐可能改变这些价格。未响应的来源不收费。如果公司查询其他税号，该查询也会收费，最多五个。",
-                    "byReviewer": "非自动：由审核员核对"
+                    "byReviewer": "非自动：由审核员核对",
+                    "off": "已关闭。审核员核对每家公司。",
+                    "on": "已开启。审核员只需查看未全部通过的公司。",
+                    "most": "一家公司的最高费用（标价）",
+                    "people": "公司人数",
+                    "fewer": "减少一人",
+                    "more": "增加一人",
+                    "registryLine": "登记",
+                    "companyLine": "公司名单查询",
+                    "peopleLine": "每人名单查询",
+                    "lists": "名单：{{count}}",
+                    "oneRegistry": "如果选择多个登记来源，只对第一个响应的来源收费。",
+                    "showAll": "显示全部 {{count}} 个名单",
+                    "showChosen": "只显示已选名单",
+                    "for": {
+                        "company": "每家公司",
+                        "person": "每人",
+                        "both": "每家公司和每人"
+                    }
                 }
             },
             "reps": {

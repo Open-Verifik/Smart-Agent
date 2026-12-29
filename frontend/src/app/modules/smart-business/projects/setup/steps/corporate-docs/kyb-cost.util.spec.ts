@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { KYB_COUNTRY_CHECKS, KYB_DEFAULT_CHECK_ENDPOINTS, KYB_INTERNATIONAL_CHECKS } from './kyb-check-catalog.util';
-import { kybLiveCost, runsLive } from './kyb-cost.util';
+import { kybLiveCost, kybLivePrice, runsLive } from './kyb-cost.util';
 
 describe('kybLiveCost', () => {
     it('adds the registry, the company and each person once', () => {
@@ -38,5 +38,10 @@ describe('kybLiveCost', () => {
             'usa_api_company',
             'world_api_gleif_lei',
         ]);
+    });
+
+    it('prices one check, and none that a reviewer does', () => {
+        expect(kybLivePrice('world_api_ofac')).toEqual({ amount: 0.3, runsOn: 'both' });
+        expect(kybLivePrice('mexico_api_company')).toBeNull();
     });
 });

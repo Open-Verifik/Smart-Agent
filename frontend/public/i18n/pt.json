@@ -14161,14 +14161,28 @@
                 "live": {
                     "title": "Verificar empresas automaticamente",
                     "description": "Consulta os registros oficiais e as listas escolhidas abaixo e usa seus créditos. Uma empresa que passa em tudo é aprovada sem revisor.",
-                    "costTitle": "O máximo que custa uma empresa com {{people}} pessoas, a preço de tabela",
-                    "registry": "Registro: {{amount}}",
                     "noRegistry": "Sem consulta ao registro por número fiscal: um revisor verifica",
-                    "companyLists": "Listas para a empresa ({{count}}): {{amount}}",
-                    "personLists": "Listas para cada pessoa ({{count}}): {{amount}}",
                     "total": "{{amount}} créditos",
                     "note": "Seu plano pode mudar estes preços. Uma fonte que não responde não é cobrada. Se a empresa consultar outro número fiscal, essa consulta também é cobrada, até cinco.",
-                    "byReviewer": "Não é automática: um revisor verifica"
+                    "byReviewer": "Não é automática: um revisor verifica",
+                    "off": "Desativado. Um revisor verifica cada empresa.",
+                    "on": "Ativado. Um revisor só vê as empresas que não passam em tudo.",
+                    "most": "O máximo que custa uma empresa, a preço de tabela",
+                    "people": "Pessoas na empresa",
+                    "fewer": "Uma pessoa a menos",
+                    "more": "Uma pessoa a mais",
+                    "registryLine": "Registro",
+                    "companyLine": "Listas para a empresa",
+                    "peopleLine": "Listas para cada pessoa",
+                    "lists": "Listas: {{count}}",
+                    "oneRegistry": "Se você escolher vários registros, só o primeiro que responder é cobrado.",
+                    "showAll": "Mostrar as {{count}} listas",
+                    "showChosen": "Mostrar só as listas escolhidas",
+                    "for": {
+                        "company": "por empresa",
+                        "person": "por pessoa",
+                        "both": "por empresa e por pessoa"
+                    }
                 }
             },
             "reps": {
