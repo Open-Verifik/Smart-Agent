@@ -420,7 +420,7 @@
         "paramFilterClear": "Clear filters",
         "paramFieldDocumentType": "Document type",
         "paramFieldDocumentNumber": "Document number",
-        "paramFieldPlate": "Plate",
+        "paramFieldPlate": "차량 번호판",
         "paramFieldDateOfBirth": "Date of birth",
         "paramFieldIssueDate": "Issue date",
         "paramFieldExpirationDate": "Expiration date",
@@ -16320,5 +16320,135 @@
             }
         },
         "footnote": "종량제 정가(USD). 타 업체 수치는 2026년 12월 기준 공개 정가입니다."
+    },
+    "reportsStart": {
+        "title": "무엇을 확인할까요?",
+        "kind": {
+            "citizen": "개인",
+            "vehicle": "차량",
+            "company": "기업"
+        },
+        "report": {
+            "citizen": "개인 보고서",
+            "vehicle": "차량 보고서",
+            "company": "기업 보고서"
+        },
+        "level": {
+            "basic": "기본",
+            "standard": "표준",
+            "full": "전체"
+        },
+        "howMuch": "조회 범위",
+        "country": "국가",
+        "document": {
+            "citizen": "신분증 번호",
+            "vehicle": "소유자 신분증 번호",
+            "company": "사업자 세무 번호",
+            "checkDigit": "검증 번호"
+        },
+        "types": {
+            "CC": "시민 신분증 (CC)",
+            "CE": "외국인 신분증 (CE)",
+            "PA": "여권 (PA)",
+            "NIT": "세무 번호 (NIT)",
+            "PEP": "특별 체류 허가 (PEP)",
+            "PPT": "임시 보호 허가 (PPT)"
+        },
+        "oneSource": "출처 1곳",
+        "sources": "출처 {{count}}곳",
+        "get": "{{price}}에 보고서 받기",
+        "choose": "출처 직접 선택",
+        "includes": "보고서 내용",
+        "sample": "무료 예시 보기",
+        "sampleTitle": "보고서 예시",
+        "sampleNote": "데이터는 가상이며 요금이 청구되지 않습니다.",
+        "sampleLoading": "예시를 준비하고 있습니다…",
+        "sampleFailed": "예시를 불러오지 못했습니다. 닫고 다시 시도하세요.",
+        "close": "닫기",
+        "missing": "보고서를 받으려면 빈칸을 채우세요.",
+        "credits": "이 보고서에는 크레딧 {{amount}}이(가) 더 필요합니다.",
+        "addCredits": "크레딧 추가",
+        "newPrice": "이 보고서의 가격이 {{amount}}(으)로 바뀌었습니다. 동의하면 버튼을 다시 누르세요.",
+        "noLevels": "{{country}}에는 아직 이 유형의 준비된 보고서가 없습니다. 출처를 직접 선택할 수 있습니다.",
+        "loading": "출처와 가격을 불러오는 중",
+        "loadFailed": "출처를 불러오지 못했습니다.",
+        "retry": "다시 시도",
+        "latest": "최근 보고서",
+        "more": "더 보기",
+        "open": "열기",
+        "records": "{{count}}건",
+        "state": {
+            "ready": "완료",
+            "missing": "일부 데이터 없음",
+            "checking": "조회 중",
+            "waiting": "시작 전",
+            "paused": "일시 중지",
+            "stopped": "중지됨",
+            "failed": "실패"
+        },
+        "list": {
+            "title": "한 번에 여러 건:",
+            "text": "스프레드시트를 올리면 각 행마다 이 보고서를 받습니다.",
+            "action": "목록 올리기"
+        },
+        "saved": {
+            "title": "저장한 조회:",
+            "one": "다시 실행할 수 있는 출처 모음 1개.",
+            "text": "다시 실행할 수 있는 출처 모음 {{count}}개.",
+            "action": "보기"
+        },
+        "design": {
+            "title": "보고서 디자인:",
+            "ready": "준비된 디자인 {{count}}개. 표시할 내용을 고르세요.",
+            "logo": "로고를 추가할 수 있습니다.",
+            "logoPrice": "로고 추가는 보고서당 {{price}}입니다.",
+            "action": "디자인 보기"
+        },
+        "about": {
+            "co_citizen_basic": "시민 등록부의 이름과 신분증",
+            "co_citizen_standard": "채용·임대용: 경찰, 법원, 채무, 건강보험",
+            "co_citizen_full": "컴플라이언스용: 제재 목록, 공직자, 뉴스 추가",
+            "co_vehicle_basic": "RUNT 공식 등록 정보",
+            "co_vehicle_standard": "벌금, 사고, 보험 청구, 시세",
+            "co_vehicle_full": "표준의 모든 내용과 이전 소유자",
+            "co_company_basic": "DIAN의 세무 번호와 법인명",
+            "co_company_standard": "신규 공급업체용: 청구 발행과 국가 채무",
+            "co_company_full": "컴플라이언스용: 감독 기관 3곳 추가",
+            "pe_citizen_basic": "RENIEC의 이름과 DNI",
+            "pe_citizen_standard": "운전면허와 공직 추가",
+            "pe_citizen_full": "컴플라이언스용: 글로벌 감시 목록 추가",
+            "pe_vehicle_basic": "SUNARP 등록 정보",
+            "pe_vehicle_standard": "의무 보험(SOAT) 추가",
+            "pe_vehicle_full": "정기 검사와 압류 명령 추가"
+        },
+        "items": {
+            "identity_core": "신원",
+            "identity": "신원",
+            "police_records": "경찰 기록",
+            "judicial_disciplinary": "법원 및 징계 기록",
+            "financial_risk": "국가 채무자",
+            "labor_social": "건강보험",
+            "compliance_local": "수감 기록, 뉴스, 국가 계약",
+            "pep_screening": "공직자와 뉴스",
+            "politically_exposed": "공직",
+            "global_sanctions_core": "제재 목록: OFAC, UN, EU, 영국, 인터폴",
+            "global_watchlists": "제재 및 지명수배 목록",
+            "global_enforcement_edd": "지명수배 및 자격 제한 목록",
+            "vehicle_registry": "차량 등록",
+            "traffic_fines": "차량과 소유자의 벌금",
+            "bogota_records": "보고타: 사고, 벌금, 세금",
+            "medellin_fines": "메데인: 벌금",
+            "claims_value": "보험 청구와 시세",
+            "owner_history": "이전 소유자",
+            "company_registry": "세무 등록",
+            "supplier_risk": "청구 발행과 허위 공급업체",
+            "supervision": "감독 기관",
+            "driver_profile": "운전면허",
+            "insurance": "의무 보험(SOAT)",
+            "inspection_capture": "정기 검사와 압류 명령",
+            "background": "배경 및 공식 기록",
+            "watchlists_media": "감시 목록과 뉴스",
+            "other": "기타 출처"
+        }
     }
 }

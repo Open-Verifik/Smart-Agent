@@ -420,7 +420,7 @@
         "paramFilterClear": "Clear filters",
         "paramFieldDocumentType": "Document type",
         "paramFieldDocumentNumber": "Document number",
-        "paramFieldPlate": "Plate",
+        "paramFieldPlate": "车牌号",
         "paramFieldDateOfBirth": "Date of birth",
         "paramFieldIssueDate": "Issue date",
         "paramFieldExpirationDate": "Expiration date",
@@ -16320,5 +16320,135 @@
             }
         },
         "footnote": "按量付费标价（美元）。其他服务商数据为截至 2026 年 12 月的公开标价。"
+    },
+    "reportsStart": {
+        "title": "您想查什么？",
+        "kind": {
+            "citizen": "个人",
+            "vehicle": "车辆",
+            "company": "企业"
+        },
+        "report": {
+            "citizen": "个人报告",
+            "vehicle": "车辆报告",
+            "company": "企业报告"
+        },
+        "level": {
+            "basic": "基础",
+            "standard": "标准",
+            "full": "完整"
+        },
+        "howMuch": "查询范围",
+        "country": "国家",
+        "document": {
+            "citizen": "证件号码",
+            "vehicle": "车主证件号码",
+            "company": "税号",
+            "checkDigit": "校验位"
+        },
+        "types": {
+            "CC": "公民身份证 (CC)",
+            "CE": "外国人身份证 (CE)",
+            "PA": "护照 (PA)",
+            "NIT": "税号 (NIT)",
+            "PEP": "特别居留许可 (PEP)",
+            "PPT": "临时保护许可 (PPT)"
+        },
+        "oneSource": "1 个来源",
+        "sources": "{{count}} 个来源",
+        "get": "以 {{price}} 获取报告",
+        "choose": "自行选择来源",
+        "includes": "报告内容",
+        "sample": "免费查看示例",
+        "sampleTitle": "示例报告",
+        "sampleNote": "数据为虚构，不收取任何费用。",
+        "sampleLoading": "正在准备示例…",
+        "sampleFailed": "无法加载示例。请关闭后重试。",
+        "close": "关闭",
+        "missing": "请填写空白栏以获取报告。",
+        "credits": "获取此报告还差 {{amount}} 额度。",
+        "addCredits": "充值额度",
+        "newPrice": "此报告的价格现为 {{amount}}。如接受，请再次点击按钮。",
+        "noLevels": "{{country}}尚无此类现成报告。您可以自行选择来源。",
+        "loading": "正在加载来源和价格",
+        "loadFailed": "无法加载来源。",
+        "retry": "重试",
+        "latest": "最近的报告",
+        "more": "查看更多",
+        "open": "打开",
+        "records": "{{count}} 条记录",
+        "state": {
+            "ready": "已完成",
+            "missing": "部分数据缺失",
+            "checking": "查询中",
+            "waiting": "未开始",
+            "paused": "已暂停",
+            "stopped": "已停止",
+            "failed": "失败"
+        },
+        "list": {
+            "title": "批量查询：",
+            "text": "上传电子表格，为每一行获取此报告。",
+            "action": "上传名单"
+        },
+        "saved": {
+            "title": "已保存的查询：",
+            "one": "1 组可再次使用的来源。",
+            "text": "{{count}} 组可再次使用的来源。",
+            "action": "查看"
+        },
+        "design": {
+            "title": "报告样式：",
+            "ready": "{{count}} 种现成样式，可选择显示内容。",
+            "logo": "可添加您的徽标。",
+            "logoPrice": "添加徽标每份报告另收 {{price}}。",
+            "action": "查看样式"
+        },
+        "about": {
+            "co_citizen_basic": "民事登记处的姓名和证件",
+            "co_citizen_standard": "用于招聘或租赁：警方、法院、债务和医保",
+            "co_citizen_full": "用于合规：增加制裁名单、公职人员和新闻",
+            "co_vehicle_basic": "RUNT 官方登记信息",
+            "co_vehicle_standard": "罚款、事故、理赔和市场价值",
+            "co_vehicle_full": "标准版全部内容，另加历任车主",
+            "co_company_basic": "DIAN 登记的税号和法定名称",
+            "co_company_standard": "用于新供应商：开票情况和国家债务",
+            "co_company_full": "用于合规：增加三家监管机构",
+            "pe_citizen_basic": "RENIEC 登记的姓名和 DNI",
+            "pe_citizen_standard": "增加驾照和公职信息",
+            "pe_citizen_full": "用于合规：增加全球观察名单",
+            "pe_vehicle_basic": "SUNARP 登记信息",
+            "pe_vehicle_standard": "增加强制保险 (SOAT)",
+            "pe_vehicle_full": "增加年检和扣押令"
+        },
+        "items": {
+            "identity_core": "身份",
+            "identity": "身份",
+            "police_records": "警方记录",
+            "judicial_disciplinary": "法院和纪律处分记录",
+            "financial_risk": "国家债务人",
+            "labor_social": "医疗保险",
+            "compliance_local": "监狱记录、新闻和政府合同",
+            "pep_screening": "公职人员和新闻",
+            "politically_exposed": "公职",
+            "global_sanctions_core": "制裁名单：OFAC、联合国、欧盟、英国、国际刑警",
+            "global_watchlists": "制裁和通缉名单",
+            "global_enforcement_edd": "通缉和禁入名单",
+            "vehicle_registry": "车辆登记",
+            "traffic_fines": "车辆和车主的罚款",
+            "bogota_records": "波哥大：事故、罚款和税费",
+            "medellin_fines": "麦德林：罚款",
+            "claims_value": "理赔和市场价值",
+            "owner_history": "历任车主",
+            "company_registry": "税务登记",
+            "supplier_risk": "开票情况和虚假供应商",
+            "supervision": "监管机构",
+            "driver_profile": "驾照",
+            "insurance": "强制保险 (SOAT)",
+            "inspection_capture": "年检和扣押令",
+            "background": "背景和官方记录",
+            "watchlists_media": "观察名单和新闻",
+            "other": "其他来源"
+        }
     }
 }

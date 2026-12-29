@@ -16300,5 +16300,135 @@
             }
         },
         "footnote": "Precios de lista de pago por uso, en USD. Los de otros proveedores son precios publicados a diciembre de 2026."
+    },
+    "reportsStart": {
+        "title": "¿Qué quieres revisar?",
+        "kind": {
+            "citizen": "Persona",
+            "vehicle": "Vehículo",
+            "company": "Empresa"
+        },
+        "report": {
+            "citizen": "Reporte de persona",
+            "vehicle": "Reporte de vehículo",
+            "company": "Reporte de empresa"
+        },
+        "level": {
+            "basic": "Básico",
+            "standard": "Estándar",
+            "full": "Completo"
+        },
+        "howMuch": "Cuánto consultar",
+        "country": "País",
+        "document": {
+            "citizen": "Su documento",
+            "vehicle": "Documento del dueño",
+            "company": "Identificación tributaria",
+            "checkDigit": "Dígito de verificación"
+        },
+        "types": {
+            "CC": "Cédula de ciudadanía (CC)",
+            "CE": "Cédula de extranjería (CE)",
+            "PA": "Pasaporte (PA)",
+            "NIT": "NIT",
+            "PEP": "Permiso especial de permanencia (PEP)",
+            "PPT": "Permiso por protección temporal (PPT)"
+        },
+        "oneSource": "1 fuente",
+        "sources": "{{count}} fuentes",
+        "get": "Obtener el reporte por {{price}}",
+        "choose": "Elegir tú las fuentes",
+        "includes": "Qué incluye el reporte",
+        "sample": "Ver un ejemplo gratis",
+        "sampleTitle": "Reporte de ejemplo",
+        "sampleNote": "Los datos son inventados. No se cobra nada.",
+        "sampleLoading": "Preparando el ejemplo…",
+        "sampleFailed": "No se pudo cargar el ejemplo. Ciérralo e inténtalo de nuevo.",
+        "close": "Cerrar",
+        "missing": "Llena la casilla vacía para obtener el reporte.",
+        "credits": "Te faltan {{amount}} en créditos para este reporte.",
+        "addCredits": "Agregar créditos",
+        "newPrice": "El precio de este reporte ahora es {{amount}}. Pulsa el botón otra vez para aceptarlo.",
+        "noLevels": "Todavía no hay un reporte listo de este tipo en {{country}}. Puedes elegir tú las fuentes.",
+        "loading": "Cargando las fuentes y los precios",
+        "loadFailed": "No se pudieron cargar las fuentes.",
+        "retry": "Intentar de nuevo",
+        "latest": "Últimos reportes",
+        "more": "Ver más",
+        "open": "Abrir",
+        "records": "{{count}} registros",
+        "state": {
+            "ready": "Listo",
+            "missing": "Faltan datos",
+            "checking": "Consultando",
+            "waiting": "Sin iniciar",
+            "paused": "En pausa",
+            "stopped": "Detenido",
+            "failed": "Falló"
+        },
+        "list": {
+            "title": "Muchos a la vez:",
+            "text": "sube una hoja de cálculo y obtén este reporte para cada fila.",
+            "action": "Subir una lista"
+        },
+        "saved": {
+            "title": "Consultas guardadas:",
+            "one": "1 grupo de fuentes que puedes usar otra vez.",
+            "text": "{{count}} grupos de fuentes que puedes usar otra vez.",
+            "action": "Verlas"
+        },
+        "design": {
+            "title": "Diseño del reporte:",
+            "ready": "{{count}} listos para usar. Elige qué muestra.",
+            "logo": "Puedes agregar tu logo.",
+            "logoPrice": "Tu logo cuesta {{price}} más por reporte.",
+            "action": "Ver los diseños"
+        },
+        "about": {
+            "co_citizen_basic": "Nombre y cédula en la Registraduría",
+            "co_citizen_standard": "Para contratar o arrendar: policía, juzgados, deudas y salud",
+            "co_citizen_full": "Para cumplimiento: suma listas de sanciones, cargos públicos y noticias",
+            "co_vehicle_basic": "El registro oficial del RUNT",
+            "co_vehicle_standard": "Multas, accidentes, siniestros y valor comercial",
+            "co_vehicle_full": "Todo lo del Estándar, más los dueños anteriores",
+            "co_company_basic": "NIT y razón social en la DIAN",
+            "co_company_standard": "Para proveedores nuevos: facturación y deudas con el Estado",
+            "co_company_full": "Para cumplimiento: suma tres superintendencias",
+            "pe_citizen_basic": "Nombre y DNI en RENIEC",
+            "pe_citizen_standard": "Suma la licencia de conducir y los cargos públicos",
+            "pe_citizen_full": "Para cumplimiento: suma listas globales",
+            "pe_vehicle_basic": "El registro de SUNARP",
+            "pe_vehicle_standard": "Suma el seguro obligatorio (SOAT)",
+            "pe_vehicle_full": "Suma la revisión técnica y las órdenes de captura"
+        },
+        "items": {
+            "identity_core": "Identidad",
+            "identity": "Identidad",
+            "police_records": "Antecedentes de policía",
+            "judicial_disciplinary": "Procesos judiciales y disciplinarios",
+            "financial_risk": "Deudores del Estado",
+            "labor_social": "Afiliación en salud",
+            "compliance_local": "Cárcel, noticias y contratos con el Estado",
+            "pep_screening": "Cargos públicos y noticias",
+            "politically_exposed": "Cargos públicos",
+            "global_sanctions_core": "Listas de sanciones: OFAC, ONU, UE, Reino Unido, Interpol",
+            "global_watchlists": "Listas de sanciones y más buscados",
+            "global_enforcement_edd": "Listas de más buscados e inhabilitados",
+            "vehicle_registry": "Datos del vehículo",
+            "traffic_fines": "Multas del vehículo y su dueño",
+            "bogota_records": "Bogotá: accidentes, multas e impuestos",
+            "medellin_fines": "Medellín: multas",
+            "claims_value": "Siniestros y valor comercial",
+            "owner_history": "Dueños anteriores",
+            "company_registry": "Registro tributario",
+            "supplier_risk": "Facturación y proveedores ficticios",
+            "supervision": "Superintendencias",
+            "driver_profile": "Licencia de conducir",
+            "insurance": "Seguro obligatorio (SOAT)",
+            "inspection_capture": "Revisión técnica y órdenes de captura",
+            "background": "Antecedentes y registros oficiales",
+            "watchlists_media": "Listas de control y noticias",
+            "other": "Otras fuentes"
+        }
     }
 }
