@@ -6537,6 +6537,11 @@
             "channelsSubtitle": "사용자가 로그인할 때 사용할 수 있는 인증 방법입니다.",
             "integrationsTitle": "로그인 후",
             "integrationsSubtitle": "로그인 성공 후 사용자가 리디렉션되는 위치입니다.",
+            "oldRedirect": {
+                "title": "이 프로젝트에 예전에 저장된 주소가 있습니다",
+                "body": "로그인에는 사용되지 않습니다. 사용하기 전에 아직 본인의 주소인지 확인하세요. 로그인한 사람은 로그인 토큰과 함께 이 주소로 이동합니다.",
+                "use": "이 주소 사용"
+            },
             "securityTitle": "데이터베이스 연결",
             "securitySubtitle": "Smart Access가 액세스를 허용하기 전에 사용자 신원을 확인하는 방법입니다.",
             "previewTitle": "로그인 미리 보기",

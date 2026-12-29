@@ -90,6 +90,10 @@ const hasAnyProtectionEnabled = (prot?: SmartAccessAuthProtectionConfig | null):
     return Object.values(prot.policies).some((pol) => pol?.action && pol.action !== 'off');
 };
 
+/** An address saved in the old place that sign-in ignores, or '' when there is nothing for the owner to confirm. */
+export const unusedOldRedirectUrl = (flow: AccessProjectFlow | null | undefined): string =>
+    `${flow?.integrations?.redirectUrl ?? ''}`.trim() ? '' : `${flow?.redirectUrl ?? ''}`.trim();
+
 export const evaluateSmartAccessReadiness = ({
     project,
     flow,

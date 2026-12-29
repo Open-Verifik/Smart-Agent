@@ -6537,6 +6537,11 @@
             "channelsSubtitle": "用户可用于登录的身份验证方式。",
             "integrationsTitle": "登录后",
             "integrationsSubtitle": "登录成功后用户将被重定向到的地址。",
+            "oldRedirect": {
+                "title": "此项目有一个以前保存的地址",
+                "body": "登录时不会使用它。使用前请确认它仍属于您：用户登录后会带着登录令牌前往该地址。",
+                "use": "使用此地址"
+            },
             "securityTitle": "连接数据库",
             "securitySubtitle": "Smart Access 在授予访问前如何核验用户身份。",
             "previewTitle": "登录预览",
