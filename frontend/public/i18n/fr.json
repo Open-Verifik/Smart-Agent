@@ -6534,6 +6534,11 @@
             "channelsSubtitle": "Authentication methods your users can use to sign in.",
             "integrationsTitle": "Post-login",
             "integrationsSubtitle": "Where users are redirected after a successful login.",
+            "oldRedirect": {
+                "title": "Ce projet a une ancienne adresse enregistrée",
+                "body": "La connexion ne l'utilise pas. Vérifiez qu'elle vous appartient toujours avant de l'utiliser : les personnes y arrivent après la connexion, avec leur jeton de connexion.",
+                "use": "Utiliser cette adresse"
+            },
             "securityTitle": "Connect database",
             "securitySubtitle": "How Smart Access verifies a user's identity before granting access.",
             "previewTitle": "Sign-in preview",

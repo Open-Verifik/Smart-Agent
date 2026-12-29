@@ -6844,6 +6844,11 @@
             "channelsSubtitle": "Métodos de autenticación disponibles para tus usuarios.",
             "integrationsTitle": "Después del acceso",
             "integrationsSubtitle": "A dónde se redirige al usuario después de un inicio de sesión exitoso.",
+            "oldRedirect": {
+                "title": "Este proyecto tiene una dirección guardada de antes",
+                "body": "El inicio de sesión no la usa. Comprueba que sigue siendo tuya antes de usarla: las personas llegan ahí después de iniciar sesión, junto con su token de inicio de sesión.",
+                "use": "Usar esta dirección"
+            },
             "securityTitle": "Conectar base de datos",
             "securitySubtitle": "Cómo Smart Access verifica la identidad del usuario antes de dar acceso.",
             "previewTitle": "Vista previa del acceso",

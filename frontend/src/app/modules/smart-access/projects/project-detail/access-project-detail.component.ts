@@ -55,6 +55,7 @@ import {
     SmartAccessDetailTab,
     countActiveLoginMethods,
     evaluateSmartAccessReadiness,
+    unusedOldRedirectUrl,
     isValidDetailTab,
     resolveDetailTabForFragment,
 } from './smart-access-project-readiness.util';
@@ -351,6 +352,8 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
         const i = this.flow()?.integrations ?? {};
         return { redirectUrl: i.redirectUrl ?? '', webhook: i.webhook ?? null };
     });
+
+    oldRedirectUrl = computed(() => unusedOldRedirectUrl(this.flow()));
 
     testCallbackUrl = computed(() => {
         if (typeof window !== 'undefined' && window.location?.origin) {
@@ -923,6 +926,13 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
         this.redirectUrlError.set(false);
         this.redirectUrlDraft.set(this.integrationsPreview().redirectUrl || '');
         this.editingRedirectUrl.set(nextOpen);
+    }
+
+    /** The form stays open with the address in it when it can't be saved. */
+    useOldRedirectUrl(): void {
+        this.redirectUrlDraft.set(this.oldRedirectUrl());
+        this.editingRedirectUrl.set(true);
+        this.savePostLoginRedirectUrl();
     }
 
     useTestCallbackForRedirect(saveImmediately = false): void {

@@ -1733,6 +1733,21 @@
                                             </button>
                                         </div>
                                     }
+                                    @if (oldRedirectUrl(); as oldUrl) {
+                                        <div class="mt-2 flex flex-col items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-100">
+                                            <p class="font-semibold">{{ t('smartAccessProjects.detail.oldRedirect.title') }}</p>
+                                            <p class="break-all font-mono">{{ oldUrl }}</p>
+                                            <p>{{ t('smartAccessProjects.detail.oldRedirect.body') }}</p>
+                                            <button
+                                                type="button"
+                                                class="rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-[11px] font-medium text-amber-900 hover:bg-amber-100 dark:border-amber-600 dark:bg-gray-900 dark:text-amber-100 dark:hover:bg-gray-800"
+                                                [disabled]="redirectSaving()"
+                                                (click)="useOldRedirectUrl()"
+                                            >
+                                                {{ t('smartAccessProjects.detail.oldRedirect.use') }}
+                                            </button>
+                                        </div>
+                                    }
                                 </div>
                                 <div class="flex flex-col gap-1 rounded-xl bg-stone-50 px-3 py-2 dark:bg-gray-900/40">
                                     <span class="text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
