@@ -6116,7 +6116,8 @@
                 "backgroundNotRun": "The background check has no result, so the sign-up could not complete on its own.",
                 "backgroundIncomplete": "Only {{answered}} of {{total}} background sources answered, so the sign-up could not complete on its own.",
                 "backgroundRecordsFound": "The background check found records.",
-                "notRecorded": "No reason was saved with this record. Look through each step before you decide."
+                "notRecorded": "No reason was saved with this record. Look through each step before you decide.",
+                "listHit": "The name may be on an international list. Those lists are searched by name only, so it can be someone else."
             },
             "overrideStatus": "Override status",
             "triage": {
@@ -6447,6 +6448,137 @@
                 "backgroundHit": "Background hit",
                 "manualReview": "Manual review",
                 "redFlags": "{{count}} flag(s)"
+            }
+        },
+        "review": {
+            "undo": "Undo",
+            "approve": "Approve",
+            "decline": "Decline",
+            "askNewPhoto": "Ask for a new photo",
+            "undoHint": "You can undo for 10 seconds",
+            "otherResult": "Add a note or choose another result",
+            "approvedHere": "You approved this sign-up",
+            "declinedHere": "You declined this sign-up",
+            "backToQueue": "Back to the review queue",
+            "backToRecords": "Back to the records",
+            "backToDecision": "Back to the decision",
+            "sent": "Sent {{when}}",
+            "sealsCount": "{{done}} of {{total}} seals are in place.",
+            "faceMatches": "The face matches the photo on the ID ({{score}}%).",
+            "seeEverything": "See every check",
+            "seeBackground": "See what each source answered",
+            "queue": "{{current}} of {{total}} waiting for you",
+            "onlyOne": "Only this needs a look. Everything else passed.",
+            "also": "Look at this too:",
+            "noReason": "No reason was saved. Look through every check before you decide.",
+            "field": "Field",
+            "typed": "Typed on the form",
+            "read": "Read from the ID",
+            "typedShort": "Form",
+            "readShort": "ID",
+            "notAsked": "Not asked",
+            "notRead": "Not read",
+            "registry": "The official registry says",
+            "fields": {
+                "name": "Name",
+                "documentNumber": "ID number",
+                "dateOfBirth": "Date of birth"
+            },
+            "seal": {
+                "email": "Email",
+                "phone": "Phone",
+                "document": "ID",
+                "face": "Face",
+                "name": "Name",
+                "background": "Records",
+                "passed": "Passed",
+                "open": "Needs a look"
+            },
+            "photo": {
+                "selfie": "Selfie",
+                "portrait": "Photo on the ID",
+                "front": "Front of the ID",
+                "back": "Back of the ID",
+                "enlargeSelfie": "Enlarge the selfie",
+                "selfieNotStored": "The selfie is no longer here: this project doesn’t keep it for long.",
+                "documentNotStored": "The ID photo is no longer here: this project doesn’t keep it for long."
+            },
+            "toast": {
+                "approved": "{{name}} is approved",
+                "declined": "{{name}} is declined",
+                "failed": "The decision for {{name}} wasn’t saved. This sign-up is still waiting.",
+                "open": "Open",
+                "close": "Close"
+            },
+            "headline": {
+                "listHit": "The name may be on an international list",
+                "backgroundRecordsFound": "The background check found records",
+                "livenessFailed": "We aren’t sure a real person took the selfie",
+                "faceCompareFailed": "The selfie doesn’t look like the photo on the ID",
+                "typedNameMismatch": "The name on the form isn’t the name on the ID",
+                "nameDiffers": "The name on the form isn’t the same as on the ID",
+                "namesMismatch": "The name doesn’t match the official registry",
+                "compareNoDocumentFace": "We couldn’t read the face on the ID",
+                "compareNotRun": "The selfie wasn’t compared with the ID",
+                "documentUnverified": "The ID couldn’t be checked automatically",
+                "documentCategoryUnknown": "We don’t know what kind of document this is",
+                "validationTimeout": "The ID check took too long and stopped",
+                "generic": "The ID needs a look",
+                "documentCopy": "The ID photo may show a copy or a screen",
+                "backgroundIncomplete": "The background check isn’t complete",
+                "backgroundNotRun": "The background check has no result",
+                "numberDiffers": "The ID number on the form isn’t the one on the ID",
+                "birthDiffers": "The date of birth on the form isn’t the one on the ID",
+                "manualReviewRequested": "Someone asked for a person to decide",
+                "staleThreshold": "The face match used an older minimum",
+                "notRecorded": "This sign-up is waiting for your decision"
+            },
+            "reason": {
+                "listHit": "Possible match by name on an international list",
+                "backgroundRecordsFound": "The background check found records",
+                "livenessFailed": "Real person check {{score}}%, needs {{threshold}}%",
+                "faceCompareFailed": "Face match {{score}}%, needs {{threshold}}%",
+                "typedNameMismatch": "The name on the form belongs to someone else",
+                "nameDiffers": "The name on the form isn’t the same as on the ID",
+                "namesMismatch": "Name match {{score}}%, needs 80%",
+                "compareNoDocumentFace": "No face could be read from the ID",
+                "compareNotRun": "The faces were never compared",
+                "documentUnverified": "The ID couldn’t be checked automatically",
+                "documentCategoryUnknown": "The kind of document is unknown",
+                "validationTimeout": "The ID check took too long and stopped",
+                "generic": "Saved reason: {{reason}}",
+                "documentCopy": "The ID photo may show a copy or a screen",
+                "backgroundIncomplete": "{{answered}} of {{total}} background sources answered",
+                "backgroundNotRun": "The background check has no result",
+                "numberDiffers": "The ID number is different",
+                "birthDiffers": "The date of birth is different",
+                "manualReviewRequested": "A manual review was requested",
+                "staleThreshold": "Face minimum was {{stored}}%, now it is {{configured}}%",
+                "notRecorded": "No reason was saved with this sign-up"
+            },
+            "newPhoto": {
+                "title": "Ask for a new photo",
+                "explain": "{{name}} gets a link that works for 48 hours. The photos you ask for again are removed from this sign-up.",
+                "document": {
+                    "title": "ID and selfie",
+                    "text": "The person takes both again, because the selfie is compared with the ID."
+                },
+                "liveness": {
+                    "title": "Only the selfie",
+                    "text": "The ID photo stays as it is."
+                },
+                "sendEmail": "Send the link to {{email}}",
+                "sending": "Sending…",
+                "copyLink": "Copy the link and send it myself",
+                "cancel": "Cancel",
+                "close": "Close",
+                "failed": "Nothing was changed. The new photo couldn’t be asked for. Try again.",
+                "linkFailed": "The sign-up is open for new photos, but the link wasn’t sent. Try again or copy it.",
+                "copyByHand": "Copy this link by hand: the browser didn’t let us do it.",
+                "done": {
+                    "email": "{{name}} was asked for new photos by email",
+                    "link": "The link for {{name}} is copied. Send it to ask for the new photos."
+                }
             }
         }
     },
@@ -15300,7 +15432,8 @@
             "backgroundNotRun": "Background check has no result",
             "backgroundIncomplete": "Background check: {{answered}} of {{total}} answered",
             "backgroundRecordsFound": "Background check found records",
-            "notRecorded": "No reason saved"
+            "notRecorded": "No reason saved",
+            "listHit": "Possible match on an international list"
         }
     },
     "pricingPage": {

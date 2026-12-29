@@ -1,9 +1,47 @@
-<div class="flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
+<div
+    class="flex min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950"
+    [class.min-h-screen]="!reviewing() && !openingNext()"
+>
+    @if (reviewing()) {
+        @if (record(); as r) {
+            <record-review
+                [record]="r"
+                [name]="displayName(r)"
+                [projectName]="project()?.name || ''"
+                [photos]="reviewPhotos()"
+                [queue]="reviewQueuePlace()"
+                [fromQueue]="fromReviewQueue()"
+                (back)="goBack()"
+                (previous)="goToQueueItem(prevQueueItem())"
+                (next)="goToQueueItem(nextQueueItem())"
+                (seeEverything)="openEverything()"
+                (openPhoto)="openLightbox($event.src, $event.labelKey)"
+                (approve)="decide('COMPLETED')"
+                (decline)="decide('FAILED')"
+                (askNewPhoto)="askNewPhoto()"
+                (otherResult)="openResolveDialog()"
+            />
+        }
+    } @else if (openingNext()) {
+        <div class="flex flex-auto items-center justify-center py-20">
+            <mat-spinner diameter="40"></mat-spinner>
+        </div>
+    } @else {
     <!-- Clean Command Header -->
     <header
         class="border-b border-zinc-200/80 bg-white px-5 py-4 dark:border-zinc-800 dark:bg-zinc-950 md:px-7 md:py-5"
     >
         <div class="mx-auto max-w-[1440px]">
+            @if (awaitsDecision()) {
+                <button
+                    type="button"
+                    class="mb-3 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#2440ff] px-4 text-sm font-semibold text-white hover:bg-[#1a30c9]"
+                    (click)="backToDecision()"
+                >
+                    <mat-icon class="icon-size-4 !text-white">arrow_back</mat-icon>
+                    {{ 'smartEnrollProjects.review.backToDecision' | transloco }}
+                </button>
+            }
             @if (fromReviewQueue()) {
                 <div
                     class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-900"
@@ -2656,6 +2694,18 @@
             }
         </div>
     </main>
+    @if (awaitsDecision()) {
+        @if (record(); as r) {
+            <review-decision-bar
+                [recordId]="r._id"
+                (approve)="decide('COMPLETED')"
+                (decline)="decide('FAILED')"
+                (askNewPhoto)="askNewPhoto()"
+                (otherResult)="openResolveDialog()"
+            />
+        }
+    }
+    }
 
     <!-- Native Modal <dialog> Image Lightbox (Modern Web Guidance `dialog`) -->
     <dialog

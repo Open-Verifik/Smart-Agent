@@ -1,0 +1,36 @@
+@if (decided(); as decision) {
+    <p class="note note--decided">
+        {{
+            (decision.status === 'COMPLETED'
+                ? 'smartEnrollProjects.review.approvedHere'
+                : 'smartEnrollProjects.review.declinedHere'
+            ) | transloco
+        }}
+    </p>
+    @if (canUndo()) {
+        <button type="button" class="btn" (click)="undo()">{{ 'smartEnrollProjects.review.undo' | transloco }}</button>
+    }
+} @else {
+    <ng-container *hasStaffPermission="'smartEnrollRecords.approve'">
+        <button type="button" class="btn btn--main" (click)="approve.emit()">
+            {{ 'smartEnrollProjects.review.approve' | transloco }}
+        </button>
+        <button type="button" class="btn" (click)="decline.emit()">
+            {{ 'smartEnrollProjects.review.decline' | transloco }}
+        </button>
+    </ng-container>
+    <button
+        *hasStaffPermission="'smartEnrollRecords.update'"
+        type="button"
+        class="btn btn--wide"
+        (click)="askNewPhoto.emit()"
+    >
+        {{ 'smartEnrollProjects.review.askNewPhoto' | transloco }}
+    </button>
+    <div class="note" *hasStaffPermission="'smartEnrollRecords.approve'">
+        <span>{{ 'smartEnrollProjects.review.undoHint' | transloco }}</span>
+        <button type="button" class="link" (click)="otherResult.emit()">
+            {{ 'smartEnrollProjects.review.otherResult' | transloco }}
+        </button>
+    </div>
+}

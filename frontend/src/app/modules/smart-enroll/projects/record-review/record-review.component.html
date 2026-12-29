@@ -1,0 +1,207 @@
+@let r = review();
+
+<div class="screen">
+    <aside class="blue">
+        <button type="button" class="back" (click)="back.emit()">
+            <mat-icon class="icon-size-5">arrow_back</mat-icon>
+            {{
+                (fromQueue() ? 'smartEnrollProjects.review.backToQueue' : 'smartEnrollProjects.review.backToRecords')
+                    | transloco
+            }}
+        </button>
+
+        <div class="pass">
+            @if (projectName()) {
+                <p class="pass__project">{{ projectName() }}</p>
+            }
+            <div class="pass__person">
+                @if (photos().selfie; as selfie) {
+                    <button
+                        type="button"
+                        class="pass__photo"
+                        [attr.aria-label]="'smartEnrollProjects.review.photo.enlargeSelfie' | transloco"
+                        (click)="openPhoto.emit({ src: selfie, labelKey: 'smartEnrollProjects.review.photo.selfie' })"
+                    >
+                        <img [src]="selfie" alt="" />
+                    </button>
+                }
+                <div class="pass__who">
+                    <p class="pass__name">{{ name() }}</p>
+                    @if (sent(); as when) {
+                        <p class="pass__sent">{{ 'smartEnrollProjects.review.sent' | transloco: { when } }}</p>
+                    }
+                </div>
+            </div>
+            @if (r.seals.length) {
+                <ul class="seals" [style.--seals]="r.seals.length > 5 ? 3 : r.seals.length">
+                    @for (seal of r.seals; track seal.key) {
+                        <li [class.seal--open]="!seal.ok">
+                            <svg viewBox="-2 -2 52 52" aria-hidden="true">
+                                @if (seal.ok) {
+                                    <path class="seal__shape" [attr.d]="sealPath" />
+                                    <path class="seal__check" d="M16 25l6 6 11-13" />
+                                } @else {
+                                    <circle class="seal__ring" cx="24" cy="24" r="21" />
+                                    <path class="seal__mark" d="M24 14v13M24 33.5v.5" />
+                                }
+                            </svg>
+                            <span>{{ 'smartEnrollProjects.review.seal.' + seal.key | transloco }}</span>
+                            <span class="sr-only">{{
+                                (seal.ok ? 'smartEnrollProjects.review.seal.passed' : 'smartEnrollProjects.review.seal.open')
+                                    | transloco
+                            }}</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+
+        <div class="blue__text">
+            @if (r.seals.length) {
+                <p>
+                    <b>{{
+                        'smartEnrollProjects.review.sealsCount'
+                            | transloco: { done: sealsInPlace(), total: r.seals.length }
+                    }}</b>
+                </p>
+            }
+            @if (r.facePercent !== null) {
+                <p>{{ 'smartEnrollProjects.review.faceMatches' | transloco: { score: r.facePercent } }}</p>
+            }
+            <button type="button" class="blue__link" (click)="seeEverything.emit()">
+                {{ 'smartEnrollProjects.review.seeEverything' | transloco }}
+            </button>
+        </div>
+    </aside>
+
+    <section class="paper">
+        <div class="paper__body">
+            @if (queue(); as place) {
+                <div class="queue">
+                    <span>{{
+                        'smartEnrollProjects.review.queue' | transloco: { current: place.current, total: place.total }
+                    }}</span>
+                    <span class="queue__steps">
+                        <button type="button" [disabled]="!place.hasPrevious" (click)="previous.emit()">
+                            <mat-icon class="icon-size-5">chevron_left</mat-icon>
+                            {{ 'reviewQueue.bar.prev' | transloco }}
+                        </button>
+                        <button type="button" [disabled]="!place.hasNext" (click)="next.emit()">
+                            {{ 'reviewQueue.bar.next' | transloco }}
+                            <mat-icon class="icon-size-5">chevron_right</mat-icon>
+                        </button>
+                    </span>
+                </div>
+            }
+
+            <h1>{{ 'smartEnrollProjects.review.headline.' + r.main.id | transloco }}</h1>
+
+            @if (r.main.params) {
+                <p class="lead">{{ reasonKey(r.main) | transloco: r.main.params }}</p>
+            }
+            @if (r.onlyOne) {
+                <p class="lead">{{ 'smartEnrollProjects.review.onlyOne' | transloco }}</p>
+            } @else if (r.others.length) {
+                <div class="also">
+                    <p>{{ 'smartEnrollProjects.review.also' | transloco }}</p>
+                    <ul>
+                        @for (reason of r.others; track reason.id) {
+                            <li>{{ reasonKey(reason) | transloco: reason.params }}</li>
+                        }
+                    </ul>
+                </div>
+            }
+            @if (r.noReason) {
+                <p class="lead">{{ 'smartEnrollProjects.review.noReason' | transloco }}</p>
+            }
+
+            <div class="proof" [class.proof--photos-only]="!r.showRows">
+                @if (r.showRows) {
+                    <div class="proof__fields">
+                        <table class="fields">
+                            <thead>
+                                <tr>
+                                    <th scope="col"><span class="sr-only">{{ 'smartEnrollProjects.review.field' | transloco }}</span></th>
+                                    <th scope="col">{{ 'smartEnrollProjects.review.typed' | transloco }}</th>
+                                    <th scope="col">{{ 'smartEnrollProjects.review.read' | transloco }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (row of r.rows; track row.key) {
+                                    <tr>
+                                        <th scope="row">{{ 'smartEnrollProjects.review.fields.' + row.key | transloco }}</th>
+                                        <td [class.whole]="row.key !== 'name'" [attr.data-label]="'smartEnrollProjects.review.typedShort' | transloco">
+                                            <span>
+                                                @for (word of row.typed; track $index) {
+                                                    @if (word.differs) {<mark>{{ word.text }}</mark>} @else {{{ word.text }}}{{ ' ' }}
+                                                } @empty {
+                                                    <i>{{ 'smartEnrollProjects.review.notAsked' | transloco }}</i>
+                                                }
+                                            </span>
+                                        </td>
+                                        <td [class.whole]="row.key !== 'name'" [attr.data-label]="'smartEnrollProjects.review.readShort' | transloco">
+                                            <span>
+                                                @for (word of row.read; track $index) {
+                                                    @if (word.differs) {<mark>{{ word.text }}</mark>} @else {{{ word.text }}}{{ ' ' }}
+                                                } @empty {
+                                                    <i>{{ 'smartEnrollProjects.review.notRead' | transloco }}</i>
+                                                }
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        @if (r.registryName; as registry) {
+                            <p class="registry">
+                                {{ 'smartEnrollProjects.review.registry' | transloco }}
+                                <b>
+                                    @for (word of registry; track $index) {
+                                        @if (word.differs) {<mark>{{ word.text }}</mark>} @else {{{ word.text }}}{{ ' ' }}
+                                    }
+                                </b>
+                            </p>
+                        }
+                    </div>
+                }
+
+                @if (shownPhotos().length || missingPhotoKey()) {
+                    <div class="photos">
+                        @for (photo of shownPhotos(); track photo.labelKey) {
+                            <button
+                                type="button"
+                                class="photo"
+                                [class.photo--portrait]="photo.portrait"
+                                (click)="openPhoto.emit({ src: photo.src, labelKey: photo.labelKey })"
+                            >
+                                <img [src]="photo.src" alt="" />
+                                <span>{{ photo.labelKey | transloco }}</span>
+                            </button>
+                        }
+                        @if (missingPhotoKey(); as key) {
+                            <p class="photos__missing">{{ key | transloco }}</p>
+                        }
+                    </div>
+                }
+            </div>
+
+            @if (r.topic === 'background') {
+                <button type="button" class="more" (click)="seeEverything.emit()">
+                    {{ 'smartEnrollProjects.review.seeBackground' | transloco }}
+                </button>
+            } @else {
+                <button type="button" class="more more--phone" (click)="seeEverything.emit()">
+                    {{ 'smartEnrollProjects.review.seeEverything' | transloco }}
+                </button>
+            }
+        </div>
+
+        <review-decision-bar
+            [recordId]="record()._id"
+            (approve)="approve.emit()"
+            (decline)="decline.emit()"
+            (askNewPhoto)="askNewPhoto.emit()"
+            (otherResult)="otherResult.emit()"
+        />
+    </section>
+</div>

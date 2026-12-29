@@ -17,6 +17,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { StaffPermissionService } from 'app/core/permissions';
 import { environment } from 'environments/environment';
 import { Observable, Subject, catchError, forkJoin, map, of, switchMap, takeUntil } from 'rxjs';
+import { ReviewDecisionService } from '../projects/record-review/review-decision.service';
 import {
     REVIEW_QUEUE_POPULATE_SELECTS,
     buildQueueReasons,
@@ -91,6 +92,7 @@ export class SmartEnrollReviewQueueComponent implements OnInit, OnDestroy {
     private readonly _router = inject(Router);
     private readonly _transloco = inject(TranslocoService);
     private readonly _cdr = inject(ChangeDetectorRef);
+    private readonly _decisions = inject(ReviewDecisionService);
     private readonly _destroy$ = new Subject<void>();
 
     loading = false;
@@ -110,6 +112,9 @@ export class SmartEnrollReviewQueueComponent implements OnInit, OnDestroy {
             this.selectedIndex = 0;
             this._cdr.markForCheck();
         });
+        this._decisions.saved$
+            .pipe(takeUntil(this._destroy$))
+            .subscribe(({ recordId }) => this._removeDecided(recordId));
         this.loadQueue();
     }
 
@@ -160,22 +165,51 @@ export class SmartEnrollReviewQueueComponent implements OnInit, OnDestroy {
     }
 
     get counts() {
-        const { kyc, ticket } = this._sources;
+        const { ticket } = this._sources;
+        const decided = this._decidedItems;
+        const kyc = Math.max(0, (this._sources.kyc?.total ?? 0) - decided.length);
+        const kycOverdue = Math.max(
+            0,
+            (this._sources.kyc?.overdue ?? 0) - decided.filter((item) => item.sla === 'breach').length
+        );
         return {
-            all: (kyc?.total ?? 0) + (ticket?.total ?? 0),
-            slaRisk: (kyc?.overdue ?? 0) + (ticket?.overdue ?? 0),
-            kyc: kyc?.total ?? 0,
+            all: kyc + (ticket?.total ?? 0),
+            slaRisk: kycOverdue + (ticket?.overdue ?? 0),
+            kyc,
             ticket: ticket?.total ?? 0,
         };
     }
 
+    /** Loaded sign-ups that are decided and still count as pending on the server. */
+    private get _decidedItems(): SmartAgentReviewItem[] {
+        const decided = this._decisions.decidedIds();
+        return this.items.filter((item) => item.type === 'kyc' && decided.has(item.id.slice(4)));
+    }
+
+    private _removeDecided(recordId: string): void {
+        const item = this.items.find(({ id }) => id === `kyc-${recordId}`);
+        const kyc = this._sources.kyc;
+        if (!item || !kyc) return;
+
+        this.items = this.items.filter((other) => other !== item);
+        this._sources.kyc = {
+            ...kyc,
+            total: Math.max(0, kyc.total - 1),
+            overdue: Math.max(0, kyc.overdue - (item.sla === 'breach' ? 1 : 0)),
+        };
+        this._cdr.markForCheck();
+    }
+
     /** Cases the current filters could show if everything were loaded. */
     get visibleTotal(): number {
-        const sources = this._visibleSources.map((source) => this._sources[source]);
-        return sources.reduce(
-            (sum, state) => sum + ((this.onlySlaRisk ? state?.overdue : state?.total) ?? 0),
-            0
-        );
+        const { kyc, ticket } = this._sources;
+        const loaded = this._visibleSources;
+        const count = (source: QueueSource, state?: QueueSourceState) =>
+            (loaded.includes(source) && (this.onlySlaRisk ? state?.overdue : state?.total)) || 0;
+        const decided = loaded.includes('kyc')
+            ? this._decidedItems.filter((item) => !this.onlySlaRisk || item.sla === 'breach').length
+            : 0;
+        return Math.max(0, count('kyc', kyc) - decided) + count('ticket', ticket);
     }
 
     get hasMore(): boolean {
@@ -202,7 +236,10 @@ export class SmartEnrollReviewQueueComponent implements OnInit, OnDestroy {
 
     get filteredItems(): SmartAgentReviewItem[] {
         const term = this.searchControl.value.trim().toLowerCase();
+        const decided = this._decisions.decidedIds();
         return this.items.filter((item) => {
+            // Decided a moment ago: it comes back only if the reviewer takes the decision back.
+            if (item.type === 'kyc' && decided.has(item.id.slice(4))) return false;
             if (this.activeType !== 'all' && item.type !== this.activeType) {
                 return false;
             }
