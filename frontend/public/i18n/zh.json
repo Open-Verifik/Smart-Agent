@@ -14424,6 +14424,10 @@
                 "paperAnother": {
                     "title": "{{paper}}属于另一家公司",
                     "text": "我们读取到的内容：{{said}}。"
+                },
+                "paperUnread": {
+                    "title": "无法读取：{{paper}}",
+                    "text": "请打开文件，确认它属于这家公司。"
                 }
             },
             "passed": {

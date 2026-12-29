@@ -75,6 +75,22 @@ describe('company review', () => {
         expect(ids(withRead({ legalName: 'Tostadora Luna Clara', taxId: '900.123.456-1' }))).toEqual([]);
     });
 
+    it('asks the reviewer to open a paper that nobody has read, until one is approved', () => {
+        const [good] = file().documents;
+        const unread = { ...good, ocrData: { fields: [], legalName: '', taxId: '' } };
+
+        expect(ids(file({ documents: [unread] }))).toEqual(['paperUnread']);
+        expect(ids(file({ documents: [{ ...unread, ocrData: undefined }] }))).toEqual(['paperUnread']);
+        expect(ids(file({ documents: [{ ...unread, status: 'VERIFIED' }] }))).toEqual([]);
+    });
+
+    it('gives the reason for a missing paper only when the company wrote one', () => {
+        const without = (reason: string) => ids(file({ review: { missingPapers: [{ documentType: 'RUT_CO', reason }] } }));
+
+        expect(without('It is being renewed')).toEqual(['paperWithout']);
+        expect(without('')).toEqual(['paperWithoutReason']);
+    });
+
     it('compares who signs with the name read on the paper', () => {
         const [good] = file().documents;
         const withSigner = (value: string) =>
