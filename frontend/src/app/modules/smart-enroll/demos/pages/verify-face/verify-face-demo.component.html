@@ -29,21 +29,17 @@
                     >
                         <div class="space-y-5">
                             <div>
-                                <label class="mb-2 block text-xs font-semibold text-stone-800 dark:text-stone-200" for="verify-person-id">
-                                    {{ 'smartEnrollDemos.verifyFace.personIdLabel' | transloco }}
+                                <label class="mb-2 block text-xs font-semibold text-stone-800 dark:text-stone-200" id="verify-person-label">
+                                    {{ 'smartEnrollDemos.updatePerson.personLabel' | transloco }}
                                     <span class="text-red-600 dark:text-red-400" aria-hidden="true">{{ 'smartEnrollDemos.common.requiredStar' | transloco }}</span>
                                 </label>
-                                <input
-                                    id="verify-person-id"
-                                    type="text"
-                                    required
-                                    [(ngModel)]="personId"
-                                    name="personId"
-                                    autocorrect="off"
-                                    autocapitalize="none"
-                                    spellcheck="false"
-                                    [placeholder]="'smartEnrollDemos.verifyFace.personPlaceholder' | transloco"
-                                    class="demo-input"
+                                <app-person-single-select
+                                    labelId="verify-person-label"
+                                    [items]="personRows"
+                                    [selectedId]="personId"
+                                    (selectedIdChange)="personId = $event"
+                                    [loading]="personsLoading"
+                                    [error]="personsError"
                                 />
                             </div>
 
