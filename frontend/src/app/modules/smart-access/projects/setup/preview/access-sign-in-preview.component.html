@@ -70,6 +70,22 @@
             </div>
         </div>
 
+        @if (isDoor) {
+            <div
+                class="flex min-h-0 flex-1 overflow-auto border-t border-stone-200 dark:border-gray-700"
+                [class.mx-auto]="deviceType === 'mobile'"
+                [class.w-80]="deviceType === 'mobile'"
+                [class.max-w-full]="deviceType === 'mobile'"
+            >
+                <access-door-preview
+                    [app]="appName"
+                    [color]="effectiveBranding.buttonColor"
+                    [isWide]="deviceType === 'desktop'"
+                    [logo]="effectiveBranding.logo || ''"
+                    [ways]="doorWays"
+                ></access-door-preview>
+            </div>
+        } @else {
         <!-- Preview canvas -->
         <div
             class="relative flex min-h-0 flex-1 flex-col items-stretch overflow-auto border-t border-stone-200 transition-colors duration-200 dark:border-gray-700"
@@ -446,6 +462,7 @@
                 </div>
             </ng-template>
         </div>
+        }
     </ng-template>
 
     @if (isFullscreen) {

@@ -30,6 +30,14 @@ describe('smart-access-setup-draft.util display helpers', () => {
         expect(safeLoginSettings({ humanIdBilling: 'free' })['humanIdBilling']).toBe('active_user');
     });
 
+    it('keeps the sign-in page settings and leaves out the ones never chosen', () => {
+        const chosen = { neutralSignInMessages: false, rememberLastSignIn: false, signInDesign: 'door' };
+
+        expect(safeLoginSettings(chosen)).toMatchObject(chosen);
+        for (const key of Object.keys(chosen)) expect(safeLoginSettings({})).not.toHaveProperty(key);
+        expect(safeLoginSettings({ signInDesign: 'window' })).not.toHaveProperty('signInDesign');
+    });
+
     it('preserves allowDirectHumanIdInput and allowPasskeys in safeLoginSettings', () => {
         const res = safeLoginSettings({
             allowDirectHumanIdInput: true,

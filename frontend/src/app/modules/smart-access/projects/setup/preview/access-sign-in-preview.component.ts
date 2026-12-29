@@ -16,6 +16,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { TranslocoModule } from '@jsverse/transloco';
 
 import { SmartAccessSetupService } from '../../smart-access-setup.service';
+import { AccessDoorPreviewComponent, type DoorPreviewWay } from './access-door-preview.component';
 import type { AccessProjectLike } from '../../smart-access-setup.service';
 import {
     VERIFY_FONT_HREF,
@@ -40,7 +41,7 @@ type Branding = NonNullable<AccessProjectLike['branding']>;
 @Component({
     selector: 'access-sign-in-preview',
     standalone: true,
-    imports: [CommonModule, MatButtonModule, MatIconModule, TranslocoModule],
+    imports: [AccessDoorPreviewComponent, CommonModule, MatButtonModule, MatIconModule, TranslocoModule],
     templateUrl: './access-sign-in-preview.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -268,6 +269,25 @@ export class AccessSignInPreviewComponent implements OnInit {
     /** Live login settings group from the wizard form. */
     get loginSettings(): FormGroup | null {
         return (this.form?.get('projectFlow.loginSettings') as FormGroup) || null;
+    }
+
+    get isDoor(): boolean {
+        return this.loginSettings?.get('signInDesign')?.value === 'door';
+    }
+
+    get appName(): string {
+        return `${this.form?.get('name')?.value ?? ''}`.trim();
+    }
+
+    /** The door asks how to get in, so it lists ways instead of showing a form. */
+    get doorWays(): DoorPreviewWay[] {
+        const ways: Array<[DoorPreviewWay, boolean]> = [
+            ['face', this.faceLivenessEnabled || this.humanAuthnEnabled],
+            ['passkey', this.passkeysEnabled],
+            ['code', this.emailEnabled || this.phoneEnabled],
+            ['link', this.magicLinkEnabled],
+        ];
+        return ways.filter(([, isOn]) => isOn).map(([way]) => way);
     }
 
     get phoneEnabled(): boolean {
