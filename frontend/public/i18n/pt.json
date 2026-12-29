@@ -6538,8 +6538,8 @@
             "integrationsTitle": "Após o início de sessão",
             "integrationsSubtitle": "Para onde os utilizadores são redirecionados depois de um início de sessão bem-sucedido.",
             "oldRedirect": {
-                "title": "Este projeto tem um endereço antigo salvo",
-                "body": "O login não o usa. Confirme que ele ainda é seu antes de usá-lo: as pessoas vão para lá depois de entrar, junto com o token de login.",
+                "title": "Este projeto só tem um endereço antigo salvo",
+                "body": "Confirme que ele ainda é seu: as pessoas podem ir para lá depois de entrar, junto com o token de login. Use-o para confirmar ou edite para definir outro.",
                 "use": "Usar este endereço"
             },
             "securityTitle": "Ligar base de dados",

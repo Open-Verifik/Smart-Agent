@@ -6538,8 +6538,8 @@
             "integrationsTitle": "Post-login",
             "integrationsSubtitle": "Where users are redirected after a successful login.",
             "oldRedirect": {
-                "title": "Ce projet a une ancienne adresse enregistrée",
-                "body": "La connexion ne l'utilise pas. Vérifiez qu'elle vous appartient toujours avant de l'utiliser : les personnes y arrivent après la connexion, avec leur jeton de connexion.",
+                "title": "Ce projet n'a qu'une ancienne adresse enregistrée",
+                "body": "Vérifiez qu'elle vous appartient toujours : les personnes peuvent y arriver après la connexion, avec leur jeton de connexion. Utilisez-la pour la confirmer, ou modifiez pour en définir une autre.",
                 "use": "Utiliser cette adresse"
             },
             "securityTitle": "Connect database",
