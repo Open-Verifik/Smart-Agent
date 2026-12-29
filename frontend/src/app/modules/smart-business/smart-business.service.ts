@@ -159,6 +159,21 @@ export class SmartBusinessService {
             );
     }
 
+    /** Asks again only for the checks that have no answer yet. The server charges the ones that answer. */
+    askChecksAgain(registrationId: string): Observable<BusinessRegistrationDossier> {
+        return this._http
+            .post<{ data: any }>(`${this.v2Url}/business-registrations/${registrationId}/checks`, {}, { headers: this.authHeaders })
+            .pipe(map((res) => this._normalizeDossier(res?.data ?? res)));
+    }
+
+    private _unansweredChecks(src: any): number {
+        if (!src?.usesLiveChecks) return 0;
+
+        const isRegistrySilent = src.officialRegistryVerification?.details?.reason === 'registry_did_not_answer';
+
+        return (Number(src.screening?.criminalData?.unanswered) || 0) + (isRegistrySilent ? 1 : 0);
+    }
+
     private _normalizeDossier(raw: any, fallbackProjectId = ''): BusinessRegistrationDossier {
         const src = raw?.businessRegistration ?? raw ?? {};
         const c = src?.company ?? src?.companyInfo ?? src?.businessDetails ?? {};
@@ -338,6 +353,7 @@ export class SmartBusinessService {
                 };
             }),
             officialRegistryChecks,
+            unansweredChecks: this._unansweredChecks(src),
             riskAssessment,
             notes: src?.notes || src?.manualReviewLog?.[src.manualReviewLog.length - 1]?.note || '',
             createdAt: src?.createdAt || new Date().toISOString(),

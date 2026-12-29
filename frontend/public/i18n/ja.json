@@ -13480,7 +13480,14 @@
             "inviteLinkCopied": "本人確認リンクをクリップボードにコピーしました",
             "approvedSuccess": "法人KYB審査が正常に承認されました",
             "rejectedSuccess": "審査ファイルを「却下」に設定しました",
-            "resubmissionSuccess": "再提出要請を法人に送信しました"
+            "resubmissionSuccess": "再提出要請を法人に送信しました",
+            "noAnswer": "応答のない確認: {{count}}件",
+            "askAgainHint": "これらだけを再照会し、応答があったものだけ課金されます。",
+            "askAgain": "再照会する",
+            "asking": "照会中…",
+            "allAnswered": "すべての確認に応答がありました。",
+            "stillNoAnswer": "まだ応答のない確認があります。後でもう一度お試しください。",
+            "askAgainFailed": "再照会できませんでした。しばらくしてからお試しください。"
         },
         "setup": {
             "newProjectBreadcrumb": "新規 KYB プロジェクト",
@@ -13817,6 +13824,18 @@
                             "source": "Source · Global LEI registry"
                         }
                     }
+                },
+                "live": {
+                    "title": "会社を自動で確認する",
+                    "description": "下で選んだ公的登記とリストに照会し、クレジットを消費します。すべてに合格した会社は、審査担当者なしで承認されます。",
+                    "costTitle": "{{people}}人の会社1社あたりの最大費用（定価）",
+                    "registry": "登記: {{amount}}",
+                    "noRegistry": "税番号での登記照会なし: 審査担当者が確認します",
+                    "companyLists": "会社のリスト照会（{{count}}件）: {{amount}}",
+                    "personLists": "1人あたりのリスト照会（{{count}}件）: {{amount}}",
+                    "total": "{{amount}}クレジット",
+                    "note": "料金はプランによって変わることがあります。応答のない照会先には課金されません。会社が別の税番号を照会した場合も、5件まで課金されます。",
+                    "byReviewer": "自動ではありません: 審査担当者が確認します"
                 }
             },
             "reps": {

@@ -255,6 +255,8 @@ export class BusinessSetupHostComponent implements OnInit, OnDestroy {
                         [Validators.required, Validators.min(1), Validators.max(5)],
                     ],
                     screening: [defaultFlow.corporateDocs?.screening ?? true],
+                    // They cost credits, so they stay off until the client turns them on.
+                    liveChecks: [false],
                     officialRegistryChecks: this._fb.group({
                         dian: [defaultFlow.corporateDocs?.officialRegistryChecks.dian ?? true],
                         rues: [defaultFlow.corporateDocs?.officialRegistryChecks.rues ?? true],
@@ -638,6 +640,12 @@ export class BusinessSetupHostComponent implements OnInit, OnDestroy {
             ? rawValue.projectFlow.business.criminalHistoryVerificationEndpoints
             : [];
 
+        // Hidden while screening is off, so it can't stay on where nobody sees it.
+        const usesLiveChecks =
+            rawValue.projectFlow?.corporateDocs?.liveChecks === true &&
+            (rawValue.projectFlow?.business?.screening ?? true) &&
+            (rawValue.projectFlow?.business?.criminalHistoryVerification ?? true);
+
         const projectFlowPayload = {
             ...(rawValue.projectFlow || {}),
             target: 'business' as const,
@@ -662,6 +670,7 @@ export class BusinessSetupHostComponent implements OnInit, OnDestroy {
                 ...(rawValue.projectFlow?.corporateDocs || {}),
                 attemptLimit: Number(rawValue.projectFlow?.business?.attemptLimit || 3),
                 screening: Boolean(rawValue.projectFlow?.business?.screening ?? true),
+                liveChecks: Boolean(usesLiveChecks),
                 officialRegistryChecks: endpointsToLegacyRegistryChecks(bizEndpoints),
             },
             onboardingSettings: {

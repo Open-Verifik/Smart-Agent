@@ -842,6 +842,64 @@ button.check-card__source {
 }
 
 
+.live-checks {
+    display: grid;
+    gap: 0.75rem;
+
+    h5 {
+        margin: 0.25rem 0 0;
+        font-size: 0.8125rem;
+        font-weight: 600;
+    }
+}
+
+.live-checks__note,
+.live-costs__parts {
+    color: #57534e;
+    font-size: 0.75rem;
+}
+
+.live-checks__note {
+    margin: 0;
+}
+
+.live-costs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8125rem;
+
+    li {
+        display: grid;
+        grid-template-columns: 8rem 1fr auto;
+        gap: 0.25rem 1rem;
+        align-items: baseline;
+        padding: 0.6rem 0;
+        border-top: 1px solid #e7e5e4;
+    }
+
+    @media (max-width: 640px) {
+        li {
+            grid-template-columns: 1fr auto;
+        }
+
+        .live-costs__parts {
+            grid-row: 2;
+            grid-column: 1 / -1;
+        }
+    }
+}
+
+.live-costs__parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 1rem;
+}
+
+.check-card__reviewer {
+    font-weight: 600;
+}
+
 .field-error {
     margin: 0;
     color: #dc2626;
@@ -1221,6 +1279,15 @@ button.check-card__source {
 
     .field-error {
         color: #fca5a5;
+    }
+
+    .live-checks__note,
+    .live-costs__parts {
+        color: #94a3b8;
+    }
+
+    .live-costs li {
+        border-color: #334155;
     }
 
     /* Angular Material outline form controls inside KYB dark panels */

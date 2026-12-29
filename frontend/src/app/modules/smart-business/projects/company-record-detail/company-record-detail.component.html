@@ -647,6 +647,23 @@
                                             </span>
                                         </div>
                                     </div>
+                                    @if (dossier()?.unansweredChecks; as unanswered) {
+                                        <div class="mt-3 flex flex-col items-start gap-2 border-t border-stone-100 pt-3 text-xs dark:border-gray-800">
+                                            <p class="font-semibold text-stone-900 dark:text-white">
+                                                {{ t('smartBusiness.dossier.noAnswer', { count: unanswered }) }}
+                                            </p>
+                                            <p class="text-stone-500 dark:text-stone-400">{{ t('smartBusiness.dossier.askAgainHint') }}</p>
+                                            <button
+                                                *hasStaffPermission="'smartBusinessRecords.approve'"
+                                                type="button"
+                                                class="min-h-11 rounded-xl border border-stone-300 px-4 font-semibold text-stone-900 hover:bg-stone-50 disabled:opacity-60 dark:border-gray-700 dark:text-white dark:hover:bg-gray-800"
+                                                [disabled]="asking()"
+                                                (click)="askChecksAgain()"
+                                            >
+                                                {{ t(asking() ? 'smartBusiness.dossier.asking' : 'smartBusiness.dossier.askAgain') }}
+                                            </button>
+                                        </div>
+                                    }
                                 </div>
 
                                 <!-- Risk Card -->

@@ -122,6 +122,7 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
     loading = signal(true);
     loadFailed = signal(false);
     saving = signal(false);
+    asking = signal(false);
     approvalReason = signal('');
     approvalReasonMissing = signal(false);
     dossier = signal<BusinessRegistrationDossier | null>(null);
@@ -693,6 +694,35 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
             'resubmissionSuccess',
             'Resubmission request sent to company'
         );
+    }
+
+    askChecksAgain(): void {
+        const d = this.dossier();
+        if (!d || this.asking()) return;
+
+        this.asking.set(true);
+        this._businessService.askChecksAgain(d._id).subscribe({
+            next: (updated) => {
+                this.asking.set(false);
+                this.dossier.update((cur) =>
+                    cur
+                        ? {
+                              ...cur,
+                              officialRegistryChecks: updated.officialRegistryChecks,
+                              riskAssessment: updated.riskAssessment,
+                              status: updated.status,
+                              unansweredChecks: updated.unansweredChecks,
+                          }
+                        : cur
+                );
+                if (updated.unansweredChecks) this._notify('stillNoAnswer', "Some checks still didn't answer. Try again later.");
+                else this._notify('allAnswered', 'Every check has an answer now.');
+            },
+            error: () => {
+                this.asking.set(false);
+                this._notify('askAgainFailed', "We couldn't ask again. Try again in a moment.");
+            },
+        });
     }
 
     private _saveStatus(status: BusinessRegistrationDossier['status'], notes: string, successKey: string, fallback: string): void {
