@@ -15938,5 +15938,135 @@
             }
         },
         "footnote": "Pay-as-you-go list prices in USD. Other providers’ figures are published list prices as of December 2026."
+    },
+    "reportsStart": {
+        "title": "What do you want to check?",
+        "kind": {
+            "citizen": "Person",
+            "vehicle": "Vehicle",
+            "company": "Company"
+        },
+        "report": {
+            "citizen": "Person report",
+            "vehicle": "Vehicle report",
+            "company": "Company report"
+        },
+        "level": {
+            "basic": "Basic",
+            "standard": "Standard",
+            "full": "Full"
+        },
+        "howMuch": "How much to look up",
+        "country": "Country",
+        "document": {
+            "citizen": "Their document",
+            "vehicle": "Owner’s document",
+            "company": "Tax ID",
+            "checkDigit": "Check digit"
+        },
+        "types": {
+            "CC": "Citizen ID (CC)",
+            "CE": "Foreigner ID (CE)",
+            "PA": "Passport (PA)",
+            "NIT": "Tax ID (NIT)",
+            "PEP": "Special stay permit (PEP)",
+            "PPT": "Temporary protection permit (PPT)"
+        },
+        "oneSource": "1 source",
+        "sources": "{{count}} sources",
+        "get": "Get the report for {{price}}",
+        "choose": "Choose the sources yourself",
+        "includes": "What the report includes",
+        "sample": "See a sample, free",
+        "sampleTitle": "Sample report",
+        "sampleNote": "The data is invented. Nothing is charged.",
+        "sampleLoading": "Preparing the sample…",
+        "sampleFailed": "The sample could not be loaded. Close it and try again.",
+        "close": "Close",
+        "missing": "Fill in the empty box to get the report.",
+        "credits": "You need {{amount}} more in credits for this report.",
+        "addCredits": "Add credits",
+        "newPrice": "The price of this report is now {{amount}}. Press the button again to accept it.",
+        "noLevels": "There is no ready-made report for this in {{country}} yet. You can choose the sources yourself.",
+        "loading": "Loading the sources and prices",
+        "loadFailed": "The sources could not be loaded.",
+        "retry": "Try again",
+        "latest": "Latest reports",
+        "more": "See more",
+        "open": "Open",
+        "records": "{{count}} records",
+        "state": {
+            "ready": "Ready",
+            "missing": "Some data missing",
+            "checking": "Checking",
+            "waiting": "Not started",
+            "paused": "Paused",
+            "stopped": "Stopped",
+            "failed": "Failed"
+        },
+        "list": {
+            "title": "Many at once:",
+            "text": "upload a spreadsheet and get this report for each row.",
+            "action": "Upload a list"
+        },
+        "saved": {
+            "title": "Saved lookups:",
+            "one": "1 set of sources you can run again.",
+            "text": "{{count}} sets of sources you can run again.",
+            "action": "See them"
+        },
+        "design": {
+            "title": "Report design:",
+            "ready": "{{count}} ready-made. Choose what it shows.",
+            "logo": "You can add your logo.",
+            "logoPrice": "Your logo costs {{price}} more a report.",
+            "action": "See the designs"
+        },
+        "about": {
+            "co_citizen_basic": "Name and ID in the Civil Registry",
+            "co_citizen_standard": "To hire or rent: police, courts, debts and health insurance",
+            "co_citizen_full": "For compliance: adds sanctions lists, public officials and news",
+            "co_vehicle_basic": "The official RUNT record",
+            "co_vehicle_standard": "Fines, accidents, claims and market value",
+            "co_vehicle_full": "Everything in Standard, plus past owners",
+            "co_company_basic": "Tax ID and legal name with DIAN",
+            "co_company_standard": "For new suppliers: invoicing and state debts",
+            "co_company_full": "For compliance: adds three supervisory agencies",
+            "pe_citizen_basic": "Name and DNI with RENIEC",
+            "pe_citizen_standard": "Adds the driver’s license and public positions",
+            "pe_citizen_full": "For compliance: adds global watchlists",
+            "pe_vehicle_basic": "The SUNARP record",
+            "pe_vehicle_standard": "Adds the mandatory insurance (SOAT)",
+            "pe_vehicle_full": "Adds the inspection and capture orders"
+        },
+        "items": {
+            "identity_core": "Identity",
+            "identity": "Identity",
+            "police_records": "Police background",
+            "judicial_disciplinary": "Court and disciplinary records",
+            "financial_risk": "State debtors",
+            "labor_social": "Health insurance",
+            "compliance_local": "Prison records, news and state contracts",
+            "pep_screening": "Public officials and news",
+            "politically_exposed": "Public positions",
+            "global_sanctions_core": "Sanctions lists: OFAC, UN, EU, UK, Interpol",
+            "global_watchlists": "Sanctions and most-wanted lists",
+            "global_enforcement_edd": "Most-wanted and debarred lists",
+            "vehicle_registry": "Vehicle record",
+            "traffic_fines": "Fines of the vehicle and its owner",
+            "bogota_records": "Bogotá: accidents, fines and taxes",
+            "medellin_fines": "Medellín: fines",
+            "claims_value": "Claims and market value",
+            "owner_history": "Past owners",
+            "company_registry": "Tax registration",
+            "supplier_risk": "Invoicing and fictitious suppliers",
+            "supervision": "Supervisory agencies",
+            "driver_profile": "Driver’s license",
+            "insurance": "Mandatory insurance (SOAT)",
+            "inspection_capture": "Inspection and capture orders",
+            "background": "Background and official records",
+            "watchlists_media": "Watchlists and news",
+            "other": "Other sources"
+        }
     }
 }
