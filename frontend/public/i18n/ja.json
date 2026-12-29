@@ -14334,6 +14334,10 @@
                 "paperAnother": {
                     "title": "{{paper}}は別の会社のものです",
                     "text": "読み取った内容：{{said}}。"
+                },
+                "paperUnread": {
+                    "title": "読み取れなかった書類：{{paper}}",
+                    "text": "開いて、この会社の書類か確認してください。"
                 }
             },
             "passed": {

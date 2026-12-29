@@ -14334,6 +14334,10 @@
                 "paperAnother": {
                     "title": "{{paper}}: 다른 회사의 서류입니다",
                     "text": "서류에서 읽은 내용: {{said}}."
+                },
+                "paperUnread": {
+                    "title": "읽지 못한 서류: {{paper}}",
+                    "text": "열어서 이 회사의 서류인지 확인하세요."
                 }
             },
             "passed": {

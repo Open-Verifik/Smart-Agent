@@ -14334,6 +14334,10 @@
                 "paperAnother": {
                     "title": "{{paper}} : concerne une autre entreprise",
                     "text": "Voici ce que nous y avons lu : {{said}}."
+                },
+                "paperUnread": {
+                    "title": "Nous n'avons pas pu lire : {{paper}}",
+                    "text": "Ouvrez-le et vérifiez qu'il concerne bien cette entreprise."
                 }
             },
             "passed": {
