@@ -8,6 +8,7 @@ import { AuthApiService } from 'app/core/services/auth-api.service';
 import { SessionService } from 'app/core/services/session.service';
 import { UserService } from 'app/core/user/user.service';
 import { OnboardingService } from 'app/core/services/onboarding.service';
+import { questOfDemoPage } from 'app/modules/home/onboarding-quests/quest-catalog';
 import { OnboardingWizardComponent } from 'app/modules/onboarding-wizard/onboarding-wizard.component';
 
 @Component({
@@ -221,21 +222,10 @@ export class AppComponent implements OnInit {
             this._onboardingService.updateTaskStatus('complete_kyc', 'VISITED').subscribe();
         }
 
-        // 2. Specific Action / Demo Pages (STARTED)
-        if (path === '/smart-enroll/demos/create-collection') {
-            this._onboardingService.updateTaskStatus('test_collection_demo', 'STARTED').subscribe();
-        } else if (path === '/smart-enroll/demos/create-person' || path === '/smart-enroll/demos/create-person-with-liveness') {
-            this._onboardingService.updateTaskStatus('test_add_person_demo', 'STARTED').subscribe();
-        } else if (path === '/smart-enroll/demos/search-person' || path === '/smart-enroll/demos/search-live-person' || path === '/smart-enroll/demos/search-active-user') {
-            this._onboardingService.updateTaskStatus('test_search_person_demo', 'STARTED').subscribe();
-        } else if (path === '/smart-enroll/demos/liveness' || path === '/smart-enroll/demos/face-comparison-liveness') {
-            this._onboardingService.updateTaskStatus('test_liveness_demo', 'STARTED').subscribe();
-        } else if (path === '/smart-enroll/demos/humanid-create' || path === '/smart-enroll/demos/humanid-create-qr') {
-            this._onboardingService.updateTaskStatus('test_humanauthn_creation', 'STARTED').subscribe();
-        } else if (path === '/smart-enroll/demos/humanid-decrypt') {
-            this._onboardingService.updateTaskStatus('test_humanauthn_decryption', 'STARTED').subscribe();
-        } else if (path === '/smart-enroll/demos/humanid-preview') {
-            this._onboardingService.updateTaskStatus('test_humanauthn_preview', 'STARTED').subscribe();
+        // 2. Demo pages (STARTED)
+        const demoTask = questOfDemoPage(path);
+        if (demoTask) {
+            this._onboardingService.updateTaskStatus(demoTask, 'STARTED').subscribe();
         }
     }
 }

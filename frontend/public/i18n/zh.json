@@ -2261,7 +2261,7 @@
         },
         "onboarding": {
             "title": "探索并获取积分",
-            "subtitle": "完成这些任务以验证您的集成、测试我们的 API 并获得奖励。每完成一项任务可赚取 $1.00 USD（总计高达 $12.00 USD）。奖励将记入您的账户余额中。",
+            "subtitle": "完成这些任务以验证您的集成、测试我们的 API 并获得奖励。每完成一项任务可赚取 $1.00 USD（总计高达 $23.00 USD）。奖励将记入您的账户余额中。",
             "progressBar": "清单进度：已完成 {{completed}} / {{total}} 项任务",
             "verify": "验证",
             "verifying": "正在检查...",
@@ -2277,8 +2277,8 @@
                 "test_humanauthn_creation": "创建 HumanID 证明",
                 "test_humanauthn_decryption": "解密 HumanID 证明",
                 "test_humanauthn_preview": "预览 HumanID 证明",
-                "subscribe_smart_access": "订阅免费 the Smart Access 计划并创建第一个项目",
-                "subscribe_smart_enroll": "订阅免费 the Smart Enroll 计划并创建第一个项目",
+                "subscribe_smart_access": "创建您的第一个 SmartAccess 项目",
+                "subscribe_smart_enroll": "创建您的第一个 SmartEnroll 项目",
                 "add_billing_details": "添加账单详情",
                 "complete_kyc": "验证身份 (KYC)"
             },
@@ -2317,12 +2317,12 @@
                     "requirement": "前往 Smart Enroll 演示，选择“预览 HumanID 证明”演示，然后预览证明元数据。"
                 },
                 "subscribe_smart_access": {
-                    "description": "为您的用户设置去中心化无密码身份验证网关。",
-                    "requirement": "请按照以下步骤完成设置：<br><ol class=\"list-decimal pl-5 mt-2 space-y-2 text-slate-600 dark:text-slate-400\"><li>前往 <strong>Smart Access 项目</strong> (<a href=\"/smart-access/projects\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/smart-access/projects</a>)。</li><li>点击提示您需要订阅计划的卡片以跳转到 <strong>计划</strong> 页面 (<a href=\"/subscription-plans\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/subscription-plans</a>)。</li><li>订阅 <strong>免费计划</strong> (免费：<em>尝试免费方案！获得 200 次邮箱登录。使用免费方案体验我们可以测试我们服务的功能！购买免费计划并获得 200 次允许通过邮件登录的额度。您可以支付小额额外费用测试我们产品的其他功能。</em>)。</li><li>返回 <strong>Smart Access 项目</strong> 并配置您的第一个处于活跃状态的无密码身份验证项目（确保项目状态为 <strong>已启用 (Active)</strong>，而非草稿 (Draft)）！</li></ol>"
+                    "description": "为您的用户设置无密码登录。",
+                    "requirement": "打开 SmartAccess 项目，创建一个项目并将其设为<strong>启用</strong>（草稿不计入）。无需订阅计划。"
                 },
                 "subscribe_smart_enroll": {
-                    "description": "为用户识别身份注册流程设置人脸识别。",
-                    "requirement": "请按照以下步骤完成设置：<br><ol class=\"list-decimal pl-5 mt-2 space-y-2 text-slate-600 dark:text-slate-400\"><li>前往 <strong>Smart Enroll 项目</strong> (<a href=\"/smart-enroll/projects\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/smart-enroll/projects</a>)。</li><li>点击提示您需要订阅计划的卡片以跳转到 <strong>计划</strong> 页面 (<a href=\"/subscription-plans\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/subscription-plans</a>)。</li><li>订阅 <strong>免费计划</strong> ($0/月, 25次 smartEnrolls：<em>每月永久免费获得 25 次基础注册。您可以支付额外费用测试我们产品的其他功能。</em>)。</li><li>返回 <strong>Smart Enroll 项目</strong> 并创建您的第一个处于活跃状态的自定义项目（确保项目状态为 <strong>已启用 (Active)</strong>，而非草稿 (Draft)）！</li></ol>"
+                    "description": "设置用户注册时如何核验身份。",
+                    "requirement": "打开 SmartEnroll 项目，创建您自己的项目并将其设为<strong>启用</strong>（草稿不计入）。无需订阅计划，系统提供的演示项目不计入。"
                 },
                 "add_billing_details": {
                     "description": "配置您的账单设置个人资料以设置您的付款环境，在个人或公司账户之间进行选择。这是发票开具、付款验证和合规性所必需的。",
@@ -2331,6 +2331,9 @@
                 "complete_kyc": {
                     "description": "验证您的开发者身份，以符合安全要求并启用生产模式。",
                     "requirement": "点击顶部横幅上的“验证身份”或完成 KYC 身份验证表单，以解锁真实的生产 API 访问权限。"
+                },
+                "demo": {
+                    "requirement": "打开演示，运行并等待结果。下次打开主页时会自动计入。"
                 }
             },
             "taskReward": "+$1.00 USD",
@@ -2344,7 +2347,10 @@
                 "allDoneTitle": "全部任务已完成",
                 "allDoneBody": "您已完成整个清单，奖励即将发放。",
                 "rewardPending": "待批准",
-                "rewardActive": "已计入余额"
+                "rewardActive": "已计入余额",
+                "showFewer": "收起部分任务",
+                "needsStorage": "此演示使用已保存的人脸，需要开启人脸存储（每 GB 每月 $10）。",
+                "turnOnStorage": "开启"
             },
             "statusLabels": {
                 "NOT_STARTED": "未开始",
@@ -2582,9 +2588,6 @@
             },
             "month": {
                 "title": "{{month}}至今",
-                "total": "已执行的查询",
-                "found": "已找到",
-                "notFound": "未找到或失败",
                 "credits": "剩余额度",
                 "showCharts": "显示地球仪和图表",
                 "hideCharts": "隐藏地球仪和图表",
@@ -2599,13 +2602,6 @@
                 "all": "所有工具",
                 "hideAll": "隐藏工具",
                 "go": "开始"
-            },
-            "steps": {
-                "title": "边学边赚额度",
-                "reward": "${{amount}} 额度",
-                "done": "入门步骤：已完成 {{done}}/{{total}}。",
-                "waiting": "${{amount}} 额度等待批准。",
-                "goOn": "继续"
             },
             "developers": {
                 "title": "面向开发者",

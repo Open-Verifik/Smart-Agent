@@ -1,5 +1,5 @@
 /* -------------------------------------------------------------------------
- * Onboarding quest card (home right rail, full width below 1024px)
+ * Onboarding quest card (right column of Home, full width below 960px)
  *
  * Layered blue/violet gradient in every state; a finished card adds the trophy.
  * --quest-from / --quest-to drive the ring, track, icons and figure.
@@ -372,34 +372,6 @@ app-onboarding-quests {
 }
 
 /* -------------------------------------------------------------------------
- * Error banner (rose to indigo)
- * ------------------------------------------------------------------------- */
-
-.quest-error {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.625rem 0.75rem;
-    border: 1px solid rgba(254, 205, 211, 0.9);
-    border-radius: 12px;
-    background: linear-gradient(90deg, #fff1f2 0%, #ffffff 55%, #eef2ff 100%);
-    color: #9f1239;
-    font-size: 0.8125rem;
-    line-height: 1.4;
-
-    .mat-icon {
-        flex-shrink: 0;
-        color: var(--quest-danger);
-    }
-}
-
-.dark .quest-error {
-    border-color: rgba(159, 18, 57, 0.65);
-    background: linear-gradient(90deg, #4c0519 0%, #1f1420 55%, #1e1b4b 100%);
-    color: #fecdd3;
-}
-
-/* -------------------------------------------------------------------------
  * Quest list
  * ------------------------------------------------------------------------- */
 
@@ -423,11 +395,32 @@ app-onboarding-quests {
 }
 
 .quest-list__more {
-    margin: 0.125rem 0 0;
-    color: var(--quest-muted);
-    font-size: 0.75rem;
+    align-self: center;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    color: var(--quest-accent);
+    font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
+    font-weight: 600;
     text-align: center;
+
+    &:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+
+    &:focus-visible {
+        border-radius: 8px;
+        outline: 2px solid var(--quest-accent);
+        outline-offset: 2px;
+    }
+}
+
+.quest-row__note {
+    margin: 0;
+    color: var(--quest-muted);
+    font-size: 0.8125rem;
+    line-height: 1.4;
 }
 
 .quest-row {
@@ -520,7 +513,7 @@ app-onboarding-quests {
     border-radius: 9999px;
     background: var(--quest-success-soft);
     color: var(--quest-success);
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1.35;
@@ -534,11 +527,7 @@ app-onboarding-quests {
 
 .quest-row__status-label {
     color: var(--quest-muted);
-    font-size: 0.75rem;
-}
-
-.quest-row__spinner {
-    margin-left: auto;
+    font-size: 0.8125rem;
 }
 
 .quest-row__cta {
@@ -549,7 +538,7 @@ app-onboarding-quests {
     background: var(--quest-panel);
     color: var(--quest-title);
     font-family: inherit;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.35;
     text-decoration: none;
@@ -691,6 +680,15 @@ app-onboarding-quests {
 @container quest-card (min-width: 780px) {
     .quest-list__rows {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Beside the rest of Home, the whole list scrolls in place instead of stretching the page. */
+@media (min-width: 960px) {
+    .quest-list__rows--all {
+        max-height: 34rem;
+        overflow-y: auto;
+        scrollbar-width: thin;
     }
 }
 

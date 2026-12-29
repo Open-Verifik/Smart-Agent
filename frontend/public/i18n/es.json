@@ -2564,7 +2564,7 @@
         },
         "onboarding": {
             "title": "Explora y obtén créditos",
-            "subtitle": "Completa estas tareas para verificar tu integración, probar nuestras APIs y recibir recompensas. Gana $1.00 USD por cada tarea completada (hasta $12.00 USD en total). Las recompensas se acreditarán al saldo de tu cuenta.",
+            "subtitle": "Completa estas tareas para verificar tu integración, probar nuestras APIs y recibir recompensas. Gana $1.00 USD por cada tarea completada (hasta $23.00 USD en total). Las recompensas se acreditarán al saldo de tu cuenta.",
             "progressBar": "Progreso de la Lista: {{completed}} / {{total}} tareas completadas",
             "verify": "Verificar",
             "verifying": "Comprobando...",
@@ -2580,8 +2580,8 @@
                 "test_humanauthn_creation": "Crear una Prueba de HumanID",
                 "test_humanauthn_decryption": "Desencriptar una Prueba de HumanID",
                 "test_humanauthn_preview": "Vista Previa de una Prueba de HumanID",
-                "subscribe_smart_access": "Suscribirse al plan gratuito de Smart Access y crear primer proyecto",
-                "subscribe_smart_enroll": "Suscribirse al plan gratuito de Smart Enroll y crear primer proyecto",
+                "subscribe_smart_access": "Crear tu primer proyecto de SmartAccess",
+                "subscribe_smart_enroll": "Crear tu primer proyecto de SmartEnroll",
                 "add_billing_details": "Agregar detalles de facturación",
                 "complete_kyc": "Verificar identidad (KYC)"
             },
@@ -2620,12 +2620,12 @@
                     "requirement": "Vaya a los demos de Smart Enroll, seleccione la demostración de Previsualizar Prueba HumanID y previsualice los metadatos."
                 },
                 "subscribe_smart_access": {
-                    "description": "Configura una pasarela de autenticación descentralizada y sin contraseña para tus usuarios.",
-                    "requirement": "Siga estos pasos para completar la configuración:<br><ol class=\"list-decimal pl-5 mt-2 space-y-2 text-slate-600 dark:text-slate-400\"><li>Vaya a <strong>Smart Access Projects</strong> (<a href=\"/smart-access/projects\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/smart-access/projects</a>).</li><li>Haga clic en la tarjeta de aviso que indica que necesita un plan de suscripción para ir a <strong>Planes</strong> (<a href=\"/subscription-plans\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/subscription-plans</a>).</li><li>Suscríbase al <strong>Plan Gratuito</strong> (Gratis: <em>¡Prueba una solución gratuita! Obtenga 200 INICIOS DE SESIÓN POR CORREO ELECTRÓNICO. ¡Experimente con una solución gratuita en la que puede probar las funcionalidades de nuestro servicio! Compre el plan gratuito y obtenga 200 inicios de sesión de correo electrónico de usuarios que pueden acceder desde correos electrónicos. Puede probar funciones adicionales de nuestros productos por una pequeña tarifa adicional.</em>).</li><li>Regrese a <strong>Smart Access Projects</strong> y configure su primer proyecto activo de autenticación sin contraseña (asegúrese de que el estado del proyecto sea <strong>Activo</strong>, no Borrador).</li></ol>"
+                    "description": "Prepara un inicio de sesión sin contraseñas para tus usuarios.",
+                    "requirement": "Abre los proyectos de SmartAccess, crea un proyecto y ponlo <strong>Activo</strong> (un borrador no cuenta). No necesitas un plan."
                 },
                 "subscribe_smart_enroll": {
-                    "description": "Configura un flujo biométrico de registro de identidad para tus usuarios.",
-                    "requirement": "Siga estos pasos para completar la configuración:<br><ol class=\"list-decimal pl-5 mt-2 space-y-2 text-slate-600 dark:text-slate-400\"><li>Vaya a <strong>Smart Enroll Projects</strong> (<a href=\"/smart-enroll/projects\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/smart-enroll/projects</a>).</li><li>Haga clic en la tarjeta de aviso que indica que necesita un plan de suscripción para ir a <strong>Planes</strong> (<a href=\"/subscription-plans\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/subscription-plans</a>).</li><li>Suscríbase al <strong>Plan Gratuito</strong> ($0/mes, 25 smartEnrolls: <em>Obtenga 25 registros básicos por mes, para siempre. Puede probar funciones adicionales de nuestros productos por una tarifa adicional.</em>).</li><li>Regrese a <strong>Smart Enroll Projects</strong> y cree su primer proyecto personalizado activo (asegúrese de que el estado del proyecto sea <strong>Activo</strong>, no Borrador).</li></ol>"
+                    "description": "Prepara cómo compruebas quiénes son tus usuarios cuando se registran.",
+                    "requirement": "Abre los proyectos de SmartEnroll, crea un proyecto propio y ponlo <strong>Activo</strong> (un borrador no cuenta). No necesitas un plan, y el proyecto de demostración que te damos no cuenta."
                 },
                 "add_billing_details": {
                     "description": "Configure su perfil de facturación para establecer su contexto de pago, eligiendo entre una cuenta personal o corporativa. Esto es obligatorio para la facturación, validación de pagos y cumplimiento normativo.",
@@ -2634,6 +2634,9 @@
                 "complete_kyc": {
                     "description": "Verifica tu identidad de desarrollador para cumplir con las regulaciones de seguridad y activar el modo de producción.",
                     "requirement": "Haz clic en 'Verificar identidad (KYC)' en el banner superior o completa la verificación de identidad para desbloquear el acceso a APIs de producción."
+                },
+                "demo": {
+                    "requirement": "Abre la demo, ejecútala y espera el resultado. Se cuenta sola la próxima vez que abras Inicio."
                 }
             },
             "taskReward": "+$1.00 USD",
@@ -2647,7 +2650,10 @@
                 "allDoneTitle": "Misiones completadas",
                 "allDoneBody": "Terminaste toda la lista. Tus recompensas están en camino.",
                 "rewardPending": "Pendiente de aprobación",
-                "rewardActive": "Activo en tu saldo"
+                "rewardActive": "Activo en tu saldo",
+                "showFewer": "Mostrar menos misiones",
+                "needsStorage": "Necesita el almacenamiento de rostros ($10 por GB al mes), porque esta demo trabaja con rostros guardados.",
+                "turnOnStorage": "Activarlo"
             },
             "statusLabels": {
                 "NOT_STARTED": "No iniciada",
@@ -2885,9 +2891,6 @@
             },
             "month": {
                 "title": "Lo que va de {{month}}",
-                "total": "Consultas hechas",
-                "found": "Encontradas",
-                "notFound": "No encontradas o fallidas",
                 "credits": "Créditos disponibles",
                 "showCharts": "Mostrar el globo y las gráficas",
                 "hideCharts": "Ocultar el globo y las gráficas",
@@ -2902,13 +2905,6 @@
                 "all": "Todas las herramientas",
                 "hideAll": "Ocultar las herramientas",
                 "go": "Empezar"
-            },
-            "steps": {
-                "title": "Gana créditos mientras aprendes",
-                "reward": "${{amount}} en créditos",
-                "done": "Primeros pasos: {{done}} de {{total}} listos.",
-                "waiting": "${{amount}} en créditos esperan aprobación.",
-                "goOn": "Seguir"
             },
             "developers": {
                 "title": "Para desarrolladores",
@@ -11127,7 +11123,7 @@
                 },
                 "create-person-with-liveness": {
                     "badge": "Registro",
-                    "title": "Crear persona con vida",
+                    "title": "Crear persona con prueba de vida",
                     "description": "Registra a una persona ejecutando a la vez una prueba de vida y buscando duplicados en la colección."
                 },
                 "update-person": {
@@ -11168,11 +11164,11 @@
                 "face-comparison": {
                     "badge": "Comparación",
                     "title": "Comparación facial",
-                    "description": "Sube dos fotos y comprueba si son la misma persona. Util para incorporacion y revisiones de identificacion."
+                    "description": "Sube dos fotos y comprueba si son la misma persona. Útil para registros y revisiones de identidad."
                 },
                 "face-comparison-liveness": {
                     "badge": "Comparación",
-                    "title": "Comparar con vida",
+                    "title": "Comparar con prueba de vida",
                     "description": "Empareja una foto de referencia con un selfie en vivo. La prueba de vida solo corre cuando la coincidencia facial es suficientemente fuerte."
                 },
                 "verify-face": {

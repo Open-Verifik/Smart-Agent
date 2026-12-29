@@ -2261,7 +2261,7 @@
         },
         "onboarding": {
             "title": "探索してクレジットを獲得",
-            "subtitle": "これらのタスクを完了して、統合を確認し、APIをテストし、報酬を獲得してください。完了したタスクごとに$1.00 USDがアカウント残高に加算されます（最大$12.00 USD）。",
+            "subtitle": "これらのタスクを完了して、統合を確認し、APIをテストし、報酬を獲得してください。完了したタスクごとに$1.00 USDがアカウント残高に加算されます（最大$23.00 USD）。",
             "progressBar": "進捗状況: {{completed}} / {{total}} タスク完了",
             "verify": "確認する",
             "verifying": "確認中...",
@@ -2277,8 +2277,8 @@
                 "test_humanauthn_creation": "HumanID証明の作成",
                 "test_humanauthn_decryption": "HumanID証明の復号",
                 "test_humanauthn_preview": "HumanID証明のプレビュー",
-                "subscribe_smart_access": "無料のSmart Accessプランを購読し、最初のプロジェクトを作成する",
-                "subscribe_smart_enroll": "無料のSmart Enrollプランを購読し、最初のプロジェクトを作成する",
+                "subscribe_smart_access": "最初のSmartAccessプロジェクトを作成する",
+                "subscribe_smart_enroll": "最初のSmartEnrollプロジェクトを作成する",
                 "add_billing_details": "請求情報を追加する",
                 "complete_kyc": "本人確認 (KYC)"
             },
@@ -2317,12 +2317,12 @@
                     "requirement": "Smart Enroll のデモに移動し、「HumanID証明のプレビュー」デモを選択してメタデータをプレビューします。"
                 },
                 "subscribe_smart_access": {
-                    "description": "ユーザー向けの分散型パスワードレス認証ゲートウェイを設定します。",
-                    "requirement": "セットアップを完了するには、次の手順を実行します：<br><ol class=\"list-decimal pl-5 mt-2 space-y-2 text-slate-600 dark:text-slate-400\"><li><strong>Smart Access プロジェクト</strong> (<a href=\"/smart-access/projects\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/smart-access/projects</a>) に移動します。</li><li>サブスクリプションプランが必要であることを示すカードのプロンプトをクリックして、<strong>プラン</strong> ページ (<a href=\"/subscription-plans\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/subscription-plans</a>) に移動します。</li><li><strong>無料プラン</strong> (無料：<em>無料のソリューションをお試しください！200回のEメールログインを取得します。当社のサービスの実用的な機能をテストできる無料のソリューションをお試しください！無料プランを購入すると、EメールからアクセスできるEメールログインが200回取得できます。追加料金で製品의 다른 기능을 테스트할 수도 있습니다.</em>) に登録します。</li><li><strong>Smart Access プロジェクト</strong> に戻り、最初のアクティブなパスワードレス認証プロジェクトを構成します（プロジェクトのステータスが「ドラフト」ではなく「<strong>アクティブ</strong>」になっていることを確認してください）！</li></ol>"
+                    "description": "パスワード不要のログインをユーザー向けに設定します。",
+                    "requirement": "SmartAccessのプロジェクトを開き、プロジェクトを作成して<strong>有効</strong>にします（下書きは対象外です）。プランは不要です。"
                 },
                 "subscribe_smart_enroll": {
-                    "description": "ユーザーオンボーディング用のバイオメトリックID登録フローを設定します。",
-                    "requirement": "セットアップを完了するには、次の手順を実行します：<br><ol class=\"list-decimal pl-5 mt-2 space-y-2 text-slate-600 dark:text-slate-400\"><li><strong>Smart Enroll プロジェクト</strong> (<a href=\"/smart-enroll/projects\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/smart-enroll/projects</a>) に移動します。</li><li>サブ引くプランが必要であることを示すカードのプロンプトをクリックして、<strong>プラン</strong> ページ (<a href=\"/subscription-plans\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/subscription-plans</a>) に移動します。</li><li><strong>無料プラン</strong> ($0/月、25回 smartEnrolls: <em>毎月25回の基本登録を永久に無料でご利用いただけます。追加料金で製品の他の機能をテストすることもできます。</em>) に登録します。</li><li><strong>Smart Enroll プロジェクト</strong> に戻り、最初のアクティブなカスタムプロジェクトを作成します（プロジェクトのステータスが「ドラフト」ではなく「<strong>アクティブ</strong>」になっていることを確認してください）！</li></ol>"
+                    "description": "登録時にユーザーの本人確認を行う方法を設定します。",
+                    "requirement": "SmartEnrollのプロジェクトを開き、自分のプロジェクトを作成して<strong>有効</strong>にします（下書きは対象外です）。プランは不要です。最初から用意されているデモプロジェクトは対象外です。"
                 },
                 "add_billing_details": {
                     "description": "個人アカウントまたは法人アカウントを選択して、お支払い設定プロファイルを構成します。これは、請求書の発行、お支払いの検証、および規制遵守に必要です。",
@@ -2331,6 +2331,9 @@
                 "complete_kyc": {
                     "description": "開発者の身元を検証し、本番モードを有効にします。",
                     "requirement": "上部バナーの「本人確認」をクリックするか、KYC本人確認フォームを完了して、本番APIアクセスをロック解除します。"
+                },
+                "demo": {
+                    "requirement": "デモを開いて実行し、結果が表示されるまで待ちます。次にホームを開いたときに自動で反映されます。"
                 }
             },
             "taskReward": "+$1.00 USD",
@@ -2344,7 +2347,10 @@
                 "allDoneTitle": "すべてのクエストを達成",
                 "allDoneBody": "チェックリストをすべて完了しました。報酬をまもなくお届けします。",
                 "rewardPending": "承認待ち",
-                "rewardActive": "残高に反映済み"
+                "rewardActive": "残高に反映済み",
+                "showFewer": "クエストを減らして表示",
+                "needsStorage": "保存済みの顔を使うデモのため、顔データの保存（1GBあたり月額$10）が必要です。",
+                "turnOnStorage": "有効にする"
             },
             "statusLabels": {
                 "NOT_STARTED": "未開始",
@@ -2582,9 +2588,6 @@
             },
             "month": {
                 "title": "{{month}}の利用状況",
-                "total": "実行した確認",
-                "found": "見つかった件数",
-                "notFound": "見つからない・失敗",
                 "credits": "残りのクレジット",
                 "showCharts": "地球儀とグラフを表示",
                 "hideCharts": "地球儀とグラフを隠す",
@@ -2599,13 +2602,6 @@
                 "all": "すべてのツール",
                 "hideAll": "ツールを隠す",
                 "go": "始める"
-            },
-            "steps": {
-                "title": "学びながらクレジットを獲得",
-                "reward": "${{amount}}分のクレジット",
-                "done": "最初のステップ：{{total}}件中{{done}}件完了。",
-                "waiting": "${{amount}}分のクレジットが承認待ちです。",
-                "goOn": "続ける"
             },
             "developers": {
                 "title": "開発者向け",
