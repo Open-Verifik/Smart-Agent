@@ -6,8 +6,10 @@ import type {
     BusinessProject,
     BusinessProjectFlow,
     BusinessRegistrationDossier,
+    CompanyReviewData,
     OfficialRegistryScreeningResult,
     RegistryCheckStatus,
+    RequestedPaper,
 } from './smart-business.types';
 
 @Injectable({ providedIn: 'root' })
@@ -164,6 +166,75 @@ export class SmartBusinessService {
         return this._http
             .post<{ data: any }>(`${this.v2Url}/business-registrations/${registrationId}/checks`, {}, { headers: this.authHeaders })
             .pipe(map((res) => this._normalizeDossier(res?.data ?? res)));
+    }
+
+    /** Asks the company for papers. It gets an email with a link, and its file opens again. */
+    requestPapers(
+        registrationId: string,
+        papers: { category: string; documentType: string; reason: string }[]
+    ): Observable<{ emailSent: boolean; requestedPapers: RequestedPaper[] }> {
+        return this._http
+            .post<{ data: any }>(
+                `${this.v2Url}/business-registrations/${registrationId}/request-documents`,
+                { requestedDocuments: papers },
+                { headers: this.authHeaders }
+            )
+            .pipe(
+                map((res) => ({
+                    emailSent: Boolean(res?.data?.emailSent),
+                    requestedPapers: this._requestedPapers(res?.data?.requestedDocuments),
+                }))
+            );
+    }
+
+    private _requestedPapers(raw: any): RequestedPaper[] {
+        return (Array.isArray(raw) ? raw : []).map((one: any) => ({
+            documentType: one?.documentType || '',
+            isOpen: !one?.fulfilledAt,
+            reason: one?.reason || '',
+        }));
+    }
+
+    private _reviewOf(src: any): CompanyReviewData {
+        const facts = src?.officialRegistryVerification?.registryData;
+        const checks = src?.screening?.criminalData?.checks;
+        const list = (value: any): any[] => (Array.isArray(value) ? value : []);
+
+        return {
+            checks: list(checks).map((one) => ({
+                answer: one?.answer === 'hit' || one?.answer === 'clear' ? one.answer : 'noAnswer',
+                at: one?.at || null,
+                code: one?.code || '',
+                kind: one?.kind === 'company' ? 'company' : 'person',
+                name: one?.name || '',
+            })),
+            isSent: Boolean(src?.legalAttestation?.attested),
+            log: list(src?.manualReviewLog).map((one) => ({
+                action: one?.action || '',
+                at: one?.createdAt || '',
+                newStatus: one?.newStatus || '',
+                note: one?.note || '',
+            })),
+            missingPapers: list(src?.missingDocumentNotes).map((one) => ({
+                documentType: one?.documentType || one?.category || '',
+                reason: one?.reason || one?.note || '',
+            })),
+            registry:
+                facts?.businessName || facts?.name
+                    ? {
+                          address: [facts.address, facts.city].filter((one: unknown) => one && typeof one === 'string').join(', '),
+                          foundedOn: facts.foundedOn || '',
+                          name: facts.businessName || facts.name,
+                          representatives: list(facts.representatives)
+                              .map((one) => one?.name)
+                              .filter(Boolean),
+                      }
+                    : null,
+            registryReason: src?.officialRegistryVerification?.details?.reason || '',
+            registryAt: src?.officialRegistryVerification?.verifiedAt || null,
+            requestedPapers: this._requestedPapers(src?.requestedDocuments),
+            sentAt: src?.legalAttestation?.attestedAt || null,
+        };
     }
 
     private _unansweredChecks(src: any): number {
@@ -342,6 +413,11 @@ export class SmartBusinessService {
                     livenessScore: kd.livenessScore ?? m?.livenessScore ?? undefined,
                     faceCompareScore: kd.faceCompareScore ?? m?.faceCompareScore ?? undefined,
                     biometricStatus: kd.biometricStatus ?? null,
+                    isPrimary: Boolean(m?.isPrimaryRepresentative),
+                    ownAnswer: m?.ownAnswer?.answer
+                        ? { answer: m.ownAnswer.answer, statedShare: m.ownAnswer.statedShare }
+                        : null,
+                    failedTries: Array.isArray(m?.failedKycAppRegistrations) ? m.failedKycAppRegistrations.length : 0,
                     documentValidation: kd.documentValidation || null,
                     inviteSentAt: m?.inviteSentAt || m?.invitedAt,
                     verifiedAt: kd.verifiedAt || m?.verifiedAt || m?.completedAt,
@@ -354,6 +430,7 @@ export class SmartBusinessService {
             }),
             officialRegistryChecks,
             unansweredChecks: this._unansweredChecks(src),
+            review: this._reviewOf(src),
             riskAssessment,
             notes: src?.notes || src?.manualReviewLog?.[src.manualReviewLog.length - 1]?.note || '',
             createdAt: src?.createdAt || new Date().toISOString(),

@@ -2539,6 +2539,101 @@
             "pendingReviews": "수동 검토 {{count}}건",
             "openTickets": "열린 티켓 {{count}}건",
             "lowCredits": "잔액 부족: ${{amount}}"
+        },
+        "overview": {
+            "numbers": {
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9"
+            },
+            "waiting": {
+                "one": "1명이 확인을 기다리고 있습니다",
+                "many": "{{count}}명이 확인을 기다리고 있습니다",
+                "longest": "가장 오래 기다린 시간: {{time}}",
+                "time": "기다린 시간: {{time}}",
+                "review": "{{name}} 님 확인",
+                "seeAll": "{{count}}명 모두 보기"
+            },
+            "clear": {
+                "title": "기다리는 사람이 없습니다",
+                "lead": "모든 가입에 결과가 있습니다",
+                "body": "사람이 확인해야 하는 가입은 여기에 표시됩니다.",
+                "action": "최근 가입 보기"
+            },
+            "first": {
+                "title": "무엇을 먼저 확인할까요?",
+                "person": "사람",
+                "personBody": "공식 출처에서 신분증 번호를 조회하고 결과를 확인하세요.",
+                "document": "문서",
+                "documentBody": "신분증이나 면허증을 촬영하면 내용이 자동으로 입력됩니다.",
+                "signUps": "가입하는 사람들",
+                "signUpsBody": "링크를 보내면 상대방이 신분증과 얼굴을 보여 주고, 누가 통과했는지 알 수 있습니다."
+            },
+            "recent": {
+                "title": "하던 일 이어서 하기",
+                "project": "SmartEnroll 프로젝트, {{when}}",
+                "report": "보고서, {{when}}",
+                "chat": "채팅, {{when}}",
+                "empty": "프로젝트, 보고서, 채팅이 여기에 표시됩니다."
+            },
+            "month": {
+                "title": "{{month}} 현황",
+                "total": "실행한 조회",
+                "found": "찾음",
+                "notFound": "찾지 못함 또는 실패",
+                "credits": "남은 크레딧",
+                "showCharts": "지구본과 차트 보기",
+                "hideCharts": "지구본과 차트 숨기기",
+                "report": "사용량 보고서"
+            },
+            "start": {
+                "title": "새로 시작하기",
+                "person": "사람 확인",
+                "vehicle": "차량 확인",
+                "document": "문서 스캔",
+                "project": "새 프로젝트",
+                "all": "모든 도구",
+                "hideAll": "도구 숨기기",
+                "go": "시작"
+            },
+            "steps": {
+                "title": "배우면서 크레딧 받기",
+                "reward": "${{amount}} 크레딧",
+                "done": "첫 단계: {{total}}개 중 {{done}}개 완료.",
+                "waiting": "${{amount}} 크레딧이 승인을 기다리고 있습니다.",
+                "goOn": "계속하기"
+            },
+            "developers": {
+                "title": "개발자용",
+                "token": "토큰 받기",
+                "tokenBody": "코드에서 Verifik을 호출하려면",
+                "try": "API 사용해 보기",
+                "tryBody": "브라우저에서 코드 없이",
+                "docs": "문서 읽기"
+            },
+            "offer": {
+                "until": "{{date}}까지."
+            },
+            "tickets": {
+                "title": "지원:",
+                "open": "열린 티켓 {{count}}개."
+            },
+            "news": {
+                "smartAccessTitle": "SmartAccess 새 소식:",
+                "smartAccess": "매월 {{people}}명이 무료로 로그인합니다.",
+                "humanIdTitle": "HumanID:",
+                "humanId": "셀카로 실제 사람임을 증명하세요.",
+                "billingTitle": "새 요금:",
+                "billing": "하나의 구독으로 모두 이용하고 생체 인증은 더 저렴하게.",
+                "more": "더 보기"
+            },
+            "open": "열기",
+            "hide": "숨기기"
         }
     },
     "humanAuthnProjects": {
@@ -6376,17 +6471,20 @@
             "title_1": "환영합니다",
             "title_2": "로그인",
             "no_account": "아직 계정이 없으신가요?",
-            "register_here": "여기에서 가입",
+            "register_here": "계정 만들기",
             "email_label": "이메일",
             "phone_label": "전화",
             "country_code": "국가 번호",
             "send_email": "이메일 보내기",
             "sms": "SMS",
             "whatsapp": "WhatsApp",
-            "or_continue": "또는 다음으로 계속",
-            "use_biometrics": "안면 인증",
+            "or_continue": "또는 다음으로 계속하기",
+            "use_biometrics": "얼굴 생체 인식으로 계속",
             "use_passkey": "패스키로 로그인",
             "no_methods": "로그인 미리 보기를 보려면 로그인 방법을 하나 이상 켜세요.",
+            "use_human_id": "HumanID로 계속",
+            "passkey_helper": "Face ID / Touch ID 사용 — 입력할 코드 없음",
+            "secured_by": "Verifik 보안 적용",
             "send_magic_link": "매직 링크 보내기"
         },
         "staff": {
@@ -13636,7 +13734,10 @@
             "asking": "조회 중…",
             "allAnswered": "이제 모든 확인에 응답이 있습니다.",
             "stillNoAnswer": "아직 응답 없는 확인이 있습니다. 나중에 다시 시도하세요.",
-            "askAgainFailed": "다시 조회하지 못했습니다. 잠시 후 다시 시도하세요."
+            "askAgainFailed": "다시 조회하지 못했습니다. 잠시 후 다시 시도하세요.",
+            "papersAsked": "회사에 이메일로 요청했습니다.",
+            "papersAskedNoEmail": "요청은 파일에 남았지만 이메일이 발송되지 않았습니다. 회사에 직접 알려 주세요.",
+            "papersNotAsked": "서류를 요청하지 못해 회사에 아무것도 전달되지 않았습니다. 다시 시도하세요."
         },
         "setup": {
             "newProjectBreadcrumb": "새 KYB 프로젝트",
@@ -14111,6 +14212,294 @@
                 "finishAndSubmitBtn": "완료 및 KYB 심사 서류 제출",
                 "continueBtn": "계속하기",
                 "windowTitle": "KYB 실시간 미리보기"
+            }
+        },
+        "review": {
+            "back": "모든 회사",
+            "noName": "아직 이름이 없는 회사",
+            "state": {
+                "filling": "작성 중",
+                "waiting": "결정 대기 중",
+                "asked": "회사 응답 대기 중",
+                "approved": "승인됨",
+                "declined": "승인되지 않음"
+            },
+            "summary": {
+                "filling": "회사가 아직 파일을 보내지 않았습니다. 지금까지의 내용입니다.",
+                "asked": "회사에 서류를 요청했습니다. 서류 없이도 결정할 수 있습니다.",
+                "clean": "확인한 항목은 모두 문제가 없습니다. 이제 결정만 남았습니다.",
+                "one": "결정하기 전에 확인할 사항이 하나 있습니다.",
+                "many": "결정하기 전에 확인할 사항이 {{count}}개 있습니다.",
+                "approved": "이 회사는 승인되었습니다. 증거 자료는 여기에 남습니다.",
+                "declined": "이 회사는 승인되지 않았습니다. 증거 자료는 여기에 남습니다."
+            },
+            "lookTitle": "먼저 확인하세요",
+            "lookedTitle": "확인이 필요했던 사항",
+            "passedTitle": "문제없는 항목",
+            "lookAt": "보기",
+            "askAgain": "다시 조회",
+            "asking": "조회 중…",
+            "askAgainHint": "응답이 없는 항목만 다시 조회하며, 응답이 있을 때만 요금이 청구됩니다.",
+            "find": {
+                "nothingAsked": {
+                    "title": "등기소와 제재 명단을 조회하지 않았습니다",
+                    "text": "문제가 없다는 결과가 아닙니다. 승인하기 전에 회사를 직접 확인하세요."
+                },
+                "registryNotAsked": {
+                    "title": "공식 등기소를 조회하지 않았습니다",
+                    "text": "승인하기 전에 회사가 실제로 있는지 확인하세요."
+                },
+                "registryNotCovered": {
+                    "title": "이 국가의 등기소는 조회할 수 없습니다",
+                    "text": "승인하기 전에 회사가 실제로 있는지 확인하세요."
+                },
+                "registrySilent": {
+                    "title": "공식 등기소가 응답하지 않았습니다",
+                    "text": "회사가 등록되어 있는지 아직 알 수 없습니다."
+                },
+                "registryUnknown": {
+                    "title": "공식 등기소에 이 회사가 없습니다",
+                    "text": "세금 번호에 오타가 있거나 신설 회사일 수 있습니다."
+                },
+                "registryInactive": {
+                    "title": "등기소에 따르면 이 회사는 활동 중이 아닙니다",
+                    "text": "등록은 확인되었지만 운영 중이 아닙니다."
+                },
+                "registryName": {
+                    "title": "등기소의 이름이 다릅니다",
+                    "text": "이 세금 번호는 이름이 다른 회사의 것입니다."
+                },
+                "listHit": {
+                    "title": "{{name}}이(가) 제재 명단에 있을 수 있습니다",
+                    "text": "동명이인일 수 있습니다. 세부 정보를 비교하세요."
+                },
+                "listHitUnnamed": {
+                    "title": "제재 명단에 일치 가능성이 있습니다",
+                    "text": "동명이인일 수 있습니다. 세부 정보를 비교하세요."
+                },
+                "listsNotAsked": {
+                    "title": "제재 명단을 조회하지 않았습니다",
+                    "text": "문제가 없다는 결과가 아닙니다. 이름을 직접 확인하세요."
+                },
+                "listsSilent": {
+                    "title": "일부 제재 명단이 응답하지 않았습니다",
+                    "text": "{{names}}에 대해 문제가 없다는 결과가 아닙니다."
+                },
+                "saysShare": {
+                    "title": "{{name}} 님은 지분이 {{stated}}%라고 답했습니다",
+                    "text": "회사는 {{share}}%라고 했습니다."
+                },
+                "saysNotOwner": {
+                    "title": "{{name}} 님은 소유자가 아니라고 답했습니다",
+                    "text": "소유자가 누구인지 회사에 확인하세요."
+                },
+                "saysStranger": {
+                    "title": "{{name}} 님의 링크가 다른 사람에게 전달되었습니다",
+                    "text": "회사가 알려준 이메일이나 전화번호가 잘못되었을 수 있습니다."
+                },
+                "saysFraud": {
+                    "title": "{{name}} 님은 이 회사를 모른다고 답했습니다",
+                    "text": "사기 가능성으로 신고했습니다. 결정하기 전에 당사자와 이야기하세요."
+                },
+                "personFailed": {
+                    "title": "{{name}} 님이 신분증 및 얼굴 확인을 통과하지 못했습니다",
+                    "text": "확인 결과를 열어 무슨 일이 있었는지 보세요."
+                },
+                "personToReview": {
+                    "title": "{{name}} 님의 신원 확인은 사람이 검토해야 합니다",
+                    "text": "사진과 신분증을 비교하세요."
+                },
+                "peoplePending": {
+                    "title": "아직 완료하지 않은 사람이 있습니다",
+                    "text": "신분증 및 얼굴 확인이 남은 사람: {{names}}"
+                },
+                "signer": {
+                    "title": "{{name}} 님이 서명 권한자로 나오지 않습니다",
+                    "text": "등기소나 서류에는 다른 사람이 적혀 있습니다."
+                },
+                "address": {
+                    "title": "주소가 일치하지 않습니다",
+                    "text": "회사는 {{company}}라고 했지만 {{other}}도 확인되었습니다."
+                },
+                "paperRejected": {
+                    "title": "{{paper}}: 거부됨",
+                    "text": "회사에 다른 서류를 요청하세요."
+                },
+                "paperWithout": {
+                    "title": "회사에 없는 서류: {{paper}}",
+                    "text": "사유: {{reason}}"
+                },
+                "paperWithoutReason": {
+                    "title": "회사에 없는 서류: {{paper}}",
+                    "text": "이유는 밝히지 않았습니다."
+                },
+                "noPapers": {
+                    "title": "회사가 보낸 서류가 없습니다",
+                    "text": "입력한 내용과 비교할 자료가 없습니다."
+                }
+            },
+            "passed": {
+                "company": {
+                    "title": "회사",
+                    "text": "공식 등기소에서 확인되었습니다."
+                },
+                "lists": {
+                    "title": "제재 명단",
+                    "text": "일치 항목 없음."
+                },
+                "owners": {
+                    "title": "소유자",
+                    "text": "확인됨: {{count}}/{{count}}"
+                },
+                "signer": {
+                    "title": "대표자",
+                    "text": "{{name}} 님이 신분증 및 얼굴 확인을 통과했습니다."
+                }
+            },
+            "compare": {
+                "title": "출처별 내용",
+                "text": "차이는 숨기지 않고 표시합니다.",
+                "fact": "항목",
+                "registry": "등기소",
+                "paper": "서류",
+                "company": "회사",
+                "result": "결과",
+                "name": "법인명",
+                "taxNumber": "세금 번호",
+                "address": "주소",
+                "founded": "설립일",
+                "signs": "서명 권한자",
+                "nothing": "내용 없음",
+                "same": "일치",
+                "different": "다름"
+            },
+            "details": {
+                "tradeName": "상호",
+                "email": "이메일",
+                "phone": "전화",
+                "website": "웹사이트",
+                "fileId": "파일 번호"
+            },
+            "owners": {
+                "title": "소유자 및 서명자",
+                "owner": "소유자",
+                "signer": "회사를 대표해 서명",
+                "signs": "회사를 대표해 서명",
+                "identity": "신분증 및 얼굴",
+                "identityIs": {
+                    "ok": "통과",
+                    "look": "검토 필요",
+                    "bad": "통과 못 함",
+                    "none": "미완료"
+                },
+                "lists": "제재 명단",
+                "listsAre": {
+                    "ok": "일치 없음",
+                    "look": "응답 없음",
+                    "bad": "일치 가능성",
+                    "none": "조회 안 함"
+                },
+                "failedTries": "이전에 통과하지 못한 횟수: {{count}}",
+                "confirmed": "본인 링크에서 지분을 확인했습니다.",
+                "open": "확인 결과 보기",
+                "resend": "링크 다시 보내기",
+                "copy": "링크 복사",
+                "none": "회사가 아직 아무도 추가하지 않았습니다."
+            },
+            "papers": {
+                "title": "서류",
+                "open": "열기",
+                "read": "읽은 내용",
+                "rejected": "거부됨",
+                "none": "회사가 보낸 서류가 없습니다."
+            },
+            "sources": {
+                "title": "조회 출처",
+                "text": "조회한 시각과 응답입니다.",
+                "none": "이 회사에 대해 조회한 출처가 없습니다.",
+                "source": "출처",
+                "about": "대상",
+                "asked": "조회 시각",
+                "answer": "응답",
+                "noDate": "시각 기록 없음",
+                "registry": "공식 등기소",
+                "registryIs": {
+                    "ok": "확인됨",
+                    "look": "확인되지 않음",
+                    "none": "응답 없음"
+                },
+                "list": {
+                    "ok": "일치 없음",
+                    "bad": "일치 가능성",
+                    "none": "응답 없음"
+                },
+                "said": "명단에 적힌 내용"
+            },
+            "history": {
+                "title": "기록",
+                "sent": "회사가 파일을 보냄",
+                "approved": "승인됨",
+                "declined": "승인되지 않음",
+                "review": "검토로 보냄",
+                "asked": "서류를 요청함",
+                "newTry": "다시 시도할 기회를 줌",
+                "answered": "소유자가 응답함",
+                "removed": "사람을 삭제함",
+                "checks": "자동 조회 완료",
+                "paperApproved": "서류가 승인됨",
+                "paperRejected": "서류가 거부됨"
+            },
+            "decide": {
+                "title": {
+                    "choose": "결정",
+                    "approve": "이 회사를 승인할까요?",
+                    "ask": "무엇이 필요한가요?",
+                    "decline": "이 회사를 승인하지 않을까요?"
+                },
+                "decided": {
+                    "approved": "승인되었습니다",
+                    "declined": "승인되지 않았습니다"
+                },
+                "back": "결정으로 돌아가기",
+                "changeHint": "상황이 바뀌었다면 결정을 바꿀 수 있습니다.",
+                "filling": "회사가 파일을 보낸 뒤에 서류를 요청할 수 있습니다.",
+                "askedFor": "회사가 아직 보내야 할 서류:",
+                "approve": "승인",
+                "approveChecked": "등기소와 명단에 문제 없음",
+                "approveByHand": "사유를 적고 직접 승인",
+                "ask": "추가로 요청",
+                "askHint": "서류 또는 더 나은 서류",
+                "decline": "승인하지 않음",
+                "declineHint": "사유는 팀원만 볼 수 있음",
+                "approveText": "등기소에서 확인되었고 명단에 일치 항목이 없습니다.",
+                "byHandText": "등기소 또는 제재 명단 조회가 실행되지 않았거나 통과하지 못했습니다. 회사를 어떻게 확인했는지 적어 주세요.",
+                "declineText": "회사는 승인되지 않았다는 사실만 알 수 있고 사유는 볼 수 없습니다.",
+                "reasonLabel": "확인한 방법",
+                "noteLabel": "사유 (선택)",
+                "whyLabel": "요청하는 이유",
+                "otherLabel": "어떤 서류인가요?",
+                "companyReads": "회사는 파일 링크가 담긴 이메일에서 이 내용을 읽습니다.",
+                "teamReads": "기록에 남으며 팀원만 볼 수 있습니다.",
+                "error": {
+                    "reason": "회사를 어떻게 확인했는지 적어 주세요.",
+                    "paper": "서류를 하나 이상 선택하세요.",
+                    "other": "필요한 서류를 적어 주세요.",
+                    "why": "올바른 서류를 받을 수 있도록 이유를 적어 주세요."
+                },
+                "saving": "저장 중…",
+                "send": {
+                    "approve": "승인하기",
+                    "decline": "승인하지 않기",
+                    "ask": "보내기"
+                }
+            },
+            "paper": {
+                "business_document": "회사 등기 증명서",
+                "tax_document": "세무 증명서",
+                "proof_of_address": "주소 증명",
+                "bylaws": "소유자를 보여주는 서류",
+                "bank_document": "은행 증명서",
+                "other": "기타"
             }
         }
     },
