@@ -6492,7 +6492,8 @@
                 "name": "Name",
                 "background": "Records",
                 "passed": "Passed",
-                "open": "Needs a look"
+                "open": "Needs a look",
+                "accepted": "Accepted by a reviewer"
             },
             "photo": {
                 "selfie": "Selfie",
@@ -6579,6 +6580,18 @@
                     "email": "{{name}} was asked for new photos by email",
                     "link": "The link for {{name}} is copied. Send it to ask for the new photos."
                 }
+            },
+            "decided": {
+                "approved": "This sign-up is approved",
+                "declined": "This sign-up is declined",
+                "approvedShort": "Approved",
+                "declinedShort": "Declined",
+                "by": "Decided by {{who}} on {{when}}.",
+                "byReviewer": "Decided by a reviewer on {{when}}.",
+                "note": "Note: {{note}}",
+                "needed": "This needed a look:",
+                "accepted": "A reviewer accepted what was open.",
+                "change": "Change the decision"
             }
         }
     },

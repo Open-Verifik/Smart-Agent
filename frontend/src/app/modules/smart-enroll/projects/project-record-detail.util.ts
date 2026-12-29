@@ -1,6 +1,6 @@
 import type { BackgroundCheckSummary } from './background-check.util';
 import type { StepState } from './app-registration-record.utils';
-import type { AppRegistrationDetail } from './smart-enroll-projects.types';
+import type { AppRegistrationDetail, ManualReviewLogEntry } from './smart-enroll-projects.types';
 
 export type RecordDetailTabId = 'overview' | 'document' | 'biometrics' | 'names' | 'events';
 
@@ -226,6 +226,14 @@ export function buildRecordChecklist(
     return items;
 }
 
+/** The reviewer's decision behind the status the record has now, or `null` when no person decided it. */
+export const currentReviewerDecision = (
+    record: AppRegistrationDetail | null | undefined
+): ManualReviewLogEntry | null => {
+    const last = (record?.manualReviewLog ?? []).filter((entry) => entry.reviewType !== 'names').at(-1);
+    return last?.newStatus && last.newStatus.toUpperCase() === (record?.status ?? '').toUpperCase() ? last : null;
+};
+
 const VERDICT_KEY = 'smartEnrollProjects.recordDetail.verdictRail.headline';
 
 /** The outcome in words: the status, and the check that contradicts or explains it. */
@@ -235,8 +243,7 @@ export function resolveRecordVerdict(
     compareState: StepState
 ): RecordVerdict {
     const status = (record?.status ?? '').toUpperCase();
-    const lastReview = (record?.manualReviewLog ?? []).filter((entry) => entry.reviewType !== 'names').at(-1);
-    const byReviewer = !!lastReview && lastReview.newStatus?.toUpperCase() === status;
+    const byReviewer = !!currentReviewerDecision(record);
     const failed = (key: RecordChecklistItem['key']) => checklist.some((item) => item.key === key && item.tone === 'error');
     const verdict = (tone: RecordVerdict['tone'], icon: string, title: string): RecordVerdict => ({
         tone,

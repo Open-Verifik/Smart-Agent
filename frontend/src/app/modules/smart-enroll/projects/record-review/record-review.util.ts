@@ -78,6 +78,20 @@ export interface RecordReview {
     facePercent: number | null;
 }
 
+/** What a reviewer decided about a sign-up that was waiting. */
+export interface ReviewOutcome {
+    approved: boolean;
+    /** Empty when the record doesn't say who it was. */
+    who: string;
+    when: string;
+    note: string;
+}
+
+const DECIDED_STATUSES = ['COMPLETED', 'COMPLETED_WITHOUT_KYC', 'FAILED'];
+
+export const isDecidedStatus = (status: string | null | undefined): boolean =>
+    DECIDED_STATUSES.includes((status ?? '').toUpperCase());
+
 /** The reasons from the one that weighs most to the one that weighs least. */
 const TOPIC_BY_REASON: Record<ReviewReasonId, ReviewTopic> = {
     listHit: 'background',
@@ -325,11 +339,15 @@ const facePercent = (record: AppRegistrationDetail): number | null => {
     return scoreToPercent(normalizeUnitScore(score));
 };
 
-/** Everything the review page says about a sign-up that waits for a person. */
+/**
+ * Everything the review page says about a sign-up that waits for a person, or did until a reviewer
+ * decided: the reasons only exist for a waiting one, so a decided one is read as it was then.
+ */
 export const buildRecordReview = (
-    record: AppRegistrationDetail,
+    source: AppRegistrationDetail,
     formatDate?: (iso: string) => string
 ): RecordReview => {
+    const record: AppRegistrationDetail = { ...source, status: 'NEEDS_MANUAL_VERIFICATION' };
     const rows = buildReviewRows(record, formatDate);
     const reasons = collectReasons(record, rows);
     const [main, ...rest] = reasons;

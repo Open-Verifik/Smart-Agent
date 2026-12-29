@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AppRegistrationDetail } from './smart-enroll-projects.types';
 import {
+    currentReviewerDecision,
     buildRecordChecklist,
     humanizeDocumentFieldValue,
     resolveRecordVerdict,
@@ -129,5 +130,19 @@ describe('project-record-detail.util', () => {
                 nameState: 'ok',
             })
         ).toBeNull();
+    });
+});
+
+describe('currentReviewerDecision', () => {
+    const withLog = (status: string, manualReviewLog: unknown[]) =>
+        ({ status, manualReviewLog }) as unknown as Parameters<typeof currentReviewerDecision>[0];
+
+    it('gives the last status decision while it still holds, and skips name decisions', () => {
+        const approved = { newStatus: 'COMPLETED', note: 'ok' };
+        const names = { reviewType: 'names', newStatus: 'COMPLETED' };
+        expect(currentReviewerDecision(withLog('COMPLETED', [{ newStatus: 'FAILED' }, approved, names]))).toBe(approved);
+        expect(currentReviewerDecision(withLog('NEEDS_MANUAL_VERIFICATION', [approved]))).toBeNull();
+        expect(currentReviewerDecision(withLog('COMPLETED', []))).toBeNull();
+        expect(currentReviewerDecision(null)).toBeNull();
     });
 });

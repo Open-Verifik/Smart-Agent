@@ -93,7 +93,7 @@
                     }}</span>
                 }
             </nav>
-                @if (awaitsDecision()) {
+                @if (awaitsDecision() || outcome()) {
                     <design-switch class="no-print w-full sm:w-auto" />
                 }
             </div>
@@ -398,6 +398,7 @@
                         <section class="record-detail-panel record-workspace__question">
                             <review-question
                                 [review]="question"
+                                [outcome]="outcome()"
                                 [photos]="reviewPhotos()"
                                 (openPhoto)="openLightbox($event.src, $event.labelKey)"
                                 (seeBackground)="selectTab('names')"
@@ -2449,6 +2450,7 @@
                         <section class="record-detail-panel record-workspace__pass">
                             <review-pass
                                 [review]="pass"
+                                [outcome]="outcome()"
                                 [name]="displayName(r)"
                                 [selfie]="reviewPhotos().selfie"
                                 [createdAt]="r.createdAt"
@@ -2456,6 +2458,8 @@
                             >
                                 <review-decision-actions
                                     [recordId]="r._id"
+                                    [closed]="!!outcome()"
+                                    (change)="changeDecision()"
                                     (approve)="decide('COMPLETED')"
                                     (decline)="decide('FAILED')"
                                     (askNewPhoto)="askNewPhoto()"
@@ -2692,7 +2696,7 @@
             }
         </div>
     </main>
-    @if (newDesign()) {
+    @if (showsBar()) {
         @if (record(); as r) {
             <review-decision-actions
                 *hasStaffPermission="'smartEnrollRecords.approve'"
