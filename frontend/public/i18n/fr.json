@@ -14420,6 +14420,10 @@
                 "noPapers": {
                     "title": "L'entreprise n'a envoyé aucun document",
                     "text": "Il n'y a rien à comparer avec ce qu'elle a écrit."
+                },
+                "paperAnother": {
+                    "title": "{{paper}} : concerne une autre entreprise",
+                    "text": "Voici ce que nous y avons lu : {{said}}."
                 }
             },
             "passed": {
@@ -14495,7 +14499,8 @@
                 "open": "Ouvrir",
                 "read": "Ce que nous y avons lu",
                 "rejected": "Refusé",
-                "none": "L'entreprise n'a envoyé aucun document."
+                "none": "L'entreprise n'a envoyé aucun document.",
+                "replaced": "Remplacé par un plus récent"
             },
             "sources": {
                 "title": "Sources",

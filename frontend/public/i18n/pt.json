@@ -14420,6 +14420,10 @@
                 "noPapers": {
                     "title": "A empresa não enviou documentos",
                     "text": "Não há com o que comparar o que foi preenchido."
+                },
+                "paperAnother": {
+                    "title": "{{paper}}: é de outra empresa",
+                    "text": "Isto é o que lemos: {{said}}."
                 }
             },
             "passed": {
@@ -14495,7 +14499,8 @@
                 "open": "Abrir",
                 "read": "O que lemos nele",
                 "rejected": "Rejeitado",
-                "none": "A empresa não enviou documentos."
+                "none": "A empresa não enviou documentos.",
+                "replaced": "Substituído por um mais novo"
             },
             "sources": {
                 "title": "Fontes",

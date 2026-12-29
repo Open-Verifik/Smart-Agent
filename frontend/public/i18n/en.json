@@ -14717,6 +14717,10 @@
                 "noPapers": {
                     "title": "The company sent no papers",
                     "text": "There is nothing to compare with what it wrote."
+                },
+                "paperAnother": {
+                    "title": "{{paper}} is about another company",
+                    "text": "We read this on it: {{said}}."
                 }
             },
             "passed": {
@@ -14792,7 +14796,8 @@
                 "open": "Open it",
                 "read": "What we read on it",
                 "rejected": "Rejected",
-                "none": "The company sent no papers."
+                "none": "The company sent no papers.",
+                "replaced": "Replaced by a newer one"
             },
             "sources": {
                 "title": "Sources",
